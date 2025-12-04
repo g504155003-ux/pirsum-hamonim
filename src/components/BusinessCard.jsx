@@ -1,0 +1,128 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart } from 'lucide-react';
+
+export default function BusinessCard({ business, onViewBusiness }) {
+    const [isFavorite, setIsFavorite] = useState(false);
+
+    // בדיקה האם העסק במועדפים
+    useEffect(() => {
+        const favorites = JSON.parse(localStorage.getItem('favoritesBusinesses') || '[]');
+        setIsFavorite(favorites.includes(business.id));
+    }, [business.id]);
+
+    // טיפול בלחיצה על לב
+    const handleFavoriteClick = (e) => {
+        e.stopPropagation(); // מניעת הפעלת onViewBusiness
+        
+        const favorites = JSON.parse(localStorage.getItem('favoritesBusinesses') || '[]');
+        
+        if (isFavorite) {
+            // הסרה מהמועדפים
+            const newFavorites = favorites.filter(id => id !== business.id);
+            localStorage.setItem('favoritesBusinesses', JSON.stringify(newFavorites));
+            setIsFavorite(false);
+        } else {
+            // הוספה למועדפים
+            const newFavorites = [...favorites, business.id];
+            localStorage.setItem('favoritesBusinesses', JSON.stringify(newFavorites));
+            setIsFavorite(true);
+        }
+    };
+
+    if (!business) return null;
+    
+    const mainImage = business.image_urls && Array.isArray(business.image_urls) && business.image_urls.length > 0 ? business.image_urls[0] : null;
+    const recipientsSent = business.total_recipients_sent || 0;
+    const viewCount = business.view_count || 0;
+    const categories = Array.isArray(business.categories) ? business.categories : [];
+    const locations = Array.isArray(business.locations) ? business.locations : [];
+
+    return (
+        <Card className="card-modern h-full overflow-visible group cursor-pointer">
+            <CardHeader className="p-0">
+                <div className="relative w-full h-56 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center overflow-hidden">
+                    {mainImage ? (
+                        <img 
+                            src={mainImage} 
+                            alt={business.name || 'עסק'} 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                    ) : (
+                        <Building className="w-16 h-16 text-purple-400" />
+                    )}
+                    
+                    {/* כפתור לב - מועדפים */}
+                    <button
+                        onClick={handleFavoriteClick}
+                        className={`absolute top-3 left-3 p-2 rounded-full shadow-lg transition-all duration-300 ${
+                            isFavorite 
+                                ? 'bg-red-500 text-white hover:bg-red-600' 
+                                : 'bg-white/90 text-gray-400 hover:text-red-500 hover:bg-white'
+                        }`}
+                        title={isFavorite ? 'הסר מהמועדפים' : 'הוסף למועדפים'}
+                    >
+                        <Heart 
+                            className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`}
+                        />
+                    </button>
+                    
+                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm text-purple-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
+                        <Eye className="w-4 h-4" />
+                        {viewCount}
+                    </div>
+                    {recipientsSent > 0 && (
+                        <div className="absolute bottom-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
+                            <TrendingUp className="w-4 h-4 inline ml-1" />
+                            {recipientsSent}
+                        </div>
+                    )}
+                </div>
+            </CardHeader>
+            
+            <div className="p-6 flex-grow flex flex-col">
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {categories.slice(0, 3).map((category, index) => (
+                        <Badge key={index} className="bg-purple-100 text-purple-700 hover:bg-purple-200 text-xs font-semibold px-3 py-1 rounded-full">
+                            {category}
+                        </Badge>
+                    ))}
+                    {categories.length > 3 && (
+                        <Badge className="bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1 rounded-full">
+                            +{categories.length - 3}
+                        </Badge>
+                    )}
+                </div>
+                
+                <CardTitle className="text-xl font-bold text-gray-800 mb-2 line-clamp-2">
+                    {business.name || 'עסק ללא שם'}
+                </CardTitle>
+                
+                {locations.length > 0 && (
+                    <div className="flex items-center gap-2 text-gray-500 mb-3">
+                        <MapPin className="w-4 h-4" />
+                        <span className="text-sm font-medium">{locations.join(', ')}</span>
+                    </div>
+                )}
+                
+                <CardContent className="p-0 pt-0 flex-grow">
+                    <CardDescription className="text-gray-600 leading-relaxed">
+                        {(business.description || '').substring(0, 120)}{(business.description || '').length > 120 && '...'}
+                    </CardDescription>
+                </CardContent>
+            </div>
+            
+            <CardFooter className="p-6 pt-0">
+                <Button 
+                    onClick={() => onViewBusiness(business)} 
+                    className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                    צפה בעסק 
+                    <ArrowLeft className="w-5 h-5 mr-2" />
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+}

@@ -1,0 +1,972 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import BusinessForm from '@/components/BusinessForm';
+import AdminMessageForm from '@/components/AdminMessageForm';
+import AdminInviteSender from '@/components/AdminInviteSender';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { format, differenceInDays, addDays } from 'date-fns';
+import { he } from 'date-fns/locale';
+import { createPageUrl } from '@/utils';
+
+function PendingChangesDisplay({ originalData, pendingChanges }) {
+    const changedFields = [];
+    
+    const formatValue = (key, value) => {
+        if (value === null || value === undefined) return 'ריק';
+        if (Array.isArray(value)) {
+            if (key === 'addresses' && value.length > 0 && value[0].city) {
+                return value.map(addr => `${addr.city}: ${addr.address}`).join(', ');
+            }
+            return value.length > 0 ? value.join(', ') : 'ריק';
+        }
+        if (typeof value === 'boolean') return value ? 'כן' : 'לא';
+        if (key === 'detailed_description' && value) {
+            const textOnly = value.replace(/<[^>]*>/g, '');
+            return textOnly.length > 100 ? textOnly.substring(0, 100) + '...' : textOnly;
+        }
+        return String(value);
+    };
+
+    const getFieldLabel = (key) => {
+        const labels = {
+            name: 'שם העסק',
+            description: 'תיאור קצר',
+            detailed_description: 'תיאור מפורט',
+            locations: 'מיקומים',
+            addresses: 'כתובות',
+            categories: 'קטגוריות',
+            image_urls: 'תמונות',
+            website_url: 'אתר אינטרנט',
+            phone_numbers: 'טלפונים',
+            contact_email: 'אימייל ליצירת קשר'
+        };
+        return labels[key] || key;
+    };
+
+    if (!pendingChanges) return null;
+
+    Object.keys(pendingChanges).forEach(key => {
+        const oldValue = originalData[key];
+        const newValue = pendingChanges[key];
+        
+        const isDifferent = JSON.stringify(oldValue) !== JSON.stringify(newValue);
+        
+        if (isDifferent) {
+            changedFields.push({
+                field: getFieldLabel(key),
+                oldValue: formatValue(key, oldValue),
+                newValue: formatValue(key, newValue)
+            });
+        }
+    });
+
+    if (changedFields.length === 0) {
+        return <p className="text-sm text-gray-500">לא נמצאו שינויים</p>;
+    }
+
+    return (
+        <div className="space-y-3">
+            {changedFields.map((change, index) => (
+                <div key={index} className="bg-white p-3 rounded-lg border">
+                    <div className="font-semibold text-gray-800 mb-2">{change.field}</div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <div className="text-xs text-gray-500 mb-1">ערך נוכחי:</div>
+                            <div className="text-red-600 line-through">{change.oldValue}</div>
+                        </div>
+                        <div>
+                            <div className="text-xs text-gray-500 mb-1">ערך חדש:</div>
+                            <div className="text-green-600 font-medium">{change.newValue}</div>
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function AdminBusinessList({ 
+    title, 
+    businesses, 
+    onApprove, 
+    onApproveChanges,
+    onDelete, 
+    onEdit, 
+    onSendMessage, 
+    onToggleActive,
+    onSendPushEmail,
+    onUpdateRecipients,
+    showApproveButton = false,
+    showApproveChangesButton = false
+}) {
+    const [expandedChanges, setExpandedChanges] = useState({});
+    const [updatingRecipients, setUpdatingRecipients] = useState({});
+
+    const toggleChanges = (businessId) => {
+        setExpandedChanges(prev => ({
+            ...prev,
+            [businessId]: !prev[businessId]
+        }));
+    };
+    
+    const getBusinessStatus = (business) => {
+        if (!business.is_active) return { type: 'pending', text: 'ממתין לאישור' };
+        if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
+
+        const monthStart = new Date(business.current_month_start_date);
+        const savedRecipients = business.saved_recipients_for_next_month || 0;
+
+        // כל 7 נמענים שמורים = 30 ימים נוספים
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        const monthEnd = addDays(monthStart, 30 + extraDays);
+        const daysRemaining = differenceInDays(monthEnd, new Date());
+        
+        if (daysRemaining <= 0) {
+            return { 
+                type: 'expired', 
+                text: `❌ העסק ירד מהאתר (פג תוקפו לפני ${Math.abs(daysRemaining)} ימים)` 
+            };
+        }
+        
+        if (daysRemaining <= 7) {
+            return { 
+                type: 'expiring', 
+                text: `⚠️ נשארו ${daysRemaining} ימים - יורד מהאתר בקרוב` 
+            };
+        }
+        
+        return { 
+            type: 'active', 
+            text: `✅ פעיל עד ${format(monthEnd, 'd בMMMM yyyy', { locale: he })} (${daysRemaining} ימים)` 
+        };
+    };
+
+    if (!businesses || businesses.length === 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>{title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-gray-500 text-center py-8">אין עסקים להצגה</p>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-3">
+                    {title}
+                    <Badge variant="secondary" className="text-lg">{businesses.length}</Badge>
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4">
+                    {businesses.map(business => {
+                        const status = getBusinessStatus(business);
+                        const pendingEmailsCount = business.pending_recipients_to_send?.length || 0;
+                        
+                        return (
+                            <div key={business.id} className="border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors">
+                                <div className="flex justify-between items-start gap-4">
+                                    <div className="flex-1">
+                                        <h3 className="font-bold text-lg text-gray-800">{business.name}</h3>
+                                        <p className="text-sm text-gray-600 mt-1">{business.description?.substring(0, 100)}...</p>
+                                        <div className="flex flex-wrap gap-2 mt-2">
+                                            {business.locations?.map((loc, idx) => (
+                                                <Badge key={idx} variant="outline" className="text-xs">{loc}</Badge>
+                                            ))}
+                                            {business.categories?.map((cat, idx) => (
+                                                <Badge key={idx} className="text-xs bg-purple-100 text-purple-700">{cat}</Badge>
+                                            ))}
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-2">
+                                            נוצר על ידי: {business.created_by} | 
+                                            תאריך יצירה: {format(new Date(business.created_date), 'd בMMMM yyyy', { locale: he })}
+                                        </p>
+                                        
+                                        {pendingEmailsCount > 0 && !business.is_active && (
+                                            <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
+                                                ✅ בעל העסק הזין {pendingEmailsCount} כתובות מייל לפרסום - המיילים יישלחו אוטומטית כשתאשר!
+                                            </div>
+                                        )}
+                                        
+                                        <div className={`mt-3 p-3 rounded-lg font-semibold ${
+                                            status.type === 'expired' ? 'bg-red-100 text-red-800 border border-red-300' :
+                                            status.type === 'expiring' ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' :
+                                            status.type === 'active' ? 'bg-green-100 text-green-800 border border-green-300' :
+                                            status.type === 'pending' ? 'bg-orange-100 text-orange-800 border border-orange-300' :
+                                            'bg-blue-100 text-blue-800 border border-blue-300'
+                                        }`}>
+                                            {status.text}
+                                        </div>
+                                        
+                                        {/* מספר מיילים שנשלחו */}
+                                        <div className="mt-3 p-3 rounded-lg bg-purple-50 border border-purple-200">
+                                            <div className="flex items-center justify-between">
+                                                <div>
+                                                    <span className="font-semibold text-purple-800">מיילים שנשלחו: </span>
+                                                    <span className="text-lg font-bold text-purple-900">{business.current_month_recipients_count || 0}</span>
+                                                    <span className="text-purple-600 text-sm mr-2">(סה"כ היסטורי: {business.total_recipients_sent || 0})</span>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-8 w-8 p-0 border-red-300 text-red-600 hover:bg-red-50"
+                                                        disabled={updatingRecipients[business.id] || (business.current_month_recipients_count || 0) <= 0}
+                                                        onClick={async () => {
+                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                            await onUpdateRecipients(business.id, -1);
+                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                        }}
+                                                    >
+                                                        <Minus className="w-4 h-4" />
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-8 w-8 p-0 border-green-300 text-green-600 hover:bg-green-50"
+                                                        disabled={updatingRecipients[business.id]}
+                                                        onClick={async () => {
+                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                            await onUpdateRecipients(business.id, 1);
+                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                        }}
+                                                    >
+                                                        <Plus className="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                            {(business.current_month_recipients_count || 0) < 7 && (
+                                                <p className="text-sm text-orange-600 mt-1">⚠️ חסרים {7 - (business.current_month_recipients_count || 0)} מיילים להפעלה</p>
+                                            )}
+                                        </div>
+                                        
+                                        {business.has_pending_changes && business.pending_changes && (
+                                            <div className="mt-3">
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="sm"
+                                                    onClick={() => toggleChanges(business.id)}
+                                                    className="text-yellow-700 hover:text-yellow-800"
+                                                >
+                                                    {expandedChanges[business.id] ? '▼' : '◄'} הצג שינויים ממתינים
+                                                </Button>
+                                                
+                                                {expandedChanges[business.id] && (
+                                                    <div className="mt-3 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                                        <h4 className="font-semibold text-yellow-900 mb-3">שינויים ממתינים לאישור:</h4>
+                                                        <PendingChangesDisplay 
+                                                            originalData={business}
+                                                            pendingChanges={business.pending_changes}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex flex-col gap-2 flex-shrink-0">
+                                        {showApproveButton && onApprove && (
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white">
+                                                        <Check className="w-4 h-4 ml-2" />
+                                                        אשר
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent dir="rtl">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>אישור עסק</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            האם אתה בטוח שברצונך לאשר את העסק {business.name}?
+                                                            {pendingEmailsCount > 0 && (
+                                                                <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded text-sm">
+                                                                    <strong>✅ מעולה!</strong> בעל העסק הזין {pendingEmailsCount} כתובות מייל. 
+                                                                    כשתאשר את העסק, המיילים יישלחו אוטומטית לכל הנמענים באמצעות Resend!
+                                                                </div>
+                                                            )}
+                                                            <br />העסק יהיה גלוי לכולם באתר לאחר האישור.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onApprove(business.id)} className="bg-green-600 hover:bg-green-700">
+                                                            אשר עסק
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        )}
+                                        
+                                        {showApproveChangesButton && onApproveChanges && (
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                                                        <Check className="w-4 h-4 ml-2" />
+                                                        אשר שינויים
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent dir="rtl">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>אישור שינויים</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            האם אתה בטוח שברצונך לאשר את השינויים לעסק {business.name}?
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onApproveChanges(business.id)} className="bg-blue-600 hover:bg-blue-700">
+                                                            אשר שינויים
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        )}
+
+                                        {onEdit && (
+                                            <Button size="sm" variant="outline" onClick={() => onEdit(business)}>
+                                                <Pencil className="w-4 h-4 ml-2" />
+                                                ערוך
+                                            </Button>
+                                        )}
+                                        
+                                        {onSendMessage && (
+                                            <Button size="sm" variant="outline" onClick={() => onSendMessage(business)}>
+                                                <Mail className="w-4 h-4 ml-2" />
+                                                שלח הודעה
+                                            </Button>
+                                        )}
+                                        
+                                        {onSendPushEmail && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onSendPushEmail(business)}
+                                                className="border-yellow-400 text-yellow-700 hover:bg-yellow-50"
+                                            >
+                                                <Zap className="w-4 h-4 ml-2" />
+                                                מייל דחיפה
+                                            </Button>
+                                        )}
+                                        
+                                        {onToggleActive && (
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button 
+                                                        size="sm" 
+                                                        variant="outline"
+                                                        className={business.is_active ? "border-orange-300 text-orange-700 hover:bg-orange-50" : "border-green-300 text-green-700 hover:bg-green-50"}
+                                                    >
+                                                        {business.is_active ? (
+                                                            <>
+                                                                <EyeOff className="w-4 h-4 ml-2" />
+                                                                הסר מהאתר
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Eye className="w-4 h-4 ml-2" />
+                                                                הפעל מחדש
+                                                            </>
+                                                        )}
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent dir="rtl">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>
+                                                            {business.is_active ? 'הסרת עסק מהפרסום' : 'הפעלת עסק מחדש'}
+                                                        </AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            {business.is_active 
+                                                                ? `האם אתה בטוח שברצונך להסיר את העסק "${business.name}" מהאתר? העסק לא יהיה גלוי למשתמשים אבל הנתונים יישמרו.`
+                                                                : `האם אתה בטוח שברצונך להפעיל מחדש את העסק "${business.name}"? העסק יחזור להיות גלוי באתר.`
+                                                            }
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                                        <AlertDialogAction 
+                                                            onClick={() => onToggleActive(business.id, business.is_active)} 
+                                                            className={business.is_active ? "bg-orange-600 hover:bg-orange-700" : "bg-green-600 hover:bg-green-700"}
+                                                        >
+                                                            {business.is_active ? 'הסר מהאתר' : 'הפעל מחדש'}
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        )}
+                                        
+                                        {onDelete && (
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button size="sm" variant="destructive">
+                                                        <Trash2 className="w-4 h-4 ml-2" />
+                                                        מחק
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent dir="rtl">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>מחיקת עסק</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            האם אתה בטוח שברצונך למחוק את העסק {business.name}? פעולה זו בלתי הפיכה.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onDelete(business.id)} className="bg-red-600 hover:bg-red-700">
+                                                            מחק
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+export default function AdminPage() {
+    const [user, setUser] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [businesses, setBusinesses] = useState([]);
+    const [pendingBusinesses, setPendingBusinesses] = useState([]);
+    const [activeBusinesses, setActiveBusinesses] = useState([]);
+    const [businessesWithPendingChanges, setBusinessesWithPendingChanges] = useState([]);
+    const [editingBusiness, setEditingBusiness] = useState(null);
+    const [messagingBusiness, setMessagingBusiness] = useState(null);
+
+    const loadBusinesses = useCallback(async () => {
+        try {
+            const allBusinesses = await base44.entities.Business.list();
+            const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
+            setBusinesses(businessesArray);
+            setPendingBusinesses(businessesArray.filter(b => !b.is_active));
+            setActiveBusinesses(businessesArray.filter(b => b.is_active && !b.has_pending_changes));
+            setBusinessesWithPendingChanges(businessesArray.filter(b => b.is_active && b.has_pending_changes));
+        } catch (error) {
+            console.error("Failed to load businesses:", error);
+        }
+    }, []);
+
+    useEffect(() => {
+        const checkUserRole = async () => {
+            setIsLoading(true);
+            try {
+                const currentUser = await base44.auth.me();
+                setUser(currentUser);
+                if (currentUser && currentUser.role === 'admin') {
+                    setIsAdmin(true);
+                    await loadBusinesses();
+                } else {
+                    setIsAdmin(false);
+                }
+            } catch (error) {
+                console.error("Authentication error:", error);
+                setIsAdmin(false);
+                setUser(null);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        checkUserRole();
+    }, [loadBusinesses]);
+
+    const sendPendingEmails = async (business, pendingRecipients) => {
+        const businessUrl = `${window.location.origin}${createPageUrl("Home")}?businessId=${business.id}`;
+        const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
+        
+        for (const email of pendingRecipients) {
+            try {
+                await sendEmailViaResend({
+                    to: email,
+                    subject: `${business.created_by} שלח אליך המלצה על עסק: ${business.name}`,
+                    html: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #8b5cf6;">שלום!</h2>
+                            <p>${business.created_by} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                            
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white;">
+                                ${businessImage ? `
+                                    <div style="text-align: center; margin-bottom: 20px;">
+                                        <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
+                                    </div>
+                                ` : ''}
+                                <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
+                                <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
+                                ${business.locations && business.locations.length > 0 ? `
+                                    <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
+                                ` : ''}
+                            </div>
+                            
+                            <div style="text-align: center; margin: 32px 0;">
+                                <a href="${businessUrl}" style="background: #8b5cf6; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                    לחץ כאן לצפייה בעסק
+                                </a>
+                            </div>
+                            
+                            <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                                <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                                <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
+                                    "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
+                                    כל בעל עסק מקדם את הפלטפורמה ל-7 אנשי קשר בחודש, ובתמורה - העסק שלו מופיע באתר ומקבל חשיפה.
+                                </p>
+                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                    <strong>✨ מיזם חדש!</strong> זהו פרויקט חדש שמתחיל עכשיו, ואנחנו שמחים שאתם חלק ממנו.
+                                </p>
+                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                    <strong>אם אתם בעלי עסק:</strong> תוכלו לפרסם את העסק שלכם בחינם (100 העסקים הראשונים) ולקבל חשיפה.
+                                </p>
+                                <div style="text-align: center; margin: 12px 0;">
+                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                        👉 לחץ כאן להצטרפות לפרסום המונים
+                                    </a>
+                                </div>
+                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                    <strong>אם אתם צרכנים:</strong> תוכלו למצוא מגוון עסקים חרדיים איכותיים במקום אחד, לגלות שירותים חדשים ולתמוך בעסקים מהקהילה.
+                                </p>
+                                <div style="text-align: center; margin: 12px 0;">
+                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                        🏪 לחץ כאן לצפייה בכל העסקים
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
+                                <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
+                                    💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-${business.created_by} (בעל העסק), ולא לצוות "פרסום המונים".
+                                </p>
+                            </div>
+                            
+                            <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
+                                קיבלת מייל זה כי ${business.created_by} חשב שזה יעניין אותך. 
+                                אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.created_by}.
+                            </p>
+                        </div>
+                    `,
+                    from_name: 'פרסום המונים',
+                    reply_to: business.created_by
+                });
+            } catch (emailError) {
+                console.error(`Failed to send email to ${email}:`, emailError);
+            }
+        }
+    };
+
+    const handleApprove = async (businessId) => {
+        try {
+            const businessToApprove = businesses.find(b => b.id === businessId);
+            const pendingRecipients = businessToApprove?.pending_recipients_to_send || [];
+            const pendingRecipientsCount = pendingRecipients.length;
+            
+            // עדכון העסק לסטטוס מאושר
+            await base44.entities.Business.update(businessId, { 
+                is_active: true,
+                current_month_start_date: new Date().toISOString().split('T')[0],
+                total_recipients_sent: pendingRecipientsCount,
+                pending_recipients_to_send: [] // מנקה את הרשימה אחרי השליחה
+            });
+            
+            // שליחת המיילים הפרסומיים לנמענים (אם יש)
+            if (pendingRecipientsCount > 0) {
+                try {
+                    await sendPendingEmails(businessToApprove, pendingRecipients);
+                } catch (emailError) {
+                    console.error("Failed to send pending emails:", emailError);
+                    // ממשיכים גם אם שליחת המיילים נכשלה - העסק כבר אושר
+                }
+            }
+            
+            // שליחת מייל לבעל העסק (זה עובד כי זה משתמש רשום)
+            if (businessToApprove) {
+                await base44.integrations.Core.SendEmail({
+                    to: businessToApprove.created_by,
+                    subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
+                    body: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                            <p>שלום,</p>
+                            <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                            
+                            ${pendingRecipientsCount > 0 ? `
+                            <div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                                <h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3>
+                                <p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת. הם כבר יכולים לצפות בעסק שלך!</p>
+                            </div>
+                            ` : ''}
+                            
+                            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                                <h3 style="color: #15803d; margin-top: 0;">מה הלאה?</h3>
+                                <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
+                                <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
+                                <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
+                            </div>
+                            
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                                    כנס ללוח הבקרה שלך
+                                </a>
+                            </div>
+                            
+                            <p>תודה שהצטרפת לקהילת "פרסום המונים"!</p>
+                            <p>בהצלחה,<br>צוות פרסום המונים</p>
+                        </div>
+                    `,
+                    from_name: 'צוות פרסום המונים'
+                });
+            }
+            
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to approve business:", error);
+            alert("שגיאה באישור העסק.");
+        }
+    };
+
+    const handleApproveChanges = async (businessId) => {
+        try {
+            const business = businesses.find(b => b.id === businessId);
+            if (!business || !business.pending_changes) {
+                alert("לא נמצאו שינויים ממתינים לאישור.");
+                return;
+            }
+
+            const updatedData = {
+                ...business.pending_changes,
+                has_pending_changes: false,
+                pending_changes: null
+            };
+
+            await base44.entities.Business.update(businessId, updatedData);
+
+            await base44.integrations.Core.SendEmail({
+                to: business.created_by,
+                subject: `✅ השינויים לעסק "${business.name}" אושרו!`,
+                body: `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
+                        <p>שלום,</p>
+                        <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו על ידי צוות האתר.</p>
+                        <p>השינויים כעת מוצגים באתר ויראו לכל המבקרים.</p>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                                צפה בעסק המעודכן
+                            </a>
+                        </div>
+                        
+                        <p>תודה על השמירה על הפרטים המעודכנים!</p>
+                        <p>בהצלחה,<br>צוות פרסום המונים</p>
+                    </div>
+                `,
+                from_name: 'צוות פרסום המונים'
+            });
+
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to approve changes:", error);
+            alert("שגיאה באישור השינויים.");
+        }
+    };
+
+    const handleToggleActive = async (businessId, currentlyActive) => {
+        try {
+            await base44.entities.Business.update(businessId, { is_active: !currentlyActive });
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to toggle business active status:", error);
+            alert("שגיאה בשינוי סטטוס העסק.");
+        }
+    };
+
+    const handleDelete = async (businessId) => {
+        try {
+            await base44.entities.Business.delete(businessId);
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to delete business:", error);
+            alert("שגיאה במחיקת העסק.");
+        }
+    };
+    
+    const handleSaveBusiness = async () => {
+        await loadBusinesses();
+        setEditingBusiness(null);
+    };
+
+    const handleUpdateRecipients = async (businessId, delta) => {
+        try {
+            const business = businesses.find(b => b.id === businessId);
+            if (!business) return;
+            
+            const currentCount = business.current_month_recipients_count || 0;
+            const totalSent = business.total_recipients_sent || 0;
+            const newCount = Math.max(0, currentCount + delta);
+            const newTotal = Math.max(0, totalSent + delta);
+            
+            const updateData = {
+                current_month_recipients_count: newCount,
+                total_recipients_sent: newTotal
+            };
+            
+            // אם הגענו ל-7 והעסק לא פעיל, נפעיל אותו
+            if (newCount >= 7 && !business.is_active) {
+                updateData.is_active = true;
+                if (!business.current_month_start_date) {
+                    updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+                }
+            }
+            
+            await base44.entities.Business.update(businessId, updateData);
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to update recipients:", error);
+            alert("שגיאה בעדכון מספר המיילים.");
+        }
+    };
+
+    const handleSendPushEmail = async (business) => {
+        const currentCredits = business.current_month_recipients_count || 0;
+        const remaining = 7 - currentCredits;
+        
+        // קבע אם זה עסק שממתין לאישור או עסק פעיל שפג תוקפו
+        const isPending = !business.is_active;
+        const isExpired = business.is_active && business.current_month_start_date && 
+                          differenceInDays(addDays(new Date(business.current_month_start_date), 30), new Date()) <= 0;
+        
+        let subject, body;
+        
+        if (isPending) {
+            // עסק שממתין לאישור - לא גמר להזין 7 נמענים
+            subject = `🚀 סיים את רישום העסק "${business.name}" - רק ${remaining} נמענים נותרו!`;
+            body = `
+                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
+                    <p>שלום,</p>
+                    <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
+                    
+                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${remaining} נמענים נוספים! 🎯</h3>
+                        <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
+                    </div>
+                    
+                    <h3 style="color: #8b5cf6;">למה כדאי להשלים עכשיו?</h3>
+                    <ul style="font-size: 16px; line-height: 2;">
+                        <li>✅ העסק שלך יאושר ויעלה לאתר תוך זמן קצר</li>
+                        <li>✅ תתחיל לקבל חשיפה ללקוחות פוטנציאליים</li>
+                        <li>✅ 100 העסקים הראשונים מקבלים 3 חודשים חינם!</li>
+                        <li>✅ זה לוקח רק כמה דקות להשלים</li>
+                    </ul>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                            השלם את הרישום עכשיו! 🚀
+                        </a>
+                    </div>
+                    
+                    <p style="font-size: 14px; color: #666;">💡 <strong>זכור:</strong> המיילים יישלחו רק לאחר שהעסק יאושר, אז אין צורך לדאוג - תוכל לשלוח בנוחות!</p>
+                    
+                    <p>אנחנו מחכים לראות את העסק שלך באתר! 🌟</p>
+                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+                </div>
+            `;
+        } else if (isExpired) {
+            // עסק פעיל שפג תוקפו
+            subject = `⚠️ העסק "${business.name}" ירד מהאתר - חזור לפרסום בקלות!`;
+            body = `
+                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #dc2626;">⚠️ העסק שלך ירד מהפרסום!</h2>
+                    <p>שלום,</p>
+                    <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים והוא כבר לא מופיע באתר.</p>
+                    
+                    <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #991b1b; margin-top: 0;">😢 לקוחות פוטנציאליים לא יכולים למצוא אותך</h3>
+                        <p style="font-size: 18px; color: #7f1d1d;">אבל אתה יכול לשנות את זה בקלות!</p>
+                    </div>
+                    
+                    <h3 style="color: #8b5cf6;">איך מחזירים את העסק לאוויר?</h3>
+                    <p style="font-size: 16px;">פשוט מאוד - שלח פרסום ל-7 נמענים חדשים:</p>
+                    <ol style="font-size: 16px; line-height: 2;">
+                        <li>היכנס ללוח הבקרה שלך</li>
+                        <li>שלח פרסום ל-7 אנשי קשר (חברים, משפחה, קולגות)</li>
+                        <li>העסק יחזור להיות פעיל ל-30 יום נוספים!</li>
+                    </ol>
+                    
+                    <div style="background-color: #dbeafe; border: 1px solid #3b82f6; border-radius: 12px; padding: 16px; margin: 20px 0;">
+                        <p style="color: #1e40af; font-size: 14px; margin: 0;">
+                            💡 <strong>טיפ:</strong> תוכל לשלוח נמענים נוספים מעבר ל-7 ולשמור אותם לחודש הבא - כך לא תצטרך לדאוג בכל חודש!
+                        </p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                            חזור לפרסום עכשיו! 🔥
+                        </a>
+                    </div>
+                    
+                    <p>אל תפספס לקוחות פוטנציאליים - זה לוקח רק כמה דקות!</p>
+                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+                </div>
+            `;
+        } else {
+            // במקרה אחר (לא אמור להגיע לכאן)
+            alert('לא ניתן לשלוח מייל דחיפה לעסק זה.');
+            return;
+        }
+        
+        try {
+            await base44.integrations.Core.SendEmail({
+                to: business.created_by,
+                subject: subject,
+                body: body,
+                from_name: 'צוות פרסום המונים - דחוף'
+            });
+            
+            alert('מייל הדחיפה נשלח בהצלחה! ✅');
+        } catch (error) {
+            console.error('Failed to send push email:', error);
+            alert('שגיאה בשליחת המייל.');
+        }
+    };
+
+    if (isLoading) {
+        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-16 w-16 animate-spin text-purple-500" /></div>;
+    }
+
+    if (!user) {
+        return (
+            <div className="container mx-auto py-20 text-center">
+                <AlertCircle className="h-12 w-12 mx-auto text-purple-500" />
+                <p className="mt-4 text-2xl font-bold text-gray-700">נדרשת התחברות</p>
+                <p className="mt-2 text-gray-600">כדי לגשת לאזור הניהול, עליך להתחבר תחילה.</p>
+                <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="btn-primary mt-8 px-8 py-3 text-lg">
+                    התחברות
+                </button>
+            </div>
+        );
+    }
+
+    if (!isAdmin) {
+        return (
+            <div className="container mx-auto py-20 text-center">
+                <AlertCircle className="h-12 w-12 mx-auto text-red-500" />
+                <p className="mt-4 text-2xl font-bold text-gray-700">אין לך הרשאת גישה לעמוד זה.</p>
+                <p className="mt-2 text-gray-600">רק מנהלים יכולים לגשת לאזור הניהול.</p>
+            </div>
+        );
+    }
+    
+    return (
+        <div className="container mx-auto py-12 space-y-12">
+            <div className="flex items-center gap-4">
+                <Shield className="w-10 h-10 text-purple-600" />
+                <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">לוח בקרה למנהל</h1>
+            </div>
+
+            <AdminInviteSender />
+
+            <AdminBusinessList 
+                title="עסקים ממתינים לאישור"
+                businesses={pendingBusinesses}
+                onApprove={handleApprove}
+                onDelete={handleDelete}
+                onEdit={setEditingBusiness}
+                onSendMessage={setMessagingBusiness}
+                onToggleActive={handleToggleActive}
+                onSendPushEmail={handleSendPushEmail}
+                onUpdateRecipients={handleUpdateRecipients}
+                showApproveButton={true}
+            />
+
+            <AdminBusinessList 
+                title="עסקים עם שינויים ממתינים לאישור"
+                businesses={businessesWithPendingChanges}
+                onApproveChanges={handleApproveChanges}
+                onDelete={handleDelete}
+                onEdit={setEditingBusiness}
+                onSendMessage={setMessagingBusiness}
+                onToggleActive={handleToggleActive}
+                onUpdateRecipients={handleUpdateRecipients}
+                showApproveChangesButton={true}
+            />
+            
+            <AdminBusinessList 
+                title="עסקים פעילים"
+                businesses={activeBusinesses}
+                onDelete={handleDelete}
+                onEdit={setEditingBusiness}
+                onSendMessage={setMessagingBusiness}
+                onToggleActive={handleToggleActive}
+                onSendPushEmail={handleSendPushEmail}
+                onUpdateRecipients={handleUpdateRecipients}
+            />
+            
+            <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
+                <DialogContent className="max-w-3xl">
+                    <DialogHeader>
+                        <DialogTitle>עריכת עסק: {editingBusiness?.name}</DialogTitle>
+                        <DialogDescription>
+                            בצע את השינויים הנדרשים בעסק. השינויים יישמרו מיד.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {editingBusiness && (
+                         <div className="max-h-[70vh] overflow-y-auto p-1 mt-4">
+                            <BusinessForm 
+                                business={editingBusiness} 
+                                onSave={handleSaveBusiness}
+                                onCancel={() => setEditingBusiness(null)}
+                            />
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
+            
+            <Dialog open={!!messagingBusiness} onOpenChange={(open) => !open && setMessagingBusiness(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>שליחת הודעה לבעל העסק</DialogTitle>
+                        <DialogDescription>
+                            ההודעה תישלח לכתובת המייל של המשתמש שיצר את העסק: {messagingBusiness?.created_by}
+                        </DialogDescription>
+                    </DialogHeader>
+                    {messagingBusiness && (
+                        <AdminMessageForm 
+                            business={messagingBusiness} 
+                            onSent={() => setMessagingBusiness(null)}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}

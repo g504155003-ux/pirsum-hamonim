@@ -1,0 +1,342 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { base44 } from '@/api/base44Client';
+import BusinessCard from '@/components/BusinessCard';
+import BusinessDetails from '@/components/BusinessDetails';
+import HeroSection from '@/components/home/HeroSection';
+import SearchHeader from '@/components/home/SearchHeader';
+import SidebarFilters from '@/components/home/SidebarFilters';
+import CategoryBar from '@/components/home/CategoryBar';
+import { Loader2, Eye, TrendingUp } from 'lucide-react';
+import { differenceInDays, addDays } from 'date-fns';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+} from "@/components/ui/sheet";
+
+export default function HomePage() {
+    const [businesses, setBusinesses] = useState([]);
+    const [selectedBusiness, setSelectedBusiness] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedCities, setSelectedCities] = useState([]);
+    const [selectedCategories, setSelectedCategories] = useState([]);
+    const [allCities, setAllCities] = useState([]);
+    const [allCategories, setAllCategories] = useState([]);
+    const [sortOption, setSortOption] = useState('recipients');
+    const [showMobileFilters, setShowMobileFilters] = useState(false);
+    const hasHandledUrlParam = useRef(false);
+
+    const isBusinessActive = (business) => {
+        if (!business.is_active) return false;
+        if (!business.current_month_start_date) return false;
+
+        const monthStart = new Date(business.current_month_start_date);
+        const savedRecipients = business.saved_recipients_for_next_month || 0;
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        const monthEnd = addDays(monthStart, 30 + extraDays);
+        const daysRemaining = differenceInDays(monthEnd, new Date());
+
+        return daysRemaining > 0;
+    };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+            try {
+                const activeBusinesses = await base44.entities.Business.filter({ is_active: true }).catch(() => []);
+                const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : []).filter(b => b && typeof b === 'object');
+                
+                const validBusinesses = safeActiveBusinesses.filter(isBusinessActive);
+                const sortedBusinesses = validBusinesses.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+                setBusinesses(sortedBusinesses);
+
+                if (!hasHandledUrlParam.current) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const businessIdFromUrl = urlParams.get('businessId');
+                    if (businessIdFromUrl) {
+                        const businessToShow = sortedBusinesses.find(b => b.id === businessIdFromUrl);
+                        if (businessToShow) {
+                            handleViewBusiness(businessToShow);
+                        }
+                    }
+                    hasHandledUrlParam.current = true;
+                }
+
+                const businessCities = new Set();
+                const businessCategories = new Set();
+
+                sortedBusinesses.forEach(business => {
+                    if (business && Array.isArray(business.locations)) {
+                        business.locations.forEach(location => {
+                            if (typeof location === 'string' && location.trim() !== '') {
+                                businessCities.add(location.trim());
+                            }
+                        });
+                    }
+                    if (business && Array.isArray(business.categories)) {
+                        business.categories.forEach(category => {
+                            if (typeof category === 'string' && category.trim() !== '') {
+                                businessCategories.add(category.trim());
+                            }
+                        });
+                    }
+                });
+
+                setAllCities(Array.from(businessCities).sort());
+                setAllCategories(Array.from(businessCategories).sort());
+
+            } catch (error) {
+                console.error("Failed to fetch data:", error);
+                setBusinesses([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    const filteredAndSortedBusinesses = useMemo(() => {
+        let filtered = Array.isArray(businesses) ? [...businesses] : [];
+
+        if (searchTerm && searchTerm.trim() !== '') {
+            const term = searchTerm.trim().toLowerCase();
+            filtered = filtered.filter(business => {
+                if (!business) return false;
+                const name = typeof business.name === 'string' ? business.name.toLowerCase() : '';
+                const description = typeof business.description === 'string' ? business.description.toLowerCase() : '';
+                return name.includes(term) || description.includes(term);
+            });
+        }
+
+        if (Array.isArray(selectedCities) && selectedCities.length > 0) {
+            filtered = filtered.filter(business => {
+                if (!business || !Array.isArray(business.locations)) return false;
+                return selectedCities.some(selectedCity =>
+                    business.locations.some(location =>
+                        typeof location === 'string' &&
+                        location.trim().toLowerCase() === selectedCity.trim().toLowerCase()
+                    )
+                );
+            });
+        }
+
+        if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
+            filtered = filtered.filter(business => {
+                if (!business || !Array.isArray(business.categories)) return false;
+                return selectedCategories.some(selectedCategory =>
+                    business.categories.some(category =>
+                        typeof category === 'string' &&
+                        category.trim().toLowerCase() === selectedCategory.trim().toLowerCase()
+                    )
+                );
+            });
+        }
+
+        switch (sortOption) {
+            case 'recipients':
+                return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+            case 'newest':
+                return filtered.sort((a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime());
+            case 'most_viewed':
+                return filtered.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
+            default:
+                return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        }
+    }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption]);
+
+    const handleViewBusiness = async (business) => {
+        if (!business) return;
+        
+        try {
+            const newViewCount = (business.view_count || 0) + 1;
+            await base44.entities.Business.update(business.id, { view_count: newViewCount });
+            setSelectedBusiness({ ...business, view_count: newViewCount });
+        } catch (error) {
+            console.error("Failed to update view count:", error);
+            setSelectedBusiness(business);
+        }
+    };
+
+    const handleBackToList = () => {
+        setSelectedBusiness(null);
+        const url = new URL(window.location.href);
+        url.searchParams.delete('businessId');
+        window.history.pushState({}, '', url.toString());
+    };
+
+    const handleCityToggle = (city) => {
+        setSelectedCities(prev => 
+            prev.includes(city) 
+                ? prev.filter(c => c !== city)
+                : [...prev, city]
+        );
+    };
+
+    const handleCategoryToggle = (category) => {
+        setSelectedCategories(prev => 
+            prev.includes(category) 
+                ? prev.filter(c => c !== category)
+                : [...prev, category]
+        );
+    };
+
+    const clearAllFilters = () => {
+        setSearchTerm('');
+        setSelectedCities([]);
+        setSelectedCategories([]);
+        setSortOption('recipients');
+    };
+
+    const hasActiveFilters = selectedCities.length > 0 || selectedCategories.length > 0 || searchTerm;
+
+    if (selectedBusiness) {
+        return <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />;
+    }
+
+    return (
+        <div className="min-h-screen -mt-8 -mx-4">
+            {/* Hero Section */}
+            <div className="px-4 pt-4">
+                <HeroSection />
+            </div>
+
+            {/* Legend */}
+            <div className="px-4 flex flex-wrap items-center justify-center gap-4 text-xs bg-white py-2 border-b border-gray-200">
+                <span className="font-semibold text-gray-600">הסבר סימונים:</span>
+                <div className="flex items-center gap-1">
+                    <div className="bg-purple-100 text-purple-600 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                        <Eye className="w-3 h-3" />
+                        <span>5</span>
+                    </div>
+                    <span className="text-gray-500">צפיות</span>
+                </div>
+                <div className="flex items-center gap-1">
+                    <div className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" />
+                        <span>12</span>
+                    </div>
+                    <span className="text-gray-500">נמענים</span>
+                </div>
+            </div>
+
+            {/* Category Bar */}
+            {allCategories.length > 0 && (
+                <CategoryBar
+                    categories={allCategories}
+                    selectedCategories={selectedCategories}
+                    onCategoryClick={handleCategoryToggle}
+                />
+            )}
+
+            {/* Main Content */}
+            <div className="px-4 py-6">
+                {/* Sticky Search Header */}
+                <div className="sticky top-0 z-20 -mx-4 px-4 py-3 bg-gray-50/95 backdrop-blur-sm">
+                    <SearchHeader
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
+                        sortOption={sortOption}
+                        onSortChange={setSortOption}
+                        onClearSearch={() => setSearchTerm('')}
+                        showMobileFilters={showMobileFilters}
+                        onToggleMobileFilters={() => setShowMobileFilters(true)}
+                        hasActiveFilters={hasActiveFilters}
+                    />
+                    
+                    {/* Results indicator */}
+                    {hasActiveFilters && (
+                        <div className="mt-3 text-center">
+                            <span className="inline-block bg-purple-100 text-purple-800 text-sm font-medium px-4 py-1.5 rounded-full">
+                                נמצאו {filteredAndSortedBusinesses.length} עסקים
+                            </span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Two Column Layout */}
+                <div className="flex gap-6 mt-6">
+                    {/* Sidebar - Desktop Only */}
+                    <aside className="hidden lg:block w-72 flex-shrink-0">
+                        <div className="sticky top-32">
+                            <SidebarFilters
+                                cities={allCities}
+                                categories={allCategories}
+                                selectedCities={selectedCities}
+                                selectedCategories={selectedCategories}
+                                onCityToggle={handleCityToggle}
+                                onCategoryToggle={handleCategoryToggle}
+                                onClearAll={clearAllFilters}
+                                resultsCount={filteredAndSortedBusinesses.length}
+                                totalCount={businesses.length}
+                            />
+                        </div>
+                    </aside>
+
+                    {/* Business Grid */}
+                    <main className="flex-1 min-w-0">
+                        {isLoading ? (
+                            <div className="flex justify-center items-center h-64">
+                                <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
+                            </div>
+                        ) : filteredAndSortedBusinesses.length > 0 ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                                {filteredAndSortedBusinesses.map((business) =>
+                                    business && business.id ? (
+                                        <BusinessCard
+                                            key={business.id}
+                                            business={business}
+                                            onViewBusiness={handleViewBusiness}
+                                        />
+                                    ) : null
+                                )}
+                            </div>
+                        ) : (
+                            <div className="text-center py-16 px-6 bg-white rounded-3xl shadow-lg">
+                                <div className="text-6xl mb-4">🔍</div>
+                                <h3 className="text-2xl font-bold text-gray-700 mb-3">
+                                    {hasActiveFilters ? 'לא נמצאו עסקים התואמים לחיפוש' : 'אין עסקים להצגה'}
+                                </h3>
+                                <p className="text-gray-500 mb-6">
+                                    {hasActiveFilters ? 'נסה לשנות את הסינון או לחפש משהו אחר' : 'העסקים הראשונים יופיעו כאן בקרוב'}
+                                </p>
+                                {hasActiveFilters && (
+                                    <button 
+                                        onClick={clearAllFilters} 
+                                        className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold transition-colors"
+                                    >
+                                        נקה סינונים
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+            </div>
+
+            {/* Mobile Filters Sheet */}
+            <Sheet open={showMobileFilters} onOpenChange={setShowMobileFilters}>
+                <SheetContent side="right" className="w-full sm:w-96 p-0">
+                    <SheetHeader className="p-4 border-b">
+                        <SheetTitle>סינון עסקים</SheetTitle>
+                    </SheetHeader>
+                    <div className="p-4">
+                        <SidebarFilters
+                            cities={allCities}
+                            categories={allCategories}
+                            selectedCities={selectedCities}
+                            selectedCategories={selectedCategories}
+                            onCityToggle={handleCityToggle}
+                            onCategoryToggle={handleCategoryToggle}
+                            onClearAll={clearAllFilters}
+                            resultsCount={filteredAndSortedBusinesses.length}
+                            totalCount={businesses.length}
+                        />
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </div>
+    );
+}

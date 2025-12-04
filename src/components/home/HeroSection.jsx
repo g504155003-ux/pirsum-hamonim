@@ -1,0 +1,57 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { ArrowLeft } from 'lucide-react';
+
+export default function HeroSection() {
+    return (
+        <div className="relative bg-gradient-to-br from-purple-700 via-purple-600 to-purple-800 rounded-3xl overflow-hidden mb-6">
+            {/* Background Elements */}
+            <div className="absolute inset-0">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-400/20 rounded-full blur-[80px]"></div>
+                <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-400/30 rounded-full blur-[60px]"></div>
+            </div>
+
+            <div className="relative z-10 px-6 py-10 md:py-14 text-center">
+                {/* Logo */}
+                <div className="mb-4">
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/cadeb50da_-removebg-preview.png" 
+                        alt="פרסום המונים" 
+                        className="mx-auto h-24 md:h-32 object-contain drop-shadow-xl"
+                    />
+                </div>
+
+                {/* Headline */}
+                <h1 className="text-2xl md:text-4xl font-black text-white mb-3">
+                    מאגר העסקים החרדיים
+                </h1>
+
+                {/* Subtitle */}
+                <p className="text-base md:text-lg text-purple-100 max-w-xl mx-auto mb-6">
+                    מחפשים בעלי מקצוע מהקהילה? כאן תמצאו עסקים ונותני שירות איכותיים במקום אחד
+                </p>
+
+                {/* CTA for Business Owners */}
+                <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+                    <span className="text-white text-sm">בעל עסק?</span>
+                    <Link to={createPageUrl("Dashboard")}>
+                        <button className="bg-yellow-400 hover:bg-yellow-300 text-purple-900 px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
+                            הצטרף אלינו
+                            <ArrowLeft className="h-4 w-4" />
+                        </button>
+                    </Link>
+                </div>
+
+                {/* Promo Badge */}
+                <div className="mt-4 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-purple-800 px-4 py-2 rounded-full font-bold text-xs md:text-sm shadow-lg">
+                    <span className="flex h-2 w-2 relative">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    <span>🎁 100 העסקים הראשונים - 3 חודשים חינם! ואח"כ רק ב-13 ₪ לחודש</span>
+                </div>
+            </div>
+        </div>
+    );
+}

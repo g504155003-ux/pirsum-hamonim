@@ -1,0 +1,301 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, MapPin, X } from 'lucide-react';
+import { Checkbox } from "@/components/ui/checkbox";
+
+const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
+
+// פונקציה לנרמול טקסט - הסרת רווחים, מקפים ותווים מיוחדים
+const normalizeText = (text) => {
+    if (!text) return '';
+    return text.toLowerCase()
+        .replace(/\s+/g, '')  // הסרת כל הרווחים
+        .replace(/-/g, '')    // הסרת מקפים
+        .replace(/'/g, '')    // הסרת גרשיים
+        .replace(/"/g, '');   // הסרת גרשיים כפולים
+};
+
+// פונקציה לבדיקה אם טקסט מכיל חיפוש (מתעלמת מרווחים ומקפים)
+const textContainsSearch = (text, search) => {
+    const normalizedText = normalizeText(text);
+    const normalizedSearch = normalizeText(search);
+    return normalizedText.includes(normalizedSearch);
+};
+
+export default function CityAutocomplete({ selectedLocations, onChange }) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [suggestions, setSuggestions] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [showDropdown, setShowDropdown] = useState(false);
+    const [error, setError] = useState('');
+    const [allCities, setAllCities] = useState([]);
+    const dropdownRef = useRef(null);
+    const inputRef = useRef(null);
+
+    // טעינת כל הערים פעם אחת בעת טעינת הקומפוננטה
+    useEffect(() => {
+        const fetchAllCities = async () => {
+            try {
+                // מבקש את כל הערים (עד 10000) כדי לעשות סינון לוקלי
+                const response = await fetch(
+                    'https://data.gov.il/api/3/action/datastore_search?resource_id=5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=10000'
+                );
+                
+                if (!response.ok) {
+                    throw new Error('שגיאה בטעינת רשימת הערים');
+                }
+
+                const data = await response.json();
+                
+                if (data.success && data.result && data.result.records) {
+                    // שמירת כל שמות הערים הייחודיים
+                    const cityNames = data.result.records
+                        .map(record => record.שם_ישוב)
+                        .filter(name => name && typeof name === 'string')
+                        .filter((name, index, self) => self.indexOf(name) === index); // הסרת כפילויות
+                    
+                    setAllCities(cityNames);
+                }
+            } catch (err) {
+                console.error('Error fetching all cities:', err);
+                // אם נכשל - ניתן להמשיך עם חיפוש רגיל דרך ה-API
+            }
+        };
+
+        fetchAllCities();
+    }, []);
+
+    // סגירת dropdown בלחיצה מחוץ לאלמנט
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+                inputRef.current && !inputRef.current.contains(event.target)) {
+                setShowDropdown(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // סינון ערים לפי חיפוש
+    useEffect(() => {
+        const searchCities = async () => {
+            // בדיקה שהמשתמש הקליד לפחות 3 אותיות
+            if (searchTerm.length < 3) {
+                setSuggestions([]);
+                setShowDropdown(false);
+                return;
+            }
+
+            setIsLoading(true);
+            setError('');
+
+            try {
+                let cityNames = [];
+
+                // אם יש לנו את כל הערים בזיכרון - נשתמש בהן
+                if (allCities.length > 0) {
+                    // סינון לוקלי חכם - מתעלם מרווחים ומקפים
+                    cityNames = allCities.filter(cityName => 
+                        textContainsSearch(cityName, searchTerm)
+                    );
+                } else {
+                    // אחרת - חיפוש דרך ה-API
+                    const response = await fetch(
+                        `https://data.gov.il/api/3/action/datastore_search?resource_id=5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=100&q=${encodeURIComponent(searchTerm)}`
+                    );
+                    
+                    if (!response.ok) {
+                        throw new Error('שגיאה בחיפוש ערים');
+                    }
+
+                    const data = await response.json();
+                    
+                    if (data.success && data.result && data.result.records) {
+                        cityNames = data.result.records
+                            .map(record => record.שם_ישוב)
+                            .filter(name => name && typeof name === 'string')
+                            .filter((name, index, self) => self.indexOf(name) === index)
+                            .filter(name => textContainsSearch(name, searchTerm));
+                    }
+                }
+
+                // מיון התוצאות לפי רלוונטיות
+                const normalizedSearch = normalizeText(searchTerm);
+                cityNames.sort((a, b) => {
+                    const aNormalized = normalizeText(a);
+                    const bNormalized = normalizeText(b);
+                    
+                    // עדיפות ראשונה: ערים שמתחילות במילת החיפוש (אחרי נרמול)
+                    const aStartsWith = aNormalized.startsWith(normalizedSearch);
+                    const bStartsWith = bNormalized.startsWith(normalizedSearch);
+                    
+                    if (aStartsWith && !bStartsWith) return -1;
+                    if (!aStartsWith && bStartsWith) return 1;
+                    
+                    // עדיפות שנייה: ערים קצרות יותר (יותר רלוונטיות)
+                    const lengthDiff = a.length - b.length;
+                    if (lengthDiff !== 0) return lengthDiff;
+                    
+                    // אחרת מיון אלפביתי
+                    return a.localeCompare(b, 'he');
+                });
+
+                // הגבלה ל-10 תוצאות
+                cityNames = cityNames.slice(0, 10);
+                
+                if (cityNames.length === 0) {
+                    setError('לא נמצאו ערים מתאימות');
+                }
+                
+                setSuggestions(cityNames);
+                setShowDropdown(true);
+            } catch (err) {
+                console.error('Error searching cities:', err);
+                setError('שגיאה בחיפוש ערים');
+                setSuggestions([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        const debounceTimer = setTimeout(searchCities, 300);
+        return () => clearTimeout(debounceTimer);
+    }, [searchTerm, allCities]);
+
+    const handleSelectCity = (city) => {
+        if (!selectedLocations.includes(city)) {
+            onChange([...selectedLocations, city]);
+        }
+        setSearchTerm('');
+        setSuggestions([]);
+        setShowDropdown(false);
+    };
+
+    const handleRemoveLocation = (location) => {
+        onChange(selectedLocations.filter(loc => loc !== location));
+    };
+
+    const handleToggleRegion = (region, isChecked) => {
+        if (isChecked) {
+            if (!selectedLocations.includes(region)) {
+                onChange([...selectedLocations, region]);
+            }
+        } else {
+            onChange(selectedLocations.filter(loc => loc !== region));
+        }
+    };
+
+    return (
+        <div className="space-y-4">
+            {/* חיפוש ערים - עכשיו ראשון */}
+            <div>
+                <Label className="text-sm font-medium mb-2 block">חיפוש ערים ספציפיות</Label>
+                <p className="text-xs text-gray-600 mb-2">
+                    מתאים לחנויות או אנשי מקצוע שצריך לבוא אליהם פיזית
+                </p>
+                <div className="relative p-4 border rounded-md bg-blue-50">
+                    <div className="relative">
+                        <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                            ref={inputRef}
+                            placeholder="הקלד לפחות 3 אותיות משם העיר..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
+                            className="pr-10 bg-white"
+                        />
+                        {isLoading && (
+                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-purple-600" />
+                        )}
+                    </div>
+
+                    {/* Dropdown עם תוצאות */}
+                    {showDropdown && (suggestions.length > 0 || error) && (
+                        <div 
+                            ref={dropdownRef}
+                            className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto"
+                        >
+                            {error && (
+                                <div className="p-3 text-sm text-gray-500 text-center">
+                                    {error}
+                                </div>
+                            )}
+                            {suggestions.map((city, index) => (
+                                <button
+                                    key={index}
+                                    type="button"
+                                    onClick={() => handleSelectCity(city)}
+                                    className="w-full text-right px-4 py-2 hover:bg-purple-50 transition-colors border-b last:border-b-0 flex items-center gap-2"
+                                    disabled={selectedLocations.includes(city)}
+                                >
+                                    <MapPin className="w-4 h-4 text-purple-600 flex-shrink-0" />
+                                    <span className={selectedLocations.includes(city) ? 'text-gray-400' : 'text-gray-800'}>
+                                        {city}
+                                    </span>
+                                    {selectedLocations.includes(city) && (
+                                        <span className="mr-auto text-xs text-gray-500">(נבחר)</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    <p className="text-xs text-gray-500 mt-2">
+                        💡 הקלד לפחות 3 אותיות כדי לחפש עיר. החיפוש מתעלם מרווחים (למשל: "תלאביב" ימצא "תל אביב").
+                    </p>
+                </div>
+            </div>
+
+            {/* בחירת אזורים - עכשיו שני */}
+            <div>
+                <Label className="text-sm font-medium mb-2 block">אזורים גיאוגרפיים</Label>
+                <p className="text-xs text-gray-600 mb-2">
+                    מתאים לנותני שירות שפועלים באזור סביבה מסוים ולא דווקא בעיר ספציפית
+                </p>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md bg-blue-50">
+                    {REGIONS.map(region => (
+                        <div key={region} className="flex items-center space-x-2 space-x-reverse">
+                            <Checkbox 
+                                id={`region-${region}`}
+                                checked={selectedLocations.includes(region)}
+                                onCheckedChange={(checked) => handleToggleRegion(region, checked)}
+                            />
+                            <Label htmlFor={`region-${region}`} className="text-sm font-medium cursor-pointer">
+                                {region}
+                                {region === 'ארצי' && <span className="text-xs text-gray-500 mr-1">(למשל: עסקים מקוונים)</span>}
+                            </Label>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* הצגת מיקומים שנבחרו */}
+            {selectedLocations.length > 0 && (
+                <div>
+                    <Label className="text-sm font-medium mb-2 block">מיקומים שנבחרו:</Label>
+                    <div className="flex flex-wrap gap-2">
+                        {selectedLocations.map((location, index) => (
+                            <Badge 
+                                key={index} 
+                                variant={REGIONS.includes(location) ? "default" : "secondary"} 
+                                className="text-sm px-3 py-1 flex items-center gap-1"
+                            >
+                                {location}
+                                <button 
+                                    type="button"
+                                    onClick={() => handleRemoveLocation(location)}
+                                    className="mr-1 hover:text-red-700 transition-colors"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </Badge>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

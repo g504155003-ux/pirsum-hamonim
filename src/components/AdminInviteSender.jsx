@@ -1,0 +1,378 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Mail, History, ChevronDown, ChevronUp, Phone, Download } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { createPageUrl } from '@/utils';
+import { format } from 'date-fns';
+import { he } from 'date-fns/locale';
+
+export default function AdminInviteSender() {
+    const [invites, setInvites] = useState([{ businessName: '', email: '', phone: '', alreadySent: false }]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [results, setResults] = useState([]);
+    const [sentInvites, setSentInvites] = useState([]);
+    const [showHistory, setShowHistory] = useState(false);
+
+    useEffect(() => {
+        loadSentInvites();
+    }, []);
+
+    const loadSentInvites = async () => {
+        const invitesList = await base44.entities.BusinessInvite.list('-sent_date');
+        setSentInvites(invitesList || []);
+    };
+
+    const checkIfAlreadySent = (email) => {
+        return sentInvites.some(inv => inv.email.toLowerCase() === email.toLowerCase());
+    };
+
+    const downloadAsCSV = () => {
+        if (sentInvites.length === 0) return;
+        
+        const headers = ['שם העסק', 'כתובת מייל', 'טלפון', 'תאריך שליחה'];
+        const rows = sentInvites.map(inv => [
+            inv.business_name,
+            inv.email,
+            inv.phone || '',
+            format(new Date(inv.sent_date), 'dd/MM/yyyy HH:mm', { locale: he })
+        ]);
+        
+        const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `היסטוריית_הזמנות_${format(new Date(), 'dd-MM-yyyy')}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
+    const handleChange = (index, field, value) => {
+        const newInvites = [...invites];
+        newInvites[index][field] = value;
+        
+        if (field === 'email') {
+            newInvites[index].alreadySent = checkIfAlreadySent(value);
+        }
+        
+        setInvites(newInvites);
+    };
+
+    const addRow = () => {
+        setInvites([...invites, { businessName: '', email: '', phone: '', alreadySent: false }]);
+    };
+
+    const removeRow = (index) => {
+        if (invites.length > 1) {
+            setInvites(invites.filter((_, i) => i !== index));
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setResults([]);
+
+        const validInvites = invites.filter(inv => inv.businessName.trim() && inv.email.trim());
+        
+        if (validInvites.length === 0) {
+            setResults([{ success: false, message: 'לא הוזנו פרטים תקינים' }]);
+            setIsLoading(false);
+            return;
+        }
+
+        const newResults = [];
+
+        for (const invite of validInvites) {
+            try {
+                await sendEmailViaResend({
+                    to: invite.email,
+                    subject: `${invite.businessName} - הזמנה להצטרף לפרסום המונים`,
+                    html: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto;">
+                            <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 40px 30px; border-radius: 20px 20px 0 0; text-align: center;">
+                                <h1 style="color: white; margin: 0; font-size: 28px;">🚀 פרסום המונים</h1>
+                                <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
+                            </div>
+                            
+                            <div style="background: white; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
+                                <h2 style="color: #1f2937; margin-top: 0;">שלום ${invite.businessName}! 👋</h2>
+                                
+                                <p style="color: #4b5563; font-size: 16px;">
+                                    אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - פלטפורמה חדשנית לפרסום עסקים בציבור החרדי.
+                                </p>
+                                
+                                <div style="background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%); border-radius: 16px; padding: 24px; margin: 24px 0; border: 2px solid #d8b4fe;">
+                                    <h3 style="color: #7c3aed; margin-top: 0;">💡 איך זה עובד?</h3>
+                                    <ul style="color: #6b7280; padding-right: 20px; margin: 0;">
+                                        <li style="margin-bottom: 12px;">אתם שולחים פרסום, מתוך מערכת האתר, ל-7 אנשי קשר בחודש</li>
+                                        <li style="margin-bottom: 12px;">בתמורה - העסק שלכם מוצג באתר ומקבל חשיפה</li>
+                                        <li style="margin-bottom: 12px;">קהילה של עסקים חרדיים שמפרסמים אחד את השני</li>
+                                    </ul>
+                                </div>
+                                
+                                <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
+                                    <p style="color: #92400e; font-size: 15px; margin: 0; font-weight: bold;">
+                                        🎁 100 העסקים הראשונים מקבלים 3 חודשים חינם!
+                                    </p>
+                                </div>
+                                
+                                <h3 style="color: #1f2937;">✨ מה תקבלו?</h3>
+                                <ul style="color: #6b7280; padding-right: 20px;">
+                                    <li style="margin-bottom: 8px;">דף עסק מעוצב באתר</li>
+                                    <li style="margin-bottom: 8px;">חשיפה לקהל היעד שלכם</li>
+                                    <li style="margin-bottom: 8px;">אפשרות קבלת פניות מלקוחות</li>
+                                    <li style="margin-bottom: 8px;">שיווק בעלות מינימלית (רק 13₪ לחודש לאחר תקופת החינם)</li>
+                                </ul>
+                                
+                                <div style="text-align: center; margin: 32px 0;">
+                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); color: white; padding: 18px 40px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">
+                                        הצטרפו עכשיו בחינם! 🎉
+                                    </a>
+                                </div>
+                                
+                                <div style="text-align: center; margin: 24px 0;">
+                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                        👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #f9fafb; padding: 20px 30px; border-radius: 0 0 20px 20px; border: 1px solid #e5e7eb; border-top: none; text-align: center;">
+                                <p style="color: #9ca3af; font-size: 12px; margin: 0;">
+                                    פרסום המונים - לעסקים חרדיים | 
+                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #8b5cf6;">קראו עוד</a> | 
+                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #8b5cf6;">צרו קשר</a>
+                                </p>
+                            </div>
+                        </div>
+                    `,
+                    from_name: 'פרסום המונים'
+                });
+
+                // שמור בהיסטוריה
+                await base44.entities.BusinessInvite.create({
+                    business_name: invite.businessName,
+                    email: invite.email,
+                    phone: invite.phone || '',
+                    sent_date: new Date().toISOString()
+                });
+                
+                newResults.push({ 
+                    success: true, 
+                    message: `✅ נשלח בהצלחה ל-${invite.businessName} (${invite.email})` 
+                });
+            } catch (err) {
+                console.error(`Failed to send to ${invite.email}:`, err);
+                newResults.push({ 
+                    success: false, 
+                    message: `❌ שגיאה בשליחה ל-${invite.businessName} (${invite.email})` 
+                });
+            }
+        }
+
+        setResults(newResults);
+        
+        // נקה את הטופס אם כל השליחות הצליחו
+        const allSuccess = newResults.every(r => r.success);
+        if (allSuccess) {
+            setInvites([{ businessName: '', email: '', phone: '', alreadySent: false }]);
+        }
+        
+        // רענן את ההיסטוריה
+        await loadSentInvites();
+        
+        setIsLoading(false);
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-3">
+                    <Mail className="w-6 h-6 text-purple-600" />
+                    שליחת הזמנות לעסקים
+                </CardTitle>
+                <CardDescription>
+                    שלח הזמנות מעוצבות לעסקים ונותני שירות להצטרף לפרסום המונים
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-3">
+                        <div className="grid grid-cols-12 gap-2 text-sm font-semibold text-gray-700">
+                            <div className="col-span-4">שם העסק</div>
+                            <div className="col-span-4">כתובת מייל</div>
+                            <div className="col-span-3">טלפון (לבירורים)</div>
+                            <div className="col-span-1"></div>
+                        </div>
+                        
+                        {invites.map((invite, index) => (
+                            <div key={index} className="space-y-1">
+                                <div className="grid grid-cols-12 gap-2 items-center">
+                                    <Input
+                                        placeholder="שם העסק..."
+                                        value={invite.businessName}
+                                        onChange={(e) => handleChange(index, 'businessName', e.target.value)}
+                                        className="col-span-4"
+                                        disabled={isLoading}
+                                    />
+                                    <div className="col-span-4 relative">
+                                        <Input
+                                            type="email"
+                                            placeholder="email@example.com"
+                                            value={invite.email}
+                                            onChange={(e) => handleChange(index, 'email', e.target.value)}
+                                            className={`${invite.alreadySent ? 'border-orange-400 bg-orange-50' : ''}`}
+                                            style={{ direction: 'ltr', textAlign: 'left' }}
+                                            disabled={isLoading}
+                                        />
+                                    </div>
+                                    <Input
+                                        type="tel"
+                                        placeholder="050-1234567"
+                                        value={invite.phone}
+                                        onChange={(e) => handleChange(index, 'phone', e.target.value)}
+                                        className="col-span-3"
+                                        style={{ direction: 'ltr', textAlign: 'left' }}
+                                        disabled={isLoading}
+                                    />
+                                    <div className="col-span-1 flex justify-center">
+                                        {invites.length > 1 && (
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => removeRow(index)}
+                                                disabled={isLoading}
+                                            >
+                                                <Trash2 className="w-4 h-4 text-red-500" />
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                                {invite.alreadySent && (
+                                    <p className="text-orange-600 text-xs flex items-center gap-1">
+                                        <AlertCircle className="w-3 h-3" />
+                                        כתובת זו כבר קיבלה הזמנה בעבר
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={addRow}
+                        disabled={isLoading}
+                        className="w-full"
+                    >
+                        <Plus className="w-4 h-4 ml-2" />
+                        הוסף שורה
+                    </Button>
+                    
+                    <Button
+                        type="submit"
+                        disabled={isLoading}
+                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3"
+                    >
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="animate-spin ml-2" />
+                                שולח הזמנות...
+                            </>
+                        ) : (
+                            <>
+                                <Send className="w-5 h-5 ml-2" />
+                                שלח הזמנות
+                            </>
+                        )}
+                    </Button>
+                    
+                    {results.length > 0 && (
+                        <div className="space-y-2 mt-4">
+                            {results.map((result, index) => (
+                                <div 
+                                    key={index} 
+                                    className={`p-3 rounded-lg flex items-center gap-2 ${
+                                        result.success 
+                                            ? 'bg-green-50 border border-green-200 text-green-800' 
+                                            : 'bg-red-50 border border-red-200 text-red-800'
+                                    }`}
+                                >
+                                    {result.success ? (
+                                        <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                                    ) : (
+                                        <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                                    )}
+                                    <span className="text-sm">{result.message}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </form>
+
+                {/* היסטוריית שליחות */}
+                <div className="mt-6 border-t pt-4">
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="ghost"
+                            onClick={() => setShowHistory(!showHistory)}
+                            className="flex-1 flex items-center justify-between"
+                        >
+                            <div className="flex items-center gap-2">
+                                <History className="w-5 h-5" />
+                                <span>היסטוריית הזמנות ({sentInvites.length})</span>
+                            </div>
+                            {showHistory ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        </Button>
+                        {sentInvites.length > 0 && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={downloadAsCSV}
+                                className="flex items-center gap-1"
+                            >
+                                <Download className="w-4 h-4" />
+                                הורד כ-Excel
+                            </Button>
+                        )}
+                    </div>
+                    
+                    {showHistory && (
+                        <div className="mt-4 space-y-2 max-h-64 overflow-y-auto">
+                            {sentInvites.length === 0 ? (
+                                <p className="text-gray-500 text-center text-sm py-4">אין הזמנות שנשלחו עדיין</p>
+                            ) : (
+                                sentInvites.map((inv, index) => (
+                                    <div key={index} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+                                        <div>
+                                            <p className="font-medium text-gray-800">{inv.business_name}</p>
+                                            <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
+                                            {inv.phone && (
+                                                <p className="text-sm text-purple-600 flex items-center gap-1 mt-1">
+                                                    <Phone className="w-3 h-3" />
+                                                    <span style={{ direction: 'ltr' }}>{inv.phone}</span>
+                                                </p>
+                                            )}
+                                        </div>
+                                        <Badge variant="outline" className="text-xs">
+                                            {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
+                                        </Badge>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}

@@ -1,0 +1,875 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { verifyEmail } from '@/functions/verifyEmail';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { createPageUrl } from '@/utils';
+import EmailPreview from '@/components/EmailPreview';
+import { Progress } from '@/components/ui/progress';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { differenceInDays, addDays, format } from 'date-fns';
+import { he } from 'date-fns/locale';
+
+const MINIMUM_RECIPIENTS = 7;
+const MONTHS_TO_BLOCK = 3;
+
+export default function PromotionSender({ user, business, onPromotionSent, isNewBusiness = false, onPromotionSuccess }) {
+    const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
+    const [extraRecipientsChoice, setExtraRecipientsChoice] = useState(null);
+    const [showChoiceDialog, setShowChoiceDialog] = useState(false);
+    const [showEmailPreview, setShowEmailPreview] = useState(false);
+    const [showConvertDialog, setShowConvertDialog] = useState(false);
+    
+    // סטטוס אימות מיילים
+    const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
+    const [sendingProgress, setSendingProgress] = useState({ current: 0, total: 0, phase: '' });
+
+    const minRecipients = isNewBusiness ? 1 : 1;
+
+    useEffect(() => {
+        if (isNewBusiness && business && business.pending_recipients_to_send && business.pending_recipients_to_send.length > 0) {
+            // אם יש פחות מ-7, השלם עם תיבות ריקות
+            const existingRecipients = business.pending_recipients_to_send;
+            const paddedRecipients = [...existingRecipients];
+            while (paddedRecipients.length < MINIMUM_RECIPIENTS) {
+                paddedRecipients.push('');
+            }
+            setRecipients(paddedRecipients);
+        }
+    }, [isNewBusiness, business]);
+
+    const getRecipientsHistory = () => {
+        return business?.recipients_history || [];
+    };
+
+    const isEmailBlocked = (email) => {
+        const history = getRecipientsHistory();
+        const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
+        
+        if (!emailHistory) return false;
+        
+        const sentDate = new Date(emailHistory.sent_date);
+        const monthsAgo = new Date();
+        monthsAgo.setMonth(monthsAgo.getMonth() - MONTHS_TO_BLOCK);
+        
+        return sentDate > monthsAgo;
+    };
+
+    const getBlockedUntilDate = (email) => {
+        const history = getRecipientsHistory();
+        const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
+        
+        if (!emailHistory) return null;
+        
+        const sentDate = new Date(emailHistory.sent_date);
+        const blockedUntil = new Date(sentDate);
+        blockedUntil.setMonth(blockedUntil.getMonth() + MONTHS_TO_BLOCK);
+        
+        return blockedUntil;
+    };
+
+    const handleRecipientChange = (index, value) => {
+        const newRecipients = [...recipients];
+        newRecipients[index] = value;
+        setRecipients(newRecipients);
+        setError('');
+        setSuccessMessage('');
+    };
+
+    const handlePaste = (index, e) => {
+        const pastedText = e.clipboardData.getData('text');
+        
+        // פיצול הטקסט המודבק לפי שורות, פסיקים, נקודה-פסיק או רווחים
+        const pastedEmails = pastedText
+            .split(/[\n,;\s]+/)
+            .map(email => email.trim())
+            .filter(email => email.length > 0);
+        
+        if (pastedEmails.length > 1) {
+            e.preventDefault();
+            
+            const newRecipients = [...recipients];
+            
+            // מחליף את השורה הנוכחית במייל הראשון
+            newRecipients[index] = pastedEmails[0];
+            
+            // מוסיף את שאר המיילים
+            for (let i = 1; i < pastedEmails.length; i++) {
+                newRecipients.splice(index + i, 0, pastedEmails[i]);
+            }
+            
+            setRecipients(newRecipients);
+        }
+    };
+
+    const addRecipient = () => {
+        setRecipients([...recipients, '']);
+    };
+
+    const removeRecipient = (index) => {
+        if (recipients.length > 1) {
+            setRecipients(recipients.filter((_, i) => i !== index));
+        }
+    };
+
+    const validateEmails = () => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const validEmails = [];
+        const errors = [];
+        const seenEmails = new Set();
+
+        for (let i = 0; i < recipients.length; i++) {
+            const email = recipients[i].trim();
+            
+            if (email === '') {
+                continue;
+            }
+
+            if (!emailRegex.test(email)) {
+                errors.push(`כתובת ${i + 1}: פורמט מייל לא תקין`);
+                continue;
+            }
+
+            if (seenEmails.has(email.toLowerCase())) {
+                errors.push(`כתובת ${i + 1}: מייל כפול בשליחה זו`);
+                continue;
+            }
+
+            if (isEmailBlocked(email)) {
+                const blockedUntil = getBlockedUntilDate(email);
+                const daysRemaining = differenceInDays(blockedUntil, new Date());
+                errors.push(`כתובת ${i + 1}: שלחת לכתובת זו לפני פחות מ-${MONTHS_TO_BLOCK} חודשים (נותרו ${daysRemaining} ימים)`);
+                continue;
+            }
+
+            seenEmails.add(email.toLowerCase());
+            validEmails.push(email);
+        }
+
+        return { validEmails, errors };
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        const { validEmails, errors } = validateEmails();
+
+        if (errors.length > 0) {
+            setError(errors.join('\n'));
+            return;
+        }
+
+        if (validEmails.length === 0) {
+            setError('לא הוזנו כתובות מייל תקינות');
+            return;
+        }
+
+        if (isNewBusiness) {
+            await handleNewBusinessSubmit(validEmails);
+        } else {
+            await handleExistingBusinessSubmit(validEmails);
+        }
+    };
+
+    const handleNewBusinessSubmit = async (validEmails) => {
+        setIsLoading(true);
+        setError('');
+        setEmailStatuses({});
+        setSendingProgress({ current: 0, total: validEmails.length, phase: 'מאמת כתובות מייל...' });
+
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
+
+            const verifiedEmails = [];
+            const invalidEmails = [];
+
+            // אימות כל כתובת מייל דרך MyEmailVerifier
+            for (let i = 0; i < validEmails.length; i++) {
+                const email = validEmails[i];
+                setSendingProgress({ current: i + 1, total: validEmails.length, phase: `מאמת מייל ${i + 1} מתוך ${validEmails.length}...` });
+                setEmailStatuses(prev => ({ ...prev, [email]: 'checking' }));
+
+                try {
+                    const result = await verifyEmail({ email });
+                    
+                    if (result?.data?.isValid) {
+                        verifiedEmails.push(email);
+                        setEmailStatuses(prev => ({ ...prev, [email]: 'delivered' }));
+                    } else {
+                        invalidEmails.push(email);
+                        setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
+                    }
+                } catch (verifyError) {
+                    console.error(`Failed to verify email ${email}:`, verifyError);
+                    // במקרה של שגיאה בבדיקה, נחשיב את המייל כלא תקין
+                    invalidEmails.push(email);
+                    setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
+                }
+            }
+
+            setSendingProgress({ current: validEmails.length, total: validEmails.length, phase: 'מסיים...' });
+
+            if (verifiedEmails.length === 0) {
+                setError('לא נמצאו כתובות מייל תקינות. אנא בדוק את הכתובות ונסה שוב.');
+                setIsLoading(false);
+                return;
+            }
+
+            const existingEmails = business?.pending_recipients_to_send || [];
+            const allEmailsSet = new Set([...existingEmails, ...verifiedEmails]);
+            const allEmails = Array.from(allEmailsSet);
+
+            const newHistory = allEmails.map(email => ({
+                email: email,
+                sent_date: today,
+                month: currentMonth
+            }));
+
+            if (onPromotionSuccess) {
+                onPromotionSuccess(allEmails, newHistory, allEmails.length);
+            }
+
+            const remaining = MINIMUM_RECIPIENTS - allEmails.length;
+            let successMsg = `✅ נשמרו ${verifiedEmails.length} מיילים תקינים`;
+            if (invalidEmails.length > 0) {
+                successMsg += ` (${invalidEmails.length} נפסלו - כתובות לא תקינות)`;
+            }
+            if (remaining > 0) {
+                successMsg += ` | נותרו עוד ${remaining} מיילים להשלמת הרישום.`;
+            } else {
+                successMsg += ` | העסק יישלח כעת לאישור המנהל.`;
+            }
+            
+            setSuccessMessage(successMsg);
+            setRecipients(['', '', '', '', '', '', '']);
+        } catch (err) {
+            setError('שגיאה בשמירת הכתובות. אנא נסה שוב.');
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+            setSendingProgress({ current: 0, total: 0, phase: '' });
+        }
+    };
+
+    const handleExistingBusinessSubmit = async (validEmails) => {
+        const currentCredits = business?.current_month_recipients_count || 0;
+        const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
+        const creditsFromThisBatch = Math.min(validEmails.length, remainingNeeded);
+        const extraCount = Math.max(0, validEmails.length - creditsFromThisBatch);
+        
+        if (extraCount > 0 && !business.promotion_choice_locked) {
+            setExtraRecipientsChoice({ validEmails, extraCount, creditsFromThisBatch });
+            setShowChoiceDialog(true);
+            return;
+        }
+
+        await sendPromotionEmails(validEmails, 'count_as_credit');
+    };
+
+    const handleChoiceConfirm = async (choice) => {
+        setShowChoiceDialog(false);
+        await sendPromotionEmails(extraRecipientsChoice.validEmails, choice);
+        setExtraRecipientsChoice(null);
+    };
+
+    const sendPromotionEmails = async (validEmails, extraChoice) => {
+        setIsLoading(true);
+        setError('');
+        setEmailStatuses({});
+        setSendingProgress({ current: 0, total: validEmails.length, phase: 'שולח ומאמת מיילים...' });
+
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
+
+            const businessUrl = `${window.location.origin}${createPageUrl("Home")}?businessId=${business.id}`;
+            const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
+
+            const emailResults = {};
+            const deliveredEmails = [];
+            const bouncedEmails = [];
+
+            // שלב 1: שליחת כל המיילים ובדיקת סטטוס
+            for (let i = 0; i < validEmails.length; i++) {
+                const email = validEmails[i];
+                setSendingProgress({ current: i + 1, total: validEmails.length, phase: `שולח מייל ${i + 1} מתוך ${validEmails.length}...` });
+                setEmailStatuses(prev => ({ ...prev, [email]: 'checking' }));
+
+                try {
+                    const result = await sendEmailViaResend({
+                        to: email,
+                        subject: `${user.full_name} שלח אליך המלצה על עסק: ${business.name}`,
+                        html: `
+                            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #8b5cf6;">שלום!</h2>
+                                <p>${user.full_name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                                
+                                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white;">
+                                    ${businessImage ? `
+                                        <div style="text-align: center; margin-bottom: 20px;">
+                                            <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
+                                        </div>
+                                    ` : ''}
+                                    <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
+                                    <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
+                                    ${business.locations && business.locations.length > 0 ? `
+                                        <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
+                                    ` : ''}
+                                </div>
+                                
+                                <div style="text-align: center; margin: 32px 0;">
+                                    <a href="${businessUrl}" style="background: #8b5cf6; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                        לחץ כאן לצפייה בעסק
+                                    </a>
+                                </div>
+                                
+                                <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
+                                        "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
+                                        כל בעל עסק מקדם את הפלטפורמה ל-7 אנשי קשר בחודש, ובתמורה - העסק שלו מופיע באתר ומקבל חשיפה.
+                                    </p>
+                                    <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                        <strong>✨ מיזם חדש!</strong> זהו פרויקט חדש שמתחיל עכשיו, ואנחנו שמחים שאתם חלק ממנו.
+                                    </p>
+                                    <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                        <strong>אם אתם בעלי עסק:</strong> תוכלו לפרסם את העסק שלכם בחינם (100 העסקים הראשונים) ולקבל חשיפה.
+                                    </p>
+                                    <div style="text-align: center; margin: 12px 0;">
+                                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                            👉 לחץ כאן להצטרפות לפרסום המונים
+                                        </a>
+                                    </div>
+                                    <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
+                                        <strong>אם אתם צרכנים:</strong> תוכלו למצוא מגוון עסקים חרדיים איכותיים במקום אחד, לגלות שירותים חדשים ולתמוך בעסקים מהקהילה.
+                                    </p>
+                                    <div style="text-align: center; margin: 12px 0;">
+                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                            🏪 לחץ כאן לצפייה בכל העסקים
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
+                                    <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
+                                        💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-${user.full_name} (בעל העסק), ולא לצוות "פרסום המונים".
+                                    </p>
+                                </div>
+                                
+                                <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
+                                    קיבלת מייל זה כי ${user.full_name} חשב שזה יעניין אותך. 
+                                    אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${user.full_name}.
+                                </p>
+                            </div>
+                        `,
+                        from_name: 'פרסום המונים',
+                        reply_to: user.email
+                    });
+
+                    // בדיקת התוצאה
+                    if (result?.data?.success && result?.data?.status !== 'bounced') {
+                        emailResults[email] = 'delivered';
+                        deliveredEmails.push(email);
+                    } else {
+                        emailResults[email] = 'bounced';
+                        bouncedEmails.push(email);
+                    }
+                    setEmailStatuses(prev => ({ ...prev, [email]: emailResults[email] }));
+
+                } catch (emailError) {
+                    console.error(`Failed to send email to ${email}:`, emailError);
+                    emailResults[email] = 'bounced';
+                    bouncedEmails.push(email);
+                    setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
+                }
+            }
+
+            setSendingProgress({ current: validEmails.length, total: validEmails.length, phase: 'מסיים...' });
+
+            // רק מיילים שהגיעו בהצלחה נחשבים
+            const successfulEmails = deliveredEmails;
+            const successCount = successfulEmails.length;
+
+            if (successCount === 0) {
+                setError('לא נשלחו מיילים בהצלחה. אנא בדוק את כתובות המייל ונסה שוב.');
+                setIsLoading(false);
+                return;
+            }
+
+            // חישוב זיכויים רק לפי מיילים מוצלחים
+            const currentCredits = business?.current_month_recipients_count || 0;
+            const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
+            
+            let creditsToAdd = Math.min(successCount, remainingNeeded);
+            let recipientsForPromotion = 0;
+            let recipientsToSave = 0;
+
+            const extraCount = successCount - creditsToAdd;
+            
+            if (extraCount > 0) {
+                if (extraChoice === 'use_now') {
+                    recipientsForPromotion = extraCount;
+                } else if (extraChoice === 'save_for_next') {
+                    recipientsToSave = extraCount;
+                } else {
+                    creditsToAdd = successCount;
+                }
+            }
+
+            const newHistory = successfulEmails.map(email => ({
+                email: email,
+                sent_date: today,
+                month: currentMonth
+            }));
+
+            const updatedHistory = [...getRecipientsHistory(), ...newHistory];
+
+            const newMonthRecipients = currentCredits + creditsToAdd;
+            const currentSaved = business.saved_recipients_for_next_month || 0;
+            
+            const updateData = {
+                recipients_history: updatedHistory,
+                current_month_recipients_count: newMonthRecipients,
+                total_recipients_sent: (business.total_recipients_sent || 0) + successCount,
+                promotion_recipients_count: (business.promotion_recipients_count || 0) + recipientsForPromotion,
+                saved_recipients_for_next_month: currentSaved + recipientsToSave
+            };
+
+            if (extraChoice === 'use_now' && extraCount > 0) {
+                updateData.promotion_choice_locked = true;
+            }
+
+            if (!business.current_month_start_date) {
+                updateData.current_month_start_date = today;
+            }
+
+            const updatedBusiness = await base44.entities.Business.update(business.id, updateData);
+
+            let successMsg = `✅ נשלחו בהצלחה ${successCount} מיילים`;
+            if (bouncedEmails.length > 0) {
+                successMsg += ` (${bouncedEmails.length} נכשלו - כתובות לא תקינות)`;
+            }
+            if (creditsToAdd > 0) {
+                successMsg += ` | ${creditsToAdd} זיכויים`;
+            }
+            if (recipientsForPromotion > 0) {
+                successMsg += ` | ${recipientsForPromotion} לקידום`;
+            }
+            if (recipientsToSave > 0) {
+                successMsg += ` | ${recipientsToSave} נשמרו לחודש הבא`;
+            }
+
+            setSuccessMessage(successMsg);
+            setRecipients(['', '', '', '', '', '', '']);
+            
+            if (onPromotionSent) {
+                onPromotionSent(updatedBusiness);
+            }
+
+        } catch (err) {
+            setError('שגיאה בשליחת הפרסום. אנא נסה שוב.');
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+            setSendingProgress({ current: 0, total: 0, phase: '' });
+        }
+    };
+
+    const currentCredits = business?.current_month_recipients_count || 0;
+    const savedCredits = business?.saved_recipients_for_next_month || 0;
+    const remainingForMonth = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
+
+    const getMonthEndDate = () => {
+        if (!business?.current_month_start_date) return null;
+        const startDate = new Date(business.current_month_start_date);
+        return addDays(startDate, 30);
+    };
+
+    const getDaysRemaining = () => {
+        const endDate = getMonthEndDate();
+        if (!endDate) return null;
+        return differenceInDays(endDate, new Date());
+    };
+
+    const monthEndDate = getMonthEndDate();
+    const daysRemaining = getDaysRemaining();
+
+    const handleConvertToPromotion = async () => {
+        setShowConvertDialog(false);
+        setIsLoading(true);
+        
+        try {
+            const currentPromotion = business.promotion_recipients_count || 0;
+            const updatedBusiness = await base44.entities.Business.update(business.id, {
+                saved_recipients_for_next_month: 0,
+                promotion_recipients_count: currentPromotion + savedCredits
+            });
+            
+            setSuccessMessage(`✅ הומרו ${savedCredits} נמענים שמורים לקידום העסק!`);
+            
+            if (onPromotionSent) {
+                onPromotionSent(updatedBusiness);
+            }
+        } catch (err) {
+            setError('שגיאה בהמרת הנמענים. אנא נסה שוב.');
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Card className="card-modern">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-3">
+                    <Send className="w-6 h-6 text-purple-600" />
+                    {isNewBusiness ? 'שלב הפרסום הראשוני' : 'שליחת פרסום חודשי'}
+                </CardTitle>
+                <CardDescription>
+                    {isNewBusiness 
+                        ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - ניתן לשמור בהדרגה`
+                        : 'שלח הזמנות לאנשי קשר שלך לצפייה בעסק - מייל אחד או יותר'
+                    }
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                {!isNewBusiness && business && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border-2 border-purple-200">
+                            <div className="flex items-center gap-2 mb-2">
+                                <CheckCircle className="w-5 h-5 text-purple-600" />
+                                <p className="text-sm font-semibold text-purple-900">זיכויים החודש</p>
+                            </div>
+                            <p className="text-3xl font-bold text-purple-600">{currentCredits}</p>
+                            {remainingForMonth > 0 && (
+                                <p className="text-xs text-purple-700 mt-1">נותרו עוד {remainingForMonth}</p>
+                            )}
+                        </div>
+
+                        <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl border-2 border-blue-200">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Users className="w-5 h-5 text-blue-600" />
+                                <p className="text-sm font-semibold text-blue-900">נמענים שמורים</p>
+                            </div>
+                            <p className="text-3xl font-bold text-blue-600">{savedCredits}</p>
+                            <p className="text-xs text-blue-700 mt-1">לחודש הבא</p>
+                        </div>
+
+                        <div className={`p-4 rounded-xl border-2 ${
+                            daysRemaining && daysRemaining <= 7 
+                                ? 'bg-gradient-to-br from-red-50 to-red-100 border-red-200' 
+                                : 'bg-gradient-to-br from-green-50 to-green-100 border-green-200'
+                        }`}>
+                            <div className="flex items-center gap-2 mb-2">
+                                <Calendar className="w-5 h-5 text-gray-700" />
+                                <p className="text-sm font-semibold text-gray-900">סיום חודש</p>
+                            </div>
+                            {monthEndDate && daysRemaining !== null ? (
+                                <>
+                                    <p className={`text-3xl font-bold ${daysRemaining <= 7 ? 'text-red-600' : 'text-green-600'}`}>
+                                        {daysRemaining} ימים
+                                    </p>
+                                    <p className="text-xs text-gray-700 mt-1">
+                                        {format(monthEndDate, 'd בMMMM', { locale: he })}
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-sm text-gray-600">טרם התחיל</p>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {!isNewBusiness && savedCredits > 0 && (
+                    <div className="bg-gradient-to-r from-purple-100 to-blue-100 border-2 border-purple-300 rounded-xl p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="font-semibold text-purple-900">יש לך {savedCredits} נמענים שמורים לחודש הבא</p>
+                                <p className="text-sm text-purple-700">תוכל להמיר אותם לקידום העסק שלך עכשיו במקום לשמור</p>
+                            </div>
+                            <Button
+                                onClick={() => setShowConvertDialog(true)}
+                                className="bg-purple-600 hover:bg-purple-700 text-white"
+                            >
+                                <ArrowUpCircle className="w-4 h-4 ml-2" />
+                                המר לקידום
+                            </Button>
+                        </div>
+                    </div>
+                )}
+
+                {isNewBusiness && (
+                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-300">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-semibold text-purple-900 mb-1">התקדמות הרישום</p>
+                                <p className="text-3xl font-bold text-purple-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
+                            </div>
+                            <div className="text-left">
+                                {currentCredits >= MINIMUM_RECIPIENTS ? (
+                                    <div className="flex items-center gap-2 text-green-600">
+                                        <CheckCircle className="w-8 h-8" />
+                                        <span className="font-bold">מוכן לאישור!</span>
+                                    </div>
+                                ) : (
+                                    <p className="text-purple-700 font-semibold">
+                                        נותרו עוד {MINIMUM_RECIPIENTS - currentCredits} מיילים
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="mt-4 bg-white/50 rounded-lg h-3 overflow-hidden">
+                            <div 
+                                className="bg-gradient-to-r from-purple-500 to-purple-600 h-full transition-all duration-500"
+                                style={{ width: `${Math.min((currentCredits / MINIMUM_RECIPIENTS) * 100, 100)}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                <Button
+                    variant="outline"
+                    onClick={() => setShowEmailPreview(true)}
+                    className="w-full border-purple-300 text-purple-700 hover:bg-purple-50"
+                >
+                    <Eye className="w-5 h-5 ml-2" />
+                    תצוגה מקדימה של המייל הפרסומי
+                </Button>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-3">
+                        <Label className="text-lg font-semibold">
+                            כתובות מייל של הנמענים
+                        </Label>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+                            <p className="font-semibold">💡 טיפ: הדבקה מרובה</p>
+                            <p>ניתן להעתיק רשימת מיילים מאקסל ולהדביק - כל מייל יתווסף אוטומטית לתיבה נפרדת</p>
+                        </div>
+                        {recipients.map((recipient, index) => {
+                            const emailStatus = emailStatuses[recipient.trim()];
+                            return (
+                                <div key={index} className="flex items-center gap-2">
+                                    <div className="flex-1 relative">
+                                        <Input
+                                            type="email"
+                                            placeholder="example@email.com"
+                                            value={recipient}
+                                            onChange={(e) => handleRecipientChange(index, e.target.value)}
+                                            onPaste={(e) => handlePaste(index, e)}
+                                            className={`pr-10 ${
+                                                emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
+                                                emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
+                                                emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
+                                            }`}
+                                            style={{ direction: 'ltr', textAlign: 'left' }}
+                                            disabled={isLoading}
+                                        />
+                                        {emailStatus && (
+                                            <div className="absolute left-2 top-1/2 -translate-y-1/2">
+                                                {emailStatus === 'delivered' && <CheckCircle className="w-5 h-5 text-green-600" />}
+                                                {emailStatus === 'bounced' && <XCircle className="w-5 h-5 text-red-600" />}
+                                                {emailStatus === 'checking' && <Clock className="w-5 h-5 text-yellow-600 animate-pulse" />}
+                                            </div>
+                                        )}
+                                    </div>
+                                    {recipients.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => removeRecipient(index)}
+                                            disabled={isLoading}
+                                        >
+                                            <Trash2 className="w-4 h-4 text-red-500" />
+                                        </Button>
+                                    )}
+                                </div>
+                            );
+                        })}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={addRecipient}
+                            disabled={isLoading}
+                            className="w-full"
+                        >
+                            <Plus className="w-4 h-4 ml-2" />
+                            הוסף נמען
+                        </Button>
+                    </div>
+
+                    {isLoading && sendingProgress.total > 0 && (
+                        <div className="space-y-2 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                            <div className="flex justify-between items-center text-sm">
+                                <span className="font-semibold text-purple-800">{sendingProgress.phase}</span>
+                                <span className="text-purple-600">{sendingProgress.current}/{sendingProgress.total}</span>
+                            </div>
+                            <Progress value={(sendingProgress.current / sendingProgress.total) * 100} className="h-2" />
+                            <p className="text-xs text-purple-600 text-center">אנא המתן - התהליך כולל שליחה ואימות של כל מייל</p>
+                        </div>
+                    )}
+
+                    <Button
+                        type="submit"
+                        disabled={isLoading}
+                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 text-lg"
+                    >
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="animate-spin ml-2" />
+                                {isNewBusiness ? 'שומר כתובות...' : 'שולח ומאמת מיילים...'}
+                            </>
+                        ) : (
+                            <>
+                                <Send className="w-5 h-5 ml-2" />
+                                {isNewBusiness ? 'שמור כתובות' : 'שלח פרסום'}
+                            </>
+                        )}
+                    </Button>
+
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+                            <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                            <div className="flex-1">
+                                <p className="text-red-800 font-semibold mb-1">שגיאות בטופס:</p>
+                                <pre className="text-sm text-red-700 whitespace-pre-wrap font-sans">{error}</pre>
+                            </div>
+                        </div>
+                    )}
+
+                    {successMessage && (
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+                            <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                            <p className="text-green-800 font-semibold">{successMessage}</p>
+                        </div>
+                    )}
+                </form>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+                    <p className="font-semibold mb-2">🔒 פרטיות מובטחת</p>
+                    <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. הן משמשות רק למניעת שליחה חוזרת לאותו נמען תוך {MONTHS_TO_BLOCK} חודשים.</p>
+                </div>
+
+                {getRecipientsHistory().length > 0 && !isNewBusiness && (
+                    <div className="border-t pt-4">
+                        <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                            <TrendingUp className="w-5 h-5" />
+                            נמענים שכבר נשלחו ({getRecipientsHistory().length})
+                        </h4>
+                        <div className="max-h-40 overflow-y-auto space-y-1">
+                            {getRecipientsHistory().slice(-10).reverse().map((item, index) => (
+                                <div key={index} className="flex justify-between items-center text-sm bg-gray-50 p-2 rounded">
+                                    <span className="text-gray-700" style={{ direction: 'ltr', textAlign: 'left' }}>{item.email}</span>
+                                    <Badge variant="outline" className="text-xs">
+                                        {format(new Date(item.sent_date), 'd MMM yyyy', { locale: he })}
+                                    </Badge>
+                                </div>
+                            ))}
+                        </div>
+                        {getRecipientsHistory().length > 10 && (
+                            <p className="text-xs text-gray-500 mt-2">מציג 10 אחרונים מתוך {getRecipientsHistory().length}</p>
+                        )}
+                    </div>
+                )}
+
+                <AlertDialog open={showChoiceDialog} onOpenChange={setShowChoiceDialog}>
+                    <AlertDialogContent dir="rtl">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>יש לך {extraRecipientsChoice?.extraCount} נמענים נוספים!</AlertDialogTitle>
+                            <AlertDialogDescription className="space-y-3">
+                                <p>שלחת {extraRecipientsChoice?.validEmails.length} נמענים. {extraRecipientsChoice?.creditsFromThisBatch} נחשבים לזיכוי הרגיל.</p>
+                                <p className="font-semibold">מה תרצה לעשות עם {extraRecipientsChoice?.extraCount} הנמענים הנוספים?</p>
+                                
+                                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
+                                    <p className="font-semibold text-purple-900">🚀 אפשרות 1: שימוש מיידי לקידום</p>
+                                    <p className="text-purple-800">העסק שלך יקבל דירוג גבוה יותר באתר ויוצג בראש הרשימה</p>
+                                </div>
+                                
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
+                                    <p className="font-semibold text-blue-900">💾 אפשרות 2: שמירה לחודש הבא</p>
+                                    <p className="text-blue-800">הנמענים יישמרו ותוכל להשתמש בהם בחודש הבא במקום לשלוח חדשים</p>
+                                </div>
+                                
+                                <p className="text-xs text-gray-600">⚠️ לאחר הבחירה לא ניתן לשנות את ההחלטה</p>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+                            <AlertDialogCancel onClick={() => setShowChoiceDialog(false)}>
+                                ביטול
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() => handleChoiceConfirm('save_for_next')}
+                                className="bg-blue-600 hover:bg-blue-700"
+                            >
+                                שמור לחודש הבא
+                            </AlertDialogAction>
+                            <AlertDialogAction
+                                onClick={() => handleChoiceConfirm('use_now')}
+                                className="bg-purple-600 hover:bg-purple-700"
+                            >
+                                השתמש עכשיו לקידום
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+                
+                <EmailPreview 
+                    isOpen={showEmailPreview}
+                    onClose={() => setShowEmailPreview(false)}
+                    user={user}
+                    business={business}
+                />
+
+                <AlertDialog open={showConvertDialog} onOpenChange={setShowConvertDialog}>
+                    <AlertDialogContent dir="rtl">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>המרת נמענים שמורים לקידום</AlertDialogTitle>
+                            <AlertDialogDescription className="space-y-3">
+                                <p>יש לך <strong>{savedCredits}</strong> נמענים שמורים לחודש הבא.</p>
+                                <p>האם אתה רוצה להמיר אותם לנקודות קידום שיעזרו לקדם את העסק שלך עכשיו?</p>
+                                
+                                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
+                                    <p className="font-semibold text-purple-900">🚀 מה זה אומר?</p>
+                                    <p className="text-purple-800">העסק שלך יקבל דירוג גבוה יותר באתר ויוצג בראש הרשימה</p>
+                                </div>
+                                
+                                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm">
+                                    <p className="font-semibold text-yellow-900">⚠️ שים לב</p>
+                                    <p className="text-yellow-800">לאחר ההמרה, הנמענים השמורים ינוצלו לקידום ולא יהיו זמינים לחודש הבא</p>
+                                </div>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+                            <AlertDialogCancel>ביטול</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={handleConvertToPromotion}
+                                className="bg-purple-600 hover:bg-purple-700"
+                            >
+                                המר לקידום
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardContent>
+        </Card>
+    );
+}

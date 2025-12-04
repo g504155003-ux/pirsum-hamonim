@@ -1,0 +1,357 @@
+
+import React, { useState, useCallback } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+
+// קומפוננטה פנימית לטופס יצירת קשר
+const ContactForm = ({ businessEmail, businessName }) => {
+    const [senderName, setSenderName] = useState('');
+    const [senderEmail, setSenderEmail] = useState('');
+    const [message, setMessage] = useState('');
+    const [status, setStatus] = useState({ type: '', message: '' });
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setStatus({ type: '', message: '' });
+
+        console.log('=== התחלת שליחת מייל ===');
+        console.log('Sending to businessEmail (created_by):', businessEmail);
+        console.log('From:', senderName, senderEmail);
+        console.log('Message:', message);
+
+        const body = `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right;">
+                <h2>פנייה חדשה מהאתר 'פרסום המונים'</h2>
+                <p>התקבלה פנייה חדשה עבור העסק שלך, <strong>${businessName}</strong>.</p>
+                <hr>
+                <p><strong>שם הפונה:</strong> ${senderName}</p>
+                <p><strong>דוא"ל לחזרה:</strong> <a href="mailto:${senderEmail}">${senderEmail}</a></p>
+                <p><strong>תוכן ההודעה:</strong></p>
+                <p style="background-color: #f8f8f8; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                    ${message.replace(/\n/g, '<br>')}
+                </p>
+                <hr>
+                <p style="font-size: 12px; color: #666;">הודעה זו נשלחה דרך טופס יצירת הקשר באתר 'פרסום המונים'.</p>
+            </div>
+        `;
+
+        try {
+            console.log('מתחיל שליחת מייל דרך base44...');
+            const result = await base44.integrations.Core.SendEmail({
+                to: businessEmail,
+                subject: `פנייה חדשה עבור ${businessName} מ'פרסום המונים'`,
+                body: body,
+                from_name: 'פרסום המונים'
+            });
+            
+            console.log('✅ המייל נשלח בהצלחה! תוצאה:', result);
+            setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה!' });
+            setSenderName('');
+            setSenderEmail('');
+            setMessage('');
+        } catch (error) {
+            console.error("❌ שגיאה בשליחת מייל - פרטים מלאים:", error);
+            console.error("Error name:", error.name);
+            console.error("Error message:", error.message);
+            console.error("Error stack:", error.stack);
+            setStatus({ type: 'error', message: `שגיאה בשליחת ההודעה: ${error.message || 'שגיאה לא ידועה'}` });
+        } finally {
+            setIsLoading(false);
+            console.log('=== סיום תהליך שליחת מייל ===');
+        }
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+                <Label htmlFor="senderName">השם שלך</Label>
+                <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} required />
+            </div>
+            <div>
+                <Label htmlFor="senderEmail">האימייל שלך</Label>
+                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required />
+            </div>
+            <div>
+                <Label htmlFor="message">ההודעה שלך</Label>
+                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={5} />
+            </div>
+            {status.message && (
+                <p className={`text-sm ${status.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{status.message}</p>
+            )}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin" /> : 'שלח הודעה'}
+            </Button>
+        </form>
+    );
+};
+
+// קומפוננטה פנימית להצגת גלריית תמונות במסך מלא
+const FullscreenGallery = ({ images, startIndex, onClose }) => {
+    const [currentIndex, setCurrentIndex] = useState(startIndex);
+
+    const goToPrevious = useCallback(() => setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1)), [images.length]);
+    const goToNext = useCallback(() => setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1)), [images.length]);
+    
+    // סגירה עם מקש Escape
+    React.useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') onClose();
+            if (e.key === 'ArrowLeft') goToPrevious();
+            if (e.key === 'ArrowRight') goToNext();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose, goToPrevious, goToNext]);
+
+
+    return (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+            <button onClick={onClose} className="absolute top-4 right-4 text-white z-50"><X size={32} /></button>
+            
+            <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white bg-black/30 p-2 rounded-full"><ChevronLeft size={32} /></button>
+            <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-black/30 p-2 rounded-full"><ChevronRight size={32} /></button>
+
+            <div className="w-full h-full flex items-center justify-center">
+                 <img src={images[currentIndex]} alt="fullscreen" className="max-w-full max-h-full object-contain" />
+            </div>
+        </div>
+    );
+};
+
+
+export default function BusinessDetails({ business, onBack }) {
+    const [visiblePhones, setVisiblePhones] = useState({});
+    const [galleryOpen, setGalleryOpen] = useState(false);
+    const [galleryStartIndex, setGalleryStartIndex] = useState(0);
+
+    const closeGallery = useCallback(() => {
+        setGalleryOpen(false);
+    }, []);
+
+    if (!business) return null;
+
+    const effectiveBusiness = {
+        ...business,
+        ...(business.has_pending_changes && business.pending_changes ? business.pending_changes : {})
+    };
+
+    const mainImage = effectiveBusiness.image_urls && effectiveBusiness.image_urls.length > 0 ? effectiveBusiness.image_urls[0] : null;
+    const galleryImages = effectiveBusiness.image_urls || [];
+    const categories = effectiveBusiness.categories || [];
+    const locations = effectiveBusiness.locations || [];
+    const addresses = effectiveBusiness.addresses || [];
+    const phoneNumbers = effectiveBusiness.phone_numbers || [];
+    
+    // בעל העסק מוכן לקבל פניות רק אם סימן את הסימון
+    const acceptContact = effectiveBusiness.accept_contact_from_website || false;
+    const businessOwnerEmail = acceptContact ? business.created_by : null;
+
+    console.log('BusinessDetails - accept_contact_from_website:', acceptContact);
+    console.log('BusinessDetails - businessOwnerEmail:', businessOwnerEmail);
+
+    const togglePhoneVisibility = (index) => {
+        setVisiblePhones(prev => ({ ...prev, [index]: !prev[index] }));
+    };
+
+    const openGallery = (index) => {
+        setGalleryStartIndex(index);
+        setGalleryOpen(true);
+    };
+
+    const openGoogleMaps = (address) => {
+        const query = encodeURIComponent(`${address.address}, ${address.city}`);
+        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+    };
+
+    return (
+        <>
+            {galleryOpen && (
+                <FullscreenGallery 
+                    images={galleryImages} 
+                    startIndex={galleryStartIndex} 
+                    onClose={closeGallery} 
+                />
+            )}
+            <div className="max-w-4xl mx-auto">
+                <div className="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <Button onClick={onBack} variant="ghost" className="mb-6 text-blue-600 hover:text-blue-800">
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                        חזרה לכל העסקים
+                    </Button>
+                    
+                    {business.has_pending_changes && (
+                        <div className="mb-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                            <p className="text-yellow-800 text-sm">
+                                ⏳ העסק כולל שינויים ממתינים לאישור המנהל. המידע המוצג כאן משקף את השינויים החדשים.
+                            </p>
+                        </div>
+                    )}
+                    
+                    <div className="flex flex-col md:flex-row gap-8 items-start">
+                        {/* גלריית תמונות */}
+                        <div className="w-full md:w-64 space-y-3 flex-shrink-0">
+                            <div 
+                                className="w-full h-48 bg-gray-100 flex items-center justify-center rounded-lg shadow-md border overflow-hidden cursor-pointer group relative"
+                                onClick={() => mainImage && openGallery(0)}
+                            >
+                                {mainImage ? (
+                                    <>
+                                        <img src={mainImage} alt={effectiveBusiness.name} className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <Maximize className="text-white" size={32} />
+                                        </div>
+                                    </>
+                                ) : (
+                                    <Building className="w-16 h-16 text-gray-400" />
+                                )}
+                            </div>
+                            {galleryImages.length > 1 && (
+                                <div className="grid grid-cols-4 gap-2">
+                                    {galleryImages.slice(1, 5).map((img, index) => (
+                                        <div 
+                                            key={index} 
+                                            className="h-14 bg-gray-100 rounded-md border overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                                            onClick={() => openGallery(index + 1)}
+                                        >
+                                            <img src={img} alt={`thumbnail ${index+1}`} className="w-full h-full object-cover" />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* תוכן ראשי */}
+                        <div className="flex-1 space-y-6">
+                            {/* קטגוריות */}
+                            {categories.length > 0 && (
+                                <div className="flex flex-wrap gap-2">
+                                    {categories.map((category, index) => (
+                                        <Badge key={index} className="bg-purple-100 text-purple-700 text-sm font-medium px-3 py-1">
+                                            {category}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            )}
+                            
+                            {/* שם העסק */}
+                            <div>
+                                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{effectiveBusiness.name}</h1>
+                                {/* הצגת מיקומים */}
+                                {locations.length > 0 && (
+                                    <div className="flex items-center gap-2 text-base text-gray-600">
+                                        <MapPin className="w-4 h-4" />
+                                        <span>{locations.join(', ')}</span>
+                                    </div>
+                                )}
+                            </div>
+                            
+                            {/* תיאור העסק */}
+                            <div>
+                                <p className="text-base text-gray-700 leading-relaxed">{effectiveBusiness.description}</p>
+                            </div>
+                            
+                            {/* מידע נוסף - תיאור מפורט */}
+                            {effectiveBusiness.detailed_description && (
+                                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                    <h3 className="text-xl font-bold text-gray-900 mb-3">מידע נוסף</h3>
+                                    <div 
+                                        className="prose prose-sm max-w-none text-gray-700 leading-relaxed"
+                                        style={{ direction: 'rtl' }}
+                                        dangerouslySetInnerHTML={{ __html: effectiveBusiness.detailed_description }}
+                                    />
+                                </div>
+                            )}
+                            
+                            {/* כתובות העסק */}
+                            {addresses.length > 0 && (
+                                <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                                    <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
+                                        <MapPin className="w-5 h-5 text-purple-600" />
+                                        {addresses.length === 1 ? 'כתובת העסק' : 'כתובות העסק'}
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {addresses.map((addr, index) => (
+                                            <div key={index} className="bg-white p-3 rounded-md border border-purple-100 flex items-start justify-between gap-3">
+                                                <div className="flex-1">
+                                                    <div className="font-semibold text-gray-900">{addr.city}</div>
+                                                    <div className="text-gray-700">{addr.address}</div>
+                                                </div>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => openGoogleMaps(addr)}
+                                                    className="text-purple-600 hover:text-purple-800 hover:bg-purple-100 flex-shrink-0"
+                                                    title="פתח ב-Google Maps"
+                                                >
+                                                    <ExternalLink className="w-4 h-4" />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {/* כפתורי פעולה */}
+                            <div className="space-y-3 pt-2">
+                                {effectiveBusiness.website_url && (
+                                    <a 
+                                        href={effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer" 
+                                        className="block"
+                                    >
+                                        <Button className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white">
+                                            <Globe className="w-5 h-5 ml-2" />
+                                            ביקור באתר העסק
+                                        </Button>
+                                    </a>
+                                )}
+                                
+                                {/* כפתורי יצירת קשר */}
+                                <div className="flex flex-wrap gap-2">
+                                    {phoneNumbers.map((phone, index) => (
+                                        <Button 
+                                            key={index}
+                                            variant="outline" 
+                                            onClick={() => togglePhoneVisibility(index)}
+                                            className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                                        >
+                                            <Phone className="w-4 h-4 ml-2" />
+                                            {visiblePhones[index] ? <a href={`tel:${phone}`}>{phone}</a> : `הצג טלפון ${phoneNumbers.length > 1 ? index + 1 : ''}`}
+                                        </Button>
+                                    ))}
+                                    
+                                    {businessOwnerEmail && (
+                                        <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Button variant="outline" className="border-gray-300 text-gray-700 hover:bg-gray-100">
+                                                    <Mail className="w-4 h-4 ml-2" />
+                                                    שלח הודעה לעסק
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent className="sm:max-w-[425px]">
+                                                <DialogHeader>
+                                                    <DialogTitle>שליחת הודעה ל{effectiveBusiness.name}</DialogTitle>
+                                                </DialogHeader>
+                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} />
+                                            </DialogContent>
+                                        </Dialog>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
