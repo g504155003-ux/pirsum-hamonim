@@ -27,16 +27,12 @@ Deno.serve(async (req) => {
 
         // הכנת גוף הבקשה
         const emailData = {
-            from: `${from_name} <noreply@pirsum-hamonim.com>`,
+            from: `${from_name} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
-            html: html
+            html: html,
+            reply_to: [reply_to || 'info@pirsum-hamonim.com']
         };
-
-        // הוספת reply_to אם צוין
-        if (reply_to) {
-            emailData.reply_to = [reply_to];
-        }
 
         // שליחת המייל דרך Resend API עם הדומיין המאומת
         const response = await fetch('https://api.resend.com/emails', {
