@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Send } from 'lucide-react';
 
 export default function AdminMessageForm({ business, onSent }) {
     const [subject, setSubject] = useState('');
@@ -40,12 +41,13 @@ export default function AdminMessageForm({ business, onSent }) {
         `;
 
         try {
-            console.log('מתחיל שליחת מייל דרך base44...');
-            const result = await base44.integrations.Core.SendEmail({
+            console.log('מתחיל שליחת מייל דרך sendEmailViaResend...');
+            const result = await sendEmailViaResend({
                 to: recipientEmail,
                 subject: `הודעה ממנהל האתר: ${subject}`,
-                body: body,
-                from_name: 'מנהל - פרסום המונים'
+                html: body,
+                from_name: 'מנהל - פרסום המונים',
+                reply_to: 'info@pirsum-hamonim.com'
             });
             
             console.log('✅ המייל נשלח בהצלחה! תוצאה:', result);
