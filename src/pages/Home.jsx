@@ -53,17 +53,6 @@ export default function HomePage() {
                 const sortedBusinesses = validBusinesses.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
                 setBusinesses(sortedBusinesses);
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const businessIdFromUrl = urlParams.get('businessId');
-                if (businessIdFromUrl && sortedBusinesses.length > 0) {
-                    const businessToShow = sortedBusinesses.find(b => b.id === businessIdFromUrl);
-                    if (businessToShow) {
-                        handleViewBusiness(businessToShow);
-                    }
-                } else {
-                    setSelectedBusiness(null);
-                }
-
                 const businessCities = new Set();
                 const businessCategories = new Set();
 
@@ -99,14 +88,16 @@ export default function HomePage() {
     }, []);
 
     useEffect(() => {
+        if (businesses.length === 0) return;
+
         const urlParams = new URLSearchParams(window.location.search);
         const businessIdFromUrl = urlParams.get('businessId');
         
         if (!businessIdFromUrl) {
             setSelectedBusiness(null);
-        } else if (businesses.length > 0 && !selectedBusiness) {
+        } else {
             const businessToShow = businesses.find(b => b.id === businessIdFromUrl);
-            if (businessToShow) {
+            if (businessToShow && (!selectedBusiness || selectedBusiness.id !== businessIdFromUrl)) {
                 handleViewBusiness(businessToShow);
             }
         }
