@@ -55,7 +55,7 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
             </div>
             <div className="text-right">
                 <Label htmlFor="senderEmail" className="text-right">האימייל שלך</Label>
-                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required className="text-right" />
+                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required className="text-left" dir="ltr" />
             </div>
             <div className="text-right">
                 <Label htmlFor="message" className="text-right">ההודעה שלך</Label>
