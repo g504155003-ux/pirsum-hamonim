@@ -52,16 +52,15 @@ export default function HomePage() {
                 const sortedBusinesses = validBusinesses.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
                 setBusinesses(sortedBusinesses);
 
-                if (!hasHandledUrlParam.current) {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const businessIdFromUrl = urlParams.get('businessId');
-                    if (businessIdFromUrl) {
-                        const businessToShow = sortedBusinesses.find(b => b.id === businessIdFromUrl);
-                        if (businessToShow) {
-                            handleViewBusiness(businessToShow);
-                        }
+                const urlParams = new URLSearchParams(window.location.search);
+                const businessIdFromUrl = urlParams.get('businessId');
+                if (businessIdFromUrl) {
+                    const businessToShow = sortedBusinesses.find(b => b.id === businessIdFromUrl);
+                    if (businessToShow) {
+                        handleViewBusiness(businessToShow);
                     }
-                    hasHandledUrlParam.current = true;
+                } else {
+                    setSelectedBusiness(null);
                 }
 
                 const businessCities = new Set();
