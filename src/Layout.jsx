@@ -4,8 +4,16 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { Home, LayoutDashboard, Rocket, Shield, Info, Mail, LogIn, User as UserIcon, Heart, HelpCircle } from "lucide-react";
 
+const clearBusinessIdAndNavigate = (navigate) => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('businessId');
+  window.history.replaceState({}, '', url.toString());
+  navigate(createPageUrl("Home"), { replace: true });
+};
+
 export default function Layout({ children }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -68,13 +76,11 @@ export default function Layout({ children }) {
       
       <header className="bg-white shadow-lg sticky top-0 z-10 border-b border-gray-100">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <Link 
-            to={createPageUrl("Home")} 
-            className="flex items-center gap-4"
-            onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.delete('businessId');
-              window.history.pushState({}, '', url.toString());
+          <div 
+            className="flex items-center gap-4 cursor-pointer"
+            onClick={(e) => {
+              e.preventDefault();
+              clearBusinessIdAndNavigate(navigate);
             }}
           >
             <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
@@ -84,29 +90,40 @@ export default function Layout({ children }) {
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">פרסום המונים</h1>
                 <p className="text-sm text-gray-500 font-medium">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
             </div>
-          </Link>
+          </div>
           
           <nav className="hidden md:flex items-center gap-2">
             {navItems.map((item) => (
-              <Link
-                key={item.name}
-                to={item.path}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
-                  location.pathname === item.path
-                    ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
-                    : "text-gray-600 hover:bg-purple-50 hover:text-purple-600"
-                }`}
-                onClick={() => {
-                  if (item.name === "עמוד הבית") {
-                    const url = new URL(window.location.href);
-                    url.searchParams.delete('businessId');
-                    window.history.pushState({}, '', url.toString());
-                  }
-                }}
-              >
-                <item.icon className="w-4 h-4" />
-                {item.name}
-              </Link>
+              item.name === "עמוד הבית" ? (
+                <div
+                  key={item.name}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
+                    location.pathname === item.path
+                      ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
+                      : "text-gray-600 hover:bg-purple-50 hover:text-purple-600"
+                  }`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    clearBusinessIdAndNavigate(navigate);
+                  }}
+                >
+                  <item.icon className="w-4 h-4" />
+                  {item.name}
+                </div>
+              ) : (
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                    location.pathname === item.path
+                      ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
+                      : "text-gray-600 hover:bg-purple-50 hover:text-purple-600"
+                  }`}
+                >
+                  <item.icon className="w-4 h-4" />
+                  {item.name}
+                </Link>
+              )
             ))}
             
             {user && (
