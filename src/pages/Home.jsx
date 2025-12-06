@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useLocation } from 'react-router-dom';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessDetails from '@/components/BusinessDetails';
 import HeroSection from '@/components/home/HeroSection';
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/sheet";
 
 export default function HomePage() {
+    const location = useLocation();
     const [businesses, setBusinesses] = useState([]);
     const [selectedBusiness, setSelectedBusiness] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -26,7 +28,6 @@ export default function HomePage() {
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
     const [showMobileFilters, setShowMobileFilters] = useState(false);
-    const hasHandledUrlParam = useRef(false);
 
     const isBusinessActive = (business) => {
         if (!business.is_active) return false;
@@ -54,7 +55,7 @@ export default function HomePage() {
 
                 const urlParams = new URLSearchParams(window.location.search);
                 const businessIdFromUrl = urlParams.get('businessId');
-                if (businessIdFromUrl) {
+                if (businessIdFromUrl && sortedBusinesses.length > 0) {
                     const businessToShow = sortedBusinesses.find(b => b.id === businessIdFromUrl);
                     if (businessToShow) {
                         handleViewBusiness(businessToShow);
@@ -96,6 +97,20 @@ export default function HomePage() {
 
         fetchData();
     }, []);
+
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const businessIdFromUrl = urlParams.get('businessId');
+        
+        if (!businessIdFromUrl) {
+            setSelectedBusiness(null);
+        } else if (businesses.length > 0 && !selectedBusiness) {
+            const businessToShow = businesses.find(b => b.id === businessIdFromUrl);
+            if (businessToShow) {
+                handleViewBusiness(businessToShow);
+            }
+        }
+    }, [location.search, businesses]);
 
     const filteredAndSortedBusinesses = useMemo(() => {
         let filtered = Array.isArray(businesses) ? [...businesses] : [];
