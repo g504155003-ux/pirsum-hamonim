@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { Home, LayoutDashboard, Rocket, Shield, Info, Mail, LogIn, User as UserIcon, Heart, HelpCircle } from "lucide-react";
@@ -68,7 +68,15 @@ export default function Layout({ children }) {
       
       <header className="bg-white shadow-lg sticky top-0 z-10 border-b border-gray-100">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <Link to={createPageUrl("Home")} className="flex items-center gap-4">
+          <Link 
+            to={createPageUrl("Home")} 
+            className="flex items-center gap-4"
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('businessId');
+              window.history.pushState({}, '', url.toString());
+            }}
+          >
             <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
                 <Rocket className="text-white w-7 h-7" />
             </div>
@@ -88,6 +96,13 @@ export default function Layout({ children }) {
                     ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
                     : "text-gray-600 hover:bg-purple-50 hover:text-purple-600"
                 }`}
+                onClick={() => {
+                  if (item.name === "עמוד הבית") {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('businessId');
+                    window.history.pushState({}, '', url.toString());
+                  }
+                }}
               >
                 <item.icon className="w-4 h-4" />
                 {item.name}
