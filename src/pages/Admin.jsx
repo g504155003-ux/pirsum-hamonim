@@ -642,7 +642,8 @@ export default function AdminPage() {
                             <p>בהצלחה,<br>צוות פרסום המונים</p>
                         </div>
                     `,
-                    from_name: 'צוות פרסום המונים'
+                    from_name: 'צוות פרסום המונים',
+                    reply_to: 'info@pirsum-hamonim.com'
                 });
             }
             
