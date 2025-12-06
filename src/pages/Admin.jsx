@@ -899,6 +899,8 @@ export default function AdminPage() {
 
             <AdminInviteSender />
 
+            <AdminContactMessages />
+
             <AdminBusinessList 
                 title="עסקים ממתינים לאישור"
                 businesses={pendingBusinesses}

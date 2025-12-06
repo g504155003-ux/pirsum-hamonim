@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -11,7 +10,7 @@ import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight,
 import { Loader2 } from 'lucide-react';
 
 // קומפוננטה פנימית לטופס יצירת קשר
-const ContactForm = ({ businessEmail, businessName }) => {
+const ContactForm = ({ businessEmail, businessName, business }) => {
     const [senderName, setSenderName] = useState('');
     const [senderEmail, setSenderEmail] = useState('');
     const [message, setMessage] = useState('');
@@ -23,50 +22,28 @@ const ContactForm = ({ businessEmail, businessName }) => {
         setIsLoading(true);
         setStatus({ type: '', message: '' });
 
-        console.log('=== התחלת שליחת מייל ===');
-        console.log('Sending to businessEmail (created_by):', businessEmail);
-        console.log('From:', senderName, senderEmail);
-        console.log('Message:', message);
-
-        const body = `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right;">
-                <h2>פנייה חדשה מהאתר 'פרסום המונים'</h2>
-                <p>התקבלה פנייה חדשה עבור העסק שלך, <strong>${businessName}</strong>.</p>
-                <hr>
-                <p><strong>שם הפונה:</strong> ${senderName}</p>
-                <p><strong>דוא"ל לחזרה:</strong> <a href="mailto:${senderEmail}">${senderEmail}</a></p>
-                <p><strong>תוכן ההודעה:</strong></p>
-                <p style="background-color: #f8f8f8; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
-                    ${message.replace(/\n/g, '<br>')}
-                </p>
-                <hr>
-                <p style="font-size: 12px; color: #666;">הודעה זו נשלחה דרך טופס יצירת הקשר באתר 'פרסום המונים'.</p>
-            </div>
-        `;
-
         try {
-            console.log('מתחיל שליחת מייל דרך base44...');
-            const result = await base44.integrations.Core.SendEmail({
-                to: businessEmail,
-                subject: `פנייה חדשה עבור ${businessName} מ'פרסום המונים'`,
-                body: body,
-                from_name: 'פרסום המונים'
+            // שמירת ההודעה לאישור מנהל
+            await base44.entities.ContactMessage.create({
+                business_id: business.id,
+                business_name: businessName,
+                business_owner_email: businessEmail,
+                sender_name: senderName,
+                sender_email: senderEmail,
+                message: message,
+                status: 'pending',
+                sent_date: new Date().toISOString()
             });
-            
-            console.log('✅ המייל נשלח בהצלחה! תוצאה:', result);
-            setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה!' });
+
+            setStatus({ type: 'success', message: 'ההודעה התקבלה ותישלח לבעל העסק לאחר אישור. תודה!' });
             setSenderName('');
             setSenderEmail('');
             setMessage('');
         } catch (error) {
-            console.error("❌ שגיאה בשליחת מייל - פרטים מלאים:", error);
-            console.error("Error name:", error.name);
-            console.error("Error message:", error.message);
-            console.error("Error stack:", error.stack);
-            setStatus({ type: 'error', message: `שגיאה בשליחת ההודעה: ${error.message || 'שגיאה לא ידועה'}` });
+            console.error("Failed to save message:", error);
+            setStatus({ type: 'error', message: 'אירעה שגיאה בשליחת ההודעה. אנא נסה שוב.' });
         } finally {
             setIsLoading(false);
-            console.log('=== סיום תהליך שליחת מייל ===');
         }
     };
 
@@ -342,7 +319,7 @@ export default function BusinessDetails({ business, onBack }) {
                                                 <DialogHeader>
                                                     <DialogTitle>שליחת הודעה ל{effectiveBusiness.name}</DialogTitle>
                                                 </DialogHeader>
-                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} />
+                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
                                             </DialogContent>
                                         </Dialog>
                                     )}
