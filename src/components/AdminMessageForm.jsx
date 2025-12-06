@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,11 +41,11 @@ export default function AdminMessageForm({ business, onSent }) {
         `;
 
         try {
-            console.log('מתחיל שליחת מייל דרך base44...');
-            const result = await base44.integrations.Core.SendEmail({
+            console.log('מתחיל שליחת מייל דרך sendEmailViaResend...');
+            const result = await sendEmailViaResend({
                 to: recipientEmail,
                 subject: `הודעה ממנהל האתר: ${subject}`,
-                body: body,
+                html: body,
                 from_name: 'מנהל - פרסום המונים',
                 reply_to: 'info@pirsum-hamonim.com'
             });

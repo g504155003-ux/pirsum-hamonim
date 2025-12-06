@@ -609,10 +609,10 @@ export default function AdminPage() {
             
             // שליחת מייל לבעל העסק (זה עובד כי זה משתמש רשום)
             if (businessToApprove) {
-                await base44.integrations.Core.SendEmail({
+                await sendEmailViaResend({
                     to: businessToApprove.created_by,
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
-                    body: `
+                    html: `
                         <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                             <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
                             <p>שלום,</p>
@@ -670,10 +670,10 @@ export default function AdminPage() {
 
             await base44.entities.Business.update(businessId, updatedData);
 
-            await base44.integrations.Core.SendEmail({
+            await sendEmailViaResend({
                 to: business.created_by,
                 subject: `✅ השינויים לעסק "${business.name}" אושרו!`,
-                body: `
+                html: `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
                         <p>שלום,</p>
@@ -847,10 +847,10 @@ export default function AdminPage() {
         }
         
         try {
-            await base44.integrations.Core.SendEmail({
+            await sendEmailViaResend({
                 to: business.created_by,
                 subject: subject,
-                body: body,
+                html: body,
                 from_name: 'צוות פרסום המונים - דחוף',
                 reply_to: 'info@pirsum-hamonim.com'
             });
