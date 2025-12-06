@@ -48,21 +48,21 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-                <Label htmlFor="senderName">השם שלך</Label>
-                <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} required />
+        <form onSubmit={handleSubmit} className="space-y-4" dir="rtl">
+            <div className="text-right">
+                <Label htmlFor="senderName" className="text-right">השם שלך</Label>
+                <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} required className="text-right" />
             </div>
-            <div>
-                <Label htmlFor="senderEmail">האימייל שלך</Label>
-                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required />
+            <div className="text-right">
+                <Label htmlFor="senderEmail" className="text-right">האימייל שלך</Label>
+                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required className="text-right" />
             </div>
-            <div>
-                <Label htmlFor="message">ההודעה שלך</Label>
-                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={5} />
+            <div className="text-right">
+                <Label htmlFor="message" className="text-right">ההודעה שלך</Label>
+                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={5} className="text-right" />
             </div>
             {status.message && (
-                <p className={`text-sm ${status.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{status.message}</p>
+                <p className={`text-sm text-right ${status.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{status.message}</p>
             )}
             <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? <Loader2 className="animate-spin" /> : 'שלח הודעה'}
