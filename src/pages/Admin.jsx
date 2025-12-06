@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
+import AdminContactMessages from '@/components/AdminContactMessages';
 import {
   AlertDialog,
   AlertDialogAction,
