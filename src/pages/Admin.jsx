@@ -742,6 +742,11 @@ export default function AdminPage() {
                 total_recipients_sent: newTotal
             };
             
+            // אם המנהל מזין מיילים לעסק פעיל, ואין לו תאריך התחלה - הוסף אותו
+            if (business.is_active && !business.current_month_start_date) {
+                updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+            }
+            
             // אם הגענו ל-7 והעסק לא פעיל, נפעיל אותו
             if (newCount >= 7 && !business.is_active) {
                 updateData.is_active = true;
