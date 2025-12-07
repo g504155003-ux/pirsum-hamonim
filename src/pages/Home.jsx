@@ -31,7 +31,12 @@ export default function HomePage() {
 
     const isBusinessActive = (business) => {
         if (!business.is_active) return false;
-        if (!business.current_month_start_date) return false;
+        
+        // אם אין תאריך התחלה, בודקים אם המנהל הזין מיילים ידנית
+        if (!business.current_month_start_date) {
+            // אם יש total_recipients_sent, אז המנהל הזין ידנית והעסק צריך להיות גלוי
+            return (business.total_recipients_sent || 0) > 0;
+        }
 
         const monthStart = new Date(business.current_month_start_date);
         const savedRecipients = business.saved_recipients_for_next_month || 0;
