@@ -73,12 +73,10 @@ export default function BusinessCard({ business, onViewBusiness }) {
                         <Eye className="w-4 h-4" />
                         {viewCount}
                     </div>
-                    {recipientsSent > 0 && (
-                        <div className="absolute bottom-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
-                            <TrendingUp className="w-4 h-4 inline ml-1" />
-                            {recipientsSent}
-                        </div>
-                    )}
+                    <div className="absolute bottom-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
+                        <TrendingUp className="w-4 h-4 inline ml-1" />
+                        {recipientsSent}
+                    </div>
                 </div>
             </CardHeader>
             
