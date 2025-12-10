@@ -419,8 +419,8 @@ export default function AdminInviteSender() {
                                 <p className="text-gray-500 text-center text-sm py-4">אין הזמנות שנשלחו עדיין</p>
                             ) : (
                                 sentInvites.map((inv, index) => (
-                                    <div key={index} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
-                                        <div>
+                                    <div key={index} className="flex justify-between items-center gap-3 bg-gray-50 p-3 rounded-lg">
+                                        <div className="flex-1">
                                             <p className="font-medium text-gray-800">{inv.business_name}</p>
                                             <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
                                             {inv.phone && (
@@ -430,9 +430,19 @@ export default function AdminInviteSender() {
                                                 </p>
                                             )}
                                         </div>
-                                        <Badge variant="outline" className="text-xs">
-                                            {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
-                                        </Badge>
+                                        <div className="flex items-center gap-2 flex-shrink-0">
+                                            <Badge variant="outline" className="text-xs">
+                                                {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
+                                            </Badge>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => sendFollowUpEmail(inv)}
+                                                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                                            >
+                                                <Mail className="w-4 h-4" />
+                                            </Button>
+                                        </div>
                                     </div>
                                 ))
                             )}
