@@ -30,60 +30,47 @@ export default function AdminInviteSender() {
         try {
             await sendEmailViaResend({
                 to: invite.email,
-                subject: `${invite.business_name} - מעקב: האם הצטרפת לפרסום המונים?`,
+                subject: `${invite.business_name} - פנייה מצוות פרסום המונים`,
                 html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto;">
-                        <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 40px 30px; border-radius: 20px 20px 0 0; text-align: center;">
-                            <h1 style="color: white; margin: 0; font-size: 28px;">🚀 פרסום המונים</h1>
-                            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
-                        </div>
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <h2 style="color: #1f2937; margin-top: 0; border-bottom: 2px solid #8b5cf6; padding-bottom: 10px;">
+                            שלום ${invite.business_name},
+                        </h2>
                         
-                        <div style="background: white; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
-                            <h2 style="color: #1f2937; margin-top: 0;">שלום ${invite.business_name}! 👋</h2>
-                            
-                            <p style="color: #4b5563; font-size: 16px;">
-                                שלחנו אליך לאחרונה הזמנה להצטרף לפרסום המונים, ורצינו לברר:
-                            </p>
-                            
-                            <div style="background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%); border-radius: 16px; padding: 24px; margin: 24px 0; border: 2px solid #d8b4fe;">
-                                <h3 style="color: #7c3aed; margin-top: 0;">❓ נשמח לשמוע ממך:</h3>
-                                <ul style="color: #6b7280; padding-right: 20px; margin: 0;">
-                                    <li style="margin-bottom: 12px;">האם הצטרפת למיזם?</li>
-                                    <li style="margin-bottom: 12px;">אם לא הצטרפת - מה הסיבה? מה לא ברור?</li>
-                                    <li style="margin-bottom: 12px;">איך אנחנו יכולים לעזור ולהבהיר?</li>
-                                </ul>
-                            </div>
-                            
-                            <p style="color: #4b5563; font-size: 16px;">
-                                המשוב שלך חשוב לנו מאוד ויעזור לנו לשפר את המיזם ולעזור לעסקים נוספים להצליח.
-                            </p>
-                            
-                            <p style="color: #7c3aed; font-size: 16px; font-weight: bold;">
-                                תודה מראש על כל תשובה שתועיל להצלחת המיזם! 🙏
-                            </p>
-                            
-                            <div style="text-align: center; margin: 32px 0;">
-                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); color: white; padding: 18px 40px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">
-                                    הצטרפו עכשיו! 🎉
-                                </a>
-                            </div>
-                            
-                            <div style="text-align: center; margin: 24px 0;">
-                                <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
-                                    👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
-                                </a>
-                            </div>
-                        </div>
+                        <p style="color: #4b5563; font-size: 16px; margin-top: 20px;">
+                            שלחנו אליכם לאחרונה הזמנה להצטרף למיזם "פרסום המונים" ונראה שטרם הצטרפתם.
+                        </p>
                         
-                        <div style="background: #f9fafb; padding: 20px 30px; border-radius: 0 0 20px 20px; border: 1px solid #e5e7eb; border-top: none; text-align: center;">
-                            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
-                                פרסום המונים - לעסקים חרדיים | 
-                                <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #8b5cf6;">צרו קשר</a>
+                        <p style="color: #4b5563; font-size: 16px;">
+                            כצוות המיזם, חשוב לנו להבין ולשפר, ולכן נשמח אם תוכלו לשתף אותנו:
+                        </p>
+                        
+                        <ul style="color: #4b5563; font-size: 16px; padding-right: 25px; line-height: 1.8;">
+                            <li style="margin-bottom: 10px;">מה הסיבה שטרם הצטרפתם?</li>
+                            <li style="margin-bottom: 10px;">האם יש משהו שלא היה ברור לגבי המיזם?</li>
+                            <li style="margin-bottom: 10px;">איך נוכל לעזור או להסיר חסמים?</li>
+                        </ul>
+                        
+                        <p style="color: #4b5563; font-size: 16px;">
+                            המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.
+                        </p>
+                        
+                        <p style="color: #6b7280; font-size: 15px; font-style: italic; background: #f9fafb; padding: 15px; border-right: 3px solid #8b5cf6; border-radius: 4px; margin: 20px 0;">
+                            תודה מראש על כל תשובה שתסייע להצלחת המיזם ולשיפור השירות שלנו.
+                        </p>
+                        
+                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+                            <p style="color: #6b7280; font-size: 14px; margin: 0;">
+                                בברכה,<br>
+                                <strong style="color: #8b5cf6;">צוות פרסום המונים</strong>
+                            </p>
+                            <p style="color: #9ca3af; font-size: 13px; margin-top: 10px;">
+                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none;">אתר פרסום המונים</a>
                             </p>
                         </div>
                     </div>
                 `,
-                from_name: 'פרסום המונים'
+                from_name: 'צוות פרסום המונים'
             });
             
             alert(`✅ נשלח מייל מעקב ל-${invite.business_name} (${invite.email})`);
