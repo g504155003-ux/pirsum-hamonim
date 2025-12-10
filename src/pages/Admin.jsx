@@ -511,11 +511,11 @@ export default function AdminPage() {
             try {
                 await sendEmailViaResend({
                     to: email,
-                    subject: `${business.created_by} שלח אליך המלצה על עסק: ${business.name}`,
+                    subject: `${business.name} - המלצה על עסק מעולה`,
                     html: `
                         <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                             <h2 style="color: #8b5cf6;">שלום!</h2>
-                            <p>${business.created_by} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                            <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
                             
                             <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white;">
                                 ${businessImage ? `
@@ -565,13 +565,13 @@ export default function AdminPage() {
                             
                             <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
                                 <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
-                                    💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-${business.created_by} (בעל העסק), ולא לצוות "פרסום המונים".
+                                    💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-${business.name}, ולא לצוות "פרסום המונים".
                                 </p>
                             </div>
-                            
+
                             <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
-                                קיבלת מייל זה כי ${business.created_by} חשב שזה יעניין אותך. 
-                                אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.created_by}.
+                                קיבלת מייל זה כי ${business.name} חשב שזה יעניין אותך. 
+                                אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.name}.
                             </p>
                         </div>
                     `,
