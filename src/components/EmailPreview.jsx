@@ -17,7 +17,7 @@ export default function EmailPreview({ isOpen, onClose, user, business }) {
                 <div dir="rtl" style={{ fontFamily: 'Arial, sans-serif', textAlign: 'right', lineHeight: 1.6 }}>
                     <div style={{ background: '#f9fafb', padding: '20px', borderRadius: '8px' }}>
                         <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום!</h2>
-                        <p>{user.full_name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                        <p>{business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
                         
                         <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', borderRadius: '16px', padding: '24px', margin: '24px 0', color: 'white' }}>
                             {businessImage && (
@@ -67,13 +67,13 @@ export default function EmailPreview({ isOpen, onClose, user, business }) {
                         
                         <div style={{ backgroundColor: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '12px', padding: '16px', margin: '24px 0' }}>
                             <p style={{ color: '#92400e', fontSize: '13px', margin: 0, lineHeight: 1.5 }}>
-                                💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-{user.full_name} (בעל העסק), ולא לצוות "פרסום המונים".
+                                💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-{business.name}, ולא לצוות "פרסום המונים".
                             </p>
                         </div>
                         
                         <p style={{ color: '#9ca3af', fontSize: '12px', marginTop: '32px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
-                            קיבלת מייל זה כי {user.full_name} חשב שזה יעניין אותך. 
-                            אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את {user.full_name}.
+                            קיבלת מייל זה כי {business.name} חשב שזה יעניין אותך. 
+                            אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את {business.name}.
                         </p>
                     </div>
                 </div>
