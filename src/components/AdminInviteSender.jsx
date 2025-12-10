@@ -55,6 +55,28 @@ export default function AdminInviteSender() {
                             <strong>המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.</strong>
                         </p>
                         
+                        <div style="background: #f0f9ff; border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                            <h3 style="color: #1e40af; margin-top: 0; font-size: 18px;">💡 מהו פרסום המונים?</h3>
+                            <p style="color: #1e3a8a; font-size: 15px; line-height: 1.7; margin: 10px 0;">
+                                פרסום המונים היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
+                                אתם שולחים פרסום ל-7 אנשי קשר בחודש, ובתמורה - העסק שלכם מוצג באתר ומקבל חשיפה רחבה.
+                            </p>
+                            <p style="color: #1e3a8a; font-size: 15px; line-height: 1.7; margin: 10px 0;">
+                                <strong>כך המיזם מקדם את העסק שלכם:</strong>
+                            </p>
+                            <ul style="color: #1e3a8a; font-size: 14px; padding-right: 20px; margin: 10px 0;">
+                                <li style="margin-bottom: 8px;">דף עסק מעוצב ומפורט באתר</li>
+                                <li style="margin-bottom: 8px;">חשיפה לקהל היעד הרלוונטי</li>
+                                <li style="margin-bottom: 8px;">אפשרות קבלת פניות ישירות מלקוחות</li>
+                                <li style="margin-bottom: 8px;">עלות מינימלית (רק 13₪ לחודש לאחר 3 חודשים חינם)</li>
+                            </ul>
+                            <div style="text-align: center; margin-top: 15px;">
+                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 16px;">
+                                    הצטרפו עכשיו בחינם! 🚀
+                                </a>
+                            </div>
+                        </div>
+                        
                         <p style="color: #6b7280; font-size: 15px; font-style: italic; background: #f9fafb; padding: 15px; border-right: 3px solid #8b5cf6; border-radius: 4px; margin: 20px 0;">
                             תודה מראש על כל תשובה שתסייע להצלחת המיזם ולשיפור השירות שלנו.
                         </p>
