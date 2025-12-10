@@ -52,7 +52,7 @@ export default function AdminInviteSender() {
                         </ul>
                         
                         <p style="color: #4b5563; font-size: 16px;">
-                            המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.
+                            <strong>המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.</strong>
                         </p>
                         
                         <p style="color: #6b7280; font-size: 15px; font-style: italic; background: #f9fafb; padding: 15px; border-right: 3px solid #8b5cf6; border-radius: 4px; margin: 20px 0;">
