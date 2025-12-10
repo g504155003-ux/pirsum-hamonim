@@ -73,6 +73,12 @@ export default function AdminInviteSender() {
                 from_name: 'צוות פרסום המונים'
             });
             
+            // שמור תאריך שליחת המעקב
+            await base44.entities.BusinessInvite.update(invite.id, {
+                follow_up_sent_date: new Date().toISOString()
+            });
+            
+            await loadSentInvites(); // רענן את ההיסטוריה
             alert(`✅ נשלח מייל מעקב ל-${invite.business_name} (${invite.email})`);
         } catch (error) {
             console.error('Failed to send follow-up email:', error);
@@ -414,6 +420,11 @@ export default function AdminInviteSender() {
                                                 <p className="text-sm text-purple-600 flex items-center gap-1 mt-1">
                                                     <Phone className="w-3 h-3" />
                                                     <span style={{ direction: 'ltr' }}>{inv.phone}</span>
+                                                </p>
+                                            )}
+                                            {inv.follow_up_sent_date && (
+                                                <p className="text-xs text-blue-600 mt-1">
+                                                    ✉️ מייל מעקב נשלח: {format(new Date(inv.follow_up_sent_date), 'd MMM yyyy', { locale: he })}
                                                 </p>
                                             )}
                                         </div>
