@@ -48,7 +48,7 @@ export default function BusinessCard({ business, onViewBusiness }) {
                         <img 
                             src={mainImage} 
                             alt={business.name || 'עסק'} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                         />
                     ) : (
                         <Building className="w-16 h-16 text-purple-400" />
