@@ -121,12 +121,12 @@ export default function BusinessRankingBoard() {
 
     return (
         <Card className="w-full">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Trophy className="w-6 h-6 text-yellow-500" />
+            <CardHeader className="text-right">
+                <CardTitle className="flex items-center gap-2 justify-end">
                     לוח דירוגים
+                    <Trophy className="w-6 h-6 text-yellow-500" />
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-right">
                     עסקים פעילים מדורגים לפי כמות הפרסומים שביצעו. פרסם יותר כדי לעלות בדירוג!
                 </CardDescription>
             </CardHeader>
