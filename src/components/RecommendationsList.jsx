@@ -139,22 +139,30 @@ export default function RecommendationsList({ businessId, businessName }) {
                                             ))}
                                         </div>
                                     </div>
-                                    {rec.allow_messages && user && rec.user_email !== user.email && (
+                                </div>
+                                <p className="text-gray-700 leading-relaxed mb-3">{rec.comment}</p>
+                                <div className="flex justify-between items-center pt-3 border-t">
+                                    <p className="text-xs text-gray-400">
+                                        {new Date(rec.created_date).toLocaleDateString('he-IL')}
+                                    </p>
+                                    {rec.allow_messages && (!user || rec.user_email !== user.email) && (
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            onClick={() => setSelectedRecommendation(rec)}
+                                            onClick={() => {
+                                                if (!user) {
+                                                    base44.auth.redirectToLogin(window.location.href);
+                                                } else {
+                                                    setSelectedRecommendation(rec);
+                                                }
+                                            }}
                                             className="text-purple-600 border-purple-300 hover:bg-purple-50"
                                         >
                                             <MessageCircle className="w-4 h-4 ml-2" />
-                                            שלח הודעה
+                                            שלח הודעה לממליץ
                                         </Button>
                                     )}
                                 </div>
-                                <p className="text-gray-700 leading-relaxed">{rec.comment}</p>
-                                <p className="text-xs text-gray-400 mt-3">
-                                    {new Date(rec.created_date).toLocaleDateString('he-IL')}
-                                </p>
                             </CardContent>
                         </Card>
                     ))}
