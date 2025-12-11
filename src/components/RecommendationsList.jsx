@@ -112,7 +112,7 @@ export default function RecommendationsList({ businessId, businessName }) {
                     )}
                 </div>
                 
-                {!userRecommendation && (
+                {!isLoading && !userRecommendation && (
                     <Button onClick={handleAddClick} className="bg-purple-600 hover:bg-purple-700">
                         <Plus className="w-4 h-4 ml-2" />
                         הוסף המלצה
