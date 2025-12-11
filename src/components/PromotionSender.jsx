@@ -380,7 +380,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                 </p>
                             </div>
                         `,
-                        from_name: 'פרסום המונים',
+                        from_name: business.name,
                         reply_to: user.email
                     });
 
