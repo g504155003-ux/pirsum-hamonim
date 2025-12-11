@@ -145,18 +145,19 @@ export default function RecommendationsList({ businessId, businessName }) {
                                     <p className="text-xs text-gray-400">
                                         {new Date(rec.created_date).toLocaleDateString('he-IL')}
                                     </p>
-                                    {rec.allow_messages && (!user || rec.user_email !== user.email) && (
+                                    {rec.allow_messages && (
                                         <Button
                                             size="sm"
                                             variant="outline"
                                             onClick={() => {
                                                 if (!user) {
                                                     base44.auth.redirectToLogin(window.location.href);
-                                                } else {
+                                                } else if (user.email !== rec.user_email) {
                                                     setSelectedRecommendation(rec);
                                                 }
                                             }}
-                                            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                                            disabled={user && user.email === rec.user_email}
+                                            className="text-purple-600 border-purple-300 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             <MessageCircle className="w-4 h-4 ml-2" />
                                             שלח הודעה לממליץ
