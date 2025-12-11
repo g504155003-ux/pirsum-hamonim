@@ -614,12 +614,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     return (
         <Card className="card-modern">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                    <Send className="w-6 h-6 text-purple-600" />
+            <CardHeader className="text-right">
+                <CardTitle className="flex items-center gap-3 justify-end">
                     {isNewBusiness ? 'שלב הפרסום הראשוני' : 'שליחת פרסום וקידום'}
+                    <Send className="w-6 h-6 text-purple-600" />
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-right">
                     {isNewBusiness 
                         ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - ניתן לשמור בהדרגה`
                         : 'שלח מיילים לאנשי קשר שלך - בחר את סוג המייל שברצונך לשלוח'
@@ -629,7 +629,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             <CardContent className="space-y-6">
                 {!isNewBusiness && business?.is_active && (
                     <div className="bg-white border-2 border-purple-200 rounded-xl p-4 mb-4">
-                        <Label className="text-sm font-semibold text-gray-700 mb-3 block">בחר סוג מייל לשליחה:</Label>
+                        <Label className="text-sm font-semibold text-gray-700 mb-3 block text-right">בחר סוג מייל לשליחה:</Label>
                         <div className="grid grid-cols-2 gap-3">
                             <button
                                 type="button"
@@ -668,23 +668,23 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 {!isNewBusiness && business && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border-2 border-purple-200">
-                            <div className="flex items-center gap-2 mb-2">
-                                <CheckCircle className="w-5 h-5 text-purple-600" />
+                            <div className="flex items-center gap-2 mb-2 justify-end">
                                 <p className="text-sm font-semibold text-purple-900">זיכויים החודש</p>
+                                <CheckCircle className="w-5 h-5 text-purple-600" />
                             </div>
-                            <p className="text-3xl font-bold text-purple-600">{currentCredits}</p>
+                            <p className="text-3xl font-bold text-purple-600 text-right">{currentCredits}</p>
                             {remainingForMonth > 0 && (
-                                <p className="text-xs text-purple-700 mt-1">נותרו עוד {remainingForMonth}</p>
+                                <p className="text-xs text-purple-700 mt-1 text-right">נותרו עוד {remainingForMonth}</p>
                             )}
                         </div>
 
                         <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl border-2 border-blue-200">
-                            <div className="flex items-center gap-2 mb-2">
-                                <Users className="w-5 h-5 text-blue-600" />
+                            <div className="flex items-center gap-2 mb-2 justify-end">
                                 <p className="text-sm font-semibold text-blue-900">נמענים שמורים</p>
+                                <Users className="w-5 h-5 text-blue-600" />
                             </div>
-                            <p className="text-3xl font-bold text-blue-600">{savedCredits}</p>
-                            <p className="text-xs text-blue-700 mt-1">לחודש הבא</p>
+                            <p className="text-3xl font-bold text-blue-600 text-right">{savedCredits}</p>
+                            <p className="text-xs text-blue-700 mt-1 text-right">לחודש הבא</p>
                         </div>
 
                         <div className={`p-4 rounded-xl border-2 ${
@@ -692,21 +692,21 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                 ? 'bg-gradient-to-br from-red-50 to-red-100 border-red-200' 
                                 : 'bg-gradient-to-br from-green-50 to-green-100 border-green-200'
                         }`}>
-                            <div className="flex items-center gap-2 mb-2">
-                                <Calendar className="w-5 h-5 text-gray-700" />
+                            <div className="flex items-center gap-2 mb-2 justify-end">
                                 <p className="text-sm font-semibold text-gray-900">סיום חודש</p>
+                                <Calendar className="w-5 h-5 text-gray-700" />
                             </div>
                             {monthEndDate && daysRemaining !== null ? (
                                 <>
-                                    <p className={`text-3xl font-bold ${daysRemaining <= 7 ? 'text-red-600' : 'text-green-600'}`}>
+                                    <p className={`text-3xl font-bold text-right ${daysRemaining <= 7 ? 'text-red-600' : 'text-green-600'}`}>
                                         {daysRemaining} ימים
                                     </p>
-                                    <p className="text-xs text-gray-700 mt-1">
+                                    <p className="text-xs text-gray-700 mt-1 text-right">
                                         {format(monthEndDate, 'd בMMMM', { locale: he })}
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-sm text-gray-600">טרם התחיל</p>
+                                <p className="text-sm text-gray-600 text-right">טרם התחיל</p>
                             )}
                         </div>
                     </div>
@@ -715,7 +715,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 {!isNewBusiness && savedCredits > 0 && (
                     <div className="bg-gradient-to-r from-purple-100 to-blue-100 border-2 border-purple-300 rounded-xl p-4">
                         <div className="flex items-center justify-between">
-                            <div>
+                            <div className="text-right">
                                 <p className="font-semibold text-purple-900">יש לך {savedCredits} נמענים שמורים לחודש הבא</p>
                                 <p className="text-sm text-purple-700">תוכל להמיר אותם לקידום העסק שלך עכשיו במקום לשמור</p>
                             </div>
@@ -733,7 +733,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 {isNewBusiness && (
                     <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-300">
                         <div className="flex items-center justify-between">
-                            <div>
+                            <div className="text-right">
                                 <p className="text-sm font-semibold text-purple-900 mb-1">התקדמות הרישום</p>
                                 <p className="text-3xl font-bold text-purple-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
                             </div>
@@ -770,10 +770,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-3">
-                        <Label className="text-lg font-semibold">
+                        <Label className="text-lg font-semibold text-right">
                             כתובות מייל של הנמענים
                         </Label>
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 text-right">
                             <p className="font-semibold">💡 טיפ: הדבקה מרובה</p>
                             <p>ניתן להעתיק רשימת מיילים מאקסל ולהדביק - כל מייל יתווסף אוטומטית לתיבה נפרדת</p>
                         </div>
@@ -834,8 +834,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     {isLoading && sendingProgress.total > 0 && (
                         <div className="space-y-2 p-4 bg-purple-50 border border-purple-200 rounded-lg">
                             <div className="flex justify-between items-center text-sm">
-                                <span className="font-semibold text-purple-800">{sendingProgress.phase}</span>
                                 <span className="text-purple-600">{sendingProgress.current}/{sendingProgress.total}</span>
+                                <span className="font-semibold text-purple-800">{sendingProgress.phase}</span>
                             </div>
                             <Progress value={(sendingProgress.current / sendingProgress.total) * 100} className="h-2" />
                             <p className="text-xs text-purple-600 text-center">אנא המתן - התהליך כולל שליחה ואימות של כל מייל</p>
@@ -863,7 +863,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     {error && (
                         <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
                             <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-                            <div className="flex-1">
+                            <div className="flex-1 text-right">
                                 <p className="text-red-800 font-semibold mb-1">שגיאות בטופס:</p>
                                 <pre className="text-sm text-red-700 whitespace-pre-wrap font-sans">{error}</pre>
                             </div>
@@ -873,21 +873,21 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     {successMessage && (
                         <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
                             <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                            <p className="text-green-800 font-semibold">{successMessage}</p>
+                            <p className="text-green-800 font-semibold text-right">{successMessage}</p>
                         </div>
                     )}
                 </form>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800 text-right">
                     <p className="font-semibold mb-2">🔒 פרטיות מובטחת</p>
                     <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. הן משמשות רק למניעת שליחה חוזרת לאותו נמען תוך {MONTHS_TO_BLOCK} חודשים.</p>
                 </div>
 
                 {getRecipientsHistory().length > 0 && !isNewBusiness && (
                     <div className="border-t pt-4">
-                        <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5" />
+                        <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2 justify-end">
                             נמענים שכבר נשלחו ({getRecipientsHistory().length})
+                            <TrendingUp className="w-5 h-5" />
                         </h4>
                         <div className="max-h-40 overflow-y-auto space-y-1">
                             {getRecipientsHistory().slice(-10).reverse().map((item, index) => (
@@ -900,7 +900,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                             ))}
                         </div>
                         {getRecipientsHistory().length > 10 && (
-                            <p className="text-xs text-gray-500 mt-2">מציג 10 אחרונים מתוך {getRecipientsHistory().length}</p>
+                            <p className="text-xs text-gray-500 mt-2 text-right">מציג 10 אחרונים מתוך {getRecipientsHistory().length}</p>
                         )}
                     </div>
                 )}
