@@ -34,8 +34,11 @@ export default function RecommendationsList({ businessId, businessName }) {
                 setRecommendations(approvedRecs);
                 
                 if (currentUser) {
+                    // בדוק את כל ההמלצות (כולל לא מאושרות) כדי לדעת אם יש למשתמש המלצה
                     const userRec = allRecs?.find(r => r.user_email === currentUser.email);
                     setUserRecommendation(userRec || null);
+                } else {
+                    setUserRecommendation(null);
                 }
             } catch (error) {
                 console.error('Failed to load recommendations:', error);
