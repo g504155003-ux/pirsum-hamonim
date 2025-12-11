@@ -576,7 +576,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const getMonthEndDate = () => {
         if (!business?.current_month_start_date) return null;
         const startDate = new Date(business.current_month_start_date);
-        return addDays(startDate, 30);
+        const savedRecipients = business.saved_recipients_for_next_month || 0;
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        return addDays(startDate, 30 + extraDays);
     };
 
     const getDaysRemaining = () => {
