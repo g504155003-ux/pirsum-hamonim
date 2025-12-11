@@ -15,29 +15,48 @@ export default function RecommendationsList({ businessId, businessName }) {
     const [userRecommendation, setUserRecommendation] = useState(null);
 
     useEffect(() => {
-        loadRecommendations();
-        checkUser();
+        const loadData = async () => {
+            // בדוק משתמש קודם
+            let currentUser = null;
+            try {
+                currentUser = await base44.auth.me();
+                setUser(currentUser);
+            } catch (error) {
+                setUser(null);
+            }
+            
+            // טען המלצות
+            setIsLoading(true);
+            try {
+                const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
+                // הצג רק המלצות מאושרות
+                const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
+                setRecommendations(approvedRecs);
+                
+                if (currentUser) {
+                    const userRec = allRecs?.find(r => r.user_email === currentUser.email);
+                    setUserRecommendation(userRec || null);
+                }
+            } catch (error) {
+                console.error('Failed to load recommendations:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        
+        loadData();
     }, [businessId]);
-
-    const checkUser = async () => {
-        try {
-            const currentUser = await base44.auth.me();
-            setUser(currentUser);
-        } catch (error) {
-            setUser(null);
-        }
-    };
 
     const loadRecommendations = async () => {
         setIsLoading(true);
         try {
             const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
-            // הצג רק המלצות מאושרות
             const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
             setRecommendations(approvedRecs);
             
-            if (user) {
-                const userRec = allRecs?.find(r => r.user_email === user.email);
+            const currentUser = user || await base44.auth.me().catch(() => null);
+            if (currentUser) {
+                const userRec = allRecs?.find(r => r.user_email === currentUser.email);
                 setUserRecommendation(userRec || null);
             }
         } catch (error) {
