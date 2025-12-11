@@ -127,7 +127,7 @@ export default function BusinessRankingBoard() {
                     <Trophy className="w-6 h-6 text-yellow-500" />
                 </CardTitle>
                 <CardDescription className="text-right">
-                    עסקים פעילים מדורגים לפי כמות הפרסומים שביצעו. פרסם יותר כדי לעלות בדירוג!
+                    עסקים פעילים מדורגים לפי כמות הפרסומים שביצעו. פרסם יותר כדי לעלות בדירוג !
                 </CardDescription>
             </CardHeader>
             <CardContent>
