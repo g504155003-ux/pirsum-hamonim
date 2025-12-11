@@ -6,6 +6,7 @@ import PromotionSender from '@/components/PromotionSender';
 import NewBusinessWizard from '@/components/NewBusinessWizard';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import RecipientsHistory from '@/components/RecipientsHistory';
+import PendingRecommendations from '@/components/PendingRecommendations';
 import { Loader2, AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -340,6 +341,11 @@ export default function Dashboard() {
                      </button>
                  )}
             </div>
+            
+            {/* המלצות ממתינות לאישור */}
+            {user && !showNewBusinessWizard && (
+                <PendingRecommendations userEmail={user.email} />
+            )}
             
             {/* הצגת טיוטה קיימת עם אפשרות להמשיך */}
             {draftBusiness && !showNewBusinessWizard && (

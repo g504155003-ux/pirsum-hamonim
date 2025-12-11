@@ -9,6 +9,7 @@ import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
 import AdminContactMessages from '@/components/AdminContactMessages';
+import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -905,6 +906,8 @@ export default function AdminPage() {
             <AdminInviteSender />
 
             <AdminContactMessages />
+
+            <AdminPendingRecommendations />
 
             <AdminBusinessList 
                 title="עסקים ממתינים לאישור"
