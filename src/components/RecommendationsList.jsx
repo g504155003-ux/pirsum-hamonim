@@ -15,51 +15,29 @@ export default function RecommendationsList({ businessId, businessName }) {
     const [userRecommendation, setUserRecommendation] = useState(null);
 
     useEffect(() => {
-        const loadData = async () => {
-            // בדוק משתמש קודם
-            let currentUser = null;
-            try {
-                currentUser = await base44.auth.me();
-                setUser(currentUser);
-            } catch (error) {
-                setUser(null);
-            }
-            
-            // טען המלצות
-            setIsLoading(true);
-            try {
-                const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
-                // הצג רק המלצות מאושרות
-                const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
-                setRecommendations(approvedRecs);
-                
-                if (currentUser) {
-                    // בדוק את כל ההמלצות (כולל לא מאושרות) כדי לדעת אם יש למשתמש המלצה
-                    const userRec = allRecs?.find(r => r.user_email === currentUser.email);
-                    setUserRecommendation(userRec || null);
-                } else {
-                    setUserRecommendation(null);
-                }
-            } catch (error) {
-                console.error('Failed to load recommendations:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        
-        loadData();
+        loadRecommendations();
+        checkUser();
     }, [businessId]);
+
+    const checkUser = async () => {
+        try {
+            const currentUser = await base44.auth.me();
+            setUser(currentUser);
+        } catch (error) {
+            setUser(null);
+        }
+    };
 
     const loadRecommendations = async () => {
         setIsLoading(true);
         try {
             const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
+            // הצג רק המלצות מאושרות
             const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
             setRecommendations(approvedRecs);
             
-            const currentUser = user || await base44.auth.me().catch(() => null);
-            if (currentUser) {
-                const userRec = allRecs?.find(r => r.user_email === currentUser.email);
+            if (user) {
+                const userRec = allRecs?.find(r => r.user_email === user.email);
                 setUserRecommendation(userRec || null);
             }
         } catch (error) {
@@ -112,7 +90,7 @@ export default function RecommendationsList({ businessId, businessName }) {
                     )}
                 </div>
                 
-                {!isLoading && !userRecommendation && (
+                {!userRecommendation && (
                     <Button onClick={handleAddClick} className="bg-purple-600 hover:bg-purple-700">
                         <Plus className="w-4 h-4 ml-2" />
                         הוסף המלצה
@@ -161,30 +139,16 @@ export default function RecommendationsList({ businessId, businessName }) {
                                             ))}
                                         </div>
                                     </div>
-                                    {rec.allow_messages && (
-                                        user ? (
-                                            rec.user_email !== user.email && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => setSelectedRecommendation(rec)}
-                                                    className="text-purple-600 border-purple-300 hover:bg-purple-50"
-                                                >
-                                                    <MessageCircle className="w-4 h-4 ml-2" />
-                                                    שלח הודעה
-                                                </Button>
-                                            )
-                                        ) : (
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                                                className="text-purple-600 border-purple-300 hover:bg-purple-50"
-                                            >
-                                                <MessageCircle className="w-4 h-4 ml-2" />
-                                                שלח הודעה
-                                            </Button>
-                                        )
+                                    {rec.allow_messages && user && rec.user_email !== user.email && (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => setSelectedRecommendation(rec)}
+                                            className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                                        >
+                                            <MessageCircle className="w-4 h-4 ml-2" />
+                                            שלח הודעה
+                                        </Button>
                                     )}
                                 </div>
                                 <p className="text-gray-700 leading-relaxed">{rec.comment}</p>
