@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, TrendingUp, Crown, Medal, Award, Star } from 'lucide-react';
+import { Trophy, TrendingUp, Target, Crown, Medal, Award, Star } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addMonths } from 'date-fns';
 
@@ -110,6 +109,11 @@ export default function BusinessRankingBoard() {
         );
     }
 
+    // הכנת רשימת ה-10 הראשונים כולל העסק של המשתמש אם הוא לא בתוכם
+    const userBusinessIds = new Set(userBusinesses.map(b => b.id));
+    let displayedBusinesses = [...rankings];
+    
+    // אם יש עסקים של המשתמש שלא ב-10 הראשונים, נוסיף אותם
     const topRankings = rankings.slice(0, 10);
     const userBusinessesInTop = userBusinesses.filter(b => b.rank <= 10);
     const userBusinessesNotInTop = userBusinesses.filter(b => b.rank > 10);
@@ -135,7 +139,7 @@ export default function BusinessRankingBoard() {
                         <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
                             {topRankings.map((business, index) => {
                                 const rank = index + 1;
-                                const isUserBusiness = userBusinessesInTop.some(ub => ub.id === business.id);
+                                const isUserBusiness = userBusinessIds.has(business.id);
                                 return <RankItem key={business.id} business={business} rank={rank} isUserBusiness={isUserBusiness} />
                             })}
                         </div>
