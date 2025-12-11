@@ -139,16 +139,30 @@ export default function RecommendationsList({ businessId, businessName }) {
                                             ))}
                                         </div>
                                     </div>
-                                    {rec.allow_messages && user && rec.user_email !== user.email && (
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setSelectedRecommendation(rec)}
-                                            className="text-purple-600 border-purple-300 hover:bg-purple-50"
-                                        >
-                                            <MessageCircle className="w-4 h-4 ml-2" />
-                                            שלח הודעה
-                                        </Button>
+                                    {rec.allow_messages && (
+                                        user ? (
+                                            rec.user_email !== user.email && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => setSelectedRecommendation(rec)}
+                                                    className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                                                >
+                                                    <MessageCircle className="w-4 h-4 ml-2" />
+                                                    שלח הודעה
+                                                </Button>
+                                            )
+                                        ) : (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                                                className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                                            >
+                                                <MessageCircle className="w-4 h-4 ml-2" />
+                                                שלח הודעה
+                                            </Button>
+                                        )
                                     )}
                                 </div>
                                 <p className="text-gray-700 leading-relaxed">{rec.comment}</p>
