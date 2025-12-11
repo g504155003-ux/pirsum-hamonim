@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
+import RecommendationsList from './RecommendationsList';
 
 // קומפוננטה פנימית לטופס יצירת קשר
 const ContactForm = ({ businessEmail, businessName, business }) => {
@@ -327,6 +328,11 @@ export default function BusinessDetails({ business, onBack }) {
                             </div>
                         </div>
                     </div>
+                </div>
+                
+                {/* המלצות */}
+                <div className="mt-8">
+                    <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
                 </div>
             </div>
         </>
