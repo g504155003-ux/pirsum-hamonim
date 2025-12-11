@@ -31,11 +31,13 @@ export default function RecommendationsList({ businessId, businessName }) {
     const loadRecommendations = async () => {
         setIsLoading(true);
         try {
-            const recs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
-            setRecommendations(recs || []);
+            const allRecs = await base44.entities.Recommendation.filter({ business_id: businessId }, '-created_date');
+            // הצג רק המלצות מאושרות
+            const approvedRecs = (allRecs || []).filter(r => r.business_owner_approved && r.admin_approved);
+            setRecommendations(approvedRecs);
             
             if (user) {
-                const userRec = recs?.find(r => r.user_email === user.email);
+                const userRec = allRecs?.find(r => r.user_email === user.email);
                 setUserRecommendation(userRec || null);
             }
         } catch (error) {

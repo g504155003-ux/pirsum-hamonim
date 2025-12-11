@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,16 +68,82 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                 });
             }
 
+            // קבל את מייל בעל העסק
+            const businessData = await base44.entities.Business.filter({ id: businessId });
+            const businessOwnerEmail = businessData && businessData.length > 0 ? businessData[0].created_by : null;
+
             await base44.entities.Recommendation.create({
                 business_id: businessId,
                 business_name: businessName,
+                business_owner_email: businessOwnerEmail,
                 user_email: user.email,
                 display_name: displayName.trim(),
                 rating: rating,
                 comment: comment.trim(),
-                allow_messages: allowMessages
+                allow_messages: allowMessages,
+                business_owner_approved: false,
+                admin_approved: false
             });
 
+            // שלח מייל לבעל העסק
+            if (businessOwnerEmail) {
+                await sendEmailViaResend({
+                    to: businessOwnerEmail,
+                    subject: `המלצה חדשה על העסק "${businessName}" ממתינה לאישורך`,
+                    html: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #8b5cf6;">קיבלת המלצה חדשה! 🌟</h2>
+                            <p>שלום,</p>
+                            <p><strong>${displayName.trim()}</strong> כתב/ה המלצה על העסק שלך <strong>"${businessName}"</strong>.</p>
+                            
+                            <div style="background: #f3f4f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                                <div style="margin-bottom: 10px;">
+                                    <strong>דירוג:</strong> ${'⭐'.repeat(rating)}
+                                </div>
+                                <div>
+                                    <strong>תוכן ההמלצה:</strong>
+                                    <p style="margin-top: 8px; color: #1f2937;">${comment.trim()}</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 20px 0;">
+                                <p style="color: #92400e; margin: 0;">
+                                    ⚠️ <strong>דרוש אישור:</strong> כדי שההמלצה תופיע בעמוד העסק שלך, עליך לאשר אותה תחילה בלוח הבקרה.
+                                </p>
+                            </div>
+                            
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="${window.location.origin}/Dashboard" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                                    אשר את ההמלצה בלוח הבקרה
+                                </a>
+                            </div>
+                            
+                            <p style="color: #9ca3af; font-size: 12px;">
+                                לאחר אישורך, ההמלצה תועבר למנהל האתר לאישור סופי.
+                            </p>
+                        </div>
+                    `,
+                    from_name: 'פרסום המונים - המלצה חדשה'
+                });
+            }
+
+            // שלח מייל למנהל האתר
+            await sendEmailViaResend({
+                to: 'info@pirsum-hamonim.com',
+                subject: `המלצה חדשה על "${businessName}" - ממתינה לאישור בעל העסק`,
+                html: `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #8b5cf6;">התקבלה המלצה חדשה במערכת</h2>
+                        <p><strong>${displayName.trim()}</strong> כתב/ה המלצה על <strong>"${businessName}"</strong>.</p>
+                        <p>ההמלצה ממתינה כעת לאישור בעל העסק.</p>
+                        <p>דירוג: ${'⭐'.repeat(rating)}</p>
+                        <p>תוכן: ${comment.trim()}</p>
+                    </div>
+                `,
+                from_name: 'מערכת פרסום המונים'
+            });
+
+            alert('✅ תודה! ההמלצה שלך נשלחה בהצלחה.\n\nההמלצה תתפרסם רק לאחר אישור בעל העסק ומנהל האתר.');
             onSuccess();
         } catch (error) {
             console.error('Failed to add recommendation:', error);
