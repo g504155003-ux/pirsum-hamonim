@@ -210,6 +210,7 @@ export default function AdminInviteSender() {
                                     <li style="margin-bottom: 8px;">דף עסק מעוצב באתר</li>
                                     <li style="margin-bottom: 8px;">חשיפה לקהל היעד שלכם</li>
                                     <li style="margin-bottom: 8px;">אפשרות קבלת פניות מלקוחות</li>
+                                    <li style="margin-bottom: 8px;">איסוף המלצות מלקוחות מרוצים ישירות מהאתר</li>
                                     <li style="margin-bottom: 8px;">שיווק בעלות מינימלית (רק 13₪ לחודש לאחר תקופת החינם)</li>
                                 </ul>
                                 
