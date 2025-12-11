@@ -4,27 +4,28 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Trophy, TrendingUp, Target, Crown, Medal, Award, Star } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
-import { differenceInDays, addMonths } from 'date-fns';
+import { differenceInDays, addDays } from 'date-fns';
 
 export default function BusinessRankingBoard() {
     const [rankings, setRankings] = useState([]);
     const [userBusinesses, setUserBusinesses] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    // פונקציה לבדוק אם עסק פעיל (לא פג תוקפו)
+    // פונקציה לבדוק אם עסק פעיל - זהה ללוגיקה של עמוד הבית
     const isBusinessActive = (business) => {
-        // עסק חייב להיות מאושר
         if (!business.is_active) return false;
         
-        // אם אין current_month_start_date, זה עסק חדש שטרם פרסם - לא מוצג בדירוג
-        if (!business.current_month_start_date) return false;
-        
-        // בודק אם עברו 30 ימים מאז תחילת חודש הפרסום
+        // אם אין תאריך התחלה, בודקים אם המנהל הזין מיילים ידנית
+        if (!business.current_month_start_date) {
+            return (business.total_recipients_sent || 0) > 0;
+        }
+
         const monthStart = new Date(business.current_month_start_date);
-        const monthEnd = addMonths(monthStart, 1); // 30 יום
+        const savedRecipients = business.saved_recipients_for_next_month || 0;
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        const monthEnd = addDays(monthStart, 30 + extraDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
-        
-        // אם עברו יותר מ-30 ימים (daysRemaining שלילי או 0), העסק לא פעיל
+
         return daysRemaining > 0;
     };
 
