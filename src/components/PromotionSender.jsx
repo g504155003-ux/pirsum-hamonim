@@ -36,6 +36,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const [showChoiceDialog, setShowChoiceDialog] = useState(false);
     const [showEmailPreview, setShowEmailPreview] = useState(false);
     const [showConvertDialog, setShowConvertDialog] = useState(false);
+    const [emailType, setEmailType] = useState('promotion'); // 'promotion' | 'recommendation'
     
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
@@ -314,10 +315,79 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 setEmailStatuses(prev => ({ ...prev, [email]: 'checking' }));
 
                 try {
-                    const result = await sendEmailViaResend({
-                        to: email,
-                        subject: `${business.name} - המלצה על עסק מעולה`,
-                        html: `
+                    let emailSubject, emailBody;
+                    
+                    if (emailType === 'recommendation') {
+                        // מייל בקשת המלצה
+                        emailSubject = `${business.name} - נשמח להמלצה שלך!`;
+                        emailBody = `
+                            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #8b5cf6;">שלום יקר/ה!</h2>
+                                <p>אני ${user.full_name || business.name}, בעל העסק <strong>${business.name}</strong>.</p>
+                                <p>שמחתי מאוד לשרת אותך ומקווה שהשירות עמד בציפיותיך!</p>
+                                
+                                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; text-align: center;">
+                                    ${businessImage ? `
+                                        <div style="margin-bottom: 20px;">
+                                            <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
+                                        </div>
+                                    ` : ''}
+                                    <h3 style="margin-top: 0; font-size: 24px;">💜 נשמח מאוד להמלצה שלך</h3>
+                                    <p style="font-size: 16px; margin: 16px 0;">ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות</p>
+                                </div>
+                                
+                                <div style="text-align: center; margin: 32px 0;">
+                                    <a href="${businessUrl}" style="background: #8b5cf6; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                        👉 לחץ כאן להמליץ על ${business.name}
+                                    </a>
+                                </div>
+                                
+                                <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                                    <h4 style="color: #4b5563; margin-top: 0;">איך זה עובד?</h4>
+                                    <ol style="color: #6b7280; font-size: 14px; line-height: 1.8;">
+                                        <li>לחץ על הכפתור למעלה</li>
+                                        <li>תגיע לדף העסק שלנו באתר "פרסום המונים"</li>
+                                        <li>כתוב כמה מילים על החוויה שלך</li>
+                                        <li>זהו! זה לוקח פחות מדקה 😊</li>
+                                    </ol>
+                                </div>
+                                
+                                <div style="background-color: #e0e7ff; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                                    <h4 style="color: #4338ca; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                                    <p style="color: #4338ca; font-size: 14px; line-height: 1.6;">
+                                        פרסום המונים הוא אתר חדש שמרכז עסקים חרדיים איכותיים במקום אחד. 
+                                        כשאתם כותבים המלצה, אתם עוזרים לעסקים מהקהילה לצמוח ולהתפתח!
+                                    </p>
+                                    <p style="color: #4338ca; font-size: 14px; margin-top: 12px;">
+                                        <strong>גם אתם בעלי עסק?</strong> תוכלו להצטרף ולפרסם את העסק שלכם בחינם!
+                                    </p>
+                                    <div style="text-align: center; margin: 12px 0;">
+                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #4338ca; text-decoration: none; font-weight: bold;">
+                                            🏪 גלו עסקים נוספים באתר
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
+                                    <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
+                                        💬 <strong>יש לך שאלות או הערות?</strong> תשובה למייל זה תגיע ישירות אליי - אשמח לשמוע!
+                                    </p>
+                                </div>
+                                
+                                <p style="margin-top: 24px;">תודה רבה על התמיכה שלך! 🙏</p>
+                                <p style="font-weight: bold;">${user.full_name || business.name}</p>
+                                <p style="color: #6b7280; font-size: 14px;">${business.name}</p>
+                                
+                                <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
+                                    קיבלת מייל זה כי השתמשת בשירותי ${business.name}. 
+                                    אם יש בעיה או שאלה, פשוט תענה למייל זה.
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        // מייל פרסומי רגיל
+                        emailSubject = `${business.name} - המלצה על עסק מעולה`;
+                        emailBody = `
                             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                                 <h2 style="color: #8b5cf6;">שלום!</h2>
                                 <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
@@ -379,7 +449,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.name}.
                                 </p>
                             </div>
-                        `,
+                        `;
+                    }
+                    
+                    const result = await sendEmailViaResend({
+                        to: email,
+                        subject: emailSubject,
+                        html: emailBody,
                         from_name: business.name,
                         reply_to: user.email
                     });
@@ -541,16 +617,54 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             <CardHeader>
                 <CardTitle className="flex items-center gap-3">
                     <Send className="w-6 h-6 text-purple-600" />
-                    {isNewBusiness ? 'שלב הפרסום הראשוני' : 'שליחת פרסום חודשי'}
+                    {isNewBusiness ? 'שלב הפרסום הראשוני' : 'שליחת פרסום וקידום'}
                 </CardTitle>
                 <CardDescription>
                     {isNewBusiness 
                         ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - ניתן לשמור בהדרגה`
-                        : 'שלח הזמנות לאנשי קשר שלך לצפייה בעסק - מייל אחד או יותר'
+                        : 'שלח מיילים לאנשי קשר שלך - בחר את סוג המייל שברצונך לשלוח'
                     }
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                {!isNewBusiness && business?.is_active && (
+                    <div className="bg-white border-2 border-purple-200 rounded-xl p-4 mb-4">
+                        <Label className="text-sm font-semibold text-gray-700 mb-3 block">בחר סוג מייל לשליחה:</Label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setEmailType('promotion')}
+                                className={`p-4 rounded-lg border-2 transition-all ${
+                                    emailType === 'promotion'
+                                        ? 'border-purple-500 bg-purple-50 shadow-md'
+                                        : 'border-gray-200 bg-white hover:border-purple-300'
+                                }`}
+                            >
+                                <div className="text-center">
+                                    <div className="text-2xl mb-2">📢</div>
+                                    <div className="font-bold text-gray-800">מייל פרסומי</div>
+                                    <div className="text-xs text-gray-600 mt-1">הצג את העסק לאנשי קשר</div>
+                                </div>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setEmailType('recommendation')}
+                                className={`p-4 rounded-lg border-2 transition-all ${
+                                    emailType === 'recommendation'
+                                        ? 'border-purple-500 bg-purple-50 shadow-md'
+                                        : 'border-gray-200 bg-white hover:border-purple-300'
+                                }`}
+                            >
+                                <div className="text-center">
+                                    <div className="text-2xl mb-2">⭐</div>
+                                    <div className="font-bold text-gray-800">בקשת המלצה</div>
+                                    <div className="text-xs text-gray-600 mt-1">בקש המלצה מלקוחות</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                )}
+                
                 {!isNewBusiness && business && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border-2 border-purple-200">
@@ -651,7 +765,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     className="w-full border-purple-300 text-purple-700 hover:bg-purple-50"
                 >
                     <Eye className="w-5 h-5 ml-2" />
-                    תצוגה מקדימה של המייל הפרסומי
+                    תצוגה מקדימה של המייל {emailType === 'recommendation' ? 'לבקשת המלצה' : 'הפרסומי'}
                 </Button>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -837,6 +951,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     onClose={() => setShowEmailPreview(false)}
                     user={user}
                     business={business}
+                    emailType={emailType}
                 />
 
                 <AlertDialog open={showConvertDialog} onOpenChange={setShowConvertDialog}>
