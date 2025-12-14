@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Rocket, HelpCircle } from 'lucide-react';
 
 export default function HeroSection() {
     return (
@@ -32,13 +32,22 @@ export default function HeroSection() {
                     מחפשים בעלי מקצוע מהקהילה? כאן תמצאו עסקים ונותני שירות איכותיים במקום אחד
                 </p>
 
-                {/* CTA for Business Owners */}
-                <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
-                    <span className="text-white text-sm">בעל עסק?</span>
-                    <Link to={createPageUrl("Dashboard")}>
-                        <button className="bg-yellow-400 hover:bg-yellow-300 text-purple-900 px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
-                            הצטרף אלינו
-                            <ArrowLeft className="h-4 w-4" />
+                {/* CTA Buttons */}
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+                        <span className="text-white text-sm">בעל עסק?</span>
+                        <Link to={createPageUrl("Dashboard")}>
+                            <button className="bg-yellow-400 hover:bg-yellow-300 text-purple-900 px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
+                                הצטרף אלינו
+                                <ArrowLeft className="h-4 w-4" />
+                            </button>
+                        </Link>
+                    </div>
+                    
+                    <Link to={createPageUrl("About")}>
+                        <button className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 text-white px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
+                            <HelpCircle className="h-4 w-4" />
+                            איך זה עובד?
                         </button>
                     </Link>
                 </div>
