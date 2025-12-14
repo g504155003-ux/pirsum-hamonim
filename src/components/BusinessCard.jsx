@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart } from 'lucide-react';
+import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star } from 'lucide-react';
 
-export default function BusinessCard({ business, onViewBusiness }) {
+export default function BusinessCard({ business, onViewBusiness, recommendationCount = 0 }) {
     const [isFavorite, setIsFavorite] = useState(false);
 
     // בדיקה האם העסק במועדפים
@@ -77,6 +77,12 @@ export default function BusinessCard({ business, onViewBusiness }) {
                         <TrendingUp className="w-4 h-4 inline ml-1" />
                         {recipientsSent}
                     </div>
+                    {recommendationCount > 0 && (
+                        <div className="absolute bottom-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-green-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
+                            <Star className="w-4 h-4 inline ml-1" />
+                            {recommendationCount}
+                        </div>
+                    )}
                 </div>
             </CardHeader>
             
