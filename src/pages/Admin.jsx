@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { sendBusinessWarnings } from '@/functions/sendBusinessWarnings';
 import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -468,6 +469,7 @@ export default function AdminPage() {
     const [businessesWithPendingChanges, setBusinessesWithPendingChanges] = useState([]);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [messagingBusiness, setMessagingBusiness] = useState(null);
+    const [isSendingWarnings, setIsSendingWarnings] = useState(false);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -765,6 +767,24 @@ export default function AdminPage() {
         }
     };
 
+    const handleSendWarnings = async () => {
+        try {
+            setIsSendingWarnings(true);
+            const result = await sendBusinessWarnings();
+            
+            if (result.data.success) {
+                alert(`✅ ${result.data.message}\nנשלחו ${result.data.sentWarnings} התראות`);
+            } else {
+                alert('❌ שגיאה בשליחת התראות');
+            }
+        } catch (error) {
+            console.error('Failed to send warnings:', error);
+            alert('❌ שגיאה בשליחת התראות');
+        } finally {
+            setIsSendingWarnings(false);
+        }
+    };
+
     const handleSendPushEmail = async (business) => {
         const currentCredits = business.current_month_recipients_count || 0;
         const remaining = 7 - currentCredits;
@@ -911,6 +931,38 @@ export default function AdminPage() {
             <AdminPendingRecommendations />
             
             <AdminRestrictedDates />
+            
+            <Card className="card-modern">
+                <CardHeader className="text-right">
+                    <CardTitle className="flex items-center gap-2 justify-end">
+                        שליחת התראות אוטומטיות
+                        <Mail className="w-6 h-6 text-purple-600" />
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-gray-600 mb-4 text-right">
+                        לחץ על הכפתור כדי לשלוח התראות אוטומטיות לכל העסקים שנשארו להם 3 ימים או פחות, או לעסקים שפג תוקפם.
+                        המערכת לא תשלח התראות ביום שישי, שבת, חגים או ערבי חגים שהוגדרו בלוח למעלה.
+                    </p>
+                    <Button
+                        onClick={handleSendWarnings}
+                        disabled={isSendingWarnings}
+                        className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3"
+                    >
+                        {isSendingWarnings ? (
+                            <>
+                                <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                                שולח התראות...
+                            </>
+                        ) : (
+                            <>
+                                <Mail className="w-5 h-5 ml-2" />
+                                שלח התראות אוטומטיות עכשיו
+                            </>
+                        )}
+                    </Button>
+                </CardContent>
+            </Card>
 
             <AdminBusinessList 
                 title="עסקים ממתינים לאישור"
