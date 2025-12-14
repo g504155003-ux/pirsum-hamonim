@@ -105,9 +105,9 @@ export default function AdminRestrictedDates() {
             const existingDates = new Set(restrictedDates.map(rd => rd.date));
             const newDates = dates.filter(d => !existingDates.has(d.date));
             
-            // הוסף את התאריכים החדשים
-            for (const dateObj of newDates) {
-                await base44.entities.RestrictedDate.create(dateObj);
+            // הוסף את התאריכים החדשים בבקשה אחת
+            if (newDates.length > 0) {
+                await base44.entities.RestrictedDate.bulkCreate(newDates);
             }
             
             await loadRestrictedDates();
@@ -152,11 +152,13 @@ export default function AdminRestrictedDates() {
             const existingDates = new Set(restrictedDates.map(rd => rd.date));
             const newHolidays = holidays.filter(h => !existingDates.has(h.date));
             
-            for (const holiday of newHolidays) {
-                await base44.entities.RestrictedDate.create({
-                    ...holiday,
-                    is_recurring: true
-                });
+            if (newHolidays.length > 0) {
+                await base44.entities.RestrictedDate.bulkCreate(
+                    newHolidays.map(holiday => ({
+                        ...holiday,
+                        is_recurring: true
+                    }))
+                );
             }
             
             await loadRestrictedDates();
