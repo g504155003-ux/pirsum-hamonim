@@ -1,7 +1,7 @@
-
 import React from 'react';
 import { createPageUrl } from '@/utils';
-import { Rocket, Lightbulb, Users, Zap, Award } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Rocket, Lightbulb, Users, Zap, Award, Mail, Star } from 'lucide-react';
 
 export default function AboutPage() {
   return (
@@ -29,7 +29,7 @@ export default function AboutPage() {
                             </p>
                         </div>
                     </div>
-                     <div className="flex items-start gap-4">
+                    <div className="flex items-start gap-4">
                         <div className="flex-shrink-0 w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
                             <Users className="h-7 w-7 text-green-500" />
                         </div>
@@ -37,6 +37,28 @@ export default function AboutPage() {
                             <h3 className="text-2xl font-bold text-gray-800">איך זה עובד?</h3>
                             <p className="mt-2 text-lg text-gray-600 leading-relaxed">
                                 העיקרון פשוט: כל עסק שמצטרף לקהילה שלנו הופך לשותף פעיל בפרסום. בתמורה לחשיפה ופרסום באתר, כל מה שנדרש הוא <strong>לשלוח פעם בחודש מייל פרסומי על המיזם לשבעה אנשי קשר</strong>. כך, כל אחד עוזר לפרסם את כולם.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-4">
+                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                            <Mail className="h-7 w-7 text-blue-500" />
+                        </div>
+                        <div>
+                            <h3 className="text-2xl font-bold text-gray-800">שני סוגי מיילים</h3>
+                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
+                                יש לבעל העסק אפשרות לבחור בין שני סוגי מיילים: <strong>מייל פרסומי</strong> - המציג את העסק לאנשי קשר חדשים, או <strong>בקשת המלצה</strong> - שנשלח ללקוחות קיימים ומבקש מהם להמליץ על העסק באתר. שתי האפשרויות מסייעות לעסק לצמוח ולהשיג חשיפה.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-4">
+                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                            <Star className="h-7 w-7 text-purple-500" />
+                        </div>
+                        <div>
+                            <h3 className="text-2xl font-bold text-gray-800">בניית מוניטין דרך המלצות</h3>
+                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
+                                המלצות מלקוחות הן אחד הכלים החשובים ביותר לבניית אמון. בעלי עסקים יכולים לבקש מלקוחות מרוצים להמליץ עליהם באתר, וההמלצות מאושרות על ידי בעל העסק ומנהל האתר. כך, כל עסק בונה מוניטין אמיתי המבוסס על חוויות אמתיות של לקוחות.
                             </p>
                         </div>
                     </div>
