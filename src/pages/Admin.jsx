@@ -121,6 +121,8 @@ function AdminBusinessList({
     onSendMessage, 
     onToggleActive,
     onSendPushEmail,
+    onSendWarning1,
+    onSendWarning2,
     onUpdateRecipients,
     showApproveButton = false,
     showApproveChangesButton = false
@@ -230,6 +232,30 @@ function AdminBusinessList({
                                         </div>
                                         
                                         {/* מספר מיילים שנשלחו */}
+                                        {/* היסטוריית מיילים שנשלחו מהמערכת */}
+                                        {(business.last_warning_sent_date || business.last_push_email_sent_date) && (
+                                            <div className="mt-3 p-3 rounded-lg bg-blue-50 border border-blue-200">
+                                                <div className="font-semibold text-blue-800 mb-2">📧 היסטוריית מיילים אוטומטיים:</div>
+                                                <div className="space-y-1 text-sm">
+                                                    {business.last_warning_type === '3_days_left' && business.last_warning_sent_date && (
+                                                        <div className="text-orange-700">
+                                                            ⏰ התראה: נשארו 3 ימים - {format(new Date(business.last_warning_sent_date), 'd בMMMM HH:mm', { locale: he })}
+                                                        </div>
+                                                    )}
+                                                    {business.last_warning_type === 'expired' && business.last_warning_sent_date && (
+                                                        <div className="text-red-700">
+                                                            🚨 התראה: העסק פג - {format(new Date(business.last_warning_sent_date), 'd בMMMM HH:mm', { locale: he })}
+                                                        </div>
+                                                    )}
+                                                    {business.last_push_email_sent_date && (
+                                                        <div className="text-yellow-700">
+                                                            ⚡ מייל דחיפה - {format(new Date(business.last_push_email_sent_date), 'd בMMMM HH:mm', { locale: he })}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+                                        
                                         <div className="mt-3 p-3 rounded-lg bg-purple-50 border border-purple-200">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -363,6 +389,30 @@ function AdminBusinessList({
                                             <Button size="sm" variant="outline" onClick={() => onSendMessage(business)}>
                                                 <Mail className="w-4 h-4 ml-2" />
                                                 שלח הודעה
+                                            </Button>
+                                        )}
+                                        
+                                        {onSendWarning1 && status.type === 'expiring' && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onSendWarning1(business)}
+                                                className="border-orange-400 text-orange-700 hover:bg-orange-50"
+                                            >
+                                                <AlertCircle className="w-4 h-4 ml-2" />
+                                                התראה 1
+                                            </Button>
+                                        )}
+                                        
+                                        {onSendWarning2 && status.type === 'expired' && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onSendWarning2(business)}
+                                                className="border-red-400 text-red-700 hover:bg-red-50"
+                                            >
+                                                <AlertCircle className="w-4 h-4 ml-2" />
+                                                התראה 2
                                             </Button>
                                         )}
                                         
@@ -767,21 +817,105 @@ export default function AdminPage() {
         }
     };
 
-    const handleSendWarnings = async () => {
+    const handleSendWarning1 = async (business) => {
         try {
-            setIsSendingWarnings(true);
-            const result = await sendBusinessWarnings();
+            const monthStart = new Date(business.current_month_start_date);
+            const savedRecipients = business.saved_recipients_for_next_month || 0;
+            const extraDays = Math.floor(savedRecipients / 7) * 30;
+            const monthEnd = addDays(monthStart, 30 + extraDays);
+            const daysRemaining = differenceInDays(monthEnd, new Date());
             
-            if (result.data.success) {
-                alert(`✅ ${result.data.message}\nנשלחו ${result.data.sentWarnings} התראות`);
-            } else {
-                alert('❌ שגיאה בשליחת התראות');
-            }
+            await sendEmailViaResend({
+                to: business.created_by,
+                subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
+                html: `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
+                        <p>שלום,</p>
+                        <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
+                        
+                        <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                            <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
+                            <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                        </div>
+                        
+                        <h3 style="color: #8b5cf6;">מה קורה אם לא אשלח פרסום?</h3>
+                        <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                                שלח פרסום עכשיו
+                            </a>
+                        </div>
+                        
+                        <p>תודה שאתה חלק מקהילת "פרסום המונים"!</p>
+                        <p>בהצלחה,<br>צוות פרסום המונים</p>
+                    </div>
+                `,
+                from_name: 'פרסום המונים - התראה אוטומטית'
+            });
+            
+            await base44.entities.Business.update(business.id, {
+                last_warning_sent_date: new Date().toISOString(),
+                last_warning_type: '3_days_left'
+            });
+            
+            await loadBusinesses();
+            alert('✅ התראה 1 נשלחה בהצלחה!');
         } catch (error) {
-            console.error('Failed to send warnings:', error);
-            alert('❌ שגיאה בשליחת התראות');
-        } finally {
-            setIsSendingWarnings(false);
+            console.error('Failed to send warning 1:', error);
+            alert('❌ שגיאה בשליחת ההתראה');
+        }
+    };
+
+    const handleSendWarning2 = async (business) => {
+        try {
+            await sendEmailViaResend({
+                to: business.created_by,
+                subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
+                html: `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
+                        <p>שלום,</p>
+                        <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
+                        
+                        <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                            <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                            <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                        </div>
+                        
+                        <h3 style="color: #8b5cf6;">איך אני מחזיר את העסק לאוויר?</h3>
+                        <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
+                        <ol style="font-size: 16px; line-height: 2;">
+                            <li>היכנס ללוח הבקרה שלך</li>
+                            <li>שלח פרסום ל-7 נמענים חדשים</li>
+                            <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
+                        </ol>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                                חזור לפרסום עכשיו!
+                            </a>
+                        </div>
+                        
+                        <p style="font-size: 14px; color: #666;">💡 <strong>טיפ:</strong> כדי למנע מצב זה בעתיד, אפשר לשלוח פרסומים מוקדם יותר ולשמור נמענים נוספים לחודש הבא.</p>
+                        
+                        <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
+                    </div>
+                `,
+                from_name: 'פרסום המונים - התראה חשובה'
+            });
+            
+            await base44.entities.Business.update(business.id, {
+                last_warning_sent_date: new Date().toISOString(),
+                last_warning_type: 'expired'
+            });
+            
+            await loadBusinesses();
+            alert('✅ התראה 2 נשלחה בהצלחה!');
+        } catch (error) {
+            console.error('Failed to send warning 2:', error);
+            alert('❌ שגיאה בשליחת ההתראה');
         }
     };
 
@@ -883,6 +1017,11 @@ export default function AdminPage() {
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
+            await base44.entities.Business.update(business.id, {
+                last_push_email_sent_date: new Date().toISOString()
+            });
+            
+            await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {
             console.error('Failed to send push email:', error);
@@ -935,32 +1074,67 @@ export default function AdminPage() {
             <Card className="card-modern">
                 <CardHeader className="text-right">
                     <CardTitle className="flex items-center gap-2 justify-end">
-                        שליחת התראות אוטומטיות
-                        <Mail className="w-6 h-6 text-purple-600" />
+                        עסקים הזקוקים להתראות
+                        <AlertCircle className="w-6 h-6 text-orange-600" />
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-gray-600 mb-4 text-right">
-                        לחץ על הכפתור כדי לשלוח התראות אוטומטיות לכל העסקים שנשארו להם 3 ימים או פחות, או לעסקים שפג תוקפם.
-                        המערכת לא תשלח התראות ביום שישי, שבת, חגים או ערבי חגים שהוגדרו בלוח למעלה.
+                        להלן רשימת העסקים שצריכים להתראה. לחץ על כפתורי "התראה 1" או "התראה 2" בכל עסק בנפרד.
                     </p>
-                    <Button
-                        onClick={handleSendWarnings}
-                        disabled={isSendingWarnings}
-                        className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3"
-                    >
-                        {isSendingWarnings ? (
-                            <>
-                                <Loader2 className="w-5 h-5 ml-2 animate-spin" />
-                                שולח התראות...
-                            </>
-                        ) : (
-                            <>
-                                <Mail className="w-5 h-5 ml-2" />
-                                שלח התראות אוטומטיות עכשיו
-                            </>
-                        )}
-                    </Button>
+                    {(() => {
+                        const needWarning1 = activeBusinesses.filter(b => {
+                            if (!b.current_month_start_date) return false;
+                            const monthStart = new Date(b.current_month_start_date);
+                            const savedRecipients = b.saved_recipients_for_next_month || 0;
+                            const extraDays = Math.floor(savedRecipients / 7) * 30;
+                            const monthEnd = addDays(monthStart, 30 + extraDays);
+                            const daysRemaining = differenceInDays(monthEnd, new Date());
+                            return daysRemaining > 0 && daysRemaining <= 3;
+                        });
+                        
+                        const needWarning2 = activeBusinesses.filter(b => {
+                            if (!b.current_month_start_date) return false;
+                            const monthStart = new Date(b.current_month_start_date);
+                            const savedRecipients = b.saved_recipients_for_next_month || 0;
+                            const extraDays = Math.floor(savedRecipients / 7) * 30;
+                            const monthEnd = addDays(monthStart, 30 + extraDays);
+                            const daysRemaining = differenceInDays(monthEnd, new Date());
+                            return daysRemaining <= 0;
+                        });
+                        
+                        return (
+                            <div className="space-y-4">
+                                {needWarning1.length > 0 && (
+                                    <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+                                        <h4 className="font-bold text-orange-900 mb-2">⏰ התראה 1 - נשארו 3 ימים או פחות ({needWarning1.length})</h4>
+                                        <ul className="list-disc list-inside space-y-1 text-orange-800">
+                                            {needWarning1.map(b => (
+                                                <li key={b.id}>{b.name} ({b.created_by})</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                
+                                {needWarning2.length > 0 && (
+                                    <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4">
+                                        <h4 className="font-bold text-red-900 mb-2">🚨 התראה 2 - העסק פג תוקפו ({needWarning2.length})</h4>
+                                        <ul className="list-disc list-inside space-y-1 text-red-800">
+                                            {needWarning2.map(b => (
+                                                <li key={b.id}>{b.name} ({b.created_by})</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                
+                                {needWarning1.length === 0 && needWarning2.length === 0 && (
+                                    <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4 text-center">
+                                        <p className="text-green-800 font-semibold">✅ כל העסקים במצב תקין - אין צורך בהתראות כרגע</p>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
                 </CardContent>
             </Card>
 
@@ -973,6 +1147,8 @@ export default function AdminPage() {
                 onSendMessage={setMessagingBusiness}
                 onToggleActive={handleToggleActive}
                 onSendPushEmail={handleSendPushEmail}
+                onSendWarning1={handleSendWarning1}
+                onSendWarning2={handleSendWarning2}
                 onUpdateRecipients={handleUpdateRecipients}
                 showApproveButton={true}
             />
@@ -985,6 +1161,8 @@ export default function AdminPage() {
                 onEdit={setEditingBusiness}
                 onSendMessage={setMessagingBusiness}
                 onToggleActive={handleToggleActive}
+                onSendWarning1={handleSendWarning1}
+                onSendWarning2={handleSendWarning2}
                 onUpdateRecipients={handleUpdateRecipients}
                 showApproveChangesButton={true}
             />
@@ -997,6 +1175,8 @@ export default function AdminPage() {
                 onSendMessage={setMessagingBusiness}
                 onToggleActive={handleToggleActive}
                 onSendPushEmail={handleSendPushEmail}
+                onSendWarning1={handleSendWarning1}
+                onSendWarning2={handleSendWarning2}
                 onUpdateRecipients={handleUpdateRecipients}
             />
             
