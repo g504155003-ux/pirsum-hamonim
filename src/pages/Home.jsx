@@ -7,7 +7,7 @@ import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 import SidebarFilters from '@/components/home/SidebarFilters';
 import CategoryBar from '@/components/home/CategoryBar';
-import { Loader2, Eye, TrendingUp } from 'lucide-react';
+import { Loader2, Eye, TrendingUp, Star } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import {
     Sheet,
@@ -28,6 +28,7 @@ export default function HomePage() {
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
     const [showMobileFilters, setShowMobileFilters] = useState(false);
+    const [recommendationCounts, setRecommendationCounts] = useState({});
 
     const isBusinessActive = (business) => {
         if (!business.is_active) return false;
@@ -51,12 +52,25 @@ export default function HomePage() {
         const fetchData = async () => {
             setIsLoading(true);
             try {
-                const activeBusinesses = await base44.entities.Business.filter({ is_active: true }).catch(() => []);
+                const [activeBusinesses, allRecommendations] = await Promise.all([
+                    base44.entities.Business.filter({ is_active: true }).catch(() => []),
+                    base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }).catch(() => [])
+                ]);
+                
                 const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : []).filter(b => b && typeof b === 'object');
                 
                 const validBusinesses = safeActiveBusinesses.filter(isBusinessActive);
                 const sortedBusinesses = validBusinesses.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
                 setBusinesses(sortedBusinesses);
+
+                // ספירת המלצות לכל עסק
+                const counts = {};
+                (Array.isArray(allRecommendations) ? allRecommendations : []).forEach(rec => {
+                    if (rec && rec.business_id) {
+                        counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
+                    }
+                });
+                setRecommendationCounts(counts);
 
                 const businessCities = new Set();
                 const businessCategories = new Set();
@@ -230,6 +244,13 @@ export default function HomePage() {
                     </div>
                     <span className="text-gray-500">נמענים</span>
                 </div>
+                <div className="flex items-center gap-1">
+                    <div className="bg-green-100 text-green-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                        <Star className="w-3 h-3" />
+                        <span>8</span>
+                    </div>
+                    <span className="text-gray-500">המלצות</span>
+                </div>
             </div>
 
             {/* Category Bar */}
@@ -299,6 +320,7 @@ export default function HomePage() {
                                             key={business.id}
                                             business={business}
                                             onViewBusiness={handleViewBusiness}
+                                            recommendationCount={recommendationCounts[business.id] || 0}
                                         />
                                     ) : null
                                 )}
