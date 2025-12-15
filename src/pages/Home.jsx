@@ -174,8 +174,6 @@ export default function HomePage() {
     const handleViewBusiness = async (business) => {
         if (!business) return;
         
-        window.scrollTo(0, 0);
-        
         try {
             const newViewCount = (business.view_count || 0) + 1;
             await base44.entities.Business.update(business.id, { view_count: newViewCount });
