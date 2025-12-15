@@ -1,21 +1,21 @@
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import Admin from './pages/Admin';
 import About from './pages/About';
+import Admin from './pages/Admin';
 import Contact from './pages/Contact';
-import Favorites from './pages/Favorites';
+import Dashboard from './pages/Dashboard';
 import FAQ from './pages/FAQ';
+import Favorites from './pages/Favorites';
+import Home from './pages/Home';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Home": Home,
-    "Dashboard": Dashboard,
-    "Admin": Admin,
     "About": About,
+    "Admin": Admin,
     "Contact": Contact,
-    "Favorites": Favorites,
+    "Dashboard": Dashboard,
     "FAQ": FAQ,
+    "Favorites": Favorites,
+    "Home": Home,
 }
 
 export const pagesConfig = {
