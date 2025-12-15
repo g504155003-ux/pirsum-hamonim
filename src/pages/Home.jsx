@@ -5,16 +5,11 @@ import BusinessCard from '@/components/BusinessCard';
 import BusinessDetails from '@/components/BusinessDetails';
 import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
-import SidebarFilters from '@/components/home/SidebarFilters';
+
 import CategoryBar from '@/components/home/CategoryBar';
 import { Loader2, Eye, TrendingUp, Star } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-} from "@/components/ui/sheet";
+
 
 export default function HomePage() {
     const location = useLocation();
@@ -27,7 +22,7 @@ export default function HomePage() {
     const [allCities, setAllCities] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
-    const [showMobileFilters, setShowMobileFilters] = useState(false);
+
     const [recommendationCounts, setRecommendationCounts] = useState({});
 
     const isBusinessActive = (business) => {
@@ -272,9 +267,12 @@ export default function HomePage() {
                         sortOption={sortOption}
                         onSortChange={setSortOption}
                         onClearSearch={() => setSearchTerm('')}
-                        showMobileFilters={showMobileFilters}
-                        onToggleMobileFilters={() => setShowMobileFilters(true)}
-                        hasActiveFilters={hasActiveFilters}
+                        cities={allCities}
+                        categories={allCategories}
+                        selectedCities={selectedCities}
+                        selectedCategories={selectedCategories}
+                        onCityToggle={handleCityToggle}
+                        onCategoryToggle={handleCategoryToggle}
                     />
                     
                     {/* Results indicator */}
@@ -287,27 +285,9 @@ export default function HomePage() {
                     )}
                 </div>
 
-                {/* Two Column Layout */}
-                <div className="flex gap-6 mt-6">
-                    {/* Sidebar - Desktop Only */}
-                    <aside className="hidden lg:block w-72 flex-shrink-0">
-                        <div className="sticky top-32">
-                            <SidebarFilters
-                                cities={allCities}
-                                categories={allCategories}
-                                selectedCities={selectedCities}
-                                selectedCategories={selectedCategories}
-                                onCityToggle={handleCityToggle}
-                                onCategoryToggle={handleCategoryToggle}
-                                onClearAll={clearAllFilters}
-                                resultsCount={filteredAndSortedBusinesses.length}
-                                totalCount={businesses.length}
-                            />
-                        </div>
-                    </aside>
-
-                    {/* Business Grid */}
-                    <main className="flex-1 min-w-0">
+                {/* Business Grid */}
+                <div className="mt-6">
+                    <main className="w-full">
                         {isLoading ? (
                             <div className="flex justify-center items-center h-64">
                                 <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
@@ -325,7 +305,7 @@ export default function HomePage() {
                                     ) : null
                                 )}
                             </div>
-                        ) : (
+                            ) : (
                             <div className="text-center py-16 px-6 bg-white rounded-3xl shadow-lg">
                                 <div className="text-6xl mb-4">🔍</div>
                                 <h3 className="text-2xl font-bold text-gray-700 mb-3">
@@ -343,32 +323,12 @@ export default function HomePage() {
                                     </button>
                                 )}
                             </div>
-                        )}
-                    </main>
-                </div>
+                            )}
+                            </main>
+                            </div>
             </div>
 
-            {/* Mobile Filters Sheet */}
-            <Sheet open={showMobileFilters} onOpenChange={setShowMobileFilters}>
-                <SheetContent side="right" className="w-full sm:w-96 p-0">
-                    <SheetHeader className="p-4 border-b">
-                        <SheetTitle>סינון עסקים</SheetTitle>
-                    </SheetHeader>
-                    <div className="p-4">
-                        <SidebarFilters
-                            cities={allCities}
-                            categories={allCategories}
-                            selectedCities={selectedCities}
-                            selectedCategories={selectedCategories}
-                            onCityToggle={handleCityToggle}
-                            onCategoryToggle={handleCategoryToggle}
-                            onClearAll={clearAllFilters}
-                            resultsCount={filteredAndSortedBusinesses.length}
-                            totalCount={businesses.length}
-                        />
-                    </div>
-                </SheetContent>
-            </Sheet>
+
         </div>
     );
 }
