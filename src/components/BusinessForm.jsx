@@ -637,7 +637,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardHeader>
                     <CardContent>
                         <Textarea
-                            placeholder="למשל: קיבלתי מייל מחבר, מצאתי בגוגל, ראיתי בפייסבוק, שמעתי בבית כנסת..."
+                            placeholder="למשל: קיבלתי מייל מחבר, שמעתי בבית כנסת..."
                             value={formData.referral_source || ''}
                             onChange={(e) => handleChange('referral_source', e.target.value)}
                             className="resize-none"
