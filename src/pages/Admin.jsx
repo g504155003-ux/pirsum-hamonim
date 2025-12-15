@@ -216,20 +216,23 @@ function AdminBusinessList({
                                         </p>
 
                                         {/* מקור הגעה */}
-                                        {business.source && (business.source.fromInvite || business.source.fromPromotion) && (
-                                            <div className="mt-2 flex flex-wrap gap-2">
-                                                {business.source.fromInvite && (
-                                                    <div className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
-                                                        📧 הגיע מהזמנה של המנהל
-                                                    </div>
-                                                )}
-                                                {business.source.fromPromotion && (
-                                                    <div className="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-semibold">
-                                                        🚀 הגיע ממייל פרסומי של עסק אחר
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
+                                        <div className="mt-2 flex flex-wrap gap-2">
+                                            {business.source && business.source.fromInvite && (
+                                                <div className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                    📧 הגיע מהזמנה של המנהל
+                                                </div>
+                                            )}
+                                            {business.source && business.source.fromPromotion && (
+                                                <div className="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                    🚀 הגיע ממייל פרסומי של עסק אחר
+                                                </div>
+                                            )}
+                                            {business.referral_source && (
+                                                <div className="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                    💬 {business.referral_source}
+                                                </div>
+                                            )}
+                                        </div>
                                         
                                         {pendingEmailsCount > 0 && !business.is_active && (
                                             <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
