@@ -1,6 +1,7 @@
-import React from 'react';
-import { Search, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, X, ChevronDown, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
     Select,
     SelectContent,
@@ -8,7 +9,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function SearchHeader({
     searchTerm,
@@ -47,54 +54,78 @@ export default function SearchHeader({
                 </div>
 
                 {/* Cities Filter */}
-                <Select
-                    value={selectedCities.length === 1 ? selectedCities[0] : "all"}
-                    onValueChange={(value) => {
-                        if (value === "all") {
-                            selectedCities.forEach(city => onCityToggle(city));
-                        } else {
-                            selectedCities.forEach(city => onCityToggle(city));
-                            onCityToggle(value);
-                        }
-                    }}
-                >
-                    <SelectTrigger className="w-full sm:w-48 h-12 border-gray-300 rounded-xl">
-                        <SelectValue placeholder="בחר עיר" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">כל הערים</SelectItem>
-                        {cities.map((city) => (
-                            <SelectItem key={city} value={city}>
-                                {city}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className="w-full sm:w-48 h-12 border-gray-300 rounded-xl justify-between"
+                        >
+                            <span className="truncate">
+                                {selectedCities.length === 0 ? 'בחר ערים' : `${selectedCities.length} ערים`}
+                            </span>
+                            <ChevronDown className="w-4 h-4 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-64 p-3" align="start">
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                            {cities.map((city) => (
+                                <div key={city} className="flex items-center space-x-2 space-x-reverse">
+                                    <Checkbox
+                                        id={`city-${city}`}
+                                        checked={selectedCities.includes(city)}
+                                        onCheckedChange={() => onCityToggle(city)}
+                                    />
+                                    <label
+                                        htmlFor={`city-${city}`}
+                                        className="text-sm flex-1 cursor-pointer"
+                                    >
+                                        {city}
+                                    </label>
+                                    {selectedCities.includes(city) && (
+                                        <Check className="w-4 h-4 text-purple-600" />
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
 
                 {/* Categories Filter */}
-                <Select
-                    value={selectedCategories.length === 1 ? selectedCategories[0] : "all"}
-                    onValueChange={(value) => {
-                        if (value === "all") {
-                            selectedCategories.forEach(cat => onCategoryToggle(cat));
-                        } else {
-                            selectedCategories.forEach(cat => onCategoryToggle(cat));
-                            onCategoryToggle(value);
-                        }
-                    }}
-                >
-                    <SelectTrigger className="w-full sm:w-48 h-12 border-gray-300 rounded-xl">
-                        <SelectValue placeholder="בחר קטגוריה" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">כל הקטגוריות</SelectItem>
-                        {categories.map((category) => (
-                            <SelectItem key={category} value={category}>
-                                {category}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className="w-full sm:w-48 h-12 border-gray-300 rounded-xl justify-between"
+                        >
+                            <span className="truncate">
+                                {selectedCategories.length === 0 ? 'בחר קטגוריות' : `${selectedCategories.length} קטגוריות`}
+                            </span>
+                            <ChevronDown className="w-4 h-4 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-64 p-3" align="start">
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                            {categories.map((category) => (
+                                <div key={category} className="flex items-center space-x-2 space-x-reverse">
+                                    <Checkbox
+                                        id={`category-${category}`}
+                                        checked={selectedCategories.includes(category)}
+                                        onCheckedChange={() => onCategoryToggle(category)}
+                                    />
+                                    <label
+                                        htmlFor={`category-${category}`}
+                                        className="text-sm flex-1 cursor-pointer"
+                                    >
+                                        {category}
+                                    </label>
+                                    {selectedCategories.includes(category) && (
+                                        <Check className="w-4 h-4 text-purple-600" />
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
 
                 {/* Sort Dropdown */}
                 <Select value={sortOption} onValueChange={onSortChange}>
