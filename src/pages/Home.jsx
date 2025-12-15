@@ -293,7 +293,7 @@ export default function HomePage() {
                                 <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
                             </div>
                         ) : filteredAndSortedBusinesses.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                                 {filteredAndSortedBusinesses.map((business) =>
                                     business && business.id ? (
                                         <BusinessCard
