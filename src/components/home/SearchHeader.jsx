@@ -69,7 +69,7 @@ export default function SearchHeader({
                     <PopoverContent className="w-64 p-3" align="start">
                         <div className="space-y-2 max-h-64 overflow-y-auto">
                             {cities.map((city) => (
-                                <div key={city} className="flex items-center space-x-2 space-x-reverse">
+                                <div key={city} className="flex items-center gap-2">
                                     <Checkbox
                                         id={`city-${city}`}
                                         checked={selectedCities.includes(city)}
@@ -106,7 +106,7 @@ export default function SearchHeader({
                     <PopoverContent className="w-64 p-3" align="start">
                         <div className="space-y-2 max-h-64 overflow-y-auto">
                             {categories.map((category) => (
-                                <div key={category} className="flex items-center space-x-2 space-x-reverse">
+                                <div key={category} className="flex items-center gap-2">
                                     <Checkbox
                                         id={`category-${category}`}
                                         checked={selectedCategories.includes(category)}
