@@ -629,6 +629,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardContent>
                 </Card>
 
+                {/* שדה מקור הגעה - לא חובה */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>נשמח לדעת איך הגעת למיזם</CardTitle>
+                        <CardDescription>עוזר לנו להבין איך אנשים מגיעים למיזם ולשפר אותו (שדה אופציונלי)</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Textarea
+                            placeholder="למשל: קיבלתי מייל מחבר, מצאתי בגוגל, ראיתי בפייסבוק, שמעתי בבית כנסת..."
+                            value={formData.referral_source || ''}
+                            onChange={(e) => handleChange('referral_source', e.target.value)}
+                            className="resize-none"
+                            rows={3}
+                        />
+                    </CardContent>
+                </Card>
+
                 {/* כפתורי שמירה */}
                 <div className="flex gap-4">
                     {onCancel && <Button type="button" variant="outline" onClick={onCancel} className="w-full">ביטול</Button>}
