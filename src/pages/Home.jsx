@@ -161,10 +161,16 @@ export default function HomePage() {
                 return filtered.sort((a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime());
             case 'most_viewed':
                 return filtered.sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
+            case 'with_recommendations':
+                return filtered.sort((a, b) => {
+                    const aCount = recommendationCounts[a.id] || 0;
+                    const bCount = recommendationCounts[b.id] || 0;
+                    return bCount - aCount;
+                });
             default:
                 return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
         }
-    }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption]);
+    }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption, recommendationCounts]);
 
     const handleViewBusiness = async (business) => {
         if (!business) return;
