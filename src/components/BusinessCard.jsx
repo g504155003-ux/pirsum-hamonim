@@ -41,7 +41,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
     const locations = Array.isArray(business.locations) ? business.locations : [];
 
     return (
-        <Card className="card-modern h-full overflow-visible group cursor-pointer">
+        <Card className="card-modern h-full overflow-visible group cursor-pointer flex flex-col">
             <CardHeader className="p-0">
                 <div className="relative w-full h-56 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center overflow-hidden">
                     {mainImage ? (
@@ -86,7 +86,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                 </div>
             </CardHeader>
             
-            <div className="p-6 flex-grow flex flex-col">
+            <div className="p-6 flex flex-col flex-1">
                 <div className="flex flex-wrap gap-2 mb-4">
                     {categories.slice(0, 3).map((category, index) => (
                         <Badge key={index} className="bg-purple-100 text-purple-700 hover:bg-purple-200 text-xs font-semibold px-3 py-1 rounded-full">
@@ -111,14 +111,12 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                     </div>
                 )}
                 
-                <CardContent className="p-0 pt-0 flex-grow">
-                    <CardDescription className="text-gray-600 leading-relaxed">
-                        {(business.description || '').substring(0, 120)}{(business.description || '').length > 120 && '...'}
-                    </CardDescription>
-                </CardContent>
+                <CardDescription className="text-gray-600 leading-relaxed flex-1">
+                    {(business.description || '').substring(0, 120)}{(business.description || '').length > 120 && '...'}
+                </CardDescription>
             </div>
             
-            <CardFooter className="p-6 pt-0">
+            <CardFooter className="p-6 pt-0 mt-auto">
                 <Button 
                     onClick={() => onViewBusiness(business)} 
                     className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
