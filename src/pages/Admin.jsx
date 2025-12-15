@@ -214,6 +214,22 @@ function AdminBusinessList({
                                             נוצר על ידי: {business.created_by} | 
                                             תאריך יצירה: {format(new Date(business.created_date), 'd בMMMM yyyy', { locale: he })}
                                         </p>
+
+                                        {/* מקור הגעה */}
+                                        {business.source && (business.source.fromInvite || business.source.fromPromotion) && (
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                {business.source.fromInvite && (
+                                                    <div className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                        📧 הגיע מהזמנה של המנהל
+                                                    </div>
+                                                )}
+                                                {business.source.fromPromotion && (
+                                                    <div className="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                        🚀 הגיע ממייל פרסומי של עסק אחר
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                         
                                         {pendingEmailsCount > 0 && !business.is_active && (
                                             <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
@@ -532,12 +548,41 @@ export default function AdminPage() {
 
     const loadBusinesses = useCallback(async () => {
         try {
-            const allBusinesses = await base44.entities.Business.list();
+            const [allBusinesses, allInvites] = await Promise.all([
+                base44.entities.Business.list(),
+                base44.entities.BusinessInvite.list().catch(() => [])
+            ]);
+            
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
-            setBusinesses(businessesArray);
-            setPendingBusinesses(businessesArray.filter(b => !b.is_active));
-            setActiveBusinesses(businessesArray.filter(b => b.is_active && !b.has_pending_changes));
-            setBusinessesWithPendingChanges(businessesArray.filter(b => b.is_active && b.has_pending_changes));
+            const invitesArray = Array.isArray(allInvites) ? allInvites : [];
+            
+            // בדיקת מקור הגעה עבור כל עסק
+            const enrichedBusinesses = businessesArray.map(business => {
+                const ownerEmail = business.created_by;
+                
+                // בדיקה אם הגיע מהזמנה
+                const fromInvite = invitesArray.some(invite => invite.email === ownerEmail);
+                
+                // בדיקה אם הגיע ממייל פרסומי של עסק אחר
+                const fromPromotion = businessesArray.some(otherBusiness => 
+                    otherBusiness.id !== business.id && 
+                    Array.isArray(otherBusiness.recipients_history) &&
+                    otherBusiness.recipients_history.some(recipient => recipient.email === ownerEmail)
+                );
+                
+                return {
+                    ...business,
+                    source: {
+                        fromInvite,
+                        fromPromotion
+                    }
+                };
+            });
+            
+            setBusinesses(enrichedBusinesses);
+            setPendingBusinesses(enrichedBusinesses.filter(b => !b.is_active));
+            setActiveBusinesses(enrichedBusinesses.filter(b => b.is_active && !b.has_pending_changes));
+            setBusinessesWithPendingChanges(enrichedBusinesses.filter(b => b.is_active && b.has_pending_changes));
         } catch (error) {
             console.error("Failed to load businesses:", error);
         }
