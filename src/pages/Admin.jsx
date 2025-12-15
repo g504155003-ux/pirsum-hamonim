@@ -124,7 +124,8 @@ function AdminBusinessList({
     onSendWarning2,
     onUpdateRecipients,
     showApproveButton = false,
-    showApproveChangesButton = false
+    showApproveChangesButton = false,
+    processingBusinesses = new Set()
 }) {
     const [expandedChanges, setExpandedChanges] = useState({});
     const [updatingRecipients, setUpdatingRecipients] = useState({});
@@ -323,9 +324,13 @@ function AdminBusinessList({
                                         {showApproveButton && onApprove && (
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white">
+                                                    <Button 
+                                                        size="sm" 
+                                                        className="bg-green-600 hover:bg-green-700 text-white"
+                                                        disabled={processingBusinesses.has(business.id)}
+                                                    >
                                                         <Check className="w-4 h-4 ml-2" />
-                                                        אשר
+                                                        {processingBusinesses.has(business.id) ? 'מעבד...' : 'אשר'}
                                                     </Button>
                                                 </AlertDialogTrigger>
                                                 <AlertDialogContent dir="rtl">
@@ -355,9 +360,13 @@ function AdminBusinessList({
                                         {showApproveChangesButton && onApproveChanges && (
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                                                    <Button 
+                                                        size="sm" 
+                                                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                                                        disabled={processingBusinesses.has(business.id)}
+                                                    >
                                                         <Check className="w-4 h-4 ml-2" />
-                                                        אשר שינויים
+                                                        {processingBusinesses.has(business.id) ? 'מעבד...' : 'אשר שינויים'}
                                                     </Button>
                                                 </AlertDialogTrigger>
                                                 <AlertDialogContent dir="rtl">
@@ -519,6 +528,7 @@ export default function AdminPage() {
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [messagingBusiness, setMessagingBusiness] = useState(null);
     const [isSendingWarnings, setIsSendingWarnings] = useState(false);
+    const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -638,8 +648,28 @@ export default function AdminPage() {
     };
 
     const handleApprove = async (businessId) => {
+        // מניעת לחיצה כפולה
+        if (processingBusinesses.has(businessId)) {
+            console.log('Business is already being processed');
+            return;
+        }
+        
+        setProcessingBusinesses(prev => new Set([...prev, businessId]));
+        
         try {
             const businessToApprove = businesses.find(b => b.id === businessId);
+            
+            // בדיקה נוספת - אם העסק כבר מאושר, לא נאשר אותו שוב
+            if (businessToApprove?.is_active) {
+                console.log('Business is already approved');
+                setProcessingBusinesses(prev => {
+                    const newSet = new Set(prev);
+                    newSet.delete(businessId);
+                    return newSet;
+                });
+                return;
+            }
+            
             const pendingRecipients = businessToApprove?.pending_recipients_to_send || [];
             const pendingRecipientsCount = pendingRecipients.length;
             
@@ -707,14 +737,33 @@ export default function AdminPage() {
         } catch (error) {
             console.error("Failed to approve business:", error);
             alert("שגיאה באישור העסק.");
+        } finally {
+            setProcessingBusinesses(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(businessId);
+                return newSet;
+            });
         }
     };
 
     const handleApproveChanges = async (businessId) => {
+        // מניעת לחיצה כפולה
+        if (processingBusinesses.has(businessId)) {
+            console.log('Business is already being processed');
+            return;
+        }
+        
+        setProcessingBusinesses(prev => new Set([...prev, businessId]));
+        
         try {
             const business = businesses.find(b => b.id === businessId);
             if (!business || !business.pending_changes) {
                 alert("לא נמצאו שינויים ממתינים לאישור.");
+                setProcessingBusinesses(prev => {
+                    const newSet = new Set(prev);
+                    newSet.delete(businessId);
+                    return newSet;
+                });
                 return;
             }
 
@@ -751,11 +800,17 @@ export default function AdminPage() {
                 });
 
                 await loadBusinesses();
-        } catch (error) {
-            console.error("Failed to approve changes:", error);
-            alert("שגיאה באישור השינויים.");
-        }
-    };
+                } catch (error) {
+                console.error("Failed to approve changes:", error);
+                alert("שגיאה באישור השינויים.");
+                } finally {
+                setProcessingBusinesses(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(businessId);
+                return newSet;
+                });
+                }
+                };
 
     const handleToggleActive = async (businessId, currentlyActive) => {
         try {
@@ -1152,6 +1207,7 @@ export default function AdminPage() {
                 onSendWarning2={handleSendWarning2}
                 onUpdateRecipients={handleUpdateRecipients}
                 showApproveButton={true}
+                processingBusinesses={processingBusinesses}
             />
 
             <AdminBusinessList 
@@ -1166,6 +1222,7 @@ export default function AdminPage() {
                 onSendWarning2={handleSendWarning2}
                 onUpdateRecipients={handleUpdateRecipients}
                 showApproveChangesButton={true}
+                processingBusinesses={processingBusinesses}
             />
             
             <AdminBusinessList 
