@@ -115,6 +115,10 @@ export default function BusinessDetails({ business, onBack }) {
         setGalleryOpen(false);
     }, []);
 
+    React.useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     if (!business) return null;
 
     const effectiveBusiness = {
