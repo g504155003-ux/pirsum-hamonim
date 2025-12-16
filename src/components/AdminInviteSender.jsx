@@ -4,8 +4,9 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Mail, History, ChevronDown, ChevronUp, Phone, Download } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Mail, History, ChevronDown, ChevronUp, Phone, Download, Ban, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { createPageUrl } from '@/utils';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
@@ -16,6 +17,7 @@ export default function AdminInviteSender() {
     const [results, setResults] = useState([]);
     const [sentInvites, setSentInvites] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         loadSentInvites();
@@ -110,6 +112,18 @@ export default function AdminInviteSender() {
 
     const checkIfAlreadySent = (email) => {
         return sentInvites.some(inv => inv.email.toLowerCase() === email.toLowerCase());
+    };
+
+    const toggleBlockEmail = async (invite) => {
+        try {
+            await base44.entities.BusinessInvite.update(invite.id, {
+                is_blocked: !invite.is_blocked
+            });
+            await loadSentInvites();
+        } catch (error) {
+            console.error('Failed to toggle block status:', error);
+            alert('❌ שגיאה בעדכון סטטוס החסימה');
+        }
     };
 
     const downloadAsCSV = () => {
@@ -430,26 +444,58 @@ export default function AdminInviteSender() {
                     </div>
                     
                     {showHistory && (
-                        <div className="mt-4 space-y-2 max-h-64 overflow-y-auto">
-                            {sentInvites.length === 0 ? (
-                                <p className="text-gray-500 text-center text-sm py-4">אין הזמנות שנשלחו עדיין</p>
-                            ) : (
-                                sentInvites.map((inv, index) => (
-                                    <div key={index} className="flex justify-between items-center gap-3 bg-gray-50 p-3 rounded-lg">
-                                        <div className="flex-1">
-                                            <p className="font-medium text-gray-800">{inv.business_name}</p>
-                                            <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
-                                            {inv.phone && (
-                                                <p className="text-sm text-purple-600 flex items-center gap-1 mt-1">
-                                                    <Phone className="w-3 h-3" />
-                                                    <span style={{ direction: 'ltr' }}>{inv.phone}</span>
+                        <div className="mt-4 space-y-3">
+                            {/* שורת חיפוש */}
+                            <div className="relative">
+                                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Input
+                                    placeholder="חיפוש לפי שם עסק, מייל או טלפון..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="pr-10"
+                                />
+                            </div>
+                            
+                            <div className="space-y-2 max-h-64 overflow-y-auto">
+                                {sentInvites.length === 0 ? (
+                                    <p className="text-gray-500 text-center text-sm py-4">אין הזמנות שנשלחו עדיין</p>
+                                ) : (
+                                    sentInvites
+                                        .filter(inv => {
+                                            if (!searchTerm.trim()) return true;
+                                            const search = searchTerm.toLowerCase();
+                                            return inv.business_name.toLowerCase().includes(search) ||
+                                                   inv.email.toLowerCase().includes(search) ||
+                                                   (inv.phone && inv.phone.includes(search));
+                                        })
+                                        .map((inv, index) => (
+                                    <div key={index} className={`flex justify-between items-center gap-3 p-3 rounded-lg ${inv.is_blocked ? 'bg-red-50 border border-red-200' : 'bg-gray-50'}`}>
+                                        <div className="flex items-start gap-3 flex-1">
+                                            <div className="pt-1">
+                                                <Checkbox
+                                                    checked={inv.is_blocked || false}
+                                                    onCheckedChange={() => toggleBlockEmail(inv)}
+                                                    className={inv.is_blocked ? 'border-red-500' : ''}
+                                                />
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className={`font-medium ${inv.is_blocked ? 'text-red-800 line-through' : 'text-gray-800'}`}>
+                                                    {inv.business_name}
+                                                    {inv.is_blocked && <span className="text-red-600 text-xs mr-2">🚫 חסום</span>}
                                                 </p>
-                                            )}
-                                            {inv.follow_up_sent_date && (
-                                                <p className="text-xs text-blue-600 mt-1">
-                                                    ✉️ מייל מעקב נשלח: {format(new Date(inv.follow_up_sent_date), 'd MMM yyyy', { locale: he })}
-                                                </p>
-                                            )}
+                                                <p className={`text-sm ${inv.is_blocked ? 'text-red-600' : 'text-gray-500'}`} style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
+                                                {inv.phone && (
+                                                    <p className={`text-sm flex items-center gap-1 mt-1 ${inv.is_blocked ? 'text-red-600' : 'text-purple-600'}`}>
+                                                        <Phone className="w-3 h-3" />
+                                                        <span style={{ direction: 'ltr' }}>{inv.phone}</span>
+                                                    </p>
+                                                )}
+                                                {inv.follow_up_sent_date && (
+                                                    <p className={`text-xs mt-1 ${inv.is_blocked ? 'text-red-600' : 'text-blue-600'}`}>
+                                                        ✉️ מייל מעקב נשלח: {format(new Date(inv.follow_up_sent_date), 'd MMM yyyy', { locale: he })}
+                                                    </p>
+                                                )}
+                                            </div>
                                         </div>
                                         <div className="flex items-center gap-2 flex-shrink-0">
                                             <Badge variant="outline" className="text-xs">
@@ -459,14 +505,16 @@ export default function AdminInviteSender() {
                                                 size="sm"
                                                 variant="outline"
                                                 onClick={() => sendFollowUpEmail(inv)}
-                                                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                                                disabled={inv.is_blocked}
+                                                className={inv.is_blocked ? 'border-gray-300 text-gray-400 cursor-not-allowed' : 'border-blue-300 text-blue-700 hover:bg-blue-50'}
                                             >
                                                 <Mail className="w-4 h-4" />
                                             </Button>
                                         </div>
                                     </div>
-                                ))
-                            )}
+                                        ))
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>
