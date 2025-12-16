@@ -276,39 +276,74 @@ function AdminBusinessList({
                                         )}
                                         
                                         <div className="mt-3 p-3 rounded-lg bg-purple-50 border border-purple-200">
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <span className="font-semibold text-purple-800">מיילים שנשלחו: </span>
-                                                    <span className="text-lg font-bold text-purple-900">{business.current_month_recipients_count || 0}</span>
-                                                    <span className="text-purple-600 text-sm mr-2">(סה"כ היסטורי: {business.total_recipients_sent || 0})</span>
+                                            <div className="space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <span className="font-semibold text-purple-800">מיילים חודש נוכחי: </span>
+                                                        <span className="text-lg font-bold text-purple-900">{business.current_month_recipients_count || 0}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-8 w-8 p-0 border-red-300 text-red-600 hover:bg-red-50"
+                                                            disabled={updatingRecipients[business.id] || (business.current_month_recipients_count || 0) <= 0}
+                                                            onClick={async () => {
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                                await onUpdateRecipients(business.id, -1, true);
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                            }}
+                                                        >
+                                                            <Minus className="w-4 h-4" />
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-8 w-8 p-0 border-green-300 text-green-600 hover:bg-green-50"
+                                                            disabled={updatingRecipients[business.id]}
+                                                            onClick={async () => {
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                                await onUpdateRecipients(business.id, 1, true);
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                            }}
+                                                        >
+                                                            <Plus className="w-4 h-4" />
+                                                        </Button>
+                                                    </div>
                                                 </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="h-8 w-8 p-0 border-red-300 text-red-600 hover:bg-red-50"
-                                                        disabled={updatingRecipients[business.id] || (business.current_month_recipients_count || 0) <= 0}
-                                                        onClick={async () => {
-                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
-                                                            await onUpdateRecipients(business.id, -1);
-                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
-                                                        }}
-                                                    >
-                                                        <Minus className="w-4 h-4" />
-                                                    </Button>
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="h-8 w-8 p-0 border-green-300 text-green-600 hover:bg-green-50"
-                                                        disabled={updatingRecipients[business.id]}
-                                                        onClick={async () => {
-                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
-                                                            await onUpdateRecipients(business.id, 1);
-                                                            setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
-                                                        }}
-                                                    >
-                                                        <Plus className="w-4 h-4" />
-                                                    </Button>
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <span className="font-semibold text-purple-800">סה"כ היסטורי: </span>
+                                                        <span className="text-lg font-bold text-purple-900">{business.total_recipients_sent || 0}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-8 w-8 p-0 border-red-300 text-red-600 hover:bg-red-50"
+                                                            disabled={updatingRecipients[business.id] || (business.total_recipients_sent || 0) <= (business.current_month_recipients_count || 0)}
+                                                            onClick={async () => {
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                                await onUpdateRecipients(business.id, -1, false);
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                            }}
+                                                        >
+                                                            <Minus className="w-4 h-4" />
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-8 w-8 p-0 border-green-300 text-green-600 hover:bg-green-50"
+                                                            disabled={updatingRecipients[business.id]}
+                                                            onClick={async () => {
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: true }));
+                                                                await onUpdateRecipients(business.id, 1, false);
+                                                                setUpdatingRecipients(prev => ({ ...prev, [business.id]: false }));
+                                                            }}
+                                                        >
+                                                            <Plus className="w-4 h-4" />
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             </div>
                                             {(business.current_month_recipients_count || 0) < 7 && (
@@ -885,20 +920,24 @@ export default function AdminPage() {
         setEditingBusiness(null);
     };
 
-    const handleUpdateRecipients = async (businessId, delta) => {
+    const handleUpdateRecipients = async (businessId, delta, isMonthly = true) => {
         try {
             const business = businesses.find(b => b.id === businessId);
             if (!business) return;
 
             const currentCount = business.current_month_recipients_count || 0;
             const totalSent = business.total_recipients_sent || 0;
-            const newCount = Math.max(0, currentCount + delta);
-            const newTotal = Math.max(0, totalSent + delta);
 
-            // בדיקה: ההיסטורי הכולל חייב להיות תמיד גדול או שווה לחודשי
-            if (newTotal < newCount) {
-                alert('שגיאה: סך הכל המיילים ההיסטורי לא יכול להיות קטן ממספר המיילים בחודש הנוכחי');
-                return;
+            let newCount = currentCount;
+            let newTotal = totalSent;
+
+            if (isMonthly) {
+                // עדכון חודשי - גם ההיסטורי משתנה באותו כיוון
+                newCount = Math.max(0, currentCount + delta);
+                newTotal = Math.max(0, totalSent + delta);
+            } else {
+                // עדכון היסטורי - רק ההיסטורי משתנה, אבל חייב להישאר >= חודשי
+                newTotal = Math.max(newCount, totalSent + delta);
             }
 
             const updateData = {
