@@ -842,7 +842,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                 <span className="font-semibold text-purple-800">{sendingProgress.phase}</span>
                             </div>
                             <Progress value={(sendingProgress.current / sendingProgress.total) * 100} className="h-2" />
-                            <p className="text-xs text-purple-600 text-center">אנא המתן - התהליך כולל שליחה ואימות של כל מייל</p>
+                            <p className="text-xs text-purple-600 text-center">אנא המתן - התהליך כולל תהליך שמירה ואימות של כל מייל</p>
                         </div>
                     )}
 
