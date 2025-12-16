@@ -351,6 +351,44 @@ function AdminBusinessList({
                                             )}
                                         </div>
                                         
+                                        {/* היסטוריית נמענים */}
+                                        <div className="mt-3">
+                                            <h4 className="font-semibold text-gray-800 mb-2">📧 היסטוריית שליחת מיילים</h4>
+                                            {business.recipients_history && business.recipients_history.length > 0 ? (
+                                                <div className="max-h-64 overflow-y-auto space-y-2">
+                                                    {business.recipients_history.slice().reverse().map((recipient, idx) => (
+                                                        <div key={idx} className="bg-gray-50 p-3 rounded-lg border border-gray-200 flex items-center justify-between gap-3">
+                                                            <div className="flex-1 text-right">
+                                                                <div className="font-medium text-gray-800" style={{ direction: 'ltr', textAlign: 'left' }}>{recipient.email}</div>
+                                                                <div className="text-xs text-gray-500 mt-1">
+                                                                    {recipient.sent_date ? new Date(recipient.sent_date).toLocaleDateString('he-IL', { 
+                                                                        year: 'numeric', 
+                                                                        month: 'long', 
+                                                                        day: 'numeric',
+                                                                        hour: '2-digit',
+                                                                        minute: '2-digit'
+                                                                    }) : 'תאריך לא ידוע'}
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                {recipient.type === 'recommendation' ? (
+                                                                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+                                                                        בקשת המלצה
+                                                                    </span>
+                                                                ) : (
+                                                                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+                                                                        מייל פרסומי
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="text-gray-500 text-sm">עדיין לא נשלחו מיילים</p>
+                                            )}
+                                        </div>
+                                        
                                         {business.has_pending_changes && business.pending_changes && (
                                             <div className="mt-3">
                                                 <Button 

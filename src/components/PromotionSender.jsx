@@ -241,7 +241,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const newHistory = allEmails.map(email => ({
                 email: email,
                 sent_date: today,
-                month: currentMonth
+                month: currentMonth,
+                type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
             }));
 
             if (onPromotionSuccess) {
@@ -513,7 +514,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const newHistory = successfulEmails.map(email => ({
                 email: email,
                 sent_date: today,
-                month: currentMonth
+                month: currentMonth,
+                type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
             }));
 
             const updatedHistory = [...getRecipientsHistory(), ...newHistory];
