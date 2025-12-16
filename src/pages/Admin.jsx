@@ -353,7 +353,9 @@ function AdminBusinessList({
                                         
                                         {/* היסטוריית נמענים */}
                                         <div className="mt-3">
-                                            <h4 className="font-semibold text-gray-800 mb-2">📧 היסטוריית שליחת מיילים</h4>
+                                            <h4 className="font-semibold text-gray-800 mb-2">
+                                                📧 היסטוריית שליחת מיילים ({business.recipients_history?.length || 0})
+                                            </h4>
                                             {business.recipients_history && business.recipients_history.length > 0 ? (
                                                 <div className="max-h-64 overflow-y-auto space-y-2">
                                                     {business.recipients_history.slice().reverse().map((recipient, idx) => (
