@@ -4,7 +4,14 @@ import PromotionSender from './PromotionSender';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog";
 
 const MINIMUM_RECIPIENTS = 7;
 
@@ -14,6 +21,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [currentCredits, setCurrentCredits] = useState(existingDraft?.current_month_recipients_count || 0);
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
     const handleDetailsSubmit = async (data) => {
         setIsLoading(true);
@@ -123,8 +131,10 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setBusinessData(updatedBusiness);
             setCurrentCredits(credits);
 
-            // אם יש מספיק זיכויים - שלח למנהל להודעה
+            // אם יש מספיק זיכויים - הצג דיאלוג הצלחה ושלח למנהל להודעה
             if (credits >= MINIMUM_RECIPIENTS) {
+                setShowSuccessDialog(true);
+                
                 await base44.integrations.Core.SendEmail({
                     to: 'g504155003@gmail.com',
                     subject: 'עסק חדש מחכה לאישור: פרסום המונים',
@@ -178,11 +188,76 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     };
 
     return (
-        <Card className="card-modern">
-            <CardHeader>
-                <CardTitle className="text-3xl font-bold">
-                    {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'} - שלב {step}/2
-                </CardTitle>
+        <>
+            <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+                <DialogContent className="max-w-lg" dir="rtl">
+                    <DialogHeader>
+                        <div className="flex items-center justify-center mb-4">
+                            <div className="bg-blue-100 rounded-full p-4">
+                                <Clock className="w-12 h-12 text-blue-600" />
+                            </div>
+                        </div>
+                        <DialogTitle className="text-2xl text-center font-bold">
+                            העסק שלך ממתין לאישור מנהל
+                        </DialogTitle>
+                        <DialogDescription className="text-center text-base">
+                            <div className="space-y-4 mt-4">
+                                <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4">
+                                    <p className="text-yellow-900 font-semibold text-lg">
+                                        ⏳ העסק שלך יוצג באתר רק לאחר אישור המנהל
+                                    </p>
+                                </div>
+                                
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-right">
+                                    <h4 className="font-bold text-blue-900 mb-2">מה קורה עכשיו?</h4>
+                                    <ul className="space-y-2 text-blue-800">
+                                        <li className="flex items-start gap-2">
+                                            <span>📧</span>
+                                            <span>המיילים הפרסומיים <strong>לא נשלחו עדיין</strong></span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <span>👨‍💼</span>
+                                            <span>המנהל יבדוק ויאשר את העסק בהקדם</span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <span>✅</span>
+                                            <span>לאחר האישור: העסק יוצג באתר והמיילים יישלחו אוטומטית</span>
+                                        </li>
+                                        <li className="flex items-start gap-2">
+                                            <span>📩</span>
+                                            <span>תקבל מייל כשהעסק יאושר</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-right">
+                                    <p className="text-green-800 text-sm">
+                                        <CheckCircle className="w-4 h-4 inline ml-1" />
+                                        <strong>הכל בסדר!</strong> הפרטים שלך נשמרו והמנהל יטפל בבקשה בהקדם.
+                                    </p>
+                                </div>
+                            </div>
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex justify-center mt-6">
+                        <Button 
+                            onClick={() => {
+                                setShowSuccessDialog(false);
+                                onSave(businessData);
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 text-lg"
+                        >
+                            הבנתי, תודה!
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            <Card className="card-modern">
+                <CardHeader>
+                    <CardTitle className="text-3xl font-bold">
+                        {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'} - שלב {step}/2
+                    </CardTitle>
                 <CardDescription className="text-lg text-gray-600 pt-2">
                     {step === 1 
                         ? existingDraft 
@@ -240,6 +315,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     </>
                 )}
             </CardContent>
-        </Card>
+            </Card>
+        </>
     );
 }
