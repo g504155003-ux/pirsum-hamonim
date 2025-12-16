@@ -889,12 +889,18 @@ export default function AdminPage() {
         try {
             const business = businesses.find(b => b.id === businessId);
             if (!business) return;
-            
+
             const currentCount = business.current_month_recipients_count || 0;
             const totalSent = business.total_recipients_sent || 0;
             const newCount = Math.max(0, currentCount + delta);
             const newTotal = Math.max(0, totalSent + delta);
-            
+
+            // בדיקה: ההיסטורי הכולל חייב להיות תמיד גדול או שווה לחודשי
+            if (newTotal < newCount) {
+                alert('שגיאה: סך הכל המיילים ההיסטורי לא יכול להיות קטן ממספר המיילים בחודש הנוכחי');
+                return;
+            }
+
             const updateData = {
                 current_month_recipients_count: newCount,
                 total_recipients_sent: newTotal
