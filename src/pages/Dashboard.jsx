@@ -37,9 +37,14 @@ const StatusCard = ({ business }) => {
         
         if (currentCredits >= 7) {
             return (
-                <div className="bg-blue-100 text-blue-800 px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
-                    <AlertCircle className="h-5 w-5" />
-                    <span>ממתין לאישור ({currentCredits} נקודות זיכוי)</span>
+                <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-3 rounded-lg shadow-lg">
+                    <div className="flex items-center gap-2 mb-1">
+                        <AlertCircle className="h-6 w-6 animate-pulse" />
+                        <span className="font-bold text-lg">ממתין לאישור מנהל</span>
+                    </div>
+                    <p className="text-sm text-blue-50">
+                        העסק והמיילים יישלחו רק לאחר אישור המנהל
+                    </p>
                 </div>
             );
         }
