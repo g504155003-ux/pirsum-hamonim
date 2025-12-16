@@ -12,7 +12,7 @@ import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
 
 export default function AdminInviteSender() {
-    const [invites, setInvites] = useState([{ businessName: '', email: '', phone: '', alreadySent: false }]);
+    const [invites, setInvites] = useState([{ businessName: '', email: '', phone: '', alreadySent: false, isBlocked: false }]);
     const [isLoading, setIsLoading] = useState(false);
     const [results, setResults] = useState([]);
     const [sentInvites, setSentInvites] = useState([]);
@@ -111,7 +111,8 @@ export default function AdminInviteSender() {
     };
 
     const checkIfAlreadySent = (email) => {
-        return sentInvites.some(inv => inv.email.toLowerCase() === email.toLowerCase());
+        const invite = sentInvites.find(inv => inv.email.toLowerCase() === email.toLowerCase());
+        return invite ? { sent: true, blocked: invite.is_blocked || false } : { sent: false, blocked: false };
     };
 
     const toggleBlockEmail = async (invite) => {
@@ -154,14 +155,16 @@ export default function AdminInviteSender() {
         newInvites[index][field] = value;
         
         if (field === 'email') {
-            newInvites[index].alreadySent = checkIfAlreadySent(value);
+            const checkResult = checkIfAlreadySent(value);
+            newInvites[index].alreadySent = checkResult.sent;
+            newInvites[index].isBlocked = checkResult.blocked;
         }
         
         setInvites(newInvites);
     };
 
     const addRow = () => {
-        setInvites([...invites, { businessName: '', email: '', phone: '', alreadySent: false }]);
+        setInvites([...invites, { businessName: '', email: '', phone: '', alreadySent: false, isBlocked: false }]);
     };
 
     const removeRow = (index) => {
@@ -175,10 +178,13 @@ export default function AdminInviteSender() {
         setIsLoading(true);
         setResults([]);
 
-        const validInvites = invites.filter(inv => inv.businessName.trim() && inv.email.trim());
+        const validInvites = invites.filter(inv => inv.businessName.trim() && inv.email.trim() && !inv.isBlocked);
+        
+        const blockedInvites = invites.filter(inv => inv.isBlocked && inv.email.trim());
         
         if (validInvites.length === 0) {
-            setResults([{ success: false, message: 'לא הוזנו פרטים תקינים' }]);
+            const msg = blockedInvites.length > 0 ? 'כל המיילים שהוזנו חסומים ולא ניתן לשלוח להם' : 'לא הוזנו פרטים תקינים';
+            setResults([{ success: false, message: msg }]);
             setIsLoading(false);
             return;
         }
@@ -276,10 +282,20 @@ export default function AdminInviteSender() {
 
         setResults(newResults);
         
+        // הוסף הודעות על מיילים חסומים שדולגו
+        blockedInvites.forEach(inv => {
+            newResults.push({
+                success: false,
+                message: `🚫 ${inv.businessName} (${inv.email}) - מייל חסום, לא נשלח`
+            });
+        });
+        
+        setResults(newResults);
+        
         // נקה את הטופס אם כל השליחות הצליחו
         const allSuccess = newResults.every(r => r.success);
         if (allSuccess) {
-            setInvites([{ businessName: '', email: '', phone: '', alreadySent: false }]);
+            setInvites([{ businessName: '', email: '', phone: '', alreadySent: false, isBlocked: false }]);
         }
         
         // רענן את ההיסטוריה
@@ -325,7 +341,7 @@ export default function AdminInviteSender() {
                                             placeholder="email@example.com"
                                             value={invite.email}
                                             onChange={(e) => handleChange(index, 'email', e.target.value)}
-                                            className={`${invite.alreadySent ? 'border-orange-400 bg-orange-50' : ''}`}
+                                            className={`${invite.isBlocked ? 'border-red-500 bg-red-50' : invite.alreadySent ? 'border-orange-400 bg-orange-50' : ''}`}
                                             style={{ direction: 'ltr', textAlign: 'left' }}
                                             disabled={isLoading}
                                         />
@@ -353,12 +369,17 @@ export default function AdminInviteSender() {
                                         )}
                                     </div>
                                 </div>
-                                {invite.alreadySent && (
+                                {invite.isBlocked ? (
+                                    <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
+                                        <Ban className="w-3 h-3" />
+                                        מייל זה חסום - לא ניתן לשלוח הזמנה
+                                    </p>
+                                ) : invite.alreadySent ? (
                                     <p className="text-orange-600 text-xs flex items-center gap-1">
                                         <AlertCircle className="w-3 h-3" />
                                         כתובת זו כבר קיבלה הזמנה בעבר
                                     </p>
-                                )}
+                                ) : null}
                             </div>
                         ))}
                     </div>
