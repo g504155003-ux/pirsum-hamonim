@@ -265,14 +265,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             const remaining = MINIMUM_RECIPIENTS - allEmails.length;
             
-            // נקה את תיבות המילוי מיד לאחר השמירה
-            setRecipients(['', '', '', '', '', '', '']);
-            
-            if (onPromotionSuccess) {
-                onPromotionSuccess(allEmails, newHistory, allEmails.length);
-            }
-            
-            // הצגת דיאלוג התקדמות - תמיד יוצג אחרי שמירה מוצלחת
+            // הצגת דיאלוג התקדמות - מיד לאחר חישוב הנתונים
             setProgressDialogData({
                 savedCount: verifiedEmails.length,
                 invalidCount: invalidEmails.length,
@@ -280,6 +273,15 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 remaining: remaining,
                 isComplete: remaining <= 0
             });
+            
+            // נקה את תיבות המילוי
+            setRecipients(['', '', '', '', '', '', '']);
+            
+            if (onPromotionSuccess) {
+                onPromotionSuccess(allEmails, newHistory, allEmails.length);
+            }
+            
+            // הצג את הדיאלוג בסוף - אחרי כל העדכונים
             setShowProgressDialog(true);
         } catch (err) {
             setError('שגיאה בשמירת הכתובות. אנא נסה שוב.');
