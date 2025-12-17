@@ -37,6 +37,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const [showEmailPreview, setShowEmailPreview] = useState(false);
     const [showConvertDialog, setShowConvertDialog] = useState(false);
     const [emailType, setEmailType] = useState('promotion'); // 'promotion' | 'recommendation'
+    const [showProgressDialog, setShowProgressDialog] = useState(false);
+    const [progressDialogData, setProgressDialogData] = useState(null);
     
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
@@ -58,6 +60,15 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const getRecipientsHistory = () => {
         return business?.recipients_history || [];
+    };
+
+    const getPendingRecipients = () => {
+        return business?.pending_recipients_to_send || [];
+    };
+
+    const isEmailAlreadySaved = (email) => {
+        const pending = getPendingRecipients();
+        return pending.some(e => e.toLowerCase() === email.toLowerCase());
     };
 
     const isEmailBlocked = (email) => {
@@ -135,6 +146,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         const validEmails = [];
         const errors = [];
         const seenEmails = new Set();
+        const duplicatesSaved = [];
 
         for (let i = 0; i < recipients.length; i++) {
             const email = recipients[i].trim();
@@ -153,6 +165,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 continue;
             }
 
+            // בדיקה אם המייל כבר נשמר בעסק חדש
+            if (isNewBusiness && isEmailAlreadySaved(email)) {
+                duplicatesSaved.push(email);
+                errors.push(`כתובת ${i + 1}: מייל זה כבר נשמר בעבר`);
+                continue;
+            }
+
             if (isEmailBlocked(email)) {
                 const blockedUntil = getBlockedUntilDate(email);
                 const daysRemaining = differenceInDays(blockedUntil, new Date());
@@ -164,13 +183,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             validEmails.push(email);
         }
 
-        return { validEmails, errors };
+        return { validEmails, errors, duplicatesSaved };
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         
-        const { validEmails, errors } = validateEmails();
+        const { validEmails, errors, duplicatesSaved } = validateEmails();
 
         if (errors.length > 0) {
             setError(errors.join('\n'));
@@ -178,7 +197,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         }
 
         if (validEmails.length === 0) {
-            setError('לא הוזנו כתובות מייל תקינות');
+            if (duplicatesSaved.length > 0) {
+                setError('כל המיילים שהוזנו כבר נשמרו בעבר');
+            } else {
+                setError('לא הוזנו כתובות מייל תקינות');
+            }
             return;
         }
 
@@ -250,17 +273,17 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             }
 
             const remaining = MINIMUM_RECIPIENTS - allEmails.length;
-            let successMsg = `✅ נשמרו ${verifiedEmails.length} מיילים תקינים`;
-            if (invalidEmails.length > 0) {
-                successMsg += ` (${invalidEmails.length} נפסלו - כתובות לא תקינות)`;
-            }
-            if (remaining > 0) {
-                successMsg += ` | נותרו עוד ${remaining} מיילים להשלמת הרישום.`;
-            } else {
-                successMsg += ` | העסק יישלח כעת לאישור המנהל.`;
-            }
             
-            setSuccessMessage(successMsg);
+            // הצגת דיאלוג התקדמות
+            setProgressDialogData({
+                savedCount: verifiedEmails.length,
+                invalidCount: invalidEmails.length,
+                totalSaved: allEmails.length,
+                remaining: remaining,
+                isComplete: remaining <= 0
+            });
+            setShowProgressDialog(true);
+            
             setRecipients(['', '', '', '', '', '', '']);
         } catch (err) {
             setError('שגיאה בשמירת הכתובות. אנא נסה שוב.');
@@ -735,32 +758,54 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 )}
 
                 {isNewBusiness && (
-                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-300">
-                        <div className="flex items-center justify-between">
-                            <div className="text-right">
-                                <p className="text-sm font-semibold text-purple-900 mb-1">התקדמות הרישום</p>
-                                <p className="text-3xl font-bold text-purple-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
+                    <>
+                        <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-300">
+                            <div className="flex items-center justify-between">
+                                <div className="text-right">
+                                    <p className="text-sm font-semibold text-purple-900 mb-1">התקדמות הרישום</p>
+                                    <p className="text-3xl font-bold text-purple-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
+                                </div>
+                                <div className="text-left">
+                                    {currentCredits >= MINIMUM_RECIPIENTS ? (
+                                        <div className="flex items-center gap-2 text-green-600">
+                                            <CheckCircle className="w-8 h-8" />
+                                            <span className="font-bold">מוכן לאישור!</span>
+                                        </div>
+                                    ) : (
+                                        <p className="text-purple-700 font-semibold">
+                                            נותרו עוד {MINIMUM_RECIPIENTS - currentCredits} מיילים
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                            <div className="text-left">
-                                {currentCredits >= MINIMUM_RECIPIENTS ? (
-                                    <div className="flex items-center gap-2 text-green-600">
-                                        <CheckCircle className="w-8 h-8" />
-                                        <span className="font-bold">מוכן לאישור!</span>
-                                    </div>
-                                ) : (
-                                    <p className="text-purple-700 font-semibold">
-                                        נותרו עוד {MINIMUM_RECIPIENTS - currentCredits} מיילים
-                                    </p>
-                                )}
+                            <div className="mt-4 bg-white/50 rounded-lg h-3 overflow-hidden">
+                                <div 
+                                    className="bg-gradient-to-r from-purple-500 to-purple-600 h-full transition-all duration-500"
+                                    style={{ width: `${Math.min((currentCredits / MINIMUM_RECIPIENTS) * 100, 100)}%` }}
+                                />
                             </div>
                         </div>
-                        <div className="mt-4 bg-white/50 rounded-lg h-3 overflow-hidden">
-                            <div 
-                                className="bg-gradient-to-r from-purple-500 to-purple-600 h-full transition-all duration-500"
-                                style={{ width: `${Math.min((currentCredits / MINIMUM_RECIPIENTS) * 100, 100)}%` }}
-                            />
-                        </div>
-                    </div>
+                        
+                        {/* היסטוריית מיילים שכבר נשמרו */}
+                        {getPendingRecipients().length > 0 && (
+                            <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
+                                <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2 justify-end">
+                                    מיילים שכבר נשמרו ({getPendingRecipients().length})
+                                    <CheckCircle className="w-5 h-5 text-green-600" />
+                                </h4>
+                                <div className="max-h-40 overflow-y-auto space-y-1">
+                                    {getPendingRecipients().map((email, index) => (
+                                        <div key={index} className="flex items-center justify-between text-sm bg-green-50 p-2 rounded border border-green-200">
+                                            <Badge variant="outline" className="bg-green-100 text-green-700 text-xs">
+                                                ✓ נשמר
+                                            </Badge>
+                                            <span className="text-gray-700 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </>
                 )}
 
                 <Button
@@ -957,6 +1002,98 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     business={business}
                     emailType={emailType}
                 />
+
+                {/* דיאלוג התקדמות לעסק חדש */}
+                <AlertDialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
+                    <AlertDialogContent dir="rtl" className="max-w-lg">
+                        <AlertDialogHeader>
+                            <div className="flex items-center justify-center mb-4">
+                                <div className={`rounded-full p-4 ${progressDialogData?.isComplete ? 'bg-green-100' : 'bg-blue-100'}`}>
+                                    {progressDialogData?.isComplete ? (
+                                        <CheckCircle className="w-12 h-12 text-green-600" />
+                                    ) : (
+                                        <Clock className="w-12 h-12 text-blue-600" />
+                                    )}
+                                </div>
+                            </div>
+                            <AlertDialogTitle className="text-2xl text-center font-bold">
+                                {progressDialogData?.isComplete ? '🎉 מעולה! הגעת ל-7 מיילים' : '✅ המיילים נשמרו בהצלחה'}
+                            </AlertDialogTitle>
+                            <AlertDialogDescription className="text-center text-base">
+                                <div className="space-y-4 mt-4">
+                                    {/* סיכום השמירה */}
+                                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-300 rounded-lg p-4">
+                                        <div className="grid grid-cols-2 gap-4 text-right">
+                                            <div className="bg-white/70 rounded-lg p-3">
+                                                <p className="text-sm text-purple-700 mb-1">נשמרו כעת</p>
+                                                <p className="text-3xl font-bold text-purple-900">{progressDialogData?.savedCount}</p>
+                                                <p className="text-xs text-purple-600">מיילים תקינים</p>
+                                            </div>
+                                            <div className="bg-white/70 rounded-lg p-3">
+                                                <p className="text-sm text-purple-700 mb-1">סה"כ שמורים</p>
+                                                <p className="text-3xl font-bold text-purple-900">{progressDialogData?.totalSaved}</p>
+                                                <p className="text-xs text-purple-600">מתוך {MINIMUM_RECIPIENTS} נדרשים</p>
+                                            </div>
+                                        </div>
+                                        {progressDialogData?.invalidCount > 0 && (
+                                            <div className="mt-3 bg-red-50 border border-red-200 rounded-lg p-2">
+                                                <p className="text-sm text-red-800">
+                                                    ⚠️ {progressDialogData.invalidCount} מיילים נפסלו (כתובות לא תקינות)
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* סטטוס התקדמות */}
+                                    {progressDialogData?.isComplete ? (
+                                        <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4 text-right">
+                                            <h4 className="font-bold text-green-900 mb-2 flex items-center gap-2 justify-end">
+                                                <span>מה הלאה?</span>
+                                                <CheckCircle className="w-5 h-5" />
+                                            </h4>
+                                            <ul className="space-y-2 text-green-800 text-sm">
+                                                <li className="flex items-start gap-2">
+                                                    <span>✅</span>
+                                                    <span>העסק שלך <strong>ממתין לאישור מנהל</strong></span>
+                                                </li>
+                                                <li className="flex items-start gap-2">
+                                                    <span>📧</span>
+                                                    <span>המיילים יישלחו <strong>אוטומטית</strong> לאחר האישור</span>
+                                                </li>
+                                                <li className="flex items-start gap-2">
+                                                    <span>📩</span>
+                                                    <span>תקבל מייל עדכון כשהעסק יאושר</span>
+                                                </li>
+                                                <li className="flex items-start gap-2">
+                                                    <span>🌐</span>
+                                                    <span>העסק יוצג באתר מיד לאחר האישור</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    ) : (
+                                        <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 text-right">
+                                            <h4 className="font-bold text-blue-900 mb-2">עוד קצת והסתיים!</h4>
+                                            <p className="text-blue-800 text-lg font-semibold">
+                                                נותרו עוד <span className="text-2xl">{progressDialogData?.remaining}</span> מיילים
+                                            </p>
+                                            <p className="text-blue-700 text-sm mt-2">
+                                                המשך להזין כתובות מייל והתקדמות שלך תישמר אוטומטית
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <div className="flex justify-center mt-6">
+                            <Button 
+                                onClick={() => setShowProgressDialog(false)}
+                                className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-2 text-lg"
+                            >
+                                הבנתי, תודה!
+                            </Button>
+                        </div>
+                    </AlertDialogContent>
+                </AlertDialog>
 
                 <AlertDialog open={showConvertDialog} onOpenChange={setShowConvertDialog}>
                     <AlertDialogContent dir="rtl">
