@@ -100,6 +100,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         setSuccessMessage('');
     };
 
+    const isEmailDuplicate = (email) => {
+        if (!email || !isNewBusiness) return false;
+        return isEmailAlreadySaved(email);
+    };
+
     const handlePaste = (index, e) => {
         const pastedText = e.clipboardData.getData('text');
         
@@ -826,41 +831,51 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         </div>
                         {recipients.map((recipient, index) => {
                             const emailStatus = emailStatuses[recipient.trim()];
+                            const isDuplicate = isEmailDuplicate(recipient.trim());
                             return (
-                                <div key={index} className="flex items-center gap-2">
-                                    <div className="flex-1 relative">
-                                        <Input
-                                            type="email"
-                                            placeholder="example@email.com"
-                                            value={recipient}
-                                            onChange={(e) => handleRecipientChange(index, e.target.value)}
-                                            onPaste={(e) => handlePaste(index, e)}
-                                            className={`pr-10 ${
-                                                emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
-                                                emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
-                                                emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
-                                            }`}
-                                            style={{ direction: 'ltr', textAlign: 'left' }}
-                                            disabled={isLoading}
-                                        />
-                                        {emailStatus && (
-                                            <div className="absolute left-2 top-1/2 -translate-y-1/2">
-                                                {emailStatus === 'delivered' && <CheckCircle className="w-5 h-5 text-green-600" />}
-                                                {emailStatus === 'bounced' && <XCircle className="w-5 h-5 text-red-600" />}
-                                                {emailStatus === 'checking' && <Clock className="w-5 h-5 text-yellow-600 animate-pulse" />}
-                                            </div>
+                                <div key={index} className="space-y-1">
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex-1 relative">
+                                            <Input
+                                                type="email"
+                                                placeholder="example@email.com"
+                                                value={recipient}
+                                                onChange={(e) => handleRecipientChange(index, e.target.value)}
+                                                onPaste={(e) => handlePaste(index, e)}
+                                                className={`pr-10 ${
+                                                    isDuplicate ? 'border-red-500 bg-red-50' :
+                                                    emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
+                                                    emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
+                                                    emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
+                                                }`}
+                                                style={{ direction: 'ltr', textAlign: 'left' }}
+                                                disabled={isLoading}
+                                            />
+                                            {emailStatus && !isDuplicate && (
+                                                <div className="absolute left-2 top-1/2 -translate-y-1/2">
+                                                    {emailStatus === 'delivered' && <CheckCircle className="w-5 h-5 text-green-600" />}
+                                                    {emailStatus === 'bounced' && <XCircle className="w-5 h-5 text-red-600" />}
+                                                    {emailStatus === 'checking' && <Clock className="w-5 h-5 text-yellow-600 animate-pulse" />}
+                                                </div>
+                                            )}
+                                        </div>
+                                        {recipients.length > 1 && (
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => removeRecipient(index)}
+                                                disabled={isLoading}
+                                            >
+                                                <Trash2 className="w-4 h-4 text-red-500" />
+                                            </Button>
                                         )}
                                     </div>
-                                    {recipients.length > 1 && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => removeRecipient(index)}
-                                            disabled={isLoading}
-                                        >
-                                            <Trash2 className="w-4 h-4 text-red-500" />
-                                        </Button>
+                                    {isDuplicate && recipient.trim() && (
+                                        <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
+                                            <AlertCircle className="w-3 h-3" />
+                                            מייל זה כבר נשמר בעבר - לא ניתן לשמור שוב
+                                        </p>
                                     )}
                                 </div>
                             );
