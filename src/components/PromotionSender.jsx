@@ -53,8 +53,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const minRecipients = isNewBusiness ? 1 : 1;
 
+    const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+
     useEffect(() => {
-        if (isNewBusiness && business && business.pending_recipients_to_send && business.pending_recipients_to_send.length > 0) {
+        // טען מיילים קיימים רק פעם אחת בהתחלה
+        if (isNewBusiness && business && business.pending_recipients_to_send && business.pending_recipients_to_send.length > 0 && !hasLoadedInitialData) {
             // אם יש פחות מ-7, השלם עם תיבות ריקות
             const existingRecipients = business.pending_recipients_to_send;
             const paddedRecipients = [...existingRecipients];
@@ -62,8 +65,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 paddedRecipients.push('');
             }
             setRecipients(paddedRecipients);
+            setHasLoadedInitialData(true);
         }
-    }, [isNewBusiness, business]);
+    }, [isNewBusiness, business, hasLoadedInitialData]);
 
     const getRecipientsHistory = () => {
         return business?.recipients_history || [];
