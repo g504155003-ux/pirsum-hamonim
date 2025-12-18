@@ -108,7 +108,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         }
     };
 
-    const handlePromotionSuccess = async (recipients, history, credits) => {
+    const handlePromotionSuccess = async (recipients, history, credits, invalidEmails = []) => {
         if (!businessData || !businessData.id) {
             setError("שגיאה: לא נמצא מזהה עסק.");
             return;
@@ -118,10 +118,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         setError('');
 
         try {
-            // עדכון העסק עם הנמענים שנשמרו
+            // עדכון העסק עם הנמענים שנשמרו והמיילים הלא תקינים
             const updateData = {
                 current_month_recipients_count: credits,
                 pending_recipients_to_send: recipients,
+                invalid_emails_history: invalidEmails,
                 current_month_start_date: new Date().toISOString().split('T')[0]
             };
 
