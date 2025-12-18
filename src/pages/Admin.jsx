@@ -761,7 +761,7 @@ export default function AdminPage() {
                             </p>
                         </div>
                     `,
-                    from_name: 'פרסום המונים',
+                    from_name: business.name,
                     reply_to: business.created_by
                 });
             } catch (emailError) {
