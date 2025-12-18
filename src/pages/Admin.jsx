@@ -833,13 +833,17 @@ export default function AdminPage() {
                 type: 'promotion'
             }));
             
+            // שמירה של ה-recipients_history הקיים (אם קיים) ומיזוג עם המיילים החדשים
+            const existingHistory = businessToApprove?.recipients_history || [];
+            const combinedHistory = [...existingHistory, ...newHistory];
+            
             // עדכון העסק לסטטוס מאושר
             await base44.entities.Business.update(businessId, { 
                 is_active: true,
                 current_month_start_date: today,
                 current_month_recipients_count: pendingRecipientsCount,
                 total_recipients_sent: pendingRecipientsCount,
-                recipients_history: newHistory,
+                recipients_history: combinedHistory,
                 pending_recipients_to_send: [] // מנקה את הרשימה אחרי השליחה
             });
             
