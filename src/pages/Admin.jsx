@@ -235,9 +235,35 @@ function AdminBusinessList({
                                         </div>
                                         
                                         {pendingEmailsCount > 0 && !business.is_active && (
-                                            <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
-                                                ✅ בעל העסק הזין {pendingEmailsCount} כתובות מייל לפרסום - המיילים יישלחו אוטומטית כשתאשר!
-                                            </div>
+                                            <>
+                                                <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
+                                                    ✅ בעל העסק הזין {pendingEmailsCount} כתובות מייל לפרסום - המיילים יישלחו אוטומטית כשתאשר!
+                                                </div>
+
+                                                {/* תצוגת המיילים הממתינים לשליחה */}
+                                                <div className="mt-3">
+                                                    <h4 className="font-semibold text-gray-800 mb-2">
+                                                        📧 מיילים ממתינים לשליחה ({pendingEmailsCount})
+                                                    </h4>
+                                                    <div className="max-h-64 overflow-y-auto space-y-2">
+                                                        {business.pending_recipients_to_send.map((email, idx) => (
+                                                            <div key={idx} className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 flex items-center justify-between gap-3">
+                                                                <div className="flex-1 text-right">
+                                                                    <div className="font-medium text-gray-800" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</div>
+                                                                    <div className="text-xs text-yellow-700 mt-1">
+                                                                        ⏳ ממתין לשליחה לאחר אישור
+                                                                    </div>
+                                                                </div>
+                                                                <div>
+                                                                    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+                                                                        ממתין
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </>
                                         )}
                                         
                                         <div className={`mt-3 p-3 rounded-lg font-semibold ${
