@@ -904,10 +904,25 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         </div>
                     )}
 
+                    {!isNewBusiness && !business.is_active && (
+                        <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 text-right mb-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <AlertCircle className="w-5 h-5 text-orange-600" />
+                                <h4 className="font-semibold text-orange-900">העסק ממתין לאישור מנהל</h4>
+                            </div>
+                            <p className="text-orange-800 text-sm">
+                                לא ניתן לשלוח מיילים פרסומיים נוספים כרגע. שליחת המיילים תתאפשר רק לאחר שהמנהל יאשר את העסק והוא יעלה לאתר.
+                            </p>
+                            <p className="text-orange-700 text-xs mt-2">
+                                💡 המיילים ש-7 שהזנת כבר נשמרו ויישלחו אוטומטית ברגע שהעסק יאושר.
+                            </p>
+                        </div>
+                    )}
+
                     <Button
                         type="submit"
-                        disabled={isLoading}
-                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 text-lg"
+                        disabled={isLoading || (!isNewBusiness && !business.is_active)}
+                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isLoading ? (
                             <>
