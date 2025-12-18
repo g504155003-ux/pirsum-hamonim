@@ -905,7 +905,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     )}
 
                     {!isNewBusiness && !business.is_active && (
-                        <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 text-right mb-4">
+                        <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 text-right">
                             <div className="flex items-center gap-2 mb-2">
                                 <AlertCircle className="w-5 h-5 text-orange-600" />
                                 <h4 className="font-semibold text-orange-900">העסק ממתין לאישור מנהל</h4>
