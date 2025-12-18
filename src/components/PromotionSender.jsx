@@ -306,6 +306,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 isComplete: remaining <= 0
             });
             
+            // עדכון העסק עם המיילים החדשים והלא תקינים
+            await base44.entities.Business.update(business.id, {
+                pending_recipients_to_send: allEmails,
+                current_month_recipients_count: allEmails.length,
+                invalid_emails_history: allInvalidEmails
+            });
+            
             // נקה את תיבות המילוי
             setRecipients(['', '', '', '', '', '', '']);
             
