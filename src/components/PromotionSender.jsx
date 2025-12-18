@@ -61,9 +61,18 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         return business?.pending_recipients_to_send || [];
     };
 
+    const getInvalidEmails = () => {
+        return business?.invalid_emails_history || [];
+    };
+
     const isEmailAlreadySaved = (email) => {
         const pending = getPendingRecipients();
         return pending.some(e => e.toLowerCase() === email.toLowerCase());
+    };
+
+    const isEmailInvalid = (email) => {
+        const invalid = getInvalidEmails();
+        return invalid.some(e => e.toLowerCase() === email.toLowerCase());
     };
 
     const isEmailBlocked = (email) => {
@@ -103,6 +112,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const isEmailDuplicate = (email) => {
         if (!email || !isNewBusiness) return false;
         return isEmailAlreadySaved(email);
+    };
+
+    const isEmailMarkedInvalid = (email) => {
+        if (!email || !isNewBusiness) return false;
+        return isEmailInvalid(email);
     };
 
     const handlePaste = (index, e) => {
@@ -228,6 +242,14 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             // אימות כל כתובת מייל דרך MyEmailVerifier
             for (let i = 0; i < validEmails.length; i++) {
                 const email = validEmails[i];
+                
+                // דלג על מיילים שכבר סומנו כלא תקינים בעבר
+                if (isEmailInvalid(email)) {
+                    invalidEmails.push(email);
+                    setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
+                    continue;
+                }
+                
                 setSendingProgress({ current: i + 1, total: validEmails.length, phase: `מאמת מייל ${i + 1} מתוך ${validEmails.length}...` });
                 setEmailStatuses(prev => ({ ...prev, [email]: 'checking' }));
 
@@ -261,6 +283,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const allEmailsSet = new Set([...existingEmails, ...verifiedEmails]);
             const allEmails = Array.from(allEmailsSet);
 
+            // שמירת מיילים לא תקינים להיסטוריה
+            const existingInvalid = getInvalidEmails();
+            const allInvalidSet = new Set([...existingInvalid, ...invalidEmails]);
+            const allInvalidEmails = Array.from(allInvalidSet);
+
             const newHistory = allEmails.map(email => ({
                 email: email,
                 sent_date: today,
@@ -283,7 +310,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             setRecipients(['', '', '', '', '', '', '']);
             
             if (onPromotionSuccess) {
-                onPromotionSuccess(allEmails, newHistory, allEmails.length);
+                onPromotionSuccess(allEmails, newHistory, allEmails.length, allInvalidEmails);
             }
             
             // הצג את הדיאלוג בסוף - אחרי כל העדכונים
@@ -808,6 +835,29 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                 </div>
                             </div>
                         )}
+                        
+                        {/* היסטוריית מיילים לא תקינים */}
+                        {getInvalidEmails().length > 0 && (
+                            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                                <h4 className="font-semibold text-red-700 mb-3 flex items-center gap-2 justify-end">
+                                    מיילים לא תקינים ({getInvalidEmails().length})
+                                    <XCircle className="w-5 h-5 text-red-600" />
+                                </h4>
+                                <div className="max-h-40 overflow-y-auto space-y-1">
+                                    {getInvalidEmails().map((email, index) => (
+                                        <div key={index} className="flex items-center justify-between text-sm bg-red-100 p-2 rounded border border-red-300">
+                                            <Badge variant="outline" className="bg-red-200 text-red-800 text-xs">
+                                                ✗ לא תקין
+                                            </Badge>
+                                            <span className="text-gray-700 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-xs text-red-600 mt-2 text-right">
+                                    💡 מיילים אלו נמצאו כלא תקינים באימות ולא ניתן לשלוח אליהם
+                                </p>
+                            </div>
+                        )}
                     </>
                 )}
 
@@ -832,6 +882,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         {recipients.map((recipient, index) => {
                             const emailStatus = emailStatuses[recipient.trim()];
                             const isDuplicate = isEmailDuplicate(recipient.trim());
+                            const isInvalid = isEmailMarkedInvalid(recipient.trim());
                             return (
                                 <div key={index} className="space-y-1">
                                     <div className="flex items-center gap-2">
@@ -843,7 +894,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                                 onChange={(e) => handleRecipientChange(index, e.target.value)}
                                                 onPaste={(e) => handlePaste(index, e)}
                                                 className={`pr-10 ${
-                                                    isDuplicate ? 'border-red-500 bg-red-50' :
+                                                    isDuplicate || isInvalid ? 'border-red-500 bg-red-50' :
                                                     emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
                                                     emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
                                                     emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
@@ -851,7 +902,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                                 style={{ direction: 'ltr', textAlign: 'left' }}
                                                 disabled={isLoading}
                                             />
-                                            {emailStatus && !isDuplicate && (
+                                            {emailStatus && !isDuplicate && !isInvalid && (
                                                 <div className="absolute left-2 top-1/2 -translate-y-1/2">
                                                     {emailStatus === 'delivered' && <CheckCircle className="w-5 h-5 text-green-600" />}
                                                     {emailStatus === 'bounced' && <XCircle className="w-5 h-5 text-red-600" />}
@@ -875,6 +926,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                         <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
                                             <AlertCircle className="w-3 h-3" />
                                             מייל זה כבר נשמר בעבר - לא ניתן לשמור שוב
+                                        </p>
+                                    )}
+                                    {isInvalid && recipient.trim() && !isDuplicate && (
+                                        <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
+                                            <XCircle className="w-3 h-3" />
+                                            מייל זה נמצא כלא תקין באימות קודם
                                         </p>
                                     )}
                                 </div>
