@@ -796,11 +796,24 @@ export default function AdminPage() {
             const pendingRecipients = businessToApprove?.pending_recipients_to_send || [];
             const pendingRecipientsCount = pendingRecipients.length;
             
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
+            
+            // יצירת היסטוריית נמענים עבור המיילים הראשונים
+            const newHistory = pendingRecipients.map(email => ({
+                email: email,
+                sent_date: today,
+                month: currentMonth,
+                type: 'promotion'
+            }));
+            
             // עדכון העסק לסטטוס מאושר
             await base44.entities.Business.update(businessId, { 
                 is_active: true,
-                current_month_start_date: new Date().toISOString().split('T')[0],
+                current_month_start_date: today,
+                current_month_recipients_count: pendingRecipientsCount,
                 total_recipients_sent: pendingRecipientsCount,
+                recipients_history: newHistory,
                 pending_recipients_to_send: [] // מנקה את הרשימה אחרי השליחה
             });
             
