@@ -182,9 +182,16 @@ export default function HomePage() {
         if (!business) return;
         
         try {
-            const newViewCount = (business.view_count || 0) + 1;
-            await base44.entities.Business.update(business.id, { view_count: newViewCount });
-            setSelectedBusiness({ ...business, view_count: newViewCount });
+            // Don't increment view count if the business owner is viewing their own business
+            const shouldIncrementViews = !user || user.email !== business.created_by;
+            
+            if (shouldIncrementViews) {
+                const newViewCount = (business.view_count || 0) + 1;
+                await base44.entities.Business.update(business.id, { view_count: newViewCount });
+                setSelectedBusiness({ ...business, view_count: newViewCount });
+            } else {
+                setSelectedBusiness(business);
+            }
         } catch (error) {
             console.error("Failed to update view count:", error);
             setSelectedBusiness(business);
