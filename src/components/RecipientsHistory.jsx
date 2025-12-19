@@ -7,6 +7,7 @@ import { Mail, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function RecipientsHistory({ business }) {
     const recipientsHistory = business?.recipients_history || [];
+    const pendingRecipients = business?.pending_recipients_to_send || [];
     
     const processedRecipients = useMemo(() => {
         const now = new Date();
@@ -32,6 +33,52 @@ export default function RecipientsHistory({ business }) {
     
     const blockedRecipients = processedRecipients.filter(r => !r.isExpired);
     const availableRecipients = processedRecipients.filter(r => r.isExpired);
+    
+    // אם אין היסטוריה אבל יש מיילים ממתינים לשליחה (עסק שממתין לאישור)
+    if (recipientsHistory.length === 0 && pendingRecipients.length > 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-orange-600" />
+                        מיילים ממתינים לשליחה
+                    </CardTitle>
+                    <CardDescription>
+                        המיילים הבאים יישלחו אוטומטית לאחר אישור המנהל
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            <AlertCircle className="w-5 h-5 text-orange-600" />
+                            <span className="font-bold text-orange-900">ממתין לאישור מנהל</span>
+                        </div>
+                        <p className="text-sm text-orange-800">
+                            המיילים יישלחו רק לאחר שהמנהל יאשר את העסק שלך. תקבל עדכון במייל כשהעסק יאושר והמיילים יישלחו.
+                        </p>
+                    </div>
+                    
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div className="text-2xl font-bold text-blue-900 mb-1">{pendingRecipients.length}</div>
+                        <div className="text-sm text-blue-700">מיילים ממתינים לשליחה</div>
+                    </div>
+                    
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                        {pendingRecipients.map((email, index) => (
+                            <div key={index} className="flex items-center gap-2 p-3 bg-white border border-gray-200 rounded-lg">
+                                <Mail className="w-4 h-4 text-gray-600" />
+                                <span className="font-medium text-gray-900" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                <Badge className="bg-orange-500 text-white mr-auto">
+                                    <Clock className="w-3 h-3 ml-1" />
+                                    ממתין
+                                </Badge>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
     
     if (recipientsHistory.length === 0) {
         return (
