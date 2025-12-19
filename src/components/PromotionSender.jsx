@@ -273,8 +273,27 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             setSendingProgress({ current: validEmails.length, total: validEmails.length, phase: 'מסיים...' });
 
+            // שמירת מיילים לא תקינים להיסטוריה - גם אם אין מיילים תקינים
+            const existingInvalid = getInvalidEmails();
+            const allInvalidSet = new Set([...existingInvalid, ...invalidEmails]);
+            const allInvalidEmails = Array.from(allInvalidSet);
+
+            // שמירה של המיילים הלא תקינים בכל מקרה
+            if (invalidEmails.length > 0) {
+                await base44.entities.Business.update(business.id, {
+                    invalid_emails_history: allInvalidEmails
+                });
+                
+                // עדכון ה-parent עם המיילים הלא תקינים
+                if (onPromotionSuccess) {
+                    const existingEmails = business?.pending_recipients_to_send || [];
+                    const existingHistory = business?.recipients_history || [];
+                    onPromotionSuccess(existingEmails, existingHistory, existingEmails.length, allInvalidEmails);
+                }
+            }
+
             if (verifiedEmails.length === 0) {
-                setError('לא נמצאו כתובות מייל תקינות. אנא בדוק את הכתובות ונסה שוב.');
+                setError('כל המיילים שהוזנו נמצאו כלא תקינים. הם נשמרו ברשימת המיילים הלא תקינים למטה.');
                 setIsLoading(false);
                 return;
             }
@@ -282,11 +301,6 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const existingEmails = business?.pending_recipients_to_send || [];
             const allEmailsSet = new Set([...existingEmails, ...verifiedEmails]);
             const allEmails = Array.from(allEmailsSet);
-
-            // שמירת מיילים לא תקינים להיסטוריה
-            const existingInvalid = getInvalidEmails();
-            const allInvalidSet = new Set([...existingInvalid, ...invalidEmails]);
-            const allInvalidEmails = Array.from(allInvalidSet);
 
             const newHistory = allEmails.map(email => ({
                 email: email,
