@@ -7,8 +7,9 @@ import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 
 import CategoryBar from '@/components/home/CategoryBar';
-import { Loader2, Eye, TrendingUp, Star } from 'lucide-react';
+import { Loader2, Eye, TrendingUp, Star, ChevronDown } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
+import { motion, AnimatePresence } from 'framer-motion';
 
 
 export default function HomePage() {
@@ -22,6 +23,7 @@ export default function HomePage() {
     const [allCities, setAllCities] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
+    const [showScrollButton, setShowScrollButton] = useState(false);
 
     const [recommendationCounts, setRecommendationCounts] = useState({});
 
@@ -217,6 +219,19 @@ export default function HomePage() {
 
     const hasActiveFilters = selectedCities.length > 0 || selectedCategories.length > 0 || searchTerm;
 
+    // מעקב אחרי גלילה להצגת כפתור הגישה המהירה לפוטר
+    useEffect(() => {
+        const handleScroll = () => {
+            setShowScrollButton(window.scrollY > 300);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const scrollToFooter = () => {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    };
+
     if (selectedBusiness) {
         return <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />;
     }
@@ -329,12 +344,37 @@ export default function HomePage() {
                                     </button>
                                 )}
                             </div>
-                            )}
-                            </main>
+                                            )}
+                                            </main>
+                                            </div>
                             </div>
-            </div>
 
+                            {/* כפתור גישה מהירה לפוטר */}
+                            <AnimatePresence>
+                                {showScrollButton && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 20 }}
+                                        transition={{ duration: 0.3 }}
+                                        className="fixed bottom-6 left-6 z-50 group"
+                                    >
+                                        <button
+                                            onClick={scrollToFooter}
+                                            className="relative bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-full shadow-2xl hover:shadow-purple-500/50 hover:scale-110 transition-all duration-300"
+                                            aria-label="גלול לקישורים"
+                                        >
+                                            <ChevronDown className="w-6 h-6 animate-bounce" />
 
-        </div>
-    );
-}
+                                            {/* Tooltip */}
+                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl">
+                                                קישורים שימושיים
+                                                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900"></div>
+                                            </div>
+                                        </button>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                            </div>
+                            );
+                            }
