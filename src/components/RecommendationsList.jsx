@@ -13,18 +13,38 @@ export default function RecommendationsList({ businessId, businessName }) {
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [user, setUser] = useState(null);
     const [userRecommendation, setUserRecommendation] = useState(null);
+    const [isBusinessOwner, setIsBusinessOwner] = useState(false);
+    const [business, setBusiness] = useState(null);
 
     useEffect(() => {
+        loadBusiness();
         loadRecommendations();
         checkUser();
     }, [businessId]);
+
+    const loadBusiness = async () => {
+        try {
+            const businesses = await base44.entities.Business.filter({ id: businessId });
+            if (businesses && businesses.length > 0) {
+                setBusiness(businesses[0]);
+            }
+        } catch (error) {
+            console.error('Failed to load business:', error);
+        }
+    };
 
     const checkUser = async () => {
         try {
             const currentUser = await base44.auth.me();
             setUser(currentUser);
+            
+            // בדיקה אם המשתמש הוא בעל העסק
+            if (business && currentUser.email === business.created_by) {
+                setIsBusinessOwner(true);
+            }
         } catch (error) {
             setUser(null);
+            setIsBusinessOwner(false);
         }
     };
 
@@ -39,6 +59,11 @@ export default function RecommendationsList({ businessId, businessName }) {
             if (user) {
                 const userRec = allRecs?.find(r => r.user_email === user.email);
                 setUserRecommendation(userRec || null);
+                
+                // בדיקה אם המשתמש הוא בעל העסק
+                if (business && user.email === business.created_by) {
+                    setIsBusinessOwner(true);
+                }
             }
         } catch (error) {
             console.error('Failed to load recommendations:', error);
@@ -52,10 +77,20 @@ export default function RecommendationsList({ businessId, businessName }) {
         setShowAddRecommendation(false);
     };
 
-    const handleAddClick = () => {
+    const handleAddClick = async () => {
         if (!user) {
             base44.auth.redirectToLogin(window.location.href);
         } else {
+            // בדיקה נוספת אחרי התחברות
+            try {
+                const currentUser = await base44.auth.me();
+                if (business && currentUser.email === business.created_by) {
+                    setIsBusinessOwner(true);
+                    return;
+                }
+            } catch (error) {
+                console.log('Error checking user:', error);
+            }
             setShowAddRecommendation(true);
         }
     };
@@ -91,10 +126,21 @@ export default function RecommendationsList({ businessId, businessName }) {
                 </div>
                 
                 {!userRecommendation && (
-                    <Button onClick={handleAddClick} className="bg-purple-600 hover:bg-purple-700">
-                        <Plus className="w-4 h-4 ml-2" />
-                        הוסף המלצה
-                    </Button>
+                    <div className="flex flex-col items-end gap-2">
+                        <Button 
+                            onClick={handleAddClick} 
+                            className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={isBusinessOwner}
+                        >
+                            <Plus className="w-4 h-4 ml-2" />
+                            הוסף המלצה
+                        </Button>
+                        {isBusinessOwner && (
+                            <p className="text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
+                                ℹ️ אינך יכול להוסיף המלצה לעסק שבבעלותך
+                            </p>
+                        )}
+                    </div>
                 )}
             </div>
 
