@@ -50,19 +50,27 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
     const [sendingProgress, setSendingProgress] = useState({ current: 0, total: 0, phase: '' });
+    
+    // שמירת העסק המעודכן ב-state מקומי
+    const [localBusiness, setLocalBusiness] = useState(business);
 
     const minRecipients = isNewBusiness ? 1 : 1;
 
+    // עדכון localBusiness כאשר business משתנה
+    useEffect(() => {
+        setLocalBusiness(business);
+    }, [business]);
+
     const getRecipientsHistory = () => {
-        return business?.recipients_history || [];
+        return localBusiness?.recipients_history || [];
     };
 
     const getPendingRecipients = () => {
-        return business?.pending_recipients_to_send || [];
+        return localBusiness?.pending_recipients_to_send || [];
     };
 
     const getInvalidEmails = () => {
-        return business?.invalid_emails_history || [];
+        return localBusiness?.invalid_emails_history || [];
     };
 
     const isEmailAlreadySaved = (email) => {
@@ -312,6 +320,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 current_month_recipients_count: allEmails.length,
                 invalid_emails_history: allInvalidEmails
             });
+            
+            // עדכון ה-state המקומי
+            setLocalBusiness(updatedBusiness);
             
             // נקה את תיבות המילוי
             setRecipients(['', '', '', '', '', '', '']);
@@ -631,14 +642,14 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         }
     };
 
-    const currentCredits = business?.current_month_recipients_count || 0;
-    const savedCredits = business?.saved_recipients_for_next_month || 0;
+    const currentCredits = localBusiness?.current_month_recipients_count || 0;
+    const savedCredits = localBusiness?.saved_recipients_for_next_month || 0;
     const remainingForMonth = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
 
     const getMonthEndDate = () => {
-        if (!business?.current_month_start_date) return null;
-        const startDate = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
+        if (!localBusiness?.current_month_start_date) return null;
+        const startDate = new Date(localBusiness.current_month_start_date);
+        const savedRecipients = localBusiness.saved_recipients_for_next_month || 0;
         const extraDays = Math.floor(savedRecipients / 7) * 30;
         return addDays(startDate, 30 + extraDays);
     };
@@ -657,8 +668,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         setIsLoading(true);
         
         try {
-            const currentPromotion = business.promotion_recipients_count || 0;
-            const updatedBusiness = await base44.entities.Business.update(business.id, {
+            const currentPromotion = localBusiness.promotion_recipients_count || 0;
+            const updatedBusiness = await base44.entities.Business.update(localBusiness.id, {
                 saved_recipients_for_next_month: 0,
                 promotion_recipients_count: currentPromotion + savedCredits
             });
@@ -691,7 +702,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-                {!isNewBusiness && business?.is_active && (
+                {!isNewBusiness && localBusiness?.is_active && (
                     <div className="bg-white border-2 border-purple-200 rounded-xl p-4 mb-4">
                         <Label className="text-sm font-semibold text-gray-700 mb-3 block text-right">בחר סוג מייל לשליחה:</Label>
                         <div className="grid grid-cols-2 gap-3">
@@ -729,7 +740,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     </div>
                 )}
                 
-                {!isNewBusiness && business && (
+                {!isNewBusiness && localBusiness && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border-2 border-purple-200">
                             <div className="flex items-center gap-2 mb-2 justify-end">
@@ -968,7 +979,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         </div>
                     )}
 
-                    {!isNewBusiness && !business.is_active && (
+                    {!isNewBusiness && !localBusiness.is_active && (
                         <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 text-right">
                             <div className="flex items-center gap-2 mb-2">
                                 <AlertCircle className="w-5 h-5 text-orange-600" />
@@ -985,7 +996,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
                     <Button
                         type="submit"
-                        disabled={isLoading || (!isNewBusiness && !business.is_active)}
+                        disabled={isLoading || (!isNewBusiness && !localBusiness.is_active)}
                         className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isLoading ? (
@@ -1091,7 +1102,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     isOpen={showEmailPreview}
                     onClose={() => setShowEmailPreview(false)}
                     user={user}
-                    business={business}
+                    business={localBusiness}
                     emailType={emailType}
                 />
 
