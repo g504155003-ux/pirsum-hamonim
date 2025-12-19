@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star } from 'lucide-react';
+import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star, Image } from 'lucide-react';
 
 export default function BusinessCard({ business, onViewBusiness, recommendationCount = 0 }) {
     const [isFavorite, setIsFavorite] = useState(false);
@@ -69,9 +69,17 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                         />
                     </button>
                     
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm text-purple-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
-                        <Eye className="w-4 h-4" />
-                        {viewCount}
+                    <div className="absolute top-3 right-3 flex flex-col gap-2">
+                        <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm text-purple-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
+                            <Eye className="w-4 h-4" />
+                            {viewCount}
+                        </div>
+                        {business.image_urls && business.image_urls.length > 1 && (
+                            <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm text-blue-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
+                                <Image className="w-4 h-4" />
+                                +{business.image_urls.length - 1}
+                            </div>
+                        )}
                     </div>
                     <div className="absolute bottom-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
                         <TrendingUp className="w-4 h-4 inline ml-1" />
