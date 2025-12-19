@@ -7,7 +7,7 @@ import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 
 import CategoryBar from '@/components/home/CategoryBar';
-import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp, Home as HomeIcon, Heart, LayoutDashboard } from 'lucide-react';
+import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp, Home as HomeIcon, Heart, LayoutDashboard, Image } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from '@/utils';
@@ -255,6 +255,13 @@ export default function HomePage() {
                         <span>5</span>
                     </div>
                     <span className="text-gray-500">צפיות</span>
+                </div>
+                <div className="flex items-center gap-1">
+                    <div className="bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                        <Image className="w-3 h-3" />
+                        <span>+3</span>
+                    </div>
+                    <span className="text-gray-500">תמונות נוספות</span>
                 </div>
                 <div className="flex items-center gap-1">
                     <div className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
