@@ -10,6 +10,7 @@ import CategoryBar from '@/components/home/CategoryBar';
 import { Loader2, Eye, TrendingUp, Star, ChevronDown } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPageUrl } from '@/utils';
 
 
 export default function HomePage() {
@@ -24,6 +25,7 @@ export default function HomePage() {
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
     const [showScrollButton, setShowScrollButton] = useState(false);
+    const [showFloatingFooter, setShowFloatingFooter] = useState(false);
 
     const [recommendationCounts, setRecommendationCounts] = useState({});
 
@@ -222,15 +224,12 @@ export default function HomePage() {
     // מעקב אחרי גלילה להצגת כפתור הגישה המהירה לפוטר
     useEffect(() => {
         const handleScroll = () => {
-            setShowScrollButton(window.scrollY > 300);
+            const scrolledToBottom = (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100;
+            setShowScrollButton(window.scrollY > 300 && !scrolledToBottom);
         };
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
-
-    const scrollToFooter = () => {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-    };
 
     if (selectedBusiness) {
         return <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />;
@@ -357,21 +356,46 @@ export default function HomePage() {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: 20 }}
                                         transition={{ duration: 0.3 }}
-                                        className="fixed bottom-6 left-6 z-50 group"
+                                        className="fixed bottom-6 left-6 z-50"
+                                        onMouseEnter={() => setShowFloatingFooter(true)}
+                                        onMouseLeave={() => setShowFloatingFooter(false)}
                                     >
                                         <button
-                                            onClick={scrollToFooter}
                                             className="relative bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-full shadow-2xl hover:shadow-purple-500/50 hover:scale-110 transition-all duration-300"
-                                            aria-label="גלול לקישורים"
+                                            aria-label="הצג קישורים"
                                         >
                                             <ChevronDown className="w-6 h-6 animate-bounce" />
-
-                                            {/* Tooltip */}
-                                            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl">
-                                                קישורים שימושיים
-                                                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900"></div>
-                                            </div>
                                         </button>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
+                            {/* פוטר צף */}
+                            <AnimatePresence>
+                                {showFloatingFooter && (
+                                    <motion.div
+                                        initial={{ y: '100%' }}
+                                        animate={{ y: 0 }}
+                                        exit={{ y: '100%' }}
+                                        transition={{ duration: 0.4, ease: 'easeOut' }}
+                                        className="fixed bottom-0 left-0 right-0 z-40 bg-white shadow-2xl border-t-4 border-purple-500"
+                                        onMouseEnter={() => setShowFloatingFooter(true)}
+                                        onMouseLeave={() => setShowFloatingFooter(false)}
+                                    >
+                                        <div className="container mx-auto px-4 py-8">
+                                            <div className="flex justify-center items-center gap-8 mb-4">
+                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                    אודות
+                                                </a>
+                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                    שאלות ותשובות
+                                                </a>
+                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                    צור קשר
+                                                </a>
+                                            </div>
+                                            <p className="text-sm font-medium text-gray-500 text-center">&copy; {new Date().getFullYear()} פרסום המונים - לעסקים חרדיים. כל הזכויות שמורות.</p>
+                                        </div>
                                     </motion.div>
                                 )}
                             </AnimatePresence>
