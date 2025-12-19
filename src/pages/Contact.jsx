@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Loader2, Mail, Send, CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Loader2, Mail, Send, CheckCircle, ArrowRight } from 'lucide-react';
 import { SendEmail } from '@/integrations/Core';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 export default function ContactPage() {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState({ type: '', message: '' });
@@ -78,7 +81,15 @@ export default function ContactPage() {
                                 <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
                                 <h3 className="mt-4 text-2xl font-semibold text-green-800">ההודעה נשלחה!</h3>
                                 <p className="mt-2 text-gray-600">{status.message}</p>
-                                <button onClick={() => setStatus({type: '', message: ''})} className="btn-primary mt-8 px-8 py-3">שלח הודעה נוספת</button>
+                                <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
+                                    <Button onClick={() => navigate(-1)} className="btn-primary px-8 py-3">
+                                        <ArrowRight className="w-5 h-5 ml-2" />
+                                        חזרה
+                                    </Button>
+                                    <Button onClick={() => setStatus({type: '', message: ''})} variant="outline" className="px-8 py-3">
+                                        שלח הודעה נוספת
+                                    </Button>
+                                </div>
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit} className="space-y-6">
