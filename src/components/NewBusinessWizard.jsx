@@ -114,18 +114,27 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             return;
         }
 
-        // עדכון ה-state המקומי מיד עם הנתונים שהתקבלו מ-PromotionSender
-        const updatedBusinessData = {
-            ...businessData,
-            current_month_recipients_count: credits,
-            pending_recipients_to_send: recipients,
-            invalid_emails_history: invalidEmails
-        };
-        
-        setBusinessData(updatedBusinessData);
-        setCurrentCredits(credits);
+        setIsLoading(true);
+        setError('');
 
         try {
+            // עדכון העסק עם הנמענים שנשמרו והמיילים הלא תקינים
+            const updateData = {
+                current_month_recipients_count: credits,
+                pending_recipients_to_send: recipients,
+                invalid_emails_history: invalidEmails
+            };
+            
+            if (!businessData.current_month_start_date) {
+                updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+            }
+
+            const updatedBusiness = await base44.entities.Business.update(businessData.id, updateData);
+
+            // עדכון ה-state המקומי מיד עם הנתונים החדשים
+            setBusinessData(updatedBusiness);
+            setCurrentCredits(credits);
+
             // אם יש מספיק זיכויים - הצג דיאלוג הצלחה ושלח למנהל להודעה
             if (credits >= MINIMUM_RECIPIENTS) {
                 setShowSuccessDialog(true);
@@ -136,8 +145,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     body: `
                         <div dir="rtl">
                             <h3>עסק חדש נרשם וממתין לאישורך</h3>
-                            <p><strong>שם העסק:</strong> ${updatedBusinessData.name}</p>
-                            <p><strong>בעל העסק:</strong> ${updatedBusinessData.created_by}</p>
+                            <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
+                            <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
                             <p><strong>נקודות זיכוי:</strong> ${credits}</p>
                             <p><strong>מספר מיילים ממתינים לשליחה:</strong> ${recipients.length}</p>
                             <p style="color: #f59e0b; font-weight: bold;">⚠️ המיילים הפרסומיים יישלחו אוטומטית רק לאחר שתאשר את העסק!</p>
@@ -149,15 +158,15 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 // המשתמש שמר נמענים אבל עדיין אין מספיק - שלח הודעה על התקדמות חלקית
                 await base44.integrations.Core.SendEmail({
                     to: 'g504155003@gmail.com',
-                    subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusinessData.name}`,
+                    subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,
                     body: `
                         <div dir="rtl">
                             <h3>משתמש התקדם ברישום עסק אך עדיין לא השלים</h3>
-                            <p><strong>שם העסק:</strong> ${updatedBusinessData.name}</p>
-                            <p><strong>בעל העסק:</strong> ${updatedBusinessData.created_by}</p>
-                            <p><strong>תיאור:</strong> ${updatedBusinessData.description || 'לא הוזן'}</p>
-                            <p><strong>מיקומים:</strong> ${updatedBusinessData.locations?.length > 0 ? updatedBusinessData.locations.join(', ') : 'לא הוזנו'}</p>
-                            <p><strong>קטגוריות:</strong> ${updatedBusinessData.categories?.length > 0 ? updatedBusinessData.categories.join(', ') : 'לא הוזנו'}</p>
+                            <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
+                            <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
+                            <p><strong>תיאור:</strong> ${updatedBusiness.description || 'לא הוזן'}</p>
+                            <p><strong>מיקומים:</strong> ${updatedBusiness.locations?.length > 0 ? updatedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
+                            <p><strong>קטגוריות:</strong> ${updatedBusiness.categories?.length > 0 ? updatedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
                             <p><strong>נקודות זיכוי נוכחיות:</strong> ${credits} מתוך ${MINIMUM_RECIPIENTS} הנדרשים</p>
                             
                             <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
@@ -172,11 +181,13 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 }).catch(err => console.error('Failed to send partial progress notification:', err));
             }
 
-            onSave(updatedBusinessData);
+            onSave(updatedBusiness);
 
         } catch (err) {
             setError('שגיאה בשמירת הנמענים. אנא נסה שוב.');
             console.error(err);
+        } finally {
+            setIsLoading(false);
         }
     };
 
