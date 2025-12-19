@@ -7,7 +7,7 @@ import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 
 import CategoryBar from '@/components/home/CategoryBar';
-import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp, Home as HomeIcon, Heart, LayoutDashboard } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from '@/utils';
@@ -451,22 +451,16 @@ export default function HomePage() {
 
                                             <nav className="hidden md:flex items-center gap-2">
                                                 <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
+                                                    <HomeIcon className="w-4 h-4" />
                                                     עמוד הבית
                                                 </a>
                                                 <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                    <Heart className="w-4 h-4" />
                                                     מועדפים
                                                 </a>
                                                 <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                    <LayoutDashboard className="w-4 h-4" />
                                                     לוח בקרה
-                                                </a>
-                                                <a href={createPageUrl("About")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                    אודות
-                                                </a>
-                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                    שאלות ותשובות
-                                                </a>
-                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                    צור קשר
                                                 </a>
                                             </nav>
                                         </div>
