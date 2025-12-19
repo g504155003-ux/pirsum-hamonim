@@ -50,27 +50,19 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
     const [sendingProgress, setSendingProgress] = useState({ current: 0, total: 0, phase: '' });
-    
-    // שמירת העסק המעודכן ב-state מקומי
-    const [localBusiness, setLocalBusiness] = useState(business);
 
     const minRecipients = isNewBusiness ? 1 : 1;
 
-    // עדכון localBusiness כאשר business משתנה
-    useEffect(() => {
-        setLocalBusiness(business);
-    }, [business]);
-
     const getRecipientsHistory = () => {
-        return localBusiness?.recipients_history || [];
+        return business?.recipients_history || [];
     };
 
     const getPendingRecipients = () => {
-        return localBusiness?.pending_recipients_to_send || [];
+        return business?.pending_recipients_to_send || [];
     };
 
     const getInvalidEmails = () => {
-        return localBusiness?.invalid_emails_history || [];
+        return business?.invalid_emails_history || [];
     };
 
     const isEmailAlreadySaved = (email) => {
@@ -314,17 +306,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 isComplete: remaining <= 0
             });
             
-            // עדכון העסק עם המיילים החדשים והלא תקינים
-            await base44.entities.Business.update(business.id, {
-                pending_recipients_to_send: allEmails,
-                current_month_recipients_count: allEmails.length,
-                invalid_emails_history: allInvalidEmails
-            });
-            
             // נקה את תיבות המילוי
             setRecipients(['', '', '', '', '', '', '']);
             
-            // עדכון ה-parent עם הנתונים החדשים
+            // עדכון ה-parent עם הנתונים החדשים - זה יעדכן את ה-business prop
             if (onPromotionSuccess) {
                 onPromotionSuccess(allEmails, newHistory, allEmails.length, allInvalidEmails);
             }
