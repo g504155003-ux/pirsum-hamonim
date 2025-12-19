@@ -118,19 +118,21 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         setError('');
 
         try {
-            // עדכון העסק עם הנמענים שנשמרו והמיילים הלא תקינים
-            const updateData = {
+            // עדכון ה-state המקומי מיד עם הנתונים שהתקבלו מ-PromotionSender
+            setBusinessData(prev => ({
+                ...prev,
                 current_month_recipients_count: credits,
                 pending_recipients_to_send: recipients,
-                invalid_emails_history: invalidEmails,
-                current_month_start_date: new Date().toISOString().split('T')[0]
-            };
-
-            const updatedBusiness = await base44.entities.Business.update(businessData.id, updateData);
-
-            // עדכון ה-state המקומי מיד עם הנתונים החדשים
-            setBusinessData(updatedBusiness);
+                invalid_emails_history: invalidEmails
+            }));
             setCurrentCredits(credits);
+            
+            // עדכון בדאטהבייס - רק אם עדיין אין תאריך התחלה
+            const updatedBusiness = !businessData.current_month_start_date 
+                ? await base44.entities.Business.update(businessData.id, {
+                    current_month_start_date: new Date().toISOString().split('T')[0]
+                })
+                : businessData;
 
             // אם יש מספיק זיכויים - הצג דיאלוג הצלחה ושלח למנהל להודעה
             if (credits >= MINIMUM_RECIPIENTS) {
