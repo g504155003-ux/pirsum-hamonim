@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2, Mail, Send, CheckCircle } from 'lucide-react';
 import { SendEmail } from '@/integrations/Core';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 export default function ContactPage() {
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -22,21 +23,33 @@ export default function ContactPage() {
         setStatus({ type: '', message: '' });
 
         try {
+            const emailContent = `
+                <div dir="rtl">
+                    <h3>פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
+                    <p><strong>שם הפונה:</strong> ${formData.name}</p>
+                    <p><strong>דוא"ל לחזרה:</strong> ${formData.email}</p>
+                    <hr />
+                    <p><strong>תוכן ההודעה:</strong></p>
+                    <p>${formData.message.replace(/\n/g, '<br>')}</p>
+                </div>
+            `;
+
+            // שליחה דרך base44 ל-g504155003@gmail.com
             await SendEmail({
-                to: 'g504155003@gmail.com', // Admin email
+                to: 'g504155003@gmail.com',
                 subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                body: `
-                    <div dir="rtl">
-                        <h3>פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
-                        <p><strong>שם הפונה:</strong> ${formData.name}</p>
-                        <p><strong>דוא"ל לחזרה:</strong> ${formData.email}</p>
-                        <hr />
-                        <p><strong>תוכן ההודעה:</strong></p>
-                        <p>${formData.message.replace(/\n/g, '<br>')}</p>
-                    </div>
-                `,
+                body: emailContent,
                 from_name: 'טופס צור קשר (פרסום המונים)'
             });
+
+            // שליחה דרך resend ל-info@pirsum-hamonim.com
+            await sendEmailViaResend({
+                to: 'info@pirsum-hamonim.com',
+                subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
+                html: emailContent,
+                from_name: 'טופס צור קשר - פרסום המונים'
+            });
+
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
             setFormData({ name: '', email: '', message: '' });
         } catch (error) {
