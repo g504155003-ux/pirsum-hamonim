@@ -47,7 +47,8 @@ export default function ContactPage() {
                 to: 'info@pirsum-hamonim.com',
                 subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
                 html: emailContent,
-                from_name: 'טופס צור קשר - פרסום המונים'
+                from_name: 'טופס צור קשר - פרסום המונים',
+                reply_to: formData.email
             });
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
