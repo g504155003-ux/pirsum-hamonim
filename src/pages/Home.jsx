@@ -293,7 +293,7 @@ export default function HomePage() {
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.8 }}
                                 transition={{ duration: 0.3 }}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 z-30"
+                                className="absolute left-4 top-3 z-30"
                                 onMouseEnter={() => setShowFloatingHeader(true)}
                                 onMouseLeave={() => setShowFloatingHeader(false)}
                             >
@@ -426,7 +426,7 @@ export default function HomePage() {
                                 )}
                             </AnimatePresence>
 
-                            {/* הדר צף */}
+                            {/* הדר צף - זהה להדר הקבוע */}
                             <AnimatePresence>
                                 {showFloatingHeader && (
                                     <motion.div
@@ -434,31 +434,41 @@ export default function HomePage() {
                                         animate={{ y: 0 }}
                                         exit={{ y: '-100%' }}
                                         transition={{ duration: 0.4, ease: 'easeOut' }}
-                                        className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl border-b-4 border-purple-500"
+                                        className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl border-b border-gray-100"
                                         onMouseEnter={() => setShowFloatingHeader(true)}
                                         onMouseLeave={() => setShowFloatingHeader(false)}
                                     >
-                                        <div className="container mx-auto px-4 py-6">
-                                            <div className="flex justify-center items-center gap-8">
-                                                <a href={createPageUrl("Home")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+                                            <div className="flex items-center gap-4">
+                                                <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
+                                                    <span className="text-white text-2xl">🚀</span>
+                                                </div>
+                                                <div>
+                                                    <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">פרסום המונים</h1>
+                                                    <p className="text-sm text-gray-500 font-medium">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
+                                                </div>
+                                            </div>
+
+                                            <nav className="hidden md:flex items-center gap-2">
+                                                <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
                                                     עמוד הבית
                                                 </a>
-                                                <a href={createPageUrl("Favorites")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
                                                     מועדפים
                                                 </a>
-                                                <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
                                                     לוח בקרה
                                                 </a>
-                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("About")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
                                                     אודות
                                                 </a>
-                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
                                                     שאלות ותשובות
                                                 </a>
-                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
                                                     צור קשר
                                                 </a>
-                                            </div>
+                                            </nav>
                                         </div>
                                     </motion.div>
                                 )}
