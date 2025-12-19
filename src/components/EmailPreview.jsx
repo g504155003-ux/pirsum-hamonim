@@ -19,7 +19,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                         {emailType === 'recommendation' ? (
                             <>
                                 <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום יקר/ה!</h2>
-                                <p>אני {user.full_name || business.name}, בעל העסק <strong>{business.name}</strong>.</p>
+                                <p>אני בעל/ת העסק <strong>{business.name}</strong>.</p>
                                 <p>שמחתי מאוד לשרת אותך ומקווה שהשירות עמד בציפיותיך!</p>
                                 
                                 <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', borderRadius: '16px', padding: '24px', margin: '24px 0', color: 'white', textAlign: 'center' }}>
@@ -71,8 +71,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                 </div>
                                 
                                 <p style={{ marginTop: '24px' }}>תודה רבה על התמיכה שלך! 🙏</p>
-                                <p style={{ fontWeight: 'bold' }}>{user.full_name || business.name}</p>
-                                <p style={{ color: '#6b7280', fontSize: '14px' }}>{business.name}</p>
+                                <p style={{ fontWeight: 'bold' }}>{business.name}</p>
                                 
                                 <p style={{ color: '#9ca3af', fontSize: '12px', marginTop: '32px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
                                     קיבלת מייל זה כי השתמשת בשירותי {business.name}. 
