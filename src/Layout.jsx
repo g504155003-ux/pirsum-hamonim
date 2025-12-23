@@ -74,7 +74,7 @@ export default function Layout({ children }) {
         }
       `}</style>
       
-      <header className="bg-white shadow-lg sticky top-0 z-10 border-b border-gray-100">
+      <header className="bg-white shadow-lg sticky top-0 z-30 border-b border-gray-100">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div 
             className="flex items-center gap-4 cursor-pointer"
