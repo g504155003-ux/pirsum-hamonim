@@ -124,8 +124,17 @@ export default function SearchHeader({
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-64 p-3" align="start">
+                        <div className="mb-3">
+                            <Input
+                                type="text"
+                                placeholder="חיפוש קטגוריה..."
+                                value={categorySearchTerm}
+                                onChange={(e) => setCategorySearchTerm(e.target.value)}
+                                className="h-9 text-sm"
+                            />
+                        </div>
                         <div className="space-y-2 max-h-64 overflow-y-auto">
-                            {categories.map((category) => (
+                            {filteredCategories.map((category) => (
                                 <div key={category} className="flex items-center gap-2">
                                     <Checkbox
                                         id={`category-${category}`}
