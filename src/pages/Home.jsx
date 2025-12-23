@@ -180,11 +180,20 @@ export default function HomePage() {
 
     const handleViewBusiness = async (business) => {
         if (!business) return;
-        
+
         try {
+            // טען את המשתמש הנוכחי כדי לבדוק אם הוא בעל העסק
+            let currentUser = null;
+            try {
+                currentUser = await base44.auth.me();
+            } catch (error) {
+                // אם לא מחובר, currentUser יישאר null
+                currentUser = null;
+            }
+
             // Don't increment view count if the business owner is viewing their own business
-            const shouldIncrementViews = !user || user.email !== business.created_by;
-            
+            const shouldIncrementViews = !currentUser || currentUser.email !== business.created_by;
+
             if (shouldIncrementViews) {
                 const newViewCount = (business.view_count || 0) + 1;
                 await base44.entities.Business.update(business.id, { view_count: newViewCount });
