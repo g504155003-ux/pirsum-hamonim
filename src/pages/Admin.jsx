@@ -1033,11 +1033,27 @@ export default function AdminPage() {
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
             }
             
-            // אם הגענו ל-7 והעסק לא פעיל, נפעיל אותו
+            // אם הגענו ל-7 והעסק לא פעיל, נפעיל אותו עם תאריך התחלה חדש
             if (newCount >= 7 && !business.is_active) {
                 updateData.is_active = true;
-                if (!business.current_month_start_date) {
+                updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+                updateData.last_warning_sent_date = null;
+                updateData.last_warning_type = null;
+            }
+            
+            // אם העסק פעיל אבל פג תוקפו והגענו ל-7 מיילים - אפס את התאריך ואת ההתראות
+            if (business.is_active && newCount >= 7 && business.current_month_start_date) {
+                const monthStart = new Date(business.current_month_start_date);
+                const savedRecipients = business.saved_recipients_for_next_month || 0;
+                const extraDays = Math.floor(savedRecipients / 7) * 30;
+                const monthEnd = addDays(monthStart, 30 + extraDays);
+                const daysRemaining = differenceInDays(monthEnd, new Date());
+                
+                // אם העסק פג תוקפו, אפס את תאריך ההתחלה והתראות
+                if (daysRemaining <= 0) {
                     updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+                    updateData.last_warning_sent_date = null;
+                    updateData.last_warning_type = null;
                 }
             }
             
