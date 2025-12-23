@@ -30,6 +30,17 @@ export default function SearchHeader({
     onCityToggle,
     onCategoryToggle
 }) {
+    const [citySearchTerm, setCitySearchTerm] = useState('');
+    const [categorySearchTerm, setCategorySearchTerm] = useState('');
+
+    const filteredCities = cities.filter(city =>
+        city.toLowerCase().includes(citySearchTerm.toLowerCase())
+    );
+
+    const filteredCategories = categories.filter(category =>
+        category.toLowerCase().includes(categorySearchTerm.toLowerCase())
+    );
+
     return (
         <div className="space-y-3">
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
