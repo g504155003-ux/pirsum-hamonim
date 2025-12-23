@@ -78,8 +78,17 @@ export default function SearchHeader({
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-64 p-3" align="start">
+                        <div className="mb-3">
+                            <Input
+                                type="text"
+                                placeholder="חיפוש עיר..."
+                                value={citySearchTerm}
+                                onChange={(e) => setCitySearchTerm(e.target.value)}
+                                className="h-9 text-sm"
+                            />
+                        </div>
                         <div className="space-y-2 max-h-64 overflow-y-auto">
-                            {cities.map((city) => (
+                            {filteredCities.map((city) => (
                                 <div key={city} className="flex items-center gap-2">
                                     <Checkbox
                                         id={`city-${city}`}
