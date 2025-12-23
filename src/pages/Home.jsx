@@ -307,7 +307,7 @@ export default function HomePage() {
             {/* Main Content */}
             <div className="px-4 py-6">
                 {/* Sticky Search Header */}
-                <div className="sticky top-0 z-20 -mx-4 px-4 py-3 bg-gray-50/95 backdrop-blur-sm relative">
+                <div className="sticky top-0 z-40 -mx-4 px-4 py-3 bg-gray-50/95 backdrop-blur-sm relative">
                     {/* כפתור גישה מהירה להדר */}
                     <AnimatePresence>
                         {showTopButton && (
