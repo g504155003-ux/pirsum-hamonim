@@ -957,7 +957,6 @@ export default function AdminPage() {
                             </a>
                         </div>
                         
-                        <p>תודה על השמירה על הפרטים המעודכנים!</p>
                         <p>בהצלחה,<br>צוות פרסום המונים</p>
                     </div>
                 `,
