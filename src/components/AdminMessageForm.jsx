@@ -35,8 +35,6 @@ export default function AdminMessageForm({ business, onSent }) {
                 <div style="background-color: #f8f8f8; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
                     ${message.replace(/\n/g, '<br>')}
                 </div>
-                <hr>
-                <p style="font-size: 12px; color: #666;">זוהי הודעה אוטומטית. למענה, אנא השתמש בטופס צור הקשר באתר.</p>
             </div>
         `;
 
@@ -68,12 +66,12 @@ export default function AdminMessageForm({ business, onSent }) {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+        <form onSubmit={handleSubmit} className="space-y-4" dir="rtl">
+            <div className="text-right">
                 <Label htmlFor="subject">נושא</Label>
                 <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} required />
             </div>
-            <div>
+            <div className="text-right">
                 <Label htmlFor="message">הודעה</Label>
                 <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} required rows={5} />
             </div>
