@@ -13,6 +13,30 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
         setIsFavorite(favorites.includes(business.id));
     }, [business.id]);
 
+    // פונקציה לפתיחת PDF בכרטיסייה חדשה
+    const openPdfInNewTab = (pdfUrl, pdfName) => {
+        const newWindow = window.open('', '_blank');
+        if (newWindow) {
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html dir="rtl">
+                    <head>
+                        <meta charset="utf-8">
+                        <title>${pdfName}</title>
+                        <style>
+                            body { margin: 0; padding: 0; height: 100vh; overflow: hidden; }
+                            iframe { width: 100%; height: 100%; border: none; }
+                        </style>
+                    </head>
+                    <body>
+                        <iframe src="${pdfUrl}#toolbar=1"></iframe>
+                    </body>
+                </html>
+            `);
+            newWindow.document.close();
+        }
+    };
+
     // טיפול בלחיצה על לב
     const handleFavoriteClick = (e) => {
         e.stopPropagation(); // מניעת הפעלת onViewBusiness
@@ -128,37 +152,39 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                 </CardDescription>
             </div>
             
-            <CardFooter className="p-6 pt-0 mt-auto space-y-3">
-                {pdfFiles.length > 0 && (
-                    <div className="flex flex-wrap gap-2 w-full">
-                        {pdfFiles.map((pdf, index) => (
-                            <Button
-                                key={index}
-                                variant="outline"
-                                size="sm"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    window.open(pdf.url, '_blank');
-                                }}
-                                className="border-blue-300 text-blue-700 hover:bg-blue-50"
-                            >
-                                <FileText className="w-4 h-4 ml-1" />
-                                {pdf.name || `קובץ ${index + 1}`}
-                            </Button>
-                        ))}
-                    </div>
-                )}
-                
-                <Button 
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onViewBusiness(business);
-                    }} 
-                    className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                    צפה בעסק 
-                    <ArrowLeft className="w-5 h-5 mr-2" />
-                </Button>
+            <CardFooter className="p-6 pt-0 mt-auto">
+                <div className="w-full space-y-3">
+                    {pdfFiles.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                            {pdfFiles.map((pdf, index) => (
+                                <Button
+                                    key={index}
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`);
+                                    }}
+                                    className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                                >
+                                    <FileText className="w-4 h-4 ml-1" />
+                                    {pdf.name || `קובץ ${index + 1}`}
+                                </Button>
+                            ))}
+                        </div>
+                    )}
+                    
+                    <Button 
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onViewBusiness(business);
+                        }} 
+                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                    >
+                        צפה בעסק 
+                        <ArrowLeft className="w-5 h-5 mr-2" />
+                    </Button>
+                </div>
             </CardFooter>
         </Card>
     );

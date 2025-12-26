@@ -111,6 +111,30 @@ export default function BusinessDetails({ business, onBack }) {
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
 
+    // פונקציה לפתיחת PDF בכרטיסייה חדשה
+    const openPdfInNewTab = (pdfUrl, pdfName) => {
+        const newWindow = window.open('', '_blank');
+        if (newWindow) {
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html dir="rtl">
+                    <head>
+                        <meta charset="utf-8">
+                        <title>${pdfName}</title>
+                        <style>
+                            body { margin: 0; padding: 0; height: 100vh; overflow: hidden; }
+                            iframe { width: 100%; height: 100%; border: none; }
+                        </style>
+                    </head>
+                    <body>
+                        <iframe src="${pdfUrl}#toolbar=1"></iframe>
+                    </body>
+                </html>
+            `);
+            newWindow.document.close();
+        }
+    };
+
     const closeGallery = useCallback(() => {
         setGalleryOpen(false);
     }, []);
@@ -295,7 +319,7 @@ export default function BusinessDetails({ business, onBack }) {
                                             <Button
                                                 key={index}
                                                 variant="outline"
-                                                onClick={() => window.open(pdf.url, '_blank')}
+                                                onClick={() => openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`)}
                                                 className="border-blue-300 text-blue-700 hover:bg-blue-100"
                                             >
                                                 <FileText className="w-4 h-4 ml-2" />
