@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink } from 'lucide-react';
+import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink, FileText } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 
@@ -132,6 +132,7 @@ export default function BusinessDetails({ business, onBack }) {
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
     const phoneNumbers = effectiveBusiness.phone_numbers || [];
+    const pdfFiles = effectiveBusiness.pdf_files || [];
     
     // בעל העסק מוכן לקבל פניות רק אם סימן את הסימון
     const acceptContact = effectiveBusiness.accept_contact_from_website || false;
@@ -277,6 +278,29 @@ export default function BusinessDetails({ business, onBack }) {
                                                     <ExternalLink className="w-4 h-4" />
                                                 </Button>
                                             </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {/* קבצי PDF */}
+                            {pdfFiles.length > 0 && (
+                                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                    <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                                        <FileText className="w-5 h-5 text-blue-600" />
+                                        קטלוגים וחומרים
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {pdfFiles.map((pdf, index) => (
+                                            <Button
+                                                key={index}
+                                                variant="outline"
+                                                onClick={() => window.open(pdf.url, '_blank')}
+                                                className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                                            >
+                                                <FileText className="w-4 h-4 ml-2" />
+                                                {pdf.name || `קובץ ${index + 1}`}
+                                            </Button>
                                         ))}
                                     </div>
                                 </div>

@@ -25,6 +25,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         addresses: business?.addresses || [],
         categories: business?.categories || [],
         image_urls: business?.image_urls || [],
+        pdf_files: business?.pdf_files || [],
         website_url: business?.website_url || '',
         phone_numbers: business?.phone_numbers || [''],
         accept_contact_from_website: business?.accept_contact_from_website || false
@@ -240,6 +241,44 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     
     const handleRemoveImage = (indexToRemove) => {
         handleChange('image_urls', formData.image_urls.filter((_, index) => index !== indexToRemove));
+    };
+
+    const handlePdfUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        if (!file.type.includes('pdf')) {
+            setError('ניתן להעלות רק קבצי PDF');
+            return;
+        }
+        
+        if ((formData.pdf_files || []).length >= 3) {
+            setError('ניתן להעלות עד 3 קבצי PDF');
+            return;
+        }
+        
+        setIsUploading(true);
+        try {
+            const result = await base44.integrations.Core.UploadFile({ file });
+            const newPdfs = [...(formData.pdf_files || []), { url: result.file_url, name: '' }];
+            handleChange('pdf_files', newPdfs);
+        } catch (err) {
+            console.error("Upload failed", err);
+            setError("העלאת הקובץ נכשלה.");
+        } finally {
+            setIsUploading(false);
+            e.target.value = '';
+        }
+    };
+
+    const handlePdfNameChange = (index, name) => {
+        const newPdfs = [...formData.pdf_files];
+        newPdfs[index] = { ...newPdfs[index], name };
+        handleChange('pdf_files', newPdfs);
+    };
+
+    const handleRemovePdf = (index) => {
+        handleChange('pdf_files', formData.pdf_files.filter((_, i) => i !== index));
     };
 
     const handleSubmit = async (e) => {
@@ -581,6 +620,64 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 {isUploading ? 'מעלה תמונות...' : 'העלה תמונות'}
                             </Label>
                             <Input id="image-upload" type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* ריבוע 5.5: קבצי PDF */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>קטלוגים וספרים (PDF)</CardTitle>
+                        <CardDescription>העלה עד 3 קבצי PDF - קטלוגים, ספרים, או חומר שיווקי (אופציונלי)</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-3">
+                            {(formData.pdf_files || []).map((pdf, index) => (
+                                <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-200">
+                                    <div className="flex-1 space-y-2">
+                                        <Label className="text-sm">שם הקובץ (למשל: "קטלוג קיץ 2025")</Label>
+                                        <Input
+                                            value={pdf.name}
+                                            onChange={(e) => handlePdfNameChange(index, e.target.value)}
+                                            placeholder="הזן שם לקובץ..."
+                                            required
+                                        />
+                                    </div>
+                                    <Button 
+                                        type="button" 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={() => handleRemovePdf(index)}
+                                        className="text-red-500 hover:text-red-700 flex-shrink-0"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                            
+                            {(formData.pdf_files || []).length < 3 && (
+                                <>
+                                    <Label 
+                                        htmlFor="pdf-upload" 
+                                        className="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md cursor-pointer hover:bg-blue-200"
+                                    >
+                                        <Upload className="w-4 h-4 mr-2" />
+                                        {isUploading ? 'מעלה קובץ...' : 'העלה קובץ PDF'}
+                                    </Label>
+                                    <Input 
+                                        id="pdf-upload" 
+                                        type="file" 
+                                        accept="application/pdf" 
+                                        className="hidden" 
+                                        onChange={handlePdfUpload} 
+                                        disabled={isUploading} 
+                                    />
+                                </>
+                            )}
+                            
+                            <p className="text-xs text-gray-500">
+                                💡 טיפ: קבצי PDF מועילים להצגת קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי
+                            </p>
                         </div>
                     </CardContent>
                 </Card>

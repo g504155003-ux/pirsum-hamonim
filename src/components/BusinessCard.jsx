@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star, Image } from 'lucide-react';
+import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star, Image, FileText } from 'lucide-react';
 
 export default function BusinessCard({ business, onViewBusiness, recommendationCount = 0 }) {
     const [isFavorite, setIsFavorite] = useState(false);
@@ -39,6 +39,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
     const viewCount = business.view_count || 0;
     const categories = Array.isArray(business.categories) ? business.categories : [];
     const locations = Array.isArray(business.locations) ? business.locations : [];
+    const pdfFiles = Array.isArray(business.pdf_files) ? business.pdf_files : [];
 
     return (
         <Card 
@@ -127,7 +128,27 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                 </CardDescription>
             </div>
             
-            <CardFooter className="p-6 pt-0 mt-auto">
+            <CardFooter className="p-6 pt-0 mt-auto space-y-3">
+                {pdfFiles.length > 0 && (
+                    <div className="flex flex-wrap gap-2 w-full">
+                        {pdfFiles.map((pdf, index) => (
+                            <Button
+                                key={index}
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.open(pdf.url, '_blank');
+                                }}
+                                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                            >
+                                <FileText className="w-4 h-4 ml-1" />
+                                {pdf.name || `קובץ ${index + 1}`}
+                            </Button>
+                        ))}
+                    </div>
+                )}
+                
                 <Button 
                     onClick={(e) => {
                         e.stopPropagation();
