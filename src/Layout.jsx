@@ -78,10 +78,7 @@ export default function Layout({ children }) {
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div 
             className="flex items-center gap-4 cursor-pointer"
-            onClick={(e) => {
-              e.preventDefault();
-              clearBusinessIdAndNavigate(navigate);
-            }}
+            onClick={() => clearBusinessIdAndNavigate(navigate)}
           >
             <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
                 <Rocket className="text-white w-7 h-7" />
@@ -102,10 +99,7 @@ export default function Layout({ children }) {
                       ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
                       : "text-gray-600 hover:bg-purple-50 hover:text-purple-600"
                   }`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    clearBusinessIdAndNavigate(navigate);
-                  }}
+                  onClick={() => clearBusinessIdAndNavigate(navigate)}
                 >
                   <item.icon className="w-4 h-4" />
                   {item.name}
