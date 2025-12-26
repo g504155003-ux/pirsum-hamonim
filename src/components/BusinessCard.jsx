@@ -15,26 +15,8 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
 
     // פונקציה לפתיחת PDF בכרטיסייה חדשה
     const openPdfInNewTab = (pdfUrl, pdfName) => {
-        const newWindow = window.open('', '_blank');
-        if (newWindow) {
-            newWindow.document.write(`
-                <!DOCTYPE html>
-                <html dir="rtl">
-                    <head>
-                        <meta charset="utf-8">
-                        <title>${pdfName}</title>
-                        <style>
-                            body { margin: 0; padding: 0; height: 100vh; overflow: hidden; }
-                            iframe { width: 100%; height: 100%; border: none; }
-                        </style>
-                    </head>
-                    <body>
-                        <iframe src="${pdfUrl}#toolbar=1"></iframe>
-                    </body>
-                </html>
-            `);
-            newWindow.document.close();
-        }
+        const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
+        window.open(viewerUrl, '_blank');
     };
 
     // טיפול בלחיצה על לב
