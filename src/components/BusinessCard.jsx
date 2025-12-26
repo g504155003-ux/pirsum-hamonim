@@ -41,7 +41,10 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
     const locations = Array.isArray(business.locations) ? business.locations : [];
 
     return (
-        <Card className="card-modern h-full overflow-visible group cursor-pointer flex flex-col">
+        <Card 
+            className="card-modern h-full overflow-visible group cursor-pointer flex flex-col"
+            onClick={() => onViewBusiness(business)}
+        >
             <CardHeader className="p-0">
                 <div className="relative w-full h-56 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center overflow-hidden">
                     {mainImage ? (
@@ -126,7 +129,10 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
             
             <CardFooter className="p-6 pt-0 mt-auto">
                 <Button 
-                    onClick={() => onViewBusiness(business)} 
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onViewBusiness(business);
+                    }} 
                     className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                     צפה בעסק 
