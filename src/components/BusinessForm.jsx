@@ -268,7 +268,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         setIsUploading(true);
         try {
             const result = await base44.integrations.Core.UploadFile({ file });
-            const newPdfs = [...(formData.pdf_files || []), { url: result.file_url, name: '' }];
+            const newPdfs = [...(formData.pdf_files || []), { url: result.file_url, name: '', original_filename: file.name }];
             handleChange('pdf_files', newPdfs);
         } catch (err) {
             console.error("Upload failed", err);
@@ -652,6 +652,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             {(formData.pdf_files || []).map((pdf, index) => (
                                 <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-200">
                                     <div className="flex-1 space-y-2">
+                                        {pdf.original_filename && (
+                                            <p className="text-xs text-gray-600 font-medium">
+                                                📎 קובץ שהועלה: {pdf.original_filename}
+                                            </p>
+                                        )}
                                         <Label className="text-sm">שם הקובץ (למשל: "קטלוג קיץ 2025")</Label>
                                         <Input
                                             value={pdf.name}
