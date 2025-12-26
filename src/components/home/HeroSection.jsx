@@ -24,7 +24,7 @@ export default function HeroSection() {
 
                 {/* Headline */}
                 <h1 className="text-2xl md:text-4xl font-black text-white mb-3">
-                    מאגר העסקים החרדיים
+                    מאגר עסקים ונותני שירות למגזר החרדי
                 </h1>
 
                 {/* Subtitle */}
