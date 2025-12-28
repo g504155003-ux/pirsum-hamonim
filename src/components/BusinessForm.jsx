@@ -572,7 +572,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             value={helpRequest.email}
                                             onChange={(e) => setHelpRequest({...helpRequest, email: e.target.value})}
                                             required
+                                            disabled
                                             style={{ direction: 'ltr', textAlign: 'left' }}
+                                            className="bg-gray-100 cursor-not-allowed"
                                         />
                                     </div>
                                     
