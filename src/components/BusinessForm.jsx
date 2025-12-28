@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -18,7 +18,8 @@ import {
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
-import StreetAutocomplete from './StreetAutocomplete'; // Added new import
+import StreetAutocomplete from './StreetAutocomplete';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
@@ -53,6 +54,17 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [successMessage, setSuccessMessage] = useState('');
     const [categorySearch, setCategorySearch] = useState('');
     const [lastSaved, setLastSaved] = useState(null);
+    
+    // Phone help request state
+    const [showHelpRequest, setShowHelpRequest] = useState(false);
+    const [helpRequest, setHelpRequest] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        timeSlot: ''
+    });
+    const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
+    const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
 
     const quillModules = {
         toolbar: [
@@ -94,6 +106,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             try {
                 const cats = await base44.entities.Category.list().catch(() => []);
                 setAvailableCategories((cats || []).map(c => c.name).filter(Boolean).sort());
+                
+                // Load user data for help request
+                try {
+                    const user = await base44.auth.me();
+                    if (user) {
+                        setHelpRequest(prev => ({
+                            ...prev,
+                            name: user.full_name || '',
+                            email: user.email || ''
+                        }));
+                    }
+                } catch (err) {
+                    console.log("User not logged in");
+                }
             } catch (err) {
                 console.error("Failed to fetch categories:", err);
                 setError("שגיאה בטעינת נתונים.");
@@ -412,10 +438,224 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     };
 
     const progress = calculateProgress();
+    
+    const handleHelpRequestSubmit = async (e) => {
+        e.preventDefault();
+        
+        if (!helpRequest.name || !helpRequest.email || !helpRequest.phone || !helpRequest.timeSlot) {
+            alert('נא למלא את כל השדות');
+            return;
+        }
+        
+        setIsSubmittingHelp(true);
+        
+        try {
+            const timeSlotText = helpRequest.timeSlot === '10-12' ? '10:00-12:00 בבוקר' :
+                                helpRequest.timeSlot === '12-14' ? '12:00-14:00 בצהריים' :
+                                '14:00-16:00 אחר הצהריים';
+            
+            const emailBody = `
+                <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2 style="color: #8b5cf6;">בקשה חדשה לעזרה במילוי טופס עסק</h2>
+                    <p><strong>שם:</strong> ${helpRequest.name}</p>
+                    <p><strong>מייל:</strong> ${helpRequest.email}</p>
+                    <p><strong>טלפון:</strong> ${helpRequest.phone}</p>
+                    <p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>
+                    <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
+                    <p style="color: #6b7280; font-size: 14px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר פרסום המונים</p>
+                </div>
+            `;
+            
+            await sendEmailViaResend({
+                to: 'perli.ga@gmail.com',
+                subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`,
+                html: emailBody,
+                from_name: 'מערכת פרסום המונים'
+            });
+            
+            await sendEmailViaResend({
+                to: 'info@pirsum-hamonim.com',
+                subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`,
+                html: emailBody,
+                from_name: 'מערכת פרסום המונים'
+            });
+            
+            setHelpSubmitSuccess(true);
+            setShowHelpRequest(false);
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                setHelpSubmitSuccess(false);
+                setHelpRequest(prev => ({
+                    ...prev,
+                    phone: '',
+                    timeSlot: ''
+                }));
+            }, 3000);
+            
+        } catch (err) {
+            console.error('Failed to send help request:', err);
+            alert('אירעה שגיאה בשליחת הבקשה. אנא נסו שוב.');
+        } finally {
+            setIsSubmittingHelp(false);
+        }
+    };
 
     return (
         <TooltipProvider>
         <div dir="rtl" className={business ? '' : ''}>
+            {!business && !submitButtonText && (
+                <>
+                    {/* Help Request Section */}
+                    {helpSubmitSuccess && (
+                        <div className="mb-6 bg-green-50 border-2 border-green-400 rounded-xl p-5 shadow-lg">
+                            <div className="flex items-center gap-3">
+                                <CheckCircle className="w-7 h-7 text-green-600" />
+                                <div>
+                                    <p className="font-bold text-green-900 text-lg">הבקשה נשלחה בהצלחה!</p>
+                                    <p className="text-green-800">נחזור אליך בזמן המבוקש</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {!showHelpRequest && !helpSubmitSuccess && (
+                        <Card className="mb-6 border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                            <CardContent className="pt-6">
+                                <div className="flex items-start gap-4">
+                                    <div className="bg-blue-500 p-3 rounded-full flex-shrink-0">
+                                        <PhoneCall className="w-6 h-6 text-white" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-xl font-bold text-blue-900 mb-2">צריכים עזרה במילוי הטופס?</h3>
+                                        <p className="text-blue-800 mb-4">הצוות שלנו ישמח לעזור לכם באופן אישי! השאירו פרטים ונחזור אליכם בטלפון בזמן שנוח לכם.</p>
+                                        <Button
+                                            type="button"
+                                            onClick={() => setShowHelpRequest(true)}
+                                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                                        >
+                                            <PhoneCall className="w-5 h-5 ml-2" />
+                                            כן, אשמח לעזרה טלפונית
+                                        </Button>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+                    
+                    {showHelpRequest && (
+                        <Card className="mb-6 border-2 border-purple-300">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <PhoneCall className="w-6 h-6 text-purple-600" />
+                                    בקשה לעזרה טלפונית
+                                </CardTitle>
+                                <CardDescription>מלאו את הפרטים ונחזור אליכם בזמן המבוקש</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form onSubmit={handleHelpRequestSubmit} className="space-y-4">
+                                    <div>
+                                        <Label htmlFor="help-name">שם מלא</Label>
+                                        <Input
+                                            id="help-name"
+                                            value={helpRequest.name}
+                                            onChange={(e) => setHelpRequest({...helpRequest, name: e.target.value})}
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <Label htmlFor="help-email">כתובת מייל</Label>
+                                        <Input
+                                            id="help-email"
+                                            type="email"
+                                            value={helpRequest.email}
+                                            onChange={(e) => setHelpRequest({...helpRequest, email: e.target.value})}
+                                            required
+                                            style={{ direction: 'ltr', textAlign: 'left' }}
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <Label htmlFor="help-phone">מספר טלפון</Label>
+                                        <Input
+                                            id="help-phone"
+                                            type="tel"
+                                            value={helpRequest.phone}
+                                            onChange={(e) => setHelpRequest({...helpRequest, phone: e.target.value})}
+                                            placeholder="050-1234567"
+                                            required
+                                            style={{ direction: 'ltr', textAlign: 'left' }}
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <Label htmlFor="help-time">זמן נוח לחזרה</Label>
+                                        <Select
+                                            value={helpRequest.timeSlot}
+                                            onValueChange={(value) => setHelpRequest({...helpRequest, timeSlot: value})}
+                                            required
+                                        >
+                                            <SelectTrigger id="help-time">
+                                                <SelectValue placeholder="בחר זמן נוח" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="10-12">
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="w-4 h-4" />
+                                                        10:00-12:00 בבוקר
+                                                    </div>
+                                                </SelectItem>
+                                                <SelectItem value="12-14">
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="w-4 h-4" />
+                                                        12:00-14:00 בצהריים
+                                                    </div>
+                                                </SelectItem>
+                                                <SelectItem value="14-16">
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="w-4 h-4" />
+                                                        14:00-16:00 אחר הצהריים
+                                                    </div>
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    
+                                    <div className="flex gap-3">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => setShowHelpRequest(false)}
+                                            className="flex-1"
+                                        >
+                                            ביטול
+                                        </Button>
+                                        <Button
+                                            type="submit"
+                                            disabled={isSubmittingHelp}
+                                            className="flex-1 bg-purple-600 hover:bg-purple-700"
+                                        >
+                                            {isSubmittingHelp ? (
+                                                <>
+                                                    <Loader2 className="animate-spin ml-2" />
+                                                    שולח...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <PhoneCall className="w-4 h-4 ml-2" />
+                                                    שלח בקשה
+                                                </>
+                                            )}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                    )}
+                </>
+            )}
+            
             {!business && !submitButtonText && (
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">פרטי העסק</h2>
