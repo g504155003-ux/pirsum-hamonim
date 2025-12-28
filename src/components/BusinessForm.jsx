@@ -531,7 +531,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 2: מיקומים - NEW VERSION */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>מיקומים</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <MapPinned className="w-5 h-5 text-purple-600" />
+                            <CardTitle>מיקומים</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">בחר תחילה את המיקומים בהם העסק פועל. לאחר מכן תוכל להוסיף כתובות פיזיות</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
                         <CardDescription>בחר אזורים גיאוגרפיים או ערים ספציפיות שבהן העסק פועל</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -799,7 +812,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 5.5: קבצי PDF */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>קטלוגים וספרים (PDF)</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-purple-600" />
+                            <CardTitle>קטלוגים וספרים (PDF)</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">העלה קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי בפורמט PDF (עד 15MB)</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
                         <CardDescription>העלה עד 3 קבצי PDF - קטלוגים, ספרים, או חומר שיווקי (אופציונלי)</CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -874,6 +900,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="flex items-center gap-2">
                             <Phone className="w-5 h-5 text-purple-600" />
                             <CardTitle>פרטי התקשרות</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">הוסף דרכי יצירת קשר: טלפון, אתר, ואפשרות לקבלת פניות דרך המערכת</p>
+                                </TooltipContent>
+                            </Tooltip>
                             {(formData.phone_numbers?.some(p => p.trim()) || formData.website_url) && (
                                 <CheckCircle className="w-4 h-4 text-green-500" />
                             )}
@@ -921,7 +957,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* שדה מקור הגעה - לא חובה */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>נשמח לדעת איך הגעת למיזם</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Info className="w-5 h-5 text-purple-600" />
+                            <CardTitle>נשמח לדעת איך הגעת למיזם</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">ספר לנו איך שמעת על המיזם - עוזר לנו לשפר ולהגיע ליותר עסקים</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
                         <CardDescription>עוזר לנו להבין איך אנשים מגיעים למיזם ולשפר אותו (שדה אופציונלי)</CardDescription>
                     </CardHeader>
                     <CardContent>
