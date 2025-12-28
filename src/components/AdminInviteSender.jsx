@@ -249,13 +249,9 @@ export default function AdminInviteSender() {
                                                 <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">⭐</span>
                                                 <span><strong>איסוף המלצות מלקוחות</strong> - בניית מוניטין דרך המלצות אמיתיות</span>
                                             </div>
-                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                            <div style="display: flex; align-items: start; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
                                                 <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🔍</span>
                                                 <span><strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי</span>
-                                            </div>
-                                            <div style="display: flex; align-items: start; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">💰</span>
-                                                <span><strong>עלות מינימלית</strong> - רק 13₪ לחודש לאחר תקופת החינם</span>
                                             </div>
                                         </div>
                                     </div>
