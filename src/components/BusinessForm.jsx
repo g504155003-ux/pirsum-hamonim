@@ -297,14 +297,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         
         // בדיקת שדות חובה
         if (!formData.name || formData.name.trim() === '') {
-            setError('השדה "שם העסק" הוא שדה חובה ויש למלא אותו');
+            setError('נדרש למלא את השדה: שם העסק');
             setIsLoading(false);
             setTimeout(() => {
                 const element = document.getElementById('name');
                 if (element) {
-                    const yOffset = -150;
-                    const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                    window.scrollTo({ top: y, behavior: 'smooth' });
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    window.scrollBy(0, -200);
                     element.focus();
                 }
             }, 100);
@@ -312,14 +311,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         }
         
         if (!formData.description || formData.description.trim() === '') {
-            setError('השדה "תיאור העסק" הוא שדה חובה ויש למלא אותו');
+            setError('נדרש למלא את השדה: תיאור העסק');
             setIsLoading(false);
             setTimeout(() => {
                 const element = document.getElementById('description');
                 if (element) {
-                    const yOffset = -150;
-                    const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                    window.scrollTo({ top: y, behavior: 'smooth' });
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    window.scrollBy(0, -200);
                     element.focus();
                 }
             }, 100);
