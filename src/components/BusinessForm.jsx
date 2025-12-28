@@ -399,11 +399,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
-                            <Label htmlFor="name">שם העסק</Label>
+                            <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
                             <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} required />
                         </div>
                         <div>
-                            <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק)</Label>
+                            <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
                             <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} required />
                         </div>
                         <div>
@@ -790,7 +790,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </Button>
                 </div>
                 
-                {error && <p className="text-red-500 text-sm">{error}</p>}
+                {error && (
+                    <div className="flex items-start gap-2 p-4 bg-red-50 border-2 border-red-300 rounded-lg text-red-800">
+                        <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                        <div>
+                            <p className="font-semibold">נדרש למלא שדה חובה</p>
+                            <p className="text-sm mt-1">{error}</p>
+                        </div>
+                    </div>
+                )}
                 {successMessage && (
                     <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-md text-green-700 text-sm">
                         <CheckCircle className="w-4 h-4" />
