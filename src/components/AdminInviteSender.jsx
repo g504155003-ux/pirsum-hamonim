@@ -195,63 +195,110 @@ export default function AdminInviteSender() {
             try {
                 await sendEmailViaResend({
                     to: invite.email,
-                    subject: `${invite.businessName} - הזמנה להצטרף לפרסום המונים`,
+                    subject: `${invite.businessName} - הזמנה להצטרף לאתר חדש לעסקים לציבור החרדי`,
                     html: `
-                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto;">
-                            <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 40px 30px; border-radius: 20px 20px 0 0; text-align: center;">
-                                <h1 style="color: white; margin: 0; font-size: 28px;">🚀 פרסום המונים</h1>
-                                <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
-                            </div>
-                            
-                            <div style="background: white; padding: 30px; border: 1px solid #e5e7eb; border-top: none;">
-                                <h2 style="color: #1f2937; margin-top: 0;">שלום ${invite.businessName}! 👋</h2>
-                                
-                                <p style="color: #4b5563; font-size: 16px;">
-                                    אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - פלטפורמה חדשנית לפרסום עסקים בציבור החרדי.
-                                </p>
-                                
-                                <div style="background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%); border-radius: 16px; padding: 24px; margin: 24px 0; border: 2px solid #d8b4fe;">
-                                    <h3 style="color: #7c3aed; margin-top: 0;">💡 איך זה עובד?</h3>
-                                    <ul style="color: #6b7280; padding-right: 20px; margin: 0;">
-                                        <li style="margin-bottom: 12px;">אתם שולחים פרסום, מתוך מערכת האתר, ל-7 אנשי קשר בחודש</li>
-                                        <li style="margin-bottom: 12px;">בתמורה - העסק שלכם מוצג באתר ומקבל חשיפה</li>
-                                        <li style="margin-bottom: 12px;">קהילה של עסקים חרדיים שמפרסמים אחד את השני</li>
-                                    </ul>
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 800px; margin: 0 auto; background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%); padding: 40px 20px;">
+                            <!-- תצוגת מסך מחשב -->
+                            <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 700px; margin: 0 auto;">
+                                <!-- הדר עם תמונה -->
+                                <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 50px 30px; text-align: center; position: relative;">
+                                    <div style="background: white; border-radius: 16px; padding: 20px 40px; display: inline-block; box-shadow: 0 8px 25px rgba(0,0,0,0.2);">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+                                            <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); padding: 12px; border-radius: 12px; box-shadow: 0 4px 15px rgba(139,92,246,0.4);">
+                                                <span style="font-size: 32px; display: block;">🚀</span>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <h1 style="margin: 0; font-size: 32px; font-weight: bold; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">פרסום המונים</h1>
+                                                <p style="margin: 5px 0 0 0; font-size: 14px; color: #6b7280; font-weight: 600;">מאגר עסקים ונותני שירות למגזר החרדי</p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 
-                                <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
-                                    <p style="color: #92400e; font-size: 15px; margin: 0; font-weight: bold;">
-                                        🎁 100 העסקים הראשונים מקבלים 3 חודשים חינם!
+                                <!-- תוכן המייל -->
+                                <div style="background: white; padding: 40px 35px;">
+                                    <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">שלום ${invite.businessName}! 👋</h2>
+                                    
+                                    <p style="color: #4b5563; font-size: 17px; line-height: 1.7;">
+                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - אתר חדשני לפרסום עסקים לציבור החרדי.
                                     </p>
-                                </div>
-                                
-                                <h3 style="color: #1f2937;">✨ מה תקבלו?</h3>
-                                <ul style="color: #6b7280; padding-right: 20px;">
-                                    <li style="margin-bottom: 8px;">דף עסק מעוצב באתר</li>
-                                    <li style="margin-bottom: 8px;">חשיפה לקהל היעד שלכם</li>
-                                    <li style="margin-bottom: 8px;">אפשרות קבלת פניות מלקוחות</li>
-                                    <li style="margin-bottom: 8px;">איסוף המלצות מלקוחות מרוצים ישירות מהאתר</li>
-                                    <li style="margin-bottom: 8px;">שיווק בעלות מינימלית (רק 13₪ לחודש לאחר תקופת החינם)</li>
-                                </ul>
-                                
-                                <div style="text-align: center; margin: 32px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); color: white; padding: 18px 40px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">
-                                        הצטרפו עכשיו בחינם! 🎉
-                                    </a>
-                                </div>
-                                
-                                <div style="text-align: center; margin: 24px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
-                                        👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
-                                    </a>
+                                    
+                                    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
+                                        <p style="color: #92400e; font-size: 16px; margin: 0; font-weight: bold; text-align: center;">
+                                            🎁 100 העסקים הראשונים מקבלים 3 חודשים חינם!
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- מה תקבלו - החלק המודגש -->
+                                    <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 3px solid #3b82f6; border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(59,130,246,0.15);">
+                                        <h3 style="color: #1e40af; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">✨ מה תקבלו?</h3>
+                                        <div style="color: #1e3a8a; font-size: 16px; line-height: 2;">
+                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🎨</span>
+                                                <span><strong>דף עסק מעוצב באתר</strong> - פרופיל מקצועי המציג את העסק שלכם</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🎯</span>
+                                                <span><strong>חשיפה לקהל היעד שלכם</strong> - הגעה ממוקדת לציבור הרלוונטי</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">📧</span>
+                                                <span><strong>אפשרות קבלת פניות מלקוחות</strong> - ממשק פשוט לתקשורת עם לקוחות</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">⭐</span>
+                                                <span><strong>איסוף המלצות מלקוחות</strong> - בניית מוניטין דרך המלצות אמיתיות</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🔍</span>
+                                                <span><strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">💰</span>
+                                                <span><strong>עלות מינימלית</strong> - רק 13₪ לחודש לאחר תקופת החינם</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- איך זה עובד -->
+                                    <div style="background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%); border-radius: 16px; padding: 24px; margin: 24px 0; border: 2px solid #d8b4fe;">
+                                        <h3 style="color: #7c3aed; margin-top: 0; font-size: 20px;">💡 איך זה עובד?</h3>
+                                        <ul style="color: #6b7280; padding-right: 20px; margin: 0; font-size: 15px; line-height: 1.8;">
+                                            <li style="margin-bottom: 12px;">אתם שולחים פרסום, מתוך מערכת האתר, ל-7 אנשי קשר בחודש</li>
+                                            <li style="margin-bottom: 12px;">בתמורה - העסק שלכם מוצג באתר ומקבל חשיפה</li>
+                                            <li style="margin-bottom: 0;">קהילה של עסקים חרדיים שמפרסמים אחד את השני</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- כפתור הצטרפות -->
+                                    <div style="text-align: center; margin: 35px 0;">
+                                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: bold; font-size: 20px; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); transition: all 0.3s;">
+                                            הצטרפו עכשיו בחינם! 🎉
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- כפתור צפייה בעסקים -->
+                                    <div style="text-align: center; margin: 25px 0;">
+                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #3b82f6; color: #1e40af; padding: 15px 35px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);">
+                                            👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                             
-                            <div style="background: #f9fafb; padding: 20px 30px; border-radius: 0 0 20px 20px; border: 1px solid #e5e7eb; border-top: none; text-align: center;">
-                                <p style="color: #9ca3af; font-size: 12px; margin: 0;">
-                                    פרסום המונים - לעסקים חרדיים | 
-                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #8b5cf6;">קראו עוד</a> | 
-                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #8b5cf6;">צרו קשר</a>
+                            <!-- טקסט סיום מודגש -->
+                            <div style="text-align: center; margin-top: 40px;">
+                                <h2 style="color: #1f2937; font-size: 28px; font-weight: bold; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    הצטרפו לקהילת העסקים לציבור החרדי
+                                </h2>
+                            </div>
+                            
+                            <!-- פוטר -->
+                            <div style="text-align: center; margin-top: 30px;">
+                                <p style="color: #9ca3af; font-size: 13px; margin: 0;">
+                                    פרסום המונים - מאגר עסקים ונותני שירות למגזר החרדי<br>
+                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #8b5cf6; text-decoration: none;">קראו עוד</a> | 
+                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #8b5cf6; text-decoration: none;">צרו קשר</a>
                                 </p>
                             </div>
                         </div>
