@@ -303,7 +303,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 const element = document.getElementById('name');
                 if (element) {
                     element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    window.scrollBy(0, -200);
+                    window.scrollBy(0, -350);
                     element.focus();
                 }
             }, 100);
@@ -317,7 +317,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 const element = document.getElementById('description');
                 if (element) {
                     element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    window.scrollBy(0, -200);
+                    window.scrollBy(0, -350);
                     element.focus();
                 }
             }, 100);
