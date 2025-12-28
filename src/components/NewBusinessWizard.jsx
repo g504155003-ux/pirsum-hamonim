@@ -278,15 +278,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setHelpSubmitSuccess(true);
             setShowHelpRequest(false);
             
-            setTimeout(() => {
-                setHelpSubmitSuccess(false);
-                setHelpRequest(prev => ({
-                    ...prev,
-                    phone: '',
-                    timeSlot: ''
-                }));
-            }, 3000);
-            
         } catch (err) {
             console.error('Failed to send help request:', err);
             alert('אירעה שגיאה בשליחת הבקשה. אנא נסו שוב.');
@@ -382,12 +373,28 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     <>
                         {helpSubmitSuccess && (
                             <div className="mb-6 bg-green-50 border-2 border-green-400 rounded-xl p-5 shadow-lg">
-                                <div className="flex items-center gap-3">
-                                    <CheckCircle className="w-7 h-7 text-green-600" />
-                                    <div>
-                                        <p className="font-bold text-green-900 text-lg">הבקשה נשלחה בהצלחה!</p>
-                                        <p className="text-green-800">נחזור אליך בזמן המבוקש</p>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <CheckCircle className="w-7 h-7 text-green-600" />
+                                        <div>
+                                            <p className="font-bold text-green-900 text-lg">הבקשה נשלחה בהצלחה!</p>
+                                            <p className="text-green-800">נחזור אליך בזמן המבוקש</p>
+                                        </div>
                                     </div>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                            setHelpSubmitSuccess(false);
+                                            setHelpRequest(prev => ({
+                                                ...prev,
+                                                phone: '',
+                                                timeSlot: ''
+                                            }));
+                                        }}
+                                        className="border-green-400 text-green-800 hover:bg-green-100 whitespace-nowrap"
+                                    >
+                                        תודה הסדרתי, אני מבטל את העזרה הטלפונית
+                                    </Button>
                                 </div>
                             </div>
                         )}
