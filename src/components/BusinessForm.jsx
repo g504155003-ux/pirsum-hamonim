@@ -302,8 +302,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             setTimeout(() => {
                 const element = document.getElementById('name');
                 if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    window.scrollBy(0, -350);
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     element.focus();
                 }
             }, 100);
@@ -316,8 +315,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             setTimeout(() => {
                 const element = document.getElementById('description');
                 if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    window.scrollBy(0, -350);
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     element.focus();
                 }
             }, 100);
