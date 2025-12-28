@@ -264,9 +264,9 @@ export default function AdminInviteSender() {
                                     <div style="background: linear-gradient(135deg, #f3e8ff 0%, #fae8ff 100%); border-radius: 16px; padding: 24px; margin: 24px 0; border: 2px solid #d8b4fe;">
                                         <h3 style="color: #7c3aed; margin-top: 0; font-size: 20px;">💡 איך זה עובד?</h3>
                                         <ul style="color: #6b7280; padding-right: 20px; margin: 0; font-size: 15px; line-height: 1.8;">
-                                            <li style="margin-bottom: 12px;">אתם שולחים פרסום, מתוך מערכת האתר, ל-7 אנשי קשר בחודש</li>
-                                            <li style="margin-bottom: 12px;">בתמורה - העסק שלכם מוצג באתר ומקבל חשיפה</li>
-                                            <li style="margin-bottom: 0;">קהילה של עסקים חרדיים שמפרסמים אחד את השני</li>
+                                            <li style="margin-bottom: 12px;">אתם מפרסים את העסק שלכם באתר.</li>
+                                            <li style="margin-bottom: 12px;">מתוך מערכת האתר אתם שולחים מייל פרסומי על העסק שלכם ועל המיזם ל 7 אנשי קשר בחודש.</li>
+                                            <li style="margin-bottom: 0;">כך נוצר מעגל של עסקים לציבור החרדי שמפרסמים יחד אחד את השני. פרסום הדדי זה מאפשר לו להגיע לקהלים חדשים ומחזק את הכוח של הקהילה העסקית ונותני השירות לציבור החרדי.</li>
                                         </ul>
                                     </div>
                                     
@@ -289,7 +289,7 @@ export default function AdminInviteSender() {
                             <!-- טקסט סיום מודגש -->
                             <div style="text-align: center; margin-top: 40px;">
                                 <h2 style="color: #1f2937; font-size: 28px; font-weight: bold; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                                    הצטרפו לקהילת העסקים לציבור החרדי
+                                    הצטרפו לקהילת העסקים ונותני השירות לציבור החרדי
                                 </h2>
                             </div>
                             
