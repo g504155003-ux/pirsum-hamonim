@@ -7,7 +7,7 @@ import NewBusinessWizard from '@/components/NewBusinessWizard';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PendingRecommendations from '@/components/PendingRecommendations';
-import { Loader2, AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import {
