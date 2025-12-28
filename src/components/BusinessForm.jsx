@@ -297,28 +297,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         
         // בדיקת שדות חובה
         if (!formData.name || formData.name.trim() === '') {
-            setError('נדרש למלא את השדה: שם העסק');
+            setError('השדה "שם העסק" הוא שדה חובה ויש למלא אותו');
             setIsLoading(false);
-            setTimeout(() => {
-                const element = document.getElementById('name');
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    element.focus();
-                }
-            }, 100);
             return;
         }
         
         if (!formData.description || formData.description.trim() === '') {
-            setError('נדרש למלא את השדה: תיאור העסק');
+            setError('השדה "תיאור העסק" הוא שדה חובה ויש למלא אותו');
             setIsLoading(false);
-            setTimeout(() => {
-                const element = document.getElementById('description');
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    element.focus();
-                }
-            }, 100);
             return;
         }
         
