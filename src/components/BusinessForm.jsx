@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -426,6 +426,28 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             הטופס נשמר אוטומטית ב-{lastSaved.toLocaleTimeString('he-IL')}
                         </p>
                     )}
+
+                    {/* Video Tutorial */}
+                    <div className="mt-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl p-4">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-blue-500 p-3 rounded-full">
+                                <Video className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="font-bold text-blue-900 mb-1">מדריך וידאו קצר</h3>
+                                <p className="text-sm text-blue-700">צפה בסרטון הסבר של דקה אחת שמראה איך למלא את הטופס בקלות</p>
+                            </div>
+                            <a 
+                                href="https://www.youtube.com/watch?v=YOUR_VIDEO_ID" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold transition-colors flex items-center gap-2 whitespace-nowrap"
+                            >
+                                <Video className="w-5 h-5" />
+                                צפה בסרטון
+                            </a>
+                        </div>
+                    </div>
                     
                     {/* אינדיקטור התקדמות */}
                     <div className="mt-4 bg-purple-50 rounded-lg p-4">
