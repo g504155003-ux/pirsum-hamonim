@@ -947,5 +947,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </div>
             </form>
         </div>
+        </TooltipProvider>
     );
 }
