@@ -227,8 +227,18 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const handleHelpRequestSubmit = async (e) => {
         e.preventDefault();
         
-        if (!helpRequest.name || !helpRequest.email || !helpRequest.phone || !helpRequest.timeSlot) {
+        if (!helpRequest.name || !helpRequest.email) {
             alert('נא למלא את כל השדות');
+            return;
+        }
+        
+        if (!helpRequest.phone) {
+            alert('נא להזין מספר טלפון');
+            return;
+        }
+        
+        if (!helpRequest.timeSlot) {
+            alert('נא לבחור זמן נוח לחזרה');
             return;
         }
         
