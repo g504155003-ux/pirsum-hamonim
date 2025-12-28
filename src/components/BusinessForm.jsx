@@ -396,11 +396,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardContent className="space-y-4">
                         <div>
                             <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
-                            <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} />
+                            <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" />
                         </div>
                         <div>
                             <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
-                            <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} />
+                            <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="לדוגמא: אתר לפרסום עסקים ונותני שירות למגזר החרדי" />
                         </div>
                         <div>
                             <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
@@ -421,7 +421,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     onChange={(value) => handleChange('detailed_description', value)}
                                     modules={quillModules}
                                     formats={quillFormats}
-                                    placeholder="הוסף מידע מפורט על העסק שלך - שירותים, מחירים, שעות פעילות וכו'..."
+                                    placeholder="הוסף מידע מפורט על העסק שלך - שירותים, מחירים, שעות פעילות וכו'... לדוגמא: אתר 'פרסום המונים' מאפשר לעסקים, נותני שירות ובעלי מקצוע מהציבור החרדי לקבל חשיפה רחבה, בפלטפורמה חדשה. העיקרון פשוט: מפרסמים את העסק באתר, וכל מה שצריך לעשות הוא לפרסם את האתר עצמו – לשתף ולהעביר הלאה במייל - דרך מערכת האתר. כך נוצר גלגל צמיחה שבו כל עסק מקדם את האחרים – וכולם יחד מתפרסמים יותר ויותר! כל עסק מקבל במה מכובדת, דף נפרד לעסק שלו, הכולל - אפשרות צירוף תמונות ועבודות מהעסק, קבלת הודעות למייל האישי, הפניה לאתר אם ישנו, ועוד."
                                     style={{ minHeight: '200px' }}
                                 />
                             </div>
@@ -462,7 +462,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {(!formData.locations || formData.locations.length === 0) && (
-                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                            <div className="bg-pink-50 border border-pink-300 rounded-lg p-3 text-sm text-pink-800">
                                 💡 בחר תחילה מיקום אחד או יותר כדי להוסיף כתובות
                             </div>
                         )}
@@ -737,7 +737,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Button type="button" variant="outline" size="sm" onClick={addPhone}><Plus className="w-4 h-4 ml-2"/>הוסף טלפון</Button>
                         </div>
                         <div>
-                            <Label htmlFor="website_url">כתובת אתר אינטרנט</Label>
+                            <Label htmlFor="website_url">כתובת אתר אינטרנט של העסק (לא מייל של העסק)</Label>
                             <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.mybusiness.com" />
                         </div>
                         
@@ -750,7 +750,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 />
                                 <div className="flex-1">
                                     <Label htmlFor="accept_contact" className="cursor-pointer font-semibold text-gray-900">
-                                        אני מעוניין לקבל פניות מהאתר לדוא"ל שלי
+                                        אני מעוניין לקבל פניות מלקוחות לדוא"ל שלי
                                     </Label>
                                     <p className="text-sm text-gray-600 mt-1">
                                         💡 המייל שלך אינו גלוי לציבור - הפניות נשלחות דרך המערכת בלבד לשמירה על פרטיותך.
