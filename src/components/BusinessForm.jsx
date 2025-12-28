@@ -559,6 +559,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-purple-600" />
                             <CardTitle>כתובות העסק</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">קודם יש לבחור עיר או מיקום בשדה 'מיקומים' למעלה, ורק אחר כך ניתן להוסיף כתובת פיזית</p>
+                                </TooltipContent>
+                            </Tooltip>
                             {formData.addresses?.length > 0 && (
                                 <CheckCircle className="w-4 h-4 text-green-500" />
                             )}
