@@ -220,7 +220,7 @@ export default function AdminInviteSender() {
                                     <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">שלום ${invite.businessName}! 👋</h2>
                                     
                                     <p style="color: #4b5563; font-size: 17px; line-height: 1.7;">
-                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - אתר חדשני לפרסום עסקים לציבור החרדי.
+                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - אתר חדשני לפרסום עסקים ונותני שירות לציבור החרדי.
                                     </p>
                                     
                                     <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
