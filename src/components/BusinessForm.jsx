@@ -465,7 +465,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardContent className="space-y-3">
                         {(!formData.locations || formData.locations.length === 0) && (
                             <div className="bg-pink-50 border border-pink-300 rounded-lg p-3 text-sm text-pink-800">
-                                💡 בחר תחילה מיקום אחד או יותר כדי להוסיף כתובות
+                                💡 בחר תחילה לפחות עיר או מיקום אחד כדי להוסיף כתובות לעיר העסק
                             </div>
                         )}
                         
