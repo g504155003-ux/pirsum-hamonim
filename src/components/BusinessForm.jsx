@@ -23,7 +23,16 @@ import StreetAutocomplete from './StreetAutocomplete'; // Added new import
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
 export default function BusinessForm({ business, onSave, onCancel, submitButtonText }) {
-    const [formData, setFormData] = useState({
+    // Load draft from localStorage if exists
+    const loadDraft = () => {
+        if (business) return null; // Don't load draft when editing existing business
+        const saved = localStorage.getItem('businessFormDraft');
+        return saved ? JSON.parse(saved) : null;
+    };
+
+    const draft = loadDraft();
+    
+    const [formData, setFormData] = useState(draft || {
         name: business?.name || '',
         description: business?.description || '',
         detailed_description: business?.detailed_description || '',
@@ -43,6 +52,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const [categorySearch, setCategorySearch] = useState('');
+    const [lastSaved, setLastSaved] = useState(null);
 
     const quillModules = {
         toolbar: [
@@ -66,6 +76,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         'align',
         'link'
     ];
+
+    // Auto-save draft every 3 seconds
+    useEffect(() => {
+        if (business) return; // Don't auto-save when editing existing business
+        
+        const timer = setInterval(() => {
+            localStorage.setItem('businessFormDraft', JSON.stringify(formData));
+            setLastSaved(new Date());
+        }, 3000);
+        
+        return () => clearInterval(timer);
+    }, [formData, business]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -336,7 +358,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         has_pending_changes: true,
                         pending_changes: finalData
                     });
-                    
+
                     await base44.integrations.Core.SendEmail({
                         to: 'g504155003@gmail.com',
                         subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`,
@@ -350,7 +372,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         `,
                         from_name: 'מערכת פרסום המונים'
                     });
-                    
+
                     setSuccessMessage('השינויים נשמרו בהצלחה! העסק ימשיך להיות מפורסם עם הפרטים הנוכחיים עד לאישור המנהל.');
                     onSave(updatedBusiness);
                 } else {
@@ -359,6 +381,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     onSave(savedBusiness);
                 }
             } else {
+                // Clear draft after successful save
+                localStorage.removeItem('businessFormDraft');
                 setSuccessMessage('פרטי העסק נשמרו בהצלחה! המשך לשלב הפרסום.');
                 onSave(finalData);
             }
@@ -396,6 +420,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">פרטי העסק</h2>
                     <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
+                    {lastSaved && (
+                        <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            הטופס נשמר אוטומטית ב-{lastSaved.toLocaleTimeString('he-IL')}
+                        </p>
+                    )}
                     
                     {/* אינדיקטור התקדמות */}
                     <div className="mt-4 bg-purple-50 rounded-lg p-4">
