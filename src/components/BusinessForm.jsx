@@ -295,6 +295,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         setError('');
         setSuccessMessage('');
         
+        // בדיקת שדות חובה
+        if (!formData.name || formData.name.trim() === '') {
+            setError('שדה חובה: שם העסק');
+            setIsLoading(false);
+            document.getElementById('name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('name')?.focus();
+            return;
+        }
+        
+        if (!formData.description || formData.description.trim() === '') {
+            setError('שדה חובה: תיאור העסק');
+            setIsLoading(false);
+            document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('description')?.focus();
+            return;
+        }
+        
         // Filter out addresses that don't have a city or street defined
         const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
         
