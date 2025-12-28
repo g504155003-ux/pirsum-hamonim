@@ -6,9 +6,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
@@ -364,12 +370,52 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         }
     };
 
+    // חישוב אחוז השלמת הטופס
+    const calculateProgress = () => {
+        let filled = 0;
+        let total = 8; // סה"כ קטגוריות עיקריות
+        
+        if (formData.name) filled++;
+        if (formData.description) filled++;
+        if (formData.detailed_description) filled++;
+        if (formData.locations?.length > 0) filled++;
+        if (formData.categories?.length > 0) filled++;
+        if (formData.image_urls?.length > 0) filled++;
+        if (formData.phone_numbers?.some(p => p.trim())) filled++;
+        if (formData.website_url) filled++;
+        
+        return Math.round((filled / total) * 100);
+    };
+
+    const progress = calculateProgress();
+
     return (
+        <TooltipProvider>
         <div dir="rtl" className={business ? '' : ''}>
             {!business && !submitButtonText && (
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">פרטי העסק</h2>
                     <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
+                    
+                    {/* אינדיקטור התקדמות */}
+                    <div className="mt-4 bg-purple-50 rounded-lg p-4">
+                        <div className="flex justify-between items-center mb-2">
+                            <span className="text-sm font-semibold text-purple-800">התקדמות מילוי הטופס</span>
+                            <span className="text-sm font-bold text-purple-600">{progress}%</span>
+                        </div>
+                        <div className="w-full bg-purple-200 rounded-full h-3">
+                            <div 
+                                className="bg-gradient-to-r from-purple-500 to-purple-600 h-3 rounded-full transition-all duration-500"
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
+                        {progress === 100 && (
+                            <p className="text-xs text-green-600 font-semibold mt-2 flex items-center gap-1">
+                                <CheckCircle className="w-4 h-4" />
+                                מעולה! כל השדות מולאו
+                            </p>
+                        )}
+                    </div>
                 </div>
             )}
             
@@ -390,21 +436,66 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 1: פרטי העסק הבסיסיים */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>פרטי העסק הבסיסיים</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Building2 className="w-5 h-5 text-purple-600" />
+                            <CardTitle>פרטי העסק הבסיסיים</CardTitle>
+                        </div>
                         <CardDescription>שם העסק ותיאוריו</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
-                            <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
+                            <div className="flex items-center gap-2 mb-2">
+                                <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p className="max-w-xs">הזן את השם המלא של העסק כפי שתרצה שיופיע ללקוחות</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                {formData.name && (
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                )}
+                            </div>
                             <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" />
                         </div>
                         <div>
-                            <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
+                            <div className="flex items-center gap-2 mb-2">
+                                <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p className="max-w-xs">כתוב תיאור קצר ומושך של העסק (1-2 משפטים). זה מה שלקוחות יראו בתצוגת הכרטיס</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                {formData.description && (
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                )}
+                            </div>
                             <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="לדוגמא: אתר לפרסום עסקים ונותני שירות למגזר החרדי" />
                         </div>
                         <div>
-                            <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
+                            <div className="flex items-center gap-2 mb-2">
+                                <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p className="max-w-xs">הוסף מידע מפורט: שירותים, מחירים, שעות פעילות, מיוחדות העסק וכל פרט רלוונטי נוסף</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                {formData.detailed_description && (
+                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                )}
+                            </div>
                             <p className="text-sm text-gray-500 mb-2">תיאור זה יוצג רק בדף הצפייה של העסק ויכול לכלול עיצוב טקסט עשיר</p>
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 text-xs text-blue-800">
+                                💡 <strong>טיפ:</strong> עסקים עם תיאור מפורט מקבלים פי 2.5 יותר פניות מלקוחות!
+                            </div>
                             <style>{`
                                 .ql-editor {
                                     direction: rtl;
@@ -459,7 +550,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 3: כתובות העסק */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>כתובות העסק</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <MapPin className="w-5 h-5 text-purple-600" />
+                            <CardTitle>כתובות העסק</CardTitle>
+                            {formData.addresses?.length > 0 && (
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                            )}
+                        </div>
                         <CardDescription>הוסף כתובות פיזיות של העסק - רחוב ומספר בית</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -554,7 +651,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 4: קטגוריות */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>קטגוריות</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Tag className="w-5 h-5 text-purple-600" />
+                            <CardTitle>קטגוריות</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">בחר קטגוריות רלוונטיות כדי שלקוחות ימצאו אותך בחיפוש</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            {formData.categories?.length > 0 && (
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                            )}
+                        </div>
                         <CardDescription>בחר את תחומי הפעילות של העסק</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -623,8 +734,25 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 5: תמונות העסק */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>תמונות העסק</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <ImageIcon className="w-5 h-5 text-purple-600" />
+                            <CardTitle>תמונות העסק</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">העלה תמונות איכותיות של העסק, מוצרים או עבודות. התמונה הראשונה תוצג בכרטיס</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            {formData.image_urls?.length > 0 && (
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                            )}
+                        </div>
                         <CardDescription>התמונה הראשונה היא התמונה הראשית שתוצג בכרטיס העסק</CardDescription>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2 text-xs text-blue-800">
+                            💡 <strong>טיפ:</strong> עסקים עם 3+ תמונות מקבלים פי 3 יותר צפיות!
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <div className="p-4 border-dashed border-2 rounded-lg">
@@ -723,7 +851,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* ריבוע 6: פרטי התקשרות */}
                 <Card>
                     <CardHeader>
-                        <CardTitle>פרטי התקשרות</CardTitle>
+                        <div className="flex items-center gap-2">
+                            <Phone className="w-5 h-5 text-purple-600" />
+                            <CardTitle>פרטי התקשרות</CardTitle>
+                            {(formData.phone_numbers?.some(p => p.trim()) || formData.website_url) && (
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                            )}
+                        </div>
                         <CardDescription>מספרי טלפון, אתר אינטרנט ואפשרות קבלת פניות מהאתר</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
