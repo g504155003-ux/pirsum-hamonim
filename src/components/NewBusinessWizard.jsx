@@ -369,9 +369,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                {step === 1 && (
-                    <>
-                        {helpSubmitSuccess && (
+                {/* Help Request Section - appears in both steps */}
+                {helpSubmitSuccess && (
                             <div className="mb-6 bg-green-50 border-2 border-green-400 rounded-xl p-5 shadow-lg">
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3">
@@ -550,8 +549,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 </CardContent>
                             </Card>
                         )}
-                    </>
-                )}
                 
                 {isLoading ? (
                     <div className="flex flex-col justify-center items-center h-60">
