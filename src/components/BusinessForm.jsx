@@ -297,18 +297,32 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         
         // בדיקת שדות חובה
         if (!formData.name || formData.name.trim() === '') {
-            setError('שדה חובה: שם העסק');
+            setError('השדה "שם העסק" הוא שדה חובה ויש למלא אותו');
             setIsLoading(false);
-            document.getElementById('name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('name')?.focus();
+            setTimeout(() => {
+                const element = document.getElementById('name');
+                if (element) {
+                    const yOffset = -150;
+                    const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                    element.focus();
+                }
+            }, 100);
             return;
         }
         
         if (!formData.description || formData.description.trim() === '') {
-            setError('שדה חובה: תיאור העסק');
+            setError('השדה "תיאור העסק" הוא שדה חובה ויש למלא אותו');
             setIsLoading(false);
-            document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('description')?.focus();
+            setTimeout(() => {
+                const element = document.getElementById('description');
+                if (element) {
+                    const yOffset = -150;
+                    const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                    element.focus();
+                }
+            }, 100);
             return;
         }
         
