@@ -448,7 +448,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                        <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                            <HelpCircle className="w-5 h-5 text-blue-600" />
+                                        </div>
                                     </TooltipTrigger>
                                     <TooltipContent>
                                         <p className="max-w-xs">הזן את השם המלא של העסק כפי שתרצה שיופיע ללקוחות</p>
@@ -465,7 +467,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                        <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                            <HelpCircle className="w-5 h-5 text-blue-600" />
+                                        </div>
                                     </TooltipTrigger>
                                     <TooltipContent>
                                         <p className="max-w-xs">כתוב תיאור קצר ומושך של העסק (1-2 משפטים). זה מה שלקוחות יראו בתצוגת הכרטיס</p>
@@ -482,7 +486,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                        <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                            <HelpCircle className="w-5 h-5 text-blue-600" />
+                                        </div>
                                     </TooltipTrigger>
                                     <TooltipContent>
                                         <p className="max-w-xs">הוסף מידע מפורט: שירותים, מחירים, שעות פעילות, מיוחדות העסק וכל פרט רלוונטי נוסף</p>
@@ -656,7 +662,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <CardTitle>קטגוריות</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p className="max-w-xs">בחר קטגוריות רלוונטיות כדי שלקוחות ימצאו אותך בחיפוש</p>
@@ -739,7 +747,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <CardTitle>תמונות העסק</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <HelpCircle className="w-4 h-4 text-gray-400 cursor-help" />
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p className="max-w-xs">העלה תמונות איכותיות של העסק, מוצרים או עבודות. התמונה הראשונה תוצג בכרטיס</p>
