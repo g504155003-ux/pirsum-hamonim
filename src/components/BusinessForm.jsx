@@ -792,14 +792,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardContent>
                 </Card>
 
-                {/* כפתורי שמירה */}
-                <div className="flex gap-4">
-                    {onCancel && <Button type="button" variant="outline" onClick={onCancel} className="w-full">ביטול</Button>}
-                    <Button type="submit" disabled={isLoading || isUploading} className="w-full">
-                        {isLoading ? <Loader2 className="animate-spin" /> : (submitButtonText || (business ? 'שמור שינויים' : 'שלח לאישור'))}
-                    </Button>
-                </div>
-                
+                {/* הודעות שגיאה והצלחה */}
                 {error && (
                     <div className="flex items-start gap-2 p-4 bg-red-50 border-2 border-red-300 rounded-lg text-red-800">
                         <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
@@ -815,6 +808,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         {successMessage}
                     </div>
                 )}
+                
+                {/* כפתורי שמירה */}
+                <div className="flex gap-4">
+                    {onCancel && <Button type="button" variant="outline" onClick={onCancel} className="w-full">ביטול</Button>}
+                    <Button type="submit" disabled={isLoading || isUploading} className="w-full">
+                        {isLoading ? <Loader2 className="animate-spin" /> : (submitButtonText || (business ? 'שמור שינויים' : 'שלח לאישור'))}
+                    </Button>
+                </div>
             </form>
         </div>
     );
