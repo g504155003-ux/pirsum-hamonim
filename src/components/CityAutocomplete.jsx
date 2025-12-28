@@ -281,7 +281,7 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
                             <Badge 
                                 key={index} 
                                 variant={REGIONS.includes(location) ? "default" : "secondary"} 
-                                className="text-sm px-3 py-1 flex items-center gap-1"
+                                className="text-sm px-3 py-1 flex items-center gap-1 border-2 border-green-500 bg-green-50 text-green-800 shadow-sm"
                             >
                                 {location}
                                 <button 
