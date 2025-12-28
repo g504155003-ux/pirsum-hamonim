@@ -504,7 +504,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     return (
         <TooltipProvider>
         <div dir="rtl" className={business ? '' : ''}>
-            {!business && !submitButtonText && (
+            {!business && (
                 <>
                     {/* Help Request Section */}
                     {helpSubmitSuccess && (
