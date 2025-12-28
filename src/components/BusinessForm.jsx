@@ -409,6 +409,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 .ql-editor {
                                     direction: rtl;
                                     text-align: right;
+                                    min-height: 200px;
                                 }
                                 .ql-editor p {
                                     text-align: right;
