@@ -354,6 +354,21 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             </Dialog>
 
             <Card className="card-modern">
+                {step === 2 && (
+                    <div className="p-6 pb-0">
+                        <Button 
+                            variant="link" 
+                            onClick={() => {
+                                setStep(1);
+                                window.scrollTo(0, 0);
+                            }} 
+                            className="text-purple-600 hover:text-purple-800 p-0"
+                        >
+                            <ArrowRight className="w-4 h-4 ml-2" />
+                            חזור לעריכת פרטי העסק
+                        </Button>
+                    </div>
+                )}
                 <CardHeader>
                     <CardTitle className="text-3xl font-bold">
                         {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'} - שלב {step}/2
@@ -570,17 +585,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         )}
                         {step === 2 && (
                             <div>
-                                <Button 
-                                    variant="link" 
-                                    onClick={() => {
-                                        setStep(1);
-                                        window.scrollTo(0, 0);
-                                    }} 
-                                    className="mb-4 text-purple-600 hover:text-purple-800"
-                                >
-                                    <ArrowRight className="w-4 h-4 ml-2" />
-                                    חזור לעריכת פרטי העסק
-                                </Button>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                                     <h4 className="font-semibold text-blue-900 mb-2">💡 חשוב לדעת</h4>
                                     <p className="text-sm text-blue-800">
