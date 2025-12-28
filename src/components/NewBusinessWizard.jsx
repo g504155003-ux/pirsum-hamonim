@@ -383,7 +383,37 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     </div>
                                     <Button
                                         variant="outline"
-                                        onClick={() => {
+                                        onClick={async () => {
+                                            try {
+                                                const cancelEmailBody = `
+                                                    <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
+                                                        <h2 style="color: #dc2626;">ביטול בקשה לעזרה טלפונית</h2>
+                                                        <p><strong>שם:</strong> ${helpRequest.name}</p>
+                                                        <p><strong>מייל:</strong> ${helpRequest.email}</p>
+                                                        <p><strong>טלפון:</strong> ${helpRequest.phone}</p>
+                                                        <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
+                                                        <p style="color: #dc2626; font-size: 16px; font-weight: bold;">המשתמש ביטל את הבקשה לעזרה טלפונית</p>
+                                                        <p style="color: #6b7280; font-size: 14px;">לא צריך לחזור אליו</p>
+                                                    </div>
+                                                `;
+                                                
+                                                await sendEmailViaResend({
+                                                    to: 'perli.ga@gmail.com',
+                                                    subject: `ביטול בקשה לעזרה טלפונית - ${helpRequest.name}`,
+                                                    html: cancelEmailBody,
+                                                    from_name: 'מערכת פרסום המונים'
+                                                });
+                                                
+                                                await sendEmailViaResend({
+                                                    to: 'info@pirsum-hamonim.com',
+                                                    subject: `ביטול בקשה לעזרה טלפונית - ${helpRequest.name}`,
+                                                    html: cancelEmailBody,
+                                                    from_name: 'מערכת פרסום המונים'
+                                                });
+                                            } catch (err) {
+                                                console.error('Failed to send cancellation emails:', err);
+                                            }
+                                            
                                             setHelpSubmitSuccess(false);
                                             setHelpRequest(prev => ({
                                                 ...prev,
