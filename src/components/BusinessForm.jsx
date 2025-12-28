@@ -474,8 +474,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 {/* הצגת הודעה אם נבחרו רק אזורים ולא ערים */}
                                 {formData.locations.every(loc => REGIONS.includes(loc)) && (
                                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
-                                        💡 ניתן להוסיף כתובות רק עבור ערים ספציפיות. ולא למיקומים גאוגרפיים. 
-                                    אם יש לעסק מיקום בעיר ספציפית, הוסף את העיר המתאימה בשדה "מיקומים".
+                                        <p>💡 ניתן להוסיף כתובות רק עבור ערים ספציפיות. ולא למיקומים גאוגרפיים.</p>
+                                        <p className="mt-1">אם יש לעסק מיקום בעיר ספציפית, הוסף את העיר המתאימה בשדה "מיקומים".</p>
                                     </div>
                                 )}
                                 
