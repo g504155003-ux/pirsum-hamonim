@@ -396,11 +396,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardContent className="space-y-4">
                         <div>
                             <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
-                            <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} required />
+                            <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} />
                         </div>
                         <div>
                             <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
-                            <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} required />
+                            <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} />
                         </div>
                         <div>
                             <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
