@@ -202,8 +202,9 @@ export default function AdminInviteSender() {
                             <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 700px; margin: 0 auto;">
                                 <!-- הדר עם תמונה -->
                                 <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 50px 30px; text-align: center; position: relative;">
-                                    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); border-radius: 16px; padding: 30px 40px; display: inline-block; box-shadow: 0 8px 25px rgba(0,0,0,0.2);">
-                                            <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/2d66c4ee2_-removebg-preview.png" alt="פרסום המונים" style="max-width: 400px; height: auto; display: block;" />
+                                    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); border-radius: 16px; padding: 30px 40px; display: inline-block; box-shadow: 0 8px 25px rgba(0,0,0,0.2); text-align: center;">
+                                            <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/2d66c4ee2_-removebg-preview.png" alt="פרסום המונים" style="max-width: 400px; height: auto; display: block; margin: 0 auto;" />
+                                            <p style="margin: 15px 0 0 0; font-size: 17px; color: white; font-weight: 600;">מאגר עסקים ונותני שירות למגזר החרדי</p>
                                         </div>
                                 </div>
                                 
