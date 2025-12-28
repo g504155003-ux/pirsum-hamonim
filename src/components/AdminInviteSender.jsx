@@ -195,7 +195,7 @@ export default function AdminInviteSender() {
             try {
                 await sendEmailViaResend({
                     to: invite.email,
-                    subject: `${invite.businessName} - הזמנה להצטרף לאתר חדש לעסקים לציבור החרדי`,
+                    subject: `${invite.businessName} - הזמנה להצטרף לאתר פרסום עסקים ונותני שירות לציבור החרדי`,
                     html: `
                         <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 800px; margin: 0 auto; background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%); padding: 40px 20px;">
                             <!-- תצוגת מסך מחשב -->
