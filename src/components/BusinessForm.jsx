@@ -778,20 +778,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardContent>
                 </Card>
 
-                {/* הודעות שגיאה והצלחה */}
+                {/* הודעת שגיאה מודגשת מעל הכפתור */}
                 {error && (
-                    <div className="flex items-start gap-2 p-4 bg-red-50 border-2 border-red-300 rounded-lg text-red-800">
-                        <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                        <div>
-                            <p className="font-semibold">נדרש למלא שדה חובה</p>
-                            <p className="text-sm mt-1">{error}</p>
+                    <div className="bg-red-100 border-2 border-red-400 rounded-xl p-5 shadow-lg">
+                        <div className="flex items-start gap-3">
+                            <AlertCircle className="w-7 h-7 text-red-600 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1">
+                                <p className="font-bold text-red-900 text-lg mb-1">⚠️ נדרש למלא שדה חובה</p>
+                                <p className="text-red-800 text-base">{error}</p>
+                            </div>
                         </div>
                     </div>
                 )}
+                
+                {/* הודעת הצלחה */}
                 {successMessage && (
-                    <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-md text-green-700 text-sm">
-                        <CheckCircle className="w-4 h-4" />
-                        {successMessage}
+                    <div className="bg-green-100 border-2 border-green-400 rounded-xl p-4 shadow-lg">
+                        <div className="flex items-center gap-2">
+                            <CheckCircle className="w-6 h-6 text-green-600" />
+                            <p className="text-green-900 font-semibold">{successMessage}</p>
+                        </div>
                     </div>
                 )}
                 
