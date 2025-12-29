@@ -290,8 +290,12 @@ export default function Dashboard() {
             setIsLoading(true);
             const currentUser = await base44.auth.me();
             setUser(currentUser);
-            const userBusinesses = await base44.entities.Business.filter({ created_by: currentUser.email }, '-created_date');
-            const businessesArray = Array.isArray(userBusinesses) ? userBusinesses : [];
+            // Regular users see businesses where they are either the creator OR the owner_email
+            const userBusinesses = await base44.entities.Business.list('-created_date');
+            const filteredBusinesses = userBusinesses.filter(b => 
+                b.created_by === currentUser.email || b.owner_email === currentUser.email
+            );
+            const businessesArray = Array.isArray(filteredBusinesses) ? filteredBusinesses : [];
             
             // חיפוש עסק טיוטה (לא מאושר וללא מספיק זיכויים)
             const draft = businessesArray.find(b => 
