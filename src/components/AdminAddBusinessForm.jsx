@@ -302,7 +302,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
             website_url: formData.website_url,
             phone_numbers: formData.phone_numbers.filter(p => p.trim() !== ''),
             accept_contact_from_website: formData.accept_contact_from_website,
-            created_by: formData.business_owner_email,
+            owner_email: formData.business_owner_email,
             is_active: false,
             current_month_recipients_count: 0,
             total_recipients_sent: 0,
@@ -317,7 +317,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
 
             // שליחת מייל לבעל העסק
             await sendEmailViaResend({
-                to: newBusiness.created_by,
+                to: newBusiness.owner_email,
                 subject: `🎉 העסק שלך "${newBusiness.name}" נוצר בהצלחה בפרסום המונים!`,
                 html: `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
@@ -364,7 +364,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">עסק חדש נוצר על ידי מנהל</h2>
                         <p>שלום,</p>
-                        <p>עסק חדש בשם <strong>"${newBusiness.name}"</strong> נוצר עבור המשתמש <strong>${newBusiness.created_by}</strong>.</p>
+                        <p>עסק חדש בשם <strong>"${newBusiness.name}"</strong> נוצר עבור המשתמש <strong>${newBusiness.owner_email}</strong>.</p>
                         <p><strong>נמענים ראשוניים:</strong> ${validRecipients.length > 0 ? validRecipients.length : 'אין'}</p>
                         <p>העסק ממתין לאישור סופי שלך כדי לעלות לאתר.</p>
                         <div style="text-align: center; margin: 30px 0;">
