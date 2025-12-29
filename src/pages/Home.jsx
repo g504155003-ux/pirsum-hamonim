@@ -276,7 +276,7 @@ export default function HomePage() {
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.8 }}
                                 transition={{ duration: 0.3 }}
-                                className="fixed left-4 top-20 z-[60]"
+                                className="absolute -left-12 top-3 z-30"
                                 onMouseEnter={() => setShowFloatingHeader(true)}
                                 onMouseLeave={() => setShowFloatingHeader(false)}
                             >
