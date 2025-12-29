@@ -133,45 +133,47 @@ export default function RecipientsHistory({ business }) {
                             }`}
                         >
                             <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <Mail className="w-4 h-4 text-gray-600" />
-                                        <span className="font-semibold text-gray-900">{recipient.email}</span>
-                                        {recipient.isExpired ? (
-                                            <Badge className="bg-green-600 text-white">
-                                                <CheckCircle className="w-3 h-3 ml-1" />
-                                                זמין
-                                            </Badge>
-                                        ) : recipient.isExpiringSoon ? (
-                                            <Badge className="bg-yellow-600 text-white">
-                                                <Clock className="w-3 h-3 ml-1" />
-                                                יפוג בקרוב
-                                            </Badge>
-                                        ) : (
-                                            <Badge className="bg-red-600 text-white">
-                                                <AlertCircle className="w-3 h-3 ml-1" />
-                                                חסום
-                                            </Badge>
-                                        )}
-                                    </div>
-                                    <div className="text-sm space-y-1">
-                                        <div className="text-gray-600">
+                                <div className="flex-1 min-w-0">
+                                   <div className="flex flex-col md:flex-row md:items-center gap-2 mb-2">
+                                       <div className="flex items-center gap-2 min-w-0">
+                                           <Mail className="w-4 h-4 text-gray-600 flex-shrink-0" />
+                                           <span className="font-semibold text-gray-900 text-sm md:text-base truncate">{recipient.email}</span>
+                                       </div>
+                                       {recipient.isExpired ? (
+                                           <Badge className="bg-green-600 text-white text-xs whitespace-nowrap">
+                                               <CheckCircle className="w-3 h-3 ml-1" />
+                                               זמין
+                                           </Badge>
+                                       ) : recipient.isExpiringSoon ? (
+                                           <Badge className="bg-yellow-600 text-white text-xs whitespace-nowrap">
+                                               <Clock className="w-3 h-3 ml-1" />
+                                               יפוג בקרוב
+                                           </Badge>
+                                       ) : (
+                                           <Badge className="bg-red-600 text-white text-xs whitespace-nowrap">
+                                               <AlertCircle className="w-3 h-3 ml-1" />
+                                               חסום
+                                           </Badge>
+                                       )}
+                                   </div>
+                                    <div className="text-xs md:text-sm space-y-1">
+                                        <div className="text-gray-600 break-words">
                                             <span className="font-medium">תאריך שליחה:</span>{' '}
                                             {format(recipient.sentDate, 'd בMMMM yyyy', { locale: he })}
                                         </div>
-                                        <div className="text-gray-600">
+                                        <div className="text-gray-600 break-words">
                                             <span className="font-medium">תאריך פקיעה (3 חודשים):</span>{' '}
                                             {format(recipient.expiryDate, 'd בMMMM yyyy', { locale: he })}
                                         </div>
                                         {!recipient.isExpired && (
-                                            <div className={`font-semibold ${
+                                            <div className={`font-semibold break-words ${
                                                 recipient.isExpiringSoon ? 'text-yellow-800' : 'text-red-800'
                                             }`}>
                                                 ⏳ נשארו {recipient.daysUntilExpiry} ימים עד שניתן יהיה לשלוח שוב
                                             </div>
                                         )}
                                         {recipient.isExpired && (
-                                            <div className="font-semibold text-green-800">
+                                            <div className="font-semibold text-green-800 break-words">
                                                 ✅ ניתן לשלוח לכתובת זו שוב
                                             </div>
                                         )}
