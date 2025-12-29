@@ -197,7 +197,7 @@ export default function Layout({ children }) {
                       <LayoutDashboard className="w-6 h-6" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-48" align="end">
+                  <PopoverContent className="w-48 z-50" align="end">
                     <div className="flex flex-col gap-2">
                       <Link to={createPageUrl("Dashboard")}>
                         <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
