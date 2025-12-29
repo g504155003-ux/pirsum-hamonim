@@ -473,7 +473,7 @@ export default function HomePage() {
                                         onMouseEnter={() => setShowFloatingHeader(true)}
                                         onMouseLeave={() => setShowFloatingHeader(false)}
                                     >
-                                        <div className="container mx-auto px-4 py-4 flex flex-col items-center gap-4">
+                                        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
                                             <div className="flex items-center gap-4">
                                                 <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
                                                     <span className="text-white text-2xl">🚀</span>
