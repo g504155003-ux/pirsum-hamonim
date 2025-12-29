@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import FAQ from './pages/FAQ';
 import Favorites from './pages/Favorites';
 import Home from './pages/Home';
+import Business from './pages/Business';
 import __Layout from './Layout.jsx';
 
 
@@ -16,6 +17,7 @@ export const PAGES = {
     "FAQ": FAQ,
     "Favorites": Favorites,
     "Home": Home,
+    "Business": Business,
 }
 
 export const pagesConfig = {
