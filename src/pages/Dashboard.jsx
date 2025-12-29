@@ -408,26 +408,26 @@ export default function Dashboard() {
             {/* הצגת טיוטה קיימת עם אפשרות להמשיך */}
             {draftBusiness && !showNewBusinessWizard && (
                 <Card className="border-2 border-orange-300 bg-orange-50">
-                    <CardContent className="p-6">
-                        <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <AlertTriangle className="w-6 h-6 text-orange-600" />
-                                    <h3 className="text-xl font-bold text-orange-900">יש לך עסק בתהליך רישום!</h3>
+                    <CardContent className="p-4 md:p-6">
+                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 md:gap-3 mb-3">
+                                    <AlertTriangle className="w-5 h-5 md:w-6 md:h-6 text-orange-600 flex-shrink-0" />
+                                    <h3 className="text-base md:text-xl font-bold text-orange-900 break-words">יש לך עסק בתהליך רישום!</h3>
                                 </div>
-                                <p className="text-orange-800 mb-2">
+                                <p className="text-orange-800 mb-2 text-sm md:text-base break-words">
                                     <strong>שם העסק:</strong> {draftBusiness.name || 'לא הושלם'}
                                 </p>
-                                <p className="text-orange-700 text-sm mb-4">
+                                <p className="text-orange-700 text-xs md:text-sm mb-4 break-words">
                                     {draftBusiness.current_month_recipients_count >= 7 
                                         ? `✅ ${draftBusiness.current_month_recipients_count} נקודות זיכוי - ממתין לאישור מנהל`
                                         : `📊 יש לך ${draftBusiness.current_month_recipients_count || 0} נקודות זיכוי. נדרשות עוד ${7 - (draftBusiness.current_month_recipients_count || 0)} להשלמת הרישום.`
                                     }
                                 </p>
-                                <div className="flex gap-3">
+                                <div className="flex flex-col md:flex-row gap-3">
                                     <Button 
                                         onClick={() => setShowNewBusinessWizard(true)}
-                                        className="bg-orange-600 hover:bg-orange-700 text-white"
+                                        className="bg-orange-600 hover:bg-orange-700 text-white text-xs md:text-sm w-full md:w-auto"
                                     >
                                         המשך מהנקודה שבה הפסקת
                                     </Button>
@@ -437,14 +437,14 @@ export default function Dashboard() {
                                             setShowNewBusinessWizard(true);
                                         }}
                                         variant="outline"
-                                        className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                                        className="border-purple-300 text-purple-700 hover:bg-purple-50 text-xs md:text-sm w-full md:w-auto"
                                     >
                                         <Plus className="w-4 h-4 ml-2" />
                                         התחל עסק נוסף
                                     </Button>
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                                            <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50 text-xs md:text-sm w-full md:w-auto">
                                                 <Trash2 className="w-4 h-4 ml-2" />
                                                 מחק טיוטה
                                             </Button>
@@ -530,10 +530,10 @@ export default function Dashboard() {
                                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 mt-6">
                                                          <Button
                                                              onClick={() => setPromotingBusiness(business)}
-                                                             className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-6 text-lg"
+                                                             className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-6 text-sm md:text-lg"
                                                          >
-                                                             <Send className="w-5 h-5 ml-2" />
-                                                             שליחת מיילים: פרסום / בקשת המלצה
+                                                             <Send className="w-4 h-4 md:w-5 md:h-5 ml-2 flex-shrink-0" />
+                                                             <span className="break-words">שליחת מיילים: פרסום / בקשת המלצה</span>
                                                          </Button>
 
                                                          <Button
