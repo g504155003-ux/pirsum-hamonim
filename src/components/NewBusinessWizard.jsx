@@ -585,6 +585,44 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         )}
                         {step === 2 && (
                             <div>
+                                <div className="bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-300 rounded-xl p-6 mb-6">
+                                    <h3 className="text-xl font-bold text-purple-900 mb-3 flex items-center gap-2">
+                                        <Mail className="w-6 h-6" />
+                                        שלב הפרסום - המפתח להצלחת העסק שלך
+                                    </h3>
+                                    <div className="space-y-3 text-gray-800">
+                                        <p className="text-base leading-relaxed">
+                                            בשלב זה תפרסם את העסק שלך באמצעות שליחת מיילים לאנשים מהסביבה שלך - חברים, משפחה, מכרים ואנשי קשר.
+                                        </p>
+                                        <div className="bg-white rounded-lg p-4 border border-purple-200">
+                                            <h4 className="font-bold text-purple-900 mb-2">🎯 למה זה חשוב?</h4>
+                                            <ul className="space-y-2 text-sm">
+                                                <li className="flex items-start gap-2">
+                                                    <span className="text-purple-600 font-bold">•</span>
+                                                    <span><strong>חשיפה רחבה:</strong> כל אדם ששולח מייל למקורביו יוצר גל פרסום - הם יכולים להמליץ על העסק שלך לאחרים</span>
+                                                </li>
+                                                <li className="flex items-start gap-2">
+                                                    <span className="text-purple-600 font-bold">•</span>
+                                                    <span><strong>מנגנון "גלגל שלג":</strong> ככל שיותר אנשים יכירו את העסק, כך יותר אנשים יראו אותו ויגיעו אליך</span>
+                                                </li>
+                                                <li className="flex items-start gap-2">
+                                                    <span className="text-purple-600 font-bold">•</span>
+                                                    <span><strong>ללא עלות:</strong> במקום לשלם על פרסום, אתה מחלק את המאמץ עם עסקים אחרים - כולם מפרסמים את כולם</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                            <h4 className="font-semibold text-blue-900 mb-2">💡 חשוב לדעת</h4>
+                                            <p className="text-sm text-blue-800">
+                                                המיילים הפרסומיים <strong>לא יישלחו עדיין</strong>. הם יישלחו אוטומטית רק לאחר שהמנהל יאשר את העסק והוא יופיע בעמוד הבית. 
+                                                כך נמנע מצב שבו אנשים מקבלים הזמנה לצפות בעסק שעדיין לא מוצג באתר.
+                                            </p>
+                                            <p className="text-sm text-blue-800 mt-2">
+                                                ✅ <strong>ההתקדמות שלך נשמרת אוטומטית</strong> - גם אם תצא מהדף, תוכל להמשיך מהנקודה הזו.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                                 <PromotionSender 
                                     user={user}
                                     business={businessData}
