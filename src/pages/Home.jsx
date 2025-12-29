@@ -7,7 +7,12 @@ import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 
 import CategoryBar from '@/components/home/CategoryBar';
-import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp, Home as HomeIcon, Heart, LayoutDashboard, Image } from 'lucide-react';
+import { Loader2, Eye, TrendingUp, Star, ChevronDown, ChevronUp, Home as HomeIcon, Heart, LayoutDashboard, Image, LogIn } from 'lucide-react';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from '@/utils';
@@ -28,8 +33,15 @@ export default function HomePage() {
     const [showFloatingFooter, setShowFloatingFooter] = useState(false);
     const [showTopButton, setShowTopButton] = useState(false);
     const [showFloatingHeader, setShowFloatingHeader] = useState(false);
+    const [user, setUser] = useState(null);
 
     const [recommendationCounts, setRecommendationCounts] = useState({});
+
+    useEffect(() => {
+        base44.auth.me()
+            .then(setUser)
+            .catch(() => setUser(null));
+    }, []);
 
     const isBusinessActive = (business) => {
         if (!business.is_active) return false;
@@ -472,20 +484,53 @@ export default function HomePage() {
                                                 </div>
                                             </div>
 
-                                            <nav className="hidden md:flex items-center gap-2">
-                                                <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
-                                                    <HomeIcon className="w-4 h-4" />
-                                                    עמוד הבית
-                                                </a>
-                                                <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                    <Heart className="w-4 h-4" />
-                                                    מועדפים
-                                                </a>
-                                                <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                    <LayoutDashboard className="w-4 h-4" />
-                                                    לוח בקרה
-                                                </a>
-                                            </nav>
+                                            <div className="flex items-center gap-3">
+                                                <nav className="hidden md:flex items-center gap-2">
+                                                    <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
+                                                        <HomeIcon className="w-4 h-4" />
+                                                        עמוד הבית
+                                                    </a>
+                                                    <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                        <Heart className="w-4 h-4" />
+                                                        מועדפים
+                                                    </a>
+                                                    <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                        <LayoutDashboard className="w-4 h-4" />
+                                                        לוח בקרה
+                                                    </a>
+                                                </nav>
+
+                                                <div className="md:hidden">
+                                                    {user ? (
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
+                                                                    <LayoutDashboard className="w-6 h-6" />
+                                                                </button>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent className="w-48 z-50" align="end">
+                                                                <div className="flex flex-col gap-2">
+                                                                    <a href={createPageUrl("Dashboard")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                                                                        <LayoutDashboard className="w-5 h-5 text-purple-600" />
+                                                                        <span className="font-semibold text-gray-700">לוח בקרה</span>
+                                                                    </a>
+                                                                    <a href={createPageUrl("Favorites")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                                                                        <Heart className="w-5 h-5 text-purple-600" />
+                                                                        <span className="font-semibold text-gray-700">מועדפים</span>
+                                                                    </a>
+                                                                </div>
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    ) : (
+                                                        <button 
+                                                            onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                                                            className="p-2.5 rounded-xl bg-purple-100 text-purple-600"
+                                                        >
+                                                            <LogIn className="w-6 h-6" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
                                     </motion.div>
                                 )}
