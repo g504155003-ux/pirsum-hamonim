@@ -205,7 +205,7 @@ export default function BusinessDetails({ business, onBack }) {
                             </div>
                             {galleryImages.length > 1 && (
                                 <div className="grid grid-cols-4 gap-2">
-                                    {galleryImages.slice(1, 5).map((img, index) => (
+                                    {galleryImages.slice(1).map((img, index) => (
                                         <div 
                                             key={index} 
                                             className="h-14 bg-gray-100 rounded-md border overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
