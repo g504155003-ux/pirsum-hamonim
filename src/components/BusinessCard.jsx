@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star, Image, FileText } from 'lucide-react';
+import { createPageUrl } from '@/utils';
 
 export default function BusinessCard({ business, onViewBusiness, recommendationCount = 0 }) {
+    const navigate = useNavigate();
     const [isFavorite, setIsFavorite] = useState(false);
 
     // בדיקה האם העסק במועדפים
@@ -47,10 +50,25 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
     const locations = Array.isArray(business.locations) ? business.locations : [];
     const pdfFiles = Array.isArray(business.pdf_files) ? business.pdf_files : [];
 
+    // פונקציה ליצירת slug מהשם העסק
+    const createBusinessSlug = (name) => {
+        if (!name) return 'business';
+        return name
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/[^\u0590-\u05FF\w-]/g, '');
+    };
+
+    const handleViewBusiness = () => {
+        const slug = createBusinessSlug(business.name);
+        const url = `${createPageUrl('Business')}?id=${business.id}&name=${encodeURIComponent(slug)}`;
+        navigate(url);
+    };
+
     return (
         <Card 
             className="card-modern h-full overflow-visible group cursor-pointer flex flex-col"
-            onClick={() => onViewBusiness(business)}
+            onClick={handleViewBusiness}
         >
             <CardHeader className="p-0">
                 <div className="relative w-full h-56 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center overflow-hidden">
@@ -159,7 +177,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                     <Button 
                         onClick={(e) => {
                             e.stopPropagation();
-                            onViewBusiness(business);
+                            handleViewBusiness();
                         }} 
                         className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
                     >

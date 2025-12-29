@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useLocation } from 'react-router-dom';
 import BusinessCard from '@/components/BusinessCard';
-import BusinessDetails from '@/components/BusinessDetails';
+
 import HeroSection from '@/components/home/HeroSection';
 import SearchHeader from '@/components/home/SearchHeader';
 
@@ -21,7 +21,7 @@ import { createPageUrl } from '@/utils';
 export default function HomePage() {
     const location = useLocation();
     const [businesses, setBusinesses] = useState([]);
-    const [selectedBusiness, setSelectedBusiness] = useState(null);
+
     const [isLoading, setIsLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCities, setSelectedCities] = useState([]);
@@ -119,21 +119,7 @@ export default function HomePage() {
         fetchData();
     }, []);
 
-    useEffect(() => {
-        if (businesses.length === 0) return;
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const businessIdFromUrl = urlParams.get('businessId');
-        
-        if (!businessIdFromUrl) {
-            setSelectedBusiness(null);
-        } else {
-            const businessToShow = businesses.find(b => b.id === businessIdFromUrl);
-            if (businessToShow && (!selectedBusiness || selectedBusiness.id !== businessIdFromUrl)) {
-                handleViewBusiness(businessToShow);
-            }
-        }
-    }, [location.search, businesses]);
 
     const filteredAndSortedBusinesses = useMemo(() => {
         let filtered = Array.isArray(businesses) ? [...businesses] : [];
@@ -190,41 +176,7 @@ export default function HomePage() {
         }
     }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption, recommendationCounts]);
 
-    const handleViewBusiness = async (business) => {
-        if (!business) return;
 
-        try {
-            // טען את המשתמש הנוכחי כדי לבדוק אם הוא בעל העסק
-            let currentUser = null;
-            try {
-                currentUser = await base44.auth.me();
-            } catch (error) {
-                // אם לא מחובר, currentUser יישאר null
-                currentUser = null;
-            }
-
-            // Don't increment view count if the business owner is viewing their own business
-            const shouldIncrementViews = !currentUser || currentUser.email !== business.created_by;
-
-            if (shouldIncrementViews) {
-                const newViewCount = (business.view_count || 0) + 1;
-                await base44.entities.Business.update(business.id, { view_count: newViewCount });
-                setSelectedBusiness({ ...business, view_count: newViewCount });
-            } else {
-                setSelectedBusiness(business);
-            }
-        } catch (error) {
-            console.error("Failed to update view count:", error);
-            setSelectedBusiness(business);
-        }
-    };
-
-    const handleBackToList = () => {
-        setSelectedBusiness(null);
-        const url = new URL(window.location.href);
-        url.searchParams.delete('businessId');
-        window.history.pushState({}, '', url.toString());
-    };
 
     const handleCityToggle = (city) => {
         setSelectedCities(prev => 
@@ -262,10 +214,6 @@ export default function HomePage() {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
-
-    if (selectedBusiness) {
-        return <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />;
-    }
 
     return (
         <div className="min-h-screen -mt-8 -mx-4">
@@ -380,7 +328,6 @@ export default function HomePage() {
                                         <BusinessCard
                                             key={business.id}
                                             business={business}
-                                            onViewBusiness={handleViewBusiness}
                                             recommendationCount={recommendationCounts[business.id] || 0}
                                         />
                                     ) : null
