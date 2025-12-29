@@ -249,6 +249,15 @@ export default function AdminInviteSender() {
                                         </div>
                                     </div>
                                     
+                                    <!-- מה זה פרסום המונים -->
+                                    <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 20px; padding: 30px; margin: 30px 0; border: 3px solid #3b82f6; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);">
+                                        <h3 style="color: #1e40af; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „פרסום המונים"?</h3>
+                                        <p style="color: #1e3a8a; font-size: 17px; line-height: 1.8; text-align: center; margin: 0;">
+                                            „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
+                                            כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
+                                        </p>
+                                    </div>
+                                    
                                     <!-- איך זה עובד -->
                                     <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);">
                                         <h3 style="color: white; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">💡 איך זה עובד?</h3>
