@@ -11,6 +11,7 @@ import AdminInviteSender from '@/components/AdminInviteSender';
 import AdminContactMessages from '@/components/AdminContactMessages';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
+import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -649,6 +650,7 @@ export default function AdminPage() {
     const [messagingBusiness, setMessagingBusiness] = useState(null);
     const [isSendingWarnings, setIsSendingWarnings] = useState(false);
     const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
+    const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -1002,6 +1004,11 @@ export default function AdminPage() {
         setEditingBusiness(null);
     };
 
+    const handleAddBusinessSave = async () => {
+        await loadBusinesses();
+        setShowAddBusinessDialog(false);
+    };
+
     const handleUpdateRecipients = async (businessId, delta, isMonthly = true) => {
         try {
             const business = businesses.find(b => b.id === businessId);
@@ -1310,6 +1317,27 @@ export default function AdminPage() {
                 <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">לוח בקרה למנהל</h1>
             </div>
 
+            <Card className="card-modern border-2 border-purple-300">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Plus className="w-6 h-6 text-purple-600" />
+                        הוסף עסק חדש עבור משתמש
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-gray-600 mb-4">
+                        מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
+                    </p>
+                    <Button 
+                        onClick={() => setShowAddBusinessDialog(true)}
+                        className="bg-purple-600 hover:bg-purple-700 w-full"
+                    >
+                        <Plus className="w-5 h-5 ml-2" />
+                        הוסף עסק חדש
+                    </Button>
+                </CardContent>
+            </Card>
+
             <AdminInviteSender />
 
             <AdminContactMessages />
@@ -1463,6 +1491,23 @@ export default function AdminPage() {
                             onSent={() => setMessagingBusiness(null)}
                         />
                     )}
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={showAddBusinessDialog} onOpenChange={(open) => !open && setShowAddBusinessDialog(false)}>
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>הוספת עסק חדש עבור משתמש</DialogTitle>
+                        <DialogDescription>
+                            מלא את כל פרטי העסק והזן את כתובת המייל של בעל העסק
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="mt-4">
+                        <AdminAddBusinessForm 
+                            onSave={handleAddBusinessSave}
+                            onCancel={() => setShowAddBusinessDialog(false)}
+                        />
+                    </div>
                 </DialogContent>
             </Dialog>
         </div>
