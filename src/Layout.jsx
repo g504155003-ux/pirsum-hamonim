@@ -3,6 +3,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { Home, LayoutDashboard, Rocket, Shield, Info, Mail, LogIn, User as UserIcon, Heart, HelpCircle } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const clearBusinessIdAndNavigate = (navigate) => {
   const url = new URL(window.location.href);
@@ -186,11 +191,29 @@ export default function Layout({ children }) {
             
             <div className="md:hidden">
               {user ? (
-                <Link to={createPageUrl("Dashboard")}>
-                  <div className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
-                    <LayoutDashboard className="w-6 h-6" />
-                  </div>
-                </Link>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
+                      <LayoutDashboard className="w-6 h-6" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-48" align="end">
+                    <div className="flex flex-col gap-2">
+                      <Link to={createPageUrl("Dashboard")}>
+                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                          <LayoutDashboard className="w-5 h-5 text-purple-600" />
+                          <span className="font-semibold text-gray-700">לוח בקרה</span>
+                        </button>
+                      </Link>
+                      <Link to={createPageUrl("Favorites")}>
+                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                          <Heart className="w-5 h-5 text-purple-600" />
+                          <span className="font-semibold text-gray-700">מועדפים</span>
+                        </button>
+                      </Link>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               ) : (
                 <button 
                   onClick={() => base44.auth.redirectToLogin(window.location.href)}
