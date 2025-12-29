@@ -1124,7 +1124,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </div>
                         <CardDescription>התמונה הראשונה היא התמונה הראשית שתוצג בכרטיס העסק</CardDescription>
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2 text-xs text-blue-800">
-                            💡 <strong>טיפ:</strong> עסקים עם 3+ תמונות מקבלים פי 3 יותר צפיות!
+                            💡 <strong>טיפ:</strong> עסקים עם לפחות 3+ תמונות מקבלים פי 3 יותר צפיות!, ניתן לצרף תמונות אף יותר מ-3 !
                         </div>
                     </CardHeader>
                     <CardContent>
