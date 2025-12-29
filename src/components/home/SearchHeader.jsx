@@ -43,7 +43,8 @@ export default function SearchHeader({
 
     return (
         <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Row 1: Search and Cities */}
+            <div className="grid grid-cols-2 gap-3">
                 {/* Search Input */}
                 <div className="relative">
                     <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -109,7 +110,10 @@ export default function SearchHeader({
                         </div>
                     </PopoverContent>
                 </Popover>
+            </div>
 
+            {/* Row 2: Categories and Sort */}
+            <div className="grid grid-cols-2 gap-3">
                 {/* Categories Filter */}
                 <Popover>
                     <PopoverTrigger asChild>
