@@ -473,64 +473,62 @@ export default function HomePage() {
                                         onMouseEnter={() => setShowFloatingHeader(true)}
                                         onMouseLeave={() => setShowFloatingHeader(false)}
                                     >
-                                        <div className="container mx-auto px-4 py-4 flex justify-center items-center">
-                                            <div className="flex items-center gap-8">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
-                                                        <span className="text-white text-2xl">🚀</span>
-                                                    </div>
-                                                    <div>
-                                                        <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">פרסום המונים</h1>
-                                                        <p className="text-sm text-gray-500 font-medium">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
-                                                    </div>
+                                        <div className="container mx-auto px-4 py-4 flex flex-col items-center gap-4">
+                                            <div className="flex items-center gap-4">
+                                                <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-3 rounded-2xl shadow-lg">
+                                                    <span className="text-white text-2xl">🚀</span>
                                                 </div>
+                                                <div>
+                                                    <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">פרסום המונים</h1>
+                                                    <p className="text-sm text-gray-500 font-medium">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
+                                                </div>
+                                            </div>
 
-                                                <div className="flex items-center gap-3">
-                                                    <nav className="hidden md:flex items-center gap-2">
-                                                        <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
-                                                            <HomeIcon className="w-4 h-4" />
-                                                            עמוד הבית
-                                                        </a>
-                                                        <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                            <Heart className="w-4 h-4" />
-                                                            מועדפים
-                                                        </a>
-                                                        <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
-                                                            <LayoutDashboard className="w-4 h-4" />
-                                                            לוח בקרה
-                                                        </a>
-                                                    </nav>
+                                            <div className="flex items-center gap-3">
+                                                <nav className="hidden md:flex items-center gap-2">
+                                                    <a href={createPageUrl("Home")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg">
+                                                        <HomeIcon className="w-4 h-4" />
+                                                        עמוד הבית
+                                                    </a>
+                                                    <a href={createPageUrl("Favorites")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                        <Heart className="w-4 h-4" />
+                                                        מועדפים
+                                                    </a>
+                                                    <a href={createPageUrl("Dashboard")} className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600">
+                                                        <LayoutDashboard className="w-4 h-4" />
+                                                        לוח בקרה
+                                                    </a>
+                                                </nav>
 
-                                                    <div className="md:hidden">
-                                                        {user ? (
-                                                            <Popover>
-                                                                <PopoverTrigger asChild>
-                                                                    <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
-                                                                        <LayoutDashboard className="w-6 h-6" />
-                                                                    </button>
-                                                                </PopoverTrigger>
-                                                                <PopoverContent className="w-48 z-50" align="end">
-                                                                    <div className="flex flex-col gap-2">
-                                                                        <a href={createPageUrl("Dashboard")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
-                                                                            <LayoutDashboard className="w-5 h-5 text-purple-600" />
-                                                                            <span className="font-semibold text-gray-700">לוח בקרה</span>
-                                                                        </a>
-                                                                        <a href={createPageUrl("Favorites")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
-                                                                            <Heart className="w-5 h-5 text-purple-600" />
-                                                                            <span className="font-semibold text-gray-700">מועדפים</span>
-                                                                        </a>
-                                                                    </div>
-                                                                </PopoverContent>
-                                                            </Popover>
-                                                        ) : (
-                                                            <button 
-                                                                onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                                                                className="p-2.5 rounded-xl bg-purple-100 text-purple-600"
-                                                            >
-                                                                <LogIn className="w-6 h-6" />
-                                                            </button>
-                                                        )}
-                                                    </div>
+                                                <div className="md:hidden">
+                                                    {user ? (
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
+                                                                    <LayoutDashboard className="w-6 h-6" />
+                                                                </button>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent className="w-48 z-50" align="end">
+                                                                <div className="flex flex-col gap-2">
+                                                                    <a href={createPageUrl("Dashboard")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                                                                        <LayoutDashboard className="w-5 h-5 text-purple-600" />
+                                                                        <span className="font-semibold text-gray-700">לוח בקרה</span>
+                                                                    </a>
+                                                                    <a href={createPageUrl("Favorites")} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
+                                                                        <Heart className="w-5 h-5 text-purple-600" />
+                                                                        <span className="font-semibold text-gray-700">מועדפים</span>
+                                                                    </a>
+                                                                </div>
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    ) : (
+                                                        <button 
+                                                            onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                                                            className="p-2.5 rounded-xl bg-purple-100 text-purple-600"
+                                                        >
+                                                            <LogIn className="w-6 h-6" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
