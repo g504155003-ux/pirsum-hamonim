@@ -43,9 +43,9 @@ export default function SearchHeader({
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Search Input */}
-                <div className="relative flex-1 max-w-md">
+                <div className="relative">
                     <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <Input
                         type="text"
@@ -69,7 +69,7 @@ export default function SearchHeader({
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="w-full sm:w-48 h-12 border-gray-300 rounded-xl justify-between"
+                            className="w-full h-12 border-gray-300 rounded-xl justify-between"
                         >
                             <span className="truncate">
                                 {selectedCities.length === 0 ? 'בחר ערים' : `${selectedCities.length} ערים`}
@@ -115,7 +115,7 @@ export default function SearchHeader({
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="w-full sm:w-48 h-12 border-gray-300 rounded-xl justify-between"
+                            className="w-full h-12 border-gray-300 rounded-xl justify-between"
                         >
                             <span className="truncate">
                                 {selectedCategories.length === 0 ? 'בחר קטגוריות' : `${selectedCategories.length} קטגוריות`}
@@ -158,7 +158,7 @@ export default function SearchHeader({
 
                 {/* Sort Dropdown */}
                 <Select value={sortOption} onValueChange={onSortChange}>
-                    <SelectTrigger className="w-full sm:w-48 h-12 border-gray-300 rounded-xl">
+                    <SelectTrigger className="w-full h-12 border-gray-300 rounded-xl">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
