@@ -35,6 +35,40 @@ export default function AdminMessageForm({ business, onSent }) {
                 <div style="background-color: #f8f8f8; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
                     ${message.replace(/\n/g, '<br>')}
                 </div>
+                
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
+                
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3 style="color: white; margin-top: 0; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 32px;">🚀</span>
+                        <span>מה זה „פרסום המונים"?</span>
+                    </h3>
+                    <p style="color: white; line-height: 1.8; margin: 15px 0;">
+                        „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
+                        כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
+                    </p>
+                </div>
+                
+                <div style="background-color: #f0f7ff; padding: 20px; border-radius: 10px; border-right: 4px solid #667eea; margin: 20px 0;">
+                    <h3 style="color: #667eea; margin-top: 0;">💡 איך זה עובד?</h3>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
+                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="line-height: 1.6;">אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
+                        </li>
+                        <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
+                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="line-height: 1.6;">דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
+                        </li>
+                        <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
+                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="line-height: 1.6;">כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
+                        </li>
+                    </ul>
+                    <p style="margin-top: 20px; font-weight: bold; color: #333; line-height: 1.6;">
+                        השיטה הזו מאפשרת להגיע לקהלים חדשים, בלי תקציבי פרסום גבוהים, ומחזקת את הקהילה העסקית ונותני השירות לציבור החרדי.
+                    </p>
+                </div>
             </div>
         `;
 
