@@ -33,7 +33,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         name: '',
         email: '',
         phone: '',
-        timeSlot: ''
+        timeSlot: '',
+        reason: ''
     });
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
@@ -257,6 +258,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     <p><strong>מייל:</strong> ${helpRequest.email}</p>
                     <p><strong>טלפון:</strong> ${helpRequest.phone}</p>
                     <p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>
+                    ${helpRequest.reason ? `
+                        <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p style="margin: 0; font-weight: bold; color: #374151;">סיבת הבקשה:</p>
+                            <p style="margin: 5px 0 0 0; color: #4b5563;">${helpRequest.reason}</p>
+                        </div>
+                    ` : ''}
                     <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
                     <p style="color: #6b7280; font-size: 14px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר פרסום המונים</p>
                 </div>

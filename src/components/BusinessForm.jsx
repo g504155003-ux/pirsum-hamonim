@@ -61,7 +61,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         name: '',
         email: '',
         phone: '',
-        timeSlot: ''
+        timeSlot: '',
+        reason: ''
     });
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
@@ -471,6 +472,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <p><strong>מייל:</strong> ${helpRequest.email}</p>
                     <p><strong>טלפון:</strong> ${helpRequest.phone}</p>
                     <p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>
+                    ${helpRequest.reason ? `
+                        <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p style="margin: 0; font-weight: bold; color: #374151;">סיבת הבקשה:</p>
+                            <p style="margin: 5px 0 0 0; color: #4b5563;">${helpRequest.reason}</p>
+                        </div>
+                    ` : ''}
                     <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
                     <p style="color: #6b7280; font-size: 14px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר פרסום המונים</p>
                 </div>
@@ -668,6 +675,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
+                                    </div>
+
+                                    <div>
+                                        <Label htmlFor="help-reason">במה תרצו עזרה? (לא חובה)</Label>
+                                        <p className="text-xs text-gray-600 mb-2">
+                                            הסיבה חשובה לנו כדי שנוכל להכין את התשובה המתאימה מראש ולעזור לכם בצורה הטובה ביותר
+                                        </p>
+                                        <Textarea
+                                            id="help-reason"
+                                            value={helpRequest.reason}
+                                            onChange={(e) => setHelpRequest({...helpRequest, reason: e.target.value})}
+                                            placeholder="לדוגמא: לא מצליח להעלות תמונות, לא ברור לי איך למלא את השדות..."
+                                            rows={3}
+                                        />
                                     </div>
                                     
                                     <div className="flex gap-3">
