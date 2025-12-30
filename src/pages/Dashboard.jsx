@@ -8,7 +8,8 @@ import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import { Loader2, AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail } from 'lucide-react';
-import { differenceInDays, addDays } from 'date-fns';
+import { differenceInDays, addDays, format } from 'date-fns';
+import { he } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
