@@ -37,10 +37,10 @@ const StatusCard = ({ business }) => {
         
         if (currentCredits >= 7) {
             return (
-                <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-2 rounded-lg shadow-lg max-w-full overflow-hidden">
-                    <div className="flex flex-col items-center gap-1 text-center">
-                        <AlertCircle className="h-4 w-4 animate-pulse flex-shrink-0" />
-                        <span className="font-bold text-xs break-words">ממתין לאישור</span>
+                <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-2 md:px-4 md:py-3 rounded-lg shadow-lg max-w-full overflow-hidden">
+                    <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                        <AlertCircle className="h-4 w-4 md:h-6 md:w-6 animate-pulse flex-shrink-0" />
+                        <span className="font-bold text-xs md:text-base break-words">ממתין לאישור</span>
                     </div>
                 </div>
             );
@@ -48,9 +48,9 @@ const StatusCard = ({ business }) => {
         
         if (currentCredits > 0 || savedForNext > 0) {
             return (
-                <div className="bg-orange-100 text-orange-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-                    <div className="flex flex-col items-center gap-1 text-center">
-                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <div className="bg-orange-100 text-orange-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+                    <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                        <AlertCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                         <span className="break-words">עוד {7 - currentCredits} נקודות</span>
                     </div>
                 </div>
@@ -58,26 +58,26 @@ const StatusCard = ({ business }) => {
         }
 
         return (
-            <div className="bg-orange-100 text-orange-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-                <div className="flex flex-col items-center gap-1 text-center">
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <div className="bg-orange-100 text-orange-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+                <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                    <AlertCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                     <span className="break-words">ממתין לפרסום</span>
                 </div>
             </div>
         );
-    }
-    
-    // עסק מאושר אבל טרם פרסם
-    if (!business.current_month_start_date) {
+        }
+
+        // עסק מאושר אבל טרם פרסם
+        if (!business.current_month_start_date) {
         return (
-            <div className="bg-yellow-100 text-yellow-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-                <div className="flex flex-col items-center gap-1 text-center">
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <div className="bg-yellow-100 text-yellow-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+                <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                    <AlertCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                     <span className="break-words">פרסום ראשוני</span>
                 </div>
             </div>
         );
-    }
+        }
 
     // עסק מאושר ופעיל - חישוב תאריך פקיעה כולל נמענים שמורים
     const monthStart = new Date(business.current_month_start_date);
@@ -90,9 +90,9 @@ const StatusCard = ({ business }) => {
 
     if (daysRemaining <= 0) {
         return (
-            <div className="bg-red-100 text-red-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-                <div className="flex flex-col items-center gap-1 text-center">
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <div className="bg-red-100 text-red-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+                <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                    <AlertCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                     <span className="break-words">לא פעיל</span>
                 </div>
             </div>
@@ -101,9 +101,9 @@ const StatusCard = ({ business }) => {
 
     if (daysRemaining <= 7) {
         return (
-            <div className="bg-yellow-100 text-yellow-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-                <div className="flex flex-col items-center gap-1 text-center">
-                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <div className="bg-yellow-100 text-yellow-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+                <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                    <AlertCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                     <span className="break-words">{daysRemaining} ימים</span>
                 </div>
             </div>
@@ -111,14 +111,14 @@ const StatusCard = ({ business }) => {
     }
 
     return (
-        <div className="bg-green-100 text-green-800 px-2 py-2 rounded-lg text-xs font-semibold max-w-full overflow-hidden">
-            <div className="flex flex-col items-center gap-1 text-center">
-                <CheckCircle className="h-4 w-4 flex-shrink-0" />
+        <div className="bg-green-100 text-green-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
+            <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
+                <CheckCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
                 <span className="break-words">פעיל {daysRemaining}י׳</span>
             </div>
         </div>
     );
-};
+    };
 
 // פונקציה לבדיקה אם היום יום איסור שליחה (שישי, שבת, חגים וערבי חגים)
 const isRestrictedDay = (date) => {
