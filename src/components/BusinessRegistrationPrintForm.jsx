@@ -40,160 +40,112 @@ export default function BusinessRegistrationPrintForm() {
                 </div>
 
                 {/* Explanation Box */}
-                <div className="bg-purple-50 border-2 border-purple-300 rounded-lg p-6 mb-8">
-                    <h2 className="text-2xl font-bold text-purple-900 mb-3">מה זה "פרסום המונים"?</h2>
-                    <p className="text-gray-700 leading-relaxed mb-3">
-                        <strong>פרסום המונים</strong> הוא אתר ייחודי לפרסום עסקים למגזר החרדי, המבוסס על עקרון של "תן וקבל".
+                <div className="bg-purple-50 border-2 border-purple-300 rounded-lg p-3 mb-4">
+                    <h2 className="text-lg font-bold text-purple-900 mb-2">מה זה "פרסום המונים"?</h2>
+                    <p className="text-gray-700 text-sm mb-2">
+                        <strong>פרסום המונים</strong> הוא אתר ייחודי לפרסום עסקים למגזר החרדי.
                     </p>
-                    <div className="space-y-2 text-gray-700">
-                        <p>✅ <strong>כל עסק מפרסם עסק אחר</strong> - שולח מייל פרסומי אחד ל-7 אנשים</p>
+                    <div className="space-y-1 text-gray-700 text-xs">
+                        <p>✅ <strong>כל עסק מפרסם עסק אחר</strong> - שולח מייל פרסומי ל-7 אנשים</p>
                         <p>✅ <strong>מקבל בתמורה חשיפה</strong> - העסק שלך מתפרסם באתר למשך חודש</p>
                         <p>✅ <strong>בונים מוניטין</strong> - לקוחות ממליצים ומשתפים המלצות</p>
-                        <p>✅ <strong>קהילה חזקה</strong> - יחד אנחנו מחזקים את העסקים שלנו</p>
                     </div>
                 </div>
 
-                <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">טופס רישום עסק - שלב 1</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-3 text-center">טופס רישום עסק - שלב 1</h2>
 
                 {/* Section 1: Owner Email */}
-                <div className="mb-8 p-6 bg-purple-50 rounded-lg border-2 border-purple-300">
-                    <h3 className="text-xl font-bold text-purple-900 mb-4">מייל בעל העסק</h3>
-                    <div className="space-y-2">
-                        <label className="block text-sm font-semibold text-gray-700">כתובת מייל <span className="text-red-600">*</span></label>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <p className="text-xs text-gray-600 italic">💡 העסק יקושר לחשבון המשתמש עם המייל הזה</p>
-                    </div>
+                <div className="mb-3 p-3 bg-purple-50 rounded-lg border border-purple-300">
+                    <h3 className="text-sm font-bold text-purple-900 mb-2">מייל בעל העסק <span className="text-red-600">*</span></h3>
+                    <div className="border-b-2 border-gray-400 pb-1 min-h-[25px]"></div>
                 </div>
 
                 {/* Section 2: Basic Business Details */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">פרטי העסק הבסיסיים</h3>
-                    
-                    <div className="space-y-6">
+                <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-300">
+                    <h3 className="text-sm font-bold text-gray-800 mb-2">פרטי העסק</h3>
+                    <div className="space-y-2">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">שם העסק <span className="text-red-600">*</span></label>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">שם העסק <span className="text-red-600">*</span></label>
+                            <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
-
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">תיאור העסק (תיאור קצר) <span className="text-red-600">*</span></label>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[60px]"></div>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[60px] mt-2"></div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">מידע ותיאור מפורט של העסק (אופציונלי)</label>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[60px]"></div>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[60px] mt-2"></div>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[60px] mt-2"></div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">תיאור קצר <span className="text-red-600">*</span></label>
+                            <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
                     </div>
                 </div>
 
                 {/* Section 3: Locations */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">מיקומים</h3>
-                    <p className="text-sm text-gray-600 mb-4">רשום את האזורים או הערים בהם העסק פועל</p>
-                    
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
+                <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-300">
+                    <h3 className="text-sm font-bold text-gray-800 mb-2">מיקומים</h3>
+                    <div className="grid grid-cols-4 gap-2">
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                     </div>
                 </div>
 
                 {/* Section 4: Addresses */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">כתובות העסק</h3>
-                    
-                    <div className="space-y-4">
-                        {[1, 2, 3].map((num) => (
-                            <div key={num} className="border-2 border-gray-300 rounded-lg p-4 bg-white">
-                                <p className="font-semibold text-gray-700 mb-3">כתובת {num}</p>
-                                <div className="grid grid-cols-3 gap-4">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-gray-600 mb-1">עיר</label>
-                                        <div className="border-b-2 border-gray-400 pb-2 min-h-[30px]"></div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-gray-600 mb-1">רחוב</label>
-                                        <div className="border-b-2 border-gray-400 pb-2 min-h-[30px]"></div>
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-gray-600 mb-1">מספר בית</label>
-                                        <div className="border-b-2 border-gray-400 pb-2 min-h-[30px]"></div>
-                                    </div>
-                                </div>
+                <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-300">
+                    <h3 className="text-sm font-bold text-gray-800 mb-2">כתובות העסק</h3>
+                    <div className="space-y-2">
+                        {[1, 2].map((num) => (
+                            <div key={num} className="grid grid-cols-3 gap-2 text-xs">
+                                <div className="border-b border-gray-400 pb-1 min-h-[18px]"></div>
+                                <div className="border-b border-gray-400 pb-1 min-h-[18px]"></div>
+                                <div className="border-b border-gray-400 pb-1 min-h-[18px]"></div>
                             </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Section 5: Categories */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">קטגוריות</h3>
-                    <p className="text-sm text-gray-600 mb-4">רשום את תחומי הפעילות של העסק</p>
-                    
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                        <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
+                <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-300">
+                    <h3 className="text-sm font-bold text-gray-800 mb-2">קטגוריות</h3>
+                    <div className="grid grid-cols-4 gap-2">
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                     </div>
                 </div>
 
                 {/* Section 6: Contact Details */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">פרטי התקשרות</h3>
-                    
-                    <div className="space-y-6">
+                <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-300">
+                    <h3 className="text-sm font-bold text-gray-800 mb-2">פרטי התקשרות</h3>
+                    <div className="space-y-2">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">מספרי טלפון</label>
-                            <div className="space-y-2">
-                                <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                                <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                                <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
-                            </div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 1</label>
+                            <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
-
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">כתובת אתר אינטרנט</label>
-                            <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 2</label>
+                            <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
-
-                        <div className="flex items-center gap-3 border-t-2 border-gray-300 pt-4">
-                            <div className="w-6 h-6 border-2 border-gray-400 rounded"></div>
-                            <label className="text-sm font-semibold text-gray-700">בעל העסק מעוניין לקבל פניות דרך האתר</label>
+                        <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">אתר אינטרנט</label>
+                            <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
+                        </div>
+                        <div className="flex items-center gap-2 pt-2">
+                            <div className="w-4 h-4 border border-gray-400 rounded"></div>
+                            <label className="text-xs text-gray-700">מעוניין לקבל פניות דרך האתר</label>
                         </div>
                     </div>
                 </div>
 
-                {/* Section 7: Images */}
-                <div className="mb-8 p-6 bg-gray-50 rounded-lg border-2 border-gray-300">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4">תמונות העסק</h3>
-                    <p className="text-sm text-gray-600 mb-4">ניתן לצרף תמונות מאוחר יותר במערכת</p>
-                    <div className="text-center text-gray-500 italic py-4">יש להעלות תמונות דרך המערכת</div>
-                </div>
-
-                {/* Section 8: Referral Source */}
-                <div className="mb-8 p-6 bg-green-50 rounded-lg border-2 border-green-300">
-                    <h3 className="text-xl font-bold text-green-900 mb-4">מקור הגעה</h3>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">איך שמעת עלינו? / מי הפנה אותך?</label>
-                    <div className="border-b-2 border-gray-400 pb-2 min-h-[40px]"></div>
+                {/* Section 7: Referral Source */}
+                <div className="mb-3 p-3 bg-green-50 rounded-lg border border-green-300">
+                    <h3 className="text-sm font-bold text-green-900 mb-2">מקור הגעה</h3>
+                    <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                 </div>
 
                 {/* Footer */}
-                <div className="mt-12 pt-6 border-t-2 border-gray-300 text-center">
-                    <p className="text-gray-600 font-medium">תודה על הרישום!</p>
-                    <p className="text-sm text-gray-500 mt-2">לאחר קבלת הטופס, נזין את הפרטים למערכת ונעדכן אותך</p>
-                    <div className="mt-4">
-                        <p className="text-purple-600 font-bold text-lg">פרסום המונים</p>
-                        <p className="text-gray-500 text-sm">info@pirsum-hamonim.com</p>
+                <div className="mt-4 pt-3 border-t border-gray-300 text-center">
+                    <p className="text-xs text-gray-500">תודה על הרישום! נזין את הפרטים למערכת ונעדכן אותך</p>
+                    <div className="mt-2">
+                        <p className="text-purple-600 font-bold text-sm">פרסום המונים</p>
+                        <p className="text-gray-500 text-xs">info@pirsum-hamonim.com</p>
                     </div>
                 </div>
             </div>
