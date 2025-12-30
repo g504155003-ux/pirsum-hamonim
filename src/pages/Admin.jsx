@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -1011,6 +1011,138 @@ export default function AdminPage() {
         setShowAddBusinessDialog(false);
     };
 
+    const handleExportToHTML = () => {
+        const htmlContent = `<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>טופס רישום עסק - פרסום המונים</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        h1 { color: #8b5cf6; text-align: center; font-size: 28px; }
+        h2 { color: #4b5563; font-size: 20px; margin-top: 15px; }
+        h3 { color: #6b7280; font-size: 14px; margin: 10px 0 5px 0; }
+        .section { background: #f9fafb; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e5e7eb; }
+        .field { margin: 8px 0; }
+        .field label { font-weight: bold; color: #374151; font-size: 12px; }
+        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #d1d5db; padding: 5px 0; background: transparent; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .info-box { background: #ede9fe; border: 1px solid #8b5cf6; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
+        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 11px; }
+        .required { color: #dc2626; }
+        .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 פרסום המונים</h1>
+    <p style="text-align: center; color: #6b7280; font-size: 14px;">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
+    
+    <div class="info-box">
+        <strong>מה זה "פרסום המונים"?</strong><br>
+        פרסום המונים הוא אתר ייחודי לפרסום עסקים למגזר החרדי.<br>
+        ✅ כל עסק מפרסם עסק אחר - שולח מייל פרסומי ל-7 אנשים<br>
+        ✅ מקבל בתמורה חשיפה - העסק מתפרסם באתר למשך חודש<br>
+        ✅ בונים מוניטין - לקוחות ממליצים ומשתפים המלצות
+    </div>
+    
+    <h2>טופס רישום עסק - שלב 1</h2>
+    
+    <div class="section">
+        <h3>מייל בעל העסק <span class="required">*</span></h3>
+        <input type="text" placeholder="כתובת מייל">
+    </div>
+    
+    <div class="section">
+        <h3>פרטי העסק</h3>
+        <div class="field">
+            <label>שם העסק <span class="required">*</span></label>
+            <input type="text">
+        </div>
+        <div class="field">
+            <label>תיאור קצר <span class="required">*</span></label>
+            <input type="text">
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>מיקומים</h3>
+        <div class="grid">
+            <input type="text" placeholder="עיר">
+            <input type="text" placeholder="עיר">
+            <input type="text" placeholder="עיר">
+            <input type="text" placeholder="עיר">
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>כתובות העסק</h3>
+        <div class="grid3" style="margin-bottom: 5px;">
+            <input type="text" placeholder="עיר">
+            <input type="text" placeholder="רחוב">
+            <input type="text" placeholder="מספר">
+        </div>
+        <div class="grid3">
+            <input type="text" placeholder="עיר">
+            <input type="text" placeholder="רחוב">
+            <input type="text" placeholder="מספר">
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>קטגוריות</h3>
+        <div class="grid">
+            <input type="text">
+            <input type="text">
+            <input type="text">
+            <input type="text">
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>פרטי התקשרות</h3>
+        <div class="field">
+            <label>טלפון 1</label>
+            <input type="text">
+        </div>
+        <div class="field">
+            <label>טלפון 2</label>
+            <input type="text">
+        </div>
+        <div class="field">
+            <label>אתר אינטרנט</label>
+            <input type="text">
+        </div>
+        <div class="checkbox-label" style="margin-top: 8px;">
+            <input type="checkbox"> מעוניין לקבל פניות דרך האתר
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>מקור הגעה</h3>
+        <input type="text" placeholder="איך שמעת עלינו?">
+    </div>
+    
+    <div class="footer">
+        <p>תודה על הרישום! נזין את הפרטים למערכת ונעדכן אותך</p>
+        <p><strong>פרסום המונים</strong> | info@pirsum-hamonim.com</p>
+    </div>
+</body>
+</html>`;
+
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'טופס_רישום_עסק.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        
+        alert('✅ הקובץ הורד! עכשיו: פתח ב-Google Docs דרך File > Open > Upload');
+    };
+
     const handleUpdateRecipients = async (businessId, delta, isMonthly = true) => {
         try {
             const business = businesses.find(b => b.id === businessId);
@@ -1330,10 +1462,10 @@ export default function AdminPage() {
                     <p className="text-gray-600 mb-4">
                         מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
                     </p>
-                    <div className="flex gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <Button 
                             onClick={() => setShowAddBusinessDialog(true)}
-                            className="bg-purple-600 hover:bg-purple-700 flex-1"
+                            className="bg-purple-600 hover:bg-purple-700"
                         >
                             <Plus className="w-5 h-5 ml-2" />
                             הוסף עסק חדש
@@ -1341,10 +1473,18 @@ export default function AdminPage() {
                         <Button 
                             onClick={() => setShowPrintForm(true)}
                             variant="outline"
-                            className="border-purple-300 text-purple-700 hover:bg-purple-50 flex-1"
+                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
                         >
                             <FileText className="w-5 h-5 ml-2" />
-                            הורד טופס ריק להדפסה
+                            הורד טופס להדפסה
+                        </Button>
+                        <Button 
+                            onClick={handleExportToHTML}
+                            variant="outline"
+                            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                        >
+                            <FileDown className="w-5 h-5 ml-2" />
+                            ייצא ל-Google Docs
                         </Button>
                     </div>
                 </CardContent>
