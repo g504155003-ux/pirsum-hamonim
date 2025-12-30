@@ -852,7 +852,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     text-align: right;
                                 }
                             `}</style>
-                            <div className="border rounded-md" style={{ direction: 'rtl' }}>
+                            <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
                                 <ReactQuill
                                     theme="snow"
                                     value={formData.detailed_description}
