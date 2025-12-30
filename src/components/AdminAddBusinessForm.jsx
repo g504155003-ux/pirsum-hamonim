@@ -448,7 +448,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                                     text-align: right;
                                 }
                             `}</style>
-                            <div className="border rounded-md" style={{ direction: 'rtl' }}>
+                            <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
                                 <ReactQuill
                                     theme="snow"
                                     value={formData.detailed_description}
