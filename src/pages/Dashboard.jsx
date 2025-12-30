@@ -114,7 +114,9 @@ const StatusCard = ({ business }) => {
         <div className="bg-green-100 text-green-800 px-2 py-2 md:px-4 md:py-3 rounded-lg text-xs md:text-base font-semibold max-w-full overflow-hidden">
             <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
                 <CheckCircle className="h-4 w-4 md:h-6 md:w-6 flex-shrink-0" />
-                <span className="break-words">פעיל {daysRemaining}י׳</span>
+                <span className="break-words md:hidden">פעיל {daysRemaining}י׳</span>
+                <span className="hidden md:block break-words">פעיל {daysRemaining} ימים</span>
+                <span className="hidden md:block text-sm break-words">עד {format(monthEnd, 'd בMMMM yyyy', { locale: he })}</span>
             </div>
         </div>
     );
