@@ -4,8 +4,8 @@ import Contact from './pages/Contact';
 import Dashboard from './pages/Dashboard';
 import FAQ from './pages/FAQ';
 import Favorites from './pages/Favorites';
-import Home from './pages/Home';
 import Business from './pages/Business';
+import Home from './pages/Home';
 import __Layout from './Layout.jsx';
 
 
@@ -16,8 +16,8 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "FAQ": FAQ,
     "Favorites": Favorites,
-    "Home": Home,
     "Business": Business,
+    "Home": Home,
 }
 
 export const pagesConfig = {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ import AdminContactMessages from '@/components/AdminContactMessages';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
+import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -651,6 +652,7 @@ export default function AdminPage() {
     const [isSendingWarnings, setIsSendingWarnings] = useState(false);
     const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
     const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
+    const [showPrintForm, setShowPrintForm] = useState(false);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -1328,13 +1330,23 @@ export default function AdminPage() {
                     <p className="text-gray-600 mb-4">
                         מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
                     </p>
-                    <Button 
-                        onClick={() => setShowAddBusinessDialog(true)}
-                        className="bg-purple-600 hover:bg-purple-700 w-full"
-                    >
-                        <Plus className="w-5 h-5 ml-2" />
-                        הוסף עסק חדש
-                    </Button>
+                    <div className="flex gap-3">
+                        <Button 
+                            onClick={() => setShowAddBusinessDialog(true)}
+                            className="bg-purple-600 hover:bg-purple-700 flex-1"
+                        >
+                            <Plus className="w-5 h-5 ml-2" />
+                            הוסף עסק חדש
+                        </Button>
+                        <Button 
+                            onClick={() => setShowPrintForm(true)}
+                            variant="outline"
+                            className="border-purple-300 text-purple-700 hover:bg-purple-50 flex-1"
+                        >
+                            <FileText className="w-5 h-5 ml-2" />
+                            הורד טופס ריק להדפסה
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
 
@@ -1507,6 +1519,35 @@ export default function AdminPage() {
                             onSave={handleAddBusinessSave}
                             onCancel={() => setShowAddBusinessDialog(false)}
                         />
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={showPrintForm} onOpenChange={(open) => !open && setShowPrintForm(false)}>
+                <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>טופס רישום עסק להדפסה</DialogTitle>
+                        <DialogDescription>
+                            טופס ריק למילוי ידני. לחץ על "הדפס" כדי להדפיס או לשמור כ-PDF
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="mt-4">
+                        <BusinessRegistrationPrintForm />
+                        <div className="mt-6 flex justify-center gap-3 no-print">
+                            <Button 
+                                onClick={() => window.print()}
+                                className="bg-purple-600 hover:bg-purple-700"
+                            >
+                                <Printer className="w-5 h-5 ml-2" />
+                                הדפס טופס
+                            </Button>
+                            <Button 
+                                onClick={() => setShowPrintForm(false)}
+                                variant="outline"
+                            >
+                                סגור
+                            </Button>
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>
