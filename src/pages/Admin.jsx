@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -653,6 +653,7 @@ export default function AdminPage() {
     const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
     const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
     const [showPrintForm, setShowPrintForm] = useState(false);
+    const [isExportingToGoogleDocs, setIsExportingToGoogleDocs] = useState(false);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -1011,6 +1012,26 @@ export default function AdminPage() {
         setShowAddBusinessDialog(false);
     };
 
+    const handleExportToGoogleDocs = async () => {
+        try {
+            setIsExportingToGoogleDocs(true);
+            const { exportToGoogleDocs } = await import('@/functions/exportToGoogleDocs');
+            const result = await exportToGoogleDocs({});
+            
+            if (result.success && result.documentUrl) {
+                window.open(result.documentUrl, '_blank');
+                alert('✅ הטופס יוצא בהצלחה ל-Google Docs!');
+            } else {
+                throw new Error('Failed to export');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('❌ שגיאה בייצוא הטופס ל-Google Docs');
+        } finally {
+            setIsExportingToGoogleDocs(false);
+        }
+    };
+
     const handleUpdateRecipients = async (businessId, delta, isMonthly = true) => {
         try {
             const business = businesses.find(b => b.id === businessId);
@@ -1330,10 +1351,10 @@ export default function AdminPage() {
                     <p className="text-gray-600 mb-4">
                         מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
                     </p>
-                    <div className="flex gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <Button 
                             onClick={() => setShowAddBusinessDialog(true)}
-                            className="bg-purple-600 hover:bg-purple-700 flex-1"
+                            className="bg-purple-600 hover:bg-purple-700"
                         >
                             <Plus className="w-5 h-5 ml-2" />
                             הוסף עסק חדש
@@ -1341,10 +1362,23 @@ export default function AdminPage() {
                         <Button 
                             onClick={() => setShowPrintForm(true)}
                             variant="outline"
-                            className="border-purple-300 text-purple-700 hover:bg-purple-50 flex-1"
+                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
                         >
                             <FileText className="w-5 h-5 ml-2" />
-                            הורד טופס ריק להדפסה
+                            הורד טופס להדפסה
+                        </Button>
+                        <Button 
+                            onClick={handleExportToGoogleDocs}
+                            variant="outline"
+                            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                            disabled={isExportingToGoogleDocs}
+                        >
+                            {isExportingToGoogleDocs ? (
+                                <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                            ) : (
+                                <FileDown className="w-5 h-5 ml-2" />
+                            )}
+                            ייצא ל-Google Docs
                         </Button>
                     </div>
                 </CardContent>
