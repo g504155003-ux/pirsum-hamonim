@@ -57,33 +57,69 @@ export default function HeroSection() {
                 </motion.p>
 
                 {/* CTA Buttons */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
-                        <span className="text-white text-sm">בעל עסק?</span>
+                <motion.div 
+                    className="flex flex-col sm:flex-row items-center justify-center gap-3"
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.4 }}
+                >
+                    <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 shadow-2xl">
+                        <span 
+                            className="text-white text-sm font-semibold"
+                            style={{
+                                textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
+                            }}
+                        >
+                            בעל עסק?
+                        </span>
                         <Link to={createPageUrl("Dashboard")}>
-                            <button className="bg-yellow-400 hover:bg-yellow-300 text-purple-900 px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
+                            <motion.button 
+                                className="bg-yellow-400 hover:bg-yellow-300 text-purple-900 px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1 shadow-lg"
+                                whileHover={{ scale: 1.05, boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3)' }}
+                                whileTap={{ scale: 0.95 }}
+                                style={{
+                                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
+                                }}
+                            >
                                 הצטרף אלינו
                                 <ArrowLeft className="h-4 w-4" />
-                            </button>
+                            </motion.button>
                         </Link>
                     </div>
                     
                     <Link to={createPageUrl("About")}>
-                        <button className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 text-white px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1">
+                        <motion.button 
+                            className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 text-white px-4 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-1 shadow-lg"
+                            whileHover={{ scale: 1.05, boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)' }}
+                            whileTap={{ scale: 0.95 }}
+                            style={{
+                                textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
+                            }}
+                        >
                             <HelpCircle className="h-4 w-4" />
                             איך זה עובד?
-                        </button>
+                        </motion.button>
                     </Link>
-                </div>
+                </motion.div>
 
                 {/* Promo Badge */}
-                <div className="mt-4 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-purple-800 px-4 py-2 rounded-full font-bold text-xs md:text-sm shadow-lg">
+                <motion.div 
+                    className="mt-4 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-purple-800 px-4 py-2 rounded-full font-bold text-xs md:text-sm shadow-2xl"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.5 }}
+                    style={{
+                        boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(139, 92, 246, 0.3)'
+                    }}
+                >
                     <span className="flex h-2 w-2 relative">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                     </span>
-                    <span>🎁 100 העסקים הראשונים - 3 חודשים חינם! ואח"כ רק ב-13 ₪ לחודש</span>
-                </div>
+                    <span style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)' }}>
+                        🎁 100 העסקים הראשונים - 3 חודשים חינם! ואח"כ רק ב-13 ₪ לחודש
+                    </span>
+                </motion.div>
             </div>
         </div>
     );
