@@ -1213,6 +1213,8 @@ export default function AdminPage() {
             const monthEnd = addDays(monthStart, 30 + extraDays);
             const daysRemaining = differenceInDays(monthEnd, new Date());
             
+            const viewCount = business.view_count || 0;
+            
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
@@ -1225,6 +1227,11 @@ export default function AdminPage() {
                         <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
                             <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
                             <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                        </div>
+                        
+                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
+                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
                         <h3 style="color: #8b5cf6;">מה קורה אם לא אשלח פרסום?</h3>
@@ -1258,6 +1265,8 @@ export default function AdminPage() {
 
     const handleSendWarning2 = async (business) => {
         try {
+            const viewCount = business.view_count || 0;
+            
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
@@ -1270,6 +1279,11 @@ export default function AdminPage() {
                         <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
                             <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
                             <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                        </div>
+                        
+                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
+                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
                         <h3 style="color: #8b5cf6;">איך אני מחזיר את העסק לאוויר?</h3>
