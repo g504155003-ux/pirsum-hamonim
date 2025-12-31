@@ -189,15 +189,15 @@ export default function Layout({ children }) {
               </>
             )}
             
-            <div className="md:hidden">
+            <div className="md:hidden fixed bottom-6 right-4 z-40">
               {user ? (
                 <Popover>
                   <PopoverTrigger asChild>
-                    <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
+                    <button className="p-3 rounded-full bg-purple-600 text-white shadow-2xl hover:bg-purple-700 transition-all hover:scale-110">
                       <LayoutDashboard className="w-6 h-6" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-48 z-50" align="end">
+                  <PopoverContent className="w-48 z-50 mb-2" align="end" side="top">
                     <div className="flex flex-col gap-2">
                       <Link to={createPageUrl("Dashboard")}>
                         <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
@@ -217,7 +217,7 @@ export default function Layout({ children }) {
               ) : (
                 <button 
                   onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                  className="p-2.5 rounded-xl bg-purple-100 text-purple-600"
+                  className="p-3 rounded-full bg-purple-600 text-white shadow-2xl hover:bg-purple-700 transition-all hover:scale-110"
                 >
                   <LogIn className="w-6 h-6" />
                 </button>
