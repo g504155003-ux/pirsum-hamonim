@@ -15,23 +15,46 @@ export default function HeroSection() {
 
             <div className="relative z-10 px-6 py-10 md:py-14 text-center">
                 {/* Logo */}
-                <div className="mb-4">
+                <motion.div 
+                    className="mb-4"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.5 }}
+                >
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/cadeb50da_-removebg-preview.png" 
                         alt="פרסום המונים" 
-                        className="mx-auto h-24 md:h-32 object-contain drop-shadow-xl"
+                        className="mx-auto h-24 md:h-32 object-contain drop-shadow-2xl"
                     />
-                </div>
+                </motion.div>
 
                 {/* Headline */}
-                <h1 className="text-2xl md:text-4xl font-black text-white mb-3">
+                <motion.h1 
+                    className="text-2xl md:text-4xl font-black text-white mb-3"
+                    style={{
+                        textShadow: '0 4px 8px rgba(0, 0, 0, 0.3), 0 8px 16px rgba(0, 0, 0, 0.2), 0 0 30px rgba(255, 255, 255, 0.1)',
+                        transform: 'perspective(500px) rotateX(2deg)',
+                        letterSpacing: '0.02em'
+                    }}
+                    initial={{ y: -20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                >
                     מאגר עסקים ונותני שירות למגזר החרדי
-                </h1>
+                </motion.h1>
 
                 {/* Subtitle */}
-                <p className="text-base md:text-lg text-purple-100 max-w-xl mx-auto mb-6">
+                <motion.p 
+                    className="text-base md:text-lg text-purple-100 max-w-xl mx-auto mb-6"
+                    style={{
+                        textShadow: '0 2px 6px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2)'
+                    }}
+                    initial={{ y: -10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                >
                     מחפשים בעלי מקצוע מהקהילה? כאן תמצאו עסקים ונותני שירות איכותיים במקום אחד
-                </p>
+                </motion.p>
 
                 {/* CTA Buttons */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
