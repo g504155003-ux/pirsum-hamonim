@@ -297,25 +297,23 @@ export default function Dashboard() {
             const userBusinesses = await base44.entities.Business.filter({ owner_email: currentUser.email }, '-created_date');
             const businessesArray = Array.isArray(userBusinesses) ? userBusinesses : [];
             
-            // חיפוש עסק טיוטה (לא מאושר וללא מספיק זיכויים)
-            const draft = businessesArray.find(b => 
+            // חיפוש עסק טיוטה יחיד (לא מאושר וללא מספיק זיכויים)
+            const foundDraft = businessesArray.find(b => 
                 !b.is_active && (b.current_month_recipients_count || 0) < 7
             );
             
-            setDraftBusiness(draft || null);
+            setDraftBusiness(foundDraft || null);
             
-            // רק עסקים שכבר מאושרים או שיש להם מספיק זיכויים
-            const completedBusinesses = businessesArray.filter(b => 
-                b.is_active || (b.current_month_recipients_count || 0) >= 7
-            );
+            // כל שאר העסקים (שאינם הטיוטה שנמצאה) - כולל עסקים מאושרים, לא פעילים, וכו'
+            const otherBusinesses = businessesArray.filter(b => b.id !== (foundDraft ? foundDraft.id : null));
             
-            setBusinesses(completedBusinesses);
+            setBusinesses(otherBusinesses);
             
             // בדוק ושלח התראות אם נדרש
-            await checkAndSendWarnings(completedBusinesses, currentUser.email);
+            await checkAndSendWarnings(otherBusinesses, currentUser.email);
             
-            // פתח את האשף אוטומטית רק אם אין טיוטה ואין עסקים שהושלמו
-            if (!draft && completedBusinesses.length === 0) {
+            // פתח את האשף אוטומטית רק אם אין למשתמש אף עסק (לא טיוטות ולא אחרים)
+            if (businessesArray.length === 0) {
                 setShowNewBusinessWizard(true);
             }
         } catch (err) {
@@ -331,12 +329,12 @@ export default function Dashboard() {
     }, [loadData]);
 
     const handleBusinessSaved = (savedBusiness) => {
-        // אם העסק שהיה טיוטה עכשיו הגיע ל-7+ זיכויים (או הפך לפעיל), הוא כבר לא טיוטה
-        if ((savedBusiness.current_month_recipients_count || 0) >= 7) { 
+        // אם העסק שהיה טיוטה עכשיו הגיע ל-7+ זיכויים או הפך לפעיל, הוא כבר לא טיוטה
+        if ((savedBusiness.current_month_recipients_count || 0) >= 7 || savedBusiness.is_active) { 
             setDraftBusiness(null); // נקה את הטיוטה
             setShowNewBusinessWizard(false); // סגור את האשף אם היה פתוח לטיוטה
             
-            // עדכן את רשימת העסקים שהושלמו/אושר
+            // עדכן את רשימת העסקים
             setBusinesses(prevBusinesses => {
                 const index = prevBusinesses.findIndex(b => b.id === savedBusiness.id);
                 if (index > -1) {
@@ -348,7 +346,7 @@ export default function Dashboard() {
                 }
             });
         } else {
-            // אם עדיין אין מספיק זיכויים, זה נשאר עסק טיוטה
+            // אם עדיין אין מספיק זיכויים ולא מאושר, זה נשאר עסק טיוטה
             setDraftBusiness(savedBusiness);
         }
     };
@@ -437,7 +435,6 @@ export default function Dashboard() {
                                     </Button>
                                     <Button 
                                         onClick={() => {
-                                            setDraftBusiness(null);
                                             setShowNewBusinessWizard(true);
                                         }}
                                         variant="outline"
@@ -485,8 +482,8 @@ export default function Dashboard() {
                     businesses={businesses}
                     onSave={handleBusinessSaved} 
                     onCancel={() => {
-                        // אם יש עסקים שהושלמו או יש טיוטה שעדיין לא הגיעה ל-7 זיכויים, אפשר לבטל את האשף
-                        if (businesses.length > 0 || (draftBusiness && (draftBusiness.current_month_recipients_count || 0) < 7)) {
+                        // אם ישנם עסקים כלשהם (לא רק טיוטה), סגור את האשף
+                        if (businesses.length > 0 || draftBusiness) {
                             setShowNewBusinessWizard(false);
                         }
                     }}
