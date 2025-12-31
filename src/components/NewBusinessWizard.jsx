@@ -99,6 +99,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 // יצירת טיוטה חדשה
                 const draftData = {
                     ...data,
+                    owner_email: user.email,
                     is_active: false,
                     current_month_recipients_count: 0,
                     total_recipients_sent: 0,
