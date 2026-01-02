@@ -75,9 +75,27 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
 // קומפוננטה פנימית להצגת גלריית תמונות במסך מלא
 const FullscreenGallery = ({ images, startIndex, onClose }) => {
     const [currentIndex, setCurrentIndex] = useState(startIndex);
+    const [loadedImages, setLoadedImages] = useState(new Set([startIndex]));
 
     const goToPrevious = useCallback(() => setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1)), [images.length]);
     const goToNext = useCallback(() => setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1)), [images.length]);
+    
+    // טעינה מוקדמת של התמונות הסמוכות
+    React.useEffect(() => {
+        const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
+        const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+        
+        // טען את התמונות הסמוכות בצורה אסינכרונית
+        [nextIndex, prevIndex].forEach(index => {
+            if (!loadedImages.has(index)) {
+                const img = new Image();
+                img.src = images[index];
+                img.onload = () => {
+                    setLoadedImages(prev => new Set([...prev, index]));
+                };
+            }
+        });
+    }, [currentIndex, images, loadedImages]);
     
     // סגירה עם מקש Escape
     React.useEffect(() => {
@@ -99,7 +117,12 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-black/30 p-2 rounded-full"><ChevronRight size={32} /></button>
 
             <div className="w-full h-full flex items-center justify-center">
-                 <img src={images[currentIndex]} alt="fullscreen" className="max-w-full max-h-full object-contain" />
+                 <img 
+                    src={images[currentIndex]} 
+                    alt="fullscreen" 
+                    className="max-w-full max-h-full object-contain"
+                    fetchPriority="high"
+                 />
             </div>
         </div>
     );
@@ -194,7 +217,13 @@ export default function BusinessDetails({ business, onBack }) {
                             >
                                 {mainImage ? (
                                     <>
-                                        <img src={mainImage} alt={effectiveBusiness.name} className="w-full h-full object-cover" />
+                                        <img 
+                                            src={mainImage} 
+                                            alt={effectiveBusiness.name} 
+                                            className="w-full h-full object-cover"
+                                            loading="eager"
+                                            fetchPriority="high"
+                                        />
                                         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                             <Maximize className="text-white" size={32} />
                                         </div>
@@ -211,7 +240,12 @@ export default function BusinessDetails({ business, onBack }) {
                                             className="h-14 bg-gray-100 rounded-md border overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
                                             onClick={() => openGallery(index + 1)}
                                         >
-                                            <img src={img} alt={`thumbnail ${index+1}`} className="w-full h-full object-cover" />
+                                            <img 
+                                                src={img} 
+                                                alt={`thumbnail ${index+1}`} 
+                                                className="w-full h-full object-cover"
+                                                loading="lazy"
+                                            />
                                         </div>
                                     ))}
                                 </div>
