@@ -160,7 +160,22 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
         const uploadedUrls = [...formData.image_urls];
         for (const file of files) {
             try {
-                const result = await base44.integrations.Core.UploadFile({ file });
+                // יצירת FormData לשליחת הקובץ לפונקציית האופטימיזציה
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                // קריאה לפונקציית האופטימיזציה
+                const response = await fetch('/api/functions/optimizeImage', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Image optimization failed');
+                }
+                
+                const result = await response.json();
                 uploadedUrls.push(result.file_url);
             } catch (err) {
                 console.error("Upload failed", err);
