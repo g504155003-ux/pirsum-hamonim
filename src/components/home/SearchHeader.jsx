@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, X, ChevronDown, Check } from 'lucide-react';
+import { Search, X, ChevronDown, Check, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +28,9 @@ export default function SearchHeader({
     selectedCities = [],
     selectedCategories = [],
     onCityToggle,
-    onCategoryToggle
+    onCategoryToggle,
+    showNewOnly = false,
+    onToggleNewOnly
 }) {
     const [citySearchTerm, setCitySearchTerm] = useState('');
     const [categorySearchTerm, setCategorySearchTerm] = useState('');
@@ -44,7 +46,7 @@ export default function SearchHeader({
     return (
         <div className="space-y-3">
             {/* All Filters in One Row on Desktop, Two Rows on Mobile */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {/* Search Input */}
                 <div className="relative">
                     <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -157,6 +159,16 @@ export default function SearchHeader({
                     </PopoverContent>
                 </Popover>
 
+                {/* New This Week Button */}
+                <Button
+                    variant={showNewOnly ? "default" : "outline"}
+                    className={`whitespace-nowrap h-12 ${showNewOnly ? 'bg-green-600 hover:bg-green-700 text-white' : 'border-gray-300'}`}
+                    onClick={onToggleNewOnly}
+                >
+                    <Sparkles className="w-4 h-4 ml-2" />
+                    חדשים משבוע
+                </Button>
+
                 {/* Sort Dropdown */}
                 <Select value={sortOption} onValueChange={onSortChange}>
                     <SelectTrigger className="w-full h-12 border-gray-300 rounded-xl">
@@ -172,7 +184,7 @@ export default function SearchHeader({
             </div>
             
             {/* Active Filters Display */}
-            {(selectedCities.length > 0 || selectedCategories.length > 0) && (
+            {(selectedCities.length > 0 || selectedCategories.length > 0 || showNewOnly) && (
                 <div className="flex flex-wrap gap-2">
                     {selectedCities.map((city) => (
                         <Badge
@@ -194,6 +206,16 @@ export default function SearchHeader({
                             {category} ✕
                         </Badge>
                     ))}
+                    {showNewOnly && (
+                        <Badge
+                            variant="secondary"
+                            className="cursor-pointer hover:bg-red-100 bg-green-100 text-green-800"
+                            onClick={onToggleNewOnly}
+                        >
+                            <Sparkles className="w-3 h-3 ml-1" />
+                            חדשים משבוע ✕
+                        </Badge>
+                    )}
                 </div>
             )}
         </div>
