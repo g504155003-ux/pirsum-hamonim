@@ -166,7 +166,7 @@ export default function SearchHeader({
                     onClick={onToggleNewOnly}
                 >
                     <Sparkles className="w-4 h-4 ml-2" />
-                    חדשים משבוע
+                    חדשים מהשבוע
                 </Button>
 
                 {/* Sort Dropdown */}
@@ -213,7 +213,7 @@ export default function SearchHeader({
                             onClick={onToggleNewOnly}
                         >
                             <Sparkles className="w-3 h-3 ml-1" />
-                            חדשים משבוע ✕
+                            חדשים מהשבוע ✕
                         </Badge>
                     )}
                 </div>
