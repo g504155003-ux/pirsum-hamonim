@@ -29,6 +29,7 @@ export default function HomePage() {
     const [allCities, setAllCities] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [sortOption, setSortOption] = useState('recipients');
+    const [showNewOnly, setShowNewOnly] = useState(false);
     const [showScrollButton, setShowScrollButton] = useState(false);
     const [showFloatingFooter, setShowFloatingFooter] = useState(false);
     const [showTopButton, setShowTopButton] = useState(false);
@@ -158,6 +159,17 @@ export default function HomePage() {
             });
         }
 
+        // סינון עסקים חדשים משבוע האחרון
+        if (showNewOnly) {
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            filtered = filtered.filter(business => {
+                if (!business || !business.created_date) return false;
+                const createdDate = new Date(business.created_date);
+                return createdDate >= sevenDaysAgo;
+            });
+        }
+
         switch (sortOption) {
             case 'recipients':
                 return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
@@ -174,7 +186,7 @@ export default function HomePage() {
             default:
                 return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
         }
-    }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption, recommendationCounts]);
+    }, [businesses, searchTerm, selectedCities, selectedCategories, sortOption, recommendationCounts, showNewOnly]);
 
 
 
@@ -199,9 +211,10 @@ export default function HomePage() {
         setSelectedCities([]);
         setSelectedCategories([]);
         setSortOption('recipients');
+        setShowNewOnly(false);
     };
 
-    const hasActiveFilters = selectedCities.length > 0 || selectedCategories.length > 0 || searchTerm;
+    const hasActiveFilters = selectedCities.length > 0 || selectedCategories.length > 0 || searchTerm || showNewOnly;
 
     // מעקב אחרי גלילה להצגת כפתורי הגישה המהירה
     useEffect(() => {
@@ -302,6 +315,8 @@ export default function HomePage() {
                         selectedCategories={selectedCategories}
                         onCityToggle={handleCityToggle}
                         onCategoryToggle={handleCategoryToggle}
+                        showNewOnly={showNewOnly}
+                        onToggleNewOnly={() => setShowNewOnly(!showNewOnly)}
                     />
                     
                     {/* Results indicator */}
