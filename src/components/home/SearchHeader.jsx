@@ -50,7 +50,7 @@ export default function SearchHeader({
                 {/* New This Week Button */}
                 <Button
                     variant={showNewOnly ? "default" : "outline"}
-                    className={`whitespace-nowrap h-12 ${showNewOnly ? 'bg-green-600 hover:bg-green-700 text-white' : 'border-green-300 text-green-700 hover:bg-green-50'}`}
+                    className={`whitespace-nowrap h-12 ${showNewOnly ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100'}`}
                     onClick={onToggleNewOnly}
                 >
                     <Sparkles className="w-4 h-4 ml-2" />
