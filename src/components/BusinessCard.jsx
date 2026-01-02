@@ -77,6 +77,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                             src={mainImage} 
                             alt={business.name || 'עסק'} 
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
                         />
                     ) : (
                         <Building className="w-16 h-16 text-purple-400" />
