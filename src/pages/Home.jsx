@@ -127,13 +127,24 @@ export default function HomePage() {
 
         if (searchTerm && searchTerm.trim() !== '') {
             const term = searchTerm.trim().toLowerCase();
-            filtered = filtered.filter(business => {
-                if (!business) return false;
+            filtered = filtered.map(business => {
+                if (!business) return business;
                 const name = typeof business.name === 'string' ? business.name.toLowerCase() : '';
                 const description = typeof business.description === 'string' ? business.description.toLowerCase() : '';
                 const detailedDescription = typeof business.detailed_description === 'string' ? business.detailed_description.toLowerCase() : '';
-                return name.includes(term) || description.includes(term) || detailedDescription.includes(term);
-            });
+
+                const foundInName = name.includes(term);
+                const foundInDescription = description.includes(term);
+                const foundInDetailed = detailedDescription.includes(term);
+
+                if (foundInName || foundInDescription || foundInDetailed) {
+                    return {
+                        ...business,
+                        _searchFoundInDetailed: foundInDetailed && !foundInName && !foundInDescription
+                    };
+                }
+                return null;
+            }).filter(b => b !== null);
         }
 
         if (Array.isArray(selectedCities) && selectedCities.length > 0) {
