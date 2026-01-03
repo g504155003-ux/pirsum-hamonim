@@ -878,7 +878,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     white-space: pre-wrap;
                                     word-wrap: break-word;
                                     overflow-wrap: break-word;
-                                    max-width: 100%;
+                                    max-width: calc(100% - 30px);
+                                    max-height: 180px;
+                                    overflow: hidden;
+                                    display: block;
                                 }
                             `}</style>
                             <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
