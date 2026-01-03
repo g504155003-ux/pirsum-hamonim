@@ -124,6 +124,12 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
             </CardHeader>
             
             <div className="p-6 flex flex-col flex-1">
+                {business._searchFoundInDetailed && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                        <span className="text-xs text-blue-800 font-medium">נמצא במידע מפורט בדף העסק</span>
+                    </div>
+                )}
                 <div className="flex flex-wrap gap-2 mb-4">
                     {categories.slice(0, 3).map((category, index) => (
                         <Badge key={index} className="bg-purple-100 text-purple-700 hover:bg-purple-200 text-xs font-semibold px-3 py-1 rounded-full">
