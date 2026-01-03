@@ -41,7 +41,7 @@ const StatusCard = ({ business }) => {
                 <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-2 md:px-4 md:py-3 rounded-lg shadow-lg max-w-full overflow-hidden">
                     <div className="flex flex-col items-center gap-1 md:gap-2 text-center">
                         <AlertCircle className="h-4 w-4 md:h-6 md:w-6 animate-pulse flex-shrink-0" />
-                        <span className="font-bold text-xs md:text-base break-words">ממתין לאישור</span>
+                        <span className="font-bold text-xs md:text-base break-words">ממתין לאישור המנהל</span>
                     </div>
                 </div>
             );
