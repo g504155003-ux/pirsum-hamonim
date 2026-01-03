@@ -872,6 +872,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 .ql-editor p {
                                     text-align: right;
                                 }
+                                .ql-editor.ql-blank::before {
+                                    right: 15px;
+                                    left: 15px;
+                                    white-space: pre-wrap;
+                                    word-wrap: break-word;
+                                    overflow-wrap: break-word;
+                                    max-width: 100%;
+                                }
                             `}</style>
                             <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
                                 <ReactQuill
