@@ -575,20 +575,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     {!showHelpRequest && !helpSubmitSuccess && (
                         <Card className="mb-6 border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
                             <CardContent className="pt-6">
-                                <div className="flex items-start gap-4">
+                                <div className="flex flex-col md:flex-row items-start gap-4">
                                     <div className="bg-blue-500 p-3 rounded-full flex-shrink-0">
                                         <PhoneCall className="w-6 h-6 text-white" />
                                     </div>
-                                    <div className="flex-1">
-                                        <h3 className="text-xl font-bold text-blue-900 mb-2">צריכים עזרה במילוי הטופס?</h3>
-                                        <p className="text-blue-800 mb-4">הצוות שלנו ישמח לעזור לכם באופן אישי! השאירו פרטים ונחזור אליכם בטלפון בזמן שנוח לכם.</p>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="text-lg md:text-xl font-bold text-blue-900 mb-2 break-words">צריכים עזרה במילוי הטופס?</h3>
+                                        <p className="text-sm md:text-base text-blue-800 mb-4 break-words">הצוות שלנו ישמח לעזור לכם באופן אישי! השאירו פרטים ונחזור אליכם בטלפון בזמן שנוח לכם.</p>
                                         <Button
                                             type="button"
                                             onClick={() => setShowHelpRequest(true)}
-                                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold w-full md:w-auto text-sm md:text-base"
                                         >
-                                            <PhoneCall className="w-5 h-5 ml-2" />
-                                            כן, אשמח לעזרה טלפונית
+                                            <PhoneCall className="w-4 h-4 md:w-5 md:h-5 ml-2" />
+                                            <span className="break-words">כן, אשמח לעזרה טלפונית</span>
                                         </Button>
                                     </div>
                                 </div>
