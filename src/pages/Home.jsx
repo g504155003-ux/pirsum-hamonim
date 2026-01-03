@@ -131,7 +131,8 @@ export default function HomePage() {
                 if (!business) return false;
                 const name = typeof business.name === 'string' ? business.name.toLowerCase() : '';
                 const description = typeof business.description === 'string' ? business.description.toLowerCase() : '';
-                return name.includes(term) || description.includes(term);
+                const detailedDescription = typeof business.detailed_description === 'string' ? business.detailed_description.toLowerCase() : '';
+                return name.includes(term) || description.includes(term) || detailedDescription.includes(term);
             });
         }
 
