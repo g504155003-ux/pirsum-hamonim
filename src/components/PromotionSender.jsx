@@ -340,41 +340,27 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     };
 
     const handleExistingBusinessSubmit = async (validEmails) => {
-        // בדיקה אם החודש הנוכחי הסתיים
-        const monthEndDate = getMonthEndDate();
-        const hasMonthEnded = monthEndDate && new Date() > monthEndDate;
-        
-        let currentCredits, remainingNeeded;
-        
-        if (hasMonthEnded) {
-            // החודש הסתיים - מתחילים חודש חדש
-            currentCredits = 0;
-            remainingNeeded = MINIMUM_RECIPIENTS;
-        } else {
-            // החודש עדיין פעיל
-            currentCredits = business?.current_month_recipients_count || 0;
-            remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
-        }
-        
+        const currentCredits = business?.current_month_recipients_count || 0;
+        const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
         const creditsFromThisBatch = Math.min(validEmails.length, remainingNeeded);
         const extraCount = Math.max(0, validEmails.length - creditsFromThisBatch);
         
         if (extraCount > 0 && !business.promotion_choice_locked) {
-            setExtraRecipientsChoice({ validEmails, extraCount, creditsFromThisBatch, hasMonthEnded });
+            setExtraRecipientsChoice({ validEmails, extraCount, creditsFromThisBatch });
             setShowChoiceDialog(true);
             return;
         }
 
-        await sendPromotionEmails(validEmails, 'count_as_credit', hasMonthEnded);
+        await sendPromotionEmails(validEmails, 'count_as_credit');
     };
 
     const handleChoiceConfirm = async (choice) => {
         setShowChoiceDialog(false);
-        await sendPromotionEmails(extraRecipientsChoice.validEmails, choice, extraRecipientsChoice.hasMonthEnded);
+        await sendPromotionEmails(extraRecipientsChoice.validEmails, choice);
         setExtraRecipientsChoice(null);
     };
 
-    const sendPromotionEmails = async (validEmails, extraChoice, hasMonthEnded = false) => {
+    const sendPromotionEmails = async (validEmails, extraChoice) => {
         setIsLoading(true);
         setError('');
         setEmailStatuses({});
@@ -572,16 +558,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 return;
             }
 
-            // חישוב זיכויים - אם החודש הסתיים, מתחילים מחדש
-            let currentCredits, remainingNeeded;
-            
-            if (hasMonthEnded) {
-                currentCredits = 0;
-                remainingNeeded = MINIMUM_RECIPIENTS;
-            } else {
-                currentCredits = business?.current_month_recipients_count || 0;
-                remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
-            }
+            // חישוב זיכויים רק לפי מיילים מוצלחים
+            const currentCredits = business?.current_month_recipients_count || 0;
+            const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
             
             let creditsToAdd = Math.min(successCount, remainingNeeded);
             let recipientsForPromotion = 0;
@@ -595,8 +574,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 } else if (extraChoice === 'save_for_next') {
                     recipientsToSave = extraCount;
                 } else {
-                    // אין בחירה מפורשת - כל הנמענים העודפים ישמרו לחודש הבא
-                    recipientsToSave = extraCount;
+                    creditsToAdd = successCount;
                 }
             }
 
@@ -609,43 +587,23 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             const updatedHistory = [...getRecipientsHistory(), ...newHistory];
 
-            // חישוב מצטבר של חודשי פרסום
-            // סה"כ נמענים זמינים = נוכחיים + שמורים + חדשים שנשלחו
-            const totalAvailableRecipients = (business.current_month_recipients_count || 0) + 
-                                            (business.saved_recipients_for_next_month || 0) + 
-                                            successCount;
-            
-            // כמה חודשים מלאים (כפולות של 7) נצברו?
-            const fullMonthsEarned = Math.floor(totalAvailableRecipients / MINIMUM_RECIPIENTS);
-            
-            // נמענים שנשארו (לא הספיקו לחודש נוסף)
-            const remainingRecipients = totalAvailableRecipients % MINIMUM_RECIPIENTS;
-            
-            // חישוב תאריך סיום הפרסום החדש
-            let newExpiryDate;
-            if (!business.current_month_start_date || hasMonthEnded) {
-                // עסק חדש או חודש שנגמר - מתחילים מהיום
-                const baseDate = new Date(today);
-                baseDate.setDate(baseDate.getDate() + (fullMonthsEarned * 30));
-                newExpiryDate = baseDate.toISOString().split('T')[0];
-            } else {
-                // עסק קיים - מוסיפים חודשים לתאריך הקיים
-                const existingExpiry = new Date(business.current_month_start_date);
-                existingExpiry.setDate(existingExpiry.getDate() + (fullMonthsEarned * 30));
-                newExpiryDate = existingExpiry.toISOString().split('T')[0];
-            }
+            const newMonthRecipients = currentCredits + creditsToAdd;
+            const currentSaved = business.saved_recipients_for_next_month || 0;
             
             const updateData = {
                 recipients_history: updatedHistory,
-                current_month_start_date: newExpiryDate, // זה כעת תאריך הסיום!
-                current_month_recipients_count: remainingRecipients,
+                current_month_recipients_count: newMonthRecipients,
                 total_recipients_sent: (business.total_recipients_sent || 0) + successCount,
                 promotion_recipients_count: (business.promotion_recipients_count || 0) + recipientsForPromotion,
-                saved_recipients_for_next_month: 0 // מאפסים כי הכל שוקלל
+                saved_recipients_for_next_month: currentSaved + recipientsToSave
             };
 
             if (extraChoice === 'use_now' && extraCount > 0) {
                 updateData.promotion_choice_locked = true;
+            }
+
+            if (!business.current_month_start_date) {
+                updateData.current_month_start_date = today;
             }
 
             const updatedBusiness = await base44.entities.Business.update(business.id, updateData);
@@ -686,8 +644,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const getMonthEndDate = () => {
         if (!business?.current_month_start_date) return null;
-        // current_month_start_date הוא כעת תאריך הסיום
-        return new Date(business.current_month_start_date);
+        const startDate = new Date(business.current_month_start_date);
+        const savedRecipients = business.saved_recipients_for_next_month || 0;
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        return addDays(startDate, 30 + extraDays);
     };
 
     const getDaysRemaining = () => {
