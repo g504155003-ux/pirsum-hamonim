@@ -660,15 +660,43 @@ export default function AdminPage() {
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
             
+            // תיקון חד-פעמי: המרת עסקים ישנים לפורמט החדש
+            const fixedBusinesses = await Promise.all(businessesArray.map(async (b) => {
+                // בדוק אם העסק צריך המרה: יש לו current_month_start_date ו-saved_recipients_for_next_month
+                if (b.current_month_start_date && (b.saved_recipients_for_next_month || 0) > 0) {
+                    // חישוב מצטבר: סה"כ נמענים זמינים
+                    const totalRecipients = (b.current_month_recipients_count || 0) + (b.saved_recipients_for_next_month || 0);
+                    const fullMonthsEarned = Math.floor(totalRecipients / 7);
+                    const remainingRecipients = totalRecipients % 7;
+                    
+                    // הוספת החודשים לתאריך הקיים
+                    const existingDate = new Date(b.current_month_start_date);
+                    existingDate.setDate(existingDate.getDate() + (fullMonthsEarned * 30));
+                    
+                    try {
+                        const updated = await base44.entities.Business.update(b.id, {
+                            current_month_start_date: existingDate.toISOString().split('T')[0],
+                            current_month_recipients_count: remainingRecipients,
+                            saved_recipients_for_next_month: 0,
+                        });
+                        return updated;
+                    } catch (err) {
+                        console.error(`Failed to update business ${b.id}:`, err);
+                        return b;
+                    }
+                }
+                return b;
+            }));
+            
             // בדיקת מקור הגעה עבור כל עסק
-            const enrichedBusinesses = businessesArray.map(business => {
+            const enrichedBusinesses = fixedBusinesses.map(business => {
                 const ownerEmail = business.created_by;
                 
                 // בדיקה אם הגיע מהזמנה
                 const fromInvite = invitesArray.some(invite => invite.email === ownerEmail);
                 
                 // בדיקה אם הגיע ממייל פרסומי של עסק אחר
-                const fromPromotion = businessesArray.some(otherBusiness => 
+                const fromPromotion = fixedBusinesses.some(otherBusiness => 
                     otherBusiness.id !== business.id && 
                     Array.isArray(otherBusiness.recipients_history) &&
                     otherBusiness.recipients_history.some(recipient => recipient.email === ownerEmail)
