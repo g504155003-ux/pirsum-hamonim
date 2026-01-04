@@ -17,22 +17,97 @@ const clearBusinessIdAndNavigate = (navigate) => {
 };
 
 export default function Layout({ children }) {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [user, setUser] = useState(null);
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // גלילה לראש העמוד בכל מעבר בין דפים
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    // PWA Manifest Setup
+    useEffect(() => {
+      const manifest = {
+        name: "פרסום המונים - לעסקים חרדיים",
+        short_name: "פרסום המונים",
+        description: "מפרסמים ומתפרסמים - קהילת פרסום חרדית",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#8b5cf6",
+        orientation: "portrait",
+        dir: "rtl",
+        lang: "he",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%238b5cf6'/%3E%3Ctext x='100' y='120' font-size='100' text-anchor='middle' fill='white'%3E🚀%3C/text%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          },
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%238b5cf6'/%3E%3Ctext x='256' y='320' font-size='280' text-anchor='middle' fill='white'%3E🚀%3C/text%3E%3C/svg%3E",
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
 
-  useEffect(() => {
-    base44.auth.me()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setIsCheckingAuth(false));
-  }, [location.pathname]);
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestURL = URL.createObjectURL(manifestBlob);
+
+      let link = document.querySelector('link[rel="manifest"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'manifest';
+        document.head.appendChild(link);
+      }
+      link.href = manifestURL;
+
+      // Add PWA meta tags
+      const metaTags = [
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-title', content: 'פרסום המונים' },
+        { name: 'theme-color', content: '#8b5cf6' },
+        { name: 'msapplication-TileColor', content: '#8b5cf6' },
+        { name: 'msapplication-tap-highlight', content: 'no' }
+      ];
+
+      metaTags.forEach(({ name, content }) => {
+        let meta = document.querySelector(`meta[name="${name}"]`);
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = name;
+          document.head.appendChild(meta);
+        }
+        meta.content = content;
+      });
+
+      // Add apple touch icon
+      let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+      if (!appleIcon) {
+        appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        document.head.appendChild(appleIcon);
+      }
+      appleIcon.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%238b5cf6' rx='40'/%3E%3Ctext x='90' y='115' font-size='90' text-anchor='middle' fill='white'%3E🚀%3C/text%3E%3C/svg%3E";
+
+      return () => {
+        URL.revokeObjectURL(manifestURL);
+      };
+    }, []);
+
+    // גלילה לראש העמוד בכל מעבר בין דפים
+    useEffect(() => {
+      window.scrollTo(0, 0);
+    }, [location.pathname]);
+
+    useEffect(() => {
+      base44.auth.me()
+        .then(setUser)
+        .catch(() => setUser(null))
+        .finally(() => setIsCheckingAuth(false));
+    }, [location.pathname]);
 
   const navItems = [
     { name: "עמוד הבית", path: createPageUrl("Home"), icon: Home },
