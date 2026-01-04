@@ -162,22 +162,27 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
             <CardFooter className="p-6 pt-0 mt-auto">
                 <div className="w-full space-y-3">
                     {pdfFiles.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {pdfFiles.map((pdf, index) => (
-                                <Button
-                                    key={index}
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`);
-                                    }}
-                                    className="border-blue-300 text-blue-700 hover:bg-blue-50"
-                                >
-                                    <FileText className="w-4 h-4 ml-1" />
-                                    {pdf.name || `קובץ ${index + 1}`}
-                                </Button>
-                            ))}
+                        <div className="bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-300 rounded-xl p-3 space-y-2">
+                            <div className="flex items-center gap-2 mb-2">
+                                <FileText className="w-5 h-5 text-orange-600" />
+                                <span className="text-sm font-bold text-orange-900">קטלוגים וספרים זמינים:</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {pdfFiles.map((pdf, index) => (
+                                    <Button
+                                        key={index}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`);
+                                        }}
+                                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold shadow-lg hover:shadow-xl transition-all duration-300 border-0"
+                                        size="sm"
+                                    >
+                                        <FileText className="w-4 h-4 ml-1" />
+                                        {pdf.name || `קובץ ${index + 1}`}
+                                    </Button>
+                                ))}
+                            </div>
                         </div>
                     )}
                     
