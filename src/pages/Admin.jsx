@@ -143,12 +143,8 @@ function AdminBusinessList({
         if (!business.is_active) return { type: 'pending', text: 'ממתין לאישור' };
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
-        const monthStart = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
-
-        // כל 7 נמענים שמורים = 30 ימים נוספים
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
-        const monthEnd = addDays(monthStart, 30 + extraDays);
+        // current_month_start_date הוא כעת תאריך הסיום
+        const monthEnd = new Date(business.current_month_start_date);
         const daysRemaining = differenceInDays(monthEnd, new Date());
         
         if (daysRemaining <= 0) {
@@ -841,14 +837,21 @@ export default function AdminPage() {
             const existingHistory = businessToApprove?.recipients_history || [];
             const combinedHistory = [...existingHistory, ...newHistory];
             
+            // חישוב תאריך סיום מצטבר
+            const fullMonthsEarned = Math.floor(pendingRecipientsCount / 7);
+            const remainingRecipients = pendingRecipientsCount % 7;
+            const expiryDate = new Date(today);
+            expiryDate.setDate(expiryDate.getDate() + (fullMonthsEarned * 30));
+            
             // עדכון העסק לסטטוס מאושר
             await base44.entities.Business.update(businessId, { 
                 is_active: true,
-                current_month_start_date: today,
-                current_month_recipients_count: pendingRecipientsCount,
+                current_month_start_date: expiryDate.toISOString().split('T')[0], // תאריך סיום
+                current_month_recipients_count: remainingRecipients,
                 total_recipients_sent: pendingRecipientsCount,
                 recipients_history: combinedHistory,
-                pending_recipients_to_send: [] // מנקה את הרשימה אחרי השליחה
+                pending_recipients_to_send: [], // מנקה את הרשימה אחרי השליחה
+                saved_recipients_for_next_month: 0
             });
             
             // שליחת המיילים הפרסומיים לנמענים (אם יש)
@@ -1183,15 +1186,15 @@ export default function AdminPage() {
             
             // אם העסק פעיל אבל פג תוקפו והגענו ל-7 מיילים - אפס את התאריך ואת ההתראות
             if (business.is_active && newCount >= 7 && business.current_month_start_date) {
-                const monthStart = new Date(business.current_month_start_date);
-                const savedRecipients = business.saved_recipients_for_next_month || 0;
-                const extraDays = Math.floor(savedRecipients / 7) * 30;
-                const monthEnd = addDays(monthStart, 30 + extraDays);
+                // current_month_start_date הוא כעת תאריך הסיום
+                const monthEnd = new Date(business.current_month_start_date);
                 const daysRemaining = differenceInDays(monthEnd, new Date());
                 
-                // אם העסק פג תוקפו, אפס את תאריך ההתחלה והתראות
+                // אם העסק פג תוקפו, אפס את תאריך הסיום והתראות
                 if (daysRemaining <= 0) {
-                    updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+                    const today = new Date();
+                    today.setDate(today.getDate() + 30);
+                    updateData.current_month_start_date = today.toISOString().split('T')[0];
                     updateData.last_warning_sent_date = null;
                     updateData.last_warning_type = null;
                 }
@@ -1207,10 +1210,8 @@ export default function AdminPage() {
 
     const handleSendWarning1 = async (business) => {
         try {
-            const monthStart = new Date(business.current_month_start_date);
-            const savedRecipients = business.saved_recipients_for_next_month || 0;
-            const extraDays = Math.floor(savedRecipients / 7) * 30;
-            const monthEnd = addDays(monthStart, 30 + extraDays);
+            // current_month_start_date הוא כעת תאריך הסיום
+            const monthEnd = new Date(business.current_month_start_date);
             const daysRemaining = differenceInDays(monthEnd, new Date());
             
             const viewCount = business.view_count || 0;
@@ -1327,8 +1328,9 @@ export default function AdminPage() {
         
         // קבע אם זה עסק שממתין לאישור או עסק פעיל שפג תוקפו
         const isPending = !business.is_active;
+        // current_month_start_date הוא כעת תאריך הסיום
         const isExpired = business.is_active && business.current_month_start_date && 
-                          differenceInDays(addDays(new Date(business.current_month_start_date), 30), new Date()) <= 0;
+                          differenceInDays(new Date(business.current_month_start_date), new Date()) <= 0;
         
         let subject, body;
         
@@ -1526,20 +1528,16 @@ export default function AdminPage() {
                     {(() => {
                         const needWarning1 = activeBusinesses.filter(b => {
                             if (!b.current_month_start_date) return false;
-                            const monthStart = new Date(b.current_month_start_date);
-                            const savedRecipients = b.saved_recipients_for_next_month || 0;
-                            const extraDays = Math.floor(savedRecipients / 7) * 30;
-                            const monthEnd = addDays(monthStart, 30 + extraDays);
+                            // current_month_start_date הוא כעת תאריך הסיום
+                            const monthEnd = new Date(b.current_month_start_date);
                             const daysRemaining = differenceInDays(monthEnd, new Date());
                             return daysRemaining > 0 && daysRemaining <= 3;
                         });
                         
                         const needWarning2 = activeBusinesses.filter(b => {
                             if (!b.current_month_start_date) return false;
-                            const monthStart = new Date(b.current_month_start_date);
-                            const savedRecipients = b.saved_recipients_for_next_month || 0;
-                            const extraDays = Math.floor(savedRecipients / 7) * 30;
-                            const monthEnd = addDays(monthStart, 30 + extraDays);
+                            // current_month_start_date הוא כעת תאריך הסיום
+                            const monthEnd = new Date(b.current_month_start_date);
                             const daysRemaining = differenceInDays(monthEnd, new Date());
                             return daysRemaining <= 0;
                         });
