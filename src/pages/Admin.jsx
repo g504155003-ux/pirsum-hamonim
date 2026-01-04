@@ -662,20 +662,34 @@ export default function AdminPage() {
             
             // תיקון חד-פעמי: המרת עסקים ישנים לפורמט החדש
             const fixedBusinesses = await Promise.all(businessesArray.map(async (b) => {
-                // בדוק אם העסק צריך המרה: יש לו current_month_start_date ו-saved_recipients_for_next_month
-                if (b.current_month_start_date && (b.saved_recipients_for_next_month || 0) > 0) {
+                // רק עסקים פעילים עם תאריך התחלה צריכים המרה
+                if (!b.is_active || !b.current_month_start_date) {
+                    return b;
+                }
+                
+                // בדוק אם התאריך הנוכחי הוא בעבר (כלומר, זה תאריך התחלה ישן, לא תאריך סיום)
+                const currentDate = new Date(b.current_month_start_date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                currentDate.setHours(0, 0, 0, 0);
+                
+                // אם התאריך הנוכחי הוא יותר מ-40 ימים בעבר, זה ברור שזה תאריך התחלה, לא סיום
+                const daysSinceDate = differenceInDays(today, currentDate);
+                
+                // אם יש saved_recipients_for_next_month > 0 או שהתאריך רחוק בעבר, צריך המרה
+                if ((b.saved_recipients_for_next_month || 0) > 0 || daysSinceDate > 40) {
                     // חישוב מצטבר: סה"כ נמענים זמינים
                     const totalRecipients = (b.current_month_recipients_count || 0) + (b.saved_recipients_for_next_month || 0);
                     const fullMonthsEarned = Math.floor(totalRecipients / 7);
                     const remainingRecipients = totalRecipients % 7;
                     
-                    // הוספת החודשים לתאריך הקיים
-                    const existingDate = new Date(b.current_month_start_date);
-                    existingDate.setDate(existingDate.getDate() + (fullMonthsEarned * 30));
+                    // חשב את תאריך הסיום החדש מתאריך ההתחלה הישן
+                    const newEndDate = new Date(b.current_month_start_date);
+                    newEndDate.setDate(newEndDate.getDate() + (fullMonthsEarned * 30) + 30); // +30 לחודש הראשון
                     
                     try {
                         const updated = await base44.entities.Business.update(b.id, {
-                            current_month_start_date: existingDate.toISOString().split('T')[0],
+                            current_month_start_date: newEndDate.toISOString().split('T')[0],
                             current_month_recipients_count: remainingRecipients,
                             saved_recipients_for_next_month: 0,
                         });
@@ -685,6 +699,7 @@ export default function AdminPage() {
                         return b;
                     }
                 }
+                
                 return b;
             }));
             
