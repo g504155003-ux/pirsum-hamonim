@@ -45,7 +45,7 @@ export default function PdfViewer() {
                             <div className="flex gap-2">
                                 <Button
                                     variant="ghost"
-                                    onClick={() => window.open(pdfUrl, '_blank')}
+                                    onClick={() => window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}`, '_blank')}
                                     className="text-white hover:bg-white/20"
                                     title="פתח בחלון חדש"
                                 >
