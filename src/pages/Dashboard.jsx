@@ -80,13 +80,8 @@ const StatusCard = ({ business }) => {
         );
         }
 
-    // עסק מאושר ופעיל - חישוב תאריך פקיעה כולל נמענים שמורים
-    const monthStart = new Date(business.current_month_start_date);
-    const savedRecipients = business.saved_recipients_for_next_month || 0;
-    
-    // כל 7 נמענים שמורים = 30 ימים נוספים
-    const extraDays = Math.floor(savedRecipients / 7) * 30;
-    const monthEnd = addDays(monthStart, 30 + extraDays);
+    // עסק מאושר ופעיל - current_month_start_date הוא כעת תאריך הסיום
+    const monthEnd = new Date(business.current_month_start_date);
     const daysRemaining = differenceInDays(monthEnd, new Date());
 
     if (daysRemaining <= 0) {
@@ -175,10 +170,8 @@ const checkAndSendWarnings = async (businesses, userEmail) => {
         // דלג על עסקים לא מאושרים או ללא תאריך התחלה
         if (!business.is_active || !business.current_month_start_date) continue;
         
-        const monthStart = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
-        const monthEnd = addDays(monthStart, 30 + extraDays);
+        // current_month_start_date הוא כעת תאריך הסיום
+        const monthEnd = new Date(business.current_month_start_date);
         const daysRemaining = differenceInDays(monthEnd, now);
         
         // בדוק אם התראה כבר נשלחה היום
