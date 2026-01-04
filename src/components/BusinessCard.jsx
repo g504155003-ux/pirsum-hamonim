@@ -16,10 +16,10 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
         setIsFavorite(favorites.includes(business.id));
     }, [business.id]);
 
-    // פונקציה לפתיחת PDF בכרטיסייה חדשה
-    const openPdfInNewTab = (pdfUrl, pdfName) => {
-        const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
-        window.open(viewerUrl, '_blank');
+    // פונקציה לניווט לעמוד צפייה ב-PDF
+    const viewPdf = (pdfUrl, pdfName) => {
+        const url = `${createPageUrl('PdfViewer')}?url=${encodeURIComponent(pdfUrl)}&name=${encodeURIComponent(pdfName)}&business=${encodeURIComponent(business.name)}`;
+        navigate(url);
     };
 
     // טיפול בלחיצה על לב
@@ -173,7 +173,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
                                         key={index}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`);
+                                            viewPdf(pdf.url, pdf.name || `קובץ ${index + 1}`);
                                         }}
                                         className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold shadow-lg hover:shadow-xl transition-all duration-300 border-0"
                                         size="sm"
