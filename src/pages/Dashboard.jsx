@@ -300,10 +300,37 @@ export default function Dashboard() {
             // כל שאר העסקים (שאינם הטיוטה שנמצאה) - כולל עסקים מאושרים, לא פעילים, וכו'
             const otherBusinesses = businessesArray.filter(b => b.id !== (foundDraft ? foundDraft.id : null));
             
-            setBusinesses(otherBusinesses);
+            // תיקון חד-פעמי: המרת עסקים ישנים לפורמט החדש
+            const fixedBusinesses = await Promise.all(otherBusinesses.map(async (b) => {
+                if (b.current_month_start_date && (b.saved_recipients_for_next_month || 0) > 0) {
+                    // חישוב מצטבר: סה"כ נמענים זמינים
+                    const totalRecipients = (b.current_month_recipients_count || 0) + (b.saved_recipients_for_next_month || 0);
+                    const fullMonthsEarned = Math.floor(totalRecipients / 7);
+                    const remainingRecipients = totalRecipients % 7;
+                    
+                    // הוספת החודשים לתאריך הקיים
+                    const existingExpiry = new Date(b.current_month_start_date);
+                    existingExpiry.setDate(existingExpiry.getDate() + (fullMonthsEarned * 30));
+                    
+                    try {
+                        const updated = await base44.entities.Business.update(b.id, {
+                            current_month_start_date: existingExpiry.toISOString().split('T')[0],
+                            current_month_recipients_count: remainingRecipients,
+                            saved_recipients_for_next_month: 0,
+                        });
+                        return updated;
+                    } catch (err) {
+                        console.error(`Failed to update business ${b.id}:`, err);
+                        return b;
+                    }
+                }
+                return b;
+            }));
+            
+            setBusinesses(fixedBusinesses);
             
             // בדוק ושלח התראות אם נדרש
-            await checkAndSendWarnings(otherBusinesses, currentUser.email);
+            await checkAndSendWarnings(fixedBusinesses, currentUser.email);
             
             // פתח את האשף אוטומטית רק אם אין למשתמש אף עסק (לא טיוטות ולא אחרים)
             if (businessesArray.length === 0) {
