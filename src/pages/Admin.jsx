@@ -660,36 +660,34 @@ export default function AdminPage() {
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
             
-            // תיקון חד-פעמי: המרת עסקים ישנים לפורמט החדש
+            // תיקון חד-פעמי: חישוב מחדש של תאריכי סיום לפי תאריך יצירה
             const fixedBusinesses = await Promise.all(businessesArray.map(async (b) => {
-                // רק עסקים פעילים עם תאריך התחלה צריכים המרה
-                if (!b.is_active || !b.current_month_start_date) {
+                // רק עסקים פעילים שיש להם נמענים צריכים חישוב
+                if (!b.is_active || !b.total_recipients_sent || b.total_recipients_sent < 7) {
                     return b;
                 }
                 
-                // בדוק אם התאריך הנוכחי הוא בעבר (כלומר, זה תאריך התחלה ישן, לא תאריך סיום)
-                const currentDate = new Date(b.current_month_start_date);
+                // חשב כמה חודשים זכה העסק לפי סה"כ הנמענים ששלח
+                const fullMonthsEarned = Math.floor(b.total_recipients_sent / 7);
+                const remainingRecipients = b.total_recipients_sent % 7;
+                
+                // תאריך הסיום = תאריך יצירה + (מספר חודשים * 30 ימים)
+                const createdDate = new Date(b.created_date);
+                const endDate = new Date(createdDate);
+                endDate.setDate(endDate.getDate() + (fullMonthsEarned * 30));
+                
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                currentDate.setHours(0, 0, 0, 0);
+                endDate.setHours(0, 0, 0, 0);
                 
-                // אם התאריך הנוכחי הוא יותר מ-40 ימים בעבר, זה ברור שזה תאריך התחלה, לא סיום
-                const daysSinceDate = differenceInDays(today, currentDate);
+                // בדוק אם צריך לעדכן - רק אם current_month_start_date שונה מהתאריך המחושב
+                const currentEndDateStr = b.current_month_start_date;
+                const calculatedEndDateStr = endDate.toISOString().split('T')[0];
                 
-                // אם יש saved_recipients_for_next_month > 0 או שהתאריך רחוק בעבר, צריך המרה
-                if ((b.saved_recipients_for_next_month || 0) > 0 || daysSinceDate > 40) {
-                    // חישוב מצטבר: סה"כ נמענים זמינים
-                    const totalRecipients = (b.current_month_recipients_count || 0) + (b.saved_recipients_for_next_month || 0);
-                    const fullMonthsEarned = Math.floor(totalRecipients / 7);
-                    const remainingRecipients = totalRecipients % 7;
-                    
-                    // חשב את תאריך הסיום החדש מתאריך ההתחלה הישן
-                    const newEndDate = new Date(b.current_month_start_date);
-                    newEndDate.setDate(newEndDate.getDate() + (fullMonthsEarned * 30) + 30); // +30 לחודש הראשון
-                    
+                if (!currentEndDateStr || currentEndDateStr !== calculatedEndDateStr || b.saved_recipients_for_next_month > 0) {
                     try {
                         const updated = await base44.entities.Business.update(b.id, {
-                            current_month_start_date: newEndDate.toISOString().split('T')[0],
+                            current_month_start_date: calculatedEndDateStr,
                             current_month_recipients_count: remainingRecipients,
                             saved_recipients_for_next_month: 0,
                         });
