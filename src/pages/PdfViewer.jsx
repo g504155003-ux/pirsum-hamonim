@@ -75,7 +75,7 @@ export default function PdfViewer() {
                     </div>
 
                     {/* PDF Viewer */}
-                    <div className="relative w-full bg-gray-100" style={{ height: 'calc(100vh - 250px)', minHeight: '500px' }}>
+                    <div className="relative w-full bg-gray-100" style={{ height: 'calc(100vh - 200px)', minHeight: '800px' }}>
                         {isLoading && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10">
                                 <Loader2 className="w-12 h-12 animate-spin text-orange-500 mb-4" />
