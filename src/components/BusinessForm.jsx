@@ -357,12 +357,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             return;
         }
         
-        if (!formData.description || formData.description.trim() === '') {
-            setError('השדה "תיאור העסק" הוא שדה חובה ויש למלא אותו');
-            setIsLoading(false);
-            return;
-        }
-        
         // Filter out addresses that don't have a city or street defined
         const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
         
@@ -825,7 +819,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-2">
-                                <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) <span className="text-red-500">*</span></Label>
+                                <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק)</Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
