@@ -44,7 +44,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         pdf_files: business?.pdf_files || [],
         website_url: business?.website_url || '',
         phone_numbers: business?.phone_numbers || [''],
-        accept_contact_from_website: business?.accept_contact_from_website || false
+        accept_contact_from_website: business?.accept_contact_from_website ?? true
     });
     const [availableCategories, setAvailableCategories] = useState([]);
     const [newCategoryName, setNewCategoryName] = useState('');
