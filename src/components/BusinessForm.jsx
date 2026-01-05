@@ -33,18 +33,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     const draft = loadDraft();
     
-    const [formData, setFormData] = useState(draft || {
-        name: business?.name || '',
-        description: business?.description || '',
-        detailed_description: business?.detailed_description || '',
-        locations: business?.locations || [],
-        addresses: business?.addresses || [],
-        categories: business?.categories || [],
-        image_urls: business?.image_urls || [],
-        pdf_files: business?.pdf_files || [],
-        website_url: business?.website_url || '',
-        phone_numbers: business?.phone_numbers || [''],
-        accept_contact_from_website: business?.accept_contact_from_website ?? true
+    const [formData, setFormData] = useState({
+        name: draft?.name || business?.name || '',
+        description: draft?.description || business?.description || '',
+        detailed_description: draft?.detailed_description || business?.detailed_description || '',
+        locations: draft?.locations || business?.locations || [],
+        addresses: draft?.addresses || business?.addresses || [],
+        categories: draft?.categories || business?.categories || [],
+        image_urls: draft?.image_urls || business?.image_urls || [],
+        pdf_files: draft?.pdf_files || business?.pdf_files || [],
+        website_url: draft?.website_url || business?.website_url || '',
+        phone_numbers: draft?.phone_numbers || business?.phone_numbers || [''],
+        accept_contact_from_website: draft?.accept_contact_from_website ?? business?.accept_contact_from_website ?? true
     });
     const [availableCategories, setAvailableCategories] = useState([]);
     const [newCategoryName, setNewCategoryName] = useState('');
