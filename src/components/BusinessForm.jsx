@@ -819,7 +819,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-2">
-                                <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק)</Label>
+                                <Label htmlFor="description">תיאור העסק (תיאור קצר שיוצג בכרטיס העסק) - לא חובה</Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -838,7 +838,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-2">
-                                <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק</Label>
+                                <Label htmlFor="detailed_description">מידע ותיאור מפורט של העסק - לא חובה</Label>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -899,7 +899,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <MapPinned className="w-5 h-5 text-purple-600" />
-                            <CardTitle>מיקומים</CardTitle>
+                            <CardTitle>מיקומים - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -937,7 +937,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-purple-600" />
-                            <CardTitle>כתובות העסק</CardTitle>
+                            <CardTitle>כתובות העסק - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -1048,7 +1048,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <Tag className="w-5 h-5 text-purple-600" />
-                            <CardTitle>קטגוריות</CardTitle>
+                            <CardTitle>קטגוריות - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -1133,7 +1133,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <ImageIcon className="w-5 h-5 text-purple-600" />
-                            <CardTitle>תמונות העסק</CardTitle>
+                            <CardTitle>תמונות העסק - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -1180,7 +1180,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <FileText className="w-5 h-5 text-purple-600" />
-                            <CardTitle>קטלוגים וספרים (PDF)</CardTitle>
+                            <CardTitle>קטלוגים וספרים (PDF) - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -1265,7 +1265,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <Phone className="w-5 h-5 text-purple-600" />
-                            <CardTitle>פרטי התקשרות</CardTitle>
+                            <CardTitle>פרטי התקשרות - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
@@ -1325,7 +1325,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             <Info className="w-5 h-5 text-purple-600" />
-                            <CardTitle>נשמח לדעת איך הגעת למיזם</CardTitle>
+                            <CardTitle>נשמח לדעת איך הגעת למיזם - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
