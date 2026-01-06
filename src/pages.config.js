@@ -1,24 +1,24 @@
 import About from './pages/About';
+import Admin from './pages/Admin';
 import Business from './pages/Business';
 import Contact from './pages/Contact';
+import Dashboard from './pages/Dashboard';
 import FAQ from './pages/FAQ';
 import Favorites from './pages/Favorites';
 import Home from './pages/Home';
-import Admin from './pages/Admin';
-import Dashboard from './pages/Dashboard';
 import PdfViewer from './pages/PdfViewer';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "About": About,
+    "Admin": Admin,
     "Business": Business,
     "Contact": Contact,
+    "Dashboard": Dashboard,
     "FAQ": FAQ,
     "Favorites": Favorites,
     "Home": Home,
-    "Admin": Admin,
-    "Dashboard": Dashboard,
     "PdfViewer": PdfViewer,
 }
 
