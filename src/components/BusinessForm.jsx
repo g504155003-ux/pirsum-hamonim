@@ -1157,7 +1157,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="p-4 border-dashed border-2 rounded-lg">
                             {(formData.image_urls || []).map((url, index) => (
                                 <div key={index} className="flex items-center gap-2 p-2 mb-2 bg-gray-50 rounded border">
-                                    <img src={url} alt="thumbnail" className="w-16 h-16 object-cover rounded" />
+                                    <img src={url} alt="thumbnail" className="w-16 h-16 object-cover rounded" loading="lazy" />
                                     <p className="flex-grow text-xs truncate text-gray-500">{`תמונה ${index + 1}`}</p>
                                     <div className="flex gap-1">
                                         <Button type="button" variant="ghost" size="icon" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
