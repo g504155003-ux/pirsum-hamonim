@@ -524,7 +524,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         to: email,
                         subject: emailSubject,
                         html: emailBody,
-                        from_name: business.name,
+                        from_name: `${business.name}, ${user.email} דרך`,
                         reply_to: user.email
                     });
 
