@@ -288,12 +288,19 @@ export default function AccessibilityMenu() {
             <style>{`
                 /* ניגודיות גבוהה */
                 .high-contrast {
-                    filter: contrast(1.5);
+                    background-color: white !important;
                 }
                 .high-contrast * {
-                    background-color: white !important;
                     color: black !important;
                     border-color: black !important;
+                }
+                .high-contrast button,
+                .high-contrast .bg-purple-600,
+                .high-contrast .bg-purple-500,
+                .high-contrast .bg-gradient-to-r,
+                .high-contrast [class*="bg-"] {
+                    background-color: black !important;
+                    color: white !important;
                 }
                 .high-contrast img {
                     filter: grayscale(100%) contrast(1.2);
