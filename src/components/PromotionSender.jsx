@@ -370,7 +370,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
 
-            const businessUrl = `${window.location.origin}${createPageUrl("Home")}?businessId=${business.id}`;
+            const createBusinessSlug = (name) => {
+                if (!name) return 'business';
+                return name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FF\w-]/g, '');
+            };
+            const slug = createBusinessSlug(business.name);
+            const businessUrl = `${window.location.origin}${createPageUrl("Business")}?id=${business.id}&name=${encodeURIComponent(slug)}`;
             const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
             const emailResults = {};
