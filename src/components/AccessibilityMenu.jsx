@@ -116,7 +116,7 @@ export default function AccessibilityMenu() {
                     className="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-2xl hover:shadow-blue-500/50 transition-all"
                     aria-label="תפריט נגישות"
                 >
-                    <Accessibility className="w-7 h-7 text-white" />
+                    <Accessibility className="w-10 h-10 text-white" />
                 </Button>
             </motion.div>
 
