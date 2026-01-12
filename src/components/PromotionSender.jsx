@@ -463,7 +463,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         emailBody = `
                             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                                 <h2 style="color: #8b5cf6;">שלום!</h2>
-                                <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                                <p>${business.name} חושב/ת שהעסק שלו יכול לעניין אותך:</p>
                                 
                                 <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white;">
                                     ${businessImage ? `
@@ -483,6 +483,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                         לחץ כאן לצפייה בעסק
                                     </a>
                                 </div>
+                                
+                                <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 20px 0;">
+                                    העסק ${business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
+                                </p>
                                 
                                 <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
                                     <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
