@@ -309,6 +309,13 @@ export default function AccessibilityMenu() {
                     border: 2px solid #000000 !important;
                 }
                 
+                /* טקסט בתוך כפתורים - לבן תמיד */
+                .high-contrast button *,
+                .high-contrast a *,
+                .high-contrast [role="button"] * {
+                    color: #ffffff !important;
+                }
+                
                 .high-contrast button:hover,
                 .high-contrast a:hover {
                     background: #333333 !important;
