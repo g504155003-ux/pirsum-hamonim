@@ -236,6 +236,11 @@ export default function Layout({ children }) {
               <>
                 {user ? (
                   <div className="hidden md:flex items-center gap-3">
+                    <Link to={createPageUrl("Dashboard")}>
+                      <button className="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold">
+                        פרסם עסק
+                      </button>
+                    </Link>
                     <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-xl">
                       <UserIcon className="w-4 h-4 text-purple-600" />
                       <span className="text-sm font-semibold text-purple-600">{user.full_name}</span>
