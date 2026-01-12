@@ -288,22 +288,28 @@ export default function AccessibilityMenu() {
             <style>{`
                 /* ניגודיות גבוהה */
                 .high-contrast {
-                    background-color: white !important;
+                    background-color: #ffffff !important;
                 }
-                .high-contrast * {
-                    color: black !important;
-                    border-color: black !important;
+                .high-contrast *:not(button):not([role="button"]):not(a) {
+                    background-color: #ffffff !important;
+                    color: #000000 !important;
                 }
                 .high-contrast button,
-                .high-contrast .bg-purple-600,
-                .high-contrast .bg-purple-500,
-                .high-contrast .bg-gradient-to-r,
-                .high-contrast [class*="bg-"] {
-                    background-color: black !important;
-                    color: white !important;
+                .high-contrast [role="button"],
+                .high-contrast a {
+                    background-color: #000000 !important;
+                    color: #ffffff !important;
+                    border: 2px solid #000000 !important;
+                }
+                .high-contrast button:hover,
+                .high-contrast a:hover {
+                    background-color: #333333 !important;
                 }
                 .high-contrast img {
                     filter: grayscale(100%) contrast(1.2);
+                }
+                .high-contrast * {
+                    border-color: #000000 !important;
                 }
 
                 /* פונט לדיסלקטים */
