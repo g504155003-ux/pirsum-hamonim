@@ -484,9 +484,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     </a>
                                 </div>
                                 
-                                <p style="text-align: center; color: #6b7280; font-size: 14px; margin: 20px 0;">
-                                    העסק ${business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
-                                </p>
+                                <div style="background-color: #e0e7ff; border: 2px solid #8b5cf6; border-radius: 12px; padding: 16px; margin: 20px 0; text-align: center;">
+                                    <p style="color: #5b21b6; font-size: 16px; font-weight: bold; margin: 0; line-height: 1.5;">
+                                        העסק ${business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
+                                    </p>
+                                </div>
                                 
                                 <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
                                     <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>

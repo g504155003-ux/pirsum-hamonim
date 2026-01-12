@@ -107,9 +107,11 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                     </a>
                                 </div>
                                 
-                                <p style={{ textAlign: 'center', color: '#6b7280', fontSize: '14px', margin: '20px 0' }}>
-                                    העסק {business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
-                                </p>
+                                <div style={{ backgroundColor: '#e0e7ff', border: '2px solid #8b5cf6', borderRadius: '12px', padding: '16px', margin: '20px 0', textAlign: 'center' }}>
+                                    <p style={{ color: '#5b21b6', fontSize: '16px', fontWeight: 'bold', margin: 0, lineHeight: 1.5 }}>
+                                        העסק {business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
+                                    </p>
+                                </div>
                                 
                                 <div style={{ backgroundColor: '#f3f4f6', borderRadius: '12px', padding: '20px', margin: '24px 0' }}>
                                     <h4 style={{ color: '#4b5563', marginTop: 0 }}>💡 מה זה "פרסום המונים"?</h4>
