@@ -5,7 +5,12 @@ import { createPageUrl } from '@/utils';
 export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion' }) {
     if (!business || !user) return null;
 
-    const businessUrl = `${window.location.origin}${createPageUrl("Home")}?businessId=${business.id}`;
+    const createBusinessSlug = (name) => {
+        if (!name) return 'business';
+        return name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FF\w-]/g, '');
+    };
+    const slug = createBusinessSlug(business.name);
+    const businessUrl = `${window.location.origin}${createPageUrl("Business")}?id=${business.id}&name=${encodeURIComponent(slug)}`;
     const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
     return (
@@ -81,7 +86,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                         ) : (
                             <>
                                 <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום!</h2>
-                                <p>{business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                                <p>{business.name} חושב/ת שהעסק שלו יכול לעניין אותך:</p>
                                 
                                 <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', borderRadius: '16px', padding: '24px', margin: '24px 0', color: 'white' }}>
                                     {businessImage && (
@@ -101,6 +106,10 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                         לחץ כאן לצפייה בעסק
                                     </a>
                                 </div>
+                                
+                                <p style={{ textAlign: 'center', color: '#6b7280', fontSize: '14px', margin: '20px 0' }}>
+                                    העסק {business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
+                                </p>
                                 
                                 <div style={{ backgroundColor: '#f3f4f6', borderRadius: '12px', padding: '20px', margin: '24px 0' }}>
                                     <h4 style={{ color: '#4b5563', marginTop: 0 }}>💡 מה זה "פרסום המונים"?</h4>
