@@ -109,14 +109,14 @@ export default function AccessibilityMenu() {
             <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                className="fixed right-6 top-1/2 -translate-y-1/2 z-50"
+                className="fixed right-2 top-1/2 -translate-y-1/2 z-50"
             >
                 <Button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-2xl hover:shadow-blue-500/50 transition-all p-0"
+                    className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-2xl hover:shadow-blue-500/50 transition-all p-1"
                     aria-label="תפריט נגישות"
                 >
-                    <Accessibility className="w-12 h-12 text-white" strokeWidth={2.5} />
+                    <Accessibility className="w-full h-full text-white" strokeWidth={2.5} />
                 </Button>
             </motion.div>
 
