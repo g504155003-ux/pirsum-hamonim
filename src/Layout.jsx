@@ -8,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import AccessibilityMenu from "@/components/AccessibilityMenu";
 
 const clearBusinessIdAndNavigate = (navigate) => {
   const url = new URL(window.location.href);
@@ -115,7 +116,8 @@ export default function Layout({ children }) {
   ];
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 font-sans flex flex-col">
+      <div dir="rtl" className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 font-sans flex flex-col">
+        <AccessibilityMenu />
       <style>{`
         :root {
           --primary-purple: #8b5cf6;
