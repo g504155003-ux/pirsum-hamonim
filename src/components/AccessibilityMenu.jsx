@@ -286,61 +286,62 @@ export default function AccessibilityMenu() {
 
             {/* CSS גלובלי */}
             <style>{`
-                /* ניגודיות גבוהה - כללים חזקים מאוד */
-                .high-contrast * {
+                /* ניגודיות גבוהה */
+                .high-contrast {
                     background-color: #ffffff !important;
-                    background-image: none !important;
-                    background: #ffffff !important;
-                    color: #000000 !important;
-                    border-color: #000000 !important;
-                    box-shadow: none !important;
                 }
                 
-                /* כפתורים, קישורים ואלמנטים אינטראקטיביים - שחור עם טקסט לבן */
+                /* טקסט - שחור */
+                .high-contrast,
+                .high-contrast * {
+                    color: #000000 !important;
+                }
+                
+                /* רקעים - לבן עם גבול */
+                .high-contrast div,
+                .high-contrast section,
+                .high-contrast header,
+                .high-contrast footer,
+                .high-contrast main,
+                .high-contrast nav,
+                .high-contrast aside {
+                    background-color: #ffffff !important;
+                    background-image: none !important;
+                    border-color: #000000 !important;
+                }
+                
+                /* כרטיסים ומיכלים */
+                .high-contrast [class*="card"],
+                .high-contrast [class*="bg-"] {
+                    background-color: #ffffff !important;
+                    background-image: none !important;
+                    border: 2px solid #000000 !important;
+                }
+                
+                /* כפתורים וקישורים - שחור */
                 .high-contrast button,
-                .high-contrast a,
                 .high-contrast [role="button"],
-                .high-contrast input[type="submit"],
-                .high-contrast input[type="button"] {
+                .high-contrast a {
                     background-color: #000000 !important;
                     background-image: none !important;
-                    background: #000000 !important;
                     color: #ffffff !important;
                     border: 2px solid #000000 !important;
                 }
                 
                 .high-contrast button:hover,
                 .high-contrast a:hover {
-                    background: #333333 !important;
                     background-color: #333333 !important;
                 }
                 
-                /* שדות קלט */
-                .high-contrast input,
-                .high-contrast textarea,
-                .high-contrast select {
-                    background: #ffffff !important;
-                    background-color: #ffffff !important;
-                    color: #000000 !important;
-                    border: 2px solid #000000 !important;
-                }
-                
-                /* תמונות וסמלים */
+                /* תמונות */
                 .high-contrast img {
-                    filter: grayscale(100%) contrast(1.5);
+                    filter: grayscale(100%) contrast(1.2);
                     border: 2px solid #000000 !important;
                 }
                 
+                /* אייקונים */
                 .high-contrast svg {
-                    filter: invert(0);
-                }
-                
-                /* גרדיאנטים */
-                .high-contrast [class*="gradient"],
-                .high-contrast [class*="bg-gradient"] {
-                    background: #ffffff !important;
-                    background-color: #ffffff !important;
-                    background-image: none !important;
+                    color: currentColor !important;
                 }
 
                 /* פונט לדיסלקטים */
