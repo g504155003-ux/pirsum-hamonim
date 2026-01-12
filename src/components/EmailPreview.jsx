@@ -185,9 +185,9 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                     
                     {/* Email Preview */}
                     <div className="flex-1">
-                <div dir="rtl" style={{ fontFamily: 'Arial, sans-serif', textAlign: 'right', lineHeight: 1.6 }}>
-                    <div style={{ background: '#f9fafb', padding: '20px', borderRadius: '8px' }}>
-                        {emailType === 'recommendation' ? (
+                        <div dir="rtl" style={{ fontFamily: 'Arial, sans-serif', textAlign: 'right', lineHeight: 1.6 }}>
+                            <div style={{ background: '#f9fafb', padding: '20px', borderRadius: '8px' }}>
+                                {emailType === 'recommendation' ? (
                             <>
                                 <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום יקר/ה!</h2>
                                 <p>אני בעל/ת העסק <strong>{business.name}</strong>.</p>
@@ -334,8 +334,9 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                     אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את {business.name}.
                                 </p>
                             </>
-                        )}
-                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </DialogContent>
