@@ -67,7 +67,7 @@ export default function BusinessCard({ business, onViewBusiness, recommendationC
 
     return (
         <Card 
-            className="card-modern h-full overflow-visible group cursor-pointer flex flex-col"
+            className="card-modern h-full overflow-visible group cursor-pointer flex flex-col border-4 border-purple-300 hover:border-purple-500 transition-all duration-300"
             onClick={handleViewBusiness}
         >
             <CardHeader className="p-0">
