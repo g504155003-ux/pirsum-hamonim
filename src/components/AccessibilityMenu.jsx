@@ -109,7 +109,7 @@ export default function AccessibilityMenu() {
             <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                className="fixed bottom-6 left-6 z-50"
+                className="fixed right-6 top-1/2 -translate-y-1/2 z-50"
             >
                 <Button
                     onClick={() => setIsOpen(!isOpen)}
@@ -135,11 +135,11 @@ export default function AccessibilityMenu() {
                         
                         {/* פאנל צדדי */}
                         <motion.div
-                            initial={{ x: '-100%' }}
+                            initial={{ x: '100%' }}
                             animate={{ x: 0 }}
-                            exit={{ x: '-100%' }}
+                            exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 25 }}
-                            className="fixed left-0 top-0 bottom-0 w-80 bg-white shadow-2xl z-50 overflow-y-auto"
+                            className="fixed right-0 top-0 bottom-0 w-80 bg-white shadow-2xl z-50 overflow-y-auto"
                             dir="rtl"
                         >
                             <div className="p-6 space-y-6">
