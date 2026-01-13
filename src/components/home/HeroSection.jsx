@@ -129,7 +129,7 @@ export default function HeroSection() {
                     transition={{ duration: 0.8, delay: 0.7 }}
                 >
                     <p className="text-yellow-300 text-lg md:text-xl font-black" style={{ textShadow: '0 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(234, 179, 8, 0.3)' }}>
-                        👇 גלול למטה לצפייה בעסקים 👇
+                           גלול למטה לצפייה בעסקים
                     </p>
                     <motion.div
                         animate={{ y: [0, 12, 0] }}
