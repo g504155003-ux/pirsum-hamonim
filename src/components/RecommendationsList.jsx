@@ -101,12 +101,12 @@ export default function RecommendationsList({ businessId, businessName }) {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <div>
-                    <h3 className="text-2xl font-bold text-gray-800">המלצות</h3>
-                    <div className="mt-2 space-y-1">
+            <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h3 className="text-2xl font-bold text-gray-800">המלצות</h3>
                         {recommendations.length > 0 && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 mt-2">
                                 <div className="flex">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <Star
@@ -124,29 +124,47 @@ export default function RecommendationsList({ businessId, businessName }) {
                                 </span>
                             </div>
                         )}
-                        <p className="text-xs text-gray-500">
-                            💡 בעל העסק לא יכול להמליץ על העסק שלו | כל לקוח יכול להמליץ פעם אחת בלבד
-                        </p>
                     </div>
+                
+                    {!userRecommendation && (
+                        <div className="flex flex-col items-end gap-2">
+                            <Button 
+                                onClick={handleAddClick} 
+                                className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={isBusinessOwner}
+                            >
+                                <Plus className="w-4 h-4 ml-2" />
+                                הוסף המלצה
+                            </Button>
+                            {isBusinessOwner && (
+                                <p className="text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
+                                    ℹ️ אינך יכול להוסיף המלצה לעסק שבבעלותך
+                                </p>
+                            )}
+                        </div>
+                    )}
                 </div>
                 
-                {!userRecommendation && (
-                    <div className="flex flex-col items-end gap-2">
-                        <Button 
-                            onClick={handleAddClick} 
-                            className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isBusinessOwner}
-                        >
-                            <Plus className="w-4 h-4 ml-2" />
-                            הוסף המלצה
-                        </Button>
-                        {isBusinessOwner && (
-                            <p className="text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
-                                ℹ️ אינך יכול להוסיף המלצה לעסק שבבעלותך
-                            </p>
-                        )}
+                <div className="bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
+                    <div className="flex items-start gap-3">
+                        <div className="bg-blue-600 rounded-full p-2 flex-shrink-0">
+                            <Star className="w-5 h-5 text-white fill-white" />
+                        </div>
+                        <div className="space-y-2 flex-1">
+                            <h4 className="font-bold text-blue-900 text-base">אמינות ההמלצות שלנו</h4>
+                            <div className="space-y-1 text-sm text-blue-800">
+                                <p className="flex items-center gap-2">
+                                    <span className="text-lg">🛡️</span>
+                                    <span><strong>בעל העסק לא יכול להמליץ</strong> על העסק שלו</span>
+                                </p>
+                                <p className="flex items-center gap-2">
+                                    <span className="text-lg">✓</span>
+                                    <span><strong>כל לקוח יכול להמליץ פעם אחת בלבד</strong> על כל עסק</span>
+                                </p>
+                            </div>
+                        </div>
                     </div>
-                )}
+                </div>
             </div>
 
             {showAddRecommendation && (
