@@ -120,6 +120,24 @@ export default function HeroSection() {
                         🎁 100 העסקים הראשונים - 3 חודשים חינם! ואח"כ רק ב-13 ₪ לחודש
                     </span>
                 </motion.div>
+
+                {/* Scroll Indicator */}
+                <motion.div 
+                    className="mt-6 flex flex-col items-center gap-1"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.7 }}
+                >
+                    <p className="text-white/90 text-sm font-semibold" style={{ textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)' }}>
+                        גלול למטה לצפייה בעסקים
+                    </p>
+                    <motion.div
+                        animate={{ y: [0, 8, 0] }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                        <ChevronDown className="w-8 h-8 text-white/90" strokeWidth={3} />
+                    </motion.div>
+                </motion.div>
             </div>
         </div>
     );
