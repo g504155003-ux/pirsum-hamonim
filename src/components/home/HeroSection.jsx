@@ -123,19 +123,21 @@ export default function HeroSection() {
 
                 {/* Scroll Indicator */}
                 <motion.div 
-                    className="mt-6 flex flex-col items-center gap-1"
+                    className="mt-8 flex flex-col items-center gap-2 bg-yellow-400/20 backdrop-blur-sm border-2 border-yellow-400/50 rounded-2xl px-6 py-4"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7 }}
                 >
-                    <p className="text-white/90 text-sm font-semibold" style={{ textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)' }}>
-                        גלול למטה לצפייה בעסקים
+                    <p className="text-yellow-300 text-lg md:text-xl font-black" style={{ textShadow: '0 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(234, 179, 8, 0.3)' }}>
+                        👇 גלול למטה לצפייה בעסקים 👇
                     </p>
                     <motion.div
-                        animate={{ y: [0, 8, 0] }}
-                        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                        animate={{ y: [0, 12, 0] }}
+                        transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+                        className="bg-yellow-400 rounded-full p-2 shadow-2xl"
+                        style={{ boxShadow: '0 0 30px rgba(234, 179, 8, 0.6), 0 8px 20px rgba(0, 0, 0, 0.3)' }}
                     >
-                        <ChevronDown className="w-8 h-8 text-white/90" strokeWidth={3} />
+                        <ChevronDown className="w-10 h-10 text-purple-900" strokeWidth={4} />
                     </motion.div>
                 </motion.div>
             </div>
