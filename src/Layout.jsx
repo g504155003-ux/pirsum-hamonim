@@ -235,23 +235,30 @@ export default function Layout({ children }) {
             {!isCheckingAuth && (
               <>
                 {user ? (
-                  <div className="hidden md:flex items-center gap-3">
-                    <Link to={createPageUrl("Dashboard")}>
-                      <button className="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold">
+                  <>
+                    <Link to={createPageUrl("Dashboard")} className="md:hidden">
+                      <button className="btn-primary px-4 py-2 rounded-xl text-xs font-bold">
                         פרסם עסק
                       </button>
                     </Link>
-                    <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-xl">
-                      <UserIcon className="w-4 h-4 text-purple-600" />
-                      <span className="text-sm font-semibold text-purple-600">{user.full_name}</span>
+                    <div className="hidden md:flex items-center gap-3">
+                      <Link to={createPageUrl("Dashboard")}>
+                        <button className="btn-primary px-6 py-2.5 rounded-xl text-sm font-bold">
+                          פרסם עסק
+                        </button>
+                      </Link>
+                      <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-xl">
+                        <UserIcon className="w-4 h-4 text-purple-600" />
+                        <span className="text-sm font-semibold text-purple-600">{user.full_name}</span>
+                      </div>
+                      <button 
+                        onClick={() => base44.auth.logout()} 
+                        className="text-sm text-gray-600 hover:text-gray-800 font-medium"
+                      >
+                        התנתק
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => base44.auth.logout()} 
-                      className="text-sm text-gray-600 hover:text-gray-800 font-medium"
-                    >
-                      התנתק
-                    </button>
-                  </div>
+                  </>
                 ) : (
                   <div className="hidden md:flex items-center gap-2">
                     <button 
