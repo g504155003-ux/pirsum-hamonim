@@ -104,25 +104,30 @@ export default function RecommendationsList({ businessId, businessName }) {
             <div className="flex justify-between items-center">
                 <div>
                     <h3 className="text-2xl font-bold text-gray-800">המלצות</h3>
-                    {recommendations.length > 0 && (
-                        <div className="flex items-center gap-2 mt-2">
-                            <div className="flex">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                    <Star
-                                        key={star}
-                                        className={`w-5 h-5 ${
-                                            star <= Math.round(averageRating)
-                                                ? 'fill-yellow-400 text-yellow-400'
-                                                : 'text-gray-300'
-                                        }`}
-                                    />
-                                ))}
+                    <div className="mt-2 space-y-1">
+                        {recommendations.length > 0 && (
+                            <div className="flex items-center gap-2">
+                                <div className="flex">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            className={`w-5 h-5 ${
+                                                star <= Math.round(averageRating)
+                                                    ? 'fill-yellow-400 text-yellow-400'
+                                                    : 'text-gray-300'
+                                            }`}
+                                        />
+                                    ))}
+                                </div>
+                                <span className="text-gray-600 font-medium">
+                                    {averageRating} ({recommendations.length} המלצות)
+                                </span>
                             </div>
-                            <span className="text-gray-600 font-medium">
-                                {averageRating} ({recommendations.length} המלצות)
-                            </span>
-                        </div>
-                    )}
+                        )}
+                        <p className="text-xs text-gray-500">
+                            💡 בעל העסק לא יכול להמליץ על העסק שלו | כל לקוח יכול להמליץ פעם אחת בלבד
+                        </p>
+                    </div>
                 </div>
                 
                 {!userRecommendation && (
