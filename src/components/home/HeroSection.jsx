@@ -123,7 +123,7 @@ export default function HeroSection() {
 
                 {/* Scroll Indicator */}
                 <motion.div 
-                    className="mt-8 flex flex-col items-center gap-2 bg-yellow-400/20 backdrop-blur-sm border-2 border-yellow-400/50 rounded-2xl px-6 py-4"
+                    className="mt-8 flex flex-col items-center gap-2"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7 }}
