@@ -17,10 +17,30 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
     const [isLoading, setIsLoading] = useState(false);
     const [showNameChoice, setShowNameChoice] = useState(false);
     const [isFirstRecommendation, setIsFirstRecommendation] = useState(true);
+    const [hasExistingRecommendation, setHasExistingRecommendation] = useState(false);
+    const [isChecking, setIsChecking] = useState(true);
 
     useEffect(() => {
+        checkExistingRecommendation();
         checkUserDisplayName();
     }, []);
+
+    const checkExistingRecommendation = async () => {
+        try {
+            const existingRecommendations = await base44.entities.Recommendation.filter({
+                business_id: businessId,
+                user_email: user.email
+            });
+            
+            if (existingRecommendations && existingRecommendations.length > 0) {
+                setHasExistingRecommendation(true);
+            }
+        } catch (error) {
+            console.error('Failed to check existing recommendation:', error);
+        } finally {
+            setIsChecking(false);
+        }
+    };
 
     const checkUserDisplayName = async () => {
         try {
@@ -152,6 +172,45 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
             setIsLoading(false);
         }
     };
+
+    if (isChecking) {
+        return (
+            <Card>
+                <CardContent className="py-8">
+                    <div className="flex items-center justify-center">
+                        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    if (hasExistingRecommendation) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>המלצה קיימת</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center space-y-3">
+                        <p className="text-lg font-semibold text-blue-900">
+                            כבר כתבת המלצה על העסק הזה
+                        </p>
+                        <p className="text-sm text-blue-700">
+                            ניתן לכתוב רק המלצה אחת לכל עסק
+                        </p>
+                        <Button
+                            onClick={onClose}
+                            variant="outline"
+                            className="mt-4"
+                        >
+                            סגור
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
 
     return (
         <Card>
