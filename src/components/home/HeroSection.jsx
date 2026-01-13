@@ -13,7 +13,7 @@ export default function HeroSection() {
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-400/30 rounded-full blur-[60px]"></div>
             </div>
 
-            <div className="relative z-10 px-6 py-10 md:py-14 text-center">
+            <div className="relative z-10 px-6 py-6 md:py-14 text-center">
                 {/* Logo */}
                 <motion.div 
                     className="mb-4"
@@ -24,13 +24,13 @@ export default function HeroSection() {
                     <img 
                         src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/cadeb50da_-removebg-preview.png" 
                         alt="פרסום המונים" 
-                        className="mx-auto h-24 md:h-32 object-contain drop-shadow-2xl"
+                        className="mx-auto h-16 md:h-32 object-contain drop-shadow-2xl"
                     />
                 </motion.div>
 
                 {/* Headline */}
                 <motion.h1 
-                    className="text-2xl md:text-4xl font-black text-white mb-3"
+                    className="text-xl md:text-4xl font-black text-white mb-2 md:mb-3"
                     style={{
                         textShadow: '0 4px 8px rgba(0, 0, 0, 0.3), 0 8px 16px rgba(0, 0, 0, 0.2), 0 0 30px rgba(255, 255, 255, 0.1)',
                         transform: 'perspective(500px) rotateX(2deg)',
@@ -45,7 +45,7 @@ export default function HeroSection() {
 
                 {/* Subtitle */}
                 <motion.p 
-                    className="text-base md:text-lg text-purple-100 max-w-xl mx-auto mb-6"
+                    className="text-sm md:text-lg text-purple-100 max-w-xl mx-auto mb-4 md:mb-6"
                     style={{
                         textShadow: '0 2px 6px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2)'
                     }}
@@ -104,7 +104,7 @@ export default function HeroSection() {
 
                 {/* Promo Badge */}
                 <motion.div 
-                    className="mt-4 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-purple-800 px-4 py-2 rounded-full font-bold text-xs md:text-sm shadow-2xl"
+                    className="mt-3 md:mt-4 inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm text-purple-800 px-3 py-1.5 md:px-4 md:py-2 rounded-full font-bold text-xs md:text-sm shadow-2xl"
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 0.6, delay: 0.5 }}
@@ -123,21 +123,21 @@ export default function HeroSection() {
 
                 {/* Scroll Indicator */}
                 <motion.div 
-                    className="mt-8 flex flex-col items-center gap-2"
+                    className="mt-4 md:mt-8 flex flex-col items-center gap-1 md:gap-2"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.7 }}
                 >
-                    <p className="text-yellow-300 text-lg md:text-xl font-black" style={{ textShadow: '0 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(234, 179, 8, 0.3)' }}>
+                    <p className="text-yellow-300 text-sm md:text-xl font-black" style={{ textShadow: '0 3px 6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(234, 179, 8, 0.3)' }}>
                            גלול למטה לצפייה בעסקים
                     </p>
                     <motion.div
                         animate={{ y: [0, 12, 0] }}
                         transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-                        className="bg-yellow-400 rounded-full p-2 shadow-2xl"
+                        className="bg-yellow-400 rounded-full p-1.5 md:p-2 shadow-2xl"
                         style={{ boxShadow: '0 0 30px rgba(234, 179, 8, 0.6), 0 8px 20px rgba(0, 0, 0, 0.3)' }}
                     >
-                        <ChevronDown className="w-10 h-10 text-purple-900" strokeWidth={4} />
+                        <ChevronDown className="w-7 h-7 md:w-10 md:h-10 text-purple-900" strokeWidth={4} />
                     </motion.div>
                 </motion.div>
             </div>
