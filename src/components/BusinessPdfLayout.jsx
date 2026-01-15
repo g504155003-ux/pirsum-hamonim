@@ -214,7 +214,7 @@ export default function BusinessPdfLayout({ businesses, filters, sortOption, tit
                         {business.phone_numbers && business.phone_numbers.length > 0 && (
                             <div className="contact-item">
                                 <Phone size={16} />
-                                <span>{business.phone_numbers.join(' | ')}</span>
+                                <span>{business.phone_numbers.map(p => typeof p === 'string' ? p : p.number).join(' | ')}</span>
                             </div>
                         )}
                         
