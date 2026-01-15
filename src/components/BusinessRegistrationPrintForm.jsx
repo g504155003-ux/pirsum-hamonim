@@ -116,11 +116,11 @@ export default function BusinessRegistrationPrintForm() {
                     <h3 className="text-sm font-bold text-gray-800 mb-2">פרטי התקשרות</h3>
                     <div className="space-y-2">
                         <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 1</label>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 1 (+ סמן אם יש WhatsApp)</label>
                             <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
                         <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 2</label>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1">טלפון 2 (+ סמן אם יש WhatsApp)</label>
                             <div className="border-b border-gray-400 pb-1 min-h-[20px]"></div>
                         </div>
                         <div>
