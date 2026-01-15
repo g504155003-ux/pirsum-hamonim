@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink, FileText } from 'lucide-react';
+import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink, FileText, MessageCircle } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 
@@ -160,7 +160,9 @@ export default function BusinessDetails({ business, onBack }) {
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
-    const phoneNumbers = effectiveBusiness.phone_numbers || [];
+    const phoneNumbers = (effectiveBusiness.phone_numbers || []).map(p => 
+        typeof p === 'string' ? { number: p, has_whatsapp: false } : p
+    );
     const pdfFiles = effectiveBusiness.pdf_files || [];
     
     // בעל העסק מוכן לקבל פניות רק אם סימן את הסימון
@@ -365,15 +367,34 @@ export default function BusinessDetails({ business, onBack }) {
                                 {/* כפתורי יצירת קשר */}
                                 <div className="flex flex-wrap gap-2">
                                     {phoneNumbers.map((phone, index) => (
-                                        <Button 
-                                            key={index}
-                                            variant="outline" 
-                                            onClick={() => togglePhoneVisibility(index)}
-                                            className="border-gray-300 text-gray-700 hover:bg-gray-100"
-                                        >
-                                            <Phone className="w-4 h-4 ml-2" />
-                                            {visiblePhones[index] ? <a href={`tel:${phone}`}>{phone}</a> : `הצג טלפון ${phoneNumbers.length > 1 ? index + 1 : ''}`}
-                                        </Button>
+                                        <div key={index} className="flex gap-1">
+                                            <Button 
+                                                variant="outline" 
+                                                onClick={() => togglePhoneVisibility(index)}
+                                                className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                                            >
+                                                <Phone className="w-4 h-4 ml-2" />
+                                                {visiblePhones[index] ? (
+                                                    <a href={`tel:${phone.number}`}>{phone.number}</a>
+                                                ) : (
+                                                    `הצג טלפון ${phoneNumbers.length > 1 ? index + 1 : ''}`
+                                                )}
+                                            </Button>
+                                            {phone.has_whatsapp && visiblePhones[index] && (
+                                                <Button
+                                                    variant="outline"
+                                                    onClick={() => {
+                                                        const cleanNumber = phone.number.replace(/\D/g, '');
+                                                        const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
+                                                        window.open(`https://wa.me/${whatsappNumber}`, '_blank');
+                                                    }}
+                                                    className="border-green-500 text-green-700 hover:bg-green-50 px-3"
+                                                    title="פתח שיחה בוואטסאפ"
+                                                >
+                                                    <MessageCircle className="w-5 h-5 fill-green-500" />
+                                                </Button>
+                                            )}
+                                        </div>
                                     ))}
                                     
                                     {businessOwnerEmail && (
