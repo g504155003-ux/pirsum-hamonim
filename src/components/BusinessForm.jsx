@@ -1282,7 +1282,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <p className="max-w-xs">הוסף דרכי יצירת קשר: טלפון, אתר, ואפשרות לקבלת פניות דרך המערכת</p>
                                 </TooltipContent>
                             </Tooltip>
-                            {(formData.phone_numbers?.some(p => p.trim()) || formData.website_url) && (
+                            {(formData.phone_numbers?.some(p => p.number && p.number.trim()) || formData.website_url) && (
                                 <CheckCircle className="w-4 h-4 text-green-500" />
                             )}
                         </div>
