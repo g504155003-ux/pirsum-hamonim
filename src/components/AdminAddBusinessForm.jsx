@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Mail } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Mail, MessageCircle } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -36,7 +36,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
         image_urls: [],
         pdf_files: [],
         website_url: '',
-        phone_numbers: [''],
+        phone_numbers: [{ number: '', has_whatsapp: false }],
         accept_contact_from_website: false
     });
     const [availableCategories, setAvailableCategories] = useState([]);
@@ -128,13 +128,13 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
         }
     };
     
-    const handlePhoneChange = (index, value) => {
+    const handlePhoneChange = (index, field, value) => {
         const newPhones = [...formData.phone_numbers];
-        newPhones[index] = value;
+        newPhones[index] = { ...newPhones[index], [field]: value };
         handleChange('phone_numbers', newPhones);
     };
 
-    const addPhone = () => handleChange('phone_numbers', [...formData.phone_numbers, '']);
+    const addPhone = () => handleChange('phone_numbers', [...formData.phone_numbers, { number: '', has_whatsapp: false }]);
     const removePhone = (index) => handleChange('phone_numbers', formData.phone_numbers.filter((_, i) => i !== index));
 
     const addAddress = () => {
@@ -300,7 +300,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
             image_urls: formData.image_urls,
             pdf_files: formData.pdf_files,
             website_url: formData.website_url,
-            phone_numbers: formData.phone_numbers.filter(p => p.trim() !== ''),
+            phone_numbers: formData.phone_numbers.filter(p => p.number && p.number.trim() !== ''),
             accept_contact_from_website: formData.accept_contact_from_website,
             owner_email: formData.business_owner_email,
             is_active: false,
@@ -749,12 +749,34 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label>מספרי טלפון</Label>
-                            {(formData.phone_numbers || ['']).map((phone, index) => (
-                                <div key={index} className="flex items-center gap-2">
-                                    <Input type="tel" value={phone} onChange={e => handlePhoneChange(index, e.target.value)} placeholder="050-1234567" style={{ direction: 'ltr', textAlign: 'left' }}/>
-                                    {formData.phone_numbers.length > 1 && (
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
-                                    )}
+                            {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) => (
+                                <div key={index} className="space-y-2 p-3 bg-gray-50 rounded-lg border">
+                                    <div className="flex items-center gap-2">
+                                        <Input 
+                                            type="tel" 
+                                            value={phone.number} 
+                                            onChange={e => handlePhoneChange(index, 'number', e.target.value)} 
+                                            placeholder="050-1234567" 
+                                            style={{ direction: 'ltr', textAlign: 'left' }}
+                                            className="flex-1"
+                                        />
+                                        {formData.phone_numbers.length > 1 && (
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)}>
+                                                <Trash2 className="w-4 h-4 text-red-500" />
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center space-x-2 space-x-reverse pr-2">
+                                        <Checkbox 
+                                            id={`whatsapp-admin-${index}`}
+                                            checked={phone.has_whatsapp}
+                                            onCheckedChange={(checked) => handlePhoneChange(index, 'has_whatsapp', checked)}
+                                        />
+                                        <Label htmlFor={`whatsapp-admin-${index}`} className="text-sm cursor-pointer flex items-center gap-2">
+                                            <MessageCircle className="w-4 h-4 text-green-600" />
+                                            <span>למספר זה יש WhatsApp</span>
+                                        </Label>
+                                    </div>
                                 </div>
                             ))}
                             <Button type="button" variant="outline" size="sm" onClick={addPhone}><Plus className="w-4 h-4 ml-2"/>הוסף טלפון</Button>
