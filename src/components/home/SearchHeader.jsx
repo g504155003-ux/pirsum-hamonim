@@ -30,7 +30,8 @@ export default function SearchHeader({
     onCityToggle,
     onCategoryToggle,
     showNewOnly = false,
-    onToggleNewOnly
+    onToggleNewOnly,
+    hasNewBusinessesThisWeek = false
 }) {
     const [citySearchTerm, setCitySearchTerm] = useState('');
     const [categorySearchTerm, setCategorySearchTerm] = useState('');
@@ -46,7 +47,7 @@ export default function SearchHeader({
     return (
         <div className="space-y-3">
             {/* All Filters in One Row on Desktop, Two Rows on Mobile */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className={`grid grid-cols-2 gap-3 ${hasNewBusinessesThisWeek ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
                 {/* Search Input */}
                 <div className="relative">
                     <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -172,15 +173,17 @@ export default function SearchHeader({
                     </SelectContent>
                 </Select>
 
-                {/* New This Week Button */}
-                <Button
-                    variant={showNewOnly ? "default" : "outline"}
-                    className={`whitespace-nowrap h-12 ${showNewOnly ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100'}`}
-                    onClick={onToggleNewOnly}
-                >
-                    <Sparkles className="w-4 h-4 ml-2" />
-                    חדשים מהשבוע
-                </Button>
+                {/* New This Week Button - Only show if there are new businesses */}
+                {hasNewBusinessesThisWeek && (
+                    <Button
+                        variant={showNewOnly ? "default" : "outline"}
+                        className={`whitespace-nowrap h-12 ${showNewOnly ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100'}`}
+                        onClick={onToggleNewOnly}
+                    >
+                        <Sparkles className="w-4 h-4 ml-2" />
+                        חדשים מהשבוע
+                    </Button>
+                )}
                 </div>
             
             {/* Active Filters Display */}

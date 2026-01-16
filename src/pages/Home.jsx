@@ -122,6 +122,18 @@ export default function HomePage() {
 
 
 
+    // בדיקה האם יש עסקים חדשים מהשבוע
+    const hasNewBusinessesThisWeek = useMemo(() => {
+        if (!Array.isArray(businesses)) return false;
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return businesses.some(business => {
+            if (!business || !business.created_date) return false;
+            const createdDate = new Date(business.created_date);
+            return createdDate >= sevenDaysAgo;
+        });
+    }, [businesses]);
+
     const filteredAndSortedBusinesses = useMemo(() => {
         let filtered = Array.isArray(businesses) ? [...businesses] : [];
 
@@ -329,6 +341,7 @@ export default function HomePage() {
                         onCategoryToggle={handleCategoryToggle}
                         showNewOnly={showNewOnly}
                         onToggleNewOnly={() => setShowNewOnly(!showNewOnly)}
+                        hasNewBusinessesThisWeek={hasNewBusinessesThisWeek}
                     />
                     
                     {/* Results indicator */}
