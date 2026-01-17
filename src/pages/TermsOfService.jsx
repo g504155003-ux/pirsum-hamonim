@@ -225,21 +225,6 @@ export default function TermsOfServicePage() {
                         </CardContent>
                     </Card>
 
-                    {/* סמכות שיפוט */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <Scale className="w-6 h-6" />
-                                סמכות שיפוט
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <p>
-                                תקנון זה כפוף לדיני מדינת ישראל. כל מחלוקת הנובעת משימוש באתר תידון בבתי המשפט המוסמכים בישראל.
-                            </p>
-                        </CardContent>
-                    </Card>
-
                     {/* יצירת קשר */}
                     <Card className="card-modern bg-gradient-to-r from-purple-50 to-purple-100">
                         <CardContent className="text-center py-8">
