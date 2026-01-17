@@ -3,9 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        const url = new URL(req.url);
-        const email = url.searchParams.get('email');
-        const reason = url.searchParams.get('reason') || '';
+        const { email, reason = '' } = await req.json();
 
         if (!email) {
             return Response.json({ error: 'Missing email parameter' }, { status: 400 });
