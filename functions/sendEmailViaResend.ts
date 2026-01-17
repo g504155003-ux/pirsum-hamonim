@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
         }
 
         // יצירת קישור ביטול הרשמה
-        const unsubscribeUrl = `https://app.base44.com/pirsum-hamonim/unsubscribe?email=${encodeURIComponent(to)}`;
+        const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
         
         // הוספת קישור ביטול הרשמה לתחתית המייל
         const htmlWithUnsubscribe = `
