@@ -3,7 +3,16 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        const { email, reason = '' } = await req.json();
+        
+        let email, reason;
+        try {
+            const body = await req.json();
+            email = body.email;
+            reason = body.reason || '';
+        } catch (parseError) {
+            console.error('Failed to parse request body:', parseError);
+            return Response.json({ error: 'Invalid request body' }, { status: 400 });
+        }
 
         if (!email) {
             return Response.json({ error: 'Missing email parameter' }, { status: 400 });
