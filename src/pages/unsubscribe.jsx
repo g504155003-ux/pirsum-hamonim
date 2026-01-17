@@ -26,15 +26,16 @@ export default function UnsubscribePage() {
 
         try {
             const response = await handleUnsubscribe({ email, reason });
-            if (response.data.success) {
+            const data = response.data || response;
+            if (data.success) {
                 setStatus('success');
             } else {
                 setStatus('error');
-                setErrorMessage(response.data.error || 'אירעה שגיאה');
+                setErrorMessage(data.error || 'אירעה שגיאה');
             }
         } catch (error) {
             setStatus('error');
-            setErrorMessage('אירעה שגיאה בביטול ההרשמה');
+            setErrorMessage(error.message || 'אירעה שגיאה בביטול ההרשמה');
         }
     };
 
