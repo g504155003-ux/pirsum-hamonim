@@ -331,10 +331,14 @@ export default function Layout({ children }) {
                                       <Shield className="w-5 h-5" />
                                       מדיניות פרטיות
                                   </Link>
+                                  <Link to={createPageUrl("TermsOfService")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                      <Shield className="w-5 h-5" />
+                                      תקנון האתר
+                                  </Link>
                                   <Link to={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
-                                                            <HelpCircle className="w-5 h-5" />
-                                                            שאלות ותשובות
-                                                        </Link>
+                                                    <HelpCircle className="w-5 h-5" />
+                                                    שאלות ותשובות
+                                                </Link>
                                   <Link to={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
                                       <Mail className="w-5 h-5" />
                                       צור קשר
