@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
     try {
@@ -14,6 +14,18 @@ Deno.serve(async (req) => {
                 { status: 400 }
             );
         }
+
+        // בדיקה אם המייל ברשימת ביטול ההרשמה
+        const unsubscribed = await base44.asServiceRole.entities.UnsubscribeList.filter({ email: to });
+        if (unsubscribed.length > 0) {
+            return Response.json({
+                success: false,
+                status: 'unsubscribed',
+                messageId: null,
+                to: to,
+                error: 'Email address has unsubscribed'
+            });
+        }
         
         // שליפת ה-API Key מה-secrets
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -25,12 +37,24 @@ Deno.serve(async (req) => {
             );
         }
 
+        // יצירת קישור ביטול הרשמה
+        const unsubscribeUrl = `https://app.base44.com/pirsum-hamonim/Unsubscribe?email=${encodeURIComponent(to)}`;
+        
+        // הוספת קישור ביטול הרשמה לתחתית המייל
+        const htmlWithUnsubscribe = `
+            ${html}
+            <div dir="rtl" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #6b7280;">
+                <p>מעוניין לבטל את ההרשמה? <a href="${unsubscribeUrl}" style="color: #8b5cf6; text-decoration: underline;">לחץ כאן</a></p>
+                <p style="margin-top: 8px;">פרסום המונים - לעסקים חרדיים</p>
+            </div>
+        `;
+
         // הכנת גוף הבקשה
         const emailData = {
             from: `${from_name} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
-            html: html,
+            html: htmlWithUnsubscribe,
             reply_to: [reply_to || 'info@pirsum-hamonim.com']
         };
 
