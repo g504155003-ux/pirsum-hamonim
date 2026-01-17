@@ -327,6 +327,10 @@ export default function Layout({ children }) {
                                       <Info className="w-5 h-5" />
                                       אודות
                                   </Link>
+                                  <Link to={createPageUrl("PrivacyPolicy")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                      <Shield className="w-5 h-5" />
+                                      מדיניות פרטיות
+                                  </Link>
                                   <Link to={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
                                                             <HelpCircle className="w-5 h-5" />
                                                             שאלות ותשובות

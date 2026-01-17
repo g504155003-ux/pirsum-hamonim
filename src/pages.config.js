@@ -7,6 +7,7 @@ import FAQ from './pages/FAQ';
 import Favorites from './pages/Favorites';
 import Home from './pages/Home';
 import PdfViewer from './pages/PdfViewer';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import __Layout from './Layout.jsx';
 
 
@@ -20,6 +21,7 @@ export const PAGES = {
     "Favorites": Favorites,
     "Home": Home,
     "PdfViewer": PdfViewer,
+    "PrivacyPolicy": PrivacyPolicy,
 }
 
 export const pagesConfig = {
