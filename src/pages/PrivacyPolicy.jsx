@@ -79,7 +79,6 @@ export default function PrivacyPolicyPage() {
                         </p>
                         <ul className="list-disc list-inside space-y-2 mr-4">
                             <li><strong>עסקים מפורסמים:</strong> פרטי עסק (לא מידע אישי של בעל העסק) מוצגים לכלל המשתמשים באתר</li>
-                            <li><strong>משלוח דוא"ל:</strong> כתובות דוא"ל עשויות להישלח למשתמשים אחרים לצורך קידום (בהסכמתך המפורשת)</li>
                             <li><strong>ספקי שירות:</strong> שימוש בספקי שירות חיצוניים (אחסון, שליחת מיילים) שמחויבים לשמור על סודיות המידע</li>
                             <li><strong>דרישות חוק:</strong> כאשר נדרש על פי חוק או בהליך משפטי</li>
                         </ul>
