@@ -430,19 +430,30 @@ export default function HomePage() {
                                         onMouseEnter={() => setShowFloatingFooter(true)}
                                         onMouseLeave={() => setShowFloatingFooter(false)}
                                     >
-                                        <div className="container mx-auto px-4 py-8">
-                                            <div className="flex justify-center items-center gap-8 mb-4">
-                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                        <div className="container mx-auto px-4 py-8 text-center text-gray-500">
+                                            <div className="flex justify-center items-center gap-8 mb-6">
+                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                    <Info className="w-5 h-5" />
                                                     אודות
                                                 </a>
-                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("PrivacyPolicy")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                    <Shield className="w-5 h-5" />
+                                                    מדיניות פרטיות
+                                                </a>
+                                                <a href={createPageUrl("TermsOfService")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                    <Shield className="w-5 h-5" />
+                                                    תקנון האתר
+                                                </a>
+                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                    <HelpCircle className="w-5 h-5" />
                                                     שאלות ותשובות
                                                 </a>
-                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium text-lg">
+                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                    <Mail className="w-5 h-5" />
                                                     צור קשר
                                                 </a>
                                             </div>
-                                            <p className="text-sm font-medium text-gray-500 text-center">&copy; {new Date().getFullYear()} פרסום המונים - לעסקים חרדיים. כל הזכויות שמורות.</p>
+                                            <p className="text-sm font-medium">&copy; {new Date().getFullYear()} פרסום המונים - לעסקים חרדיים. כל הזכויות שמורות.</p>
                                         </div>
                                     </motion.div>
                                 )}
