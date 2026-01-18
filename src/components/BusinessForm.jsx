@@ -1295,7 +1295,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </TooltipContent>
                             </Tooltip>
                         </div>
-                        <CardDescription>תמונה זו תופיע כפתור מיוחד בדף העסק למשך הזמן שתבחר (1-10 ימים)</CardDescription>
+                        <CardDescription>לתמונה זו תופיע כפתור מיוחד בדף העסק למשך הזמן שתבחר (1-10 ימים)</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm text-orange-800">
