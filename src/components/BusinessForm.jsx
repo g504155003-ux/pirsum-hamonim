@@ -1390,26 +1390,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         try {
                                             const result = await base44.integrations.Core.UploadFile({ file });
                                             
-                                            if (business) {
-                                                const expiryDate = new Date();
-                                                expiryDate.setDate(expiryDate.getDate() + 7);
-                                                
-                                                const updatedBusiness = await base44.entities.Business.update(business.id, {
-                                                    temporary_image_url: result.file_url,
-                                                    temporary_image_expiry_date: expiryDate.toISOString()
-                                                });
-                                                setSuccessMessage('התמונה הזמנית הועלתה בהצלחה ותוצג למשך 7 ימים');
-                                                if (onSave) {
-                                                    onSave(updatedBusiness);
-                                                }
-                                            } else {
-                                                // שמור את התמונה ב-formData
-                                                setFormData(prev => ({
-                                                    ...prev,
-                                                    temporary_image_url: result.file_url
-                                                }));
-                                                setSuccessMessage('התמונה הזמנית הועלתה בהצלחה');
-                                            }
+                                            // שמור את התמונה ב-formData בלבד (כמו התמונות הרגילות)
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                temporary_image_url: result.file_url
+                                            }));
+                                            setSuccessMessage('התמונה הזמנית הועלתה בהצלחה - לא לשכוח לשמור את הטופס');
                                         } catch (err) {
                                             console.error('Upload failed', err);
                                             setError('העלאת התמונה נכשלה: ' + (err.message || 'שגיאה לא ידועה'));
