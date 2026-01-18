@@ -28,6 +28,31 @@ Deno.serve(async (req) => {
                 unsubscribe_date: new Date().toISOString(),
                 unsubscribe_reason: reason
             });
+
+            // שליחת התראה למנהל
+            try {
+                const emailContent = `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
+                        <h2 style="color: #8b5cf6;">ביטול הרשמה למיילים</h2>
+                        <p>נמען הסיר את עצמו מרשימת התפוצה:</p>
+                        <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p><strong>כתובת מייל:</strong> ${email}</p>
+                            ${reason ? `<p><strong>סיבה:</strong> ${reason}</p>` : ''}
+                            <p><strong>תאריך:</strong> ${new Date().toLocaleString('he-IL')}</p>
+                        </div>
+                        <p style="color: #6b7280; font-size: 14px;">מייל זה לא יקבל יותר הודעות מהמערכת.</p>
+                    </div>
+                `;
+
+                await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    to: 'g504155003@gmail.com',
+                    subject: `ביטול הרשמה - ${email}`,
+                    html: emailContent,
+                    from_name: 'פרסום המונים - מערכת'
+                });
+            } catch (emailError) {
+                console.error('Failed to send admin notification:', emailError);
+            }
         }
 
         return Response.json({ 

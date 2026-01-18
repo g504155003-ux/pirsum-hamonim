@@ -382,6 +382,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const deliveredEmails = [];
             const bouncedEmails = [];
 
+            const unsubscribedEmails = [];
+            
             // שלב 1: שליחת כל המיילים ובדיקת סטטוס
             for (let i = 0; i < validEmails.length; i++) {
                 const email = validEmails[i];
@@ -539,15 +541,20 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         reply_to: user.email
                     });
 
-                    // בדיקת התוצאה
-                    if (result?.data?.success && result?.data?.status !== 'bounced') {
+                    // בדיקה אם המייל ביטל הרשמה
+                    if (result?.data?.status === 'unsubscribed') {
+                        emailResults[email] = 'unsubscribed';
+                        unsubscribedEmails.push(email);
+                        setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
+                    } else if (result?.data?.success && result?.data?.status !== 'bounced') {
                         emailResults[email] = 'delivered';
                         deliveredEmails.push(email);
+                        setEmailStatuses(prev => ({ ...prev, [email]: 'delivered' }));
                     } else {
                         emailResults[email] = 'bounced';
                         bouncedEmails.push(email);
+                        setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
                     }
-                    setEmailStatuses(prev => ({ ...prev, [email]: emailResults[email] }));
 
                 } catch (emailError) {
                     console.error(`Failed to send email to ${email}:`, emailError);
@@ -620,8 +627,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const updatedBusiness = await base44.entities.Business.update(business.id, updateData);
 
             let successMsg = `✅ נשלחו בהצלחה ${successCount} מיילים`;
+            if (unsubscribedEmails.length > 0) {
+                successMsg += `\n⚠️ ${unsubscribedEmails.length} נמענים ביטלו הרשמה ולא קיבלו מייל`;
+            }
             if (bouncedEmails.length > 0) {
-                successMsg += ` (${bouncedEmails.length} נכשלו - כתובות לא תקינות)`;
+                successMsg += `\n❌ ${bouncedEmails.length} נכשלו - כתובות לא תקינות`;
             }
             if (creditsToAdd > 0) {
                 successMsg += ` | ${creditsToAdd} זיכויים`;

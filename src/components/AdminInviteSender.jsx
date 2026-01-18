@@ -190,10 +190,11 @@ export default function AdminInviteSender() {
         }
 
         const newResults = [];
+        const unsubscribedInvites = [];
 
         for (const invite of validInvites) {
             try {
-                await sendEmailViaResend({
+                const result = await sendEmailViaResend({
                     to: invite.email,
                     subject: `${invite.businessName} - הזמנה להצטרף לאתר פרסום עסקים ונותני שירות לציבור החרדי`,
                     html: `
@@ -320,7 +321,17 @@ export default function AdminInviteSender() {
                     from_name: 'פרסום המונים'
                 });
 
-                // שמור בהיסטוריה
+                // בדיקה אם המייל ביטל הרשמה
+                if (result?.data?.status === 'unsubscribed') {
+                    unsubscribedInvites.push(invite);
+                    newResults.push({ 
+                        success: false, 
+                        message: `⚠️ ${invite.businessName} (${invite.email}) - ביטל הרשמה, המייל לא נשלח` 
+                    });
+                    continue;
+                }
+
+                // שמור בהיסטוריה רק אם המייל נשלח בהצלחה
                 await base44.entities.BusinessInvite.create({
                     business_name: invite.businessName,
                     email: invite.email,
