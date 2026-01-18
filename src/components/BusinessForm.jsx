@@ -1134,6 +1134,147 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardContent>
                 </Card>
 
+                {/* ריבוע 4.5: תמונה זמנית */}
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-center gap-2">
+                            <ImageIcon className="w-5 h-5 text-orange-600" />
+                            <CardTitle>תמונה זמנית למבצע/הודעה - לא חובה</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">העלה תמונה זמנית למבצע מיוחד או הודעה חשובה שתוצג בדף העסק למשך תקופה מוגדרת</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
+                        <CardDescription>תמונה זו תופיע כפתור מיוחד בדף העסק למשך הזמן שתבחר (1-10 ימים)</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm text-orange-800">
+                            💡 <strong>טיפ:</strong> השתמש בתמונה זמנית למבצעים מיוחדים, הודעות חשובות או אירועים מוגבלים בזמן
+                        </div>
+                        
+                        {(business?.temporary_image_url || formData.temporary_image_url) && (
+                            <div className="p-4 border rounded-lg bg-gray-50">
+                                <img 
+                                    src={business?.temporary_image_url || formData.temporary_image_url} 
+                                    alt="temporary" 
+                                    className="w-full max-h-64 object-contain rounded mb-3" 
+                                />
+                                <div className="flex items-center justify-between mb-3">
+                                    <span className="text-sm font-medium">
+                                        {business?.temporary_image_expiry_date && 
+                                            new Date(business.temporary_image_expiry_date) > new Date() ? (
+                                            <span className="text-green-600">
+                                                פעיל עד: {new Date(business.temporary_image_expiry_date).toLocaleDateString('he-IL')}
+                                            </span>
+                                        ) : (
+                                            <span className="text-red-600">התמונה פגה תוקף</span>
+                                        )}
+                                    </span>
+                                </div>
+                                
+                                <div>
+                                    <Label>עדכן מספר ימים להצגה</Label>
+                                    <div className="flex gap-2 mt-2">
+                                        <select 
+                                            className="flex-1 border rounded-md px-3 py-2"
+                                            onChange={async (e) => {
+                                                const days = parseInt(e.target.value);
+                                                const expiryDate = new Date();
+                                                expiryDate.setDate(expiryDate.getDate() + days);
+                                                
+                                                if (business) {
+                                                    await base44.entities.Business.update(business.id, {
+                                                        temporary_image_expiry_date: expiryDate.toISOString()
+                                                    });
+                                                    setSuccessMessage(`התמונה הזמנית תוצג ל-${days} ימים נוספים`);
+                                                    onSave({ ...business, temporary_image_expiry_date: expiryDate.toISOString() });
+                                                }
+                                            }}
+                                            defaultValue="7"
+                                        >
+                                            {[...Array(10)].map((_, i) => (
+                                                <option key={i + 1} value={i + 1}>
+                                                    {i + 1} {i + 1 === 1 ? 'יום' : 'ימים'}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            onClick={async () => {
+                                                if (business) {
+                                                    await base44.entities.Business.update(business.id, {
+                                                        temporary_image_url: null,
+                                                        temporary_image_expiry_date: null
+                                                    });
+                                                    setSuccessMessage('התמונה הזמנית הוסרה');
+                                                    onSave({ ...business, temporary_image_url: null, temporary_image_expiry_date: null });
+                                                }
+                                            }}
+                                        >
+                                            הסר תמונה
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {!(business?.temporary_image_url || formData.temporary_image_url) && (
+                            <div className="space-y-3">
+                                <Label htmlFor="temp-image-upload">העלה תמונה זמנית</Label>
+                                <Input
+                                    id="temp-image-upload"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={async (e) => {
+                                        const file = e.target.files[0];
+                                        if (!file) return;
+                                        
+                                        setIsUploading(true);
+                                        try {
+                                            const result = await base44.integrations.Core.UploadFile({ file });
+                                            
+                                            if (business) {
+                                                const expiryDate = new Date();
+                                                expiryDate.setDate(expiryDate.getDate() + 7);
+                                                
+                                                await base44.entities.Business.update(business.id, {
+                                                    temporary_image_url: result.file_url,
+                                                    temporary_image_expiry_date: expiryDate.toISOString()
+                                                });
+                                                setSuccessMessage('התמונה הזמנית הועלתה בהצלחה ותוצג למשך 7 ימים');
+                                                onSave({ 
+                                                    ...business, 
+                                                    temporary_image_url: result.file_url,
+                                                    temporary_image_expiry_date: expiryDate.toISOString()
+                                                });
+                                            } else {
+                                                handleChange('temporary_image_url', result.file_url);
+                                            }
+                                        } catch (err) {
+                                            console.error('Upload failed', err);
+                                            setError('העלאת התמונה נכשלה');
+                                        } finally {
+                                            setIsUploading(false);
+                                            e.target.value = '';
+                                        }
+                                    }}
+                                    disabled={isUploading}
+                                />
+                                <p className="text-xs text-gray-500">
+                                    ברירת מחדל: התמונה תוצג למשך 7 ימים. תוכל לשנות לאחר ההעלאה.
+                                </p>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+
                 {/* ריבוע 5: תמונות העסק */}
                 <Card>
                     <CardHeader>

@@ -348,6 +348,38 @@ export default function BusinessDetails({ business, onBack }) {
                                 </div>
                             )}
                             
+                            {/* תמונה זמנית */}
+                            {effectiveBusiness.temporary_image_url && 
+                             effectiveBusiness.temporary_image_expiry_date && 
+                             new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
+                                <div className="p-4 bg-gradient-to-r from-orange-50 to-yellow-50 rounded-lg border-2 border-orange-300 shadow-lg">
+                                    <h3 className="text-lg font-bold text-orange-900 mb-3 flex items-center gap-2">
+                                        🔥 מבצע מיוחד / הודעה חשובה
+                                    </h3>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <div className="cursor-pointer hover:opacity-90 transition-opacity">
+                                                <img 
+                                                    src={effectiveBusiness.temporary_image_url} 
+                                                    alt="temporary offer" 
+                                                    className="w-full rounded-lg shadow-md"
+                                                />
+                                            </div>
+                                        </DialogTrigger>
+                                        <DialogContent className="max-w-3xl">
+                                            <DialogHeader>
+                                                <DialogTitle>מבצע מיוחד - {effectiveBusiness.name}</DialogTitle>
+                                            </DialogHeader>
+                                            <img 
+                                                src={effectiveBusiness.temporary_image_url} 
+                                                alt="temporary offer fullsize" 
+                                                className="w-full"
+                                            />
+                                        </DialogContent>
+                                    </Dialog>
+                                </div>
+                            )}
+                            
                             {/* כפתורי פעולה */}
                             <div className="space-y-3 pt-2">
                                 {effectiveBusiness.website_url && (
