@@ -1385,6 +1385,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         if (!file) return;
                                         
                                         setIsUploading(true);
+                                        setError('');
                                         try {
                                             const result = await base44.integrations.Core.UploadFile({ file });
                                             
@@ -1392,23 +1393,25 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 const expiryDate = new Date();
                                                 expiryDate.setDate(expiryDate.getDate() + 7);
                                                 
-                                                await base44.entities.Business.update(business.id, {
+                                                const updatedBusiness = await base44.entities.Business.update(business.id, {
                                                     temporary_image_url: result.file_url,
                                                     temporary_image_expiry_date: expiryDate.toISOString()
                                                 });
                                                 setSuccessMessage('התמונה הזמנית הועלתה בהצלחה ותוצג למשך 7 ימים');
-                                                onSave({ 
-                                                    ...business, 
-                                                    temporary_image_url: result.file_url,
-                                                    temporary_image_expiry_date: expiryDate.toISOString()
-                                                });
+                                                if (onSave) {
+                                                    onSave(updatedBusiness);
+                                                }
                                             } else {
                                                 // שמור את התמונה ב-formData
-                                                handleChange('temporary_image_url', result.file_url);
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    temporary_image_url: result.file_url
+                                                }));
+                                                setSuccessMessage('התמונה הזמנית הועלתה בהצלחה');
                                             }
                                         } catch (err) {
                                             console.error('Upload failed', err);
-                                            setError('העלאת התמונה נכשלה');
+                                            setError('העלאת התמונה נכשלה: ' + (err.message || 'שגיאה לא ידועה'));
                                         } finally {
                                             setIsUploading(false);
                                             e.target.value = '';
