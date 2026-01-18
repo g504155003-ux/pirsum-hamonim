@@ -41,6 +41,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         addresses: draft?.addresses || business?.addresses || [],
         categories: draft?.categories || business?.categories || [],
         image_urls: draft?.image_urls || business?.image_urls || [],
+        temporary_image_url: draft?.temporary_image_url || business?.temporary_image_url || null,
         pdf_files: draft?.pdf_files || business?.pdf_files || [],
         website_url: draft?.website_url || business?.website_url || '',
         phone_numbers: (() => {
@@ -1304,66 +1305,81 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <span className="text-green-600">
                                                 פעיל עד: {new Date(business.temporary_image_expiry_date).toLocaleDateString('he-IL')}
                                             </span>
-                                        ) : (
+                                        ) : business?.temporary_image_expiry_date ? (
                                             <span className="text-red-600">התמונה פגה תוקף</span>
+                                        ) : (
+                                            <span className="text-gray-600">עדיין לא נשמר</span>
                                         )}
                                     </span>
                                 </div>
                                 
-                                <div>
-                                    <Label>עדכן מספר ימים להצגה</Label>
-                                    <div className="flex gap-2 mt-2">
-                                        <select 
-                                            className="flex-1 border rounded-md px-3 py-2"
-                                            onChange={async (e) => {
-                                                const days = parseInt(e.target.value);
-                                                const expiryDate = new Date();
-                                                expiryDate.setDate(expiryDate.getDate() + days);
-                                                
-                                                if (business) {
+                                {business && (
+                                    <div>
+                                        <Label>עדכן מספר ימים להצגה</Label>
+                                        <div className="flex gap-2 mt-2">
+                                            <select 
+                                                className="flex-1 border rounded-md px-3 py-2"
+                                                onChange={async (e) => {
+                                                    const days = parseInt(e.target.value);
+                                                    const expiryDate = new Date();
+                                                    expiryDate.setDate(expiryDate.getDate() + days);
+                                                    
                                                     await base44.entities.Business.update(business.id, {
                                                         temporary_image_expiry_date: expiryDate.toISOString()
                                                     });
                                                     setSuccessMessage(`התמונה הזמנית תוצג ל-${days} ימים נוספים`);
                                                     onSave({ ...business, temporary_image_expiry_date: expiryDate.toISOString() });
-                                                }
-                                            }}
-                                            defaultValue="7"
-                                        >
-                                            {[...Array(10)].map((_, i) => (
-                                                <option key={i + 1} value={i + 1}>
-                                                    {i + 1} {i + 1 === 1 ? 'יום' : 'ימים'}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <Button
-                                            type="button"
-                                            variant="destructive"
-                                            onClick={async () => {
-                                                if (business) {
+                                                }}
+                                                defaultValue="7"
+                                            >
+                                                {[...Array(10)].map((_, i) => (
+                                                    <option key={i + 1} value={i + 1}>
+                                                        {i + 1} {i + 1 === 1 ? 'יום' : 'ימים'}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <Button
+                                                type="button"
+                                                variant="destructive"
+                                                onClick={async () => {
                                                     await base44.entities.Business.update(business.id, {
                                                         temporary_image_url: null,
                                                         temporary_image_expiry_date: null
                                                     });
                                                     setSuccessMessage('התמונה הזמנית הוסרה');
                                                     onSave({ ...business, temporary_image_url: null, temporary_image_expiry_date: null });
-                                                }
-                                            }}
-                                        >
-                                            הסר תמונה
-                                        </Button>
+                                                }}
+                                            >
+                                                הסר תמונה
+                                            </Button>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
+                                
+                                {!business && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => handleChange('temporary_image_url', null)}
+                                        className="w-full"
+                                    >
+                                        החלף תמונה
+                                    </Button>
+                                )}
                             </div>
                         )}
                         
                         {!(business?.temporary_image_url || formData.temporary_image_url) && (
                             <div className="space-y-3">
-                                <Label htmlFor="temp-image-upload">העלה תמונה זמנית</Label>
+                                <Label htmlFor="temp-image-upload" className="w-full inline-flex items-center justify-center px-4 py-3 bg-orange-500 text-white rounded-md cursor-pointer hover:bg-orange-600 font-semibold">
+                                    <Upload className="w-4 h-4 ml-2" />
+                                    {isUploading ? 'מעלה תמונה...' : 'בחירת תמונה זמנית'}
+                                </Label>
                                 <Input
                                     id="temp-image-upload"
                                     type="file"
                                     accept="image/*"
+                                    className="hidden"
                                     onChange={async (e) => {
                                         const file = e.target.files[0];
                                         if (!file) return;
@@ -1387,6 +1403,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     temporary_image_expiry_date: expiryDate.toISOString()
                                                 });
                                             } else {
+                                                // שמור את התמונה ב-formData
                                                 handleChange('temporary_image_url', result.file_url);
                                             }
                                         } catch (err) {
@@ -1400,7 +1417,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     disabled={isUploading}
                                 />
                                 <p className="text-xs text-gray-500">
-                                    ברירת מחדל: התמונה תוצג למשך 7 ימים. תוכל לשנות לאחר ההעלאה.
+                                    💡 התמונה תוצג למשך 7 ימים כברירת מחדל (ניתן לשנות לאחר השמירה)
                                 </p>
                             </div>
                         )}
