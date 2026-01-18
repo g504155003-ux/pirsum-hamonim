@@ -47,9 +47,14 @@ export default function BusinessPage() {
                 const shouldIncrementViews = !currentUser || currentUser.email !== foundBusiness.created_by;
 
                 if (shouldIncrementViews) {
-                    const newViewCount = (foundBusiness.view_count || 0) + 1;
-                    await base44.entities.Business.update(foundBusiness.id, { view_count: newViewCount });
-                    setBusiness({ ...foundBusiness, view_count: newViewCount });
+                    try {
+                        const newViewCount = (foundBusiness.view_count || 0) + 1;
+                        await base44.entities.Business.update(foundBusiness.id, { view_count: newViewCount });
+                        setBusiness({ ...foundBusiness, view_count: newViewCount });
+                    } catch (updateError) {
+                        console.error('Failed to update view count:', updateError);
+                        setBusiness(foundBusiness);
+                    }
                 } else {
                     setBusiness(foundBusiness);
                 }
