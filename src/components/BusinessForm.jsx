@@ -1319,7 +1319,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         ) : business?.temporary_image_expiry_date ? (
                                             <span className="text-red-600">התמונה פגה תוקף</span>
                                         ) : (
-                                            <span className="text-gray-600">יש לשמור את הטופס לצורך הצגת התמונה</span>
+                                            <span className="text-orange-700 font-semibold">יש לשמור את הטופס לצורך הצגת התמונה</span>
                                         )}
                                     </span>
                                 </div>
