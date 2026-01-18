@@ -376,7 +376,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         const finalData = {
             ...formData,
             phone_numbers: formData.phone_numbers.filter(p => p.number && p.number.trim() !== ''),
-            addresses: formattedAddresses // Use the converted addresses for submission
+            addresses: formattedAddresses, // Use the converted addresses for submission
+            temporary_image_url: formData.temporary_image_url || business?.temporary_image_url || null
         };
 
         try {
