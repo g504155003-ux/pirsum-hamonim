@@ -1134,7 +1134,139 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </CardContent>
                 </Card>
 
-                {/* ריבוע 4.5: תמונה זמנית */}
+                {/* ריבוע 5: תמונות העסק */}
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-center gap-2">
+                            <ImageIcon className="w-5 h-5 text-purple-600" />
+                            <CardTitle>תמונות העסק - לא חובה</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">העלה תמונות איכותיות של העסק, מוצרים או עבודות. התמונה הראשונה תוצג בכרטיס</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            {formData.image_urls?.length > 0 && (
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                            )}
+                        </div>
+                        <CardDescription>התמונה הראשונה היא התמונה הראשית שתוצג בכרטיס העסק</CardDescription>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2 text-xs text-blue-800">
+                            💡 <strong>טיפ:</strong> עסקים עם לפחות 3+ תמונות מקבלים פי 3 יותר צפיות!, ניתן לצרף תמונות אף יותר מ-3 !
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="p-4 border-dashed border-2 rounded-lg">
+                            {(formData.image_urls || []).map((url, index) => (
+                                <div key={index} className="flex items-center gap-2 p-2 mb-2 bg-gray-50 rounded border">
+                                    <img src={url} alt="thumbnail" className="w-16 h-16 object-cover rounded" loading="lazy" />
+                                    <p className="flex-grow text-xs truncate text-gray-500">{`תמונה ${index + 1}`}</p>
+                                    <div className="flex gap-1">
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => moveImageDown(index)} disabled={index === formData.image_urls.length - 1}><ArrowDown className="w-4 h-4" /></Button>
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveImage(index)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                                    </div>
+                                </div>
+                            ))}
+                            <Label htmlFor="image-upload" className="w-full inline-flex items-center justify-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md cursor-pointer hover:bg-gray-200">
+                                <Upload className="w-4 h-4 mr-2" />
+                                {isUploading ? 'מעלה תמונות...' : 'העלה תמונות'}
+                            </Label>
+                            <Input id="image-upload" type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* ריבוע 5.5: קבצי PDF */}
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-purple-600" />
+                            <CardTitle>קטלוגים וספרים (PDF) - לא חובה</CardTitle>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
+                                        <HelpCircle className="w-5 h-5 text-blue-600" />
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">העלה קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי בפורמט PDF (עד 15MB)</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
+                        <CardDescription>העלה עד 3 קבצי PDF - קטלוגים, ספרים, או חומר שיווקי (אופציונלי)</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                            <p className="text-sm text-blue-800 font-medium">
+                                📄 ניתן להעלות קבצי PDF עד גודל 15 MB
+                            </p>
+                            <p className="text-xs text-blue-600 mt-1">
+                                אם הקובץ גדול יותר, יש לדחוס אותו לפני ההעלאה
+                            </p>
+                        </div>
+                        
+                        <div className="space-y-3">
+                            {(formData.pdf_files || []).map((pdf, index) => (
+                                <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-200">
+                                    <div className="flex-1 space-y-2">
+                                        {pdf.original_filename && (
+                                            <p className="text-xs text-gray-600 font-medium">
+                                                📎 קובץ שהועלה: {pdf.original_filename}
+                                            </p>
+                                        )}
+                                        <Label className="text-sm">שם הקובץ (למשל: "קטלוג קיץ 2025")</Label>
+                                        <Input
+                                            value={pdf.name}
+                                            onChange={(e) => handlePdfNameChange(index, e.target.value)}
+                                            placeholder="הזן שם לקובץ..."
+                                            required
+                                        />
+                                    </div>
+                                    <Button 
+                                        type="button" 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={() => handleRemovePdf(index)}
+                                        className="text-red-500 hover:text-red-700 flex-shrink-0"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                            
+                            {(formData.pdf_files || []).length < 3 && (
+                                <>
+                                    <Label 
+                                        htmlFor="pdf-upload" 
+                                        className="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md cursor-pointer hover:bg-blue-200"
+                                    >
+                                        <Upload className="w-4 h-4 mr-2" />
+                                        {isUploading ? 'מעלה קובץ...' : 'העלה קובץ PDF'}
+                                    </Label>
+                                    <Input 
+                                        id="pdf-upload" 
+                                        type="file" 
+                                        accept="application/pdf" 
+                                        className="hidden" 
+                                        onChange={handlePdfUpload} 
+                                        disabled={isUploading} 
+                                    />
+                                </>
+                            )}
+                            
+                            <p className="text-xs text-gray-500">
+                                💡 טיפ: קבצי PDF מועילים להצגת קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* ריבוע 5.7: תמונה זמנית */}
                 <Card>
                     <CardHeader>
                         <div className="flex items-center gap-2">
@@ -1272,138 +1404,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </p>
                             </div>
                         )}
-                    </CardContent>
-                </Card>
-
-                {/* ריבוע 5: תמונות העסק */}
-                <Card>
-                    <CardHeader>
-                        <div className="flex items-center gap-2">
-                            <ImageIcon className="w-5 h-5 text-purple-600" />
-                            <CardTitle>תמונות העסק - לא חובה</CardTitle>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
-                                        <HelpCircle className="w-5 h-5 text-blue-600" />
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className="max-w-xs">העלה תמונות איכותיות של העסק, מוצרים או עבודות. התמונה הראשונה תוצג בכרטיס</p>
-                                </TooltipContent>
-                            </Tooltip>
-                            {formData.image_urls?.length > 0 && (
-                                <CheckCircle className="w-4 h-4 text-green-500" />
-                            )}
-                        </div>
-                        <CardDescription>התמונה הראשונה היא התמונה הראשית שתוצג בכרטיס העסק</CardDescription>
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2 text-xs text-blue-800">
-                            💡 <strong>טיפ:</strong> עסקים עם לפחות 3+ תמונות מקבלים פי 3 יותר צפיות!, ניתן לצרף תמונות אף יותר מ-3 !
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="p-4 border-dashed border-2 rounded-lg">
-                            {(formData.image_urls || []).map((url, index) => (
-                                <div key={index} className="flex items-center gap-2 p-2 mb-2 bg-gray-50 rounded border">
-                                    <img src={url} alt="thumbnail" className="w-16 h-16 object-cover rounded" loading="lazy" />
-                                    <p className="flex-grow text-xs truncate text-gray-500">{`תמונה ${index + 1}`}</p>
-                                    <div className="flex gap-1">
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => moveImageDown(index)} disabled={index === formData.image_urls.length - 1}><ArrowDown className="w-4 h-4" /></Button>
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveImage(index)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
-                                    </div>
-                                </div>
-                            ))}
-                            <Label htmlFor="image-upload" className="w-full inline-flex items-center justify-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md cursor-pointer hover:bg-gray-200">
-                                <Upload className="w-4 h-4 mr-2" />
-                                {isUploading ? 'מעלה תמונות...' : 'העלה תמונות'}
-                            </Label>
-                            <Input id="image-upload" type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* ריבוע 5.5: קבצי PDF */}
-                <Card>
-                    <CardHeader>
-                        <div className="flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-purple-600" />
-                            <CardTitle>קטלוגים וספרים (PDF) - לא חובה</CardTitle>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 hover:bg-blue-200 transition-colors cursor-help">
-                                        <HelpCircle className="w-5 h-5 text-blue-600" />
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className="max-w-xs">העלה קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי בפורמט PDF (עד 15MB)</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </div>
-                        <CardDescription>העלה עד 3 קבצי PDF - קטלוגים, ספרים, או חומר שיווקי (אופציונלי)</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                            <p className="text-sm text-blue-800 font-medium">
-                                📄 ניתן להעלות קבצי PDF עד גודל 15 MB
-                            </p>
-                            <p className="text-xs text-blue-600 mt-1">
-                                אם הקובץ גדול יותר, יש לדחוס אותו לפני ההעלאה
-                            </p>
-                        </div>
-                        
-                        <div className="space-y-3">
-                            {(formData.pdf_files || []).map((pdf, index) => (
-                                <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-200">
-                                    <div className="flex-1 space-y-2">
-                                        {pdf.original_filename && (
-                                            <p className="text-xs text-gray-600 font-medium">
-                                                📎 קובץ שהועלה: {pdf.original_filename}
-                                            </p>
-                                        )}
-                                        <Label className="text-sm">שם הקובץ (למשל: "קטלוג קיץ 2025")</Label>
-                                        <Input
-                                            value={pdf.name}
-                                            onChange={(e) => handlePdfNameChange(index, e.target.value)}
-                                            placeholder="הזן שם לקובץ..."
-                                            required
-                                        />
-                                    </div>
-                                    <Button 
-                                        type="button" 
-                                        variant="ghost" 
-                                        size="icon"
-                                        onClick={() => handleRemovePdf(index)}
-                                        className="text-red-500 hover:text-red-700 flex-shrink-0"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                            
-                            {(formData.pdf_files || []).length < 3 && (
-                                <>
-                                    <Label 
-                                        htmlFor="pdf-upload" 
-                                        className="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md cursor-pointer hover:bg-blue-200"
-                                    >
-                                        <Upload className="w-4 h-4 mr-2" />
-                                        {isUploading ? 'מעלה קובץ...' : 'העלה קובץ PDF'}
-                                    </Label>
-                                    <Input 
-                                        id="pdf-upload" 
-                                        type="file" 
-                                        accept="application/pdf" 
-                                        className="hidden" 
-                                        onChange={handlePdfUpload} 
-                                        disabled={isUploading} 
-                                    />
-                                </>
-                            )}
-                            
-                            <p className="text-xs text-gray-500">
-                                💡 טיפ: קבצי PDF מועילים להצגת קטלוגים, תפריטים, ספרים שפורסמו או חומר שיווקי
-                            </p>
-                        </div>
                     </CardContent>
                 </Card>
 
