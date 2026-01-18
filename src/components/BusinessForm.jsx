@@ -377,7 +377,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             ...formData,
             phone_numbers: formData.phone_numbers.filter(p => p.number && p.number.trim() !== ''),
             addresses: formattedAddresses, // Use the converted addresses for submission
-            temporary_image_url: formData.temporary_image_url || business?.temporary_image_url || null
+            temporary_image_url: formData.temporary_image_url || null,
+            temporary_image_expiry_date: formData.temporary_image_url ? (() => {
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + 7);
+                return expiryDate.toISOString();
+            })() : null
         };
 
         try {
