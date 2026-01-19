@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,11 +6,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, Maximize, MapPin, ExternalLink, FileText, MessageCircle } from 'lucide-react';
+import { 
+    Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
+    Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
+    CheckCircle2, Navigation, Clock
+} from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// קומפוננטה פנימית לטופס יצירת קשר
+// --- Sub-components ---
+
 const ContactForm = ({ businessEmail, businessName, business }) => {
     const [senderName, setSenderName] = useState('');
     const [senderEmail, setSenderEmail] = useState('');
@@ -24,7 +30,6 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
         setStatus({ type: '', message: '' });
 
         try {
-            // שמירת ההודעה לאישור מנהל
             await base44.entities.ContactMessage.create({
                 business_id: business.id,
                 business_name: businessName,
@@ -36,7 +41,7 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
                 sent_date: new Date().toISOString()
             });
 
-            setStatus({ type: 'success', message: 'ההודעה התקבלה ותישלח לבעל העסק לאחר אישור. תודה!' });
+            setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! בעל העסק יחזור אליך בהקדם.' });
             setSenderName('');
             setSenderEmail('');
             setMessage('');
@@ -50,29 +55,32 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4" dir="rtl">
-            <div className="text-right">
-                <Label htmlFor="senderName" className="text-right">השם שלך</Label>
-                <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} required className="text-right" />
+            <div className="space-y-2">
+                <Label htmlFor="senderName">שם מלא</Label>
+                <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} required className="bg-slate-50 border-slate-200" />
             </div>
-            <div className="text-right">
-                <Label htmlFor="senderEmail" className="text-right">האימייל שלך</Label>
-                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required className="text-left" dir="ltr" />
+            <div className="space-y-2">
+                <Label htmlFor="senderEmail">אימייל לחזרה</Label>
+                <Input type="email" id="senderEmail" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} required className="bg-slate-50 border-slate-200 text-left" dir="ltr" />
             </div>
-            <div className="text-right">
-                <Label htmlFor="message" className="text-right">ההודעה שלך</Label>
-                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={5} className="text-right" />
+            <div className="space-y-2">
+                <Label htmlFor="message">תוכן ההודעה</Label>
+                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={4} className="bg-slate-50 border-slate-200 resize-none" />
             </div>
+            
             {status.message && (
-                <p className={`text-sm text-right ${status.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{status.message}</p>
+                <div className={`p-3 rounded-lg text-sm font-medium ${status.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                    {status.message}
+                </div>
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? <Loader2 className="animate-spin" /> : 'שלח הודעה'}
+            
+            <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin w-4 h-4" /> : 'שלח הודעה'}
             </Button>
         </form>
     );
 };
 
-// קומפוננטה פנימית להצגת גלריית תמונות במסך מלא
 const FullscreenGallery = ({ images, startIndex, onClose }) => {
     const [currentIndex, setCurrentIndex] = useState(startIndex);
     const [loadedImages, setLoadedImages] = useState(new Set([startIndex]));
@@ -80,25 +88,20 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
     const goToPrevious = useCallback(() => setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1)), [images.length]);
     const goToNext = useCallback(() => setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1)), [images.length]);
     
-    // טעינה מוקדמת של התמונות הסמוכות
-    React.useEffect(() => {
+    useEffect(() => {
         const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
         const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
         
-        // טען את התמונות הסמוכות בצורה אסינכרונית
         [nextIndex, prevIndex].forEach(index => {
             if (!loadedImages.has(index)) {
                 const img = new Image();
                 img.src = images[index];
-                img.onload = () => {
-                    setLoadedImages(prev => new Set([...prev, index]));
-                };
+                img.onload = () => setLoadedImages(prev => new Set([...prev, index]));
             }
         });
     }, [currentIndex, images, loadedImages]);
     
-    // סגירה עם מקש Escape
-    React.useEffect(() => {
+    useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') onClose();
             if (e.key === 'ArrowLeft') goToPrevious();
@@ -110,41 +113,46 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
 
     return (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-            <button onClick={onClose} className="absolute top-4 right-4 text-white z-50"><X size={32} /></button>
+        <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
+        >
+            <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full"><X size={24} /></button>
             
-            <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white bg-black/30 p-2 rounded-full"><ChevronLeft size={32} /></button>
-            <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-black/30 p-2 rounded-full"><ChevronRight size={32} /></button>
+            <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronLeft size={32} /></button>
+            <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronRight size={32} /></button>
 
-            <div className="w-full h-full flex items-center justify-center">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-4">
                  <img 
                     src={images[currentIndex]} 
                     alt="fullscreen" 
-                    className="max-w-full max-h-full object-contain"
-                    fetchPriority="high"
+                    className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
                  />
+                 <div className="text-white/50 text-sm font-medium tracking-widest">
+                    {currentIndex + 1} / {images.length}
+                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 };
 
+// --- Main Component ---
 
 export default function BusinessDetails({ business, onBack }) {
-    const [visiblePhones, setVisiblePhones] = useState({});
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
+    const [activeTab, setActiveTab] = useState('about'); // 'about', 'reviews'
+    const [isScrolled, setIsScrolled] = useState(false);
 
-    // פונקציה לפתיחת PDF בכרטיסייה חדשה
-    const openPdfInNewTab = (pdfUrl, pdfName) => {
-        const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
-        window.open(viewerUrl, '_blank');
-    };
-
-    const closeGallery = useCallback(() => {
-        setGalleryOpen(false);
+    useEffect(() => {
+        const handleScroll = () => setIsScrolled(window.scrollY > 100);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    React.useEffect(() => {
+    useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
 
@@ -155,307 +163,419 @@ export default function BusinessDetails({ business, onBack }) {
         ...(business.has_pending_changes && business.pending_changes ? business.pending_changes : {})
     };
 
-    const mainImage = effectiveBusiness.image_urls && effectiveBusiness.image_urls.length > 0 ? effectiveBusiness.image_urls[0] : null;
+    const mainImage = effectiveBusiness.image_urls?.[0];
     const galleryImages = effectiveBusiness.image_urls || [];
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
+    const pdfFiles = effectiveBusiness.pdf_files || [];
     const phoneNumbers = (effectiveBusiness.phone_numbers || []).map(p => 
         typeof p === 'string' ? { number: p, has_whatsapp: false } : p
     );
-    const pdfFiles = effectiveBusiness.pdf_files || [];
     
-    // בעל העסק מוכן לקבל פניות רק אם סימן את הסימון
     const acceptContact = effectiveBusiness.accept_contact_from_website || false;
     const businessOwnerEmail = acceptContact ? business.created_by : null;
-
-    console.log('BusinessDetails - accept_contact_from_website:', acceptContact);
-    console.log('BusinessDetails - businessOwnerEmail:', businessOwnerEmail);
-
-    const togglePhoneVisibility = (index) => {
-        setVisiblePhones(prev => ({ ...prev, [index]: !prev[index] }));
-    };
 
     const openGallery = (index) => {
         setGalleryStartIndex(index);
         setGalleryOpen(true);
     };
 
-    const openGoogleMaps = (address) => {
-        const query = encodeURIComponent(`${address.address}, ${address.city}`);
-        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+    const handleShare = async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: effectiveBusiness.name,
+                    text: `מצאתי עסק מעולה בפרסום המונים: ${effectiveBusiness.name}`,
+                    url: window.location.href,
+                });
+            } else {
+                await navigator.clipboard.writeText(window.location.href);
+                // Could add a toast here
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     return (
-        <>
-            {galleryOpen && (
-                <FullscreenGallery 
-                    images={galleryImages} 
-                    startIndex={galleryStartIndex} 
-                    onClose={closeGallery} 
-                />
-            )}
-            <div className="max-w-4xl mx-auto">
-                <div className="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
-                    <Button onClick={onBack} variant="ghost" className="mb-6 text-blue-600 hover:text-blue-800">
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                        חזרה לכל העסקים
+        <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-12">
+            <AnimatePresence>
+                {galleryOpen && (
+                    <FullscreenGallery 
+                        images={galleryImages} 
+                        startIndex={galleryStartIndex} 
+                        onClose={() => setGalleryOpen(false)} 
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Top Navigation Bar (Sticky) */}
+            <div className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100 py-3' : 'bg-transparent py-4'}`}>
+                <div className="container mx-auto px-4 flex justify-between items-center">
+                    <Button onClick={onBack} variant="ghost" className="hover:bg-slate-100 rounded-full gap-2">
+                        <ArrowRight className="w-4 h-4" />
+                        <span className="hidden sm:inline">חזרה לרשימה</span>
                     </Button>
                     
-                    {business.has_pending_changes && (
-                        <div className="mb-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                            <p className="text-yellow-800 text-sm">
-                                ⏳ העסק כולל שינויים ממתינים לאישור המנהל. המידע המוצג כאן משקף את השינויים החדשים.
-                            </p>
-                        </div>
+                    {isScrolled && (
+                        <h2 className="font-bold text-slate-900 text-lg truncate max-w-[200px] md:max-w-md">
+                            {effectiveBusiness.name}
+                        </h2>
                     )}
+
+                    <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100" onClick={handleShare}>
+                            <Share2 className="w-5 h-5 text-slate-600" />
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Hero / Header Section */}
+            <div className="container mx-auto px-4 mb-8">
+                {/* Image Gallery Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 h-[300px] md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8">
+                    {/* Main Image */}
+                    <div 
+                        className="md:col-span-2 h-full bg-slate-200 relative group cursor-pointer"
+                        onClick={() => mainImage && openGallery(0)}
+                    >
+                        {mainImage ? (
+                            <>
+                                <img src={mainImage} alt={effectiveBusiness.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+                            </>
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                                <Building className="w-16 h-16" />
+                            </div>
+                        )}
+                    </div>
                     
-                    <div className="flex flex-col md:flex-row gap-8 items-start">
-                        {/* גלריית תמונות */}
-                        <div className="w-full md:w-64 space-y-3 flex-shrink-0">
-                            <div 
-                                className="w-full h-48 bg-gray-100 flex items-center justify-center rounded-lg shadow-md border overflow-hidden cursor-pointer group relative"
-                                onClick={() => mainImage && openGallery(0)}
-                            >
-                                {mainImage ? (
-                                    <>
-                                        <img 
-                                            src={mainImage} 
-                                            alt={effectiveBusiness.name} 
-                                            className="w-full h-full object-cover"
-                                            loading="eager"
-                                            fetchPriority="high"
-                                        />
-                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <Maximize className="text-white" size={32} />
-                                        </div>
-                                    </>
-                                ) : (
-                                    <Building className="w-16 h-16 text-gray-400" />
-                                )}
-                            </div>
-                            {galleryImages.length > 1 && (
-                                <div className="grid grid-cols-4 gap-2">
-                                    {galleryImages.slice(1).map((img, index) => (
-                                        <div 
-                                            key={index} 
-                                            className="h-14 bg-gray-100 rounded-md border overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                                            onClick={() => openGallery(index + 1)}
-                                        >
-                                            <img 
-                                                src={img} 
-                                                alt={`thumbnail ${index+1}`} 
-                                                className="w-full h-full object-cover"
-                                                loading="lazy"
-                                            />
+                    {/* Side Images */}
+                    <div className="hidden md:grid grid-rows-2 gap-4 h-full md:col-span-2">
+                         {galleryImages.length > 1 ? (
+                             <>
+                                <div className="grid grid-cols-2 gap-4 h-full">
+                                    {galleryImages.slice(1, 3).map((img, i) => (
+                                        <div key={i} className="h-full bg-slate-200 relative group cursor-pointer overflow-hidden rounded-2xl" onClick={() => openGallery(i + 1)}>
+                                            <img src={img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                         </div>
                                     ))}
                                 </div>
-                            )}
+                                <div className="grid grid-cols-2 gap-4 h-full">
+                                    {galleryImages.slice(3, 5).map((img, i) => (
+                                        <div key={i} className="h-full bg-slate-200 relative group cursor-pointer overflow-hidden rounded-2xl" onClick={() => openGallery(i + 3)}>
+                                            <img src={img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                            {i === 1 && galleryImages.length > 5 && (
+                                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
+                                                    +{galleryImages.length - 5}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                             </>
+                         ) : (
+                             <div className="bg-slate-50 h-full rounded-2xl flex items-center justify-center text-slate-400 col-span-2 row-span-2">
+                                 <Building className="w-12 h-12 opacity-20" />
+                             </div>
+                         )}
+                    </div>
+                </div>
+
+                {/* Header Content */}
+                <div className="flex flex-col md:flex-row justify-between items-start gap-6">
+                    <div>
+                        <div className="flex flex-wrap gap-2 mb-3">
+                            {categories.map((cat, i) => (
+                                <Badge key={i} variant="secondary" className="bg-teal-50 text-teal-700 hover:bg-teal-100 border-teal-200">
+                                    {cat}
+                                </Badge>
+                            ))}
+                            {locations.map((loc, i) => (
+                                <Badge key={i} variant="outline" className="text-slate-600 border-slate-200">
+                                    <MapPin className="w-3 h-3 mr-1" /> {loc}
+                                </Badge>
+                            ))}
                         </div>
+                        <h1 className="text-3xl md:text-5xl font-black text-slate-900 mb-2">
+                            {effectiveBusiness.name}
+                        </h1>
+                        <div className="flex items-center gap-2 text-slate-500 text-lg">
+                            <MapPin className="w-5 h-5" />
+                            {addresses.length > 0 ? `${addresses[0].address}, ${addresses[0].city}` : (locations[0] || 'כתובת לא צוינה')}
+                        </div>
+                    </div>
+                    
+                    <div className="flex gap-3 mt-2 md:mt-0">
+                        {/* Desktop Actions */}
+                        <div className="hidden md:flex gap-3">
+                             {phoneNumbers[0] && (
+                                <Button size="lg" className="rounded-xl bg-slate-900 hover:bg-teal-600 transition-colors shadow-lg shadow-slate-900/10">
+                                    <a href={`tel:${phoneNumbers[0].number}`} className="flex items-center gap-2">
+                                        <Phone className="w-5 h-5" />
+                                        <span>חייג עכשיו</span>
+                                    </a>
+                                </Button>
+                             )}
+                             {acceptContact && (
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button size="lg" variant="outline" className="rounded-xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50">
+                                            <Mail className="w-5 h-5 mr-2" />
+                                            שלח הודעה
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent className="sm:max-w-[500px]">
+                                        <DialogHeader>
+                                            <DialogTitle>יצירת קשר עם {effectiveBusiness.name}</DialogTitle>
+                                        </DialogHeader>
+                                        <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
+                                    </DialogContent>
+                                </Dialog>
+                             )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Main Content Layout */}
+            <div className="container mx-auto px-4">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    {/* Left Column (Content) */}
+                    <div className="lg:col-span-2 space-y-8">
                         
-                        {/* תוכן ראשי */}
-                        <div className="flex-1 space-y-6">
-                            {/* קטגוריות */}
-                            {categories.length > 0 && (
-                                <div className="flex flex-wrap gap-2">
-                                    {categories.map((category, index) => (
-                                        <Badge key={index} className="bg-purple-100 text-purple-700 text-sm font-medium px-3 py-1">
-                                            {category}
-                                        </Badge>
-                                    ))}
+                        {/* Pending Changes Alert */}
+                        {business.has_pending_changes && (
+                            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-amber-800">
+                                <Clock className="w-6 h-6 flex-shrink-0" />
+                                <div>
+                                    <h4 className="font-bold">העסק נמצא בתהליך עדכון</h4>
+                                    <p className="text-sm opacity-90">חלק מהפרטים המוצגים עשויים להשתנות בקרוב לאחר אישור מנהל המערכת.</p>
                                 </div>
-                            )}
-                            
-                            {/* שם העסק */}
-                            <div>
-                                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{effectiveBusiness.name}</h1>
-                                {/* הצגת מיקומים */}
-                                {locations.length > 0 && (
-                                    <div className="flex items-center gap-2 text-base text-gray-600">
-                                        <MapPin className="w-4 h-4" />
-                                        <span>{locations.join(', ')}</span>
-                                    </div>
-                                )}
                             </div>
+                        )}
+
+                        {/* Description */}
+                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <FileText className="w-5 h-5 text-teal-600" />
+                                אודות העסק
+                            </h3>
+                            <p className="text-lg text-slate-600 leading-relaxed whitespace-pre-wrap">
+                                {effectiveBusiness.description}
+                            </p>
                             
-                            {/* תיאור העסק */}
-                            <div>
-                                <p className="text-base text-gray-700 leading-relaxed">{effectiveBusiness.description}</p>
-                            </div>
-                            
-                            {/* מידע נוסף - תיאור מפורט */}
                             {effectiveBusiness.detailed_description && (
-                                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                    <h3 className="text-xl font-bold text-gray-900 mb-3">מידע נוסף</h3>
+                                <div className="mt-6 pt-6 border-t border-slate-100">
                                     <div 
-                                        className="prose prose-sm max-w-none text-gray-700 leading-relaxed"
-                                        style={{ direction: 'rtl' }}
+                                        className="prose prose-slate max-w-none prose-lg"
                                         dangerouslySetInnerHTML={{ __html: effectiveBusiness.detailed_description }}
                                     />
                                 </div>
                             )}
-                            
-                            {/* כתובות העסק */}
-                            {addresses.length > 0 && (
-                                <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                                    <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center gap-2">
-                                        <MapPin className="w-5 h-5 text-purple-600" />
-                                        {addresses.length === 1 ? 'כתובת העסק' : 'כתובות העסק'}
-                                    </h3>
-                                    <div className="space-y-3">
-                                        {addresses.map((addr, index) => (
-                                            <div key={index} className="bg-white p-3 rounded-md border border-purple-100 flex items-start justify-between gap-3">
-                                                <div className="flex-1">
-                                                    <div className="font-semibold text-gray-900">{addr.city}</div>
-                                                    <div className="text-gray-700">{addr.address}</div>
-                                                </div>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => openGoogleMaps(addr)}
-                                                    className="text-purple-600 hover:text-purple-800 hover:bg-purple-100 flex-shrink-0"
-                                                    title="פתח ב-Google Maps"
-                                                >
-                                                    <ExternalLink className="w-4 h-4" />
-                                                </Button>
-                                            </div>
-                                        ))}
+                        </div>
+
+                        {/* Special Offer / Temporary Image */}
+                        {effectiveBusiness.temporary_image_url && 
+                         effectiveBusiness.temporary_image_expiry_date && 
+                         new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
+                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-1 border border-amber-100 shadow-lg shadow-amber-100/50">
+                                <div className="bg-white/50 backdrop-blur-sm rounded-[20px] p-6">
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <span className="bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">חם!</span>
+                                        <h3 className="text-xl font-bold text-amber-900">מבצע מיוחד</h3>
                                     </div>
-                                </div>
-                            )}
-                            
-                            {/* קבצי PDF */}
-                            {pdfFiles.length > 0 && (
-                                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                                    <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                                        <FileText className="w-5 h-5 text-blue-600" />
-                                        קטלוגים וחומרים
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {pdfFiles.map((pdf, index) => (
-                                            <Button
-                                                key={index}
-                                                variant="outline"
-                                                onClick={() => openPdfInNewTab(pdf.url, pdf.name || `קובץ ${index + 1}`)}
-                                                className="border-blue-300 text-blue-700 hover:bg-blue-100"
-                                            >
-                                                <FileText className="w-4 h-4 ml-2" />
-                                                {pdf.name || `קובץ ${index + 1}`}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                            
-                            {/* תמונה זמנית */}
-                            {effectiveBusiness.temporary_image_url && 
-                             effectiveBusiness.temporary_image_expiry_date && 
-                             new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
-                                <div className="p-4 bg-gradient-to-r from-orange-50 to-yellow-50 rounded-lg border-2 border-orange-300 shadow-lg">
-                                    <h3 className="text-lg font-bold text-orange-900 mb-3 flex items-center gap-2">
-                                        🔥 מבצע מיוחד / הודעה חשובה
-                                    </h3>
                                     <Dialog>
                                         <DialogTrigger asChild>
-                                            <div className="cursor-pointer hover:opacity-90 transition-opacity">
+                                            <div className="cursor-pointer group relative rounded-xl overflow-hidden shadow-md">
                                                 <img 
                                                     src={effectiveBusiness.temporary_image_url} 
-                                                    alt="temporary offer" 
-                                                    className="w-full rounded-lg shadow-md"
+                                                    alt="Special Offer" 
+                                                    className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                 />
+                                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                                    <Maximize className="text-white opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all" />
+                                                </div>
                                             </div>
                                         </DialogTrigger>
-                                        <DialogContent className="max-w-3xl">
-                                            <DialogHeader>
-                                                <DialogTitle>מבצע מיוחד - {effectiveBusiness.name}</DialogTitle>
-                                            </DialogHeader>
-                                            <img 
-                                                src={effectiveBusiness.temporary_image_url} 
-                                                alt="temporary offer fullsize" 
-                                                className="w-full"
-                                            />
+                                        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none shadow-none">
+                                            <img src={effectiveBusiness.temporary_image_url} alt="Offer Full" className="w-full h-auto rounded-xl" />
                                         </DialogContent>
                                     </Dialog>
                                 </div>
-                            )}
+                            </div>
+                        )}
+
+                        {/* PDF Downloads */}
+                        {pdfFiles.length > 0 && (
+                            <div className="bg-blue-50/50 rounded-3xl p-6 md:p-8 border border-blue-100">
+                                <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-blue-600" />
+                                    קטלוגים ומסמכים
+                                </h3>
+                                <div className="grid sm:grid-cols-2 gap-3">
+                                    {pdfFiles.map((pdf, index) => (
+                                        <a 
+                                            key={index}
+                                            href={`https://docs.google.com/viewer?url=${encodeURIComponent(pdf.url)}&embedded=true`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-3 p-4 bg-white rounded-xl border border-blue-100 hover:border-blue-300 hover:shadow-md transition-all group"
+                                        >
+                                            <div className="bg-blue-100 p-2 rounded-lg text-blue-600 group-hover:scale-110 transition-transform">
+                                                <FileText className="w-5 h-5" />
+                                            </div>
+                                            <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
+                                            <ExternalLink className="w-4 h-4 text-slate-400 mr-auto group-hover:text-blue-500" />
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Reviews Section */}
+                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                            <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                                המלצות מהקהילה
+                            </h3>
+                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
+                        </div>
+                    </div>
+
+                    {/* Right Column (Sidebar) */}
+                    <div className="lg:col-span-1 space-y-6">
+                        {/* Contact Card */}
+                        <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-24">
+                            <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
                             
-                            {/* כפתורי פעולה */}
-                            <div className="space-y-3 pt-2">
-                                {effectiveBusiness.website_url && (
-                                    <a 
-                                        href={effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer" 
-                                        className="block"
-                                    >
-                                        <Button className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white">
-                                            <Globe className="w-5 h-5 ml-2" />
-                                            ביקור באתר העסק
-                                        </Button>
-                                    </a>
-                                )}
-                                
-                                {/* כפתורי יצירת קשר */}
-                                <div className="flex flex-wrap gap-2">
-                                    {phoneNumbers.map((phone, index) => (
-                                        <div key={index} className="flex gap-1">
+                            <div className="space-y-4">
+                                {phoneNumbers.map((phone, i) => (
+                                    <div key={i} className="space-y-2">
+                                        <div className="flex items-center gap-3">
+                                            <div className="bg-slate-100 p-2 rounded-full">
+                                                <Phone className="w-4 h-4 text-slate-600" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-xs text-slate-500 font-medium">טלפון {phoneNumbers.length > 1 ? i + 1 : ''}</div>
+                                                <a href={`tel:${phone.number}`} className="text-slate-900 font-bold hover:text-teal-600 dir-ltr text-right block">
+                                                    {phone.number}
+                                                </a>
+                                            </div>
+                                        </div>
+                                        
+                                        {phone.has_whatsapp && (
                                             <Button 
                                                 variant="outline" 
-                                                onClick={() => togglePhoneVisibility(index)}
-                                                className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                                                className="w-full justify-center gap-2 text-green-600 border-green-100 hover:bg-green-50 hover:border-green-200"
+                                                onClick={() => {
+                                                    const cleanNumber = phone.number.replace(/\D/g, '');
+                                                    const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
+                                                    window.open(`https://wa.me/${whatsappNumber}`, '_blank');
+                                                }}
                                             >
-                                                <Phone className="w-4 h-4 ml-2" />
-                                                {visiblePhones[index] ? (
-                                                    <a href={`tel:${phone.number}`}>{phone.number}</a>
-                                                ) : (
-                                                    `הצג טלפון ${phoneNumbers.length > 1 ? index + 1 : ''}`
-                                                )}
+                                                <MessageCircle className="w-4 h-4" />
+                                                שלח הודעה בוואטסאפ
                                             </Button>
-                                            {phone.has_whatsapp && visiblePhones[index] && (
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        const cleanNumber = phone.number.replace(/\D/g, '');
-                                                        const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
-                                                        window.open(`https://wa.me/${whatsappNumber}`, '_blank');
-                                                    }}
-                                                    className="border-green-500 text-green-700 hover:bg-green-50 px-3"
-                                                    title="פתח שיחה בוואטסאפ"
-                                                >
-                                                    <MessageCircle className="w-5 h-5 fill-green-500" />
-                                                </Button>
-                                            )}
-                                        </div>
-                                    ))}
-                                    
-                                    {businessOwnerEmail && (
-                                        <Dialog>
-                                            <DialogTrigger asChild>
-                                                <Button variant="outline" className="border-gray-300 text-gray-700 hover:bg-gray-100">
-                                                    <Mail className="w-4 h-4 ml-2" />
-                                                    שלח הודעה לעסק
-                                                </Button>
-                                            </DialogTrigger>
-                                            <DialogContent className="sm:max-w-[425px]">
-                                                <DialogHeader>
-                                                    <DialogTitle>שליחת הודעה ל{effectiveBusiness.name}</DialogTitle>
-                                                </DialogHeader>
-                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
-                                            </DialogContent>
-                                        </Dialog>
-                                    )}
-                                </div>
+                                        )}
+                                    </div>
+                                ))}
+
+                                {effectiveBusiness.website_url && (
+                                    <div className="pt-4 border-t border-slate-100">
+                                        <a 
+                                            href={effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <Button variant="outline" className="w-full justify-between group hover:border-teal-200 hover:bg-teal-50">
+                                                <span className="flex items-center gap-2 text-slate-700 group-hover:text-teal-700">
+                                                    <Globe className="w-4 h-4" />
+                                                    אתר האינטרנט
+                                                </span>
+                                                <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-teal-500" />
+                                            </Button>
+                                        </a>
+                                    </div>
+                                )}
+
+                                {addresses.length > 0 && (
+                                    <div className="pt-4 border-t border-slate-100 space-y-3">
+                                        {addresses.map((addr, i) => (
+                                            <div key={i} className="flex gap-3 items-start">
+                                                <div className="bg-slate-100 p-2 rounded-full mt-1">
+                                                    <MapPin className="w-4 h-4 text-slate-600" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <div className="text-xs text-slate-500 font-medium">{addr.city}</div>
+                                                    <div className="text-slate-900 font-medium text-sm mb-1">{addr.address}</div>
+                                                    <button 
+                                                        onClick={() => {
+                                                            const query = encodeURIComponent(`${addr.address}, ${addr.city}`);
+                                                            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+                                                        }}
+                                                        className="text-xs text-teal-600 font-bold hover:underline flex items-center gap-1"
+                                                    >
+                                                        <Navigation className="w-3 h-3" />
+                                                        נווט עכשיו
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                {/* המלצות */}
-                <div className="mt-8">
-                    <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
-                </div>
             </div>
-        </>
+
+            {/* Mobile Bottom Action Bar */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 md:hidden z-50 flex gap-3 pb-safe-area">
+                {phoneNumbers[0] && (
+                    <a href={`tel:${phoneNumbers[0].number}`} className="flex-1">
+                        <Button className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-lg h-12 text-lg">
+                            <Phone className="w-5 h-5 ml-2" />
+                            חייג
+                        </Button>
+                    </a>
+                )}
+                {phoneNumbers.some(p => p.has_whatsapp) && (
+                    <Button 
+                        onClick={() => {
+                            const p = phoneNumbers.find(p => p.has_whatsapp) || phoneNumbers[0];
+                            const cleanNumber = p.number.replace(/\D/g, '');
+                            const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
+                            window.open(`https://wa.me/${whatsappNumber}`, '_blank');
+                        }}
+                        className="bg-green-500 hover:bg-green-600 text-white rounded-xl h-12 w-12 flex items-center justify-center p-0 shadow-lg"
+                    >
+                        <MessageCircle className="w-6 h-6" />
+                    </Button>
+                )}
+                {acceptContact && (
+                     <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" className="h-12 w-12 rounded-xl border-slate-200 p-0 flex items-center justify-center">
+                                <Mail className="w-6 h-6 text-slate-600" />
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                             <DialogHeader>
+                                <DialogTitle>יצירת קשר</DialogTitle>
+                            </DialogHeader>
+                            <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
+                        </DialogContent>
+                     </Dialog>
+                )}
+            </div>
+            
+            {/* Safe area spacer for mobile */}
+            <div className="h-20 md:hidden" />
+        </div>
     );
 }
