@@ -262,35 +262,35 @@ export default function HomePage() {
             </div>
 
             {/* Legend */}
-            <div className="px-4 flex flex-wrap items-center justify-center gap-4 text-xs bg-white py-2 border-b border-gray-200">
-                <span className="font-semibold text-gray-600">הסבר סימונים:</span>
+            <div className="px-4 flex flex-wrap items-center justify-center gap-4 text-xs bg-gradient-to-r from-slate-50 to-white py-3 border-b border-slate-200">
+                <span className="font-bold text-slate-700">הסבר סימונים:</span>
                 <div className="flex items-center gap-1">
-                    <div className="bg-purple-100 text-purple-600 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                    <div className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
                         <Eye className="w-3 h-3" />
                         <span>5</span>
                     </div>
-                    <span className="text-gray-500">צפיות</span>
+                    <span className="text-slate-600">צפיות</span>
                 </div>
                 <div className="flex items-center gap-1">
-                    <div className="bg-blue-100 text-blue-600 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                    <div className="bg-slate-100 text-slate-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
                         <Image className="w-3 h-3" />
                         <span>+3</span>
                     </div>
-                    <span className="text-gray-500">תמונות נוספות</span>
+                    <span className="text-slate-600">תמונות נוספות</span>
                 </div>
                 <div className="flex items-center gap-1">
-                    <div className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                    <div className="bg-teal-100 text-teal-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
                         <TrendingUp className="w-3 h-3" />
                         <span>12</span>
                     </div>
-                    <span className="text-gray-500">נמענים</span>
+                    <span className="text-slate-600">נמענים</span>
                 </div>
                 <div className="flex items-center gap-1">
-                    <div className="bg-green-100 text-green-700 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                    <div className="bg-amber-50 text-amber-800 px-2 py-1 rounded-full font-bold flex items-center gap-1">
                         <Star className="w-3 h-3" />
                         <span>8</span>
                     </div>
-                    <span className="text-gray-500">המלצות</span>
+                    <span className="text-slate-600">המלצות</span>
                 </div>
             </div>
 
@@ -310,22 +310,22 @@ export default function HomePage() {
                     {/* כפתור גישה מהירה להדר */}
                     <AnimatePresence>
                         {showTopButton && (
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.8 }}
-                                transition={{ duration: 0.3 }}
-                                className="fixed top-32 md:top-20 left-6 z-50"
-                                onMouseEnter={() => setShowFloatingHeader(true)}
-                                onMouseLeave={() => setShowFloatingHeader(false)}
-                            >
-                                <button
-                                    className="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-3 rounded-full shadow-xl hover:shadow-purple-500/50 hover:scale-110 transition-all duration-300"
-                                    aria-label="הצג תפריט ניווט"
-                                >
-                                    <ChevronUp className="w-5 h-5" />
-                                </button>
-                            </motion.div>
+                        <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.3 }}
+                        className="fixed top-32 md:top-20 left-6 z-50"
+                        onMouseEnter={() => setShowFloatingHeader(true)}
+                        onMouseLeave={() => setShowFloatingHeader(false)}
+                        >
+                        <button
+                            className="bg-gradient-to-r from-slate-700 to-slate-800 text-white p-3 rounded-full shadow-xl hover:shadow-slate-700/50 hover:scale-110 transition-all duration-300"
+                            aria-label="הצג תפריט ניווט"
+                        >
+                            <ChevronUp className="w-5 h-5" />
+                        </button>
+                        </motion.div>
                         )}
                     </AnimatePresence>
 
@@ -349,7 +349,7 @@ export default function HomePage() {
                     {/* Results indicator */}
                     {hasActiveFilters && (
                         <div className="mt-3 text-center">
-                            <span className="inline-block bg-purple-100 text-purple-800 text-sm font-medium px-4 py-1.5 rounded-full">
+                            <span className="inline-block bg-slate-100 text-slate-800 text-sm font-bold px-4 py-1.5 rounded-full border border-slate-300">
                                 נמצאו {filteredAndSortedBusinesses.length} עסקים
                             </span>
                         </div>
@@ -361,7 +361,7 @@ export default function HomePage() {
                     <main className="w-full">
                         {isLoading ? (
                             <div className="flex justify-center items-center h-64">
-                                <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
+                                <Loader2 className="h-12 w-12 animate-spin text-slate-700" />
                             </div>
                         ) : filteredAndSortedBusinesses.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -387,7 +387,7 @@ export default function HomePage() {
                                 {hasActiveFilters && (
                                     <button 
                                         onClick={clearAllFilters} 
-                                        className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold transition-colors"
+                                        className="bg-slate-700 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-bold transition-colors shadow-lg"
                                     >
                                         נקה סינונים
                                     </button>
@@ -411,7 +411,7 @@ export default function HomePage() {
                                         onMouseLeave={() => setShowFloatingFooter(false)}
                                     >
                                         <button
-                                            className="relative bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-full shadow-2xl hover:shadow-purple-500/50 hover:scale-110 transition-all duration-300"
+                                            className="relative bg-gradient-to-r from-slate-700 to-slate-800 text-white p-4 rounded-full shadow-2xl hover:shadow-slate-700/50 hover:scale-110 transition-all duration-300"
                                             aria-label="הצג קישורים"
                                         >
                                             <ChevronDown className="w-6 h-6 animate-bounce" />
@@ -428,34 +428,34 @@ export default function HomePage() {
                                         animate={{ y: 0 }}
                                         exit={{ y: '100%' }}
                                         transition={{ duration: 0.4, ease: 'easeOut' }}
-                                        className="fixed bottom-0 left-0 right-0 z-40 bg-white shadow-2xl border-t-4 border-purple-500"
+                                        className="fixed bottom-0 left-0 right-0 z-40 bg-white shadow-2xl border-t-4 border-slate-700"
                                         onMouseEnter={() => setShowFloatingFooter(true)}
                                         onMouseLeave={() => setShowFloatingFooter(false)}
                                     >
                                         <div className="container mx-auto px-4 py-8 text-center text-gray-500">
                                             <div className="flex justify-center items-center gap-8 mb-6">
-                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                <a href={createPageUrl("About")} className="flex items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors font-medium">
                                                     <Info className="w-5 h-5" />
                                                     אודות
                                                 </a>
-                                                <a href={createPageUrl("PrivacyPolicy")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                <a href={createPageUrl("PrivacyPolicy")} className="flex items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors font-medium">
                                                     <Shield className="w-5 h-5" />
                                                     מדיניות פרטיות
                                                 </a>
-                                                <a href={createPageUrl("TermsOfService")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                <a href={createPageUrl("TermsOfService")} className="flex items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors font-medium">
                                                     <Shield className="w-5 h-5" />
                                                     תקנון האתר
                                                 </a>
-                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                <a href={createPageUrl("FAQ")} className="flex items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors font-medium">
                                                     <HelpCircle className="w-5 h-5" />
                                                     שאלות ותשובות
                                                 </a>
-                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors font-medium">
+                                                <a href={createPageUrl("Contact")} className="flex items-center gap-2 text-slate-600 hover:text-slate-800 transition-colors font-medium">
                                                     <Mail className="w-5 h-5" />
                                                     צור קשר
                                                 </a>
                                             </div>
-                                            <p className="text-sm font-medium">&copy; {new Date().getFullYear()} פרסום המונים - לעסקים חרדיים. כל הזכויות שמורות.</p>
+                                            <p className="text-sm font-semibold text-slate-600">&copy; {new Date().getFullYear()} פרסום המונים - לעסקים חרדיים. כל הזכויות שמורות.</p>
                                         </div>
                                     </motion.div>
                                 )}
@@ -469,17 +469,17 @@ export default function HomePage() {
                                         animate={{ y: 0 }}
                                         exit={{ y: '-100%' }}
                                         transition={{ duration: 0.4, ease: 'easeOut' }}
-                                        className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl border-b border-gray-100"
+                                        className="fixed top-0 left-0 right-0 z-50 bg-white shadow-2xl border-b border-slate-200"
                                         onMouseEnter={() => setShowFloatingHeader(true)}
                                         onMouseLeave={() => setShowFloatingHeader(false)}
                                     >
                                         <div className="container mx-auto px-3 py-2 md:py-4 flex justify-between items-center">
                                             <Link to={createPageUrl("Home")} className="flex items-center gap-2 md:gap-4 cursor-pointer">
-                                                <div className="bg-gradient-to-r from-purple-500 to-purple-600 p-2 md:p-3 rounded-xl md:rounded-2xl shadow-lg">
+                                                <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-2 md:p-3 rounded-xl md:rounded-2xl shadow-lg">
                                                     <Rocket className="text-white w-5 h-5 md:w-7 md:h-7" />
                                                 </div>
                                                 <div>
-                                                    <h1 className="text-lg md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent">פרסום המונים</h1>
+                                                    <h1 className="text-lg md:text-2xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent">פרסום המונים</h1>
                                                     <p className="text-xs md:text-sm text-gray-500 font-medium hidden sm:block">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
                                                 </div>
                                             </Link>
@@ -487,14 +487,14 @@ export default function HomePage() {
                                             <nav className="hidden md:flex items-center gap-2">
                                                 <Link
                                                     to={createPageUrl("Home")}
-                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg"
+                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-lg"
                                                 >
                                                     <HomeIcon className="w-4 h-4" />
                                                     עמוד הבית
                                                 </Link>
                                                 <Link
                                                     to={createPageUrl("Favorites")}
-                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600"
+                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                                 >
                                                     <Heart className="w-4 h-4" />
                                                     מועדפים
@@ -503,7 +503,7 @@ export default function HomePage() {
                                                 {user && (
                                                     <Link
                                                         to={createPageUrl("Dashboard")}
-                                                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-purple-50 hover:text-purple-600"
+                                                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                                     >
                                                         <LayoutDashboard className="w-4 h-4" />
                                                         לוח בקרה
@@ -513,7 +513,7 @@ export default function HomePage() {
                                                 {user && user.role === 'admin' && (
                                                     <Link
                                                         to={createPageUrl("Admin")}
-                                                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-red-50 hover:text-red-600"
+                                                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                                     >
                                                         <Shield className="w-4 h-4" />
                                                         ניהול
@@ -537,13 +537,13 @@ export default function HomePage() {
                                                                             פרסם עסק
                                                                         </button>
                                                                     </Link>
-                                                                    <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 rounded-xl">
-                                                                        <UserIcon className="w-4 h-4 text-purple-600" />
-                                                                        <span className="text-sm font-semibold text-purple-600">{user.full_name}</span>
+                                                                    <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl">
+                                                                        <UserIcon className="w-4 h-4 text-slate-700" />
+                                                                        <span className="text-sm font-semibold text-slate-700">{user.full_name}</span>
                                                                     </div>
                                                                     <button 
                                                                         onClick={() => base44.auth.logout()} 
-                                                                        className="text-sm text-gray-600 hover:text-gray-800 font-medium"
+                                                                        className="text-sm text-slate-600 hover:text-slate-800 font-medium"
                                                                     >
                                                                         התנתק
                                                                     </button>
@@ -553,7 +553,7 @@ export default function HomePage() {
                                                             <div className="hidden md:flex items-center gap-2">
                                                                 <button 
                                                                     onClick={() => base44.auth.redirectToLogin(window.location.href)} 
-                                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+                                                                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
                                                                 >
                                                                     <LogIn className="w-4 h-4" />
                                                                     התחבר / הירשם
@@ -572,22 +572,22 @@ export default function HomePage() {
                                                     {user ? (
                                                         <Popover>
                                                             <PopoverTrigger asChild>
-                                                                <button className="p-2.5 rounded-xl bg-purple-100 text-purple-600">
+                                                                <button className="p-2.5 rounded-xl bg-slate-100 text-slate-700">
                                                                     <LayoutDashboard className="w-6 h-6" />
                                                                 </button>
                                                             </PopoverTrigger>
                                                             <PopoverContent className="w-48 z-50" align="end">
                                                                 <div className="flex flex-col gap-2">
                                                                     <Link to={createPageUrl("Dashboard")}>
-                                                                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
-                                                                            <LayoutDashboard className="w-5 h-5 text-purple-600" />
-                                                                            <span className="font-semibold text-gray-700">לוח בקרה</span>
+                                                                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-100 rounded-lg transition-colors">
+                                                                            <LayoutDashboard className="w-5 h-5 text-slate-700" />
+                                                                            <span className="font-semibold text-slate-700">לוח בקרה</span>
                                                                         </button>
                                                                     </Link>
                                                                     <Link to={createPageUrl("Favorites")}>
-                                                                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50 rounded-lg transition-colors">
-                                                                            <Heart className="w-5 h-5 text-purple-600" />
-                                                                            <span className="font-semibold text-gray-700">מועדפים</span>
+                                                                        <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-100 rounded-lg transition-colors">
+                                                                            <Heart className="w-5 h-5 text-slate-700" />
+                                                                            <span className="font-semibold text-slate-700">מועדפים</span>
                                                                         </button>
                                                                     </Link>
                                                                 </div>
@@ -596,7 +596,7 @@ export default function HomePage() {
                                                     ) : (
                                                         <button 
                                                             onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                                                            className="p-2.5 rounded-xl bg-purple-100 text-purple-600"
+                                                            className="p-2.5 rounded-xl bg-slate-100 text-slate-700"
                                                         >
                                                             <LogIn className="w-6 h-6" />
                                                         </button>
