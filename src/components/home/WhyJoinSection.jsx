@@ -7,33 +7,33 @@ import { CheckCircle2, ArrowLeft } from 'lucide-react';
 
 export default function WhyJoinSection() {
     return (
-        <section className="py-24 bg-slate-900 text-white overflow-hidden relative">
+        <section className="py-12 md:py-20 bg-slate-900 text-white overflow-hidden relative">
             {/* Background elements */}
             <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-teal-900/20 to-transparent" />
             <div className="absolute bottom-0 left-0 w-1/3 h-full bg-gradient-to-r from-purple-900/20 to-transparent" />
             
             <div className="container mx-auto px-4 relative z-10">
-                <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center max-w-6xl mx-auto">
                     <motion.div
                         initial={{ opacity: 0, x: 50 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.7 }}
                     >
-                        <div className="inline-block bg-teal-500/10 text-teal-400 font-bold px-4 py-1.5 rounded-full text-sm mb-6 border border-teal-500/20">
+                        <div className="inline-block bg-teal-500/10 text-teal-400 font-bold px-4 py-1.5 rounded-full text-sm mb-4 border border-teal-500/20">
                             לעסקים ובעלי מקצוע
                         </div>
-                        <h2 className="text-4xl md:text-5xl font-black mb-6 leading-tight">
+                        <h2 className="text-3xl md:text-5xl font-black mb-4 leading-tight">
                             הגדל את העסק שלך <br/>
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-teal-200">
                                 בתוך הקהילה.
                             </span>
                         </h2>
-                        <p className="text-slate-400 text-lg mb-8 leading-relaxed">
+                        <p className="text-slate-400 text-base md:text-lg mb-6 leading-relaxed">
                             הצטרף למאות בעלי מקצוע שכבר נהנים מחשיפה ממוקדת, המלצות אמינות וקהל לקוחות נאמן שמעריך איכות ושירות.
                         </p>
                         
-                        <div className="space-y-4 mb-10">
+                        <div className="space-y-3 mb-8">
                             {[
                                 'פרופיל עסקי מתקדם ומעוצב',
                                 'מערכת המלצות ודירוגים מאומתת',
