@@ -43,7 +43,7 @@ export default function MobileBottomNav({ onOpenMenu }) {
                     animate={{ y: 0 }}
                     exit={{ y: 100 }}
                     transition={{ damping: 20, stiffness: 300 }}
-                    className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 pb-safe md:hidden shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.1)]"
+                    className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-slate-200 pb-4 md:hidden shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.1)]"
                 >
                     <div className="flex justify-around items-center px-2 py-2">
                         {items.map((item) => {

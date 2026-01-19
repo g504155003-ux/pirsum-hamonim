@@ -25,6 +25,8 @@ export default function HeroSection() {
 
     // Live Search Logic
     useEffect(() => {
+        let isActive = true;
+
         const fetchSuggestions = async () => {
             if (searchTerm.length < 2) {
                 setSuggestions([]);
@@ -32,12 +34,9 @@ export default function HeroSection() {
             }
 
             try {
-                // Fetch matches - this is client side filtering for now as base44 filter might not support regex/partial match efficiently on all fields yet, 
-                // but let's assume we fetch all active and filter locally for speed on small datasets, 
-                // OR use a proper search API if available. 
-                // For this scale, client side filter of a "light" list or backend filter is fine.
-                // Using backend filter for name mostly.
                 const results = await base44.entities.Business.filter({ is_active: true });
+                if (!isActive) return;
+
                 const term = searchTerm.toLowerCase();
                 const matches = results.filter(b => 
                     b.name.toLowerCase().includes(term) || 
@@ -51,7 +50,10 @@ export default function HeroSection() {
         };
 
         const timeoutId = setTimeout(fetchSuggestions, 300);
-        return () => clearTimeout(timeoutId);
+        return () => {
+            clearTimeout(timeoutId);
+            isActive = false;
+        };
     }, [searchTerm]);
 
     const handleSearch = (e) => {
