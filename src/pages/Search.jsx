@@ -187,15 +187,15 @@ export default function SearchPage() {
         <div className="min-h-screen bg-slate-50 pb-20">
             {/* Header / Search Bar */}
             <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-sm">
-                <div className="container mx-auto px-4 py-4">
-                    <div className="flex flex-col md:flex-row gap-4 items-center">
+                <div className="container mx-auto px-4 py-3">
+                    <div className="flex flex-col md:flex-row gap-3 items-center">
                         <div className="relative flex-grow w-full">
-                            <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                            <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                             <Input 
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="חפש עסק, תחום או בעל מקצוע..." 
-                                className="pr-10 h-12 text-lg bg-slate-50 border-slate-200 focus:bg-white transition-all"
+                                className="pr-9 h-10 text-base bg-slate-50 border-slate-200 focus:bg-white transition-all"
                             />
                             {searchTerm && (
                                 <button 
@@ -211,7 +211,7 @@ export default function SearchPage() {
                             {/* Mobile Filter Sheet */}
                             <Sheet>
                                 <SheetTrigger asChild>
-                                    <Button variant="outline" className="flex-1 md:hidden gap-2 h-12">
+                                    <Button variant="outline" className="flex-1 md:hidden gap-2 h-10">
                                         <Filter className="w-4 h-4" />
                                         סינון {activeFiltersCount > 0 && `(${activeFiltersCount})`}
                                     </Button>
@@ -257,7 +257,7 @@ export default function SearchPage() {
                             
                             <div className="hidden md:flex gap-2">
                                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                                    <SelectTrigger className="w-[180px] h-12">
+                                    <SelectTrigger className="w-[160px] h-10">
                                         <SelectValue placeholder="קטגוריה" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -269,7 +269,7 @@ export default function SearchPage() {
                                 </Select>
 
                                 <Select value={selectedCity} onValueChange={setSelectedCity}>
-                                    <SelectTrigger className="w-[180px] h-12">
+                                    <SelectTrigger className="w-[160px] h-10">
                                         <SelectValue placeholder="עיר" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -281,7 +281,7 @@ export default function SearchPage() {
                                 </Select>
                             </div>
 
-                            <div className="bg-slate-100 p-1 rounded-lg flex items-center h-12">
+                            <div className="bg-slate-100 p-1 rounded-lg flex items-center h-10">
                                 <button 
                                     onClick={() => setViewMode('grid')}
                                     className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow text-teal-600' : 'text-slate-500 hover:text-slate-700'}`}
