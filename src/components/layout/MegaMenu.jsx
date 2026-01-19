@@ -91,12 +91,12 @@ export default function MegaMenu() {
         <NavigationMenu dir="rtl">
             <NavigationMenuList>
                 <NavigationMenuItem>
-                    <NavigationMenuTrigger className="bg-transparent text-base font-medium text-slate-600 hover:text-teal-600 focus:text-teal-600 data-[state=open]:text-teal-600">
+                    <NavigationMenuTrigger className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-transparent px-2 py-2 text-base font-medium text-slate-600 transition-colors hover:text-teal-600 focus:text-teal-600 focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:text-teal-600 data-[state=open]:text-teal-600">
                         <LayoutGrid className="w-4 h-4 ml-2" />
                         קטגוריות
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                        <ul className="grid w-[300px] gap-2 p-3 md:w-[600px] md:grid-cols-3 lg:w-[800px] lg:grid-cols-4 bg-white rounded-lg shadow-xl border border-slate-100">
+                        <ul className="grid w-[320px] gap-3 p-4 md:w-[600px] md:grid-cols-3 lg:w-[900px] lg:grid-cols-4 bg-white rounded-xl shadow-2xl border border-slate-100">
                             {categories.map((category) => (
                                 <ListItem
                                     key={category}
