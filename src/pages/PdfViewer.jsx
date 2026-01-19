@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader2, Download, Printer, Share2, FileText, ExternalLink } from 'lucide-react';
+import { ArrowRight, Download, Printer, FileText } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function PdfViewer() {
     const navigate = useNavigate();
-    const [isLoading, setIsLoading] = useState(true);
     const [pdfUrl, setPdfUrl] = useState('');
     const [pdfName, setPdfName] = useState('');
     const [businessName, setBusinessName] = useState('');
@@ -23,125 +23,61 @@ export default function PdfViewer() {
         } else {
             navigate('/');
         }
-
-        // Timeout fallback in case onLoad doesn't fire (common with PDFs)
-        const timer = setTimeout(() => {
-            setIsLoading(false);
-        }, 2000);
-
-        return () => clearTimeout(timer);
     }, [navigate]);
 
     const handlePrint = () => {
-        // Opening PDF in new window is the most reliable way to print
         window.open(pdfUrl, '_blank');
     };
 
-    const handleShare = async () => {
-        try {
-            await navigator.share({
-                title: pdfName,
-                text: `מסמך "${pdfName}" של ${businessName}`,
-                url: window.location.href
-            });
-        } catch (err) {
-            navigator.clipboard.writeText(window.location.href);
-            alert('הקישור הועתק ללוח');
-        }
+    const handleDownload = () => {
+        const link = document.createElement('a');
+        link.href = pdfUrl;
+        link.download = pdfName;
+        link.click();
     };
 
-    // השימוש ב-Google Docs Viewer הוסר לטובת תצוגה ישירה בדפדפן שהיא אמינה יותר
-    
     return (
-        <div className="min-h-screen bg-slate-900 flex flex-col h-screen" dir="rtl">
-            {/* Top Bar */}
-            <div className="bg-slate-900 text-white p-4 shadow-md z-10 flex items-center justify-between border-b border-slate-800">
-                <div className="flex items-center gap-4">
-                    <Button
-                        variant="ghost"
-                        onClick={() => navigate(-1)}
-                        className="text-slate-300 hover:text-white hover:bg-slate-800 rounded-full"
-                    >
-                        <ArrowRight className="w-5 h-5" />
-                    </Button>
-                    <div>
-                        <h1 className="font-bold text-lg md:text-xl flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-teal-500" />
-                            {pdfName}
-                        </h1>
-                        {businessName && (
-                            <p className="text-xs text-slate-400">{businessName}</p>
-                        )}
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4" dir="rtl">
+            <Card className="w-full max-w-md shadow-lg border-0 bg-white">
+                <CardHeader className="text-center pb-2">
+                    <div className="mx-auto bg-teal-50 w-20 h-20 rounded-full flex items-center justify-center mb-6">
+                        <FileText className="w-10 h-10 text-teal-600" />
                     </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-
-                    <Button
-                        variant="ghost"
-                        size="icon"
+                    <CardTitle className="text-2xl font-bold text-slate-900">{pdfName}</CardTitle>
+                    {businessName && (
+                        <CardDescription className="text-lg mt-2 text-slate-500">
+                            מאת: {businessName}
+                        </CardDescription>
+                    )}
+                </CardHeader>
+                <CardContent className="space-y-4 pt-6">
+                    <Button 
+                        onClick={handleDownload}
+                        className="w-full h-14 text-lg font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all"
+                    >
+                        <Download className="w-6 h-6 ml-3" />
+                        הורד מסמך
+                    </Button>
+                    
+                    <Button 
                         onClick={handlePrint}
-                        className="text-slate-300 hover:text-white hover:bg-slate-800 rounded-full hidden md:flex"
-                        title="הדפס"
+                        variant="outline"
+                        className="w-full h-14 text-lg font-medium border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl"
                     >
-                        <Printer className="w-5 h-5" />
+                        <Printer className="w-6 h-6 ml-3" />
+                        הדפס מסמך
                     </Button>
-                    <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => {
-                            const link = document.createElement('a');
-                            link.href = pdfUrl;
-                            link.download = pdfName;
-                            link.click();
-                        }}
-                        className="bg-teal-600 hover:bg-teal-700 text-white rounded-full gap-2 px-4"
-                    >
-                        <Download className="w-4 h-4" />
-                        <span className="hidden md:inline">הורד</span>
-                    </Button>
-                </div>
-            </div>
 
-            {/* Viewer Area */}
-            <div className="flex-1 relative bg-slate-800 overflow-hidden flex flex-col items-center justify-center">
-                {isLoading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 bg-slate-800 z-10">
-                        <Loader2 className="w-10 h-10 animate-spin mb-4" />
-                        <p>טוען מסמך...</p>
-                    </div>
-                )}
-                
-                {pdfUrl && (
-                    <>
-                        <iframe
-                            src={pdfUrl}
-                            className={`w-full h-full border-0 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                            onLoad={() => setIsLoading(false)}
-                            title={pdfName}
-                        />
-                        
-                        {/* Fallback for when iframe doesn't load or is blocked */}
-                        <div className={`absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 pointer-events-none ${isLoading ? 'hidden' : 'opacity-100'}`} style={{ zIndex: 0 }}>
-                            {/* This is behind the iframe, visible only if iframe is transparent/failed */}
-                            <p className="mb-4">אם המסמך לא מוצג, ניתן להוריד אותו</p>
-                            <Button 
-                                onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = pdfUrl;
-                                    link.download = pdfName;
-                                    link.click();
-                                }}
-                                variant="outline"
-                                className="text-white border-slate-600 hover:bg-slate-700 pointer-events-auto"
-                            >
-                                <Download className="w-4 h-4 ml-2" />
-                                הורד מסמך
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </div>
+                    <Button 
+                        onClick={() => navigate(-1)}
+                        variant="ghost"
+                        className="w-full mt-4 text-slate-400 hover:text-slate-600"
+                    >
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                        חזור לעסק
+                    </Button>
+                </CardContent>
+            </Card>
         </div>
     );
 }
