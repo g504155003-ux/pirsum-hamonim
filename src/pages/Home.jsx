@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import HeroSection from '@/components/home/HeroSection';
-import CategoryGrid from '@/components/home/CategoryGrid';
+import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
 import { Loader2, ArrowLeft } from 'lucide-react';
@@ -176,10 +176,26 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F8F9FA]">
             <HeroSection onSearch={setSearchTerm} />
             
-            <CategoryGrid 
+            <CategoryTabs 
                 categories={allCategories} 
-                selectedCategories={selectedCategories} 
-                onCategoryClick={handleCategoryToggle} 
+                selectedCategory={selectedCategories[0] || null} 
+                onSelect={(category) => {
+                    if (!category) {
+                        setSelectedCategories([]);
+                        setSearchTerm('');
+                    } else {
+                        setSelectedCategories([category]);
+                        // Scroll slightly down to content
+                        setTimeout(() => {
+                            const resultsEl = document.getElementById('results-section');
+                            if (resultsEl) {
+                                const yOffset = -180; // Offset for sticky header + tabs
+                                const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                                window.scrollTo({top: y, behavior: 'smooth'});
+                            }
+                        }, 100);
+                    }
+                }} 
             />
 
             <main className="container mx-auto px-4 py-12" id="results-section">
