@@ -1,89 +1,157 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Rocket, Lightbulb, Users, Zap, Award, Mail, Star } from 'lucide-react';
+import { Rocket, Users, Mail, Star, ArrowLeft, ShieldCheck, Zap, Heart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
 
 export default function AboutPage() {
-  return (
-    <div className="container mx-auto py-12 space-y-16" dir="rtl">
-            <div className="text-center max-w-3xl mx-auto">
-                <Rocket className="mx-auto h-20 w-20 text-purple-600 mb-6" />
-                <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4">
-                    אודות "פרסום המונים"
-                </h1>
-                <p className="mt-4 text-xl md:text-2xl text-gray-600 leading-relaxed">
-                    מפרסמים ומתפרסמים - כוחה של קהילה בצמיחה.
-                </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="space-y-6">
-                    <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
-                            <Lightbulb className="h-7 w-7 text-yellow-500" />
+    return (
+        <div className="min-h-screen bg-[#F8F9FA]">
+            {/* Hero Section */}
+            <section className="relative py-20 bg-slate-900 text-white overflow-hidden">
+                <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                <div className="container mx-auto px-4 relative z-10 text-center">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6 }}
+                        className="max-w-3xl mx-auto"
+                    >
+                        <div className="inline-flex items-center justify-center p-3 bg-teal-500/20 rounded-2xl mb-6 backdrop-blur-sm border border-teal-500/30">
+                            <Rocket className="w-8 h-8 text-teal-400" />
                         </div>
-                        <div>
-                            <h3 className="text-2xl font-bold text-gray-800">הרעיון מאחורי המיזם</h3>
-                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
-                                אחת הבעיות הגדולות ביותר של עסק מתחיל (ולא רק) היא <strong>הפרסום</strong>. הגעה לקהל לקוחות חדש דורשת בדרך כלל השקעה כספית גדולה, שלעיתים קרובות אינה זמינה או שקשה להצדיק אותה בתחילת הדרך. מיזם "פרסום המונים" בא לתת מענה לבעיה זו.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                            <Users className="h-7 w-7 text-green-500" />
-                        </div>
-                        <div>
-                            <h3 className="text-2xl font-bold text-gray-800">איך זה עובד?</h3>
-                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
-                                העיקרון פשוט: כל עסק שמצטרף לקהילה שלנו הופך לשותף פעיל בפרסום. בתמורה לחשיפה ופרסום באתר, כל מה שנדרש הוא <strong>לשלוח פעם בחודש מייל פרסומי על המיזם לשבעה אנשי קשר</strong>. כך, כל אחד עוזר לפרסם את כולם.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                            <Mail className="h-7 w-7 text-blue-500" />
-                        </div>
-                        <div>
-                            <h3 className="text-2xl font-bold text-gray-800">שני סוגי מיילים</h3>
-                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
-                                יש לבעל העסק אפשרות לבחור בין שני סוגי מיילים: <strong>מייל פרסומי</strong> - המציג את העסק לאנשי קשר חדשים, או <strong>בקשת המלצה</strong> - שנשלח ללקוחות קיימים ומבקש מהם להמליץ על העסק באתר. שתי האפשרויות מסייעות לעסק לצמוח ולהשיג חשיפה.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
-                            <Star className="h-7 w-7 text-purple-500" />
-                        </div>
-                        <div>
-                            <h3 className="text-2xl font-bold text-gray-800">בניית מוניטין דרך המלצות</h3>
-                            <p className="mt-2 text-lg text-gray-600 leading-relaxed">
-                                המלצות מלקוחות הן אחד הכלים החשובים ביותר לבניית אמון. בעלי עסקים יכולים לבקש מלקוחות מרוצים להמליץ עליהם באתר, וההמלצות מאושרות על ידי בעל העסק ומנהל האתר. כך, כל עסק בונה מוניטין אמיתי המבוסס על חוויות אמתיות של לקוחות.
-                            </p>
-                        </div>
-                    </div>
+                        <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
+                            פרסום המונים.
+                            <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-teal-200">
+                                הקהילה היא הכוח.
+                            </span>
+                        </h1>
+                        <p className="text-xl text-slate-300 leading-relaxed mb-8">
+                            הפלטפורמה הראשונה שמאפשרת לבעלי עסקים למנף את הכוח הקהילתי לפרסום הדדי, חכם ואפקטיבי.
+                        </p>
+                    </motion.div>
                 </div>
-                 <div className="bg-gradient-to-br from-purple-500 to-purple-700 p-8 rounded-3xl text-white shadow-2xl">
-                    <Zap className="h-12 w-12 mb-4" />
-                    <h3 className="text-3xl font-bold mb-4">הכוח של הקהילה</h3>
-                    <p className="text-lg text-justify opacity-90 leading-relaxed">ככל שיצטרפו יותר עסקים, מעגל החשיפה יגדל, ויותר צרכנים ולקוחות פוטנציאליים ייחשפו למיזם - ולעסקים המופלאים שבו. זוהי דרך יעילה, זולה וקהילתית להגדיל את החשיפה של העסק שלך ולהיות חלק ממשהו גדול יותר.
+                
+                {/* Decorative Bottom Curve */}
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-[#F8F9FA] rounded-t-[50%] scale-x-150 translate-y-8"></div>
+            </section>
 
-          </p>
+            {/* Main Content */}
+            <section className="py-20">
+                <div className="container mx-auto px-4">
+                    
+                    {/* The Idea */}
+                    <div className="max-w-5xl mx-auto mb-20">
+                        <div className="grid md:grid-cols-2 gap-12 items-center">
+                            <div>
+                                <h2 className="text-3xl font-black text-slate-900 mb-6 flex items-center gap-3">
+                                    <Zap className="w-8 h-8 text-teal-600" />
+                                    איך זה עובד?
+                                </h2>
+                                <div className="space-y-6 text-lg text-slate-600 leading-relaxed">
+                                    <p>
+                                        הרעיון פשוט אך מהפכני: במקום לשלם סכומי עתק לפלטפורמות פרסום חיצוניות, אנחנו יוצרים רשת של עסקים שעוזרים אחד לשני.
+                                    </p>
+                                    <p>
+                                        כל בעל עסק שנרשם למערכת שולח מיילים לרשימת התפוצה שלו, ובתמורה מקבל חשיפה אדירה לרשימות תפוצה של עסקים אחרים בקהילה.
+                                    </p>
+                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mt-6">
+                                        <p className="font-bold text-slate-900 mb-2">🤝 זהו Win-Win קלאסי:</p>
+                                        <p className="text-sm">אתה נותן ערך לקהילה, והקהילה מחזירה לך חשיפה ממוקדת ואיכותית.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="relative">
+                                <div className="absolute inset-0 bg-teal-600/5 rounded-3xl transform rotate-3"></div>
+                                <div className="relative bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+                                    <div className="space-y-6">
+                                        <div className="flex items-start gap-4">
+                                            <div className="bg-teal-50 p-3 rounded-xl">
+                                                <Mail className="w-6 h-6 text-teal-600" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-slate-900 text-lg">שליחת מיילים</h3>
+                                                <p className="text-slate-500">אתה שולח המלצות על עסקים אחרים ללקוחות שלך.</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-start gap-4">
+                                            <div className="bg-teal-50 p-3 rounded-xl">
+                                                <Users className="w-6 h-6 text-teal-600" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-slate-900 text-lg">קבלת חשיפה</h3>
+                                                <p className="text-slate-500">עסקים אחרים ממליצים עליך ללקוחות שלהם.</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-start gap-4">
+                                            <div className="bg-teal-50 p-3 rounded-xl">
+                                                <Star className="w-6 h-6 text-teal-600" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-slate-900 text-lg">מוניטין וצמיחה</h3>
+                                                <p className="text-slate-500">בניית אמינות וצמיחה עסקית אורגנית.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Features Grid */}
+                    <div className="grid md:grid-cols-3 gap-8 mb-20">
+                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                            <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6">
+                                <ShieldCheck className="w-7 h-7 text-blue-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 mb-3">אמינות מעל הכל</h3>
+                            <p className="text-slate-500 leading-relaxed">
+                                אנחנו מאמינים בהמלצות אמיתיות. כל עסק וכל המלצה נבדקים בקפידה כדי להבטיח את האיכות הגבוהה ביותר.
+                            </p>
+                        </div>
+                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                            <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center mb-6">
+                                <Heart className="w-7 h-7 text-purple-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 mb-3">כוח הקהילה</h3>
+                            <p className="text-slate-500 leading-relaxed">
+                                ככל שיותר עסקים מצטרפים, כך החשיפה של כולם גדלה. זהו כדור שלג חיובי שמיטיב עם כולם.
+                            </p>
+                        </div>
+                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                            <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mb-6">
+                                <Star className="w-7 h-7 text-amber-600" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 mb-3">דירוג ואיכות</h3>
+                            <p className="text-slate-500 leading-relaxed">
+                                עסקים איכותיים שמקבלים המלצות טובות זוכים ליותר חשיפה. אנחנו מתגמלים מצוינות.
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* CTA Section */}
+                    <div className="bg-slate-900 rounded-3xl p-10 md:p-16 text-center relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                        <div className="relative z-10">
+                            <h2 className="text-3xl md:text-5xl font-black text-white mb-6">
+                                מוכנים להצטרף למהפכה?
+                            </h2>
+                            <p className="text-slate-400 text-lg mb-8 max-w-2xl mx-auto">
+                                הצטרפו למאות עסקים שכבר גילו את הכוח של פרסום המונים. ההרשמה קלה, מהירה, והתוצאות מדברות בעד עצמן.
+                            </p>
+                            <Link to={createPageUrl("Dashboard")}>
+                                <Button size="lg" className="bg-teal-500 hover:bg-teal-600 text-white font-bold text-lg px-8 py-6 rounded-xl shadow-lg shadow-teal-500/20 transition-all hover:scale-105">
+                                    התחל לפרסם בחינם
+                                    <ArrowLeft className="w-5 h-5 mr-2" />
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+
                 </div>
-            </div>
-            
-             <div className="text-center pt-12">
-                <Award className="mx-auto h-16 w-16 text-purple-600 mb-6" />
-                <h2 className="text-4xl font-extrabold text-gray-900">מוכנים להצטרף?</h2>
-                <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-600">
-                    הצטרפו היום והתחילו לצמוח יחד איתנו.
-                </p>
-                <a href={createPageUrl("Dashboard")}>
-                    <button className="btn-primary mt-8 px-10 py-4 text-xl">
-                        פרסם את העסק שלך עכשיו
-                    </button>
-                </a>
-            </div>
-        </div>);
-
+            </section>
+        </div>
+    );
 }

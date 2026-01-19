@@ -1,242 +1,109 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, AlertCircle, CheckCircle, XCircle, Scale } from 'lucide-react';
+import { FileText, CheckCircle2, AlertCircle, Scale, Shield, UserCheck, AlertTriangle, Link as LinkIcon, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function TermsOfServicePage() {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
-            <div className="max-w-4xl mx-auto">
-                {/* Hero Section */}
-                <div className="text-center mb-12">
-                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-purple-500 to-purple-600 rounded-full mb-6">
-                        <FileText className="w-10 h-10 text-white" />
+        <div className="min-h-screen bg-[#F8F9FA] py-12 md:py-20">
+            <div className="container mx-auto px-4 max-w-4xl">
+                
+                {/* Header */}
+                <div className="text-center mb-16">
+                    <div className="inline-flex items-center justify-center p-4 bg-slate-200/50 rounded-2xl mb-6">
+                        <FileText className="w-10 h-10 text-slate-700" />
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent mb-4">
+                    <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6">
                         תקנון האתר
                     </h1>
-                    <p className="text-gray-600 text-lg">
-                        התנאים וההגבלות לשימוש באתר פרסום המונים
-                    </p>
-                    <p className="text-sm text-gray-500 mt-2">
-                        עדכון אחרון: ינואר 2026
+                    <p className="text-xl text-slate-500 max-w-2xl mx-auto">
+                        התנאים וההגבלות לשימוש בפלטפורמת פרסום המונים.
+                        <br/>
+                        <span className="text-sm text-slate-400 mt-2 block">עדכון אחרון: ינואר 2026</span>
                     </p>
                 </div>
 
-                {/* Content Cards */}
-                <div className="space-y-6">
-                    {/* קבלת התנאים */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <CheckCircle className="w-6 h-6" />
-                                קבלת התנאים
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-gray-700 leading-relaxed">
-                            <p>
-                                השימוש באתר "פרסום המונים" מהווה הסכמה מלאה לתנאי השימוש המפורטים להלן. 
-                                אם אינך מסכים לתנאים אלו, אנא הימנע משימוש באתר.
-                            </p>
-                        </CardContent>
-                    </Card>
+                {/* Content Sections */}
+                <div className="space-y-8">
+                    
+                    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <CheckCircle2 className="w-6 h-6 text-teal-600" />
+                            1. קבלת התנאים
+                        </h2>
+                        <p className="text-slate-600 leading-relaxed text-lg">
+                            השימוש באתר "פרסום המונים" מהווה הסכמה מלאה לתנאי השימוש המפורטים להלן. 
+                            אם אינך מסכים לתנאים אלו, אנא הימנע משימוש באתר.
+                        </p>
+                    </div>
 
-                    {/* הגדרות */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <AlertCircle className="w-6 h-6" />
-                                הגדרות
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <ul className="list-disc list-inside space-y-2 mr-4">
-                                <li><strong>"האתר"</strong> - אתר פרסום המונים לעסקים חרדיים</li>
-                                <li><strong>"משתמש"</strong> - כל אדם המשתמש באתר, בין אם רשום ובין אם לא</li>
-                                <li><strong>"בעל עסק"</strong> - משתמש רשום שמפרסם עסק באתר</li>
-                                <li><strong>"תוכן"</strong> - כל מידע, טקסט, תמונות וקבצים המוצגים באתר</li>
-                            </ul>
-                        </CardContent>
-                    </Card>
-
-                    {/* תנאי שימוש */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <Scale className="w-6 h-6" />
-                                תנאי השימוש באתר
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-gray-700 leading-relaxed">
-                            <div>
-                                <h3 className="font-bold text-lg mb-2">שימוש מותר:</h3>
-                                <ul className="list-disc list-inside space-y-2 mr-4">
-                                    <li>צפייה במידע על עסקים מפורסמים באתר</li>
-                                    <li>פרסום עסק עצמאי בהתאם להנחיות</li>
-                                    <li>כתיבת המלצות אמיתיות על עסקים</li>
-                                    <li>שמירת עסקים מועדפים</li>
-                                    <li>יצירת קשר עם בעלי עסקים דרך האתר</li>
+                    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <Scale className="w-6 h-6 text-teal-600" />
+                            2. תנאי השימוש באתר
+                        </h2>
+                        <div className="grid md:grid-cols-2 gap-8">
+                            <div className="bg-slate-50 p-6 rounded-2xl">
+                                <h3 className="font-bold text-slate-900 text-lg mb-4 flex items-center gap-2">
+                                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                                    שימוש מותר
+                                </h3>
+                                <ul className="space-y-3 text-slate-600">
+                                    <li className="flex items-start gap-2">• צפייה במידע על עסקים</li>
+                                    <li className="flex items-start gap-2">• פרסום עסק עצמאי לפי ההנחיות</li>
+                                    <li className="flex items-start gap-2">• כתיבת המלצות אמיתיות</li>
+                                    <li className="flex items-start gap-2">• יצירת קשר הוגנת עם עסקים</li>
                                 </ul>
                             </div>
-
-                            <div>
-                                <h3 className="font-bold text-lg mb-2">שימוש אסור:</h3>
-                                <ul className="list-disc list-inside space-y-2 mr-4">
-                                    <li>פרסום מידע כاזב או מטעה על עסקים</li>
-                                    <li>שימוש באתר למטרות בלתי חוקיות</li>
-                                    <li>העתקת תוכן האתר ללא אישור</li>
-                                    <li>פגיעה בתפעול התקין של האתר</li>
-                                    <li>שליחת דואר זבל או תוכן פוגעני</li>
-                                    <li>כתיבת המלצות מזויפות או בתמורה</li>
-                                    <li>ניסיון לפרוץ או לגשת למידע של משתמשים אחרים</li>
+                            <div className="bg-slate-50 p-6 rounded-2xl">
+                                <h3 className="font-bold text-slate-900 text-lg mb-4 flex items-center gap-2">
+                                    <AlertTriangle className="w-5 h-5 text-red-500" />
+                                    שימוש אסור
+                                </h3>
+                                <ul className="space-y-3 text-slate-600">
+                                    <li className="flex items-start gap-2">• פרסום מידע כוזב או מטעה</li>
+                                    <li className="flex items-start gap-2">• פעילות לא חוקית או פוגענית</li>
+                                    <li className="flex items-start gap-2">• העתקת תוכן ללא אישור</li>
+                                    <li className="flex items-start gap-2">• שליחת דואר זבל (ספאם)</li>
                                 </ul>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
 
-                    {/* רישום וחשבון משתמש */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <CheckCircle className="w-6 h-6" />
-                                רישום וחשבון משתמש
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <ul className="list-disc list-inside space-y-2 mr-4">
-                                <li>עליך לספק מידע אמיתי ומדויק בעת הרישום</li>
-                                <li>אתה אחראי לשמירה על סודיות פרטי החשבון שלך</li>
-                                <li>אתה אחראי לכל פעילות המתבצעת תחת חשבונך</li>
-                                <li>עליך להודיע לנו מיד על כל שימוש בלתי מורשה בחשבונך</li>
-                                <li>אנו שומרים את הזכות לסרב לרישום או להשעות חשבון ללא הודעה מוקדמת</li>
-                            </ul>
-                        </CardContent>
-                    </Card>
+                    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <UserCheck className="w-6 h-6 text-teal-600" />
+                            3. אחריות ופרסום
+                        </h2>
+                        <div className="space-y-4 text-slate-600 leading-relaxed text-lg">
+                            <p><strong>פרסום עסקים:</strong> כל פרסום חייב לעבור אישור מנהל. האחריות על תוכן הפרסום (טקסט ותמונות) חלה על המפרסם בלבד.</p>
+                            <p><strong>המלצות:</strong> המלצות חייבות להיות אותנטיות. האתר שומר לעצמו את הזכות להסיר המלצות שנחשדות כמזויפות.</p>
+                            <p><strong>קניין רוחני:</strong> כל התוכן והעיצוב באתר שייכים לבעלי האתר. אין להעתיק או להשתמש בתוכן ללא אישור.</p>
+                        </div>
+                    </div>
 
-                    {/* פרסום עסקים */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <AlertCircle className="w-6 h-6" />
-                                פרסום עסקים באתר
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-gray-700 leading-relaxed">
-                            <div>
-                                <h3 className="font-bold text-lg mb-2">כללי פרסום:</h3>
-                                <ul className="list-disc list-inside space-y-2 mr-4">
-                                    <li>כל פרסום עסק חייב לעבור אישור ממנהל האתר</li>
-                                    <li>יש לספק מידע מלא, מדויק ומעודכן על העסק</li>
-                                    <li>אסור לפרסם תוכן פוגעני, לא חוקי או לא מוסרי</li>
-                                    <li>יש להעלות תמונות באיכות סבירה ורלוונטיות לעסק</li>
-                                    <li>בעל העסק אחראי לעדכן את המידע במידת הצורך</li>
-                                </ul>
-                            </div>
+                    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                            <Shield className="w-6 h-6 text-teal-600" />
+                            4. הגבלת אחריות
+                        </h2>
+                        <p className="text-slate-600 leading-relaxed text-lg mb-4">
+                            האתר משמש כפלטפורמה מקשרת בלבד. אנו לא אחראים לטיב השירות או המוצרים של העסקים המפורסמים, ולא לתוכן שנוצר על ידי המשתמשים.
+                        </p>
+                        <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800 text-sm">
+                            השימוש באתר הוא על אחריות המשתמש בלבד. האתר מסופק במתכונת AS-IS.
+                        </div>
+                    </div>
 
-                            <div>
-                                <h3 className="font-bold text-lg mb-2">זכויות האתר:</h3>
-                                <ul className="list-disc list-inside space-y-2 mr-4">
-                                    <li>האתר רשאי לדחות או להסיר פרסומים ללא נימוק</li>
-                                    <li>האתר רשאי לערוך או לשנות תוכן לצורך התאמה לתקנון</li>
-                                    <li>האתר רשאי להשהות או להפסיק פרסום עסק ללא הודעה מוקדמת</li>
-                                </ul>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    {/* Contact CTA */}
+                    <div className="bg-slate-900 text-white p-8 md:p-12 rounded-3xl text-center">
+                        <h3 className="text-2xl font-bold mb-4">יש לך שאלות נוספות?</h3>
+                        <p className="text-slate-300 mb-8">אנחנו זמינים לכל שאלה או הבהרה לגבי תנאי השימוש</p>
+                        <Link to="/Contact" className="inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl font-bold hover:bg-slate-100 transition-colors">
+                            <Mail className="w-5 h-5" />
+                            צור קשר
+                        </Link>
+                    </div>
 
-                    {/* המלצות וביקורות */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <CheckCircle className="w-6 h-6" />
-                                המלצות וביקורות
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <ul className="list-disc list-inside space-y-2 mr-4">
-                                <li>המלצות חייבות להיות אמיתיות ולהתבסס על חוויה אמיתית</li>
-                                <li>אסור לכתוב המלצות מזויפות או בתמורה</li>
-                                <li>כל המלצה חייבת לעבור אישור מנהל האתר ובעל העסק</li>
-                                <li>האתר רשאי להסיר המלצות שאינן עומדות בתנאים</li>
-                                <li>יש לכתוב בשפה נאותה ולהימנע מלשון הרע</li>
-                            </ul>
-                        </CardContent>
-                    </Card>
-
-                    {/* קניין רוחני */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <Scale className="w-6 h-6" />
-                                קניין רוחני
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <ul className="list-disc list-inside space-y-2 mr-4">
-                                <li>כל התוכן באתר (עיצוב, קוד, טקסטים) הינו רכוש האתר</li>
-                                <li>אסור להעתיק, לשכפל או להפיץ תוכן מהאתר ללא אישור בכתב</li>
-                                <li>בעלי עסקים שומרים על זכויות הקניין הרוחני של התמונות והתכנים שלהם</li>
-                                <li>בפרסום עסק, אתה מעניק לנו רישיון להשתמש בתוכן לצורך הצגתו באתר</li>
-                            </ul>
-                        </CardContent>
-                    </Card>
-
-                    {/* אחריות והגבלת אחריות */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <XCircle className="w-6 h-6" />
-                                הגבלת אחריות
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-gray-700 leading-relaxed">
-                            <div>
-                                <h3 className="font-bold text-lg mb-2">האתר אינו אחראי ל:</h3>
-                                <ul className="list-disc list-inside space-y-2 mr-4">
-                                    <li>דיוק או שלמות המידע המופיע באתר</li>
-                                    <li>איכות המוצרים או השירותים של העסקים המפורסמים</li>
-                                    <li>תוכן שמפרסמים משתמשים או בעלי עסקים</li>
-                                    <li>נזקים ישירים או עקיפים כתוצאה משימוש באתר</li>
-                                    <li>הפסקות או תקלות בפעילות האתר</li>
-                                </ul>
-                            </div>
-
-                            <p className="font-semibold">
-                                השימוש באתר הינו על אחריותך הבלעדית. האתר מוצג "כמו שהוא" ללא אחריות מכל סוג.
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    {/* שינויים בתקנון */}
-                    <Card className="card-modern">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-2xl text-purple-700">
-                                <AlertCircle className="w-6 h-6" />
-                                שינויים בתקנון
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-gray-700 leading-relaxed">
-                            <p>
-                                אנו שומרים את הזכות לעדכן תקנון זה מעת לעת. שינויים מהותיים יפורסמו באתר והמשך השימוש באתר לאחר השינויים 
-                                מהווה הסכמה לתקנון המעודכן.
-                            </p>
-                            <p className="text-sm text-gray-600">
-                                מומלץ לבדוק תקנון זה מעת לעת כדי להישאר מעודכן בשינויים.
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    {/* יצירת קשר */}
-                    <Card className="card-modern bg-gradient-to-r from-purple-50 to-purple-100">
-                        <CardContent className="text-center py-8">
-                            <h3 className="text-2xl font-bold text-purple-800 mb-4">שאלות לגבי התקנון?</h3>
-                            <p className="text-gray-700 mb-6">
-                                אם יש לך שאלות או הבהרות לגבי תקנון האתר, אנא פנה אלינו דרך <a href="/Contact" className="text-purple-600 hover:text-purple-700 underline font-semibold">עמוד יצירת הקשר</a>.
-                            </p>
-                            <p className="text-sm text-gray-600">
-                                אנו נענה לפניותיך בהקדם האפשרי
-                            </p>
-                        </CardContent>
-                    </Card>
                 </div>
             </div>
         </div>
