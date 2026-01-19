@@ -61,12 +61,12 @@ export default function MegaMenu() {
             <li>
                 <NavigationMenuLink asChild>
                     <a
-                        ref={ref}
-                        className={cn(
-                            "block select-none space-y-1 rounded-lg p-2 leading-none no-underline outline-none transition-colors hover:bg-slate-50 hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground group",
-                            className
-                        )}
-                        {...props}
+                    ref={ref}
+                    className={cn(
+                        "block select-none space-y-1 rounded-lg p-2.5 leading-none no-underline outline-none transition-colors hover:bg-slate-50 hover:text-teal-700 focus:bg-slate-50 focus:text-teal-700 group border border-transparent hover:border-slate-100",
+                        className
+                    )}
+                    {...props}
                     >
                         <div className="flex items-center gap-2.5">
                             <div className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-50 text-teal-600 group-hover:bg-teal-100 group-hover:text-teal-700 transition-colors shadow-sm">
