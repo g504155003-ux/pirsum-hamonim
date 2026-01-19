@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
+import MegaMenu from "@/components/layout/MegaMenu";
 import {
   Popover,
   PopoverContent,
@@ -181,7 +182,9 @@ export default function Layout({ children }) {
             </Link>
             
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-8 order-2">
+            <nav className="hidden md:flex items-center gap-6 order-2">
+              <MegaMenu />
+              <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
                   <Link
                     key={item.name}
