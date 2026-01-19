@@ -1,203 +1,106 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building, Eye, TrendingUp, MapPin, Heart, Star, Image, FileText } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
-export default function BusinessCard({ business, onViewBusiness, recommendationCount = 0 }) {
-    const navigate = useNavigate();
-    const [isFavorite, setIsFavorite] = useState(false);
-
-    // בדיקה האם העסק במועדפים
-    useEffect(() => {
-        const favorites = JSON.parse(localStorage.getItem('favoritesBusinesses') || '[]');
-        setIsFavorite(favorites.includes(business.id));
-    }, [business.id]);
-
-    // פונקציה לניווט לעמוד צפייה ב-PDF
-    const viewPdf = (pdfUrl, pdfName) => {
-        const url = `${createPageUrl('PdfViewer')}?url=${encodeURIComponent(pdfUrl)}&name=${encodeURIComponent(pdfName)}&business=${encodeURIComponent(business.name)}`;
-        navigate(url);
-    };
-
-    // טיפול בלחיצה על לב
-    const handleFavoriteClick = (e) => {
-        e.stopPropagation(); // מניעת הפעלת onViewBusiness
-        
-        const favorites = JSON.parse(localStorage.getItem('favoritesBusinesses') || '[]');
-        
-        if (isFavorite) {
-            // הסרה מהמועדפים
-            const newFavorites = favorites.filter(id => id !== business.id);
-            localStorage.setItem('favoritesBusinesses', JSON.stringify(newFavorites));
-            setIsFavorite(false);
-        } else {
-            // הוספה למועדפים
-            const newFavorites = [...favorites, business.id];
-            localStorage.setItem('favoritesBusinesses', JSON.stringify(newFavorites));
-            setIsFavorite(true);
-        }
-    };
-
+export default function BusinessCard({ business, recommendationCount }) {
     if (!business) return null;
+
+    const imageUrl = (business.image_urls && business.image_urls.length > 0) 
+        ? business.image_urls[0] 
+        : "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
+
+    const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number || business.phone_numbers?.[0]?.number;
+    const mainPhone = business.phone_numbers?.[0]?.number;
     
-    const mainImage = business.image_urls && Array.isArray(business.image_urls) && business.image_urls.length > 0 ? business.image_urls[0] : null;
-    const recipientsSent = business.total_recipients_sent || 0;
-    const viewCount = business.view_count || 0;
-    const categories = Array.isArray(business.categories) ? business.categories : [];
-    const locations = Array.isArray(business.locations) ? business.locations : [];
-    const pdfFiles = Array.isArray(business.pdf_files) ? business.pdf_files : [];
+    // Fallback if location is empty
+    const locationText = business.locations && business.locations.length > 0 
+        ? business.locations.join(', ') 
+        : 'כל הארץ';
 
-    // פונקציה ליצירת slug מהשם העסק
-    const createBusinessSlug = (name) => {
-        if (!name) return 'business';
-        return name
-            .trim()
-            .replace(/\s+/g, '-')
-            .replace(/[^\u0590-\u05FF\w-]/g, '');
-    };
-
-    const handleViewBusiness = () => {
-        const slug = createBusinessSlug(business.name);
-        const url = `${createPageUrl('Business')}?id=${business.id}&name=${encodeURIComponent(slug)}`;
-        navigate(url);
-    };
+    const categoryText = business.categories && business.categories.length > 0
+        ? business.categories[0]
+        : 'כללי';
 
     return (
-        <Card 
-            className="card-modern h-full overflow-visible group cursor-pointer flex flex-col border-4 border-purple-300 hover:border-purple-500 transition-all duration-300"
-            onClick={handleViewBusiness}
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:border-teal-100 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full"
         >
-            <CardHeader className="p-0">
-                <div className="relative w-full h-56 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center overflow-hidden">
-                    {mainImage ? (
-                        <img 
-                            src={mainImage} 
-                            alt={business.name || 'עסק'} 
-                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                            loading="lazy"
-                        />
-                    ) : (
-                        <Building className="w-16 h-16 text-purple-400" />
-                    )}
-                    
-                    {/* כפתור לב - מועדפים */}
-                    <button
-                        onClick={handleFavoriteClick}
-                        className={`absolute top-3 left-3 p-2 rounded-full shadow-lg transition-all duration-300 ${
-                            isFavorite 
-                                ? 'bg-red-500 text-white hover:bg-red-600' 
-                                : 'bg-white/90 text-gray-400 hover:text-red-500 hover:bg-white'
-                        }`}
-                        title={isFavorite ? 'הסר מהמועדפים' : 'הוסף למועדפים'}
-                    >
-                        <Heart 
-                            className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`}
-                        />
-                    </button>
-                    
-                    <div className="absolute top-3 right-3 flex flex-col gap-2">
-                        <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm text-purple-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
-                            <Eye className="w-4 h-4" />
-                            {viewCount}
-                        </div>
-                        {business.image_urls && business.image_urls.length > 1 && (
-                            <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm text-blue-600 text-sm font-bold px-3 py-2 rounded-full shadow-lg">
-                                <Image className="w-4 h-4" />
-                                +{business.image_urls.length - 1}
-                            </div>
-                        )}
-                    </div>
-                    <div className="absolute bottom-3 right-3 bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
-                        <TrendingUp className="w-4 h-4 inline ml-1" />
-                        {recipientsSent}
-                    </div>
-                    {recommendationCount > 0 && (
-                        <div className="absolute bottom-3 left-3 bg-gradient-to-r from-green-400 to-green-500 text-green-900 px-3 py-2 rounded-full text-sm font-bold shadow-lg">
-                            <Star className="w-4 h-4 inline ml-1" />
-                            {recommendationCount}
-                        </div>
-                    )}
+            {/* Image Section */}
+            <div className="relative h-48 overflow-hidden bg-slate-100">
+                <img 
+                    src={imageUrl} 
+                    alt={business.name} 
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                    {categoryText}
                 </div>
-            </CardHeader>
-            
-            <div className="p-6 flex flex-col flex-1">
-                {business._searchFoundInDetailed && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                        <span className="text-xs text-blue-800 font-medium">נמצא במידע מפורט בדף העסק</span>
+                {recommendationCount > 0 && (
+                    <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold">
+                        <Star className="w-3 h-3 fill-amber-400" />
+                        <span>{recommendationCount}</span>
                     </div>
                 )}
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {categories.slice(0, 3).map((category, index) => (
-                        <Badge key={index} className="bg-purple-100 text-purple-700 hover:bg-purple-200 text-xs font-semibold px-3 py-1 rounded-full">
-                            {category}
-                        </Badge>
-                    ))}
-                    {categories.length > 3 && (
-                        <Badge className="bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1 rounded-full">
-                            +{categories.length - 3}
-                        </Badge>
-                    )}
-                </div>
-                
-                <CardTitle className="text-xl font-bold text-gray-800 mb-2 line-clamp-2">
-                    {business.name || 'עסק ללא שם'}
-                </CardTitle>
-                
-                {locations.length > 0 && (
-                    <div className="flex items-center gap-2 text-gray-500 mb-3">
-                        <MapPin className="w-4 h-4" />
-                        <span className="text-sm font-medium">{locations.join(', ')}</span>
-                    </div>
-                )}
-                
-                <CardDescription className="text-gray-600 leading-relaxed flex-1">
-                    {(business.description || '').substring(0, 120)}{(business.description || '').length > 120 && '...'}
-                </CardDescription>
             </div>
-            
-            <CardFooter className="p-6 pt-0 mt-auto">
-                <div className="w-full space-y-3">
-                    {pdfFiles.length > 0 && (
-                        <div className="bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-300 rounded-xl p-3 space-y-2">
-                            <div className="flex items-center gap-2 mb-2">
-                                <FileText className="w-5 h-5 text-orange-600" />
-                                <span className="text-sm font-bold text-orange-900">קטלוגים ומודעות:</span>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                {pdfFiles.map((pdf, index) => (
-                                    <Button
-                                        key={index}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            viewPdf(pdf.url, pdf.name || `קובץ ${index + 1}`);
-                                        }}
-                                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold shadow-lg hover:shadow-xl transition-all duration-300 border-0"
-                                        size="sm"
-                                    >
-                                        <FileText className="w-4 h-4 ml-1" />
-                                        {pdf.name || `קובץ ${index + 1}`}
-                                    </Button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                    
-                    <Button 
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleViewBusiness();
-                        }} 
-                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                    >
-                        צפה בעסק 
-                        <ArrowLeft className="w-5 h-5 mr-2" />
-                    </Button>
+
+            {/* Content Section */}
+            <div className="p-5 flex-grow flex flex-col">
+                <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-xl font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
+                        {business.name}
+                    </h3>
                 </div>
-            </CardFooter>
-        </Card>
+
+                <div className="flex items-center gap-1 text-slate-500 text-sm mb-3">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span className="truncate">{locationText}</span>
+                </div>
+
+                <p className="text-slate-600 text-sm line-clamp-2 mb-6 flex-grow">
+                    {business.description}
+                </p>
+
+                {/* Actions Footer */}
+                <div className="grid grid-cols-4 gap-2 mt-auto pt-4 border-t border-slate-50">
+                    <Link 
+                        to={createPageUrl("Business") + `?id=${business.id}`}
+                        className="col-span-2 bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white rounded-lg flex items-center justify-center gap-2 py-2.5 transition-all text-sm font-bold group/btn"
+                    >
+                        פרטים
+                        <ArrowLeft className="w-4 h-4 group-hover/btn:-translate-x-1 transition-transform" />
+                    </Link>
+                    
+                    {mainPhone && (
+                        <a 
+                            href={`tel:${mainPhone}`}
+                            className="bg-teal-50 hover:bg-teal-600 text-teal-700 hover:text-white rounded-lg flex items-center justify-center transition-all"
+                            title="חייג לעסק"
+                        >
+                            <Phone className="w-4.5 h-4.5" />
+                        </a>
+                    )}
+
+                    {whatsappNumber ? (
+                        <a 
+                            href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="bg-green-50 hover:bg-green-600 text-green-700 hover:text-white rounded-lg flex items-center justify-center transition-all"
+                            title="שלח הודעה"
+                        >
+                            <MessageCircle className="w-4.5 h-4.5" />
+                        </a>
+                    ) : (
+                         <div className="bg-slate-50 text-slate-200 rounded-lg flex items-center justify-center cursor-not-allowed">
+                            <MessageCircle className="w-4.5 h-4.5" />
+                         </div>
+                    )}
+                </div>
+            </div>
+        </motion.div>
     );
 }
