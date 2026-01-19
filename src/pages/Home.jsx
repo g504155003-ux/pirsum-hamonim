@@ -4,6 +4,9 @@ import HeroSection from '@/components/home/HeroSection';
 import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
+import StatsSection from '@/components/home/StatsSection';
+import RecentReviews from '@/components/home/RecentReviews';
+import WhyJoinSection from '@/components/home/WhyJoinSection';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +15,7 @@ import { createPageUrl } from '@/utils';
 export default function HomePage() {
     const navigate = useNavigate();
     const [businesses, setBusinesses] = useState([]);
+    const [allRecommendations, setAllRecommendations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
@@ -32,7 +36,7 @@ export default function HomePage() {
             setIsLoading(true);
             try {
                 // Fetch active businesses and approved recommendations
-                const [activeBusinesses, allRecommendations] = await Promise.all([
+                const [activeBusinesses, recs] = await Promise.all([
                     base44.entities.Business.filter({ is_active: true }).catch(() => []),
                     base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }).catch(() => [])
                 ]);
@@ -40,6 +44,9 @@ export default function HomePage() {
                 const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
                     .filter(b => b && typeof b === 'object');
                 
+                const safeRecs = Array.isArray(recs) ? recs : [];
+                setAllRecommendations(safeRecs);
+
                 // Logic to check if business is currently promoted/active based on subscription
                 const isBusinessActiveSubscription = (business) => {
                     if (!business.is_active) return false;
@@ -58,7 +65,7 @@ export default function HomePage() {
                 
                 // Recommendation counts
                 const counts = {};
-                (Array.isArray(allRecommendations) ? allRecommendations : []).forEach(rec => {
+                safeRecs.forEach(rec => {
                     if (rec && rec.business_id) {
                         counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
                     }
@@ -184,7 +191,7 @@ export default function HomePage() {
                 }} 
             />
 
-            <main className="container mx-auto px-4 py-12" id="results-section">
+            <main className="container mx-auto px-4 py-8 md:py-12" id="results-section">
                 
                 {isLoading ? (
                     <div className="flex justify-center items-center py-20">
@@ -233,24 +240,40 @@ export default function HomePage() {
                                 )}
                             </div>
                         ) : (
-                            /* Discovery Carousel View */
-                            <div className="space-y-8">
-                                {categorizedSections.length > 0 ? (
-                                    categorizedSections.map(section => (
-                                        <BusinessCarouselSection
-                                            key={section.id}
-                                            title={section.title}
-                                            businesses={section.businesses}
-                                            recommendationCounts={recommendationCounts}
-                                            onViewAll={section.onViewAll}
-                                        />
-                                    ))
-                                ) : (
-                                    <div className="text-center py-20">
-                                        <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
-                                        <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
-                                    </div>
-                                )}
+                            /* Full Landing Page Experience */
+                            <div className="space-y-16">
+                                {/* Stats Section */}
+                                <StatsSection 
+                                    businessCount={businesses.length} 
+                                    reviewCount={allRecommendations.length} 
+                                    categoryCount={allCategories.length}
+                                />
+
+                                {/* Carousel Sections */}
+                                <div className="space-y-12">
+                                    {categorizedSections.length > 0 ? (
+                                        categorizedSections.map(section => (
+                                            <BusinessCarouselSection
+                                                key={section.id}
+                                                title={section.title}
+                                                businesses={section.businesses}
+                                                recommendationCounts={recommendationCounts}
+                                                onViewAll={section.onViewAll}
+                                            />
+                                        ))
+                                    ) : (
+                                        <div className="text-center py-20">
+                                            <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
+                                            <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Why Join CTA */}
+                                <WhyJoinSection />
+
+                                {/* Recent Reviews */}
+                                <RecentReviews reviews={allRecommendations} />
                             </div>
                         )}
                     </>
