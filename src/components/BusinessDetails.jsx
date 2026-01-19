@@ -445,7 +445,8 @@ export default function BusinessDetails({ business, onBack }) {
                                         </Link>
                                     ))}
                                 </div>
-                            </div>
+                            </CardContent>
+                        </Card>
                         )}
 
                         {/* Reviews Section */}
