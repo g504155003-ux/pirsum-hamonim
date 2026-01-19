@@ -76,15 +76,7 @@ export default function PdfViewer() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleShare}
-                        className="text-slate-300 hover:text-white hover:bg-slate-800 rounded-full"
-                        title="שתף"
-                    >
-                        <Share2 className="w-5 h-5" />
-                    </Button>
+
                     <Button
                         variant="ghost"
                         size="icon"
@@ -132,14 +124,19 @@ export default function PdfViewer() {
                         {/* Fallback for when iframe doesn't load or is blocked */}
                         <div className={`absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 pointer-events-none ${isLoading ? 'hidden' : 'opacity-100'}`} style={{ zIndex: 0 }}>
                             {/* This is behind the iframe, visible only if iframe is transparent/failed */}
-                            <p className="mb-4">אם המסמך לא מוצג, ניתן לפתוח אותו בחלון חדש</p>
+                            <p className="mb-4">אם המסמך לא מוצג, ניתן להוריד אותו</p>
                             <Button 
-                                onClick={() => window.open(pdfUrl, '_blank')}
+                                onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = pdfUrl;
+                                    link.download = pdfName;
+                                    link.click();
+                                }}
                                 variant="outline"
                                 className="text-white border-slate-600 hover:bg-slate-700 pointer-events-auto"
                             >
-                                <ExternalLink className="w-4 h-4 ml-2" />
-                                פתח מסמך
+                                <Download className="w-4 h-4 ml-2" />
+                                הורד מסמך
                             </Button>
                         </div>
                     </>
