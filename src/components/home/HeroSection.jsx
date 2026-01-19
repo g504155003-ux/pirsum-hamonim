@@ -1,15 +1,64 @@
-import React, { useState } from 'react';
-import { Search, ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, ArrowLeft, MapPin, Building2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import { useDebounce } from '@/utils/useDebounce'; // Assuming this exists or I'll implement a simple one
 
-export default function HeroSection({ onSearch }) {
+export default function HeroSection() {
+    const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const wrapperRef = useRef(null);
+
+    // Close suggestions on click outside
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+                setShowSuggestions(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [wrapperRef]);
+
+    // Live Search Logic
+    useEffect(() => {
+        const fetchSuggestions = async () => {
+            if (searchTerm.length < 2) {
+                setSuggestions([]);
+                return;
+            }
+
+            try {
+                // Fetch matches - this is client side filtering for now as base44 filter might not support regex/partial match efficiently on all fields yet, 
+                // but let's assume we fetch all active and filter locally for speed on small datasets, 
+                // OR use a proper search API if available. 
+                // For this scale, client side filter of a "light" list or backend filter is fine.
+                // Using backend filter for name mostly.
+                const results = await base44.entities.Business.filter({ is_active: true });
+                const term = searchTerm.toLowerCase();
+                const matches = results.filter(b => 
+                    b.name.toLowerCase().includes(term) || 
+                    b.categories?.some(c => c.toLowerCase().includes(term))
+                ).slice(0, 5);
+                setSuggestions(matches);
+                setShowSuggestions(true);
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        const timeoutId = setTimeout(fetchSuggestions, 300);
+        return () => clearTimeout(timeoutId);
+    }, [searchTerm]);
 
     const handleSearch = (e) => {
         e.preventDefault();
-        onSearch(searchTerm);
+        setShowSuggestions(false);
+        navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(searchTerm)}`);
     };
 
     return (
@@ -53,7 +102,8 @@ export default function HeroSection({ onSearch }) {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
-                    className="max-w-2xl mx-auto mt-12 relative"
+                    className="max-w-2xl mx-auto mt-12 relative z-20"
+                    ref={wrapperRef}
                 >
                     <form onSubmit={handleSearch} className="relative group">
                         <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none z-10">
@@ -63,6 +113,9 @@ export default function HeroSection({ onSearch }) {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
+                            onFocus={() => {
+                                if (searchTerm.length >= 2) setShowSuggestions(true);
+                            }}
                             placeholder="מה את/ה מחפש/ת? (לדוגמה: אינסטלטור, גרפיקאית...)"
                             className="w-full p-6 pr-14 pl-32 rounded-2xl border-2 border-slate-100 bg-white/80 backdrop-blur-xl text-slate-900 text-lg shadow-xl shadow-slate-200/40 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-400"
                         />
@@ -73,6 +126,55 @@ export default function HeroSection({ onSearch }) {
                             חפש
                         </button>
                     </form>
+
+                    {/* Live Suggestions Dropdown */}
+                    <AnimatePresence>
+                        {showSuggestions && suggestions.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 10 }}
+                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden text-right z-50"
+                            >
+                                <div className="p-2">
+                                    <div className="text-xs font-bold text-slate-400 px-3 py-2">תוצאות מובילות</div>
+                                    {suggestions.map((business) => (
+                                        <Link 
+                                            key={business.id}
+                                            to={createPageUrl("Business") + `?id=${business.id}`}
+                                            className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-lg group transition-colors"
+                                            onClick={() => setShowSuggestions(false)}
+                                        >
+                                            <div className="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
+                                                {business.image_urls?.[0] ? (
+                                                    <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                                        <Building2 className="w-5 h-5" />
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex-grow min-w-0">
+                                                <div className="font-bold text-slate-900 group-hover:text-teal-600 truncate">{business.name}</div>
+                                                <div className="text-xs text-slate-500 flex items-center gap-1">
+                                                    <MapPin className="w-3 h-3" />
+                                                    {business.locations?.[0] || 'כל הארץ'}
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                    <div className="border-t border-slate-100 mt-2 pt-2">
+                                        <button 
+                                            onClick={handleSearch}
+                                            className="w-full text-center py-2 text-sm text-teal-600 font-bold hover:bg-teal-50 rounded-lg transition-colors"
+                                        >
+                                            צפה בכל התוצאות עבור "{searchTerm}"
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
 
                     {/* Decorative shadow for the input */}
                     <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
