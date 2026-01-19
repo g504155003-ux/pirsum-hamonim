@@ -43,14 +43,14 @@ export default function MegaMenu() {
                     setCategories([
                         'שיפוצים ובניה', 'בריאות ורפואה', 'רכב ותחבורה', 'מזון וקולינריה',
                         'שירותי משרד', 'מחשבים ודיגיטל', 'אירועים ושמחות', 'לימודים וקורסים'
-                    ]);
+                    ].sort());
                 }
             } catch (error) {
                 console.error("Failed to fetch categories:", error);
                 setCategories([
                     'שיפוצים ובניה', 'בריאות ורפואה', 'רכב ותחבורה', 'מזון וקולינריה',
                     'שירותי משרד', 'מחשבים ודיגיטל', 'אירועים ושמחות', 'לימודים וקורסים'
-                ]);
+                ].sort());
             }
         };
         fetchCategories();
@@ -63,16 +63,16 @@ export default function MegaMenu() {
                     <a
                         ref={ref}
                         className={cn(
-                            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-slate-50 hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground group",
+                            "block select-none space-y-1 rounded-lg p-2 leading-none no-underline outline-none transition-colors hover:bg-slate-50 hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground group",
                             className
                         )}
                         {...props}
                     >
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 group-hover:bg-teal-100 group-hover:text-teal-700 transition-colors">
-                                {Icon && <Icon className="h-4 w-4" />}
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-50 text-teal-600 group-hover:bg-teal-100 group-hover:text-teal-700 transition-colors shadow-sm">
+                                {Icon && <Icon className="h-3.5 w-3.5" />}
                             </div>
-                            <div className="text-sm font-medium leading-none text-slate-700 group-hover:text-slate-900">{title}</div>
+                            <div className="text-sm font-semibold leading-none text-slate-700 group-hover:text-slate-900">{title}</div>
                         </div>
                         {/* Optional description support if needed in future */}
                         {children && (
@@ -96,7 +96,7 @@ export default function MegaMenu() {
                         קטגוריות
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                        <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] bg-white rounded-xl shadow-xl border border-slate-100">
+                        <ul className="grid w-[300px] gap-1 p-2 md:w-[400px] md:grid-cols-2 lg:w-[460px] bg-white rounded-lg shadow-xl border border-slate-100">
                             {categories.map((category) => (
                                 <ListItem
                                     key={category}
@@ -106,7 +106,7 @@ export default function MegaMenu() {
                                 />
                             ))}
                         </ul>
-                        <div className="p-4 bg-slate-50 border-t border-slate-100 rounded-b-xl flex justify-between items-center">
+                        <div className="px-3 py-2 bg-slate-50 border-t border-slate-100 rounded-b-lg flex justify-between items-center">
                             <span className="text-xs text-slate-500">
                                 מחפש משהו אחר?
                             </span>
