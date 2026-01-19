@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import HeroSection from '@/components/home/HeroSection';
@@ -14,6 +15,18 @@ export default function HomePage() {
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [recommendationCounts, setRecommendationCounts] = useState({});
+
+    // Handle URL Params for Search
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q');
+        if (q) {
+            setSearchTerm(q);
+            // Optionally clear URL param to clean up
+            // window.history.replaceState({}, '', window.location.pathname);
+            // But keeping it allows sharing links
+        }
+    }, [window.location.search]);
 
     // Fetch Data
     useEffect(() => {
@@ -217,6 +230,10 @@ export default function HomePage() {
                                         onClick={() => {
                                             setSearchTerm('');
                                             setSelectedCategories([]);
+                                            // clear url param if exists
+                                            const url = new URL(window.location.href);
+                                            url.searchParams.delete('q');
+                                            window.history.pushState({}, '', url.toString());
                                         }} 
                                         className="text-teal-600 font-bold hover:underline flex items-center gap-2"
                                     >
@@ -244,6 +261,9 @@ export default function HomePage() {
                                             onClick={() => {
                                                 setSearchTerm('');
                                                 setSelectedCategories([]);
+                                                const url = new URL(window.location.href);
+                                                url.searchParams.delete('q');
+                                                window.history.pushState({}, '', url.toString());
                                             }}
                                             className="mt-6 text-teal-600 font-bold hover:underline"
                                         >

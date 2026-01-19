@@ -1,9 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search } from "lucide-react";
+import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
+import MobileSidebar from "@/components/layout/MobileSidebar";
 import {
   Popover,
   PopoverContent,
@@ -119,6 +120,9 @@ export default function Layout({ children }) {
       { name: "צור קשר", path: createPageUrl("Contact") },
     ];
 
+    // Mobile State
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+
     return (
         <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
           <AccessibilityMenu />
@@ -168,8 +172,8 @@ export default function Layout({ children }) {
         <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-100">
           <div className="container mx-auto px-4 h-16 md:h-20 flex justify-between items-center">
             
-            {/* Logo */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2">
+            {/* Logo - Mobile: Left (End -> order-2), Desktop: Right (Start -> order-1) */}
+            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 mr-auto md:mr-0">
                <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
@@ -177,7 +181,7 @@ export default function Layout({ children }) {
             </Link>
             
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden md:flex items-center gap-8 order-2">
               {navItems.map((item) => (
                   <Link
                     key={item.name}
@@ -192,7 +196,7 @@ export default function Layout({ children }) {
             </nav>
             
             {/* Actions */}
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-4 order-3">
                {!isCheckingAuth && (
                  <>
                    {user ? (
@@ -260,65 +264,42 @@ export default function Layout({ children }) {
             </div>
 
             {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center gap-3">
-                 {/* Mobile User Avatar / Login */}
-                 {!isCheckingAuth && user && (
-                    <Link to={createPageUrl("Dashboard")}>
-                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold border border-slate-200">
-                           {user.full_name?.charAt(0)}
-                        </div>
-                    </Link>
-                 )}
+            <div className="md:hidden flex items-center gap-1 order-1">
+                 {/* Menu Button - Right side (Start) */}
                  <button 
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    onClick={() => setIsMobileMenuOpen(true)}
                     className="p-2 text-slate-700 hover:bg-slate-50 rounded-lg"
                  >
-                    {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    <Menu className="w-6 h-6" />
+                 </button>
+
+                 {/* Search Trigger */}
+                 <button 
+                    onClick={() => setIsSearchOpen(true)}
+                    className="p-2 text-slate-700 hover:bg-slate-50 rounded-lg"
+                 >
+                    <Search className="w-6 h-6" />
                  </button>
             </div>
-          </div>
 
-          {/* Mobile Menu */}
-          {isMobileMenuOpen && (
-              <div className="md:hidden bg-white border-t border-slate-100 p-4 shadow-lg absolute w-full left-0 top-16 md:top-20 z-40">
-                  <nav className="flex flex-col space-y-3">
-                      {navItems.map((item) => (
-                          <Link 
-                            key={item.name} 
-                            to={item.path} 
-                            className="px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                          >
-                              {item.name}
-                          </Link>
-                      ))}
-                      <div className="h-px bg-slate-100 my-2"></div>
-                      {!isCheckingAuth && (
-                          user ? (
-                              <>
-                                <Link to={createPageUrl("Dashboard")} onClick={() => setIsMobileMenuOpen(false)}>
-                                    <Button className="w-full bg-teal-600 hover:bg-teal-700 mb-2">לוח בקרה</Button>
-                                </Link>
-                                <Button variant="outline" className="w-full text-red-600 border-red-100" onClick={() => base44.auth.logout()}>התנתק</Button>
-                              </>
-                          ) : (
-                              <>
-                                <Link to={createPageUrl("Dashboard")} onClick={() => setIsMobileMenuOpen(false)}>
-                                    <Button className="w-full bg-teal-600 hover:bg-teal-700 font-bold mb-3">פרסם עסק ב-13 ₪</Button>
-                                </Link>
-                                <Button 
-                                    variant="outline" 
-                                    className="w-full"
-                                    onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                                >
-                                    התחברות משתמש
-                                </Button>
-                              </>
-                          )
-                      )}
-                  </nav>
-              </div>
-          )}
+            {/* Logo Re-positioning for Mobile (Left side / End) */}
+            {/* Note: In RTL flex, order-1 is Right, order-2 is Left. 
+                Default: Logo is 1st child. 
+                We want Logo to be Last visually on mobile (Left side).
+                So we give Logo 'order-2' and Actions 'order-1'.
+            */}
+            </div>
+
+            <MobileSidebar 
+             isOpen={isMobileMenuOpen} 
+             onOpenChange={setIsMobileMenuOpen} 
+             user={user} 
+            />
+
+            <MobileSearchDrawer 
+             isOpen={isSearchOpen} 
+             onOpenChange={setIsSearchOpen}
+            />
         </header>
         
         <main className="flex-grow">
