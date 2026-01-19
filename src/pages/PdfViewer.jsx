@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader2, Download, Printer, Share2, FileText } from 'lucide-react';
+import { ArrowRight, Loader2, Download, Printer, Share2, FileText, ExternalLink } from 'lucide-react';
 
 export default function PdfViewer() {
     const navigate = useNavigate();
