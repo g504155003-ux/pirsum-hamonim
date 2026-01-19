@@ -6,6 +6,7 @@ import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X,
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import {
   Popover,
   PopoverContent,
@@ -303,13 +304,15 @@ export default function Layout({ children }) {
              isOpen={isSearchOpen} 
              onOpenChange={setIsSearchOpen}
             />
-        </header>
+            </header>
+
+            <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
         <main className="flex-grow">
           {children}
         </main>
         
-        <footer className="bg-slate-900 text-white py-12 mt-auto">
+        <footer className="bg-slate-900 text-white py-12 mt-auto pb-24 md:pb-12">
             <div className="container mx-auto px-4">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
                      <div>
