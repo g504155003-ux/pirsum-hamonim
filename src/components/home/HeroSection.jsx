@@ -114,9 +114,8 @@ export default function HeroSection() {
                     <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight">
                         כל בעלי המקצוע של הקהילה <br className="hidden md:block"/>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-teal-500">
-                            במקום אחד
+                            במקום אחד.
                         </span>
-                        <span className="inline-block text-teal-500 animate-pulse text-6xl md:text-7xl lg:text-8xl">.</span>
                     </h1>
                 </motion.div>
                 
