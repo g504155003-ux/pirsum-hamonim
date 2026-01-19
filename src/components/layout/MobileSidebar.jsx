@@ -17,7 +17,9 @@ import {
     FileText, 
     Shield, 
     ChevronLeft,
-    Menu
+    Menu,
+    LayoutGrid,
+    Search
 } from 'lucide-react';
 
 export default function MobileSidebar({ isOpen, onOpenChange, user }) {
