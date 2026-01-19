@@ -71,9 +71,53 @@ export default function HeroSection({ onSearch }) {
                             חפש
                         </button>
                     </form>
-                    
+
                     {/* Decorative shadow for the input */}
                     <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </motion.div>
+
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                    className="max-w-3xl mx-auto mt-10"
+                >
+                    <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-2xl transition-transform hover:scale-[1.01]">
+                        <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 animate-gradient-xy" />
+
+                        <div className="relative flex flex-col sm:flex-row items-center gap-6 bg-slate-900/95 backdrop-blur-sm p-6 rounded-2xl h-full">
+                            <div className="flex-shrink-0 relative">
+                                <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
+                                <div className="relative w-16 h-16 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-3xl group-hover:scale-110 transition-transform duration-300">
+                                    🎁
+                                </div>
+                            </div>
+
+                            <div className="text-center sm:text-right flex-grow space-y-2">
+                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                    <h3 className="text-xl md:text-2xl font-bold text-white">
+                                        בעל עסק? הצטרף אלינו!
+                                    </h3>
+                                    <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
+                                        מבצע השקה
+                                    </span>
+                                </div>
+
+                                <p className="text-slate-300">
+                                    <span className="text-amber-300 font-bold text-lg">100 העסקים הראשונים - 3 חודשים חינם!</span>
+                                    <br />
+                                    <span className="opacity-90">ואח"כ רק ב-13 ₪ לחודש. </span>
+                                    <span className="inline-flex items-center gap-1 text-teal-400 font-bold hover:text-teal-300 underline decoration-teal-400/30 underline-offset-4 transition-colors">
+                                        איך זה עובד?
+                                    </span>
+                                </p>
+                            </div>
+
+                            <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all">
+                                <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
+                            </div>
+                        </div>
+                    </Link>
                 </motion.div>
             </div>
         </section>
