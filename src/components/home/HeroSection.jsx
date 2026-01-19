@@ -22,7 +22,7 @@ export default function HeroSection() {
     useEffect(() => {
         const handleTyping = () => {
             const i = loopNum % examples.length;
-            const fullText = "מה את/ה מחפש/ת? (לדוגמה: " + examples[i] + ")";
+            const fullText = "מה מחפשים? (לדוגמה: " + examples[i] + ")";
             
             setPlaceholder(isDeleting 
                 ? fullText.substring(0, placeholder.length - 1) 
