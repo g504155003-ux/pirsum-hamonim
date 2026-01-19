@@ -225,25 +225,27 @@ export default function HomePage() {
                                     </button>
                                 </div>
                                 {filteredBusinesses.length > 0 ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                        {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                            <BusinessCard 
-                                                key={business.id} 
-                                                business={business} 
-                                                recommendationCount={recommendationCounts[business.id] || 0}
-                                            />
-                                        ))}
-                                    </div>
-                                    {filteredBusinesses.length > visibleCount && (
-                                        <div className="flex justify-center mt-12">
-                                            <button 
-                                                onClick={() => setVisibleCount(prev => prev + 10)}
-                                                className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 font-bold py-3 px-8 rounded-full shadow-sm transition-all flex items-center gap-2"
-                                            >
-                                                טען עוד תוצאות
-                                            </button>
+                                    <>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            {filteredBusinesses.slice(0, visibleCount).map(business => (
+                                                <BusinessCard 
+                                                    key={business.id} 
+                                                    business={business} 
+                                                    recommendationCount={recommendationCounts[business.id] || 0}
+                                                />
+                                            ))}
                                         </div>
-                                    )}
+                                        {filteredBusinesses.length > visibleCount && (
+                                            <div className="flex justify-center mt-12">
+                                                <button 
+                                                    onClick={() => setVisibleCount(prev => prev + 10)}
+                                                    className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 font-bold py-3 px-8 rounded-full shadow-sm transition-all flex items-center gap-2"
+                                                >
+                                                    טען עוד תוצאות
+                                                </button>
+                                            </div>
+                                        )}
+                                    </>
                                 ) : (
                                     <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
                                         <div className="text-6xl mb-4">🔍</div>
