@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useDebounce } from '@/utils/useDebounce'; // Assuming this exists or I'll implement a simple one
 
 export default function HeroSection() {
     const navigate = useNavigate();
