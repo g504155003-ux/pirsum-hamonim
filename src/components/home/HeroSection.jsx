@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function HeroSection({ onSearch }) {
@@ -25,7 +25,6 @@ export default function HeroSection({ onSearch }) {
                     transition={{ duration: 0.6, ease: "easeOut" }}
                 >
                     <div className="inline-flex items-center gap-2 bg-slate-50 border border-slate-100 px-4 py-1.5 rounded-full text-sm font-semibold text-slate-600 mb-6 shadow-sm">
-                        <Sparkles className="w-4 h-4 text-teal-500" />
                         <span>הדרך החדשה למצוא בעלי מקצוע</span>
                     </div>
 
