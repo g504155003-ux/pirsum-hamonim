@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryGrid from '@/components/home/CategoryGrid';
 import BusinessCard from '@/components/BusinessCard';
+import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
 import { Loader2, ArrowLeft } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 
@@ -37,7 +38,6 @@ export default function HomePage() {
                     }
                     const monthStart = new Date(business.current_month_start_date);
                     const savedRecipients = business.saved_recipients_for_next_month || 0;
-                    // Example logic from original code
                     const extraDays = Math.floor(savedRecipients / 7) * 30;
                     const monthEnd = addDays(monthStart, 30 + extraDays);
                     return differenceInDays(monthEnd, new Date()) > 0;
@@ -77,11 +77,14 @@ export default function HomePage() {
     }, []);
 
     // Filter Logic
-    const filteredBusinesses = useMemo(() => {
+    const { isFiltering, filteredBusinesses } = useMemo(() => {
+        const hasSearch = searchTerm && searchTerm.trim() !== '';
+        const hasCategoryFilter = selectedCategories.length > 0;
+        const isFiltering = hasSearch || hasCategoryFilter;
+
         let filtered = [...businesses];
 
-        // Search Term Filter
-        if (searchTerm && searchTerm.trim() !== '') {
+        if (hasSearch) {
             const term = searchTerm.trim().toLowerCase();
             filtered = filtered.filter(business => {
                 if (!business) return false;
@@ -92,25 +95,82 @@ export default function HomePage() {
             });
         }
 
-        // Category Filter
-        if (selectedCategories.length > 0) {
+        if (hasCategoryFilter) {
              filtered = filtered.filter(business => {
                  return business.categories?.some(cat => selectedCategories.includes(cat));
              });
         }
         
-        // Sort by promoted first (total_recipients_sent is a proxy for activity/promotion in this app logic)
-        return filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+
+        return { isFiltering, filteredBusinesses: filtered };
 
     }, [businesses, searchTerm, selectedCategories]);
 
     const handleCategoryToggle = (category) => {
+        // If clicking a category in the grid, we toggle it (add/remove)
+        // If we are in "Discovery Mode" (no filters), clicking a category should probably filter by it.
         setSelectedCategories(prev => 
             prev.includes(category) 
                 ? prev.filter(c => c !== category) 
-                : [...prev, category] // For multi-select, or use [category] for single select. Spec says "Grid", implied filtering. Let's do multi.
+                : [...prev, category]
         );
+        
+        // Scroll to results if we just added a filter
+        if (!selectedCategories.includes(category)) {
+             setTimeout(() => {
+                 document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+             }, 100);
+        }
     };
+
+    // Group businesses for Discovery Mode
+    const categorizedSections = useMemo(() => {
+        if (isFiltering) return [];
+
+        const sections = [];
+        
+        // 1. Recommended / Promoted (Top 10)
+        // Just take the top sorted businesses
+        const topBusinesses = [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)).slice(0, 8);
+        if (topBusinesses.length > 0) {
+            sections.push({
+                id: 'recommended',
+                title: 'עסקים מומלצים',
+                businesses: topBusinesses,
+                onViewAll: null // Or navigate to a filter
+            });
+        }
+
+        // 2. Newest Businesses
+        const newBusinesses = [...businesses].sort((a, b) => new Date(b.created_date) - new Date(a.created_date)).slice(0, 8);
+        if (newBusinesses.length > 0) {
+             sections.push({
+                id: 'new',
+                title: 'חדש באתר',
+                businesses: newBusinesses,
+                onViewAll: null
+            });
+        }
+
+        // 3. By Category
+        allCategories.forEach(category => {
+            const inCategory = businesses.filter(b => b.categories?.includes(category));
+            if (inCategory.length >= 3) { // Only show categories with enough items
+                sections.push({
+                    id: category,
+                    title: category,
+                    businesses: inCategory,
+                    onViewAll: () => handleCategoryToggle(category)
+                });
+            }
+        });
+
+        // Filter out duplicate sections if needed? 
+        // Actually it's fine if "Plumber" appears in "Recommended" and "Plumbing".
+        
+        return sections;
+    }, [businesses, allCategories, isFiltering]);
 
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
@@ -122,44 +182,79 @@ export default function HomePage() {
                 onCategoryClick={handleCategoryToggle} 
             />
 
-            <main className="container mx-auto px-4 py-12">
-                <div className="flex justify-between items-center mb-8">
-                     <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-                        {searchTerm ? 'תוצאות חיפוש' : 'עסקים מומלצים'}
-                     </h2>
-                     {searchTerm && (
-                         <button 
-                            onClick={() => setSearchTerm('')} 
-                            className="text-teal-600 font-bold hover:underline flex items-center gap-2"
-                         >
-                            נקה חיפוש
-                         </button>
-                     )}
-                </div>
-
+            <main className="container mx-auto px-4 py-12" id="results-section">
+                
                 {isLoading ? (
                     <div className="flex justify-center items-center py-20">
                         <Loader2 className="w-10 h-10 animate-spin text-slate-300" />
                     </div>
                 ) : (
                     <>
-                        {filteredBusinesses.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                {filteredBusinesses.map(business => (
-                                    <BusinessCard 
-                                        key={business.id} 
-                                        business={business} 
-                                        recommendationCount={recommendationCounts[business.id] || 0}
-                                    />
-                                ))}
+                        {isFiltering ? (
+                            /* Filtered Grid View */
+                            <div>
+                                <div className="flex justify-between items-center mb-8">
+                                    <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                                        {searchTerm ? 'תוצאות חיפוש' : 'עסקים נבחרים'}
+                                    </h2>
+                                    <button 
+                                        onClick={() => {
+                                            setSearchTerm('');
+                                            setSelectedCategories([]);
+                                        }} 
+                                        className="text-teal-600 font-bold hover:underline flex items-center gap-2"
+                                    >
+                                        נקה סינון
+                                    </button>
+                                </div>
+                                {filteredBusinesses.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                        {filteredBusinesses.map(business => (
+                                            <BusinessCard 
+                                                key={business.id} 
+                                                business={business} 
+                                                recommendationCount={recommendationCounts[business.id] || 0}
+                                            />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                                        <div className="text-6xl mb-4">🔍</div>
+                                        <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו עסקים</h3>
+                                        <p className="text-slate-500 max-w-md mx-auto">
+                                            לא מצאנו עסקים התואמים את הסינון שלך. נסה לחפש משהו אחר או להסיר סינונים.
+                                        </p>
+                                        <button 
+                                            onClick={() => {
+                                                setSearchTerm('');
+                                                setSelectedCategories([]);
+                                            }}
+                                            className="mt-6 text-teal-600 font-bold hover:underline"
+                                        >
+                                            הצג את כל העסקים
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         ) : (
-                            <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                                <div className="text-6xl mb-4">🔍</div>
-                                <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו עסקים</h3>
-                                <p className="text-slate-500 max-w-md mx-auto">
-                                    לא מצאנו עסקים התואמים את הסינון שלך. נסה לחפש משהו אחר או להסיר סינונים.
-                                </p>
+                            /* Discovery Carousel View */
+                            <div className="space-y-8">
+                                {categorizedSections.length > 0 ? (
+                                    categorizedSections.map(section => (
+                                        <BusinessCarouselSection
+                                            key={section.id}
+                                            title={section.title}
+                                            businesses={section.businesses}
+                                            recommendationCounts={recommendationCounts}
+                                            onViewAll={section.onViewAll}
+                                        />
+                                    ))
+                                ) : (
+                                    <div className="text-center py-20">
+                                        <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
+                                        <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </>
