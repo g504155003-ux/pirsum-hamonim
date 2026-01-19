@@ -127,7 +127,6 @@ export default function Layout({ children }) {
 
     return (
         <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
-          <AccessibilityMenu />
         <style>{`
           :root {
             --primary-navy: #0f172a; /* Slate 900 */
@@ -201,6 +200,7 @@ export default function Layout({ children }) {
             
             {/* Actions */}
             <div className="hidden md:flex items-center gap-4 order-3">
+               <AccessibilityMenu />
                {!isCheckingAuth && (
                  <>
                    {user ? (
@@ -276,6 +276,9 @@ export default function Layout({ children }) {
                  >
                     <Menu className="w-6 h-6" />
                  </button>
+
+                  {/* Accessibility - Mobile */}
+                  <AccessibilityMenu className="w-10 h-10" />
 
                  {/* Search Trigger */}
                  <button 

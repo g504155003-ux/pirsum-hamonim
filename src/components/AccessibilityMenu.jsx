@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function AccessibilityMenu() {
+export default function AccessibilityMenu({ className }) {
     const [isOpen, setIsOpen] = useState(false);
     const [settings, setSettings] = useState({
         fontSize: 100,
@@ -105,20 +105,16 @@ export default function AccessibilityMenu() {
 
     return (
         <>
-            {/* כפתור צף */}
-            <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="fixed right-2 top-1/2 -translate-y-1/2 z-50"
+            {/* כפתור נגישות */}
+            <Button
+                onClick={() => setIsOpen(!isOpen)}
+                variant="ghost"
+                size="icon"
+                className={`rounded-full hover:bg-slate-100 text-slate-700 ${className || ''}`}
+                aria-label="תפריט נגישות"
             >
-                <Button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-2xl hover:shadow-blue-500/50 transition-all p-1"
-                    aria-label="תפריט נגישות"
-                >
-                    <Accessibility className="w-full h-full text-white" strokeWidth={2.5} />
-                </Button>
-            </motion.div>
+                <Accessibility className="w-5 h-5" />
+            </Button>
 
             {/* תפריט נגישות */}
             <AnimatePresence>
