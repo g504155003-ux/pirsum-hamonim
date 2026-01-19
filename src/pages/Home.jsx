@@ -202,7 +202,7 @@ export default function HomePage() {
                 }} 
             />
 
-            <main className="container mx-auto px-4 py-8 md:py-12" id="results-section">
+            <main className="w-full bg-[#F8F9FA]" id="results-section">
                 
                 {isLoading ? (
                     <div className="flex justify-center items-center py-20">
@@ -212,7 +212,7 @@ export default function HomePage() {
                     <>
                         {selectedCategories.length > 0 ? (
                             /* Filtered Grid View (Discovery) */
-                            <div>
+                            <div className="container mx-auto px-4 py-8 md:py-12">
                                 <div className="flex justify-between items-center mb-8">
                                     <h2 className="text-2xl md:text-3xl font-black text-slate-900">
                                         {selectedCategories.includes('all') ? 'כל העסקים' : `עסקים נבחרים ב${selectedCategories.join(', ')}`}
@@ -264,39 +264,43 @@ export default function HomePage() {
                             </div>
                         ) : (
                             /* Full Landing Page Experience */
-                            <div className="space-y-16">
-                                {/* Stats Section */}
-                                <StatsSection 
-                                    businessCount={businesses.length} 
-                                    reviewCount={allRecommendations.length} 
-                                    categoryCount={allCategories.length}
-                                />
+                            <div className="flex flex-col gap-16 pb-16">
+                                <div className="container mx-auto px-4 pt-8 md:pt-12 space-y-16">
+                                    {/* Stats Section */}
+                                    <StatsSection 
+                                        businessCount={businesses.length} 
+                                        reviewCount={allRecommendations.length} 
+                                        categoryCount={allCategories.length}
+                                    />
 
-                                {/* Carousel Sections */}
-                                <div className="space-y-12">
-                                    {categorizedSections.length > 0 ? (
-                                        categorizedSections.map(section => (
-                                            <BusinessCarouselSection
-                                                key={section.id}
-                                                title={section.title}
-                                                businesses={section.businesses}
-                                                recommendationCounts={recommendationCounts}
-                                                onViewAll={section.onViewAll}
-                                            />
-                                        ))
-                                    ) : (
-                                        <div className="text-center py-20">
-                                            <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
-                                            <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
-                                        </div>
-                                    )}
+                                    {/* Carousel Sections */}
+                                    <div className="space-y-12">
+                                        {categorizedSections.length > 0 ? (
+                                            categorizedSections.map(section => (
+                                                <BusinessCarouselSection
+                                                    key={section.id}
+                                                    title={section.title}
+                                                    businesses={section.businesses}
+                                                    recommendationCounts={recommendationCounts}
+                                                    onViewAll={section.onViewAll}
+                                                />
+                                            ))
+                                        ) : (
+                                            <div className="text-center py-20">
+                                                <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
+                                                <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
 
-                                {/* Why Join CTA */}
+                                {/* Why Join CTA - Full Width */}
                                 <WhyJoinSection />
 
                                 {/* Recent Reviews */}
-                                <RecentReviews reviews={allRecommendations} />
+                                <div className="container mx-auto px-4">
+                                    <RecentReviews reviews={allRecommendations} />
+                                </div>
                             </div>
                         )}
                     </>
