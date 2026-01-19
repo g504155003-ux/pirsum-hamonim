@@ -23,6 +23,13 @@ export default function PdfViewer() {
         } else {
             navigate('/');
         }
+
+        // Timeout fallback in case onLoad doesn't fire (common with PDFs)
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 2000);
+
+        return () => clearTimeout(timer);
     }, [navigate]);
 
     const handlePrint = () => {
@@ -105,33 +112,37 @@ export default function PdfViewer() {
             </div>
 
             {/* Viewer Area */}
-            <div className="flex-1 relative bg-slate-800 overflow-hidden">
+            <div className="flex-1 relative bg-slate-800 overflow-hidden flex flex-col items-center justify-center">
                 {isLoading && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 bg-slate-800 z-10">
                         <Loader2 className="w-10 h-10 animate-spin mb-4" />
                         <p>טוען מסמך...</p>
                     </div>
                 )}
+                
                 {pdfUrl && (
-                    <object
-                        data={pdfUrl}
-                        type="application/pdf"
-                        className="w-full h-full"
-                        onLoad={() => setIsLoading(false)}
-                        onError={() => setIsLoading(false)}
-                    >
-                        <div className="flex flex-col items-center justify-center h-full text-slate-400 p-4">
-                            <p className="mb-4">הדפדפן לא הצליח להציג את המסמך ישירות.</p>
+                    <>
+                        <iframe
+                            src={pdfUrl}
+                            className={`w-full h-full border-0 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                            onLoad={() => setIsLoading(false)}
+                            title={pdfName}
+                        />
+                        
+                        {/* Fallback for when iframe doesn't load or is blocked */}
+                        <div className={`absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 pointer-events-none ${isLoading ? 'hidden' : 'opacity-100'}`} style={{ zIndex: 0 }}>
+                            {/* This is behind the iframe, visible only if iframe is transparent/failed */}
+                            <p className="mb-4">אם המסמך לא מוצג, ניתן לפתוח אותו בחלון חדש</p>
                             <Button 
                                 onClick={() => window.open(pdfUrl, '_blank')}
                                 variant="outline"
-                                className="text-white border-slate-600 hover:bg-slate-700"
+                                className="text-white border-slate-600 hover:bg-slate-700 pointer-events-auto"
                             >
-                                <Download className="w-4 h-4 ml-2" />
-                                לחץ כאן להורדת המסמך
+                                <ExternalLink className="w-4 h-4 ml-2" />
+                                פתח מסמך
                             </Button>
                         </div>
-                    </object>
+                    </>
                 )}
             </div>
         </div>
