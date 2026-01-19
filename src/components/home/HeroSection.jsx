@@ -10,7 +10,38 @@ export default function HeroSection() {
     const [searchTerm, setSearchTerm] = useState("");
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [placeholder, setPlaceholder] = useState("");
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [loopNum, setLoopNum] = useState(0);
+    const [typingSpeed, setTypingSpeed] = useState(150);
     const wrapperRef = useRef(null);
+
+    const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "קייטרינג", "צלם אירועים"];
+
+    // Typing Effect
+    useEffect(() => {
+        const handleTyping = () => {
+            const i = loopNum % examples.length;
+            const fullText = "מה את/ה מחפש/ת? (לדוגמה: " + examples[i] + ")";
+            
+            setPlaceholder(isDeleting 
+                ? fullText.substring(0, placeholder.length - 1) 
+                : fullText.substring(0, placeholder.length + 1)
+            );
+
+            setTypingSpeed(isDeleting ? 30 : 100);
+
+            if (!isDeleting && placeholder === fullText) {
+                setTimeout(() => setIsDeleting(true), 2000);
+            } else if (isDeleting && placeholder === "מה את/ה מחפש/ת? (לדוגמה: ") {
+                setIsDeleting(false);
+                setLoopNum(loopNum + 1);
+            }
+        };
+
+        const timer = setTimeout(handleTyping, typingSpeed);
+        return () => clearTimeout(timer);
+    }, [placeholder, isDeleting, loopNum, typingSpeed]);
 
     // Close suggestions on click outside
     useEffect(() => {
@@ -117,12 +148,12 @@ export default function HeroSection() {
                             onFocus={() => {
                                 if (searchTerm.length >= 2) setShowSuggestions(true);
                             }}
-                            placeholder="מה את/ה מחפש/ת? (לדוגמה: אינסטלטור, גרפיקאית...)"
-                            className="w-full p-6 pr-14 pl-32 rounded-2xl border-2 border-slate-100 bg-white/80 backdrop-blur-xl text-slate-900 text-lg shadow-xl shadow-slate-200/40 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-400"
+                            placeholder={placeholder}
+                            className="w-full h-14 md:h-16 pl-24 md:pl-32 pr-12 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-400"
                         />
                         <button 
                             type="submit"
-                            className="absolute left-2.5 top-2.5 bottom-2.5 bg-slate-900 hover:bg-teal-600 text-white px-8 rounded-xl font-bold transition-all duration-300 shadow-lg hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
+                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-6 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
                         >
                             חפש
                         </button>
