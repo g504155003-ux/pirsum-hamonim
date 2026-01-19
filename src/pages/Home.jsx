@@ -162,18 +162,28 @@ export default function HomePage() {
             });
         }
 
-        // 3. By Category
-        allCategories.forEach(category => {
-            const inCategory = businesses.filter(b => b.categories?.includes(category));
-            if (inCategory.length >= 3) { 
+        // 3. By Category - Pick top 2 most populated categories
+        const categoriesWithCounts = allCategories
+            .map(cat => ({
+                name: cat,
+                businesses: businesses.filter(b => b.categories?.includes(cat))
+            }))
+            .sort((a, b) => b.businesses.length - a.businesses.length);
+
+        let addedCount = 0;
+        for (const { name, businesses: categoryBusinesses } of categoriesWithCounts) {
+            if (addedCount >= 2) break; // Limit to 2 additional categories (total 4 sections)
+            
+            if (categoryBusinesses.length >= 3) {
                 sections.push({
-                    id: category,
-                    title: category,
-                    businesses: inCategory,
-                    onViewAll: () => handleCategoryToggle(category)
+                    id: name,
+                    title: name,
+                    businesses: categoryBusinesses,
+                    onViewAll: () => handleCategoryToggle(name)
                 });
+                addedCount++;
             }
-        });
+        }
 
         return sections;
     }, [businesses, allCategories, selectedCategories]);
