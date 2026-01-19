@@ -96,7 +96,7 @@ export default function MegaMenu() {
                         קטגוריות
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                        <ul className="grid w-[300px] gap-1 p-2 md:w-[400px] md:grid-cols-2 lg:w-[460px] bg-white rounded-lg shadow-xl border border-slate-100">
+                        <ul className="grid w-[300px] gap-2 p-3 md:w-[600px] md:grid-cols-3 lg:w-[800px] lg:grid-cols-4 bg-white rounded-lg shadow-xl border border-slate-100">
                             {categories.map((category) => (
                                 <ListItem
                                     key={category}
