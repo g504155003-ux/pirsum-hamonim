@@ -50,7 +50,7 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
         }
     }, [selectedCategory]);
 
-    const tabs = ['all', ...categories];
+    const tabs = categories;
 
     return (
         <div className="sticky top-16 md:top-20 z-30 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm">
@@ -61,17 +61,13 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                 >
                     {tabs.map((tab) => {
-                        const isAll = tab === 'all';
-                        const isSelected = isAll 
-                            ? (!selectedCategory || selectedCategory === 'all')
-                            : selectedCategory === tab;
-                        
-                        const Icon = isAll ? LayoutGrid : getIconForCategory(tab);
+                        const isSelected = selectedCategory === tab;
+                        const Icon = getIconForCategory(tab);
 
                         return (
                             <button
                                 key={tab}
-                                onClick={() => onSelect(isAll ? 'all' : tab)}
+                                onClick={() => onSelect(tab)}
                                 className={cn(
                                     "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300",
                                     isSelected 
@@ -89,7 +85,7 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
                                 )}
                                 <span className="relative z-10 flex items-center gap-2">
                                     <Icon className={cn("w-4 h-4", isSelected ? "text-teal-400" : "opacity-70")} />
-                                    {isAll ? 'הכל' : tab}
+                                    {tab}
                                 </span>
                             </button>
                         );
