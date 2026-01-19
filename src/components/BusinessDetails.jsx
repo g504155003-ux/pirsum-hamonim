@@ -14,6 +14,8 @@ import {
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 // --- Sub-components ---
 
@@ -419,19 +421,20 @@ export default function BusinessDetails({ business, onBack }) {
                                 </h3>
                                 <div className="grid sm:grid-cols-2 gap-3">
                                     {pdfFiles.map((pdf, index) => (
-                                        <a 
+                                        <Link 
                                             key={index}
-                                            href={`https://docs.google.com/viewer?url=${encodeURIComponent(pdf.url)}&embedded=true`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
+                                            to={`${createPageUrl('PdfViewer')}?url=${encodeURIComponent(pdf.url)}&name=${encodeURIComponent(pdf.name || `מסמך ${index + 1}`)}&business=${encodeURIComponent(effectiveBusiness.name)}`}
                                             className="flex items-center gap-3 p-4 bg-white rounded-xl border border-blue-100 hover:border-blue-300 hover:shadow-md transition-all group"
                                         >
                                             <div className="bg-blue-100 p-2 rounded-lg text-blue-600 group-hover:scale-110 transition-transform">
                                                 <FileText className="w-5 h-5" />
                                             </div>
-                                            <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
-                                            <ExternalLink className="w-4 h-4 text-slate-400 mr-auto group-hover:text-blue-500" />
-                                        </a>
+                                            <div className="flex flex-col min-w-0">
+                                                <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
+                                                <span className="text-xs text-slate-400">לחץ לצפייה והדפסה</span>
+                                            </div>
+                                            <ArrowRight className="w-4 h-4 text-slate-300 mr-auto group-hover:text-blue-500 transform group-hover:-translate-x-1 transition-transform" />
+                                        </Link>
                                     ))}
                                 </div>
                             </div>
