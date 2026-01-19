@@ -20,6 +20,12 @@ export default function HomePage() {
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [recommendationCounts, setRecommendationCounts] = useState({});
+    const [visibleCount, setVisibleCount] = useState(10);
+
+    // Reset visible count when category changes
+    useEffect(() => {
+        setVisibleCount(10);
+    }, [selectedCategories]);
 
     // Handle URL Params for Search - Redirect to Search Page if q exists
     useEffect(() => {
@@ -97,6 +103,11 @@ export default function HomePage() {
     // Filter Logic for Local Discovery
     const filteredBusinesses = useMemo(() => {
         if (selectedCategories.length === 0) return businesses;
+        
+        if (selectedCategories.includes('all')) {
+            return [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        }
+
         return businesses.filter(business => 
             business.categories?.some(cat => selectedCategories.includes(cat))
         ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
@@ -204,7 +215,7 @@ export default function HomePage() {
                             <div>
                                 <div className="flex justify-between items-center mb-8">
                                     <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-                                        עסקים נבחרים ב{selectedCategories.join(', ')}
+                                        {selectedCategories.includes('all') ? 'כל העסקים' : `עסקים נבחרים ב${selectedCategories.join(', ')}`}
                                     </h2>
                                     <button 
                                         onClick={() => setSelectedCategories([])} 
@@ -215,7 +226,7 @@ export default function HomePage() {
                                 </div>
                                 {filteredBusinesses.length > 0 ? (
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                        {filteredBusinesses.map(business => (
+                                        {filteredBusinesses.slice(0, visibleCount).map(business => (
                                             <BusinessCard 
                                                 key={business.id} 
                                                 business={business} 
@@ -223,6 +234,16 @@ export default function HomePage() {
                                             />
                                         ))}
                                     </div>
+                                    {filteredBusinesses.length > visibleCount && (
+                                        <div className="flex justify-center mt-12">
+                                            <button 
+                                                onClick={() => setVisibleCount(prev => prev + 10)}
+                                                className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 font-bold py-3 px-8 rounded-full shadow-sm transition-all flex items-center gap-2"
+                                            >
+                                                טען עוד תוצאות
+                                            </button>
+                                        </div>
+                                    )}
                                 ) : (
                                     <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
                                         <div className="text-6xl mb-4">🔍</div>
