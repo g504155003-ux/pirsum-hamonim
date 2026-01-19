@@ -138,8 +138,8 @@ export default function HeroSection() {
                     ref={wrapperRef}
                 >
                     <form onSubmit={handleSearch} className="relative group">
-                        <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none z-10">
-                            <Search className="h-6 w-6 text-slate-400 group-focus-within:text-teal-600 transition-colors duration-300" />
+                        <div className="absolute inset-y-0 right-3 md:right-4 flex items-center pointer-events-none z-10">
+                            <Search className="h-5 w-5 md:h-6 md:w-6 text-slate-400 group-focus-within:text-teal-600 transition-colors duration-300" />
                         </div>
                         <input
                             type="text"
@@ -149,11 +149,11 @@ export default function HeroSection() {
                                 if (searchTerm.length >= 2) setShowSuggestions(true);
                             }}
                             placeholder={placeholder}
-                            className="w-full h-14 md:h-16 pl-24 md:pl-32 pr-12 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-400"
+                            className="w-full h-14 md:h-16 pl-20 md:pl-32 pr-10 md:pr-14 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
                         />
                         <button 
                             type="submit"
-                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-6 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
+                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-5 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
                         >
                             חפש
                         </button>
