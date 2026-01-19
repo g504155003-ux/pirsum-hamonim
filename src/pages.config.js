@@ -10,6 +10,8 @@ import PdfViewer from './pages/PdfViewer';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
+import Search from './pages/Search';
+import Directory from './pages/Directory';
 import __Layout from './Layout.jsx';
 
 
@@ -26,6 +28,8 @@ export const PAGES = {
     "PrivacyPolicy": PrivacyPolicy,
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
+    "Search": Search,
+    "Directory": Directory,
 }
 
 export const pagesConfig = {

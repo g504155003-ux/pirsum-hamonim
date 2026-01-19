@@ -1,0 +1,379 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Link, useLocation } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { 
+    Search, Filter, MapPin, Star, LayoutGrid, List as ListIcon, 
+    ChevronDown, X, Loader2 
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from "@/components/ui/sheet";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import BusinessCard from '@/components/BusinessCard';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// Simple List Item Component for List View
+const BusinessListItem = ({ business, recommendationCount }) => {
+    const imageUrl = (business.image_urls && business.image_urls.length > 0) 
+        ? business.image_urls[0] 
+        : "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
+
+    const locationText = business.locations?.join(', ') || 'כל הארץ';
+    const categoryText = business.categories?.[0] || 'כללי';
+
+    return (
+        <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col sm:flex-row bg-white rounded-xl border border-slate-100 overflow-hidden hover:shadow-lg transition-all duration-300 group"
+        >
+            <div className="sm:w-48 h-48 sm:h-auto relative">
+                <img src={imageUrl} alt={business.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute top-2 right-2 bg-white/90 px-2 py-0.5 rounded text-xs font-bold text-slate-800 sm:hidden">
+                    {categoryText}
+                </div>
+            </div>
+            <div className="p-4 flex flex-col flex-grow">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <div className="text-xs text-teal-600 font-bold mb-1 hidden sm:block">{categoryText}</div>
+                        <h3 className="text-lg font-bold text-slate-900 group-hover:text-teal-600 transition-colors">{business.name}</h3>
+                        <div className="flex items-center gap-1 text-slate-500 text-sm mt-1">
+                            <MapPin className="w-3.5 h-3.5" />
+                            <span>{locationText}</span>
+                        </div>
+                    </div>
+                    {recommendationCount > 0 && (
+                        <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg text-amber-600 text-xs font-bold">
+                            <Star className="w-3.5 h-3.5 fill-amber-600" />
+                            {recommendationCount}
+                        </div>
+                    )}
+                </div>
+                <p className="text-slate-600 text-sm mt-3 line-clamp-2 flex-grow">{business.description}</p>
+                <div className="mt-4 pt-4 border-t border-slate-50 flex justify-end">
+                    <Link to={createPageUrl("Business") + `?id=${business.id}`}>
+                        <Button size="sm" className="bg-slate-900 hover:bg-slate-800">
+                            צפה בפרטים
+                        </Button>
+                    </Link>
+                </div>
+            </div>
+        </motion.div>
+    );
+};
+
+export default function SearchPage() {
+    const location = useLocation();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [businesses, setBusinesses] = useState([]);
+    const [filteredBusinesses, setFilteredBusinesses] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
+    const [recommendationCounts, setRecommendationCounts] = useState({});
+    
+    // Filter States
+    const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedCity, setSelectedCity] = useState('all');
+    const [minRating, setMinRating] = useState(0);
+    const [categories, setCategories] = useState([]);
+    const [cities, setCities] = useState([]);
+
+    // Initialize from URL
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const q = params.get('q');
+        const cat = params.get('category');
+        const city = params.get('city');
+        
+        if (q) setSearchTerm(q);
+        if (cat) setSelectedCategory(cat);
+        if (city) setSelectedCity(city);
+    }, [location.search]);
+
+    // Fetch Data
+    useEffect(() => {
+        const fetchData = async () => {
+            setIsLoading(true);
+            try {
+                const [allBusinesses, allRecs, allCats, allCities] = await Promise.all([
+                    base44.entities.Business.filter({ is_active: true }),
+                    base44.entities.Recommendation.filter({ admin_approved: true }),
+                    base44.entities.Category.list(),
+                    base44.entities.City.list()
+                ]);
+
+                // Process Recommendations
+                const counts = {};
+                allRecs.forEach(rec => {
+                    counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
+                });
+                setRecommendationCounts(counts);
+
+                setBusinesses(allBusinesses || []);
+                setCategories(allCats || []);
+                setCities(allCities || []);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        fetchData();
+    }, []);
+
+    // Filter Logic
+    useEffect(() => {
+        let result = businesses;
+
+        // Search Term
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            result = result.filter(b => 
+                b.name?.toLowerCase().includes(term) || 
+                b.description?.toLowerCase().includes(term) ||
+                b.categories?.some(c => c.toLowerCase().includes(term))
+            );
+        }
+
+        // Category
+        if (selectedCategory && selectedCategory !== 'all') {
+            result = result.filter(b => b.categories?.includes(selectedCategory));
+        }
+
+        // City
+        if (selectedCity && selectedCity !== 'all') {
+            result = result.filter(b => b.locations?.includes(selectedCity) || b.locations?.includes('כל הארץ'));
+        }
+
+        // Rating (based on number of recommendations for now as we don't have avg rating in business entity)
+        // Or we could calculate avg rating if we had it. Let's filter by "Has recommendations" if rating > 0
+        if (minRating > 0) {
+            result = result.filter(b => (recommendationCounts[b.id] || 0) >= minRating); // Using count as proxy or just existence
+        }
+
+        setFilteredBusinesses(result);
+    }, [searchTerm, selectedCategory, selectedCity, minRating, businesses, recommendationCounts]);
+
+    const activeFiltersCount = [
+        selectedCategory !== 'all',
+        selectedCity !== 'all',
+        minRating > 0
+    ].filter(Boolean).length;
+
+    const clearFilters = () => {
+        setSelectedCategory('all');
+        setSelectedCity('all');
+        setMinRating(0);
+        setSearchTerm('');
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-50 pb-20">
+            {/* Header / Search Bar */}
+            <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-sm">
+                <div className="container mx-auto px-4 py-4">
+                    <div className="flex flex-col md:flex-row gap-4 items-center">
+                        <div className="relative flex-grow w-full">
+                            <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                            <Input 
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="חפש עסק, תחום או בעל מקצוע..." 
+                                className="pr-10 h-12 text-lg bg-slate-50 border-slate-200 focus:bg-white transition-all"
+                            />
+                            {searchTerm && (
+                                <button 
+                                    onClick={() => setSearchTerm('')}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            )}
+                        </div>
+                        
+                        <div className="flex items-center gap-2 w-full md:w-auto">
+                            {/* Mobile Filter Sheet */}
+                            <Sheet>
+                                <SheetTrigger asChild>
+                                    <Button variant="outline" className="flex-1 md:hidden gap-2 h-12">
+                                        <Filter className="w-4 h-4" />
+                                        סינון {activeFiltersCount > 0 && `(${activeFiltersCount})`}
+                                    </Button>
+                                </SheetTrigger>
+                                <SheetContent side="bottom" className="h-[80vh] rounded-t-2xl">
+                                    <SheetHeader>
+                                        <SheetTitle>סינון מתקדם</SheetTitle>
+                                    </SheetHeader>
+                                    <div className="py-6 space-y-6 overflow-y-auto max-h-full pb-20">
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-medium">קטגוריה</label>
+                                            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="בחר קטגוריה" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">כל הקטגוריות</SelectItem>
+                                                    {categories.map(c => (
+                                                        <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-medium">עיר</label>
+                                            <Select value={selectedCity} onValueChange={setSelectedCity}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="בחר עיר" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">כל הארץ</SelectItem>
+                                                    {cities.map(c => (
+                                                        <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                </SheetContent>
+                            </Sheet>
+
+                            {/* Desktop Filters are inline below or separate? Inline for now */}
+                            
+                            <div className="hidden md:flex gap-2">
+                                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                                    <SelectTrigger className="w-[180px] h-12">
+                                        <SelectValue placeholder="קטגוריה" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">כל הקטגוריות</SelectItem>
+                                        {categories.map(c => (
+                                            <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={selectedCity} onValueChange={setSelectedCity}>
+                                    <SelectTrigger className="w-[180px] h-12">
+                                        <SelectValue placeholder="עיר" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">כל הארץ</SelectItem>
+                                        {cities.map(c => (
+                                            <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="bg-slate-100 p-1 rounded-lg flex items-center h-12">
+                                <button 
+                                    onClick={() => setViewMode('grid')}
+                                    className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow text-teal-600' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    <LayoutGrid className="w-5 h-5" />
+                                </button>
+                                <button 
+                                    onClick={() => setViewMode('list')}
+                                    className={`p-2 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow text-teal-600' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    <ListIcon className="w-5 h-5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Active Filters Display */}
+                    {activeFiltersCount > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-4 items-center">
+                            <span className="text-sm text-slate-500 ml-2">מסננים פעילים:</span>
+                            {selectedCategory !== 'all' && (
+                                <div className="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1 border border-teal-100">
+                                    {selectedCategory}
+                                    <button onClick={() => setSelectedCategory('all')} className="hover:text-teal-900"><X className="w-3 h-3" /></button>
+                                </div>
+                            )}
+                            {selectedCity !== 'all' && (
+                                <div className="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1 border border-teal-100">
+                                    {selectedCity}
+                                    <button onClick={() => setSelectedCity('all')} className="hover:text-teal-900"><X className="w-3 h-3" /></button>
+                                </div>
+                            )}
+                            <button onClick={clearFilters} className="text-sm text-red-500 hover:underline mr-auto">
+                                נקה הכל
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Results */}
+            <main className="container mx-auto px-4 py-8">
+                {isLoading ? (
+                    <div className="flex flex-col justify-center items-center py-20 text-slate-400">
+                        <Loader2 className="w-10 h-10 animate-spin mb-4" />
+                        <p>מחפש עסקים...</p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="mb-6 text-slate-500">
+                            נמצאו {filteredBusinesses.length} עסקים
+                        </div>
+
+                        {filteredBusinesses.length > 0 ? (
+                            <div className={
+                                viewMode === 'grid' 
+                                    ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" 
+                                    : "flex flex-col gap-4 max-w-4xl mx-auto"
+                            }>
+                                {filteredBusinesses.map(business => (
+                                    viewMode === 'grid' ? (
+                                        <BusinessCard 
+                                            key={business.id} 
+                                            business={business} 
+                                            recommendationCount={recommendationCounts[business.id] || 0}
+                                        />
+                                    ) : (
+                                        <BusinessListItem 
+                                            key={business.id}
+                                            business={business}
+                                            recommendationCount={recommendationCounts[business.id] || 0}
+                                        />
+                                    )
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm max-w-2xl mx-auto">
+                                <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <Search className="w-10 h-10 text-slate-300" />
+                                </div>
+                                <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו תוצאות</h3>
+                                <p className="text-slate-500">
+                                    נסה לשנות את מילות החיפוש או להסיר חלק מהמסננים
+                                </p>
+                                <Button onClick={clearFilters} variant="link" className="mt-4 text-teal-600">
+                                    נקה את כל המסננים
+                                </Button>
+                            </div>
+                        )}
+                    </>
+                )}
+            </main>
+        </div>
+    );
+}
