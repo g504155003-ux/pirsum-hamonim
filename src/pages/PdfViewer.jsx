@@ -43,8 +43,8 @@ export default function PdfViewer() {
         }
     };
 
-    const viewerUrl = pdfUrl ? `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true` : '';
-
+    // השימוש ב-Google Docs Viewer הוסר לטובת תצוגה ישירה בדפדפן שהיא אמינה יותר
+    
     return (
         <div className="min-h-screen bg-slate-900 flex flex-col h-screen" dir="rtl">
             {/* Top Bar */}
@@ -107,19 +107,31 @@ export default function PdfViewer() {
             {/* Viewer Area */}
             <div className="flex-1 relative bg-slate-800 overflow-hidden">
                 {isLoading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 bg-slate-800 z-10">
                         <Loader2 className="w-10 h-10 animate-spin mb-4" />
-                        <p>טוען תצוגה מקדימה...</p>
+                        <p>טוען מסמך...</p>
                     </div>
                 )}
-                {viewerUrl && (
-                    <iframe
-                        src={viewerUrl}
-                        className="w-full h-full border-0"
+                {pdfUrl && (
+                    <object
+                        data={pdfUrl}
+                        type="application/pdf"
+                        className="w-full h-full"
                         onLoad={() => setIsLoading(false)}
-                        title={pdfName}
-                        allowFullScreen
-                    />
+                        onError={() => setIsLoading(false)}
+                    >
+                        <div className="flex flex-col items-center justify-center h-full text-slate-400 p-4">
+                            <p className="mb-4">הדפדפן לא הצליח להציג את המסמך ישירות.</p>
+                            <Button 
+                                onClick={() => window.open(pdfUrl, '_blank')}
+                                variant="outline"
+                                className="text-white border-slate-600 hover:bg-slate-700"
+                            >
+                                <Download className="w-4 h-4 ml-2" />
+                                לחץ כאן להורדת המסמך
+                            </Button>
+                        </div>
+                    </object>
                 )}
             </div>
         </div>
