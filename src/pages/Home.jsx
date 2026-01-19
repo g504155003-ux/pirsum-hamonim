@@ -1,32 +1,30 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 export default function HomePage() {
+    const navigate = useNavigate();
     const [businesses, setBusinesses] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [allCategories, setAllCategories] = useState([]);
     const [recommendationCounts, setRecommendationCounts] = useState({});
 
-    // Handle URL Params for Search
+    // Handle URL Params for Search - Redirect to Search Page if q exists
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const q = params.get('q');
         if (q) {
-            setSearchTerm(q);
-            // Optionally clear URL param to clean up
-            // window.history.replaceState({}, '', window.location.pathname);
-            // But keeping it allows sharing links
+            navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(q)}`, { replace: true });
         }
-    }, [window.location.search]);
+    }, [window.location.search, navigate]);
 
     // Fetch Data
     useEffect(() => {
@@ -89,40 +87,15 @@ export default function HomePage() {
         fetchData();
     }, []);
 
-    // Filter Logic
-    const { isFiltering, filteredBusinesses } = useMemo(() => {
-        const hasSearch = searchTerm && searchTerm.trim() !== '';
-        const hasCategoryFilter = selectedCategories.length > 0;
-        const isFiltering = hasSearch || hasCategoryFilter;
-
-        let filtered = [...businesses];
-
-        if (hasSearch) {
-            const term = searchTerm.trim().toLowerCase();
-            filtered = filtered.filter(business => {
-                if (!business) return false;
-                const name = (business.name || '').toLowerCase();
-                const desc = (business.description || '').toLowerCase();
-                const cats = (business.categories || []).join(' ').toLowerCase();
-                return name.includes(term) || desc.includes(term) || cats.includes(term);
-            });
-        }
-
-        if (hasCategoryFilter) {
-             filtered = filtered.filter(business => {
-                 return business.categories?.some(cat => selectedCategories.includes(cat));
-             });
-        }
-        
-        filtered.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
-
-        return { isFiltering, filteredBusinesses: filtered };
-
-    }, [businesses, searchTerm, selectedCategories]);
+    // Filter Logic for Local Discovery
+    const filteredBusinesses = useMemo(() => {
+        if (selectedCategories.length === 0) return businesses;
+        return businesses.filter(business => 
+            business.categories?.some(cat => selectedCategories.includes(cat))
+        ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+    }, [businesses, selectedCategories]);
 
     const handleCategoryToggle = (category) => {
-        // If clicking a category in the grid, we toggle it (add/remove)
-        // If we are in "Discovery Mode" (no filters), clicking a category should probably filter by it.
         setSelectedCategories(prev => 
             prev.includes(category) 
                 ? prev.filter(c => c !== category) 
@@ -137,26 +110,31 @@ export default function HomePage() {
         }
     };
 
-    // Group businesses for Discovery Mode
+    // Group businesses for Discovery Mode (when no filter is active)
     const categorizedSections = useMemo(() => {
-        if (isFiltering) return [];
+        if (selectedCategories.length > 0) return [];
 
         const sections = [];
         
-        // 1. Recommended / Promoted (Top 10)
-        // Just take the top sorted businesses
-        const topBusinesses = [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)).slice(0, 8);
+        // 1. Recommended / Promoted (Top 8)
+        const topBusinesses = [...businesses]
+            .sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0))
+            .slice(0, 8);
+            
         if (topBusinesses.length > 0) {
             sections.push({
                 id: 'recommended',
                 title: 'עסקים מומלצים',
                 businesses: topBusinesses,
-                onViewAll: null // Or navigate to a filter
+                onViewAll: null 
             });
         }
 
         // 2. Newest Businesses
-        const newBusinesses = [...businesses].sort((a, b) => new Date(b.created_date) - new Date(a.created_date)).slice(0, 8);
+        const newBusinesses = [...businesses]
+            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+            .slice(0, 8);
+            
         if (newBusinesses.length > 0) {
              sections.push({
                 id: 'new',
@@ -169,7 +147,7 @@ export default function HomePage() {
         // 3. By Category
         allCategories.forEach(category => {
             const inCategory = businesses.filter(b => b.categories?.includes(category));
-            if (inCategory.length >= 3) { // Only show categories with enough items
+            if (inCategory.length >= 3) { 
                 sections.push({
                     id: category,
                     title: category,
@@ -179,15 +157,12 @@ export default function HomePage() {
             }
         });
 
-        // Filter out duplicate sections if needed? 
-        // Actually it's fine if "Plumber" appears in "Recommended" and "Plumbing".
-        
         return sections;
-    }, [businesses, allCategories, isFiltering]);
+    }, [businesses, allCategories, selectedCategories]);
 
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
-            <HeroSection onSearch={setSearchTerm} />
+            <HeroSection />
             
             <CategoryTabs 
                 categories={allCategories} 
@@ -195,14 +170,12 @@ export default function HomePage() {
                 onSelect={(category) => {
                     if (!category) {
                         setSelectedCategories([]);
-                        setSearchTerm('');
                     } else {
                         setSelectedCategories([category]);
-                        // Scroll slightly down to content
                         setTimeout(() => {
                             const resultsEl = document.getElementById('results-section');
                             if (resultsEl) {
-                                const yOffset = -180; // Offset for sticky header + tabs
+                                const yOffset = -180; 
                                 const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
                                 window.scrollTo({top: y, behavior: 'smooth'});
                             }
@@ -219,25 +192,18 @@ export default function HomePage() {
                     </div>
                 ) : (
                     <>
-                        {isFiltering ? (
-                            /* Filtered Grid View */
+                        {selectedCategories.length > 0 ? (
+                            /* Filtered Grid View (Discovery) */
                             <div>
                                 <div className="flex justify-between items-center mb-8">
                                     <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-                                        {searchTerm ? 'תוצאות חיפוש' : 'עסקים נבחרים'}
+                                        עסקים נבחרים ב{selectedCategories.join(', ')}
                                     </h2>
                                     <button 
-                                        onClick={() => {
-                                            setSearchTerm('');
-                                            setSelectedCategories([]);
-                                            // clear url param if exists
-                                            const url = new URL(window.location.href);
-                                            url.searchParams.delete('q');
-                                            window.history.pushState({}, '', url.toString());
-                                        }} 
+                                        onClick={() => setSelectedCategories([])} 
                                         className="text-teal-600 font-bold hover:underline flex items-center gap-2"
                                     >
-                                        נקה סינון
+                                        הצג הכל
                                     </button>
                                 </div>
                                 {filteredBusinesses.length > 0 ? (
@@ -255,16 +221,10 @@ export default function HomePage() {
                                         <div className="text-6xl mb-4">🔍</div>
                                         <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו עסקים</h3>
                                         <p className="text-slate-500 max-w-md mx-auto">
-                                            לא מצאנו עסקים התואמים את הסינון שלך. נסה לחפש משהו אחר או להסיר סינונים.
+                                            נסה לבחור קטגוריה אחרת.
                                         </p>
                                         <button 
-                                            onClick={() => {
-                                                setSearchTerm('');
-                                                setSelectedCategories([]);
-                                                const url = new URL(window.location.href);
-                                                url.searchParams.delete('q');
-                                                window.history.pushState({}, '', url.toString());
-                                            }}
+                                            onClick={() => setSelectedCategories([])}
                                             className="mt-6 text-teal-600 font-bold hover:underline"
                                         >
                                             הצג את כל העסקים

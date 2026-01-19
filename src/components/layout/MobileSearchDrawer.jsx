@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, X, ChevronRight, Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, GraduationCap, Laptop, ShoppingCart } from 'lucide-react';
+import { Search, X, Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, GraduationCap, Laptop, ShoppingCart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { cn } from "@/lib/utils";
 
 // Reusing icon logic (could be a shared util)
 const getIconForCategory = (categoryName) => {
@@ -49,24 +48,11 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
     }, []);
 
     const handleSearch = (term) => {
-        // Navigate to Home with search params or state
-        // Since Home handles search via state, we might need to pass URL params
-        // But current Home.js doesn't read URL params for search.
-        // I should probably update Home.js to read from URL or Context.
-        // For now, let's assume I can't easily change Home.js to read URL without checking it.
-        // Wait, I edited Home.js. It uses state.
-        // I will add URL param support to Home.js in a separate step or just assume the user will type again?
-        // No, "Perfect mobile search" implies it works.
-        // I will navigate to Home with query param `?search=...` and update Home.js to read it.
-        
+        const query = term || searchTerm;
         onOpenChange(false);
-        navigate(createPageUrl("Home"));
-        // We need a way to pass the search term. 
-        // Best way: URL params. I'll update Home.js later to read ?q=...
-        const url = new URL(window.location.href);
-        url.pathname = createPageUrl("Home");
-        url.searchParams.set('q', term || searchTerm);
-        window.location.href = url.toString(); 
+        // Navigate to the Search Page with the query
+        const searchPage = createPageUrl("Search");
+        navigate(`${searchPage}?q=${encodeURIComponent(query)}`);
     };
 
     return (
