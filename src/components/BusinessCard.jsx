@@ -65,22 +65,22 @@ export default function BusinessCard({ business, recommendationCount }) {
                 </p>
 
                 {/* Actions Footer */}
-                <div className="grid grid-cols-4 gap-2 mt-auto pt-4 border-t border-slate-50">
+                <div className="grid grid-cols-4 gap-3 mt-auto pt-4 border-t border-slate-100">
                     <Link 
                         to={createPageUrl("Business") + `?id=${business.id}`}
-                        className="col-span-2 bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white rounded-lg flex items-center justify-center gap-2 py-2.5 transition-all text-sm font-bold group/btn"
+                        className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl flex items-center justify-center gap-2 py-3 transition-all text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
                     >
                         פרטים
                         <ArrowLeft className="w-4 h-4 group-hover/btn:-translate-x-1 transition-transform" />
                     </Link>
-                    
+
                     {mainPhone && (
                         <a 
                             href={`tel:${mainPhone}`}
-                            className="bg-teal-50 hover:bg-teal-600 text-teal-700 hover:text-white rounded-lg flex items-center justify-center transition-all"
+                            className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-xl flex items-center justify-center transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
                             title="חייג לעסק"
                         >
-                            <Phone className="w-4.5 h-4.5" />
+                            <Phone className="w-5 h-5 group-hover/phone:rotate-12 transition-transform" />
                         </a>
                     )}
 
@@ -89,14 +89,14 @@ export default function BusinessCard({ business, recommendationCount }) {
                             href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}`}
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="bg-green-50 hover:bg-green-600 text-green-700 hover:text-white rounded-lg flex items-center justify-center transition-all"
+                            className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-xl flex items-center justify-center transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
                             title="שלח הודעה"
                         >
-                            <MessageCircle className="w-4.5 h-4.5" />
+                            <MessageCircle className="w-5 h-5 group-hover/wa:scale-110 transition-transform" />
                         </a>
                     ) : (
-                         <div className="bg-slate-50 text-slate-200 rounded-lg flex items-center justify-center cursor-not-allowed">
-                            <MessageCircle className="w-4.5 h-4.5" />
+                         <div className="bg-slate-50 text-slate-300 border border-slate-100 rounded-xl flex items-center justify-center cursor-not-allowed">
+                            <MessageCircle className="w-5 h-5" />
                          </div>
                     )}
                 </div>
