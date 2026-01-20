@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Download, Printer, FileText } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowRight, Loader2, Download, ExternalLink } from 'lucide-react';
 
 export default function PdfViewer() {
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(true);
     const [pdfUrl, setPdfUrl] = useState('');
     const [pdfName, setPdfName] = useState('');
     const [businessName, setBusinessName] = useState('');
@@ -25,59 +25,81 @@ export default function PdfViewer() {
         }
     }, [navigate]);
 
-    const handlePrint = () => {
-        window.open(pdfUrl, '_blank');
-    };
-
-    const handleDownload = () => {
-        const link = document.createElement('a');
-        link.href = pdfUrl;
-        link.download = pdfName;
-        link.click();
-    };
+    const viewerUrl = pdfUrl ? `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true` : '';
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4" dir="rtl">
-            <Card className="w-full max-w-md shadow-lg border-0 bg-white">
-                <CardHeader className="text-center pb-2">
-                    <div className="mx-auto bg-teal-50 w-20 h-20 rounded-full flex items-center justify-center mb-6">
-                        <FileText className="w-10 h-10 text-teal-600" />
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+            <div className="container mx-auto py-6 px-4">
+                <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+                    {/* Header */}
+                    <div className="bg-gradient-to-r from-orange-500 to-red-500 p-6 text-white">
+                        <div className="flex items-center justify-between gap-4 mb-4">
+                            <Button
+                                variant="ghost"
+                                onClick={() => navigate(-1)}
+                                className="text-white hover:bg-white/20"
+                            >
+                                <ArrowRight className="w-5 h-5 ml-2" />
+                                חזור
+                            </Button>
+                            <div className="flex gap-2">
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => window.open(`https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}`, '_blank')}
+                                    className="text-white hover:bg-white/20"
+                                    title="פתח בחלון חדש"
+                                >
+                                    <ExternalLink className="w-5 h-5" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => {
+                                        const link = document.createElement('a');
+                                        link.href = pdfUrl;
+                                        link.download = pdfName;
+                                        link.click();
+                                    }}
+                                    className="text-white hover:bg-white/20"
+                                    title="הורד קובץ"
+                                >
+                                    <Download className="w-5 h-5" />
+                                </Button>
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            {businessName && (
+                                <p className="text-white/90 text-sm font-medium">עסק: {businessName}</p>
+                            )}
+                            <h1 className="text-2xl md:text-3xl font-bold">{pdfName}</h1>
+                        </div>
                     </div>
-                    <CardTitle className="text-2xl font-bold text-slate-900">{pdfName}</CardTitle>
-                    {businessName && (
-                        <CardDescription className="text-lg mt-2 text-slate-500">
-                            מאת: {businessName}
-                        </CardDescription>
-                    )}
-                </CardHeader>
-                <CardContent className="space-y-4 pt-6">
-                    <Button 
-                        onClick={handleDownload}
-                        className="w-full h-14 text-lg font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all"
-                    >
-                        <Download className="w-6 h-6 ml-3" />
-                        הורד מסמך
-                    </Button>
-                    
-                    <Button 
-                        onClick={handlePrint}
-                        variant="outline"
-                        className="w-full h-14 text-lg font-medium border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl"
-                    >
-                        <Printer className="w-6 h-6 ml-3" />
-                        הדפס מסמך
-                    </Button>
 
-                    <Button 
-                        onClick={() => navigate(-1)}
-                        variant="ghost"
-                        className="w-full mt-4 text-slate-400 hover:text-slate-600"
-                    >
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                        חזור לעסק
-                    </Button>
-                </CardContent>
-            </Card>
+                    {/* PDF Viewer */}
+                    <div className="relative w-full bg-gray-100" style={{ height: 'calc(100vh - 200px)', minHeight: '800px' }}>
+                        {isLoading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10">
+                                <Loader2 className="w-12 h-12 animate-spin text-orange-500 mb-4" />
+                                <p className="text-gray-600 font-medium">טוען את המסמך...</p>
+                            </div>
+                        )}
+                        {viewerUrl && (
+                            <iframe
+                                src={viewerUrl}
+                                className="w-full h-full border-0"
+                                onLoad={() => setIsLoading(false)}
+                                title={pdfName}
+                            />
+                        )}
+                    </div>
+
+                    {/* Footer Info */}
+                    <div className="bg-gray-50 p-4 border-t">
+                        <p className="text-sm text-gray-600 text-center">
+                            💡 ניתן להשתמש בגלגלת העכבר או במקשי החצים לגלילה במסמך
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

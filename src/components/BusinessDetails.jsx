@@ -2,7 +2,6 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,8 +14,6 @@ import {
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 
 // --- Sub-components ---
 
@@ -238,7 +235,7 @@ export default function BusinessDetails({ business, onBack }) {
             {/* Hero / Header Section */}
             <div className="container mx-auto px-4 mb-8">
                 {/* Image Gallery Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 h-[300px] md:h-[400px] rounded-2xl overflow-hidden shadow-sm mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 h-[300px] md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8">
                     {/* Main Image */}
                     <div 
                         className="md:col-span-2 h-full bg-slate-200 relative group cursor-pointer"
@@ -363,35 +360,31 @@ export default function BusinessDetails({ business, onBack }) {
                         )}
 
                         {/* Description */}
-                        <Card className="rounded-2xl border-slate-100 shadow-sm">
-                            <CardHeader>
-                                <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                    <FileText className="w-5 h-5 text-teal-600" />
-                                    אודות העסק
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-6 md:p-8 pt-0 md:pt-0">
-                                <p className="text-lg text-slate-600 leading-relaxed whitespace-pre-wrap">
-                                    {effectiveBusiness.description}
-                                </p>
-                                
-                                {effectiveBusiness.detailed_description && (
-                                    <div className="mt-6 pt-6 border-t border-slate-100">
-                                        <div 
-                                            className="prose prose-slate max-w-none prose-lg"
-                                            dangerouslySetInnerHTML={{ __html: effectiveBusiness.detailed_description }}
-                                        />
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
+                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                            <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <FileText className="w-5 h-5 text-teal-600" />
+                                אודות העסק
+                            </h3>
+                            <p className="text-lg text-slate-600 leading-relaxed whitespace-pre-wrap">
+                                {effectiveBusiness.description}
+                            </p>
+                            
+                            {effectiveBusiness.detailed_description && (
+                                <div className="mt-6 pt-6 border-t border-slate-100">
+                                    <div 
+                                        className="prose prose-slate max-w-none prose-lg"
+                                        dangerouslySetInnerHTML={{ __html: effectiveBusiness.detailed_description }}
+                                    />
+                                </div>
+                            )}
+                        </div>
 
                         {/* Special Offer / Temporary Image */}
                         {effectiveBusiness.temporary_image_url && 
                          effectiveBusiness.temporary_image_expiry_date && 
                          new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
-                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-1 border border-amber-100 shadow-lg shadow-amber-100/50">
-                                <div className="bg-white/50 backdrop-blur-sm rounded-xl p-6">
+                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-1 border border-amber-100 shadow-lg shadow-amber-100/50">
+                                <div className="bg-white/50 backdrop-blur-sm rounded-[20px] p-6">
                                     <div className="flex items-center gap-2 mb-4">
                                         <span className="bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">חם!</span>
                                         <h3 className="text-xl font-bold text-amber-900">מבצע מיוחד</h3>
@@ -419,58 +412,48 @@ export default function BusinessDetails({ business, onBack }) {
 
                         {/* PDF Downloads */}
                         {pdfFiles.length > 0 && (
-                            <Card className="rounded-2xl border-blue-100 bg-blue-50/50 shadow-sm">
-                                <CardHeader>
-                                    <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                        <FileText className="w-5 h-5 text-blue-600" />
-                                        קטלוגים ומסמכים
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-6 md:p-8 pt-0 md:pt-0">
-                                    <div className="grid sm:grid-cols-2 gap-3">
+                            <div className="bg-blue-50/50 rounded-3xl p-6 md:p-8 border border-blue-100">
+                                <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-blue-600" />
+                                    קטלוגים ומסמכים
+                                </h3>
+                                <div className="grid sm:grid-cols-2 gap-3">
                                     {pdfFiles.map((pdf, index) => (
-                                        <Link 
+                                        <a 
                                             key={index}
-                                            to={`${createPageUrl('PdfViewer')}?url=${encodeURIComponent(pdf.url)}&name=${encodeURIComponent(pdf.name || `מסמך ${index + 1}`)}&business=${encodeURIComponent(effectiveBusiness.name)}`}
+                                            href={`https://docs.google.com/viewer?url=${encodeURIComponent(pdf.url)}&embedded=true`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             className="flex items-center gap-3 p-4 bg-white rounded-xl border border-blue-100 hover:border-blue-300 hover:shadow-md transition-all group"
                                         >
                                             <div className="bg-blue-100 p-2 rounded-lg text-blue-600 group-hover:scale-110 transition-transform">
                                                 <FileText className="w-5 h-5" />
                                             </div>
-                                            <div className="flex flex-col min-w-0">
-                                                <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
-                                                <span className="text-xs text-slate-400">לחץ לצפייה והדפסה</span>
-                                            </div>
-                                            <ArrowRight className="w-4 h-4 text-slate-300 mr-auto group-hover:text-blue-500 transform group-hover:-translate-x-1 transition-transform" />
-                                        </Link>
+                                            <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
+                                            <ExternalLink className="w-4 h-4 text-slate-400 mr-auto group-hover:text-blue-500" />
+                                        </a>
                                     ))}
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
                         )}
 
                         {/* Reviews Section */}
-                        <Card className="rounded-2xl border-slate-100 shadow-sm">
-                            <CardHeader>
-                                <CardTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                    <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                                    המלצות מהקהילה
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-6 md:p-8 pt-0 md:pt-0">
-                                <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
-                            </CardContent>
-                        </Card>
+                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                            <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                                המלצות מהקהילה
+                            </h3>
+                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
+                        </div>
                     </div>
 
                     {/* Right Column (Sidebar) */}
                     <div className="lg:col-span-1 space-y-6">
                         {/* Contact Card */}
-                        <Card className="rounded-2xl shadow-lg shadow-slate-200/50 border-slate-100 sticky top-24">
-                            <CardHeader>
-                                <CardTitle className="text-lg font-bold text-slate-900">פרטי התקשרות</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4 p-6 pt-0">
+                        <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-24">
+                            <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
+                            
+                            <div className="space-y-4">
                                 {phoneNumbers.map((phone, i) => (
                                     <div key={i} className="space-y-2">
                                         <div className="flex items-center gap-3">
@@ -545,8 +528,8 @@ export default function BusinessDetails({ business, onBack }) {
                                         ))}
                                     </div>
                                 )}
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,121 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
-const getEmailTemplate = (content, unsubscribeUrl, title = '') => {
-    return `
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${title || 'פרסום המונים'}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Assistant', sans-serif;
-            background-color: #f8fafc;
-            margin: 0;
-            padding: 0;
-            direction: rtl;
-            text-align: right;
-            -webkit-font-smoothing: antialiased;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .logo {
-            text-align: center;
-            padding: 20px 0;
-            margin-bottom: 20px;
-        }
-        .logo-text {
-            font-size: 28px;
-            font-weight: 900;
-            color: #0f172a;
-            text-decoration: none;
-            letter-spacing: -1px;
-        }
-        .logo-dot {
-            color: #0d9488;
-            font-size: 32px;
-        }
-        .card {
-            background-color: #ffffff;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
-            padding: 40px;
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-        }
-        .content {
-            font-size: 16px;
-            line-height: 1.7;
-            color: #334155;
-        }
-        .content h1, .content h2, .content h3 {
-            color: #0f172a;
-            font-weight: 700;
-            margin-top: 0;
-        }
-        .content p {
-            margin-bottom: 16px;
-        }
-        .content a {
-            color: #0d9488;
-            font-weight: 600;
-        }
-        .footer {
-            text-align: center;
-            padding: 30px 20px;
-            color: #64748b;
-            font-size: 13px;
-        }
-        .footer a {
-            color: #64748b;
-            text-decoration: underline;
-        }
-        @media (max-width: 600px) {
-            .container {
-                padding: 10px;
-            }
-            .card {
-                padding: 24px;
-                border-radius: 16px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="logo">
-            <a href="https://pirsum-hamonim.com" class="logo-text">
-                פרסום המונים<span class="logo-dot">.</span>
-            </a>
-        </div>
-        
-        <div class="card">
-            <div class="content">
-                ${content}
-            </div>
-        </div>
-        
-        <div class="footer">
-            <p>© ${new Date().getFullYear()} פרסום המונים - לעסקים חרדיים.</p>
-            <p>
-                הודעה זו נשלחה באופן אוטומטי.
-                <br>
-                <a href="${unsubscribeUrl}">הסר מרשימת התפוצה</a>
-            </p>
-        </div>
-    </div>
-</body>
-</html>
-    `;
-};
-
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
@@ -156,15 +40,21 @@ Deno.serve(async (req) => {
         // יצירת קישור ביטול הרשמה
         const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
         
-        // יצירת הטמפלט המעוצב
-        const htmlWithTemplate = getEmailTemplate(html, unsubscribeUrl, subject);
+        // הוספת קישור ביטול הרשמה לתחתית המייל
+        const htmlWithUnsubscribe = `
+            ${html}
+            <div dir="rtl" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #6b7280;">
+                <p>מעוניין לבטל את ההרשמה? <a href="${unsubscribeUrl}" style="color: #8b5cf6; text-decoration: underline;">לחץ כאן</a></p>
+                <p style="margin-top: 8px;">פרסום המונים - לעסקים חרדיים</p>
+            </div>
+        `;
 
         // הכנת גוף הבקשה
         const emailData = {
             from: `${from_name} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
-            html: htmlWithTemplate,
+            html: htmlWithUnsubscribe,
             reply_to: [reply_to || 'info@pirsum-hamonim.com']
         };
 
