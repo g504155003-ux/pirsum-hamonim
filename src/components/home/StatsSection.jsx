@@ -26,7 +26,7 @@ export default function StatsSection({ businessCount, reviewCount, categoryCount
                     <StatCard icon={Building2} value={businessCount || "100+"} label="עסקים פעילים" delay={0} />
                     <StatCard icon={Star} value={reviewCount || "500+"} label="המלצות מאומתות" delay={0.1} />
                     <StatCard icon={TrendingUp} value={categoryCount || "20+"} label="תחומים וקטגוריות" delay={0.2} />
-                    <StatCard icon={Users} value="24/7" label="זמינות בקהילה" delay={0.3} />
+                    <StatCard icon={Users} value="24/6" label="זמינות בקהילה" delay={0.3} />
                 </div>
             </div>
         </section>
