@@ -64,7 +64,7 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
                     <button
                         onClick={() => onSelect(null)}
                         className={cn(
-                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300",
+                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 flex-shrink-0",
                             !selectedCategory 
                                 ? "text-white" 
                                 : "text-slate-600 hover:text-teal-600 hover:bg-slate-50"
@@ -88,7 +88,7 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
                     <button
                         onClick={() => onSelect('all')}
                         className={cn(
-                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300",
+                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 flex-shrink-0",
                             selectedCategory === 'all'
                                 ? "text-white" 
                                 : "text-slate-600 hover:text-teal-600 hover:bg-slate-50"
