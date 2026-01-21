@@ -18,39 +18,26 @@ const templates = [
         name: "אישור עסק",
         subject: `🎉 העסק "${business.name}" אושר ועלה לפרסום!`,
         html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                <h2 style="color: #0f172a; border-bottom: 4px solid #0d9488; padding-bottom: 10px;">🎉 מזל טוב! העסק שלך אושר!</h2>
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
                 <p>שלום,</p>
                 <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
                 
-                <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 24px; margin: 24px 0;">
-                    <h3 style="color: #0f766e; margin-top: 0;">🚀 מה הלאה?</h3>
-                    <ul style="list-style: none; padding: 0; margin: 0;">
-                        <li style="margin: 10px 0; display: flex; align-items: center; gap: 8px;">
-                            <span style="color: #0d9488; font-weight: bold;">✅</span>
-                            <span>העסק שלך כעת גלוי לכל המבקרים באתר</span>
-                        </li>
-                        <li style="margin: 10px 0; display: flex; align-items: center; gap: 8px;">
-                            <span style="color: #0d9488; font-weight: bold;">✅</span>
-                            <span>תוכל לערוך ולעדכן את פרטי העסק בכל עת</span>
-                        </li>
-                        <li style="margin: 10px 0; display: flex; align-items: center; gap: 8px;">
-                            <span style="color: #0d9488; font-weight: bold;">✅</span>
-                            <span>המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</span>
-                        </li>
-                    </ul>
+                <div style="background-color: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                    <h3 style="color: #0f766e; margin-top: 0;">מה הלאה?</h3>
+                    <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
+                    <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
+                    <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
                 </div>
                 
-                <div style="text-align: center; margin: 32px 0;">
-                    <a href="https://pirsum-hamonim.com" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="https://pirsum-hamonim.com" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                         כנס ללוח הבקרה שלך
                     </a>
                 </div>
                 
-                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                    תודה שהצטרפת לקהילת "פרסום המונים"!<br>
-                    <strong>צוות פרסום המונים</strong>
-                </p>
+                <p>תודה שהצטרפת לקהילת "פרסום המונים"!</p>
+                <p>בהצלחה,<br>צוות פרסום המונים</p>
             </div>
         `
     },
@@ -58,14 +45,14 @@ const templates = [
         name: "התראה 1 (נשארו 3 ימים)",
         subject: `⏰ התראה: נשארו 3 ימים לסיום הפרסום של "${business.name}"`,
         html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                <h2 style="color: #0f172a; border-bottom: 4px solid #f59e0b; padding-bottom: 10px;">⏰ התראת תזכורת</h2>
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
                 <p>שלום,</p>
                 <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
                 
-                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
-                    <h3 style="color: #92400e; margin-top: 0; font-size: 24px;">נשארו רק 3 ימים!</h3>
-                    <p style="font-size: 18px; color: #78350f; font-weight: bold;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 3 ימים!</h3>
+                    <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
                 </div>
                 
                 <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
@@ -73,16 +60,11 @@ const templates = [
                     <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                 </div>
                 
-                <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                         שלח פרסום עכשיו
                     </a>
                 </div>
-                
-                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                    בהצלחה,<br>
-                    <strong>צוות פרסום המונים</strong>
-                </p>
             </div>
         `
     },
@@ -90,36 +72,29 @@ const templates = [
         name: "התראה 2 (פג תוקף)",
         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
         html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                <h2 style="color: #0f172a; border-bottom: 4px solid #dc2626; padding-bottom: 10px;">🚨 פרסום העסק שלך הסתיים</h2>
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
                 <p>שלום,</p>
                 <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
                 
-                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
-                    <h3 style="color: #991b1b; margin-top: 0; font-size: 24px;">העסק שלך אינו מופיע יותר באתר</h3>
-                    <p style="font-size: 18px; color: #7f1d1d; font-weight: bold;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                    <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
                 </div>
                 
-                <div style="background: #f8fafc; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; margin: 24px 0;">
-                    <h3 style="color: #0f172a; margin-top: 0;">🔄 איך אני מחזיר את העסק לאוויר?</h3>
-                    <p style="color: #475569;">כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
-                    <ol style="font-size: 16px; line-height: 1.8; color: #334155; padding-right: 20px;">
-                        <li style="margin-bottom: 10px;">היכנס ללוח הבקרה שלך</li>
-                        <li style="margin-bottom: 10px;">שלח פרסום ל-7 נמענים חדשים</li>
-                        <li style="margin-bottom: 10px;">העסק יחזור להיות פעיל ל-30 יום נוספים באופן מיידי!</li>
-                    </ol>
-                </div>
+                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
+                <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
+                <ol style="font-size: 16px; line-height: 2;">
+                    <li>היכנס ללוח הבקרה שלך</li>
+                    <li>שלח פרסום ל-7 נמענים חדשים</li>
+                    <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
+                </ol>
                 
-                <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #dc2626; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);">
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
                         חזור לפרסום עכשיו!
                     </a>
                 </div>
-                
-                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                    אנחנו כאן לעזור!<br>
-                    <strong>צוות פרסום המונים</strong>
-                </p>
             </div>
         `
     },
@@ -127,40 +102,28 @@ const templates = [
         name: "המלצה ללקוח (מהעסק)",
         subject: `${business.name} - המלצה על עסק מעולה`,
         html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
+            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
                 <h2 style="color: #0f172a;">שלום!</h2>
-                <p>${business.name} חושב/ת שהעסק שלו יכול לעניין אותך:</p>
+                <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
                 
-                <div style="background: #0f172a; border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #0d9488;">
+                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
                     <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
-                    <p style="font-size: 16px; margin: 16px 0; color: #cbd5e1;">${business.description}</p>
+                    <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
                     <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
                 </div>
                 
                 <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+                    <a href="#" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
                         לחץ כאן לצפייה בעסק
                     </a>
                 </div>
                 
-                <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 16px; margin: 20px 0; text-align: center;">
-                    <p style="color: #0f766e; font-size: 16px; font-weight: bold; margin: 0; line-height: 1.5;">
-                        העסק ${business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
-                    </p>
-                </div>
-                
-                <div style="background-color: #f8fafc; border-radius: 12px; padding: 20px; margin: 24px 0; border: 1px solid #e2e8f0;">
-                    <h4 style="color: #0f172a; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
-                    <p style="color: #475569; font-size: 14px; line-height: 1.6;">
+                <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
                         "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.
-                        כשאתם כותבים המלצה, אתם עוזרים לעסקים מהקהילה לצמוח ולהתפתח!
                     </p>
                 </div>
-                
-                <p style="color: #94a3b8; font-size: 12px; margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-                    קיבלת מייל זה כי ${business.name} חשב שזה יעניין אותך. 
-                    אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.name}.
-                </p>
             </div>
         `
     },
@@ -168,26 +131,21 @@ const templates = [
         name: "מייל דחיפה (Push)",
         subject: `🚀 סיים את רישום העסק "${business.name}" - רק 2 נמענים נותרו!`,
         html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                <h2 style="color: #0f172a; border-bottom: 4px solid #f59e0b; padding-bottom: 10px;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
                 <p>שלום,</p>
                 <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
                 
-                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
-                    <h3 style="color: #92400e; margin-top: 0; font-size: 24px;">נשארו רק 2 נמענים נוספים! 🎯</h3>
-                    <p style="font-size: 18px; color: #78350f; font-weight: bold;">כבר הזנת 5 מתוך 7 הנדרשים - כמעט שם!</p>
+                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 2 נמענים נוספים! 🎯</h3>
+                    <p style="font-size: 18px; color: #78350f;">כבר הזנת 5 מתוך 7 הנדרשים - כמעט שם!</p>
                 </div>
                 
-                <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #f59e0b; color: #451a03; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #f59e0b; color: #451a03; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);">
                         השלם את הרישום עכשיו! 🚀
                     </a>
                 </div>
-                
-                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                    מחכים לראות את העסק שלך באוויר,<br>
-                    <strong>צוות פרסום המונים</strong>
-                </p>
             </div>
         `
     }

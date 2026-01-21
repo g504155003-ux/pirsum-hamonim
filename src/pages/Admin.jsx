@@ -872,14 +872,14 @@ export default function AdminPage() {
                     to: businessToApprove.created_by,
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
                     html: `
-                        <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #0f766e;">מזל טוב! העסק שלך אושר!</h2>
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
                             <p>שלום,</p>
                             <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
                             
                             ${pendingRecipientsCount > 0 ? `
-                            <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                                <h3 style="color: #0f766e; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3>
+                            <div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                                <h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3>
                                 <p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת. הם כבר יכולים לצפות בעסק שלך!</p>
                             </div>
                             ` : ''}
@@ -954,8 +954,8 @@ export default function AdminPage() {
                 to: business.created_by,
                 subject: `✅ השינויים לעסק "${business.name}" אושרו!`,
                 html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f766e;">השינויים אושרו בהצלחה!</h2>
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
                         <p>שלום,</p>
                         <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו על ידי צוות האתר.</p>
                         <p>השינויים כעת מוצגים באתר ויראו לכל המבקרים.</p>
@@ -1022,22 +1022,19 @@ export default function AdminPage() {
 <head>
     <meta charset="UTF-8">
     <title>טופס רישום עסק - פרסום המונים</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Assistant', sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; color: #0f172a; }
-        h1 { color: #0f172a; text-align: center; font-size: 28px; font-weight: 800; }
-        h2 { color: #334155; font-size: 20px; margin-top: 15px; font-weight: 700; }
-        h3 { color: #64748b; font-size: 14px; margin: 10px 0 5px 0; font-weight: 600; }
-        .section { background: #f8fafc; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e2e8f0; }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        h1 { color: #8b5cf6; text-align: center; font-size: 28px; }
+        h2 { color: #4b5563; font-size: 20px; margin-top: 15px; }
+        h3 { color: #6b7280; font-size: 14px; margin: 10px 0 5px 0; }
+        .section { background: #f9fafb; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e5e7eb; }
         .field { margin: 8px 0; }
-        .field label { font-weight: bold; color: #334151; font-size: 12px; }
-        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #cbd5e1; padding: 5px 0; background: transparent; font-size: 14px; font-family: 'Assistant', sans-serif; }
+        .field label { font-weight: bold; color: #374151; font-size: 12px; }
+        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #d1d5db; padding: 5px 0; background: transparent; font-size: 14px; }
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px; }
         .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .info-box { background: #f0fdfa; border: 1px solid #0d9488; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
-        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px; }
+        .info-box { background: #ede9fe; border: 1px solid #8b5cf6; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
+        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 11px; }
         .required { color: #dc2626; }
         .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 11px; }
     </style>
@@ -1227,19 +1224,19 @@ export default function AdminPage() {
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                 html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
                         <p>שלום,</p>
                         <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
                         
-                        <div style="background-color: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
                             <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
                             <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
                         </div>
                         
-                        <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #0f766e; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
-                            <p style="font-size: 16px; color: #115e59;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
+                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
+                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
                         <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
@@ -1279,7 +1276,7 @@ export default function AdminPage() {
                 to: business.created_by,
                 subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
                 html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
                         <p>שלום,</p>
                         <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
@@ -1289,9 +1286,9 @@ export default function AdminPage() {
                             <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
                         </div>
                         
-                        <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #0f766e; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
-                            <p style="font-size: 16px; color: #115e59;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
+                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
+                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
                         <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
@@ -1303,7 +1300,7 @@ export default function AdminPage() {
                         </ol>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
                                 חזור לפרסום עכשיו!
                             </a>
                         </div>
@@ -1344,12 +1341,12 @@ export default function AdminPage() {
             // עסק שממתין לאישור - לא גמר להזין 7 נמענים
             subject = `🚀 סיים את רישום העסק "${business.name}" - רק ${remaining} נמענים נותרו!`;
             body = `
-                <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                     <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
                     <p>שלום,</p>
                     <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
                     
-                    <div style="background-color: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
                         <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${remaining} נמענים נוספים! 🎯</h3>
                         <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
                     </div>
@@ -1364,7 +1361,7 @@ export default function AdminPage() {
                     </ul>
                     
                     <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: #451a03; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
                             השלם את הרישום עכשיו! 🚀
                         </a>
                     </div>
@@ -1400,7 +1397,7 @@ export default function AdminPage() {
                                 <span style="line-height: 1.6;">כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
                             </li>
                         </ul>
-                        <p style="margin-top: 20px; font-weight: bold; color: #334155; line-height: 1.6;">
+                        <p style="margin-top: 20px; font-weight: bold; color: #333; line-height: 1.6;">
                             השיטה הזו מאפשרת להגיע לקהלים חדשים, בלי תקציבי פרסום גבוהים, ומחזקת את הקהילה העסקית ונותני השירות לציבור החרדי.
                         </p>
                     </div>
@@ -1413,7 +1410,7 @@ export default function AdminPage() {
             // עסק פעיל שפג תוקפו
             subject = `⚠️ העסק "${business.name}" ירד מהאתר - חזור לפרסום בקלות!`;
             body = `
-                <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                     <h2 style="color: #dc2626;">⚠️ העסק שלך ירד מהפרסום!</h2>
                     <p>שלום,</p>
                     <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים והוא כבר לא מופיע באתר.</p>
@@ -1431,14 +1428,14 @@ export default function AdminPage() {
                         <li>העסק יחזור להיות פעיל ל-30 יום נוספים!</li>
                     </ol>
                     
-                    <div style="background-color: #f0f9ff; border: 1px solid #3b82f6; border-radius: 12px; padding: 16px; margin: 20px 0;">
+                    <div style="background-color: #dbeafe; border: 1px solid #3b82f6; border-radius: 12px; padding: 16px; margin: 20px 0;">
                         <p style="color: #1e40af; font-size: 14px; margin: 0;">
                             💡 <strong>טיפ:</strong> תוכל לשלוח נמענים נוספים מעבר ל-7 ולשמור אותם לחודש הבא - כך לא תצטרך לדאוג בכל חודש!
                         </p>
                     </div>
                     
                     <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
                             חזור לפרסום עכשיו! 🔥
                         </a>
                     </div>

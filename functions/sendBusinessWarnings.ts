@@ -43,35 +43,31 @@ Deno.serve(async (req) => {
             try {
                 // התראה: נשארו 3 ימים או פחות (אבל העסק עדיין פעיל)
                 if (daysRemaining > 0 && daysRemaining <= 3 && business.last_warning_type !== '3_days_left') {
-                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    await base44.asServiceRole.integrations.Core.SendEmail({
                         to: business.created_by,
                         subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
-                        html: `
-                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                                <h2 style="color: #0f172a; border-bottom: 4px solid #f59e0b; padding-bottom: 10px;">⏰ התראת תזכורת</h2>
+                        body: `
+                            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
                                 <p>שלום,</p>
                                 <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
                                 
-                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
-                                    <h3 style="color: #92400e; margin-top: 0; font-size: 24px;">נשארו רק ${daysRemaining} ימים!</h3>
-                                    <p style="font-size: 18px; color: #78350f; font-weight: bold;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
+                                    <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
                                 </div>
                                 
-                                <div style="background: #f8fafc; border-radius: 12px; padding: 20px; border: 1px solid #e2e8f0; margin: 24px 0;">
-                                    <h3 style="color: #0f172a; margin-top: 0;">❓ מה קורה אם לא אשלח פרסום?</h3>
-                                    <p style="color: #475569;">אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
-                                </div>
+                                <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
+                                <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
                                 
-                                <div style="text-align: center; margin: 32px 0;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
-                                        👉 לחץ כאן לשליחת פרסום
+                                <div style="text-align: center; margin: 30px 0;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                                        שלח פרסום עכשיו
                                     </a>
                                 </div>
                                 
-                                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                                    תודה שאתה חלק מקהילת "פרסום המונים"!<br>
-                                    <strong>צוות פרסום המונים</strong>
-                                </p>
+                                <p>תודה שאתה חלק מקהילת "פרסום המונים"!</p>
+                                <p>בהצלחה,<br>צוות פרסום המונים</p>
                             </div>
                         `,
                         from_name: 'פרסום המונים - התראה אוטומטית'
@@ -87,46 +83,37 @@ Deno.serve(async (req) => {
                 
                 // התראה: העסק פג תוקפו
                 if (daysRemaining <= 0 && business.last_warning_type !== 'expired') {
-                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    await base44.asServiceRole.integrations.Core.SendEmail({
                         to: business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
-                        html: `
-                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                                <h2 style="color: #0f172a; border-bottom: 4px solid #dc2626; padding-bottom: 10px;">🚨 פרסום העסק שלך הסתיים</h2>
+                        body: `
+                            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
                                 <p>שלום,</p>
                                 <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
                                 
-                                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
-                                    <h3 style="color: #991b1b; margin-top: 0; font-size: 24px;">העסק שלך אינו מופיע יותר באתר</h3>
-                                    <p style="font-size: 18px; color: #7f1d1d; font-weight: bold;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                                    <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                                    <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
                                 </div>
                                 
-                                <div style="background: #f8fafc; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; margin: 24px 0;">
-                                    <h3 style="color: #0f172a; margin-top: 0;">🔄 איך אני מחזיר את העסק לאוויר?</h3>
-                                    <p style="color: #475569;">כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
-                                    <ol style="font-size: 16px; line-height: 1.8; color: #334155; padding-right: 20px;">
-                                        <li style="margin-bottom: 10px;">היכנס ללוח הבקרה שלך</li>
-                                        <li style="margin-bottom: 10px;">שלח פרסום ל-7 נמענים חדשים</li>
-                                        <li style="margin-bottom: 10px;">העסק יחזור להיות פעיל ל-30 יום נוספים באופן מיידי!</li>
-                                    </ol>
-                                </div>
+                                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
+                                <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
+                                <ol style="font-size: 16px; line-height: 2;">
+                                    <li>היכנס ללוח הבקרה שלך</li>
+                                    <li>שלח פרסום ל-7 נמענים חדשים</li>
+                                    <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
+                                </ol>
                                 
-                                <div style="text-align: center; margin: 32px 0;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #dc2626; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);">
-                                        לחץ כאן כדי לחזור לפרסום
+                                <div style="text-align: center; margin: 30px 0;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
+                                        חזור לפרסום עכשיו!
                                     </a>
                                 </div>
                                 
-                                <div style="background-color: #f0fdfa; border: 1px solid #0d9488; border-radius: 12px; padding: 16px; margin: 20px 0;">
-                                    <p style="font-size: 14px; color: #0f766e; margin: 0;">
-                                        💡 <strong>טיפ:</strong> כדי למנוע מצב זה בעתיד, אפשר לשלוח פרסומים מוקדם יותר ולשמור נמענים נוספים לחודש הבא (הם יישמרו אוטומטית).
-                                    </p>
-                                </div>
+                                <p style="font-size: 14px; color: #666;">💡 <strong>טיפ:</strong> כדי למנע מצב זה בעתיד, אפשר לשלוח פרסומים מוקדם יותר ולשמור נמענים נוספים לחודש הבא.</p>
                                 
-                                <p style="color: #475569; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
-                                    אנחנו כאן לעזור!<br>
-                                    <strong>צוות פרסום המונים</strong>
-                                </p>
+                                <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
                             </div>
                         `,
                         from_name: 'פרסום המונים - התראה חשובה'

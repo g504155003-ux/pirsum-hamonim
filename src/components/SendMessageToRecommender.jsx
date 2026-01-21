@@ -43,13 +43,13 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
                 to: recommendation.user_email,
                 subject: `הודעה חדשה בנוגע להמלצה שלך על ${recommendation.business_name}`,
                 html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
-                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה!</h2>
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #8b5cf6;">קיבלת הודעה חדשה!</h2>
                         <p>שלום ${recommendation.display_name},</p>
                         <p>${user.full_name || user.email} שלח/ה לך הודעה בנוגע להמלצה שלך על <strong>${recommendation.business_name}</strong>:</p>
                         
-                        <div style="background: #f8fafc; border-radius: 12px; padding: 20px; margin: 20px 0; border: 1px solid #e2e8f0;">
-                            <p style="color: #0f172a; margin: 0; font-size: 16px;">${message.trim()}</p>
+                        <div style="background: #f3f4f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <p style="color: #1f2937; margin: 0;">${message.trim()}</p>
                         </div>
                         
                         <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 20px 0;">
@@ -58,7 +58,7 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
                             </p>
                         </div>
                         
-                        <p style="color: #94a3b8; font-size: 12px; margin-top: 32px;">
+                        <p style="color: #9ca3af; font-size: 12px; margin-top: 32px;">
                             קיבלת מייל זה כי אישרת לקבל הודעות בנוגע להמלצה שלך באתר פרסום המונים.
                         </p>
                     </div>

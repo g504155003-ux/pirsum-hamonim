@@ -43,11 +43,11 @@ export default function PendingRecommendations({ userEmail }) {
                 to: 'info@pirsum-hamonim.com',
                 subject: `המלצה על "${recommendation.business_name}" אושרה על ידי בעל העסק - ממתינה לאישורך`,
                 html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f172a;">המלצה ממתינה לאישור סופי שלך</h2>
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #8b5cf6;">המלצה ממתינה לאישור סופי שלך</h2>
                         <p>בעל העסק <strong>"${recommendation.business_name}"</strong> אישר את ההמלצה הבאה:</p>
                         
-                        <div style="background: #f8fafc; border-radius: 12px; padding: 20px; margin: 20px 0; border: 1px solid #e2e8f0;">
+                        <div style="background: #f3f4f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
                             <div style="margin-bottom: 10px;">
                                 <strong>ממליץ:</strong> ${recommendation.display_name}
                             </div>
@@ -56,12 +56,12 @@ export default function PendingRecommendations({ userEmail }) {
                             </div>
                             <div>
                                 <strong>תוכן ההמלצה:</strong>
-                                <p style="margin-top: 8px; color: #334155;">${recommendation.comment}</p>
+                                <p style="margin-top: 8px; color: #1f2937;">${recommendation.comment}</p>
                             </div>
                         </div>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}/Admin" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                            <a href="${window.location.origin}/Admin" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
                                 אשר את ההמלצה בעמוד הניהול
                             </a>
                         </div>
