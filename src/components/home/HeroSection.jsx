@@ -107,9 +107,7 @@ export default function HeroSection() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: "easeOut" }}
                 >
-                    <div className="inline-flex items-center gap-2 bg-slate-50 border border-slate-100 px-4 py-1.5 rounded-full text-sm font-semibold text-slate-600 mb-6 shadow-sm">
-                        <span>הדרך החדשה למצוא בעלי מקצוע</span>
-                    </div>
+
 
                     <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight relative inline-block">
                         כל בעלי המקצוע של הקהילה <br className="hidden md:block"/>
