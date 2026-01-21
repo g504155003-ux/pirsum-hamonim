@@ -5,9 +5,9 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
  */
 function generateEmailTemplate(content, unsubscribeUrl, subject) {
     // --- הגדרת צבעים מתוך התמונה ---
-    const brandDarkBlue = '#0f172a'; // כחול כהה מאוד (כמעט שחור) - לכותרות ומסגרת
-    const brandTeal = '#14b8a6';     // טורקיז/מנטה - להדגשות וקישורים
-    const backgroundColor = '#f3f4f6'; // אפור בהיר לרקע הכללי
+    const brandDarkBlue = '#0f172a'; // Navy - Slate 900
+    const brandTeal = '#0d9488';     // Teal 600
+    const backgroundColor = '#f8fafc'; // Slate 50
     
     return `
     <!DOCTYPE html>
