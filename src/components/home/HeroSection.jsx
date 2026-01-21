@@ -119,7 +119,7 @@ export default function HeroSection() {
                             initial={{ width: 0 }}
                             animate={{ width: "100%" }}
                             transition={{ delay: 0.5, duration: 0.8 }}
-                            className="absolute -bottom-6 right-0 h-3 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                            className="absolute -bottom-4 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
                         />
                     </h1>
                 </motion.div>
