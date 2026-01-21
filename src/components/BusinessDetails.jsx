@@ -14,6 +14,9 @@ import {
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 import { motion, AnimatePresence } from 'framer-motion';
+import DocumentPreview from '@/components/business/DocumentPreview';
+import BusinessMap from '@/components/business/BusinessMap';
+import FavoriteButton from '@/components/FavoriteButton';
 
 // --- Sub-components ---
 
