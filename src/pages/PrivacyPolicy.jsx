@@ -12,8 +12,9 @@ export default function PrivacyPolicyPage() {
                     <div className="inline-flex items-center justify-center p-4 bg-teal-500/10 rounded-2xl mb-6">
                         <Shield className="w-10 h-10 text-teal-600" />
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6">
+                    <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight">
                         מדיניות פרטיות
+                        <span className="text-teal-600 text-5xl">.</span>
                     </h1>
                     <p className="text-xl text-slate-500 max-w-2xl mx-auto">
                         אנו מחויבים להגן על הפרטיות שלך. 
