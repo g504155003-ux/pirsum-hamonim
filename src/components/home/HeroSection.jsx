@@ -111,12 +111,18 @@ export default function HeroSection() {
                         <span>הדרך החדשה למצוא בעלי מקצוע</span>
                     </div>
 
-                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight">
+                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight relative inline-block">
                         כל בעלי המקצוע של הקהילה <br className="hidden md:block"/>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-teal-500">
                             במקום אחד
                         </span>
                         <span className="text-teal-600 text-6xl md:text-7xl">.</span>
+                        <motion.div 
+                            initial={{ width: 0 }}
+                            animate={{ width: "100%" }}
+                            transition={{ delay: 0.5, duration: 0.8 }}
+                            className="absolute -bottom-6 right-0 h-3 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                        />
                     </h1>
                 </motion.div>
                 
