@@ -1577,6 +1577,29 @@ export default function AdminPage() {
                                 <div className="text-xs text-slate-500">עריכה ב-Google Docs</div>
                             </div>
                         </Button>
+                        <Button 
+                            onClick={async () => {
+                                if (confirm('לשלוח את כל הטמפלטים למייל KOBI@MEDIA-DEAL.CO.IL?')) {
+                                    try {
+                                        alert('מתחיל שליחה...');
+                                        await base44.functions.invoke('sendAllTestEmails', { email: 'KOBI@MEDIA-DEAL.CO.IL' });
+                                        alert('המיילים נשלחו בהצלחה!');
+                                    } catch (e) {
+                                        alert('שגיאה בשליחה: ' + e.message);
+                                    }
+                                }
+                            }}
+                            variant="outline"
+                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
+                        >
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
+                                <Mail className="w-5 h-5 text-slate-600" />
+                            </div>
+                            <div className="text-right">
+                                <div className="font-bold">שלח טמפלטים</div>
+                                <div className="text-xs text-slate-500">בדיקת כל המיילים</div>
+                            </div>
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
