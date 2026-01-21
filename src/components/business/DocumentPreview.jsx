@@ -12,12 +12,11 @@ import { FileText, Printer, Download, Eye, X } from "lucide-react";
 export default function DocumentPreview({ file }) {
     const [isOpen, setIsOpen] = useState(false);
     
-    // Check if file is image or PDF for native display
+    // Check if file is image for native display
     const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.url);
-    const isPdf = /\.pdf$/i.test(file.url);
     
-    // For other files, use Google Docs Viewer
-    const viewerUrl = isImage || isPdf 
+    // For all other files (PDF, DOC, etc), use Google Docs Viewer for reliable preview
+    const viewerUrl = isImage 
         ? file.url 
         : `https://docs.google.com/gview?url=${encodeURIComponent(file.url)}&embedded=true`;
 
