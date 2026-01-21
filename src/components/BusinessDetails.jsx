@@ -224,10 +224,11 @@ export default function BusinessDetails({ business, onBack }) {
                         </h2>
                     )}
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 items-center">
                         <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100" onClick={handleShare}>
                             <Share2 className="w-5 h-5 text-slate-600" />
                         </Button>
+                        <FavoriteButton businessId={business.id} className="static p-2 hover:bg-slate-100" />
                     </div>
                 </div>
             </div>
@@ -253,10 +254,10 @@ export default function BusinessDetails({ business, onBack }) {
                         )}
                     </div>
                     
-                    {/* Side Images */}
-                    <div className="hidden md:grid grid-rows-2 gap-4 h-full md:col-span-2">
+                    {/* Side Images or Map */}
+                    <div className="hidden md:grid grid-rows-1 h-full md:col-span-2">
                          {galleryImages.length > 1 ? (
-                             <>
+                             <div className="grid grid-rows-2 gap-4 h-full">
                                 <div className="grid grid-cols-2 gap-4 h-full">
                                     {galleryImages.slice(1, 3).map((img, i) => (
                                         <div key={i} className="h-full bg-slate-200 relative group cursor-pointer overflow-hidden rounded-2xl" onClick={() => openGallery(i + 1)}>
@@ -276,10 +277,10 @@ export default function BusinessDetails({ business, onBack }) {
                                         </div>
                                     ))}
                                 </div>
-                             </>
+                             </div>
                          ) : (
-                             <div className="bg-slate-50 h-full rounded-2xl flex items-center justify-center text-slate-400 col-span-2 row-span-2">
-                                 <Building className="w-12 h-12 opacity-20" />
+                             <div className="bg-slate-50 h-full rounded-2xl overflow-hidden col-span-2 row-span-2">
+                                 <BusinessMap address={getFullAddress(effectiveBusiness)} />
                              </div>
                          )}
                     </div>
@@ -377,6 +378,17 @@ export default function BusinessDetails({ business, onBack }) {
                                     />
                                 </div>
                             )}
+
+                            {pdfFiles.length > 0 && (
+                                <div className="mt-8 pt-6 border-t border-slate-100">
+                                    <h3 className="text-lg font-bold mb-4 text-slate-800">מסמכים להורדה</h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        {pdfFiles.map((file, idx) => (
+                                            <DocumentPreview key={idx} file={file} />
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Special Offer / Temporary Image */}
@@ -410,39 +422,19 @@ export default function BusinessDetails({ business, onBack }) {
                             </div>
                         )}
 
-                        {/* PDF Downloads */}
-                        {pdfFiles.length > 0 && (
-                            <div className="bg-blue-50/50 rounded-3xl p-6 md:p-8 border border-blue-100">
-                                <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                    <FileText className="w-5 h-5 text-blue-600" />
-                                    קטלוגים ומסמכים
-                                </h3>
-                                <div className="grid sm:grid-cols-2 gap-3">
-                                    {pdfFiles.map((pdf, index) => (
-                                        <a 
-                                            key={index}
-                                            href={`https://docs.google.com/viewer?url=${encodeURIComponent(pdf.url)}&embedded=true`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-3 p-4 bg-white rounded-xl border border-blue-100 hover:border-blue-300 hover:shadow-md transition-all group"
-                                        >
-                                            <div className="bg-blue-100 p-2 rounded-lg text-blue-600 group-hover:scale-110 transition-transform">
-                                                <FileText className="w-5 h-5" />
-                                            </div>
-                                            <span className="font-medium text-slate-700 truncate">{pdf.name || `מסמך ${index + 1}`}</span>
-                                            <ExternalLink className="w-4 h-4 text-slate-400 mr-auto group-hover:text-blue-500" />
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
+                        {/* PDF Downloads - REMOVED (Moved inside About section with new component) */}
 
                         {/* Reviews Section */}
                         <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-                            <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                                המלצות מהקהילה
-                            </h3>
+                            <div className="flex justify-between items-center mb-8 border-b border-slate-100 pb-4">
+                                <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                    <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                                    המלצות מהקהילה
+                                </h3>
+                                <div className="bg-amber-50 px-4 py-2 rounded-full flex items-center gap-2 border border-amber-100">
+                                    <span className="font-bold text-sm text-amber-900">דעת הקהל</span>
+                                </div>
+                            </div>
                             <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
                         </div>
                     </div>
