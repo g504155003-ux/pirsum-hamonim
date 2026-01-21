@@ -84,7 +84,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                         </a>
                     )}
 
-                    {whatsappNumber ? (
+                    {whatsappNumber && (
                         <a 
                             href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}`}
                             target="_blank" 
@@ -94,10 +94,6 @@ export default function BusinessCard({ business, recommendationCount }) {
                         >
                             <MessageCircle className="w-5 h-5 group-hover/wa:scale-110 transition-transform" />
                         </a>
-                    ) : (
-                         <div className="bg-slate-50 text-slate-300 border border-slate-100 rounded-xl flex items-center justify-center cursor-not-allowed">
-                            <MessageCircle className="w-5 h-5" />
-                         </div>
                     )}
                 </div>
             </div>
