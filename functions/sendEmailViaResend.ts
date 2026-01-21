@@ -16,20 +16,24 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>${subject}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
         <style>
-            body { margin: 0; padding: 0; background-color: ${backgroundColor}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+            body { margin: 0; padding: 0; background-color: ${backgroundColor}; font-family: 'Assistant', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
             /* עיצוב קישורים בצבע הטורקיז */
-            a { color: ${brandTeal}; text-decoration: none; font-weight: 600; }
+            a { color: ${brandTeal}; text-decoration: none; font-weight: 700; }
             a:hover { text-decoration: underline; color: #0d9488; }
             
             .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
-            .content { line-height: 1.6; color: #334155; }
+            .content { line-height: 1.6; color: #334155; font-family: 'Assistant', sans-serif; }
+            h1, h2, h3, h4, h5, h6 { font-family: 'Assistant', sans-serif; font-weight: 800; }
             
             /* התאמות למובייל */
             @media only screen and (max-width: 600px) {
                 .container { width: 100% !important; }
                 .body-padding { padding: 20px !important; }
-                h1 { font-size: 20px !important; }
+                h1 { font-size: 24px !important; }
             }
         </style>
     </head>

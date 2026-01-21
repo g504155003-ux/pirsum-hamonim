@@ -735,10 +735,10 @@ export default function AdminPage() {
                     subject: `${business.name} - המלצה על עסק מעולה`,
                     html: `
                         <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #8b5cf6;">שלום!</h2>
+                            <h2 style="color: #0f172a;">שלום!</h2>
                             <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
                             
-                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white;">
+                            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
                                 ${businessImage ? `
                                     <div style="text-align: center; margin-bottom: 20px;">
                                         <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
@@ -752,7 +752,7 @@ export default function AdminPage() {
                             </div>
                             
                             <div style="text-align: center; margin: 32px 0;">
-                                <a href="${businessUrl}" style="background: #8b5cf6; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                <a href="${businessUrl}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
                                     לחץ כאן לצפייה בעסק
                                 </a>
                             </div>
@@ -770,7 +770,7 @@ export default function AdminPage() {
                                     <strong>אם אתם בעלי עסק:</strong> תוכלו לפרסם את העסק שלכם בחינם (100 העסקים הראשונים) ולקבל חשיפה.
                                 </p>
                                 <div style="text-align: center; margin: 12px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="color: #0d9488; text-decoration: none; font-weight: 800;">
                                         👉 לחץ כאן להצטרפות לפרסום המונים
                                     </a>
                                 </div>
@@ -778,7 +778,7 @@ export default function AdminPage() {
                                     <strong>אם אתם צרכנים:</strong> תוכלו למצוא מגוון עסקים חרדיים איכותיים במקום אחד, לגלות שירותים חדשים ולתמוך בעסקים מהקהילה.
                                 </p>
                                 <div style="text-align: center; margin: 12px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none; font-weight: bold;">
+                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #0d9488; text-decoration: none; font-weight: 800;">
                                         🏪 לחץ כאן לצפייה בכל העסקים
                                     </a>
                                 </div>
@@ -894,7 +894,7 @@ export default function AdminPage() {
                             </div>
                             
                             <div style="text-align: center; margin: 30px 0;">
-                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                                     כנס ללוח הבקרה שלך
                                 </a>
                             </div>
@@ -961,7 +961,7 @@ export default function AdminPage() {
                         <p>השינויים כעת מוצגים באתר ויראו לכל המבקרים.</p>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                                 צפה בעסק המעודכן
                             </a>
                         </div>
@@ -1239,11 +1239,11 @@ export default function AdminPage() {
                             <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
-                        <h3 style="color: #8b5cf6;">מה קורה אם לא אשלח פרסום?</h3>
+                        <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
                         <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                                 שלח פרסום עכשיו
                             </a>
                         </div>
@@ -1291,7 +1291,7 @@ export default function AdminPage() {
                             <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
                         </div>
                         
-                        <h3 style="color: #8b5cf6;">איך אני מחזיר את העסק לאוויר?</h3>
+                        <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
                         <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
                         <ol style="font-size: 16px; line-height: 2;">
                             <li>היכנס ללוח הבקרה שלך</li>
@@ -1351,7 +1351,7 @@ export default function AdminPage() {
                         <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
                     </div>
                     
-                    <h3 style="color: #8b5cf6;">למה כדאי להשלים עכשיו?</h3>
+                    <h3 style="color: #0d9488;">למה כדאי להשלים עכשיו?</h3>
                     <ul style="font-size: 16px; line-height: 2;">
                         <li>✅ העסק שלך יאושר ויעלה לאתר תוך זמן קצר</li>
                         <li>✅ תתחיל לקבל חשיפה ללקוחות פוטנציאליים</li>
@@ -1370,7 +1370,7 @@ export default function AdminPage() {
                     
                     <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
                     
-                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-bottom: 4px solid #14b8a6;">
                         <h3 style="color: white; margin-top: 0; display: flex; align-items: center; gap: 10px;">
                             <span style="font-size: 32px;">🚀</span>
                             <span>מה זה „פרסום המונים"?</span>
@@ -1381,19 +1381,19 @@ export default function AdminPage() {
                         </p>
                     </div>
                     
-                    <div style="background-color: #f0f7ff; padding: 20px; border-radius: 10px; border-right: 4px solid #667eea; margin: 20px 0;">
-                        <h3 style="color: #667eea; margin-top: 0;">💡 איך זה עובד?</h3>
+                    <div style="background-color: #f0fdfa; padding: 20px; border-radius: 10px; border-right: 4px solid #0d9488; margin: 20px 0;">
+                        <h3 style="color: #0f766e; margin-top: 0;">💡 איך זה עובד?</h3>
                         <ul style="list-style: none; padding: 0; margin: 0;">
                             <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                                 <span style="line-height: 1.6;">אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
                             </li>
                             <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                                 <span style="line-height: 1.6;">דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
                             </li>
                             <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                                 <span style="line-height: 1.6;">כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
                             </li>
                         </ul>
@@ -1420,7 +1420,7 @@ export default function AdminPage() {
                         <p style="font-size: 18px; color: #7f1d1d;">אבל אתה יכול לשנות את זה בקלות!</p>
                     </div>
                     
-                    <h3 style="color: #8b5cf6;">איך מחזירים את העסק לאוויר?</h3>
+                    <h3 style="color: #0d9488;">איך מחזירים את העסק לאוויר?</h3>
                     <p style="font-size: 16px;">פשוט מאוד - שלח פרסום ל-7 נמענים חדשים:</p>
                     <ol style="font-size: 16px; line-height: 2;">
                         <li>היכנס ללוח הבקרה שלך</li>

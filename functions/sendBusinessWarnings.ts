@@ -57,11 +57,11 @@ Deno.serve(async (req) => {
                                     <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
                                 </div>
                                 
-                                <h3 style="color: #8b5cf6;">מה קורה אם לא אשלח פרסום?</h3>
+                                <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
                                 <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
                                 
                                 <div style="text-align: center; margin: 30px 0;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #8b5cf6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                                         שלח פרסום עכשיו
                                     </a>
                                 </div>
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
                                     <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
                                 </div>
                                 
-                                <h3 style="color: #8b5cf6;">איך אני מחזיר את העסק לאוויר?</h3>
+                                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
                                 <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
                                 <ol style="font-size: 16px; line-height: 2;">
                                     <li>היכנס ללוח הבקרה שלך</li>
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
                                 </ol>
                                 
                                 <div style="text-align: center; margin: 30px 0;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
                                         חזור לפרסום עכשיו!
                                     </a>
                                 </div>
