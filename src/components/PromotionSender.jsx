@@ -463,25 +463,25 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         // מייל פרסומי רגיל
                         emailSubject = `${business.name} - המלצה על עסק מעולה`;
                         emailBody = `
-                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6; color: #334155;">
                                 <h2 style="color: #0f172a;">שלום!</h2>
                                 <p>${business.name} חושב/ת שהעסק שלו יכול לעניין אותך:</p>
                                 
-                                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
+                                <div style="background: #0f172a; border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #0d9488;">
                                     ${businessImage ? `
                                         <div style="text-align: center; margin-bottom: 20px;">
                                             <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
                                         </div>
                                     ` : ''}
                                     <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
-                                    <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
+                                    <p style="font-size: 16px; margin: 16px 0; color: #cbd5e1;">${business.description}</p>
                                     ${business.locations && business.locations.length > 0 ? `
                                         <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
                                     ` : ''}
                                 </div>
                                 
                                 <div style="text-align: center; margin: 32px 0;">
-                                    <a href="${businessUrl}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
+                                    <a href="${businessUrl}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
                                         לחץ כאן לצפייה בעסק
                                     </a>
                                 </div>
@@ -493,7 +493,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                 </div>
                                 
                                 <div style="background-color: #f8fafc; border-radius: 12px; padding: 20px; margin: 24px 0; border: 1px solid #e2e8f0;">
-                                    <h4 style="color: #334155; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                                    <h4 style="color: #0f172a; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
                                     <p style="color: #475569; font-size: 14px; line-height: 1.6;">
                                         "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
                                         כל בעל עסק מקדם את הפלטפורמה ל-7 אנשי קשר בחודש, ובתמורה - העסק שלו מופיע באתר ומקבל חשיפה.
@@ -525,7 +525,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     </p>
                                 </div>
                                 
-                                <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
+                                <p style="color: #94a3b8; font-size: 12px; margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
                                     קיבלת מייל זה כי ${business.name} חשב שזה יעניין אותך. 
                                     אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.name}.
                                 </p>
