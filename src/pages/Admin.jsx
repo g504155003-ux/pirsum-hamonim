@@ -1496,25 +1496,25 @@ export default function AdminPage() {
     return (
         <div className="container mx-auto py-12 space-y-12">
             <div className="flex items-center gap-4">
-                <Shield className="w-10 h-10 text-purple-600" />
-                <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">לוח בקרה למנהל</h1>
+                <Shield className="w-10 h-10 text-teal-600" />
+                <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800">לוח בקרה למנהל</h1>
             </div>
 
-            <Card className="card-modern border-2 border-purple-300">
+            <Card className="card-modern border border-slate-200 shadow-lg">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Plus className="w-6 h-6 text-purple-600" />
+                    <CardTitle className="flex items-center gap-2 text-slate-800">
+                        <Plus className="w-6 h-6 text-teal-600" />
                         הוסף עסק חדש עבור משתמש
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-slate-600 mb-4">
                         מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <Button 
                             onClick={() => setShowAddBusinessDialog(true)}
-                            className="bg-purple-600 hover:bg-purple-700"
+                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold"
                         >
                             <Plus className="w-5 h-5 ml-2" />
                             הוסף עסק חדש
@@ -1522,7 +1522,7 @@ export default function AdminPage() {
                         <Button 
                             onClick={() => setShowPrintForm(true)}
                             variant="outline"
-                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                            className="border-slate-300 text-slate-700 hover:bg-slate-50"
                         >
                             <FileText className="w-5 h-5 ml-2" />
                             הורד טופס להדפסה

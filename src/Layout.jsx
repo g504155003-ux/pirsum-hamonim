@@ -7,6 +7,8 @@ import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import HeaderSearch from "@/components/layout/HeaderSearch";
+import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import {
   Popover,
   PopoverContent,
@@ -174,15 +176,20 @@ export default function Layout({ children }) {
           <div className="container mx-auto px-4 h-16 md:h-20 flex justify-between items-center">
             
             {/* Logo - Mobile: Left (End -> order-2), Desktop: Right (Start -> order-1) */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 mr-auto md:mr-0">
+            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 mr-auto md:mr-0 flex-shrink-0">
                <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
                </h1>
             </Link>
-            
+
+            {/* Desktop Search - New Addition */}
+            <div className="hidden md:block flex-1 max-w-xl mx-8 order-2">
+                <HeaderSearch />
+            </div>
+
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6 order-2">
+            <nav className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
@@ -308,6 +315,8 @@ export default function Layout({ children }) {
              onOpenChange={setIsSearchOpen}
             />
             </header>
+
+            <BusinessJoinTicker />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         

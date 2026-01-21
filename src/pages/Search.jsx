@@ -91,6 +91,7 @@ export default function SearchPage() {
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [selectedCity, setSelectedCity] = useState('all');
     const [minRating, setMinRating] = useState(0);
+    const [onlyWithRecommendations, setOnlyWithRecommendations] = useState(false);
     const [categories, setCategories] = useState([]);
     const [cities, setCities] = useState([]);
 
@@ -162,19 +163,24 @@ export default function SearchPage() {
         }
 
         // Rating (based on number of recommendations for now as we don't have avg rating in business entity)
-        // Or we could calculate avg rating if we had it. Let's filter by "Has recommendations" if rating > 0
         if (minRating > 0) {
-            result = result.filter(b => (recommendationCounts[b.id] || 0) >= minRating); // Using count as proxy or just existence
+            // For now treating minRating as min recommendations count as simplified logic
+            result = result.filter(b => (recommendationCounts[b.id] || 0) >= minRating); 
+        }
+
+        if (onlyWithRecommendations) {
+            result = result.filter(b => (recommendationCounts[b.id] || 0) > 0);
         }
 
         setFilteredBusinesses(result);
-    }, [searchTerm, selectedCategory, selectedCity, minRating, businesses, recommendationCounts]);
+        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts]);
 
-    const activeFiltersCount = [
+        const activeFiltersCount = [
         selectedCategory !== 'all',
         selectedCity !== 'all',
-        minRating > 0
-    ].filter(Boolean).length;
+        minRating > 0,
+        onlyWithRecommendations
+        ].filter(Boolean).length;
 
     const clearFilters = () => {
         setSelectedCategory('all');
@@ -249,8 +255,24 @@ export default function SearchPage() {
                                                 </SelectContent>
                                             </Select>
                                         </div>
-                                    </div>
-                                </SheetContent>
+
+                                        <div className="space-y-4 pt-4 border-t">
+                                            <div className="flex items-center space-x-2 space-x-reverse">
+                                                <Checkbox 
+                                                    id="has-recs" 
+                                                    checked={onlyWithRecommendations}
+                                                    onCheckedChange={setOnlyWithRecommendations}
+                                                />
+                                                <label
+                                                    htmlFor="has-recs"
+                                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                                >
+                                                    רק עסקים עם המלצות
+                                                </label>
+                                            </div>
+                                        </div>
+                                        </div>
+                                        </SheetContent>
                             </Sheet>
 
                             {/* Desktop Filters are inline below or separate? Inline for now */}
@@ -279,7 +301,21 @@ export default function SearchPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                            </div>
+
+                                <div className="flex items-center space-x-2 space-x-reverse px-3 border rounded-md bg-white">
+                                    <Checkbox 
+                                        id="has-recs-desktop" 
+                                        checked={onlyWithRecommendations}
+                                        onCheckedChange={setOnlyWithRecommendations}
+                                    />
+                                    <label
+                                        htmlFor="has-recs-desktop"
+                                        className="text-sm font-medium leading-none cursor-pointer whitespace-nowrap"
+                                    >
+                                        עם המלצות
+                                    </label>
+                                </div>
+                                </div>
 
                             <div className="bg-slate-100 p-1 rounded-lg flex items-center h-10">
                                 <button 

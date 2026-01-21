@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import FavoriteButton from './FavoriteButton';
 
 export default function BusinessCard({ business, recommendationCount }) {
     if (!business) return null;
@@ -38,6 +39,9 @@ export default function BusinessCard({ business, recommendationCount }) {
                 />
                 <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
                     {categoryText}
+                </div>
+                <div className="absolute top-3 left-3 z-10">
+                    <FavoriteButton businessId={business.id} />
                 </div>
                 {recommendationCount > 0 && (
                     <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold">

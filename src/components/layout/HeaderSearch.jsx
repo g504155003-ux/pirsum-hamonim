@@ -1,0 +1,131 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, MapPin, X, Loader2, Building2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function HeaderSearch() {
+    const navigate = useNavigate();
+    const [query, setQuery] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
+    const [results, setResults] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (containerRef.current && !containerRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    useEffect(() => {
+        if (query.length < 2) {
+            setResults([]);
+            return;
+        }
+
+        const delayDebounce = setTimeout(async () => {
+            setIsLoading(true);
+            try {
+                // Fetch businesses matching query
+                const businesses = await base44.entities.Business.filter({ is_active: true }); // Ideally filter in query if possible for partial match
+                
+                const lowerQ = query.toLowerCase();
+                const filtered = businesses.filter(b => 
+                    b.name.toLowerCase().includes(lowerQ) || 
+                    b.description?.toLowerCase().includes(lowerQ) ||
+                    b.categories?.some(c => c.toLowerCase().includes(lowerQ))
+                ).slice(0, 5);
+                
+                setResults(filtered);
+                setIsOpen(true);
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setIsLoading(false);
+            }
+        }, 300);
+
+        return () => clearTimeout(delayDebounce);
+    }, [query]);
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (query.trim()) {
+            setIsOpen(false);
+            navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(query)}`);
+        }
+    };
+
+    return (
+        <div ref={containerRef} className="relative w-full max-w-md mx-auto hidden md:block">
+            <form onSubmit={handleSearch} className="relative group">
+                <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => query.length >= 2 && setIsOpen(true)}
+                    placeholder="חיפוש עסק, תחום או שירות..."
+                    className="w-full h-10 pr-10 pl-4 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+                />
+                <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-teal-500 transition-colors" />
+            </form>
+
+            <AnimatePresence>
+                {isOpen && (results.length > 0 || isLoading) && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className="absolute top-full mt-2 w-full bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-50"
+                    >
+                        {isLoading ? (
+                            <div className="p-4 flex justify-center text-slate-400">
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                            </div>
+                        ) : (
+                            <div className="py-2">
+                                {results.map((business) => (
+                                    <div
+                                        key={business.id}
+                                        onClick={() => {
+                                            navigate(`${createPageUrl("Business")}?id=${business.id}`);
+                                            setIsOpen(false);
+                                            setQuery('');
+                                        }}
+                                        className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
+                                    >
+                                        <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0 text-teal-600">
+                                            {business.image_urls?.[0] ? (
+                                                <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
+                                            ) : (
+                                                <Building2 className="w-4 h-4" />
+                                            )}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
+                                            <div className="text-xs text-slate-500 truncate flex items-center gap-1">
+                                                {business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div 
+                                    onClick={handleSearch}
+                                    className="px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
+                                >
+                                    צפה בכל התוצאות
+                                </div>
+                            </div>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}

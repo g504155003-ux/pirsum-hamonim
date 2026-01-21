@@ -393,9 +393,9 @@ export default function Dashboard() {
     return (
         <div className="container mx-auto py-12 space-y-12">
             <div className="flex justify-between items-center">
-                <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800">לוח הבקרה</h1>
+                <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800">לוח הבקרה</h1>
                  {!showNewBusinessWizard && (businesses.length > 0 || draftBusiness) && (
-                     <button onClick={() => setShowNewBusinessWizard(true)} className="btn-primary px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+                     <button onClick={() => setShowNewBusinessWizard(true)} className="bg-teal-600 hover:bg-teal-700 text-white shadow-md hover:shadow-lg transition-all px-6 py-3 rounded-xl font-bold flex items-center gap-2">
                          <Plus className="w-5 h-5" />
                          <span>הוסף עסק חדש</span>
                      </button>
@@ -508,14 +508,14 @@ export default function Dashboard() {
                                                  }))}
                                              >
                                                  <div className="flex items-center gap-4 flex-1">
-                                                     <div className="w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0 shadow-inner">
+                                                     <div className="w-16 h-16 bg-teal-50 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm border border-teal-100">
                                                          {business.image_urls && business.image_urls[0] ? (
                                                              <img src={business.image_urls[0]} alt={business.name} className="w-full h-full object-cover rounded-xl"/>
-                                                         ) : <Building className="w-8 h-8 text-purple-500"/>}
+                                                         ) : <Building className="w-8 h-8 text-teal-600"/>}
                                                      </div>
                                                      <div className="flex-1">
-                                                          <h3 className="font-bold text-xl text-gray-800">{business.name}</h3>
-                                                          <p className="text-md text-gray-500">{(business.locations || []).join(', ')}</p>
+                                                          <h3 className="font-bold text-xl text-slate-800">{business.name}</h3>
+                                                          <p className="text-md text-slate-500">{(business.locations || []).join(', ')}</p>
                                                      </div>
                                                  </div>
                                                  <div className="flex items-center gap-3">
@@ -531,7 +531,7 @@ export default function Dashboard() {
                                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 mt-6">
                                                          <Button
                                                              onClick={() => setPromotingBusiness(business)}
-                                                             className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-6 text-sm md:text-lg"
+                                                             className="bg-teal-600 hover:bg-teal-700 text-white shadow-md font-bold py-6 text-sm md:text-lg rounded-xl"
                                                          >
                                                              <Send className="w-4 h-4 md:w-5 md:h-5 ml-2 flex-shrink-0" />
                                                              <span className="break-words">שליחת מיילים: פרסום / בקשת המלצה</span>
@@ -540,7 +540,7 @@ export default function Dashboard() {
                                                          <Button
                                                              onClick={() => setEditingBusiness(business)}
                                                              variant="outline"
-                                                             className="border-purple-300 text-purple-700 hover:bg-purple-50 font-bold py-6 text-lg"
+                                                             className="border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-teal-600 font-bold py-6 text-lg rounded-xl"
                                                          >
                                                              <Edit className="w-5 h-5 ml-2" />
                                                              ערוך את העסק שלך
