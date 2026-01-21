@@ -60,6 +60,54 @@ export default function CategoryTabs({ categories, selectedCategory, onSelect })
                     className="flex items-center gap-2 overflow-x-auto py-4 scrollbar-hide no-scrollbar mask-linear-fade"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                 >
+                    {/* Featured / Home Tab */}
+                    <button
+                        onClick={() => onSelect(null)}
+                        className={cn(
+                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300",
+                            !selectedCategory 
+                                ? "text-white" 
+                                : "text-slate-600 hover:text-teal-600 hover:bg-slate-50"
+                        )}
+                    >
+                        {!selectedCategory && (
+                            <motion.div
+                                layoutId="activeTab"
+                                className="absolute inset-0 bg-slate-900 rounded-full"
+                                initial={false}
+                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                            />
+                        )}
+                        <span className="relative z-10 flex items-center gap-2">
+                            <Sparkles className={cn("w-4 h-4", !selectedCategory ? "text-teal-400" : "opacity-70")} />
+                            מומלצים
+                        </span>
+                    </button>
+
+                    {/* All Businesses Tab */}
+                    <button
+                        onClick={() => onSelect('all')}
+                        className={cn(
+                            "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300",
+                            selectedCategory === 'all'
+                                ? "text-white" 
+                                : "text-slate-600 hover:text-teal-600 hover:bg-slate-50"
+                        )}
+                    >
+                        {selectedCategory === 'all' && (
+                            <motion.div
+                                layoutId="activeTab"
+                                className="absolute inset-0 bg-slate-900 rounded-full"
+                                initial={false}
+                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                            />
+                        )}
+                        <span className="relative z-10 flex items-center gap-2">
+                            <LayoutGrid className={cn("w-4 h-4", selectedCategory === 'all' ? "text-teal-400" : "opacity-70")} />
+                            כל העסקים
+                        </span>
+                    </button>
+
                     {tabs.map((tab) => {
                         const isSelected = selectedCategory === tab;
                         const Icon = getIconForCategory(tab);
