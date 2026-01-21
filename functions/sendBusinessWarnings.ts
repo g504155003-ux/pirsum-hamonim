@@ -6,7 +6,6 @@ Deno.serve(async (req) => {
         const base44 = createClientFromRequest(req);
         const now = new Date();
         const todayStr = now.toISOString().split('T')[0];
-        const dashboardUrl = Deno.env.get('BASE44_APP_URL') ? `${Deno.env.get('BASE44_APP_URL')}/Dashboard` : 'https://pirsumhamonim.base44.app/Dashboard';
         
         // בדוק אם היום הוא יום איסור שליחה
         const restrictedDates = await base44.asServiceRole.entities.RestrictedDate.list();
@@ -42,34 +41,36 @@ Deno.serve(async (req) => {
             if (hoursSinceLastWarning < 24) continue;
             
             try {
-                // --- תרחיש 1: התראה לפני סיום (3 ימים) ---
+                // התראה: נשארו 3 ימים או פחות (אבל העסק עדיין פעיל)
                 if (daysRemaining > 0 && daysRemaining <= 3 && business.last_warning_type !== '3_days_left') {
-                    
-                    const htmlContent = `
-                        <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #d97706; margin-top: 0;">⏳ החודש עומד להסתיים...</h2>
-                            <p>שלום, זו תזכורת שחודש הפרסום של העסק <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
-                            
-                            <div style="background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 20px; margin: 25px 0;">
-                                <strong style="color: #92400e; display: block; font-size: 18px; margin-bottom: 8px;">נשארו ${daysRemaining} ימים בלבד!</strong>
-                                <span style="color: #b45309;">כדי לשמור על העסק פעיל ברצף, יש לשלוח פרסום ל-7 נמענים חדשים בימים הקרובים.</span>
-                            </div>
-                            
-                            <p>אל תחכה לרגע האחרון – הבטח את מקומך לחודש נוסף.</p>
-                            
-                            <div style="text-align: center; margin-top: 35px; margin-bottom: 20px;">
-                                <a href="${dashboardUrl}" style="background-color: #d97706; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 800; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.2);">
-                                    שלח פרסום לחידוש המנוי
-                                </a>
-                            </div>
-                        </div>
-                    `;
-
                     await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
-                        subject: `⏰ תזכורת: נשארו ${daysRemaining} ימים לפרסום של "${business.name}"`,
-                        html: htmlContent,
-                        from_name: 'פרסום המונים'
+                        subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
+                        html: `
+                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
+                                <p>שלום,</p>
+                                <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
+                                
+                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
+                                    <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                                </div>
+                                
+                                <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
+                                <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
+                                
+                                <div style="text-align: center; margin: 30px 0;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                                        שלח פרסום עכשיו
+                                    </a>
+                                </div>
+                                
+                                <p>תודה שאתה חלק מקהילת "פרסום המונים"!</p>
+                                <p>בהצלחה,<br>צוות פרסום המונים</p>
+                            </div>
+                        `,
+                        from_name: 'פרסום המונים - התראה אוטומטית'
                     });
                     
                     await base44.asServiceRole.entities.Business.update(business.id, {
@@ -80,39 +81,42 @@ Deno.serve(async (req) => {
                     sentWarnings++;
                 }
                 
-                // --- תרחיש 2: פג תוקף (0 ימים ומטה) ---
+                // התראה: העסק פג תוקפו
                 if (daysRemaining <= 0 && business.last_warning_type !== 'expired') {
-                    
-                    const htmlContent = `
-                        <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #dc2626; margin-top: 0;">🛑 הפרסום נעצר</h2>
-                            <p>שלום, תקופת הפרסום של העסק <strong>"${business.name}"</strong> הסתיימה.</p>
-                            
-                            <div style="background-color: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; padding: 20px; margin: 25px 0;">
-                                <strong style="color: #991b1b; display: block; font-size: 18px; margin-bottom: 8px;">העסק הוסר מהאתר</strong>
-                                <span style="color: #7f1d1d;">העסק שלך אינו גלוי יותר ללקוחות פוטנציאליים החל מרגע זה.</span>
-                            </div>
-                            
-                            <p style="font-weight: 800; color: #0f172a;">איך מחזירים את העסק לאוויר?</p>
-                            <ul style="padding-right: 20px; color: #334155;">
-                                <li>כנס ללוח הבקרה</li>
-                                <li>שלח פרסום ל-7 נמענים חדשים</li>
-                                <li>העסק יחזור להיות פעיל אוטומטית ל-30 יום נוספים</li>
-                            </ul>
-                            
-                            <div style="text-align: center; margin-top: 35px; margin-bottom: 20px;">
-                                <a href="${dashboardUrl}" style="background-color: #dc2626; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 800; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.2);">
-                                    חדש את הפרסום עכשיו
-                                </a>
-                            </div>
-                        </div>
-                    `;
-
                     await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
-                        subject: `🚨 דחוף: הפרסום של "${business.name}" הסתיים`,
-                        html: htmlContent,
-                        from_name: 'פרסום המונים'
+                        subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
+                        html: `
+                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                                <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
+                                <p>שלום,</p>
+                                <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
+                                
+                                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                                    <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                                    <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                                </div>
+                                
+                                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
+                                <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
+                                <ol style="font-size: 16px; line-height: 2;">
+                                    <li>היכנס ללוח הבקרה שלך</li>
+                                    <li>שלח פרסום ל-7 נמענים חדשים</li>
+                                    <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
+                                </ol>
+                                
+                                <div style="text-align: center; margin: 30px 0;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
+                                        חזור לפרסום עכשיו!
+                                    </a>
+                                </div>
+                                
+                                <p style="font-size: 14px; color: #666;">💡 <strong>טיפ:</strong> כדי למנע מצב זה בעתיד, אפשר לשלוח פרסומים מוקדם יותר ולשמור נמענים נוספים לחודש הבא.</p>
+                                
+                                <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
+                            </div>
+                        `,
+                        from_name: 'פרסום המונים - התראה חשובה'
                     });
                     
                     await base44.asServiceRole.entities.Business.update(business.id, {
