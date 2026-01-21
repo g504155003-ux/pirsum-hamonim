@@ -3,49 +3,66 @@ import { Resend } from 'npm:resend@3.2.0';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
-// --- פונקציית המעטפת המותגית (Navy & Teal) ---
+// --- פונקציית המעטפת המותגית (Navy & Teal) עם הפונט החדש ---
 const generateSystemEmail = (title, mainContent, actionButton) => {
     const brandDarkBlue = '#0f172a';
     const brandTeal = '#14b8a6';
-    const bgGray = '#f3f4f6';
+    const backgroundColor = '#f3f4f6';
 
     return `
     <!DOCTYPE html>
     <html lang="he" dir="rtl">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>${title}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+            body { margin: 0; padding: 0; background-color: ${backgroundColor}; font-family: 'Assistant', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+            a { color: ${brandTeal}; text-decoration: none; font-weight: 700; }
+            a:hover { text-decoration: underline; color: #0d9488; }
+            .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
+            .content { line-height: 1.6; color: #334155; font-family: 'Assistant', sans-serif; }
+            h1, h2, h3, h4, h5, h6 { font-family: 'Assistant', sans-serif; font-weight: 800; margin-top: 0; }
+            @media only screen and (max-width: 600px) {
+                .container { width: 100% !important; }
+                .body-padding { padding: 20px !important; }
+                h1 { font-size: 24px !important; }
+            }
+        </style>
     </head>
-    <body style="margin: 0; padding: 0; background-color: ${bgGray}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <body style="margin: 0; padding: 0; background-color: ${backgroundColor};">
         <table border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
                 <td align="center" style="padding: 40px 0;">
-                    <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-                        
+                    <table border="0" cellpadding="0" cellspacing="0" width="600" class="container" style="background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
                         <tr>
                             <td align="center" style="background-color: ${brandDarkBlue}; padding: 35px 0; border-bottom: 4px solid ${brandTeal};">
                                 <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.5px;">פרסום המונים</h1>
                                 <p style="color: ${brandTeal}; margin: 5px 0 0 0; font-size: 14px; font-weight: 500;">מערכת הניהול</p>
                             </td>
                         </tr>
-
                         <tr>
-                            <td style="padding: 40px; text-align: right; direction: rtl; color: #334155; line-height: 1.6;">
-                                ${mainContent}
-                                
-                                ${actionButton ? `
-                                <div style="text-align: center; margin-top: 35px; margin-bottom: 20px;">
-                                    <a href="${actionButton.url}" style="background-color: ${actionButton.color || brandTeal}; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-                                        ${actionButton.text}
-                                    </a>
+                            <td class="body-padding" style="padding: 40px; text-align: right; direction: rtl;">
+                                <div class="content" style="font-size: 16px; color: #334155;">
+                                    ${mainContent}
+                                    ${actionButton ? `
+                                    <div style="text-align: center; margin-top: 35px; margin-bottom: 20px;">
+                                        <a href="${actionButton.url}" style="background-color: ${actionButton.color || brandTeal}; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 12px; font-weight: 800; font-size: 18px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                                            ${actionButton.text}
+                                        </a>
+                                    </div>
+                                    ` : ''}
                                 </div>
-                                ` : ''}
                             </td>
                         </tr>
-
                         <tr>
-                            <td style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-                                <p style="margin: 0;">הודעה אוטומטית ממערכת פרסום המונים | כל הזכויות שמורות</p>
+                            <td style="background-color: #f8fafc; padding: 25px; text-align: center; border-top: 1px solid #e2e8f0;">
+                                <p style="margin: 0; font-size: 14px; color: #64748b;">
+                                    הודעה אוטומטית ממערכת פרסום המונים | כל הזכויות שמורות
+                                </p>
                             </td>
                         </tr>
                     </table>
