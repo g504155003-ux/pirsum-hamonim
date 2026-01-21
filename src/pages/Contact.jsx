@@ -27,15 +27,13 @@ export default function ContactPage() {
 
         try {
             const emailContent = `
-                <div dir="rtl" style="font-family: 'Assistant', sans-serif;">
-                    <h3 style="color: #0f172a;">פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
+                <div dir="rtl">
+                    <h3>פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
                     <p><strong>שם הפונה:</strong> ${formData.name}</p>
                     <p><strong>דוא"ל לחזרה:</strong> ${formData.email}</p>
-                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+                    <hr />
                     <p><strong>תוכן ההודעה:</strong></p>
-                    <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; color: #334155;">
-                        ${formData.message.replace(/\n/g, '<br>')}
-                    </div>
+                    <p>${formData.message.replace(/\n/g, '<br>')}</p>
                 </div>
             `;
 

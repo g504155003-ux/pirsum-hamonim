@@ -34,12 +34,12 @@ Deno.serve(async (req) => {
             
             if (shouldSendNotification && business.created_by) {
                 try {
-                    // שלח מייל לבעל העסק - השתמש בפונקציה המרכזית לשליחת מיילים
-                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    // שלח מייל לבעל העסק
+                    await base44.asServiceRole.integrations.Core.SendEmail({
                         to: business.created_by,
                         subject: `⏰ התמונה הזמנית של העסק "${business.name}" הסתיימה`,
-                        html: `
-                            <div dir="rtl" style="font-family: 'Assistant', sans-serif; padding: 20px;">
+                        body: `
+                            <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
                                 <h2 style="color: #f59e0b;">⏰ תזכורת - התמונה הזמנית הסתיימה</h2>
                                 <p>שלום,</p>
                                 <p>התמונה הזמנית של העסק שלך <strong>"${business.name}"</strong> הגיעה לתאריך התפוגה ולא מוצגת יותר בדף העסק.</p>
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
                                     <p style="color: #78350f;">התמונה נשמרה בטופס העסק שלך ותוכל להפעיל אותה שוב או להעלות תמונה חדשה.</p>
                                 </div>
                                 
-                                <h3 style="color: #0d9488;">מה אפשר לעשות?</h3>
+                                <h3 style="color: #8b5cf6;">מה אפשר לעשות?</h3>
                                 <ul style="line-height: 2;">
                                     <li>להפעיל שוב את אותה תמונה עם תקופה חדשה</li>
                                     <li>להעלות תמונה חדשה למבצע אחר</li>
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
                                 </ul>
                                 
                                 <div style="text-align: center; margin: 30px 0;">
-                                    <a href="${Deno.env.get('APP_URL') || 'https://pirsum-hamonim.com'}/Dashboard" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                                    <a href="${Deno.env.get('APP_URL') || 'https://pirsum-hamonim.com'}/Dashboard" style="background: #8b5cf6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
                                         עדכן תמונה זמנית
                                     </a>
                                 </div>
