@@ -77,7 +77,10 @@ export default function ContactPage() {
                             className="space-y-8"
                         >
                             <div>
-                                <h1 className="text-4xl font-black text-slate-900 mb-4">צור קשר</h1>
+                                <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight">
+                                    צור קשר
+                                    <span className="text-teal-600 text-5xl">.</span>
+                                </h1>
                                 <p className="text-xl text-slate-500 leading-relaxed">
                                     אנחנו כאן לכל שאלה, הצעה או רעיון. 
                                     <br/>

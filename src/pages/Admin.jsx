@@ -1499,8 +1499,10 @@ export default function AdminPage() {
     return (
         <div className="container mx-auto py-12 space-y-12">
             <div className="flex items-center gap-4">
-                <Shield className="w-10 h-10 text-teal-600" />
-                <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800">לוח בקרה למנהל</h1>
+                <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
+                    לוח בקרה למנהל
+                    <span className="text-teal-600 text-5xl">.</span>
+                </h1>
             </div>
 
             <Card className="border-0 shadow-sm bg-white">
