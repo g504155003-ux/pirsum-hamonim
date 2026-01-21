@@ -705,20 +705,27 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     };
 
     return (
-        <Card className="card-modern">
-            <CardHeader className="text-right">
-                <CardTitle className="flex items-center gap-3 justify-end">
-                    {isNewBusiness ? 'שלב הפרסום הראשוני' : 'שליחת פרסום וקידום'}
-                    <Send className="w-6 h-6 text-purple-600" />
-                </CardTitle>
-                <CardDescription className="text-right">
-                    {isNewBusiness 
-                        ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - ניתן לשמור בהדרגה`
-                        : 'שלח מיילים לאנשי קשר שלך - בחר את סוג המייל שברצונך לשלוח'
-                    }
-                </CardDescription>
+        <Card className="card-modern border-0 shadow-xl overflow-hidden bg-white">
+            <div className="h-2 bg-gradient-to-r from-purple-500 to-indigo-600"></div>
+            <CardHeader className="text-right pb-6 bg-slate-50/50">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="bg-purple-100 p-3 rounded-2xl">
+                        <Send className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div className="flex-1 text-right">
+                        <CardTitle className="text-2xl font-black text-slate-800 mb-2">
+                            {isNewBusiness ? 'שלב הפרסום הראשוני' : 'מערכת הפרסום והקידום'}
+                        </CardTitle>
+                        <CardDescription className="text-base text-slate-500">
+                            {isNewBusiness 
+                                ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - המערכת שומרת את ההתקדמות אוטומטית`
+                                : 'בחר את סוג המייל ושלח לאנשי קשר כדי לקדם את העסק שלך'
+                            }
+                        </CardDescription>
+                    </div>
+                </div>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-8 p-6 md:p-8">
                 {!isNewBusiness && business?.is_active && (
                     <div className="bg-white border-2 border-purple-200 rounded-xl p-4 mb-4">
                         <Label className="text-sm font-semibold text-gray-700 mb-3 block text-right">בחר סוג מייל לשליחה:</Label>

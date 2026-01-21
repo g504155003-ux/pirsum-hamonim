@@ -185,22 +185,22 @@ function AdminBusinessList({
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3">
+        <Card className="border border-slate-200 shadow-sm overflow-hidden">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100">
+                <CardTitle className="flex items-center gap-3 text-slate-800">
                     {title}
-                    <Badge variant="secondary" className="text-lg">{businesses.length}</Badge>
+                    <Badge className="text-lg bg-slate-900 text-white hover:bg-slate-800">{businesses.length}</Badge>
                 </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
                 <div className="space-y-4">
                     {businesses.map(business => {
                         const status = getBusinessStatus(business);
                         const pendingEmailsCount = business.pending_recipients_to_send?.length || 0;
                         
                         return (
-                            <div key={business.id} className="border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors">
-                                <div className="flex justify-between items-start gap-4">
+                            <div key={business.id} className="border border-slate-200 rounded-xl p-6 bg-white hover:shadow-md transition-all duration-200">
+                                <div className="flex flex-col md:flex-row justify-between items-start gap-6">
                                     <div className="flex-1">
                                         <h3 className="font-bold text-lg text-gray-800">{business.name}</h3>
                                         <p className="text-sm text-gray-600 mt-1">{business.description?.substring(0, 100)}...</p>
@@ -1614,49 +1614,51 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
-            <AdminBusinessList 
-                title="עסקים ממתינים לאישור"
-                businesses={pendingBusinesses}
-                onApprove={handleApprove}
-                onDelete={handleDelete}
-                onEdit={setEditingBusiness}
-                onSendMessage={setMessagingBusiness}
-                onToggleActive={handleToggleActive}
-                onSendPushEmail={handleSendPushEmail}
-                onSendWarning1={handleSendWarning1}
-                onSendWarning2={handleSendWarning2}
-                onUpdateRecipients={handleUpdateRecipients}
-                showApproveButton={true}
-                processingBusinesses={processingBusinesses}
-            />
+            <div className="space-y-8">
+                <AdminBusinessList 
+                    title="עסקים ממתינים לאישור"
+                    businesses={pendingBusinesses}
+                    onApprove={handleApprove}
+                    onDelete={handleDelete}
+                    onEdit={setEditingBusiness}
+                    onSendMessage={setMessagingBusiness}
+                    onToggleActive={handleToggleActive}
+                    onSendPushEmail={handleSendPushEmail}
+                    onSendWarning1={handleSendWarning1}
+                    onSendWarning2={handleSendWarning2}
+                    onUpdateRecipients={handleUpdateRecipients}
+                    showApproveButton={true}
+                    processingBusinesses={processingBusinesses}
+                />
 
-            <AdminBusinessList 
-                title="עסקים עם שינויים ממתינים לאישור"
-                businesses={businessesWithPendingChanges}
-                onApproveChanges={handleApproveChanges}
-                onDelete={handleDelete}
-                onEdit={setEditingBusiness}
-                onSendMessage={setMessagingBusiness}
-                onToggleActive={handleToggleActive}
-                onSendWarning1={handleSendWarning1}
-                onSendWarning2={handleSendWarning2}
-                onUpdateRecipients={handleUpdateRecipients}
-                showApproveChangesButton={true}
-                processingBusinesses={processingBusinesses}
-            />
-            
-            <AdminBusinessList 
-                title="עסקים פעילים"
-                businesses={activeBusinesses}
-                onDelete={handleDelete}
-                onEdit={setEditingBusiness}
-                onSendMessage={setMessagingBusiness}
-                onToggleActive={handleToggleActive}
-                onSendPushEmail={handleSendPushEmail}
-                onSendWarning1={handleSendWarning1}
-                onSendWarning2={handleSendWarning2}
-                onUpdateRecipients={handleUpdateRecipients}
-            />
+                <AdminBusinessList 
+                    title="עסקים עם שינויים ממתינים לאישור"
+                    businesses={businessesWithPendingChanges}
+                    onApproveChanges={handleApproveChanges}
+                    onDelete={handleDelete}
+                    onEdit={setEditingBusiness}
+                    onSendMessage={setMessagingBusiness}
+                    onToggleActive={handleToggleActive}
+                    onSendWarning1={handleSendWarning1}
+                    onSendWarning2={handleSendWarning2}
+                    onUpdateRecipients={handleUpdateRecipients}
+                    showApproveChangesButton={true}
+                    processingBusinesses={processingBusinesses}
+                />
+                
+                <AdminBusinessList 
+                    title="עסקים פעילים"
+                    businesses={activeBusinesses}
+                    onDelete={handleDelete}
+                    onEdit={setEditingBusiness}
+                    onSendMessage={setMessagingBusiness}
+                    onToggleActive={handleToggleActive}
+                    onSendPushEmail={handleSendPushEmail}
+                    onSendWarning1={handleSendWarning1}
+                    onSendWarning2={handleSendWarning2}
+                    onUpdateRecipients={handleUpdateRecipients}
+                />
+            </div>
             
             <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
                 <DialogContent className="max-w-3xl">

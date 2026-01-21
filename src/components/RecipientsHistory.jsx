@@ -92,15 +92,21 @@ export default function RecipientsHistory({ business }) {
     }
     
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Mail className="w-5 h-5" />
-                    היסטוריית נמענים
-                </CardTitle>
-                <CardDescription>
-                    מעקב אחר כל הנמענים שנשלחו אליהם מיילים. לא ניתן לשלוח שוב לאותו נמען במשך 3 חודשים.
-                </CardDescription>
+        <Card className="border-0 shadow-sm bg-white/50 backdrop-blur-sm">
+            <CardHeader className="pb-4">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle className="flex items-center gap-2 text-xl font-bold text-slate-800">
+                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                                <Mail className="w-5 h-5" />
+                            </div>
+                            היסטוריית נמענים
+                        </CardTitle>
+                        <CardDescription className="mt-2 text-slate-500">
+                            מעקב אחר נמענים. חסימה אוטומטית ל-3 חודשים למניעת ספאם.
+                        </CardDescription>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent className="space-y-6">
                 {/* סטטיסטיקות */}
@@ -120,16 +126,16 @@ export default function RecipientsHistory({ business }) {
                 </div>
                 
                 {/* רשימת נמענים */}
-                <div className="space-y-3 max-h-96 overflow-y-auto">
+                <div className="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
                     {processedRecipients.map((recipient, index) => (
                         <div 
                             key={index} 
-                            className={`p-4 rounded-lg border ${
+                            className={`p-4 rounded-xl border transition-all hover:shadow-md ${
                                 recipient.isExpired 
-                                    ? 'bg-green-50 border-green-200' 
+                                    ? 'bg-white border-green-100 hover:border-green-300' 
                                     : recipient.isExpiringSoon 
-                                        ? 'bg-yellow-50 border-yellow-200'
-                                        : 'bg-red-50 border-red-200'
+                                        ? 'bg-white border-yellow-100 hover:border-yellow-300'
+                                        : 'bg-white border-slate-100 hover:border-red-200'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-3">

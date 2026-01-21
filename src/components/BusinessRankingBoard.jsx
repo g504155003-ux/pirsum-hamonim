@@ -74,9 +74,9 @@ export default function BusinessRankingBoard() {
     };
 
     const RankItem = ({ business, rank, isUserBusiness }) => {
-        let style = "flex items-center justify-between p-3 rounded-lg border transition-all ";
-        if (isUserBusiness) style += "bg-blue-50 border-blue-200 ring-2 ring-blue-300 ";
-        else style += "bg-gray-50 hover:bg-gray-100 ";
+        let style = "flex items-center justify-between p-4 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ";
+        if (isUserBusiness) style += "bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 shadow-sm ring-1 ring-blue-200 ";
+        else style += "bg-white border-slate-100 hover:border-slate-200 ";
 
         return (
              <div className={style}>
@@ -120,15 +120,22 @@ export default function BusinessRankingBoard() {
     const userBusinessesNotInTop = userBusinesses.filter(b => b.rank > 10);
 
     return (
-        <Card className="w-full">
-            <CardHeader className="text-right">
-                <CardTitle className="flex items-center gap-2 justify-end">
-                    לוח דירוגים
-                    <Trophy className="w-6 h-6 text-yellow-500" />
-                </CardTitle>
-                <CardDescription className="text-right" dir="rtl">
-                    עסקים פעילים מדורגים לפי כמות הפרסומים שביצעו. פרסם יותר כדי לעלות בדירוג!
-                </CardDescription>
+        <Card className="w-full border-0 shadow-lg bg-gradient-to-br from-white to-slate-50 overflow-hidden">
+            <div className="h-2 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500"></div>
+            <CardHeader className="text-right pb-2">
+                <div className="flex justify-between items-start">
+                    <div className="bg-yellow-100 p-2 rounded-xl">
+                        <Trophy className="w-6 h-6 text-yellow-600" />
+                    </div>
+                    <div>
+                        <CardTitle className="text-2xl font-black text-slate-800 mb-2">
+                            לוח המובילים
+                        </CardTitle>
+                        <CardDescription className="text-right text-slate-500 font-medium" dir="rtl">
+                            העסקים הכי פעילים בקהילה החודש
+                        </CardDescription>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent>
                 {topRankings.length === 0 ? (
