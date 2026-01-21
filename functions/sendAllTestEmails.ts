@@ -3,58 +3,6 @@ import { Resend } from 'npm:resend@3.2.0';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
-/**
- * פונקציית המעטפת המותגית (Navy & Teal)
- */
-const generateSystemEmail = (title, mainContent, actionButton) => {
-    const brandDarkBlue = '#0f172a';
-    const brandTeal = '#14b8a6';
-    const bgGray = '#f3f4f6';
-
-    return `
-    <!DOCTYPE html>
-    <html lang="he" dir="rtl">
-    <head>
-        <meta charset="UTF-8">
-        <title>${title}</title>
-    </head>
-    <body style="margin: 0; padding: 0; background-color: ${bgGray}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-                <td align="center" style="padding: 40px 0;">
-                    <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-                        <tr>
-                            <td align="center" style="background-color: ${brandDarkBlue}; padding: 35px 0; border-bottom: 4px solid ${brandTeal};">
-                                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.5px;">פרסום המונים</h1>
-                                <p style="color: ${brandTeal}; margin: 5px 0 0 0; font-size: 14px; font-weight: 500;">מערכת הניהול</p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 40px; text-align: right; direction: rtl; color: #334155; line-height: 1.6;">
-                                ${mainContent}
-                                ${actionButton ? `
-                                <div style="text-align: center; margin-top: 35px; margin-bottom: 20px;">
-                                    <a href="${actionButton.url}" style="background-color: ${actionButton.color || brandTeal}; color: #ffffff; padding: 14px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-                                        ${actionButton.text}
-                                    </a>
-                                </div>
-                                ` : ''}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
-                                <p style="margin: 0;">הודעה אוטומטית ממערכת פרסום המונים | כל הזכויות שמורות</p>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </body>
-    </html>
-    `;
-};
-
 // Mock Data
 const business = {
     name: "פיצה השף המהיר",
@@ -65,128 +13,155 @@ const business = {
     current_month_recipients_count: 5
 };
 
-const dashboardUrl = "https://pirsum-hamonim.com/dashboard";
+const templates = [
+    {
+        name: "אישור עסק",
+        subject: `🎉 העסק "${business.name}" אושר ועלה לפרסום!`,
+        html: `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                <p>שלום,</p>
+                <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                
+                <div style="background-color: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                    <h3 style="color: #0f766e; margin-top: 0;">מה הלאה?</h3>
+                    <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
+                    <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
+                    <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="https://pirsum-hamonim.com" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                        כנס ללוח הבקרה שלך
+                    </a>
+                </div>
+                
+                <p>תודה שהצטרפת לקהילת "פרסום המונים"!</p>
+                <p>בהצלחה,<br>צוות פרסום המונים</p>
+            </div>
+        `
+    },
+    {
+        name: "התראה 1 (נשארו 3 ימים)",
+        subject: `⏰ התראה: נשארו 3 ימים לסיום הפרסום של "${business.name}"`,
+        html: `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
+                <p>שלום,</p>
+                <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
+                
+                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 3 ימים!</h3>
+                    <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
+                </div>
+                
+                <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                    <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${business.view_count} צפיות!</h3>
+                    <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                        שלח פרסום עכשיו
+                    </a>
+                </div>
+            </div>
+        `
+    },
+    {
+        name: "התראה 2 (פג תוקף)",
+        subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
+        html: `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
+                <p>שלום,</p>
+                <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
+                
+                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                    <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+                </div>
+                
+                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
+                <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
+                <ol style="font-size: 16px; line-height: 2;">
+                    <li>היכנס ללוח הבקרה שלך</li>
+                    <li>שלח פרסום ל-7 נמענים חדשים</li>
+                    <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
+                </ol>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
+                        חזור לפרסום עכשיו!
+                    </a>
+                </div>
+            </div>
+        `
+    },
+    {
+        name: "המלצה ללקוח (מהעסק)",
+        subject: `${business.name} - המלצה על עסק מעולה`,
+        html: `
+            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #0f172a;">שלום!</h2>
+                <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                
+                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
+                    <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
+                    <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
+                    <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
+                </div>
+                
+                <div style="text-align: center; margin: 32px 0;">
+                    <a href="#" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
+                        לחץ כאן לצפייה בעסק
+                    </a>
+                </div>
+                
+                <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
+                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
+                        "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.
+                    </p>
+                </div>
+            </div>
+        `
+    },
+    {
+        name: "מייל דחיפה (Push)",
+        subject: `🚀 סיים את רישום העסק "${business.name}" - רק 2 נמענים נותרו!`,
+        html: `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
+                <p>שלום,</p>
+                <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
+                
+                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 2 נמענים נוספים! 🎯</h3>
+                    <p style="font-size: 18px; color: #78350f;">כבר הזנת 5 מתוך 7 הנדרשים - כמעט שם!</p>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="#" style="background: #f59e0b; color: #451a03; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);">
+                        השלם את הרישום עכשיו! 🚀
+                    </a>
+                </div>
+            </div>
+        `
+    }
+];
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        
-        // בדיקת הרשאות (אופציונלי - אם אתה מריץ כטסט)
-        const user = await base44.auth.me().catch(() => null);
-        // if (!user || user.role !== 'admin') { ... } // ניתן להפעיל לפי הצורך
+        const user = await base44.auth.me();
+
+        if (!user || user.role !== 'admin') {
+            return Response.json({ error: 'Unauthorized' }, { status: 403 });
+        }
 
         const { email } = await req.json();
         const targetEmail = email || "KOBI@MEDIA-DEAL.CO.IL";
-
-        // הגדרת הטמפלייטים המעוצבים
-        const templates = [
-            {
-                name: "אישור עסק",
-                subject: `🎉 העסק "${business.name}" אושר ועלה לפרסום!`,
-                html: generateSystemEmail(
-                    `העסק אושר בהצלחה`,
-                    `
-                    <h2 style="color: #0f172a; margin-top: 0;">מזל טוב! העסק באוויר.</h2>
-                    <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> עבר את הבדיקה ואושר לפרסום.</p>
-                    
-                    <div style="background-color: #f0fdfa; border-right: 4px solid #14b8a6; border-radius: 4px; padding: 15px; margin: 20px 0;">
-                        <h3 style="color: #0f766e; margin: 0 0 10px 0; font-size: 18px;">מה הסטטוס כרגע?</h3>
-                        <p style="margin: 5px 0;">✅ העסק גלוי לכל המבקרים באתר</p>
-                        <p style="margin: 5px 0;">✅ ניתן לערוך את הפרטים בכל רגע</p>
-                    </div>
-                    
-                    <p>כדי לשמור על העסק פעיל, זכור לשלוח פרסומים חודשיים.</p>
-                    `,
-                    { text: 'כנס ללוח הבקרה שלך', url: dashboardUrl, color: '#14b8a6' }
-                )
-            },
-            {
-                name: "התראה 1 (נשארו 3 ימים)",
-                subject: `⏰ התראה: נשארו 3 ימים לסיום הפרסום של "${business.name}"`,
-                html: generateSystemEmail(
-                    `התראת סיום תקופה`,
-                    `
-                    <h2 style="color: #0f172a; margin-top: 0;">החודש מתקרב לסיומו...</h2>
-                    <p>זו תזכורת שחודש הפרסום של העסק <strong>"${business.name}"</strong> עומד להסתיים.</p>
-                    
-                    <div style="background-color: #fffbeb; border-right: 4px solid #f59e0b; border-radius: 4px; padding: 15px; margin: 20px 0;">
-                        <h3 style="color: #92400e; margin: 0 0 5px 0; font-size: 18px;">נשארו רק 3 ימים!</h3>
-                        <p style="color: #78350f; margin: 0;">כדי לשמור על העסק פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
-                    </div>
-                    
-                    <div style="background-color: #e0e7ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 15px; margin-top: 20px;">
-                        <strong style="color: #312e81;">👀 נתון מעניין:</strong>
-                        <span style="color: #4338ca;">העסק שלך צבר החודש ${business.view_count} צפיות! חבל לאבד את המומנטום.</span>
-                    </div>
-                    `,
-                    { text: 'שלח פרסום עכשיו', url: dashboardUrl, color: '#d97706' } // כפתור כתום
-                )
-            },
-            {
-                name: "התראה 2 (פג תוקף)",
-                subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
-                html: generateSystemEmail(
-                    `הפרסום הסתיים`,
-                    `
-                    <h2 style="color: #0f172a; margin-top: 0;">הפרסום נעצר.</h2>
-                    <p>תקופת הפרסום של העסק <strong>"${business.name}"</strong> הסתיימה.</p>
-                    
-                    <div style="background-color: #fef2f2; border-right: 4px solid #dc2626; border-radius: 4px; padding: 15px; margin: 20px 0;">
-                        <h3 style="color: #991b1b; margin: 0 0 5px 0; font-size: 18px;">העסק הוסר מהאתר</h3>
-                        <p style="color: #7f1d1d; margin: 0;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
-                    </div>
-                    
-                    <h3 style="color: #0f172a; font-size: 18px;">איך מחזירים את העסק לאוויר?</h3>
-                    <ol style="line-height: 1.8; color: #475569;">
-                        <li>נכנסים ללוח הבקרה</li>
-                        <li>שולחים פרסום ל-7 נמענים חדשים</li>
-                        <li>העסק חוזר לפעילות מיידית ל-30 יום</li>
-                    </ol>
-                    `,
-                    { text: 'חזור לפרסום עכשיו!', url: dashboardUrl, color: '#dc2626' } // כפתור אדום
-                )
-            },
-            {
-                name: "המלצה ללקוח (מהעסק)",
-                subject: `${business.name} - המלצה על עסק מעולה`,
-                html: generateSystemEmail(
-                    `המלצה חמה`,
-                    `
-                    <h2 style="color: #0f172a; margin-top: 0;">שלום!</h2>
-                    <p>${business.name} חושב/ת שהעסק הזה עשוי לעניין אותך:</p>
-                    
-                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 25px; margin: 25px 0; text-align: center;">
-                        <h3 style="color: #0f172a; font-size: 22px; margin-top: 0;">${business.name}</h3>
-                        <p style="color: #475569; font-size: 16px;">${business.description}</p>
-                        <p style="color: #14b8a6; font-weight: bold; font-size: 14px;">📍 ${business.locations.join(', ')}</p>
-                    </div>
-                    
-                    <div style="background-color: #f0fdfa; padding: 15px; border-radius: 8px; font-size: 14px; color: #0f766e;">
-                        <strong>💡 מה זה "פרסום המונים"?</strong>
-                        <br>קהילה של עסקים חרדיים שמפרסמים אחד את השני ומגיעים לקהל רחב יותר.
-                    </div>
-                    `,
-                    { text: 'לחץ כאן לצפייה בעסק', url: dashboardUrl, color: '#14b8a6' }
-                )
-            },
-            {
-                name: "מייל דחיפה (Push)",
-                subject: `🚀 סיים את רישום העסק "${business.name}" - רק 2 נמענים נותרו!`,
-                html: generateSystemEmail(
-                    `העסק שלך כמעט מוכן`,
-                    `
-                    <h2 style="color: #0f172a; margin-top: 0;">אנחנו מחכים לך...</h2>
-                    <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong>, אבל עצרת רגע לפני הסוף.</p>
-                    
-                    <div style="background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #b45309; margin: 0;">נשארו רק 2 נמענים! 🎯</h3>
-                        <p style="color: #92400e; margin-top: 5px;">כבר הזנת 5 מתוך 7 הנדרשים. עוד מאמץ קטן והעסק באוויר.</p>
-                    </div>
-                    `,
-                    { text: 'השלם את הרישום עכשיו 🚀', url: dashboardUrl, color: '#14b8a6' }
-                )
-            }
-        ];
 
         const results = [];
 
