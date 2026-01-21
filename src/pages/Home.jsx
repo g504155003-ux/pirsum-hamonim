@@ -259,7 +259,10 @@ export default function HomePage() {
                                 ) : (
                                     <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
                                         <div className="text-6xl mb-4">🔍</div>
-                                        <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו עסקים</h3>
+                                        <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
+                                    לא נמצאו עסקים
+                                    <span className="text-teal-600">.</span>
+                                </h3>
                                         <p className="text-slate-500 max-w-md mx-auto">
                                             נסה לבחור קטגוריה אחרת.
                                         </p>
@@ -297,7 +300,10 @@ export default function HomePage() {
                                             ))
                                         ) : (
                                             <div className="text-center py-20">
-                                                <h3 className="text-xl font-bold text-slate-900 mb-2">אין עסקים להצגה כרגע</h3>
+                                                <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
+                                                    אין עסקים להצגה כרגע
+                                                    <span className="text-teal-600">.</span>
+                                                </h3>
                                                 <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
                                             </div>
                                         )}

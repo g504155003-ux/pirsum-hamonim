@@ -16,8 +16,9 @@ export default function BusinessCarouselSection({ title, businesses, recommendat
     return (
         <div className="py-8 border-b border-slate-100 last:border-0">
             <div className="flex justify-between items-end mb-6 px-1">
-                <h3 className="text-2xl font-bold text-slate-900 border-r-4 border-teal-500 pr-3">
+                <h3 className="text-3xl font-black text-slate-900 tracking-tight">
                     {title}
+                    <span className="text-teal-600 text-3xl">.</span>
                 </h3>
                 {onViewAll && (
                     <button 

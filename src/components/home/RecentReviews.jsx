@@ -67,7 +67,8 @@ export default function RecentReviews({ reviews }) {
                     </motion.div>
                     
                     <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight">
-                        מה אומרים בקהילה?
+                        מה אומרים בקהילה
+                        <span className="text-teal-600 text-5xl">.</span>
                     </h2>
                     <p className="text-slate-500 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
                         אלפי בעלי עסקים ולקוחות כבר נהנים מהפלטפורמה. הנה מה שיש להם להגיד על החוויה.
