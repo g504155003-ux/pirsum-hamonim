@@ -32,6 +32,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { motion } from 'framer-motion';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { createPageUrl } from '@/utils';
@@ -186,12 +187,13 @@ function AdminBusinessList({
     }
 
     return (
-        <Card className="border-0 shadow-sm bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-100 pb-4">
+        <Card className="border-0 shadow-sm bg-white overflow-hidden rounded-3xl">
+            <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                 <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-3 text-slate-900 text-lg font-medium">
+                    <CardTitle className="flex items-center gap-3 text-slate-900 text-xl font-bold">
+                        <div className="w-1 h-8 bg-teal-500 rounded-full"></div>
                         {title}
-                        <span className="bg-slate-100 text-slate-600 text-sm px-2 py-0.5 rounded-full font-bold">{businesses.length}</span>
+                        <span className="bg-slate-900 text-white text-sm px-3 py-1 rounded-full font-bold">{businesses.length}</span>
                     </CardTitle>
                 </div>
             </CardHeader>
@@ -1497,22 +1499,45 @@ export default function AdminPage() {
     }
     
     return (
-        <div className="container mx-auto py-12 space-y-12">
-            <div className="flex items-center gap-4">
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
-                    לוח בקרה למנהל
-                    <span className="text-teal-600 text-5xl">.</span>
-                </h1>
+        <div className="min-h-screen bg-[#F8F9FA]">
+            {/* Header Section */}
+            <div className="bg-white border-b border-slate-100 mb-12">
+                <div className="container mx-auto px-4 py-12 md:py-16">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="max-w-4xl"
+                    >
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4 relative inline-block">
+                            לוח בקרה למנהל
+                            <span className="text-teal-600 text-5xl">.</span>
+                            <motion.div 
+                                initial={{ width: 0 }}
+                                animate={{ width: "100%" }}
+                                transition={{ delay: 0.5, duration: 0.8 }}
+                                className="absolute -bottom-2 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                            />
+                        </h1>
+                        <p className="text-xl text-slate-500 font-medium max-w-2xl mt-4">
+                            ניהול עסקים, משתמשים ותוכן במקום אחד.
+                        </p>
+                    </motion.div>
+                </div>
             </div>
 
-            <Card className="border-0 shadow-sm bg-white">
-                <CardHeader className="border-b border-slate-100 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-slate-900 text-lg font-medium">
-                        <Plus className="w-5 h-5 text-teal-600" />
+            <div className="container mx-auto px-4 pb-20 space-y-12">
+
+            <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
+                    <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
+                        <div className="bg-teal-50 p-2 rounded-lg">
+                            <Plus className="w-5 h-5 text-teal-600" />
+                        </div>
                         פעולות מהירות
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-6">
+                <CardContent className="p-8">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <Button 
                             onClick={() => setShowAddBusinessDialog(true)}
@@ -1564,14 +1589,16 @@ export default function AdminPage() {
             
             <AdminRestrictedDates />
             
-            <Card className="border-0 shadow-sm bg-white">
-                <CardHeader className="border-b border-slate-100 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-slate-900 text-lg font-medium">
-                        <AlertCircle className="w-5 h-5 text-orange-500" />
+            <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
+                    <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
+                        <div className="bg-orange-50 p-2 rounded-lg">
+                            <AlertCircle className="w-5 h-5 text-orange-600" />
+                        </div>
                         התראות נדרשות
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="pt-6">
+                <CardContent className="p-8">
                     <p className="text-slate-500 mb-6 text-sm">
                         רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).
                     </p>
@@ -1762,6 +1789,7 @@ export default function AdminPage() {
                     </div>
                 </DialogContent>
             </Dialog>
+            </div>
         </div>
     );
 }
