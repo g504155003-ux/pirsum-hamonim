@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/popover";
 import AccessibilityMenu from "@/components/AccessibilityMenu";
 import { Button } from "@/components/ui/button";
+import HomePreloader from "@/components/layout/HomePreloader";
+import { AnimatePresence, motion } from "framer-motion";
 
 const clearBusinessIdAndNavigate = (navigate) => {
   const url = new URL(window.location.href);
@@ -126,9 +128,11 @@ export default function Layout({ children }) {
 
     // Mobile State
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const isHomePage = location.pathname === createPageUrl("Home") || location.pathname === '/';
 
     return (
         <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
+        {isHomePage && <HomePreloader />}
         <style>{`
           :root {
             --primary-navy: #0f172a; /* Slate 900 */
@@ -321,7 +325,18 @@ export default function Layout({ children }) {
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
         <main className="flex-grow">
-          {children}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="min-h-full"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
         
         <footer className="bg-slate-900 text-white py-12 mt-auto pb-24 md:pb-12">

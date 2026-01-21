@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
@@ -185,21 +186,23 @@ function AdminBusinessList({
     }
 
     return (
-        <Card className="border border-slate-200 shadow-sm overflow-hidden">
-            <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                <CardTitle className="flex items-center gap-3 text-slate-800">
-                    {title}
-                    <Badge className="text-lg bg-slate-900 text-white hover:bg-slate-800">{businesses.length}</Badge>
-                </CardTitle>
+        <Card className="border-0 shadow-sm bg-white overflow-hidden">
+            <CardHeader className="border-b border-slate-100 pb-4">
+                <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-3 text-slate-900 text-lg font-medium">
+                        {title}
+                        <span className="bg-slate-100 text-slate-600 text-sm px-2 py-0.5 rounded-full font-bold">{businesses.length}</span>
+                    </CardTitle>
+                </div>
             </CardHeader>
-            <CardContent className="p-6">
-                <div className="space-y-4">
+            <CardContent className="p-0">
+                <div className="divide-y divide-slate-100">
                     {businesses.map(business => {
                         const status = getBusinessStatus(business);
                         const pendingEmailsCount = business.pending_recipients_to_send?.length || 0;
                         
                         return (
-                            <div key={business.id} className="border border-slate-200 rounded-xl p-6 bg-white hover:shadow-md transition-all duration-200">
+                            <div key={business.id} className="p-6 hover:bg-slate-50/50 transition-colors">
                                 <div className="flex flex-col md:flex-row justify-between items-start gap-6">
                                     <div className="flex-1">
                                         <h3 className="font-bold text-lg text-gray-800">{business.name}</h3>
@@ -1467,7 +1470,7 @@ export default function AdminPage() {
     };
 
     if (isLoading) {
-        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-16 w-16 animate-spin text-purple-500" /></div>;
+        return <div className="flex justify-center items-center h-screen"><LoadingSpinner size="lg" /></div>;
     }
 
     if (!user) {
@@ -1500,40 +1503,52 @@ export default function AdminPage() {
                 <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800">לוח בקרה למנהל</h1>
             </div>
 
-            <Card className="card-modern border border-slate-200 shadow-lg">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-slate-800">
-                        <Plus className="w-6 h-6 text-teal-600" />
-                        הוסף עסק חדש עבור משתמש
+            <Card className="border-0 shadow-sm bg-white">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                    <CardTitle className="flex items-center gap-2 text-slate-900 text-lg font-medium">
+                        <Plus className="w-5 h-5 text-teal-600" />
+                        פעולות מהירות
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <p className="text-slate-600 mb-4">
-                        מלא את פרטי העסק והזן את כתובת המייל של בעל העסק. העסק יקושר לחשבון שלו ויוכל לנהל אותו דרך לוח הבקרה.
-                    </p>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <CardContent className="pt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <Button 
                             onClick={() => setShowAddBusinessDialog(true)}
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold"
+                            className="h-auto py-4 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6"
                         >
-                            <Plus className="w-5 h-5 ml-2" />
-                            הוסף עסק חדש
+                            <div className="bg-teal-500/20 p-2 rounded-lg ml-3">
+                                <Plus className="w-5 h-5" />
+                            </div>
+                            <div className="text-right">
+                                <div className="font-bold">הוסף עסק</div>
+                                <div className="text-xs text-teal-100 opacity-80">רישום ידני למשתמש</div>
+                            </div>
                         </Button>
                         <Button 
                             onClick={() => setShowPrintForm(true)}
                             variant="outline"
-                            className="border-slate-300 text-slate-700 hover:bg-slate-50"
+                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
                         >
-                            <FileText className="w-5 h-5 ml-2" />
-                            הורד טופס להדפסה
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
+                                <Printer className="w-5 h-5 text-slate-600" />
+                            </div>
+                            <div className="text-right">
+                                <div className="font-bold">טופס להדפסה</div>
+                                <div className="text-xs text-slate-500">הורדת PDF ריק</div>
+                            </div>
                         </Button>
                         <Button 
                             onClick={handleExportToHTML}
                             variant="outline"
-                            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
                         >
-                            <FileDown className="w-5 h-5 ml-2" />
-                            ייצא ל-Google Docs
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
+                                <FileDown className="w-5 h-5 text-slate-600" />
+                            </div>
+                            <div className="text-right">
+                                <div className="font-bold">ייצוא ל-Docs</div>
+                                <div className="text-xs text-slate-500">עריכה ב-Google Docs</div>
+                            </div>
                         </Button>
                     </div>
                 </CardContent>
@@ -1547,16 +1562,16 @@ export default function AdminPage() {
             
             <AdminRestrictedDates />
             
-            <Card className="card-modern">
-                <CardHeader className="text-right">
-                    <CardTitle className="flex items-center gap-2 justify-end">
-                        עסקים הזקוקים להתראות
-                        <AlertCircle className="w-6 h-6 text-orange-600" />
+            <Card className="border-0 shadow-sm bg-white">
+                <CardHeader className="border-b border-slate-100 pb-4">
+                    <CardTitle className="flex items-center gap-2 text-slate-900 text-lg font-medium">
+                        <AlertCircle className="w-5 h-5 text-orange-500" />
+                        התראות נדרשות
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <p className="text-gray-600 mb-4 text-right">
-                        להלן רשימת העסקים שצריכים להתראה. לחץ על כפתורי "התראה 1" או "התראה 2" בכל עסק בנפרד.
+                <CardContent className="pt-6">
+                    <p className="text-slate-500 mb-6 text-sm">
+                        רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).
                     </p>
                     {(() => {
                         const needWarning1 = activeBusinesses.filter(b => {
@@ -1604,8 +1619,11 @@ export default function AdminPage() {
                                 )}
                                 
                                 {needWarning1.length === 0 && needWarning2.length === 0 && (
-                                    <div className="bg-green-50 border-2 border-green-300 rounded-lg p-4 text-center">
-                                        <p className="text-green-800 font-semibold">✅ כל העסקים במצב תקין - אין צורך בהתראות כרגע</p>
+                                    <div className="bg-green-50 border border-green-100 rounded-xl p-6 text-center">
+                                        <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                            <Check className="w-6 h-6" />
+                                        </div>
+                                        <p className="text-green-800 font-medium">הכל תקין - אין צורך בהתראות כרגע</p>
                                     </div>
                                 )}
                             </div>
