@@ -1,12 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 /**
- * פונקציה לעיצוב המייל - עוטפת את התוכן בתבנית מקצועית
+ * פונקציה לעיצוב המייל - מותאמת לצבעי המותג מהתמונה
  */
 function generateEmailTemplate(content, unsubscribeUrl, subject) {
-    // צבעי המותג
-    const primaryColor = '#8b5cf6';
-    const backgroundColor = '#f3f4f6';
+    // --- הגדרת צבעים מתוך התמונה ---
+    const brandDarkBlue = '#0f172a'; // כחול כהה מאוד (כמעט שחור) - לכותרות ומסגרת
+    const brandTeal = '#14b8a6';     // טורקיז/מנטה - להדגשות וקישורים
+    const backgroundColor = '#f3f4f6'; // אפור בהיר לרקע הכללי
     
     return `
     <!DOCTYPE html>
@@ -17,14 +18,18 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
         <title>${subject}</title>
         <style>
             body { margin: 0; padding: 0; background-color: ${backgroundColor}; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-            a { color: ${primaryColor}; text-decoration: none; }
-            a:hover { text-decoration: underline; }
+            /* עיצוב קישורים בצבע הטורקיז */
+            a { color: ${brandTeal}; text-decoration: none; font-weight: 600; }
+            a:hover { text-decoration: underline; color: #0d9488; }
+            
             .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; }
-            .content { line-height: 1.6; color: #374151; }
+            .content { line-height: 1.6; color: #334155; }
+            
             /* התאמות למובייל */
             @media only screen and (max-width: 600px) {
                 .container { width: 100% !important; }
                 .body-padding { padding: 20px !important; }
+                h1 { font-size: 20px !important; }
             }
         </style>
     </head>
@@ -34,37 +39,37 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
             <tr>
                 <td align="center" style="padding: 40px 0;">
                     
-                    <table border="0" cellpadding="0" cellspacing="0" width="600" class="container" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                    <table border="0" cellpadding="0" cellspacing="0" width="600" class="container" style="background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
                         
                         <tr>
-                            <td align="center" style="background-color: ${primaryColor}; padding: 30px 0;">
-                                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: bold;">פרסום המונים</h1>
-                                </td>
+                            <td align="center" style="background-color: ${brandDarkBlue}; padding: 35px 0; border-bottom: 4px solid ${brandTeal};">
+                                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 0.5px;">פרסום המונים</h1>
+                                <p style="color: ${brandTeal}; margin: 5px 0 0 0; font-size: 14px; font-weight: 500;">כל בעלי המקצוע של הקהילה במקום אחד</p>
+                            </td>
                         </tr>
 
                         <tr>
                             <td class="body-padding" style="padding: 40px; text-align: right; direction: rtl;">
-                                <div class="content" style="font-size: 16px; color: #333333;">
+                                <div class="content" style="font-size: 16px; color: #1e293b;">
                                     ${content}
                                 </div>
                             </td>
                         </tr>
 
                         <tr>
-                            <td style="background-color: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb;">
-                                <p style="margin: 0; font-size: 14px; color: #6b7280;">
-                                    הודעה זו נשלחה מאת מערכת פרסום המונים - לעסקים חרדיים.
+                            <td style="background-color: #f8fafc; padding: 25px; text-align: center; border-top: 1px solid #e2e8f0;">
+                                <p style="margin: 0; font-size: 14px; color: #64748b;">
+                                    הודעה זו נשלחה מאת מערכת פרסום המונים.
                                 </p>
-                                <p style="margin-top: 10px; font-size: 14px;">
-                                    לא מעוניין לקבל יותר מיילים? 
-                                    <a href="${unsubscribeUrl}" style="color: ${primaryColor}; font-weight: bold;">לחץ כאן להסרה</a>
+                                <p style="margin-top: 12px; font-size: 14px;">
+                                    <a href="${unsubscribeUrl}" style="color: ${brandTeal};">הסרה מרשימת התפוצה</a>
                                 </p>
                             </td>
                         </tr>
                     </table>
 
-                    <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #9ca3af;">
-                        &copy; ${new Date().getFullYear()} כל הזכויות שמורות.
+                    <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #94a3b8;">
+                        &copy; ${new Date().getFullYear()} פרסום המונים - לעסקים חרדיים.
                     </p>
                 </td>
             </tr>
@@ -78,10 +83,8 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        // קבלת הפרמטרים מה-body של הבקשה
         const { to, subject, html, from_name = 'פרסום המונים', reply_to } = await req.json();
         
-        // בדיקה שהפרמטרים החובה נשלחו
         if (!to || !subject || !html) {
             return Response.json(
                 { error: 'Missing required parameters: to, subject, html' }, 
@@ -89,7 +92,6 @@ Deno.serve(async (req) => {
             );
         }
 
-        // בדיקה אם המייל ברשימת ביטול ההרשמה
         const unsubscribed = await base44.asServiceRole.entities.UnsubscribeList.filter({ email: to });
         if (unsubscribed.length > 0) {
             return Response.json({
@@ -101,7 +103,6 @@ Deno.serve(async (req) => {
             });
         }
         
-        // שליפת ה-API Key מה-secrets
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
         
         if (!RESEND_API_KEY) {
@@ -111,22 +112,19 @@ Deno.serve(async (req) => {
             );
         }
 
-        // יצירת קישור ביטול הרשמה
         const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
         
-        // --- השינוי המרכזי כאן: שימוש בפונקציית העיצוב ---
+        // יצירת ה-HTML המעוצב עם הצבעים החדשים
         const styledHtml = generateEmailTemplate(html, unsubscribeUrl, subject);
 
-        // הכנת גוף הבקשה
         const emailData = {
             from: `${from_name} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
-            html: styledHtml, // שימוש ב-HTML המעוצב
+            html: styledHtml, 
             reply_to: [reply_to || 'info@pirsum-hamonim.com']
         };
 
-        // שליחת המייל דרך Resend API
         const response = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: {
@@ -138,7 +136,6 @@ Deno.serve(async (req) => {
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            console.error('Resend API error:', errorData);
             
             if (errorData.name === 'validation_error' || response.status === 422) {
                 return Response.json({
@@ -155,8 +152,7 @@ Deno.serve(async (req) => {
                     success: false,
                     status: 'error',
                     error: `Resend API error: ${response.status}`,
-                    details: errorData,
-                    to: to
+                    details: errorData
                 }, 
                 { status: response.status }
             );
@@ -165,8 +161,6 @@ Deno.serve(async (req) => {
         const data = await response.json();
         const emailId = data.id;
 
-        // אופטימיזציה: אין צורך לחכות לסטטוס ב-Resend מיידית (זה כמעט תמיד יהיה "sent" בשניות הראשונות)
-        // אבל שמרתי על הלוגיקה שלך אם זה מה שאתה מעדיף:
         await new Promise(resolve => setTimeout(resolve, 2000));
 
         const statusResponse = await fetch(`https://api.resend.com/emails/${emailId}`, {
