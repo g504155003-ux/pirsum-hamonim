@@ -1022,19 +1022,22 @@ export default function AdminPage() {
 <head>
     <meta charset="UTF-8">
     <title>טופס רישום עסק - פרסום המונים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
-        h1 { color: #8b5cf6; text-align: center; font-size: 28px; }
-        h2 { color: #4b5563; font-size: 20px; margin-top: 15px; }
-        h3 { color: #6b7280; font-size: 14px; margin: 10px 0 5px 0; }
-        .section { background: #f9fafb; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e5e7eb; }
+        body { font-family: 'Assistant', sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; color: #0f172a; }
+        h1 { color: #0f172a; text-align: center; font-size: 28px; font-weight: 800; }
+        h2 { color: #334155; font-size: 20px; margin-top: 15px; font-weight: 700; }
+        h3 { color: #64748b; font-size: 14px; margin: 10px 0 5px 0; font-weight: 600; }
+        .section { background: #f8fafc; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e2e8f0; }
         .field { margin: 8px 0; }
-        .field label { font-weight: bold; color: #374151; font-size: 12px; }
-        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #d1d5db; padding: 5px 0; background: transparent; font-size: 14px; }
+        .field label { font-weight: bold; color: #334151; font-size: 12px; }
+        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #cbd5e1; padding: 5px 0; background: transparent; font-size: 14px; font-family: 'Assistant', sans-serif; }
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px; }
         .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .info-box { background: #ede9fe; border: 1px solid #8b5cf6; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
-        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 11px; }
+        .info-box { background: #f0fdfa; border: 1px solid #0d9488; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
+        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px; }
         .required { color: #dc2626; }
         .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 11px; }
     </style>
