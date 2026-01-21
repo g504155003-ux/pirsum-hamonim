@@ -198,6 +198,15 @@ export default function BusinessDetails({ business, onBack }) {
         }
     };
 
+    const getFullAddress = (business) => {
+        if (!business) return '';
+        if (business.addresses && business.addresses.length > 0) {
+            const addr = business.addresses[0];
+            return `${addr.address}, ${addr.city}`;
+        }
+        return business.locations && business.locations.length > 0 ? business.locations[0] : '';
+    };
+
     return (
         <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-12">
             <AnimatePresence>
