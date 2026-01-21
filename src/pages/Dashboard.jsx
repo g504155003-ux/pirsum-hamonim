@@ -7,7 +7,8 @@ import NewBusinessWizard from '@/components/NewBusinessWizard';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PendingRecommendations from '@/components/PendingRecommendations';
-import { Loader2, AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight } from 'lucide-react';
+import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight } from 'lucide-react';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
@@ -174,7 +175,7 @@ export default function Dashboard() {
     };
     
     if (isLoading) {
-        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin text-slate-400" /></div>;
+        return <div className="flex justify-center items-center h-screen bg-white"><LoadingSpinner size="lg" /></div>;
     }
 
     if (error === 'authentication_required') {
@@ -195,10 +196,16 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-white">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-100 pb-8">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
                     <div>
-                        <h1 className="text-3xl md:text-4xl font-light text-slate-900">לוח הבקרה</h1>
-                        <p className="text-slate-500 mt-2">ניהול העסקים והפרסומים שלך</p>
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2">
+                            לוח הבקרה
+                            <span className="text-teal-600 text-5xl">.</span>
+                        </h1>
+                        <div className="flex items-center gap-2">
+                            <div className="h-1 w-12 bg-teal-500 rounded-full"></div>
+                            <p className="text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                        </div>
                     </div>
                      {!showNewBusinessWizard && (businesses.length > 0 || draftBusiness) && (
                          <button onClick={() => setShowNewBusinessWizard(true)} className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-lg transition-all text-sm font-medium">

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
-import { Loader2 } from 'lucide-react';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { createPageUrl } from '@/utils';
 
 export default function BusinessPage() {
@@ -76,8 +76,8 @@ export default function BusinessPage() {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center h-screen">
-                <Loader2 className="h-16 w-16 animate-spin text-purple-500" />
+            <div className="flex justify-center items-center h-screen bg-white">
+                <LoadingSpinner size="lg" />
             </div>
         );
     }

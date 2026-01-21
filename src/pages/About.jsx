@@ -16,19 +16,22 @@ export default function AboutPage() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
-                        className="max-w-3xl mx-auto"
+                        className="max-w-3xl mx-auto pt-10"
                     >
-                        <div className="inline-flex items-center justify-center p-3 bg-teal-500/20 rounded-2xl mb-6 backdrop-blur-sm border border-teal-500/30">
-                            <Rocket className="w-8 h-8 text-teal-400" />
-                        </div>
-                        <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
+                        <h1 className="text-4xl md:text-6xl font-black mb-8 leading-tight relative inline-block">
                             פרסום המונים.
                             <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-teal-200">
                                 הקהילה היא הכוח.
                             </span>
+                            <motion.div 
+                                initial={{ width: 0 }}
+                                animate={{ width: "100%" }}
+                                transition={{ delay: 0.5, duration: 0.8 }}
+                                className="absolute -bottom-4 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                            />
                         </h1>
-                        <p className="text-xl text-slate-300 leading-relaxed mb-8">
+                        <p className="text-xl text-slate-300 leading-relaxed mb-8 pt-4">
                             הפלטפורמה הראשונה שמאפשרת לבעלי עסקים למנף את הכוח הקהילתי לפרסום הדדי, חכם ואפקטיבי.
                         </p>
                     </motion.div>
