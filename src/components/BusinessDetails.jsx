@@ -440,11 +440,11 @@ export default function BusinessDetails({ business, onBack }) {
                         <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
                             <div className="flex justify-between items-center mb-8 border-b border-slate-100 pb-4">
                                 <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                    <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                                    <Star className="w-5 h-5 text-teal-500 fill-teal-500" />
                                     המלצות מהקהילה
                                 </h3>
-                                <div className="bg-amber-50 px-4 py-2 rounded-full flex items-center gap-2 border border-amber-100">
-                                    <span className="font-bold text-sm text-amber-900">דעת הקהל</span>
+                                <div className="bg-slate-50 px-4 py-2 rounded-full flex items-center gap-2 border border-slate-100">
+                                    <span className="font-bold text-sm text-slate-900">דעת הקהל</span>
                                 </div>
                             </div>
                             <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />

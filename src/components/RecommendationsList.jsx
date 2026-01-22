@@ -100,44 +100,47 @@ export default function RecommendationsList({ businessId, businessName }) {
         : 0;
 
     return (
-        <div className="space-y-6">
-            <div className="space-y-4">
-                <div className="flex justify-between items-center">
+        <div className="space-y-8">
+            <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h3 className="text-2xl font-bold text-gray-800">המלצות</h3>
+                        <h3 className="text-2xl font-black text-slate-900 tracking-tight">המלצות וביקורות</h3>
                         {recommendations.length > 0 && (
-                            <div className="flex items-center gap-2 mt-2">
-                                <div className="flex">
+                            <div className="flex items-center gap-3 mt-2">
+                                <div className="flex gap-0.5">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <Star
                                             key={star}
                                             className={`w-5 h-5 ${
                                                 star <= Math.round(averageRating)
-                                                    ? 'fill-yellow-400 text-yellow-400'
-                                                    : 'text-gray-300'
+                                                    ? 'fill-amber-400 text-amber-400'
+                                                    : 'text-slate-200'
                                             }`}
                                         />
                                     ))}
                                 </div>
-                                <span className="text-gray-600 font-medium">
-                                    {averageRating} ({recommendations.length} המלצות)
+                                <span className="text-slate-600 font-bold text-lg">
+                                    {averageRating}
+                                </span>
+                                <span className="text-slate-400 text-sm">
+                                    ({recommendations.length} המלצות מאומתות)
                                 </span>
                             </div>
                         )}
                     </div>
                 
                     {!userRecommendation && (
-                        <div className="flex flex-col items-end gap-2">
+                        <div className="flex flex-col items-end gap-2 w-full sm:w-auto">
                             <Button 
                                 onClick={handleAddClick} 
-                                className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/10 rounded-xl px-6 py-6 disabled:opacity-50 disabled:cursor-not-allowed font-bold"
                                 disabled={isBusinessOwner}
                             >
-                                <Plus className="w-4 h-4 ml-2" />
-                                הוסף המלצה
+                                <Plus className="w-5 h-5 ml-2" />
+                                הוסף המלצה חדשה
                             </Button>
                             {isBusinessOwner && (
-                                <p className="text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-lg px-3 py-1.5">
+                                <p className="text-sm text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-1.5 font-medium">
                                     ℹ️ אינך יכול להוסיף המלצה לעסק שבבעלותך
                                 </p>
                             )}
@@ -145,22 +148,23 @@ export default function RecommendationsList({ businessId, businessName }) {
                     )}
                 </div>
                 
-                <div className="bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                        <div className="bg-blue-600 rounded-full p-2 flex-shrink-0">
-                            <Star className="w-5 h-5 text-white fill-white" />
+                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-2 h-full bg-teal-500"></div>
+                    <div className="flex items-start gap-4 relative z-10">
+                        <div className="bg-white p-3 rounded-xl shadow-sm flex-shrink-0 border border-slate-100">
+                            <Star className="w-6 h-6 text-teal-500 fill-teal-500" />
                         </div>
                         <div className="space-y-2 flex-1">
-                            <h4 className="font-bold text-blue-900 text-base">אמינות ההמלצות שלנו</h4>
-                            <div className="space-y-1 text-sm text-blue-800">
-                                <p className="flex items-center gap-2">
+                            <h4 className="font-bold text-slate-900 text-lg">אמינות ההמלצות שלנו</h4>
+                            <div className="grid sm:grid-cols-2 gap-3 text-sm text-slate-600">
+                                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm">
                                     <span className="text-lg">🛡️</span>
-                                    <span><strong>בעל העסק לא יכול להמליץ</strong> על העסק שלו</span>
-                                </p>
-                                <p className="flex items-center gap-2">
+                                    <span><strong>אמינות מובטחת:</strong> בעל העסק לא יכול להמליץ על עצמו</span>
+                                </div>
+                                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm">
                                     <span className="text-lg">✓</span>
-                                    <span><strong>כל לקוח יכול להמליץ פעם אחת בלבד</strong> על כל עסק</span>
-                                </p>
+                                    <span><strong>המלצה יחידה:</strong> כל לקוח יכול להמליץ פעם אחת בלבד</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -178,63 +182,79 @@ export default function RecommendationsList({ businessId, businessName }) {
             )}
 
             {isLoading ? (
-                <div className="text-center py-8 text-gray-500">טוען המלצות...</div>
+                <div className="text-center py-12">
+                    <div className="w-8 h-8 border-4 border-slate-200 border-t-teal-600 rounded-full animate-spin mx-auto mb-4"></div>
+                    <div className="text-slate-500 font-medium">טוען המלצות...</div>
+                </div>
             ) : recommendations.length === 0 ? (
-                <Card>
-                    <CardContent className="py-12 text-center">
-                        <Star className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                        <p className="text-gray-500">אין עדיין המלצות לעסק זה</p>
-                        <p className="text-gray-400 text-sm mt-2">היה הראשון להמליץ!</p>
-                    </CardContent>
-                </Card>
+                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-12 text-center">
+                    <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
+                        <Star className="w-8 h-8 text-slate-300" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-1">אין עדיין המלצות</h3>
+                    <p className="text-slate-500 text-sm">היו הראשונים להמליץ על העסק הזה!</p>
+                </div>
             ) : (
-                <div className="space-y-4">
+                <div className="grid gap-4">
                     {recommendations.map((rec) => (
-                        <Card key={rec.id} className="hover:shadow-lg transition-shadow">
-                            <CardContent className="p-6">
-                                <div className="flex justify-between items-start mb-3">
-                                    <div>
-                                        <p className="font-bold text-gray-800">{rec.display_name}</p>
-                                        <div className="flex gap-1 mt-1">
-                                            {[1, 2, 3, 4, 5].map((star) => (
-                                                <Star
-                                                    key={star}
-                                                    className={`w-4 h-4 ${
-                                                        star <= rec.rating
-                                                            ? 'fill-yellow-400 text-yellow-400'
-                                                            : 'text-gray-300'
-                                                    }`}
-                                                />
-                                            ))}
-                                        </div>
+                        <div key={rec.id} className="bg-white border border-slate-100 rounded-2xl p-6 hover:shadow-md transition-all duration-300 group">
+                            <div className="flex flex-col md:flex-row gap-4">
+                                <div className="flex-shrink-0">
+                                    <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 font-bold text-lg border border-slate-200">
+                                        {rec.display_name.charAt(0)}
                                     </div>
                                 </div>
-                                <p className="text-gray-700 leading-relaxed mb-3">{rec.comment}</p>
-                                <div className="flex justify-between items-center pt-3 border-t">
-                                    <p className="text-xs text-gray-400">
-                                        {new Date(rec.created_date).toLocaleDateString('he-IL')}
+                                <div className="flex-1 space-y-3">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <h4 className="font-bold text-slate-900 text-lg">{rec.display_name}</h4>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <div className="flex gap-0.5">
+                                                    {[1, 2, 3, 4, 5].map((star) => (
+                                                        <Star
+                                                            key={star}
+                                                            className={`w-4 h-4 ${
+                                                                star <= rec.rating
+                                                                    ? 'fill-amber-400 text-amber-400'
+                                                                    : 'text-slate-200'
+                                                            }`}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                <span className="text-xs text-slate-400 font-medium px-2 py-0.5 bg-slate-50 rounded-full">
+                                                    {new Date(rec.created_date).toLocaleDateString('he-IL')}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <p className="text-slate-600 leading-relaxed text-base bg-slate-50/50 p-4 rounded-xl border border-slate-100/50">
+                                        "{rec.comment}"
                                     </p>
+                                    
                                     {rec.allow_messages && (
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => {
-                                                if (!user) {
-                                                    base44.auth.redirectToLogin(window.location.href);
-                                                } else if (user.email !== rec.user_email) {
-                                                    setSelectedRecommendation(rec);
-                                                }
-                                            }}
-                                            disabled={user && user.email === rec.user_email}
-                                            className="text-purple-600 border-purple-300 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            <MessageCircle className="w-4 h-4 ml-2" />
-                                            שלח הודעה לממליץ
-                                        </Button>
+                                        <div className="flex justify-end pt-2">
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={() => {
+                                                    if (!user) {
+                                                        base44.auth.redirectToLogin(window.location.href);
+                                                    } else if (user.email !== rec.user_email) {
+                                                        setSelectedRecommendation(rec);
+                                                    }
+                                                }}
+                                                disabled={user && user.email === rec.user_email}
+                                                className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg group/btn"
+                                            >
+                                                <MessageCircle className="w-4 h-4 ml-2 transition-transform group-hover/btn:scale-110" />
+                                                שלח הודעה לממליץ
+                                            </Button>
+                                        </div>
                                     )}
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     ))}
                 </div>
             )}
