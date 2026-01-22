@@ -23,6 +23,19 @@ export default function HomePage() {
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
 
+    // Filter Logic for Local Discovery
+    const filteredBusinesses = useMemo(() => {
+        if (selectedCategories.length === 0) return businesses;
+        
+        if (selectedCategories.includes('all')) {
+            return [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        }
+
+        return businesses.filter(business => 
+            business.categories?.some(cat => selectedCategories.includes(cat))
+        ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+    }, [businesses, selectedCategories]);
+
     // Reset visible count when category changes
     useEffect(() => {
         setVisibleCount(10);
@@ -122,18 +135,7 @@ export default function HomePage() {
         fetchData();
     }, []);
 
-    // Filter Logic for Local Discovery
-    const filteredBusinesses = useMemo(() => {
-        if (selectedCategories.length === 0) return businesses;
-        
-        if (selectedCategories.includes('all')) {
-            return [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
-        }
 
-        return businesses.filter(business => 
-            business.categories?.some(cat => selectedCategories.includes(cat))
-        ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
-    }, [businesses, selectedCategories]);
 
     const handleCategoryToggle = (category) => {
         setSelectedCategories(prev => 
