@@ -1,7 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
-import { Resend } from 'npm:resend@3.2.0';
-
-const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
 // Mock Data
 const business = {
@@ -167,14 +164,19 @@ Deno.serve(async (req) => {
 
         for (const template of templates) {
             try {
-                const data = await resend.emails.send({
-                    from: "צוות פרסום המונים <info@pirsum-hamonim.com>",
+                const response = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                     to: targetEmail,
                     subject: `[בדיקה] ${template.name}: ${template.subject}`,
                     html: template.html,
+                    from_name: "צוות פרסום המונים",
                     reply_to: "info@pirsum-hamonim.com"
                 });
-                results.push({ name: template.name, status: "sent", id: data.id });
+                
+                if (response.data && response.data.success) {
+                    results.push({ name: template.name, status: "sent", id: response.data.messageId });
+                } else {
+                    throw new Error(response.data?.error || "Unknown error");
+                }
             } catch (err) {
                 console.error(`Failed to send ${template.name}`, err);
                 results.push({ name: template.name, status: "failed", error: err.message });
