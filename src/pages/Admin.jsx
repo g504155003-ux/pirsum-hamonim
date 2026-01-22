@@ -214,7 +214,7 @@ function AdminBusinessList({
                                                 <Badge key={idx} variant="outline" className="text-xs">{loc}</Badge>
                                             ))}
                                             {business.categories?.map((cat, idx) => (
-                                                <Badge key={idx} className="text-xs bg-purple-100 text-purple-700">{cat}</Badge>
+                                                <Badge key={idx} className="text-xs bg-teal-50 text-teal-700 border-teal-100 hover:bg-teal-100">{cat}</Badge>
                                             ))}
                                         </div>
                                         <p className="text-xs text-gray-500 mt-2">
@@ -235,7 +235,7 @@ function AdminBusinessList({
                                                 </div>
                                             )}
                                             {business.referral_source && (
-                                                <div className="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full font-semibold">
+                                                <div className="bg-slate-100 text-slate-700 text-xs px-3 py-1 rounded-full font-semibold border border-slate-200">
                                                     💬 {business.referral_source}
                                                 </div>
                                             )}
@@ -308,12 +308,12 @@ function AdminBusinessList({
                                             </div>
                                         )}
                                         
-                                        <div className="mt-3 p-3 rounded-lg bg-purple-50 border border-purple-200">
+                                        <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
                                             <div className="space-y-3">
                                                 <div className="flex items-center justify-between">
                                                     <div>
-                                                        <span className="font-semibold text-purple-800">מיילים חודש נוכחי: </span>
-                                                        <span className="text-lg font-bold text-purple-900">{business.current_month_recipients_count || 0}</span>
+                                                        <span className="font-semibold text-slate-700">מיילים חודש נוכחי: </span>
+                                                        <span className="text-lg font-bold text-slate-900">{business.current_month_recipients_count || 0}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <Button
@@ -346,8 +346,8 @@ function AdminBusinessList({
                                                 </div>
                                                 <div className="flex items-center justify-between">
                                                     <div>
-                                                        <span className="font-semibold text-purple-800">סה"כ היסטורי: </span>
-                                                        <span className="text-lg font-bold text-purple-900">{business.total_recipients_sent || 0}</span>
+                                                        <span className="font-semibold text-slate-700">סה"כ היסטורי: </span>
+                                                        <span className="text-lg font-bold text-slate-900">{business.total_recipients_sent || 0}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <Button
@@ -411,7 +411,7 @@ function AdminBusinessList({
                                                                         בקשת המלצה
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+                                                                    <span className="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border border-teal-100">
                                                                         מייל פרסומי
                                                                     </span>
                                                                 )}
@@ -1022,21 +1022,22 @@ export default function AdminPage() {
 <head>
     <meta charset="UTF-8">
     <title>טופס רישום עסק - פרסום המונים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
-        h1 { color: #8b5cf6; text-align: center; font-size: 28px; }
-        h2 { color: #4b5563; font-size: 20px; margin-top: 15px; }
-        h3 { color: #6b7280; font-size: 14px; margin: 10px 0 5px 0; }
-        .section { background: #f9fafb; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #e5e7eb; }
-        .field { margin: 8px 0; }
-        .field label { font-weight: bold; color: #374151; font-size: 12px; }
-        input[type="text"] { width: 100%; border: none; border-bottom: 1px solid #d1d5db; padding: 5px 0; background: transparent; font-size: 14px; }
-        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px; }
-        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .info-box { background: #ede9fe; border: 1px solid #8b5cf6; padding: 10px; margin: 10px 0; border-radius: 8px; font-size: 11px; }
-        .footer { text-align: center; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 11px; }
-        .required { color: #dc2626; }
-        .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+        body { font-family: 'Assistant', sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; color: #0f172a; }
+        h1 { color: #0f172a; text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 5px; }
+        h2 { color: #0d9488; font-size: 22px; margin-top: 20px; font-weight: 700; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        h3 { color: #334155; font-size: 15px; margin: 15px 0 8px 0; font-weight: 600; }
+        .section { background: #f8fafc; padding: 15px; margin: 15px 0; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .field { margin: 12px 0; }
+        .field label { font-weight: 700; color: #1e293b; font-size: 13px; display: block; margin-bottom: 4px; }
+        input[type="text"] { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: white; font-size: 14px; font-family: 'Assistant', sans-serif; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 5px; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .info-box { background: #f0fdfa; border: 1px solid #0d9488; padding: 15px; margin: 15px 0; border-radius: 12px; font-size: 12px; color: #134e4a; }
+        .footer { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }
+        .required { color: #ef4444; }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
     </style>
 </head>
 <body>
@@ -1797,7 +1798,7 @@ export default function AdminPage() {
                         <div className="mt-6 flex justify-center gap-3 no-print">
                             <Button 
                                 onClick={() => window.print()}
-                                className="bg-purple-600 hover:bg-purple-700"
+                                className="bg-slate-900 hover:bg-slate-800 text-white"
                             >
                                 <Printer className="w-5 h-5 ml-2" />
                                 הדפס טופס
