@@ -609,13 +609,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     )}
                     
                     {showHelpRequest && (
-                        <Card className="mb-6 border-2 border-purple-300">
+                        <Card className="mb-6 border-2 border-teal-200 bg-teal-50 rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <PhoneCall className="w-6 h-6 text-purple-600" />
+                                <CardTitle className="flex items-center gap-2 text-teal-900">
+                                    <div className="bg-white p-2 rounded-full shadow-sm">
+                                        <PhoneCall className="w-5 h-5 text-teal-600" />
+                                    </div>
                                     בקשה לעזרה טלפונית
                                 </CardTitle>
-                                <CardDescription>מלאו את הפרטים ונחזור אליכם בזמן המבוקש</CardDescription>
+                                <CardDescription className="text-teal-700">מלאו את הפרטים ונחזור אליכם בזמן המבוקש</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <form onSubmit={handleHelpRequestSubmit} className="space-y-4">
@@ -715,7 +717,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <Button
                                             type="submit"
                                             disabled={isSubmittingHelp}
-                                            className="flex-1 bg-purple-600 hover:bg-purple-700"
+                                            className="flex-1 bg-teal-600 hover:bg-teal-700 text-white rounded-xl"
                                         >
                                             {isSubmittingHelp ? (
                                                 <>
@@ -771,19 +773,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     </div>
                     
                     {/* אינדיקטור התקדמות */}
-                    <div className="mt-4 bg-purple-50 rounded-lg p-4">
+                    <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4">
                         <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm font-semibold text-purple-800">התקדמות מילוי הטופס</span>
-                            <span className="text-sm font-bold text-purple-600">{progress}%</span>
+                            <span className="text-sm font-bold text-slate-700">התקדמות מילוי הטופס</span>
+                            <span className="text-sm font-bold text-teal-600">{progress}%</span>
                         </div>
-                        <div className="w-full bg-purple-200 rounded-full h-3">
+                        <div className="w-full bg-slate-200 rounded-full h-3">
                             <div 
-                                className="bg-gradient-to-r from-purple-500 to-purple-600 h-3 rounded-full transition-all duration-500"
+                                className="bg-teal-600 h-3 rounded-full transition-all duration-500 shadow-sm"
                                 style={{ width: `${progress}%` }}
                             />
                         </div>
                         {progress === 100 && (
-                            <p className="text-xs text-green-600 font-semibold mt-2 flex items-center gap-1">
+                            <p className="text-xs text-teal-700 font-bold mt-2 flex items-center gap-1">
                                 <CheckCircle className="w-4 h-4" />
                                 מעולה! כל השדות מולאו
                             </p>
@@ -807,10 +809,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* ריבוע 1: פרטי העסק הבסיסיים */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Building2 className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Building2 className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>פרטי העסק הבסיסיים</CardTitle>
                         </div>
                         <CardDescription>שם העסק ותיאוריו</CardDescription>
@@ -913,10 +917,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 2: מיקומים - NEW VERSION */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <MapPinned className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <MapPinned className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>מיקומים - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -951,10 +957,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 3: כתובות העסק */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <MapPin className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <MapPin className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>כתובות העסק - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -994,7 +1002,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         {formData.addresses.map((address, index) => (
                                             <div key={index} className="border rounded-lg p-4 bg-gray-50">
                                                 <div className="flex items-start gap-3">
-                                                    <MapPin className="w-5 h-5 text-purple-600 mt-2 flex-shrink-0" />
+                                                    <MapPin className="w-5 h-5 text-teal-600 mt-2 flex-shrink-0" />
                                                     <div className="flex-1 space-y-3">
                                                         <div>
                                                             <Label className="text-sm">עיר</Label>
@@ -1062,10 +1070,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 4: קטגוריות */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Tag className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Tag className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>קטגוריות - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1147,10 +1157,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 5: תמונות העסק */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <ImageIcon className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <ImageIcon className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>תמונות העסק - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1194,10 +1206,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 5.5: קבצי PDF */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <FileText className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>קטלוגים וספרים (PDF) - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1279,10 +1293,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 5.7: תמונה זמנית */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <ImageIcon className="w-5 h-5 text-orange-600" />
+                            <div className="bg-orange-50 p-2 rounded-lg">
+                                <ImageIcon className="w-5 h-5 text-orange-600" />
+                            </div>
                             <CardTitle>תמונה זמנית למבצע/הודעה - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1425,10 +1441,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* ריבוע 6: פרטי התקשרות */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Phone className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Phone className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>פרטי התקשרות - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1506,10 +1524,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Card>
 
                 {/* שדה מקור הגעה - לא חובה */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Info className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Info className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>נשמח לדעת איך הגעת למיזם - לא חובה</CardTitle>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -1560,10 +1580,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 
                 {/* כפתורי שמירה */}
                 <div className="flex gap-4">
-                    {onCancel && <Button type="button" variant="outline" onClick={onCancel} className="w-full">ביטול</Button>}
-                    <Button type="submit" disabled={isLoading || isUploading} className="w-full">
-                        {isLoading ? <Loader2 className="animate-spin" /> : (submitButtonText || (business ? 'שמור שינויים' : 'שלח לאישור'))}
-                    </Button>
+                {onCancel && <Button type="button" variant="outline" onClick={onCancel} className="w-full rounded-xl">ביטול</Button>}
+                <Button type="submit" disabled={isLoading || isUploading} className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-lg shadow-slate-900/10 font-bold">
+                    {isLoading ? <Loader2 className="animate-spin" /> : (submitButtonText || (business ? 'שמור שינויים' : 'שלח לאישור'))}
+                </Button>
                 </div>
             </form>
         </div>
