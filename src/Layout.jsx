@@ -325,18 +325,9 @@ export default function Layout({ children }) {
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
         <main className="flex-grow">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="min-h-full"
-            >
+            <div className="min-h-full">
               {children}
-            </motion.div>
-          </AnimatePresence>
+            </div>
         </main>
         
         <footer className="bg-slate-900 text-white py-12 mt-auto pb-24 md:pb-12">
