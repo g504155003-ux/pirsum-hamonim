@@ -4,16 +4,10 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        // אימות שרק מנהל יכול להריץ את הפונקציה
-        const user = await base44.auth.me();
-        if (user?.role !== 'admin') {
-            return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
-        }
-        
         const now = new Date();
         
-        // מצא כל העסקים עם תמונה זמנית שפגה תוקף
-        const allBusinesses = await base44.asServiceRole.entities.Business.list();
+        // מצא כל העסקים עם תמונה זמנית שפגה תוקף (מביא את כולם ומסנן - אופטימיזציה עתידית: סינון בצד השרת)
+        const allBusinesses = await base44.asServiceRole.entities.Business.list({ limit: 1000 }); 
         const expiredBusinesses = allBusinesses.filter(business => 
             business.temporary_image_url && 
             business.temporary_image_expiry_date && 
@@ -23,7 +17,7 @@ Deno.serve(async (req) => {
         let notificationsSent = 0;
         let imagesCleared = 0;
         
-        for (const business of expiredBusinesses) {
+        const processPromises = expiredBusinesses.map(async (business) => {
             // בדוק אם כבר נשלחה התראה ב-24 שעות האחרונות
             const lastNotification = business.temporary_image_last_notification_sent 
                 ? new Date(business.temporary_image_last_notification_sent) 
@@ -34,38 +28,34 @@ Deno.serve(async (req) => {
             
             if (shouldSendNotification && business.created_by) {
                 try {
-                    // שלח מייל לבעל העסק
-                    await base44.asServiceRole.integrations.Core.SendEmail({
+                    // שלח מייל לבעל העסק באמצעות הפונקציה החדשה והמעוצבת
+                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
                         subject: `⏰ התמונה הזמנית של העסק "${business.name}" הסתיימה`,
-                        body: `
-                            <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
-                                <h2 style="color: #f59e0b;">⏰ תזכורת - התמונה הזמנית הסתיימה</h2>
-                                <p>שלום,</p>
-                                <p>התמונה הזמנית של העסק שלך <strong>"${business.name}"</strong> הגיעה לתאריך התפוגה ולא מוצגת יותר בדף העסק.</p>
-                                
-                                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                                    <h3 style="color: #92400e; margin-top: 0;">רוצה להמשיך להציג את המבצע?</h3>
-                                    <p style="color: #78350f;">התמונה נשמרה בטופס העסק שלך ותוכל להפעיל אותה שוב או להעלות תמונה חדשה.</p>
-                                </div>
-                                
-                                <h3 style="color: #8b5cf6;">מה אפשר לעשות?</h3>
-                                <ul style="line-height: 2;">
-                                    <li>להפעיל שוב את אותה תמונה עם תקופה חדשה</li>
-                                    <li>להעלות תמונה חדשה למבצע אחר</li>
-                                    <li>להחליף את התמונה בתמונה מעודכנת</li>
-                                </ul>
-                                
-                                <div style="text-align: center; margin: 30px 0;">
-                                    <a href="${Deno.env.get('APP_URL') || 'https://pirsum-hamonim.com'}/Dashboard" style="background: #8b5cf6; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
-                                        עדכן תמונה זמנית
-                                    </a>
-                                </div>
-                                
-                                <p>בהצלחה,<br>צוות פרסום המונים</p>
+                        html: `
+                            <h1 style="color: #f59e0b; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">תזכורת: תוקף התמונה פג</h1>
+                            <p>שלום,</p>
+                            <p>התמונה הזמנית של העסק שלך <strong>"${business.name}"</strong> הגיעה לתאריך התפוגה ולא מוצגת יותר בדף העסק.</p>
+                            
+                            <div style="padding: 20px; border-radius: 12px; margin: 24px 0; border-right: 4px solid #f59e0b; background-color: #fffbeb;">
+                                <h3 style="color: #92400e; margin: 0 0 5px 0;">רוצה להמשיך להציג את המבצע?</h3>
+                                <p style="color: #78350f; margin: 0;">התמונה נשמרה בטופס העסק שלך ותוכל להפעיל אותה שוב או להעלות תמונה חדשה.</p>
+                            </div>
+                            
+                            <h3 style="color: #0f172a; margin-top: 24px;">מה אפשר לעשות?</h3>
+                            <ul style="line-height: 1.8; color: #334155;">
+                                <li>להפעיל שוב את אותה תמונה עם תקופה חדשה</li>
+                                <li>להעלות תמונה חדשה למבצע אחר</li>
+                                <li>להחליף את התמונה בתמונה מעודכנת</li>
+                            </ul>
+                            
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
+                                    עדכן תמונה זמנית
+                                </a>
                             </div>
                         `,
-                        from_name: 'פרסום המונים - תזכורת אוטומטית'
+                        from_name: 'פרסום המונים'
                     });
                     
                     // עדכן שההתראה נשלחה
@@ -88,7 +78,9 @@ Deno.serve(async (req) => {
                 });
                 imagesCleared++;
             }
-        }
+        });
+
+        await Promise.all(processPromises);
         
         return Response.json({
             success: true,
