@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Business } from '@/entities/Business';
 import BusinessForm from '@/components/BusinessForm';
 import PromotionSender from '@/components/PromotionSender';
@@ -99,68 +100,48 @@ const StatusBadge = ({ business }) => {
 };
 
 export default function Dashboard() {
-    const [user, setUser] = useState(null);
-    const [businesses, setBusinesses] = useState([]);
-    const [draftBusiness, setDraftBusiness] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState('');
+    const queryClient = useQueryClient();
     const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
 
-    const loadData = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            const currentUser = await base44.auth.me();
-            setUser(currentUser);
-            const userBusinesses = await base44.entities.Business.filter({ owner_email: currentUser.email }, '-created_date');
-            const businessesArray = Array.isArray(userBusinesses) ? userBusinesses : [];
-            
-            const foundDraft = businessesArray.find(b => 
-                !b.is_active && (b.current_month_recipients_count || 0) < 7
-            );
-            
-            setDraftBusiness(foundDraft || null);
-            const otherBusinesses = businessesArray.filter(b => b.id !== (foundDraft ? foundDraft.id : null));
-            setBusinesses(otherBusinesses);
-            
-            if (businessesArray.length === 0) {
-                setShowNewBusinessWizard(true);
-            }
-        } catch (err) {
-            console.error("Authentication error:", err);
-            setError('authentication_required');
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+    const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
+        queryKey: ['currentUser'],
+        queryFn: () => base44.auth.me(),
+        retry: false
+    });
+
+    const { data: userBusinessesData, isLoading: isBusinessesLoading, refetch: refetchBusinesses } = useQuery({
+        queryKey: ['userBusinesses', user?.email],
+        queryFn: () => base44.entities.Business.filter({ owner_email: user.email }, '-created_date'),
+        enabled: !!user?.email
+    });
+
+    const isLoading = isUserLoading || (!!user && isBusinessesLoading);
+    const error = userError ? 'authentication_required' : '';
+
+    const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
+    const draftBusiness = businessesArray.find(b => !b.is_active && (b.current_month_recipients_count || 0) < 7) || null;
+    const businesses = businessesArray.filter(b => b.id !== (draftBusiness ? draftBusiness.id : null));
 
     useEffect(() => {
-        loadData();
-    }, [loadData]);
+        if (!isLoading && !error && businessesArray.length === 0) {
+            setShowNewBusinessWizard(true);
+        }
+    }, [isLoading, error, businessesArray.length]);
 
     const handleBusinessSaved = (savedBusiness) => {
+        queryClient.invalidateQueries(['userBusinesses']);
         if ((savedBusiness.current_month_recipients_count || 0) >= 7 || savedBusiness.is_active) { 
-            setDraftBusiness(null);
             setShowNewBusinessWizard(false);
-            setBusinesses(prevBusinesses => {
-                const index = prevBusinesses.findIndex(b => b.id === savedBusiness.id);
-                if (index > -1) {
-                    return prevBusinesses.map(b => b.id === savedBusiness.id ? savedBusiness : b);
-                } else {
-                    return [savedBusiness, ...prevBusinesses];
-                }
-            });
-        } else {
-            setDraftBusiness(savedBusiness);
         }
     };
 
     const handleDeactivateBusiness = async (businessId) => {
         try {
             await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
-            await loadData();
+            queryClient.invalidateQueries(['userBusinesses']);
         } catch (error) {
             console.error("Failed to deactivate business:", error);
             alert("שגיאה בהסרת העסק מהפרסום.");
@@ -170,7 +151,7 @@ export default function Dashboard() {
     const handleDeleteBusiness = async (businessId) => {
         try {
             await base44.entities.Business.delete(businessId);
-            await loadData();
+            queryClient.invalidateQueries(['userBusinesses']);
         } catch (error) {
             console.error("Failed to delete business:", error);
             alert("שגיאה במחיקת העסק.");
