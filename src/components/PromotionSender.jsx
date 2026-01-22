@@ -705,21 +705,20 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     };
 
     return (
-        <Card className="card-modern border-0 shadow-xl overflow-hidden bg-white">
-            <div className="h-2 bg-gradient-to-r from-purple-500 to-indigo-600"></div>
-            <CardHeader className="text-right pb-6 bg-slate-50/50">
+        <Card className="border border-slate-100 shadow-sm rounded-3xl overflow-hidden bg-white">
+            <CardHeader className="border-b border-slate-100 pb-6 bg-slate-50/30">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div className="bg-purple-100 p-3 rounded-2xl">
-                        <Send className="w-6 h-6 text-purple-600" />
+                    <div className="bg-teal-50 p-3 rounded-2xl">
+                        <Send className="w-6 h-6 text-teal-600" />
                     </div>
                     <div className="flex-1 text-right">
-                        <CardTitle className="text-2xl font-black text-slate-800 mb-2">
+                        <CardTitle className="text-2xl font-black text-slate-900 mb-2">
                             {isNewBusiness ? 'שלב הפרסום הראשוני' : 'מערכת הפרסום והקידום'}
                         </CardTitle>
-                        <CardDescription className="text-base text-slate-500">
+                        <CardDescription className="text-base text-slate-500 font-medium">
                             {isNewBusiness 
-                                ? `הזן כתובות מייל (נדרשות ${MINIMUM_RECIPIENTS} סה"כ) - המערכת שומרת את ההתקדמות אוטומטית`
-                                : 'בחר את סוג המייל ושלח לאנשי קשר כדי לקדם את העסק שלך'
+                                ? `הזן ${MINIMUM_RECIPIENTS} כתובות מייל - המערכת שומרת אוטומטית`
+                                : 'שלח לאנשי קשר כדי לקדם את העסק'
                             }
                         </CardDescription>
                     </div>
@@ -727,37 +726,37 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             </CardHeader>
             <CardContent className="space-y-8 p-6 md:p-8">
                 {!isNewBusiness && business?.is_active && (
-                    <div className="bg-white border-2 border-purple-200 rounded-xl p-4 mb-4">
-                        <Label className="text-sm font-semibold text-gray-700 mb-3 block text-right">בחר סוג מייל לשליחה:</Label>
-                        <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
+                        <Label className="text-sm font-bold text-slate-900 mb-4 block text-right">בחר סוג מייל לשליחה:</Label>
+                        <div className="grid grid-cols-2 gap-4">
                             <button
                                 type="button"
                                 onClick={() => setEmailType('promotion')}
-                                className={`p-4 rounded-lg border-2 transition-all ${
+                                className={`p-4 rounded-xl border-2 transition-all duration-200 ${
                                     emailType === 'promotion'
-                                        ? 'border-purple-500 bg-purple-50 shadow-md'
-                                        : 'border-gray-200 bg-white hover:border-purple-300'
+                                        ? 'border-teal-500 bg-white shadow-md ring-2 ring-teal-500/20'
+                                        : 'border-transparent bg-white hover:border-slate-200 shadow-sm'
                                 }`}
                             >
                                 <div className="text-center">
-                                    <div className="text-2xl mb-2">📢</div>
-                                    <div className="font-bold text-gray-800">מייל פרסומי</div>
-                                    <div className="text-xs text-gray-600 mt-1">הצג את העסק לאנשי קשר</div>
+                                    <div className="text-3xl mb-3">📢</div>
+                                    <div className="font-bold text-slate-900">מייל פרסומי</div>
+                                    <div className="text-xs text-slate-500 mt-1">הצג את העסק לאנשי קשר</div>
                                 </div>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setEmailType('recommendation')}
-                                className={`p-4 rounded-lg border-2 transition-all ${
+                                className={`p-4 rounded-xl border-2 transition-all duration-200 ${
                                     emailType === 'recommendation'
-                                        ? 'border-purple-500 bg-purple-50 shadow-md'
-                                        : 'border-gray-200 bg-white hover:border-purple-300'
+                                        ? 'border-yellow-500 bg-white shadow-md ring-2 ring-yellow-500/20'
+                                        : 'border-transparent bg-white hover:border-slate-200 shadow-sm'
                                 }`}
                             >
                                 <div className="text-center">
-                                    <div className="text-2xl mb-2">⭐</div>
-                                    <div className="font-bold text-gray-800">בקשת המלצה</div>
-                                    <div className="text-xs text-gray-600 mt-1">בקש המלצה מלקוחות</div>
+                                    <div className="text-3xl mb-3">⭐</div>
+                                    <div className="font-bold text-slate-900">בקשת המלצה</div>
+                                    <div className="text-xs text-slate-500 mt-1">בקש המלצה מלקוחות</div>
                                 </div>
                             </button>
                         </div>
@@ -766,46 +765,52 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 
                 {!isNewBusiness && business && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border-2 border-purple-200">
-                            <div className="flex items-center gap-2 mb-2 justify-end">
-                                <p className="text-sm font-semibold text-purple-900">זיכויים החודש</p>
-                                <CheckCircle className="w-5 h-5 text-purple-600" />
+                        <div className="bg-teal-50/50 p-6 rounded-2xl border border-teal-100">
+                            <div className="flex items-center gap-2 mb-3 justify-end">
+                                <p className="text-sm font-bold text-teal-900">זיכויים החודש</p>
+                                <div className="bg-teal-100 p-1.5 rounded-lg">
+                                    <CheckCircle className="w-4 h-4 text-teal-600" />
+                                </div>
                             </div>
-                            <p className="text-3xl font-bold text-purple-600 text-right">{currentCredits}</p>
+                            <p className="text-4xl font-black text-teal-700 text-right">{currentCredits}</p>
                             {remainingForMonth > 0 && (
-                                <p className="text-xs text-purple-700 mt-1 text-right">נותרו עוד {remainingForMonth}</p>
+                                <p className="text-xs font-medium text-teal-600 mt-2 text-right">חסרים {remainingForMonth} להפעלה</p>
                             )}
                         </div>
 
-                        <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl border-2 border-blue-200">
-                            <div className="flex items-center gap-2 mb-2 justify-end">
-                                <p className="text-sm font-semibold text-blue-900">נמענים שמורים</p>
-                                <Users className="w-5 h-5 text-blue-600" />
+                        <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
+                            <div className="flex items-center gap-2 mb-3 justify-end">
+                                <p className="text-sm font-bold text-blue-900">נמענים שמורים</p>
+                                <div className="bg-blue-100 p-1.5 rounded-lg">
+                                    <Users className="w-4 h-4 text-blue-600" />
+                                </div>
                             </div>
-                            <p className="text-3xl font-bold text-blue-600 text-right">{savedCredits}</p>
-                            <p className="text-xs text-blue-700 mt-1 text-right">לחודש הבא</p>
+                            <p className="text-4xl font-black text-blue-700 text-right">{savedCredits}</p>
+                            <p className="text-xs font-medium text-blue-600 mt-2 text-right">לחודש הבא</p>
                         </div>
 
-                        <div className={`p-4 rounded-xl border-2 ${
+                        <div className={`p-6 rounded-2xl border ${
                             daysRemaining && daysRemaining <= 7 
-                                ? 'bg-gradient-to-br from-red-50 to-red-100 border-red-200' 
-                                : 'bg-gradient-to-br from-green-50 to-green-100 border-green-200'
+                                ? 'bg-red-50/50 border-red-100' 
+                                : 'bg-slate-50/50 border-slate-100'
                         }`}>
-                            <div className="flex items-center gap-2 mb-2 justify-end">
-                                <p className="text-sm font-semibold text-gray-900">סיום חודש</p>
-                                <Calendar className="w-5 h-5 text-gray-700" />
+                            <div className="flex items-center gap-2 mb-3 justify-end">
+                                <p className="text-sm font-bold text-slate-900">סיום חודש</p>
+                                <div className={`${daysRemaining <= 7 ? 'bg-red-100' : 'bg-slate-200'} p-1.5 rounded-lg`}>
+                                    <Calendar className={`w-4 h-4 ${daysRemaining <= 7 ? 'text-red-600' : 'text-slate-600'}`} />
+                                </div>
                             </div>
                             {monthEndDate && daysRemaining !== null ? (
                                 <>
-                                    <p className={`text-3xl font-bold text-right ${daysRemaining <= 7 ? 'text-red-600' : 'text-green-600'}`}>
-                                        {daysRemaining} ימים
+                                    <p className={`text-4xl font-black text-right ${daysRemaining <= 7 ? 'text-red-600' : 'text-slate-700'}`}>
+                                        {daysRemaining}
                                     </p>
-                                    <p className="text-xs text-gray-700 mt-1 text-right">
-                                        {format(monthEndDate, 'd בMMMM', { locale: he })}
+                                    <p className="text-xs font-medium text-slate-500 mt-2 text-right">
+                                        ימים נותרו
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-sm text-gray-600 text-right">טרם התחיל</p>
+                                <p className="text-xl font-bold text-slate-400 text-right mt-2">טרם התחיל</p>
                             )}
                         </div>
                     </div>
@@ -831,28 +836,28 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
                 {isNewBusiness && (
                     <>
-                        <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-300">
-                            <div className="flex items-center justify-between">
+                        <div className="bg-teal-50 border border-teal-100 p-6 rounded-2xl">
+                            <div className="flex items-center justify-between mb-4">
                                 <div className="text-right">
-                                    <p className="text-sm font-semibold text-purple-900 mb-1">התקדמות הרישום</p>
-                                    <p className="text-3xl font-bold text-purple-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
+                                    <p className="text-sm font-bold text-teal-900 mb-1">התקדמות הרישום</p>
+                                    <p className="text-3xl font-black text-teal-600">{currentCredits} / {MINIMUM_RECIPIENTS}</p>
                                 </div>
                                 <div className="text-left">
                                     {currentCredits >= MINIMUM_RECIPIENTS ? (
-                                        <div className="flex items-center gap-2 text-green-600">
-                                            <CheckCircle className="w-8 h-8" />
-                                            <span className="font-bold">מוכן לאישור!</span>
+                                        <div className="flex items-center gap-2 text-green-600 bg-green-100 px-4 py-2 rounded-xl">
+                                            <CheckCircle className="w-6 h-6" />
+                                            <span className="font-bold text-sm">מוכן לאישור!</span>
                                         </div>
                                     ) : (
-                                        <p className="text-purple-700 font-semibold">
-                                            נותרו עוד {MINIMUM_RECIPIENTS - currentCredits} מיילים
-                                        </p>
+                                        <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-200 border-0 px-3 py-1.5 text-sm">
+                                            נותרו עוד {MINIMUM_RECIPIENTS - currentCredits}
+                                        </Badge>
                                     )}
                                 </div>
                             </div>
-                            <div className="mt-4 bg-white/50 rounded-lg h-3 overflow-hidden">
+                            <div className="bg-white rounded-full h-4 overflow-hidden border border-teal-100">
                                 <div 
-                                    className="bg-gradient-to-r from-purple-500 to-purple-600 h-full transition-all duration-500"
+                                    className="bg-teal-500 h-full transition-all duration-700 ease-out rounded-full"
                                     style={{ width: `${Math.min((currentCredits / MINIMUM_RECIPIENTS) * 100, 100)}%` }}
                                 />
                             </div>
@@ -906,7 +911,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 <Button
                     variant="outline"
                     onClick={() => setShowEmailPreview(true)}
-                    className="w-full border-purple-300 text-purple-700 hover:bg-purple-50"
+                    className="w-full border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl h-12"
                 >
                     <Eye className="w-5 h-5 ml-2" />
                     תצוגה מקדימה של המייל {emailType === 'recommendation' ? 'לבקשת המלצה' : 'הפרסומי'}
@@ -1021,7 +1026,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                     <Button
                         type="submit"
                         disabled={isLoading || (!isNewBusiness && !business.is_active)}
-                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-6 text-lg rounded-xl shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:transform-none"
                     >
                         {isLoading ? (
                             <>
