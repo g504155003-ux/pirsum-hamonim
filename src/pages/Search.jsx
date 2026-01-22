@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { 
@@ -81,19 +82,50 @@ const BusinessListItem = ({ business, recommendationCount }) => {
 export default function SearchPage() {
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
-    const [businesses, setBusinesses] = useState([]);
     const [filteredBusinesses, setFilteredBusinesses] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
     const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
-    const [recommendationCounts, setRecommendationCounts] = useState({});
     
     // Filter States
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [selectedCity, setSelectedCity] = useState('all');
     const [minRating, setMinRating] = useState(0);
     const [onlyWithRecommendations, setOnlyWithRecommendations] = useState(false);
-    const [categories, setCategories] = useState([]);
-    const [cities, setCities] = useState([]);
+
+    // Fetch Data with React Query
+    const { data: businesses = [], isLoading: isBusinessesLoading } = useQuery({
+        queryKey: ['activeBusinessesSearch'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        staleTime: 1000 * 60 * 5,
+    });
+
+    const { data: allRecs = [], isLoading: isRecsLoading } = useQuery({
+        queryKey: ['approvedRecommendationsSearch'],
+        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true }),
+        staleTime: 1000 * 60 * 5,
+    });
+
+    const { data: categories = [] } = useQuery({
+        queryKey: ['categories'],
+        queryFn: () => base44.entities.Category.list(),
+        staleTime: 1000 * 60 * 60,
+    });
+
+    const { data: cities = [] } = useQuery({
+        queryKey: ['cities'],
+        queryFn: () => base44.entities.City.list(),
+        staleTime: 1000 * 60 * 60,
+    });
+
+    const isLoading = isBusinessesLoading || isRecsLoading;
+
+    // Process Recommendations
+    const recommendationCounts = useMemo(() => {
+        const counts = {};
+        allRecs.forEach(rec => {
+            counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
+        });
+        return counts;
+    }, [allRecs]);
 
     // Initialize from URL
     useEffect(() => {
@@ -106,37 +138,6 @@ export default function SearchPage() {
         if (cat) setSelectedCategory(cat);
         if (city) setSelectedCity(city);
     }, [location.search]);
-
-    // Fetch Data
-    useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                const [allBusinesses, allRecs, allCats, allCities] = await Promise.all([
-                    base44.entities.Business.filter({ is_active: true }),
-                    base44.entities.Recommendation.filter({ admin_approved: true }),
-                    base44.entities.Category.list(),
-                    base44.entities.City.list()
-                ]);
-
-                // Process Recommendations
-                const counts = {};
-                allRecs.forEach(rec => {
-                    counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
-                });
-                setRecommendationCounts(counts);
-
-                setBusinesses(allBusinesses || []);
-                setCategories(allCats || []);
-                setCities(allCities || []);
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchData();
-    }, []);
 
     // Filter Logic
     useEffect(() => {

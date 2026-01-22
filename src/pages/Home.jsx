@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
@@ -14,14 +15,72 @@ import { createPageUrl } from '@/utils';
 
 export default function HomePage() {
     const navigate = useNavigate();
-    const [businesses, setBusinesses] = useState([]);
-    const [allRecommendations, setAllRecommendations] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
     const [selectedCategories, setSelectedCategories] = useState([]);
-    const [allCategories, setAllCategories] = useState([]);
-    const [recommendationCounts, setRecommendationCounts] = useState({});
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
+
+    // Fetch Data with React Query
+    const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
+        queryKey: ['activeBusinesses'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    });
+
+    const { data: allRecommendations = [], isLoading: isRecsLoading } = useQuery({
+        queryKey: ['approvedRecommendations'],
+        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }),
+        staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    });
+
+    const isLoading = isBusinessesLoading || isRecsLoading;
+
+    // Process Data
+    const { businesses, recommendationCounts, allCategories } = useMemo(() => {
+        const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
+            .filter(b => b && typeof b === 'object');
+        
+        const safeRecs = Array.isArray(allRecommendations) ? allRecommendations : [];
+
+        // Logic to check if business is currently promoted/active based on subscription
+        const isBusinessActiveSubscription = (business) => {
+            if (!business.is_active) return false;
+            if (!business.current_month_start_date) {
+                 // Manual approval without start date
+                return (business.total_recipients_sent || 0) > 0;
+            }
+            const monthStart = new Date(business.current_month_start_date);
+            const savedRecipients = business.saved_recipients_for_next_month || 0;
+            const extraDays = Math.floor(savedRecipients / 7) * 30;
+            const monthEnd = addDays(monthStart, 30 + extraDays);
+            return differenceInDays(monthEnd, new Date()) > 0;
+        };
+
+        const validBusinesses = safeActiveBusinesses.filter(isBusinessActiveSubscription);
+        
+        // Recommendation counts
+        const counts = {};
+        safeRecs.forEach(rec => {
+            if (rec && rec.business_id) {
+                counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
+            }
+        });
+
+        // Extract Categories
+        const businessCategories = new Set();
+        validBusinesses.forEach(business => {
+            if (business && Array.isArray(business.categories)) {
+                business.categories.forEach(c => {
+                    if (typeof c === 'string' && c.trim()) businessCategories.add(c.trim());
+                });
+            }
+        });
+
+        return {
+            businesses: validBusinesses,
+            recommendationCounts: counts,
+            allCategories: Array.from(businessCategories).sort()
+        };
+    }, [activeBusinesses, allRecommendations]);
 
     // Filter Logic for Local Discovery
     const filteredBusinesses = useMemo(() => {
@@ -70,70 +129,6 @@ export default function HomePage() {
             navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(q)}`, { replace: true });
         }
     }, [window.location.search, navigate]);
-
-    // Fetch Data
-    useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                // Fetch active businesses and approved recommendations
-                const [activeBusinesses, recs] = await Promise.all([
-                    base44.entities.Business.filter({ is_active: true }).catch(() => []),
-                    base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }).catch(() => [])
-                ]);
-                
-                const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
-                    .filter(b => b && typeof b === 'object');
-                
-                const safeRecs = Array.isArray(recs) ? recs : [];
-                setAllRecommendations(safeRecs);
-
-                // Logic to check if business is currently promoted/active based on subscription
-                const isBusinessActiveSubscription = (business) => {
-                    if (!business.is_active) return false;
-                    if (!business.current_month_start_date) {
-                         // Manual approval without start date
-                        return (business.total_recipients_sent || 0) > 0;
-                    }
-                    const monthStart = new Date(business.current_month_start_date);
-                    const savedRecipients = business.saved_recipients_for_next_month || 0;
-                    const extraDays = Math.floor(savedRecipients / 7) * 30;
-                    const monthEnd = addDays(monthStart, 30 + extraDays);
-                    return differenceInDays(monthEnd, new Date()) > 0;
-                };
-
-                const validBusinesses = safeActiveBusinesses.filter(isBusinessActiveSubscription);
-                
-                // Recommendation counts
-                const counts = {};
-                safeRecs.forEach(rec => {
-                    if (rec && rec.business_id) {
-                        counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
-                    }
-                });
-                setRecommendationCounts(counts);
-                setBusinesses(validBusinesses);
-
-                // Extract Categories
-                const businessCategories = new Set();
-                validBusinesses.forEach(business => {
-                    if (business && Array.isArray(business.categories)) {
-                        business.categories.forEach(c => {
-                            if (typeof c === 'string' && c.trim()) businessCategories.add(c.trim());
-                        });
-                    }
-                });
-                setAllCategories(Array.from(businessCategories).sort());
-
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchData();
-    }, []);
 
 
 
