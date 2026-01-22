@@ -320,22 +320,22 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 to: newBusiness.owner_email,
                 subject: `🎉 העסק שלך "${newBusiness.name}" נוצר בהצלחה בפרסום המונים!`,
                 html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #10b981;">העסק שלך נוצר!</h2>
+                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #0f172a;">העסק שלך נוצר!</h2>
                         <p>שלום,</p>
                         <p>ברכות! צוות "פרסום המונים" יצר עבורך את העסק <strong>"${newBusiness.name}"</strong> באתר.</p>
                         
-                        <div style="background-color: #dbeafe; border: 2px solid #3b82f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #1e40af; margin-top: 0;">📋 העסק ממתין לאישור</h3>
-                            <p style="color: #1e3a8a;">העסק שלך נוצר ונמצא בתהליך אישור. לאחר שהמנהל יאשר אותו, הוא יעלה לאתר ויהיה גלוי לכל המבקרים.</p>
+                        <div style="background-color: #f1f5f9; border: 2px solid #0f172a; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #0f172a; margin-top: 0;">📋 העסק ממתין לאישור</h3>
+                            <p style="color: #334155;">העסק שלך נוצר ונמצא בתהליך אישור. לאחר שהמנהל יאשר אותו, הוא יעלה לאתר ויהיה גלוי לכל המבקרים.</p>
                         </div>
                         
-                        <div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #065f46; margin-top: 0;">🎯 מה עושים עכשיו?</h3>
-                            <p style="font-size: 16px; color: #064e3b;">
+                        <div style="background-color: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <h3 style="color: #0f766e; margin-top: 0;">🎯 מה עושים עכשיו?</h3>
+                            <p style="font-size: 16px; color: #115e59;">
                                 תוכל להיכנס ללוח הבקרה האישי שלך באתר, שם תוכל:
                             </p>
-                            <ul style="color: #065f46; line-height: 2;">
+                            <ul style="color: #115e59; line-height: 2;">
                                 <li>✅ לצפות בפרטי העסק</li>
                                 <li>✅ לשלוח נמענים נוספים לפרסום (יעזור לך להגיע להפעלה מהירה יותר)</li>
                                 <li>✅ לערוך ולעדכן פרטים בעתיד</li>
@@ -343,7 +343,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                         </div>
                         
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
                                 כנס ללוח הבקרה שלך
                             </a>
                         </div>
@@ -368,7 +368,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                         <p><strong>נמענים ראשוניים:</strong> ${validRecipients.length > 0 ? validRecipients.length : 'אין'}</p>
                         <p>העסק ממתין לאישור סופי שלך כדי לעלות לאתר.</p>
                         <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Admin")}" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
+                            <a href="${window.location.origin}${createPageUrl("Admin")}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">
                                 לחץ כאן לאישור העסק
                             </a>
                         </div>
@@ -391,11 +391,13 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
         <div dir="rtl">
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* שדה מייל בעל העסק */}
-                <Card className="border-2 border-purple-300 bg-purple-50">
+                <Card className="border-2 border-slate-200 bg-slate-50 rounded-2xl">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Mail className="w-5 h-5 text-purple-600" />
-                            <CardTitle>מייל בעל העסק</CardTitle>
+                            <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                                <Mail className="w-5 h-5 text-slate-700" />
+                            </div>
+                            <CardTitle className="text-slate-900">מייל בעל העסק</CardTitle>
                         </div>
                         <CardDescription>הזן את כתובת המייל של בעל העסק - הוא יוכל לנהל את העסק דרך חשבונו</CardDescription>
                     </CardHeader>
@@ -419,10 +421,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* פרטי העסק הבסיסיים */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Building2 className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Building2 className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>פרטי העסק הבסיסיים</CardTitle>
                         </div>
                         <CardDescription>שם העסק ותיאוריו</CardDescription>
@@ -464,10 +468,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* מיקומים */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <MapPinned className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <MapPinned className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>מיקומים</CardTitle>
                         </div>
                         <CardDescription>בחר אזורים גיאוגרפיים או ערים ספציפיות שבהן העסק פועל</CardDescription>
@@ -489,10 +495,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* כתובות העסק */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <MapPin className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <MapPin className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>כתובות העסק</CardTitle>
                         </div>
                         <CardDescription>הוסף כתובות פיזיות של העסק</CardDescription>
@@ -574,10 +582,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* קטגוריות */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Tag className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Tag className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>קטגוריות</CardTitle>
                         </div>
                         <CardDescription>בחר את תחומי הפעילות של העסק</CardDescription>
@@ -646,10 +656,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* תמונות העסק */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <ImageIcon className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <ImageIcon className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>תמונות העסק</CardTitle>
                         </div>
                         <CardDescription>התמונה הראשונה היא התמונה הראשית שתוצג בכרטיס העסק</CardDescription>
@@ -677,10 +689,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* קבצי PDF */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <FileText className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>קטלוגים וספרים (PDF)</CardTitle>
                         </div>
                         <CardDescription>העלה עד 3 קבצי PDF (עד 15MB לקובץ)</CardDescription>
@@ -738,10 +752,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </Card>
 
                 {/* פרטי התקשרות */}
-                <Card>
+                <Card className="rounded-2xl shadow-sm border-slate-100">
                     <CardHeader>
                         <div className="flex items-center gap-2">
-                            <Phone className="w-5 h-5 text-purple-600" />
+                            <div className="bg-teal-50 p-2 rounded-lg">
+                                <Phone className="w-5 h-5 text-teal-600" />
+                            </div>
                             <CardTitle>פרטי התקשרות</CardTitle>
                         </div>
                         <CardDescription>מספרי טלפון, אתר אינטרנט ואפשרות קבלת פניות</CardDescription>
@@ -867,8 +883,8 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 
                 {/* כפתורי שמירה */}
                 <div className="flex gap-4">
-                    <Button type="button" variant="outline" onClick={onCancel} className="w-full">ביטול</Button>
-                    <Button type="submit" disabled={isLoading || isUploading} className="w-full bg-purple-600 hover:bg-purple-700">
+                    <Button type="button" variant="outline" onClick={onCancel} className="w-full rounded-xl">ביטול</Button>
+                    <Button type="submit" disabled={isLoading || isUploading} className="w-full bg-slate-900 hover:bg-slate-800 rounded-xl">
                         {isLoading ? (
                             <>
                                 <Loader2 className="animate-spin ml-2" />

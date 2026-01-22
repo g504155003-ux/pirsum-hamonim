@@ -79,27 +79,29 @@ export default function AdminPendingRecommendations() {
     }
 
     return (
-        <Card className="border-2 border-orange-300 bg-orange-50">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                    <Star className="w-6 h-6 text-orange-600" />
+        <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+            <CardHeader className="bg-orange-50 border-b border-orange-100 pb-4">
+                <CardTitle className="flex items-center gap-3 text-orange-900">
+                    <div className="bg-white p-2 rounded-lg border border-orange-100 shadow-sm">
+                        <Star className="w-5 h-5 text-orange-500 fill-orange-500" />
+                    </div>
                     המלצות ממתינות לאישור מנהל ({pendingRecommendations.length})
                 </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
                 <div className="space-y-4">
                     {pendingRecommendations.map((rec) => (
-                        <div key={rec.id} className="bg-white p-4 rounded-lg border shadow-sm">
+                        <div key={rec.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
                             <div className="flex justify-between items-start mb-3">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-2 mb-2">
-                                        <Badge className="bg-purple-100 text-purple-700">
+                                        <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-200">
                                             {rec.business_name}
                                         </Badge>
-                                        <span className="text-sm text-gray-500">
+                                        <span className="text-sm text-slate-500">
                                             מאת: {rec.display_name}
                                         </span>
-                                        <Badge className="bg-green-100 text-green-700">
+                                        <Badge className="bg-green-50 text-green-700 border-green-100 hover:bg-green-100">
                                             אושר ע"י בעל העסק
                                         </Badge>
                                     </div>
@@ -109,8 +111,8 @@ export default function AdminPendingRecommendations() {
                                                 key={star}
                                                 className={`w-4 h-4 ${
                                                     star <= rec.rating
-                                                        ? 'fill-yellow-400 text-yellow-400'
-                                                        : 'text-gray-300'
+                                                        ? 'fill-amber-400 text-amber-400'
+                                                        : 'text-slate-200'
                                                 }`}
                                             />
                                         ))}

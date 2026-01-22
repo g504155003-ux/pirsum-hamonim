@@ -34,8 +34,8 @@ export default function AdminInviteSender() {
                 to: invite.email,
                 subject: `${invite.business_name} - פנייה מצוות פרסום המונים`,
                 html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #e5e7eb; border-radius: 8px;">
-                        <h2 style="color: #1f2937; margin-top: 0; border-bottom: 2px solid #8b5cf6; padding-bottom: 10px;">
+                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #e5e7eb; border-radius: 12px;">
+                        <h2 style="color: #0f172a; margin-top: 0; border-bottom: 2px solid #0d9488; padding-bottom: 10px;">
                             שלום ${invite.business_name},
                         </h2>
                         
@@ -57,39 +57,39 @@ export default function AdminInviteSender() {
                             <strong>המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.</strong>
                         </p>
                         
-                        <div style="background: #f0f9ff; border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                            <h3 style="color: #1e40af; margin-top: 0; font-size: 18px;">💡 מהו פרסום המונים?</h3>
-                            <p style="color: #1e3a8a; font-size: 15px; line-height: 1.7; margin: 10px 0;">
+                        <div style="background: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 25px 0;">
+                            <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">💡 מהו פרסום המונים?</h3>
+                            <p style="color: #115e59; font-size: 15px; line-height: 1.7; margin: 10px 0;">
                                 פרסום המונים היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
                                 אתם שולחים פרסום ל-7 אנשי קשר בחודש, ובתמורה - העסק שלכם מוצג באתר ומקבל חשיפה רחבה.
                             </p>
-                            <p style="color: #1e3a8a; font-size: 15px; line-height: 1.7; margin: 10px 0;">
+                            <p style="color: #115e59; font-size: 15px; line-height: 1.7; margin: 10px 0;">
                                 <strong>כך המיזם מקדם את העסק שלכם:</strong>
                             </p>
-                            <ul style="color: #1e3a8a; font-size: 14px; padding-right: 20px; margin: 10px 0;">
+                            <ul style="color: #115e59; font-size: 14px; padding-right: 20px; margin: 10px 0;">
                                 <li style="margin-bottom: 8px;">דף עסק מעוצב ומפורט באתר</li>
                                 <li style="margin-bottom: 8px;">חשיפה לקהל היעד הרלוונטי</li>
                                 <li style="margin-bottom: 8px;">אפשרות קבלת פניות ישירות מלקוחות</li>
                                 <li style="margin-bottom: 8px;">עלות מינימלית (רק 13₪ לחודש לאחר 3 חודשים חינם)</li>
                             </ul>
                             <div style="text-align: center; margin-top: 15px;">
-                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 16px;">
+                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 16px;">
                                     הצטרפו עכשיו בחינם! 🚀
                                 </a>
                             </div>
                         </div>
                         
-                        <p style="color: #6b7280; font-size: 15px; font-style: italic; background: #f9fafb; padding: 15px; border-right: 3px solid #8b5cf6; border-radius: 4px; margin: 20px 0;">
+                        <p style="color: #64748b; font-size: 15px; font-style: italic; background: #f8fafc; padding: 15px; border-right: 3px solid #0d9488; border-radius: 4px; margin: 20px 0;">
                             תודה מראש על כל תשובה שתסייע להצלחת המיזם ולשיפור השירות שלנו.
                         </p>
                         
-                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-                            <p style="color: #6b7280; font-size: 14px; margin: 0;">
+                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                            <p style="color: #64748b; font-size: 14px; margin: 0;">
                                 בברכה,<br>
-                                <strong style="color: #8b5cf6;">צוות פרסום המונים</strong>
+                                <strong style="color: #0d9488;">צוות פרסום המונים</strong>
                             </p>
-                            <p style="color: #9ca3af; font-size: 13px; margin-top: 10px;">
-                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #8b5cf6; text-decoration: none;">אתר פרסום המונים</a>
+                            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">
+                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #0d9488; text-decoration: none;">אתר פרסום המונים</a>
                             </p>
                         </div>
                     </div>
@@ -202,8 +202,8 @@ export default function AdminInviteSender() {
                             <!-- תצוגת מסך מחשב -->
                             <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 700px; margin: 0 auto;">
                                 <!-- הדר עם תמונה -->
-                                <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%); padding: 50px 30px; text-align: center; position: relative;">
-                                    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); border-radius: 16px; padding: 30px 40px; display: inline-block; box-shadow: 0 8px 25px rgba(0,0,0,0.2); text-align: center;">
+                                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 50px 30px; text-align: center; position: relative; border-bottom: 4px solid #14b8a6;">
+                                    <div style="background: rgba(255,255,255,0.1); border-radius: 16px; padding: 30px 40px; display: inline-block; box-shadow: 0 8px 25px rgba(0,0,0,0.2); text-align: center; backdrop-filter: blur(10px);">
                                             <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68bc9c6dd094981d49282e0d/2d66c4ee2_-removebg-preview.png" alt="פרסום המונים" style="max-width: 400px; height: auto; display: block; margin: 0 auto;" />
                                             <p style="margin: 15px 0 0 0; font-size: 17px; color: white; font-weight: 600;">מאגר עסקים ונותני שירות למגזר החרדי</p>
                                         </div>
@@ -224,9 +224,9 @@ export default function AdminInviteSender() {
                                     </div>
                                     
                                     <!-- מה תקבלו - החלק המודגש -->
-                                    <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 3px solid #3b82f6; border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(59,130,246,0.15);">
-                                        <h3 style="color: #1e40af; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">✨ מה תקבלו?</h3>
-                                        <div style="color: #1e3a8a; font-size: 16px; line-height: 2;">
+                                    <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 3px solid #0d9488; border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);">
+                                        <h3 style="color: #0f766e; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">✨ מה תקבלו?</h3>
+                                        <div style="color: #115e59; font-size: 16px; line-height: 2;">
                                             <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
                                                 <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🎨</span>
                                                 <span><strong>דף עסק מעוצב באתר</strong> - פרופיל מקצועי המציג את העסק שלכם</span>
@@ -251,29 +251,29 @@ export default function AdminInviteSender() {
                                     </div>
                                     
                                     <!-- מה זה פרסום המונים -->
-                                    <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 20px; padding: 30px; margin: 30px 0; border: 3px solid #3b82f6; box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);">
-                                        <h3 style="color: #1e40af; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „פרסום המונים"?</h3>
-                                        <p style="color: #1e3a8a; font-size: 17px; line-height: 1.8; text-align: center; margin: 0;">
+                                    <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius: 20px; padding: 30px; margin: 30px 0; border: 3px solid #0d9488; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);">
+                                        <h3 style="color: #0f766e; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „פרסום המונים"?</h3>
+                                        <p style="color: #115e59; font-size: 17px; line-height: 1.8; text-align: center; margin: 0;">
                                             „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
                                             כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
                                         </p>
                                     </div>
                                     
                                     <!-- איך זה עובד -->
-                                    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);">
+                                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(15, 23, 42, 0.2); border-bottom: 4px solid #14b8a6;">
                                         <h3 style="color: white; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">💡 איך זה עובד?</h3>
                                         <div style="background: white; border-radius: 12px; padding: 20px;">
-                                            <ul style="color: #374151; padding-right: 20px; margin: 0; font-size: 16px; line-height: 2; list-style: none;">
+                                            <ul style="color: #334155; padding-right: 20px; margin: 0; font-size: 16px; line-height: 2; list-style: none;">
                                                 <li style="margin-bottom: 15px; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #8b5cf6; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
+                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
                                                     <span>אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
                                                 </li>
                                                 <li style="margin-bottom: 15px; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #8b5cf6; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
+                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
                                                     <span>דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
                                                 </li>
                                                 <li style="margin-bottom: 0; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #8b5cf6; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
+                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
                                                     <span>כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
                                                 </li>
                                             </ul>
@@ -287,14 +287,14 @@ export default function AdminInviteSender() {
                                     
                                     <!-- כפתור הצטרפות -->
                                     <div style="text-align: center; margin: 35px 0;">
-                                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%); color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: bold; font-size: 20px; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); transition: all 0.3s;">
+                                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: 800; font-size: 20px; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4); transition: all 0.3s;">
                                             הצטרפו עכשיו בחינם! 🎉
                                         </a>
                                     </div>
                                     
                                     <!-- כפתור צפייה בעסקים -->
                                     <div style="text-align: center; margin: 25px 0;">
-                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #3b82f6; color: #1e40af; padding: 15px 35px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);">
+                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="background: #f1f5f9; border: 2px solid #0f172a; color: #0f172a; padding: 15px 35px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 16px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.1);">
                                             👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
                                         </a>
                                     </div>
@@ -312,8 +312,8 @@ export default function AdminInviteSender() {
                             <div style="text-align: center; margin-top: 30px;">
                                 <p style="color: #9ca3af; font-size: 13px; margin: 0;">
                                     פרסום המונים - מאגר עסקים ונותני שירות למגזר החרדי<br>
-                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #8b5cf6; text-decoration: none;">קראו עוד</a> | 
-                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #8b5cf6; text-decoration: none;">צרו קשר</a>
+                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #0d9488; text-decoration: none;">קראו עוד</a> | 
+                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #0d9488; text-decoration: none;">צרו קשר</a>
                                 </p>
                             </div>
                         </div>
@@ -378,9 +378,11 @@ export default function AdminInviteSender() {
 
     return (
         <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                    <Mail className="w-6 h-6 text-purple-600" />
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
+                <CardTitle className="flex items-center gap-3 text-slate-900">
+                    <div className="bg-white p-2 rounded-lg border border-slate-100 shadow-sm">
+                        <Mail className="w-5 h-5 text-teal-600" />
+                    </div>
                     שליחת הזמנות לעסקים
                 </CardTitle>
                 <CardDescription>
@@ -471,7 +473,7 @@ export default function AdminInviteSender() {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3"
+                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow-lg shadow-slate-900/10"
                     >
                         {isLoading ? (
                             <>

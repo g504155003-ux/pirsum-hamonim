@@ -48,17 +48,17 @@ export default function AdminContactMessages() {
                 subject: `הודעה חדשה מלקוח פוטנציאלי - ${message.business_name}`,
                 html: `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #8b5cf6;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
+                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
                         <p>לקוח פוטנציאלי שלח אליך הודעה לגבי העסק שלך: <strong>${message.business_name}</strong></p>
                         <hr>
                         <p><strong>שם השולח:</strong> ${message.sender_name}</p>
                         <p><strong>אימייל השולח:</strong> ${message.sender_email}</p>
                         <p><strong>תוכן ההודעה:</strong></p>
-                        <div style="background-color: #f8f8f8; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0; color: #334155;">
                             ${message.message.replace(/\n/g, '<br>')}
                         </div>
                         <hr>
-                        <p>תוכל להשיב לשולח ישירות במייל: <a href="mailto:${message.sender_email}" style="color: #8b5cf6; text-decoration: none;">${message.sender_email}</a></p>
+                        <p>תוכל להשיב לשולח ישירות במייל: <a href="mailto:${message.sender_email}" style="color: #0d9488; text-decoration: none;">${message.sender_email}</a></p>
                         <p style="font-size: 12px; color: #666; margin-top: 20px;">💡 טיפ: לחיצה על "תשובה" תשלח את המייל ישירות ללקוח.</p>
                     </div>
                 `,
@@ -104,11 +104,13 @@ export default function AdminContactMessages() {
 
     return (
         <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                    <Mail className="w-6 h-6 text-purple-600" />
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
+                <CardTitle className="flex items-center gap-3 text-slate-900">
+                    <div className="bg-white p-2 rounded-lg border border-slate-100 shadow-sm">
+                        <Mail className="w-5 h-5 text-teal-600" />
+                    </div>
                     הודעות לעסקים ממתינות לאישור
-                    <Badge variant="secondary" className="text-lg">{messages.length}</Badge>
+                    <Badge variant="secondary" className="text-lg bg-teal-50 text-teal-700 hover:bg-teal-100">{messages.length}</Badge>
                 </CardTitle>
             </CardHeader>
             <CardContent>

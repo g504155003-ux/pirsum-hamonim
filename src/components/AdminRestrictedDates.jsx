@@ -182,23 +182,25 @@ export default function AdminRestrictedDates() {
     }
 
     return (
-        <Card className="card-modern">
-            <CardHeader className="text-right">
-                <CardTitle className="flex items-center gap-2 justify-end">
+        <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4 text-right">
+                <CardTitle className="flex items-center gap-3 justify-end text-slate-900">
                     לוח ימי איסור שליחה אוטומטית
-                    <Calendar className="w-6 h-6 text-purple-600" />
+                    <div className="bg-white p-2 rounded-lg border border-slate-100 shadow-sm">
+                        <Calendar className="w-5 h-5 text-teal-600" />
+                    </div>
                 </CardTitle>
                 <CardDescription className="text-right">
                     הגדר תאריכים בהם המערכת לא תשלח מיילי התראה אוטומטיים (שישי, שבת, חגים, ערבי חגים)
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="p-6 space-y-6">
                 {/* כפתורי הוספה מהירה */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <Button
                         onClick={addFridaysAndSaturdays}
                         disabled={isAdding}
-                        className="bg-blue-600 hover:bg-blue-700"
+                        className="bg-slate-900 hover:bg-slate-800 text-white shadow-md shadow-slate-900/10"
                     >
                         {isAdding ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Plus className="w-4 h-4 ml-2" />}
                         הוסף שישיים ושבתות (שנה קדימה)
@@ -207,7 +209,7 @@ export default function AdminRestrictedDates() {
                     <Button
                         onClick={addCommonHolidays2025}
                         disabled={isAdding}
-                        className="bg-purple-600 hover:bg-purple-700"
+                        className="bg-teal-600 hover:bg-teal-700 text-white shadow-md shadow-teal-600/10"
                     >
                         {isAdding ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Plus className="w-4 h-4 ml-2" />}
                         הוסף חגים עבריים (2025-2026)
@@ -265,14 +267,16 @@ export default function AdminRestrictedDates() {
                                 return (
                                     <div
                                         key={restrictedDate.id}
-                                        className={`flex items-center justify-between p-3 rounded-lg border ${
-                                            isPast ? 'bg-gray-100 border-gray-200' : 'bg-white border-gray-300'
+                                        className={`flex items-center justify-between p-3 rounded-xl border ${
+                                            isPast ? 'bg-slate-100 border-slate-200' : 'bg-white border-slate-200 shadow-sm'
                                         }`}
                                     >
                                         <div className="flex items-center gap-3">
-                                            <Calendar className={`w-5 h-5 ${isPast ? 'text-gray-400' : 'text-purple-600'}`} />
+                                            <div className={`p-2 rounded-lg ${isPast ? 'bg-slate-200' : 'bg-teal-50'}`}>
+                                                <Calendar className={`w-4 h-4 ${isPast ? 'text-slate-400' : 'text-teal-600'}`} />
+                                            </div>
                                             <div className="text-right">
-                                                <div className={`font-semibold ${isPast ? 'text-gray-500' : 'text-gray-800'}`}>
+                                                <div className={`font-bold ${isPast ? 'text-slate-500' : 'text-slate-900'}`}>
                                                     {format(date, 'd בMMMM yyyy', { locale: he })}
                                                 </div>
                                                 <div className={`text-sm ${isPast ? 'text-gray-400' : 'text-gray-600'}`}>

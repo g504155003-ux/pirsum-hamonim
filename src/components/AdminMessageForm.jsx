@@ -38,7 +38,7 @@ export default function AdminMessageForm({ business, onSent }) {
                 
                 <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
                 
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-bottom: 4px solid #14b8a6;">
                     <h3 style="color: white; margin-top: 0; display: flex; align-items: center; gap: 10px;">
                         <span style="font-size: 32px;">🚀</span>
                         <span>מה זה „פרסום המונים"?</span>
@@ -49,19 +49,19 @@ export default function AdminMessageForm({ business, onSent }) {
                     </p>
                 </div>
                 
-                <div style="background-color: #f0f7ff; padding: 20px; border-radius: 10px; border-right: 4px solid #667eea; margin: 20px 0;">
-                    <h3 style="color: #667eea; margin-top: 0;">💡 איך זה עובד?</h3>
+                <div style="background-color: #f0fdfa; padding: 20px; border-radius: 10px; border-right: 4px solid #0d9488; margin: 20px 0;">
+                    <h3 style="color: #0f766e; margin-top: 0;">💡 איך זה עובד?</h3>
                     <ul style="list-style: none; padding: 0; margin: 0;">
                         <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                             <span style="line-height: 1.6;">אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
                         </li>
                         <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                             <span style="line-height: 1.6;">דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
                         </li>
                         <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                            <span style="color: #667eea; font-size: 24px; line-height: 1;">✓</span>
+                            <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
                             <span style="line-height: 1.6;">כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
                         </li>
                     </ul>
@@ -112,7 +112,7 @@ export default function AdminMessageForm({ business, onSent }) {
             {status.message && (
                 <p className={`text-sm ${status.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{status.message}</p>
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800 rounded-xl" disabled={isLoading}>
                 {isLoading ? <Loader2 className="animate-spin" /> : 'שלח הודעה'}
             </Button>
         </form>
