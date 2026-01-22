@@ -35,11 +35,12 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
     <title>${subject}</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Heebo:wght@400;500;700;900&display=swap');
-        body { margin: 0; padding: 0; background-color: #f1f5f9; }
+        body { margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif; }
+        div, p, a, h1, h2, h3, h4, h5, h6, span { font-family: 'Heebo', 'Assistant', Arial, sans-serif; }
         a:hover { opacity: 0.9; }
     </style>
 </head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9;">
+<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
     <div style="${STYLES.container}">
         <div style="${STYLES.header}">
             <div style="${STYLES.logo}">פרסום המונים</div>

@@ -184,9 +184,25 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                     )}
                     
                     {/* Email Preview */}
-                    <div className="flex-1">
-                        <div dir="rtl" style={{ fontFamily: 'Arial, sans-serif', textAlign: 'right', lineHeight: 1.6 }}>
-                            <div style={{ background: '#f9fafb', padding: '20px', borderRadius: '8px' }}>
+                    <div className="flex-1 bg-gray-100 p-8 rounded-xl overflow-y-auto max-h-[70vh]">
+                        <div dir="rtl" style={{ 
+                            fontFamily: "'Heebo', 'Assistant', Arial, sans-serif", 
+                            textAlign: 'right', 
+                            lineHeight: 1.6,
+                            maxWidth: '600px',
+                            margin: '0 auto',
+                            backgroundColor: '#ffffff',
+                            borderRadius: '16px',
+                            overflow: 'hidden',
+                            boxShadow: '0 4px 20px rgba(0,0,0,0.08)'
+                        }}>
+                            {/* Header */}
+                            <div style={{ backgroundColor: '#0f172a', padding: '20px', textAlign: 'center' }}>
+                                <div style={{ color: 'white', fontSize: '24px', fontWeight: '800', letterSpacing: '1px' }}>פרסום המונים</div>
+                            </div>
+
+                            {/* Body */}
+                            <div style={{ padding: '40px 30px', color: '#334155', fontSize: '16px' }}>
                                 {emailType === 'recommendation' ? (
                             <>
                                 <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום יקר/ה!</h2>
@@ -335,6 +351,15 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                 </p>
                             </>
                                 )}
+                            </div>
+
+                            {/* Footer */}
+                            <div style={{ backgroundColor: '#f8fafc', padding: '20px', textAlign: 'center', fontSize: '13px', color: '#94a3b8', borderTop: '1px solid #e2e8f0' }}>
+                                <p style={{ margin: 0 }}>הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>
+                                <p style={{ margin: '10px 0' }}>
+                                    <span style={{ color: '#14b8a6', fontWeight: '600', cursor: 'pointer' }}>הסרה מרשימת התפוצה</span>
+                                </p>
+                                <p style={{ margin: '5px 0 0 0' }}>© {new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
                             </div>
                         </div>
                     </div>
