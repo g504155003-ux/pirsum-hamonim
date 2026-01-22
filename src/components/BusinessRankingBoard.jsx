@@ -74,25 +74,30 @@ export default function BusinessRankingBoard() {
     };
 
     const RankItem = ({ business, rank, isUserBusiness }) => {
-        let style = "flex items-center justify-between p-4 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ";
-        if (isUserBusiness) style += "bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 shadow-sm ring-1 ring-blue-200 ";
-        else style += "bg-white border-slate-100 hover:border-slate-200 ";
+        let style = "flex items-center justify-between p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-0.5 ";
+        if (isUserBusiness) style += "bg-teal-50/50 border-teal-200 shadow-sm ";
+        else style += "bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm ";
 
         return (
              <div className={style}>
-                <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2">
-                        {getRankIcon(rank)}
-                        <span className={`font-bold ${rank <= 3 ? 'text-lg' : 'text-base'}`}>
-                            #{rank}
-                        </span>
+                <div className="flex items-center gap-4">
+                    <div className={`flex items-center justify-center w-8 h-8 rounded-full font-bold ${
+                        rank <= 3 ? 'bg-yellow-100 text-yellow-700' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                        {rank}
                     </div>
                     <div className="flex-grow">
-                        <div className="font-semibold text-gray-800">{business.name}</div>
-                        <div className="text-sm text-gray-500">{(business.locations || []).join(', ')}</div>
+                        <div className={`font-bold ${isUserBusiness ? 'text-teal-900' : 'text-slate-900'}`}>
+                            {business.name} 
+                            {isUserBusiness && <span className="text-xs font-normal text-teal-600 mr-2">(העסק שלך)</span>}
+                        </div>
+                        <div className="text-xs text-slate-500 flex items-center gap-1">
+                            {getRankIcon(rank)}
+                            {(business.locations || []).slice(0, 2).join(', ')}
+                        </div>
                     </div>
                 </div>
-                <Badge variant={business.total_recipients_sent > 0 ? "default" : "outline"} className="flex-shrink-0">
+                <Badge className={`${business.total_recipients_sent > 0 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"} border-0 px-3 py-1 rounded-lg`}>
                     <TrendingUp className="w-3 h-3 ml-1" />
                     {business.total_recipients_sent || 0}
                 </Badge>
@@ -120,24 +125,23 @@ export default function BusinessRankingBoard() {
     const userBusinessesNotInTop = userBusinesses.filter(b => b.rank > 10);
 
     return (
-        <Card className="w-full border-0 shadow-lg bg-gradient-to-br from-white to-slate-50 overflow-hidden">
-            <div className="h-2 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500"></div>
-            <CardHeader className="text-right pb-2">
-                <div className="flex justify-between items-start">
-                    <div className="bg-yellow-100 p-2 rounded-xl">
+        <Card className="w-full border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+            <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
+                <div className="flex justify-between items-center">
+                    <div className="bg-yellow-100 p-2 rounded-xl shadow-sm">
                         <Trophy className="w-6 h-6 text-yellow-600" />
                     </div>
-                    <div>
-                        <CardTitle className="text-2xl font-black text-slate-800 mb-2">
+                    <div className="text-right">
+                        <CardTitle className="text-xl font-black text-slate-900 mb-1">
                             לוח המובילים
                         </CardTitle>
-                        <CardDescription className="text-right text-slate-500 font-medium" dir="rtl">
+                        <CardDescription className="text-slate-500 text-sm font-medium">
                             העסקים הכי פעילים בקהילה החודש
                         </CardDescription>
                     </div>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
                 {topRankings.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                         אין עסקים פעילים בדירוג כרגע

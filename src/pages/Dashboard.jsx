@@ -88,8 +88,11 @@ const StatusBadge = ({ business }) => {
     }
 
     return (
-        <div className="flex items-center gap-2 text-teal-600 border border-teal-200 px-3 py-1 rounded-full text-sm">
-            <span className="w-2 h-2 bg-teal-600 rounded-full"></span>
+        <div className="flex items-center gap-2 text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full text-sm font-medium">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+            </span>
             פעיל ({daysRemaining} ימים)
         </div>
     );
@@ -198,20 +201,20 @@ export default function Dashboard() {
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
                     <div>
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2">
+                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
                             לוח הבקרה
                             <span className="text-teal-600 text-5xl">.</span>
                         </h1>
-                        <div className="flex items-center gap-2">
-                            <div className="h-1 w-12 bg-teal-500 rounded-full"></div>
-                            <p className="text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                        <div className="flex items-center gap-3 mt-2">
+                            <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
+                            <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
                         </div>
                     </div>
                      {!showNewBusinessWizard && (businesses.length > 0 || draftBusiness) && (
-                         <button onClick={() => setShowNewBusinessWizard(true)} className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-lg transition-all text-sm font-medium">
-                             <Plus className="w-4 h-4" />
+                         <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 text-base font-bold">
+                             <Plus className="w-5 h-5 ml-2" />
                              <span>הוסף עסק חדש</span>
-                         </button>
+                         </Button>
                      )}
                 </div>
                 
@@ -220,29 +223,39 @@ export default function Dashboard() {
                 )}
                 
                 {draftBusiness && !showNewBusinessWizard && (
-                    <div className="border border-orange-200 bg-orange-50/30 rounded-xl p-6 md:p-8">
+                    <div className="border border-orange-200 bg-orange-50 rounded-2xl p-6 md:p-8 shadow-sm">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                                    <h3 className="text-lg font-medium text-slate-900">תהליך רישום לא הושלם</h3>
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className="bg-orange-100 p-2 rounded-lg">
+                                        <AlertTriangle className="w-5 h-5 text-orange-600" />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-orange-900">תהליך רישום לא הושלם</h3>
                                 </div>
-                                <p className="text-slate-600 mb-1">
-                                    <strong>{draftBusiness.name || 'עסק חדש'}</strong>
+                                <p className="text-orange-800 mb-2 font-medium text-lg">
+                                    {draftBusiness.name || 'עסק חדש'}
                                 </p>
-                                <p className="text-sm text-slate-500">
-                                    {draftBusiness.current_month_recipients_count >= 7 
-                                        ? `ממתין לאישור מנהל (${draftBusiness.current_month_recipients_count} נקודות)`
-                                        : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7 שלבים`
-                                    }
-                                </p>
+                                <div className="flex items-center gap-2">
+                                    <div className="h-2 w-32 bg-orange-200 rounded-full overflow-hidden">
+                                        <div 
+                                            className="h-full bg-orange-500 rounded-full" 
+                                            style={{ width: `${Math.min(((draftBusiness.current_month_recipients_count || 0) / 7) * 100, 100)}%` }}
+                                        ></div>
+                                    </div>
+                                    <p className="text-sm text-orange-700 font-medium">
+                                        {draftBusiness.current_month_recipients_count >= 7 
+                                            ? `ממתין לאישור (${draftBusiness.current_month_recipients_count} נקודות)`
+                                            : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7`
+                                        }
+                                    </p>
+                                </div>
                             </div>
                             <div className="flex items-center gap-3">
                                 <Button 
                                     onClick={() => setShowNewBusinessWizard(true)}
-                                    className="bg-orange-500 hover:bg-orange-600 text-white border-0"
+                                    className="bg-orange-600 hover:bg-orange-700 text-white border-0 rounded-xl px-6 h-12 font-bold shadow-md shadow-orange-600/20"
                                 >
-                                    המשך ברישום <ArrowRight className="w-4 h-4 mr-2" />
+                                    המשך ברישום <ArrowRight className="w-5 h-5 mr-2" />
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
@@ -289,14 +302,19 @@ export default function Dashboard() {
                 
                 {businesses.length > 0 && !showNewBusinessWizard && (
                     <div className="space-y-8">
-                         <h2 className="text-xl font-light text-slate-900 border-b border-slate-100 pb-4">העסקים שלי</h2>
+                         <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                            <div className="bg-slate-100 p-2 rounded-lg">
+                                <Building className="w-5 h-5 text-slate-700" />
+                            </div>
+                            <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
+                         </div>
                          <div className="grid gap-6">
                             {businesses.map(business => {
                                      const isExpanded = expandedBusinesses[business.id] !== false;
                                      return (
-                                         <div key={business.id} className="border border-slate-200 rounded-xl bg-white overflow-hidden transition-all hover:border-slate-300">
+                                         <div key={business.id} className="border border-slate-100 rounded-3xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
                                              <div 
-                                                 className="p-6 flex flex-col md:flex-row md:items-center gap-6 cursor-pointer group"
+                                                 className="p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6 cursor-pointer group bg-gradient-to-b from-white to-slate-50/30"
                                                  onClick={() => setExpandedBusinesses(prev => ({
                                                      ...prev,
                                                      [business.id]: !isExpanded
