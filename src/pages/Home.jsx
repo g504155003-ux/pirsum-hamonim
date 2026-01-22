@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryTabs from '@/components/home/CategoryTabs';
@@ -21,11 +21,33 @@ export default function HomePage() {
     const [allCategories, setAllCategories] = useState([]);
     const [recommendationCounts, setRecommendationCounts] = useState({});
     const [visibleCount, setVisibleCount] = useState(10);
+    const loader = useRef(null);
 
     // Reset visible count when category changes
     useEffect(() => {
         setVisibleCount(10);
     }, [selectedCategories]);
+
+    const handleObserver = useCallback((entries) => {
+        const target = entries[0];
+        if (target.isIntersecting) {
+            setVisibleCount((prev) => prev + 10);
+        }
+    }, []);
+
+    useEffect(() => {
+        const option = {
+            root: null,
+            rootMargin: "20px",
+            threshold: 0
+        };
+        const observer = new IntersectionObserver(handleObserver, option);
+        if (loader.current) observer.observe(loader.current);
+        
+        return () => {
+            if (loader.current) observer.unobserve(loader.current);
+        }
+    }, [handleObserver, selectedCategories, filteredBusinesses]);
 
     // Handle URL Params for Search - Redirect to Search Page if q exists
     useEffect(() => {
@@ -246,13 +268,8 @@ export default function HomePage() {
                                             ))}
                                         </div>
                                         {filteredBusinesses.length > visibleCount && (
-                                            <div className="flex justify-center mt-12">
-                                                <button 
-                                                    onClick={() => setVisibleCount(prev => prev + 10)}
-                                                    className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 font-bold py-3 px-8 rounded-full shadow-sm transition-all flex items-center gap-2"
-                                                >
-                                                    טען עוד תוצאות
-                                                </button>
+                                            <div ref={loader} className="flex justify-center mt-12 py-4">
+                                                <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
                                             </div>
                                         )}
                                     </>

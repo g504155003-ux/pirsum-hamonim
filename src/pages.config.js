@@ -1,5 +1,7 @@
 import About from './pages/About';
+import Admin from './pages/Admin';
 import Business from './pages/Business';
+import Contact from './pages/Contact';
 import Dashboard from './pages/Dashboard';
 import Directory from './pages/Directory';
 import FAQ from './pages/FAQ';
@@ -10,14 +12,14 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Search from './pages/Search';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
-import Admin from './pages/Admin';
-import Contact from './pages/Contact';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "About": About,
+    "Admin": Admin,
     "Business": Business,
+    "Contact": Contact,
     "Dashboard": Dashboard,
     "Directory": Directory,
     "FAQ": FAQ,
@@ -28,8 +30,6 @@ export const PAGES = {
     "Search": Search,
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
-    "Admin": Admin,
-    "Contact": Contact,
 }
 
 export const pagesConfig = {
