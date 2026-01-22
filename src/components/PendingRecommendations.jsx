@@ -111,24 +111,23 @@ export default function PendingRecommendations({ userEmail }) {
     }
 
     return (
-        <Card className="border-0 shadow-lg bg-gradient-to-br from-yellow-50 to-orange-50 overflow-hidden">
-            <div className="h-1 bg-yellow-400"></div>
-            <CardHeader>
+        <Card className="border border-yellow-200 shadow-sm bg-yellow-50/50 rounded-3xl overflow-hidden mb-8">
+            <CardHeader className="border-b border-yellow-100 pb-4">
                 <CardTitle className="flex items-center gap-3 text-yellow-900">
-                    <div className="bg-yellow-100 p-2 rounded-full">
+                    <div className="bg-yellow-100 p-2 rounded-xl shadow-sm">
                         <Star className="w-6 h-6 text-yellow-600" />
                     </div>
                     המלצות חדשות לאישור ({pendingRecommendations.length})
                 </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-6">
                 <div className="space-y-4">
                     {pendingRecommendations.map((rec) => (
-                        <div key={rec.id} className="bg-white p-6 rounded-2xl border border-yellow-100 shadow-sm hover:shadow-md transition-all">
+                        <div key={rec.id} className="bg-white p-6 rounded-2xl border border-yellow-100 shadow-sm transition-all hover:shadow-md hover:border-yellow-300">
                             <div className="flex justify-between items-start mb-3">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-2 mb-2">
-                                        <Badge className="bg-purple-100 text-purple-700">
+                                        <Badge className="bg-slate-100 text-slate-700 hover:bg-slate-200 border-0 rounded-lg px-2 py-1">
                                             {rec.business_name}
                                         </Badge>
                                         <span className="text-sm text-gray-500">

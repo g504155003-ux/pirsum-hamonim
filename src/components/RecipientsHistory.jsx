@@ -92,36 +92,36 @@ export default function RecipientsHistory({ business }) {
     }
     
     return (
-        <Card className="border-0 shadow-sm bg-white/50 backdrop-blur-sm">
-            <CardHeader className="pb-4">
+        <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+            <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/30">
                 <div className="flex items-center justify-between">
                     <div>
-                        <CardTitle className="flex items-center gap-2 text-xl font-bold text-slate-800">
-                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
-                                <Mail className="w-5 h-5" />
+                        <CardTitle className="flex items-center gap-3 text-xl font-black text-slate-900">
+                            <div className="p-2 bg-slate-100 rounded-xl">
+                                <Mail className="w-5 h-5 text-slate-700" />
                             </div>
                             היסטוריית נמענים
                         </CardTitle>
-                        <CardDescription className="mt-2 text-slate-500">
-                            מעקב אחר נמענים. חסימה אוטומטית ל-3 חודשים למניעת ספאם.
+                        <CardDescription className="mt-1 text-slate-500 font-medium">
+                            מעקב אחר נמענים וחסימה למניעת ספאם
                         </CardDescription>
                     </div>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 p-6">
                 {/* סטטיסטיקות */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <div className="text-2xl font-bold text-blue-900">{processedRecipients.length}</div>
-                        <div className="text-sm text-blue-700">סה"כ נמענים</div>
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
+                        <div className="text-3xl font-black text-slate-900">{processedRecipients.length}</div>
+                        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mt-1">סה"כ נמענים</div>
                     </div>
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                        <div className="text-2xl font-bold text-red-900">{blockedRecipients.length}</div>
-                        <div className="text-sm text-red-700">חסומים לשימוש</div>
+                    <div className="bg-red-50 p-4 rounded-2xl border border-red-100 text-center">
+                        <div className="text-3xl font-black text-red-600">{blockedRecipients.length}</div>
+                        <div className="text-xs font-bold text-red-400 uppercase tracking-wide mt-1">חסומים לשימוש</div>
                     </div>
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                        <div className="text-2xl font-bold text-green-900">{availableRecipients.length}</div>
-                        <div className="text-sm text-green-700">זמינים לשימוש חוזר</div>
+                    <div className="bg-teal-50 p-4 rounded-2xl border border-teal-100 text-center">
+                        <div className="text-3xl font-black text-teal-600">{availableRecipients.length}</div>
+                        <div className="text-xs font-bold text-teal-500 uppercase tracking-wide mt-1">זמינים לשימוש</div>
                     </div>
                 </div>
                 
@@ -130,35 +130,37 @@ export default function RecipientsHistory({ business }) {
                     {processedRecipients.map((recipient, index) => (
                         <div 
                             key={index} 
-                            className={`p-4 rounded-xl border transition-all hover:shadow-md ${
+                            className={`p-4 rounded-2xl border transition-all duration-200 ${
                                 recipient.isExpired 
-                                    ? 'bg-white border-green-100 hover:border-green-300' 
+                                    ? 'bg-teal-50/30 border-teal-100 hover:border-teal-200' 
                                     : recipient.isExpiringSoon 
-                                        ? 'bg-white border-yellow-100 hover:border-yellow-300'
-                                        : 'bg-white border-slate-100 hover:border-red-200'
+                                        ? 'bg-yellow-50/30 border-yellow-100 hover:border-yellow-200'
+                                        : 'bg-white border-slate-100 hover:border-slate-200'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
-                                   <div className="flex flex-col md:flex-row md:items-center gap-2 mb-2">
+                                   <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2">
                                        <div className="flex items-center gap-2 min-w-0">
-                                           <Mail className="w-4 h-4 text-gray-600 flex-shrink-0" />
-                                           <span className="font-semibold text-gray-900 text-sm md:text-base truncate">{recipient.email}</span>
+                                           <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                                                <Mail className="w-4 h-4 text-slate-500" />
+                                           </div>
+                                           <span className="font-bold text-slate-900 text-sm md:text-base truncate">{recipient.email}</span>
                                        </div>
                                        {recipient.isExpired ? (
-                                           <Badge className="bg-green-600 text-white text-xs whitespace-nowrap">
+                                           <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
                                                <CheckCircle className="w-3 h-3 ml-1" />
-                                               זמין
+                                               זמין לשימוש
                                            </Badge>
                                        ) : recipient.isExpiringSoon ? (
-                                           <Badge className="bg-yellow-600 text-white text-xs whitespace-nowrap">
+                                           <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
                                                <Clock className="w-3 h-3 ml-1" />
                                                יפוג בקרוב
                                            </Badge>
                                        ) : (
-                                           <Badge className="bg-red-600 text-white text-xs whitespace-nowrap">
+                                           <Badge className="bg-red-100 text-red-700 hover:bg-red-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
                                                <AlertCircle className="w-3 h-3 ml-1" />
-                                               חסום
+                                               חסום כרגע
                                            </Badge>
                                        )}
                                    </div>
