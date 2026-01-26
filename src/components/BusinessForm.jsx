@@ -426,7 +426,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 onSave(finalData);
             }
         } catch (err) {
-            setError('אירעה שגיאה בשמירת העסק. אנא נסה שוב.');
+            setError('אירעה שגיאה בשמירת העסק: ' + (err.message || JSON.stringify(err)));
             console.error(err);
         } finally {
             setIsLoading(false);
