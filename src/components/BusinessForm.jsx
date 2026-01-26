@@ -376,10 +376,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         const finalData = {
             ...formData,
             phone_numbers: formData.phone_numbers
-                .filter(p => p && typeof p === 'object' && p.number && p.number.trim() !== '')
+                .filter(p => p && typeof p === 'object' && p.number && String(p.number).trim() !== '')
                 .map(p => ({
-                    number: p.number,
-                    has_whatsapp: p.has_whatsapp || false
+                    number: String(p.number).trim(),
+                    has_whatsapp: Boolean(p.has_whatsapp)
                 })),
             addresses: formattedAddresses, // Use the converted addresses for submission
             temporary_image_url: formData.temporary_image_url || null,
