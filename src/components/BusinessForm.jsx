@@ -1561,7 +1561,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="flex items-start gap-3">
                             <AlertCircle className="w-7 h-7 text-red-600 mt-0.5 flex-shrink-0" />
                             <div className="flex-1">
-                                <p className="font-bold text-red-900 text-lg mb-1">⚠️ נדרש למלא שדה חובה</p>
+                                <p className="font-bold text-red-900 text-lg mb-1">⚠️ שגיאה בשמירת הטופס</p>
                                 <p className="text-red-800 text-base">{error}</p>
                             </div>
                         </div>
