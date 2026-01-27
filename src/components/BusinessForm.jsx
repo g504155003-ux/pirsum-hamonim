@@ -377,10 +377,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             ...formData,
             phone_numbers: formData.phone_numbers
                 .filter(p => p && typeof p === 'object' && p.number && String(p.number).trim() !== '')
-                .map(p => ({
-                    number: String(p.number).trim(),
-                    has_whatsapp: Boolean(p.has_whatsapp)
-                })),
+                .map(p => {
+                    const obj = { number: String(p.number).trim() };
+                    if (p.has_whatsapp) obj.has_whatsapp = true;
+                    return obj;
+                }),
             addresses: formattedAddresses, // Use the converted addresses for submission
             temporary_image_url: formData.temporary_image_url || null,
             temporary_image_expiry_date: formData.temporary_image_url ? (() => {
