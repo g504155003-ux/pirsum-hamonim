@@ -564,7 +564,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     return (
         <TooltipProvider>
-        <div dir="rtl" className="w-full">
+        <div dir="rtl" className="w-full text-right">
             {/* Header / Info Section */}
             {!business && !submitButtonText && (
                 <div className="mb-6">
@@ -619,25 +619,25 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
                     <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
                         <TabsList className="flex flex-row md:flex-col h-auto w-full bg-slate-100 p-1 gap-1 rounded-xl md:bg-white md:border border-slate-200 overflow-x-auto md:overflow-visible">
-                            <TabsTrigger value="general" className="w-full justify-start gap-2 px-4 py-3 data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg">
-                                <Building2 className="w-4 h-4" />
-                                <span className="hidden md:inline">פרטים כלליים</span>
-                                <span className="md:hidden">כללי</span>
+                            <TabsTrigger value="general" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <Building2 className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">פרטים כלליים</span>
+                                <span className="md:hidden font-medium">כללי</span>
                             </TabsTrigger>
-                            <TabsTrigger value="location" className="w-full justify-start gap-2 px-4 py-3 data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg">
-                                <MapPinned className="w-4 h-4" />
-                                <span className="hidden md:inline">מיקום וכתובת</span>
-                                <span className="md:hidden">מיקום</span>
+                            <TabsTrigger value="location" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <MapPinned className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">מיקום וכתובת</span>
+                                <span className="md:hidden font-medium">מיקום</span>
                             </TabsTrigger>
-                            <TabsTrigger value="media" className="w-full justify-start gap-2 px-4 py-3 data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg">
-                                <FileImage className="w-4 h-4" />
-                                <span className="hidden md:inline">מדיה וקבצים</span>
-                                <span className="md:hidden">מדיה</span>
+                            <TabsTrigger value="media" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <FileImage className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">מדיה וקבצים</span>
+                                <span className="md:hidden font-medium">מדיה</span>
                             </TabsTrigger>
-                            <TabsTrigger value="contact" className="w-full justify-start gap-2 px-4 py-3 data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg">
-                                <Contact className="w-4 h-4" />
-                                <span className="hidden md:inline">יצירת קשר</span>
-                                <span className="md:hidden">קשר</span>
+                            <TabsTrigger value="contact" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <Contact className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">יצירת קשר</span>
+                                <span className="md:hidden font-medium">קשר</span>
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>
@@ -678,11 +678,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg" />
+                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" />
                                     </div>
                                     <div>
                                         <Label htmlFor="description" className="mb-2 block">תיאור קצר (יוצג בכרטיס)</Label>
-                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} />
+                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" />
                                     </div>
                                     <div>
                                         <Label className="mb-2 block">תיאור מפורט (Rich Text)</Label>
@@ -694,7 +694,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 modules={quillModules}
                                                 formats={quillFormats}
                                                 placeholder="הוסף מידע מפורט על העסק..."
-                                                style={{ minHeight: '200px' }}
+                                                style={{ minHeight: '200px', textAlign: 'right' }}
+                                                className="text-right"
                                             />
                                         </div>
                                     </div>
@@ -713,7 +714,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="חיפוש קטגוריה..."
                                             value={categorySearch}
                                             onChange={e => setCategorySearch(e.target.value)}
-                                            className="pr-10"
+                                            className="pr-10 text-right"
                                         />
                                     </div>
                                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md max-h-48 overflow-y-auto bg-slate-50">
@@ -733,7 +734,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="הוסף קטגוריה חדשה..."
                                             value={newCategoryName}
                                             onChange={e => setNewCategoryName(e.target.value)}
-                                            className="max-w-xs"
+                                            className="max-w-xs text-right"
                                         />
                                         <Button 
                                             type="button" 
@@ -756,6 +757,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         value={formData.referral_source || ''}
                                         onChange={(e) => handleChange('referral_source', e.target.value)}
                                         rows={2}
+                                        className="text-right"
                                     />
                                 </CardContent>
                             </Card>
@@ -978,7 +980,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         value={phone.number} 
                                                         onChange={e => handlePhoneChange(index, 'number', e.target.value)} 
                                                         placeholder="050-1234567"
-                                                        className="bg-white"
+                                                        className="bg-white text-right"
+                                                        dir="ltr" 
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
@@ -1006,7 +1009,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                                     <div className="pt-4 border-t border-slate-100">
                                         <Label htmlFor="website_url">אתר אינטרנט</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1" />
+                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right" dir="ltr" />
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
