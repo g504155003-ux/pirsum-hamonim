@@ -362,10 +362,7 @@ export default function SearchPage() {
             {/* Results */}
             <main className="container mx-auto px-4 py-8">
                 {isLoading ? (
-                    <div className="flex flex-col justify-center items-center py-20 text-slate-400">
-                        <Loader2 className="w-10 h-10 animate-spin mb-4" />
-                        <p>מחפש עסקים...</p>
-                    </div>
+                    <div className="min-h-[50vh]"></div>
                 ) : (
                     <>
                         <div className="mb-6 text-slate-500">
