@@ -74,9 +74,20 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
 
     if (!pendingChanges) return null;
 
-    Object.keys(pendingChanges).forEach(key => {
+    let changesObj = pendingChanges;
+    // אם התקבל כמחרוזת JSON, המר לאובייקט
+    if (typeof pendingChanges === 'string') {
+        try {
+            changesObj = JSON.parse(pendingChanges);
+        } catch (e) {
+            console.error('Failed to parse pending changes JSON', e);
+            return <p className="text-red-500">שגיאה בטעינת נתוני השינויים</p>;
+        }
+    }
+
+    Object.keys(changesObj).forEach(key => {
         const oldValue = originalData[key];
-        const newValue = pendingChanges[key];
+        const newValue = changesObj[key];
         
         const isDifferent = JSON.stringify(oldValue) !== JSON.stringify(newValue);
         
@@ -942,8 +953,25 @@ export default function AdminPage() {
                 return;
             }
 
+            let pendingChangesObj = business.pending_changes;
+            // אם הנתונים שמורים כמחרוזת JSON, בצע המרה
+            if (typeof pendingChangesObj === 'string') {
+                try {
+                    pendingChangesObj = JSON.parse(pendingChangesObj);
+                } catch (e) {
+                    console.error("Failed to parse pending changes for approval", e);
+                    alert("שגיאה בפענוח נתוני השינויים. אנא בדוק את הנתונים בבסיס הנתונים.");
+                    setProcessingBusinesses(prev => {
+                        const newSet = new Set(prev);
+                        newSet.delete(businessId);
+                        return newSet;
+                    });
+                    return;
+                }
+            }
+
             const updatedData = {
-                ...business.pending_changes,
+                ...pendingChangesObj,
                 has_pending_changes: false,
                 pending_changes: null
             };
