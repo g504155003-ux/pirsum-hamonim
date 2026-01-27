@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Drawer, DrawerContent, DrawerTrigger, DrawerClose } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, X, Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, GraduationCap, Laptop, ShoppingCart } from 'lucide-react';
+import { Search, X, Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, GraduationCap, Laptop, ShoppingCart, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
