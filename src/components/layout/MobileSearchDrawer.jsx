@@ -20,21 +20,20 @@ const getIconForCategory = (categoryName) => {
 };
 
 export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [categories, setCategories] = useState([]);
-    const [popularSearches] = useState(['אינסטלטור', 'גרפיקאית', 'הובלות', 'קייטרינג', 'רואה חשבון']);
-    const navigate = useNavigate();
+     const [searchTerm, setSearchTerm] = useState("");
+     const [categories, setCategories] = useState([]);
+     const [searchResults, setSearchResults] = useState([]);
+     const [isSearching, setIsSearching] = useState(false);
+     const [popularSearches] = useState(['אינסטלטור', 'גרפיקאית', 'הובלות', 'קייטרינג', 'רואה חשבון']);
+     const navigate = useNavigate();
 
     useEffect(() => {
-        // Fetch categories (or businesses to extract)
         const loadCategories = async () => {
-             // Try fetching from Category entity first
              try {
                  const cats = await base44.entities.Category.list();
                  if (cats && cats.length > 0) {
                      setCategories(cats.map(c => c.name));
                  } else {
-                     // Fallback/Hardcoded if empty to ensure UI looks good
                      setCategories([
                          'שיפוצים ובניה', 'בריאות ורפואה', 'רכב ותחבורה', 'מזון וקולינריה',
                          'שירותי משרד', 'מחשבים ודיגיטל', 'אירועים ושמחות', 'לימודים וקורסים'
@@ -46,6 +45,34 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
         };
         loadCategories();
     }, []);
+
+    useEffect(() => {
+        if (searchTerm.length < 1) {
+            setSearchResults([]);
+            return;
+        }
+
+        const delaySearch = setTimeout(async () => {
+            setIsSearching(true);
+            try {
+                const businesses = await base44.entities.Business.filter({ is_active: true });
+                const lowerQ = searchTerm.toLowerCase();
+                const filtered = businesses.filter(b =>
+                    b.name?.toLowerCase().includes(lowerQ) ||
+                    b.description?.toLowerCase().includes(lowerQ) ||
+                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
+                ).slice(0, 6);
+                setSearchResults(filtered);
+            } catch (e) {
+                console.error(e);
+                setSearchResults([]);
+            } finally {
+                setIsSearching(false);
+            }
+        }, 250);
+
+        return () => clearTimeout(delaySearch);
+    }, [searchTerm]);
 
     const handleSearch = (term) => {
         const query = term || searchTerm;
