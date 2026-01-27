@@ -113,7 +113,12 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
 
                     {/* Scrollable Content */}
                      <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                         {searchTerm && searchResults.length > 0 && (
+                         {searchTerm && isSearching && (
+                             <div className="flex justify-center items-center py-8">
+                                 <Loader2 className="w-5 h-5 text-teal-500 animate-spin" />
+                             </div>
+                         )}
+                         {searchTerm && !isSearching && searchResults.length > 0 && (
                              <section>
                                  <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">תוצאות חיפוש</h3>
                                  <div className="space-y-2">
