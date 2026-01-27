@@ -44,6 +44,10 @@ export default function BusinessPage() {
         }
     }, [businessId]); // Run once when ID changes (and we have data, but checking inside)
 
+    if (isLoading) {
+        return <div className="min-h-screen bg-white"></div>;
+    }
+
     const error = queryError ? (queryError.message || 'שגיאה בטעינת העסק') : null;
 
     const handleBackToList = () => {
