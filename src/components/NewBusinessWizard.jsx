@@ -379,22 +379,64 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     </div>
                 )}
                 <CardHeader className="pb-6 border-b border-slate-100 bg-slate-50/30">
-                    <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
-                        <div className="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">
-                            {step}
+                    {/* Desktop Header */}
+                    <div className="hidden md:block">
+                        <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+                            <div className="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">
+                                {step}
+                            </div>
+                            {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
+                        </CardTitle>
+                        <CardDescription className="text-base text-slate-500 pt-2 font-medium">
+                            {step === 1 
+                                ? existingDraft 
+                                    ? "עדכן את פרטי העסק שלך והמשך לשלב הפרסום."
+                                    : "מלא את פרטי העסק שלך. ההתקדמות תישמר אוטומטית."
+                                : currentCredits >= MINIMUM_RECIPIENTS 
+                                    ? "מצוין! יש לך מספיק נקודות זיכוי. העסק יישלח לאישור והמיילים יישלחו לאחר האישור."
+                                    : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל להגשת העסק לאישור. נקודות זיכוי נוכחיות: ${currentCredits}`
+                            }
+                        </CardDescription>
+                    </div>
+
+                    {/* Mobile Header - Compact */}
+                    <div className="md:hidden space-y-3">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-lg font-black text-slate-900">
+                                    {existingDraft ? 'המשך הוספת עסק' : 'עסק חדש'}
+                                </h2>
+                            </div>
+                            <div className="bg-teal-600 text-white w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold">
+                                {step}
+                            </div>
                         </div>
-                        {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
-                    </CardTitle>
-                <CardDescription className="text-base text-slate-500 pt-2 font-medium">
-                    {step === 1 
-                        ? existingDraft 
-                            ? "עדכן את פרטי העסק שלך והמשך לשלב הפרסום."
-                            : "מלא את פרטי העסק שלך. ההתקדמות תישמר אוטומטית."
-                        : currentCredits >= MINIMUM_RECIPIENTS 
-                            ? "מצוין! יש לך מספיק נקודות זיכוי. העסק יישלח לאישור והמיילים יישלחו לאחר האישור."
-                            : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל להגשת העסק לאישור. נקודות זיכוי נוכחיות: ${currentCredits}`
-                    }
-                </CardDescription>
+                        <div className="flex gap-1 bg-slate-100 rounded-full p-1 w-full">
+                            <button 
+                                onClick={() => setStep(1)}
+                                className={`flex-1 py-2 rounded-full text-sm font-bold transition-all ${step === 1 ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}
+                            >
+                                פרטים
+                            </button>
+                            <button 
+                                onClick={() => setStep(2)}
+                                disabled={!businessData}
+                                className={`flex-1 py-2 rounded-full text-sm font-bold transition-all ${step === 2 ? 'bg-white text-slate-900 shadow-sm' : businessData ? 'text-slate-600 cursor-pointer' : 'text-slate-400 cursor-not-allowed'}`}
+                            >
+                                פרסום
+                            </button>
+                        </div>
+                        <p className="text-xs text-slate-600 text-center font-medium">
+                            {step === 1 
+                                ? existingDraft 
+                                    ? "עדכן את פרטי העסק"
+                                    : "מלא את הפרטים"
+                                : currentCredits >= MINIMUM_RECIPIENTS 
+                                    ? "מצוין! מספיק זיכויים"
+                                    : `עדיין צריך ${MINIMUM_RECIPIENTS - currentCredits}`
+                            }
+                        </p>
+                    </div>
             </CardHeader>
             <CardContent>
                 {isLoading ? (
