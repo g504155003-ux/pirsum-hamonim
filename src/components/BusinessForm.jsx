@@ -32,6 +32,27 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
 export default function BusinessForm({ business, onSave, onCancel, submitButtonText }) {
+    // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
+    const effectiveBusiness = React.useMemo(() => {
+        if (!business) return null;
+        
+        // אם יש שינויים ממתינים, נמזג אותם על גבי הנתונים הקיימים
+        if (business.has_pending_changes && business.pending_changes) {
+            try {
+                const pending = typeof business.pending_changes === 'string' 
+                    ? JSON.parse(business.pending_changes) 
+                    : business.pending_changes;
+                
+                // מיזוג: הנתונים הממתינים דורסים את הנתונים הקיימים לתצוגה בטופס
+                return { ...business, ...pending };
+            } catch (e) {
+                console.error("Error parsing pending changes for form display", e);
+                return business;
+            }
+        }
+        return business;
+    }, [business]);
+
     // Load draft from localStorage if exists
     const loadDraft = () => {
         if (business) return null; // Don't load draft when editing existing business
@@ -41,25 +62,28 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     const draft = loadDraft();
     
+    // שימוש ב-effectiveBusiness כמקור הנתונים הראשוני
+    const sourceData = draft || effectiveBusiness;
+
     const [formData, setFormData] = useState({
-        name: draft?.name || business?.name || '',
-        description: draft?.description || business?.description || '',
-        detailed_description: draft?.detailed_description || business?.detailed_description || '',
-        locations: draft?.locations || business?.locations || [],
-        addresses: draft?.addresses || business?.addresses || [],
-        categories: draft?.categories || business?.categories || [],
-        image_urls: draft?.image_urls || business?.image_urls || [],
-        temporary_image_url: draft?.temporary_image_url || business?.temporary_image_url || null,
-        pdf_files: draft?.pdf_files || business?.pdf_files || [],
-        website_url: draft?.website_url || business?.website_url || '',
+        name: sourceData?.name || '',
+        description: sourceData?.description || '',
+        detailed_description: sourceData?.detailed_description || '',
+        locations: sourceData?.locations || [],
+        addresses: sourceData?.addresses || [],
+        categories: sourceData?.categories || [],
+        image_urls: sourceData?.image_urls || [],
+        temporary_image_url: sourceData?.temporary_image_url || null,
+        pdf_files: sourceData?.pdf_files || [],
+        website_url: sourceData?.website_url || '',
         phone_numbers: (() => {
-            const phones = draft?.phone_numbers || business?.phone_numbers || [{ number: '', has_whatsapp: false }];
+            const phones = sourceData?.phone_numbers || [{ number: '', has_whatsapp: false }];
             // המרה ממבנה ישן (מחרוזות) למבנה חדש (אובייקטים)
             return phones.map(p => 
                 typeof p === 'string' ? { number: p, has_whatsapp: false } : p
             );
         })(),
-        accept_contact_from_website: draft?.accept_contact_from_website ?? business?.accept_contact_from_website ?? true
+        accept_contact_from_website: sourceData?.accept_contact_from_website ?? true
     });
     const [availableCategories, setAvailableCategories] = useState([]);
     const [newCategoryName, setNewCategoryName] = useState('');
@@ -813,10 +837,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">ערוך את העסק שלך</h2>
                     {business.has_pending_changes && (
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-3">
-                            <p className="text-yellow-800 text-sm">
-                                ⏳ יש שינויים ממתינים לאישור המנהל. העסק מוצג כרגע עם הפרטים הקודמים.
-                            </p>
+                        <div className="bg-blue-50 border-r-4 border-blue-500 p-4 mt-3 rounded-lg shadow-sm">
+                            <div className="flex items-start">
+                                <Info className="w-5 h-5 text-blue-600 ml-3 mt-0.5" />
+                                <div>
+                                    <h3 className="font-bold text-blue-900">אתה צופה בגרסה הערוכה (ממתינה לאישור)</h3>
+                                    <p className="text-blue-800 text-sm mt-1">
+                                        השינויים שביצעת נקלטו במערכת וממתינים לאישור מנהל.
+                                        <br />
+                                        בטופס זה מוצגים הנתונים המעודכנים ששלחת. באתר עצמו, העסק עדיין מופיע בגרסתו הקודמת עד לאישור.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     )}
                 </div>
