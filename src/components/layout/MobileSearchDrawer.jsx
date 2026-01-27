@@ -112,47 +112,76 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
                     </div>
 
                     {/* Scrollable Content */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-8">
-                        {/* Popular Searches */}
-                        {!searchTerm && (
-                            <section>
-                                <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">חיפושים נפוצים</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {popularSearches.map(term => (
-                                        <button
-                                            key={term}
-                                            onClick={() => handleSearch(term)}
-                                            className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 text-sm font-medium shadow-sm active:scale-95 transition-all hover:border-teal-200 hover:text-teal-600"
-                                        >
-                                            {term}
-                                        </button>
-                                    ))}
-                                </div>
-                            </section>
-                        )}
+                     <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                         {searchTerm && searchResults.length > 0 && (
+                             <section>
+                                 <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">תוצאות חיפוש</h3>
+                                 <div className="space-y-2">
+                                     {searchResults.map((business) => (
+                                         <button
+                                             key={business.id}
+                                             onClick={() => handleSearch(business.name)}
+                                             className="w-full flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:bg-slate-50 transition-all text-right"
+                                         >
+                                             <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                                                 {business.image_urls?.[0] ? (
+                                                     <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
+                                                 ) : (
+                                                     <Briefcase className="w-4 h-4 text-teal-600" />
+                                                 )}
+                                             </div>
+                                             <div className="flex-1 min-w-0">
+                                                 <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
+                                                 <div className="text-xs text-slate-500 truncate">{business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}</div>
+                                             </div>
+                                         </button>
+                                     ))}
+                                 </div>
+                             </section>
+                         )}
 
-                        {/* Categories */}
-                        <section>
-                            <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">קטגוריות</h3>
-                            <div className="grid grid-cols-2 gap-3">
-                                {categories.map((cat) => {
-                                    const Icon = getIconForCategory(cat);
-                                    return (
-                                        <button
-                                            key={cat}
-                                            onClick={() => handleSearch(cat)}
-                                            className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all group text-right"
-                                        >
-                                            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-500 group-hover:text-white transition-colors">
-                                                <Icon className="w-5 h-5" />
-                                            </div>
-                                            <span className="font-bold text-slate-700 text-sm">{cat}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </section>
-                    </div>
+                         {/* Popular Searches */}
+                         {!searchTerm && (
+                             <section>
+                                 <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">חיפושים נפוצים</h3>
+                                 <div className="flex flex-wrap gap-2">
+                                     {popularSearches.map(term => (
+                                         <button
+                                             key={term}
+                                             onClick={() => handleSearch(term)}
+                                             className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 text-sm font-medium shadow-sm active:scale-95 transition-all hover:border-teal-200 hover:text-teal-600"
+                                         >
+                                             {term}
+                                         </button>
+                                     ))}
+                                 </div>
+                             </section>
+                         )}
+
+                         {/* Categories */}
+                         {!searchTerm && (
+                             <section>
+                                 <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">קטגוריות</h3>
+                                 <div className="grid grid-cols-2 gap-3">
+                                     {categories.map((cat) => {
+                                         const Icon = getIconForCategory(cat);
+                                         return (
+                                             <button
+                                                 key={cat}
+                                                 onClick={() => handleSearch(cat)}
+                                                 className="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all group text-right"
+                                             >
+                                                 <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:bg-teal-500 group-hover:text-white transition-colors">
+                                                     <Icon className="w-5 h-5" />
+                                                 </div>
+                                                 <span className="font-bold text-slate-700 text-sm">{cat}</span>
+                                             </button>
+                                         );
+                                     })}
+                                 </div>
+                             </section>
+                         )}
+                     </div>
 
                     {/* Footer Button */}
                     <div className="p-4 bg-white border-t border-slate-100">
