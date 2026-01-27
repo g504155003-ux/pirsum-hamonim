@@ -50,13 +50,7 @@ export default function BusinessPage() {
         navigate(createPageUrl('Home'));
     };
 
-    if (isLoading) {
-        return (
-            <div className="flex justify-center items-center h-screen bg-white">
-                <LoadingSpinner size="lg" />
-            </div>
-        );
-    }
+
 
     if (error || !business) {
         return (
