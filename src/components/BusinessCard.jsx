@@ -28,7 +28,7 @@ export default function BusinessCard({ business, recommendationCount }) {
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:border-teal-100 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full"
+            className="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col h-full"
         >
             {/* Image Section */}
             <div className="relative h-48 overflow-hidden bg-slate-100">
