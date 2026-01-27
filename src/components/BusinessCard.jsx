@@ -12,7 +12,7 @@ export default function BusinessCard({ business, recommendationCount }) {
         ? business.image_urls[0] 
         : "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
 
-    const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number;
+    const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number || business.phone_numbers?.[0]?.number;
     const mainPhone = business.phone_numbers?.[0]?.number;
     
     // Fallback if location is empty
@@ -28,7 +28,7 @@ export default function BusinessCard({ business, recommendationCount }) {
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="group bg-white rounded-2xl overflow-hidden border-2 border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full"
+            className="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:border-teal-100 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full"
         >
             {/* Image Section */}
             <div className="relative h-48 overflow-hidden bg-slate-100">

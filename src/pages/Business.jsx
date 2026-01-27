@@ -51,7 +51,11 @@ export default function BusinessPage() {
     };
 
     if (isLoading) {
-        return <div className="min-h-screen bg-white"></div>;
+        return (
+            <div className="flex justify-center items-center h-screen bg-white">
+                <LoadingSpinner size="lg" />
+            </div>
+        );
     }
 
     if (error || !business) {

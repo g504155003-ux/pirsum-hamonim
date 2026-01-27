@@ -192,27 +192,24 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
     return (
         <div className="space-y-4">
             {/* חיפוש ערים - עכשיו ראשון */}
-            <div dir="rtl">
-                <Label className="text-sm font-bold text-slate-800 mb-2 block flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-teal-600" />
-                    חיפוש עיר ספציפית
-                </Label>
-                <p className="text-xs text-slate-500 mb-3">
-                    הקלד שם עיר כדי להוסיף אותה לרשימת המיקומים
+            <div>
+                <Label className="text-sm font-medium mb-2 block">חיפוש ערים ספציפיות</Label>
+                <p className="text-xs text-gray-600 mb-2">
+                    מתאים לחנויות או אנשי מקצוע שצריך לבוא אליהם פיזית
                 </p>
-                <div className="relative">
+                <div className="relative p-4 border rounded-md bg-blue-50">
                     <div className="relative">
-                        <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                        <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <Input
                             ref={inputRef}
-                            placeholder="הקלד שם עיר (לדוגמה: ירושלים, בני ברק...)"
+                            placeholder="הקלד לפחות 3 אותיות משם העיר..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
-                            className="pr-10 h-12 text-lg bg-white border-slate-200 focus:border-teal-500 focus:ring-teal-500"
+                            className="pr-10 bg-white"
                         />
                         {isLoading && (
-                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-teal-600" />
+                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-purple-600" />
                         )}
                     </div>
 
@@ -220,126 +217,82 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
                     {showDropdown && (suggestions.length > 0 || error) && (
                         <div 
                             ref={dropdownRef}
-                            className="absolute z-10 w-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto custom-scrollbar"
+                            className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto"
                         >
                             {error && (
-                                <div className="p-4 text-sm text-slate-500 text-center bg-slate-50">
+                                <div className="p-3 text-sm text-gray-500 text-center">
                                     {error}
                                 </div>
                             )}
-                            {suggestions.map((city, index) => {
-                                const isSelected = selectedLocations.includes(city);
-                                return (
-                                    <button
-                                        key={index}
-                                        type="button"
-                                        onClick={() => handleSelectCity(city)}
-                                        className={`
-                                            w-full text-right px-4 py-3 transition-colors border-b last:border-b-0 flex items-center gap-3
-                                            ${isSelected ? 'bg-slate-50 opacity-50 cursor-not-allowed' : 'hover:bg-teal-50 cursor-pointer'}
-                                        `}
-                                        disabled={isSelected}
-                                    >
-                                        <div className={`p-1.5 rounded-full ${isSelected ? 'bg-slate-200' : 'bg-teal-100'}`}>
-                                            <MapPin className={`w-4 h-4 ${isSelected ? 'text-slate-500' : 'text-teal-600'}`} />
-                                        </div>
-                                        <span className={`font-medium ${isSelected ? 'text-slate-500' : 'text-slate-800'}`}>
-                                            {city}
-                                        </span>
-                                        {isSelected && (
-                                            <span className="mr-auto text-xs font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded-full">כבר נבחר</span>
-                                        )}
-                                    </button>
-                                );
-                            })}
+                            {suggestions.map((city, index) => (
+                                <button
+                                    key={index}
+                                    type="button"
+                                    onClick={() => handleSelectCity(city)}
+                                    className="w-full text-right px-4 py-2 hover:bg-purple-50 transition-colors border-b last:border-b-0 flex items-center gap-2"
+                                    disabled={selectedLocations.includes(city)}
+                                >
+                                    <MapPin className="w-4 h-4 text-purple-600 flex-shrink-0" />
+                                    <span className={selectedLocations.includes(city) ? 'text-gray-400' : 'text-gray-800'}>
+                                        {city}
+                                    </span>
+                                    {selectedLocations.includes(city) && (
+                                        <span className="mr-auto text-xs text-gray-500">(נבחר)</span>
+                                    )}
+                                </button>
+                            ))}
                         </div>
                     )}
+                    <p className="text-xs text-gray-500 mt-2">
+                        💡 הקלד לפחות 3 אותיות כדי לחפש עיר. החיפוש מתעלם מרווחים (למשל: "תלאביב" ימצא "תל אביב").
+                    </p>
                 </div>
             </div>
 
             {/* בחירת אזורים - עכשיו שני */}
-            <div dir="rtl">
-                <Label className="text-sm font-bold text-slate-800 mb-2 block flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-teal-600" />
-                    אזורי פעילות כלליים
-                </Label>
-                <p className="text-xs text-slate-500 mb-3">
-                    מתאים לנותני שירות שפועלים באזור רחב ולא בעיר ספציפית
+            <div>
+                <Label className="text-sm font-medium mb-2 block">אזורים גיאוגרפיים</Label>
+                <p className="text-xs text-gray-600 mb-2">
+                    מתאים לנותני שירות שפועלים באזור סביבה מסוים ולא דווקא בעיר ספציפית
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {REGIONS.map(region => {
-                        const isSelected = selectedLocations.includes(region);
-                        return (
-                            <label 
-                                key={region} 
-                                className={`
-                                    flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer relative overflow-hidden
-                                    ${isSelected 
-                                        ? 'bg-teal-50 border-teal-500 shadow-sm' 
-                                        : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-slate-50'
-                                    }
-                                `}
-                            >
-                                <Checkbox 
-                                    id={`region-${region}`}
-                                    checked={isSelected}
-                                    onCheckedChange={(checked) => handleToggleRegion(region, checked)}
-                                    className={`data-[state=checked]:bg-teal-600 data-[state=checked]:border-teal-600 ${isSelected ? 'border-teal-600' : 'border-slate-300'}`}
-                                />
-                                <span className={`text-sm font-medium ${isSelected ? 'text-teal-900' : 'text-slate-700'}`}>
-                                    {region}
-                                </span>
-                                {region === 'ארצי' && (
-                                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full mr-auto">
-                                        אונליין
-                                    </span>
-                                )}
-                            </label>
-                        );
-                    })}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md bg-blue-50">
+                    {REGIONS.map(region => (
+                        <div key={region} className="flex items-center space-x-2 space-x-reverse">
+                            <Checkbox 
+                                id={`region-${region}`}
+                                checked={selectedLocations.includes(region)}
+                                onCheckedChange={(checked) => handleToggleRegion(region, checked)}
+                            />
+                            <Label htmlFor={`region-${region}`} className="text-sm font-medium cursor-pointer">
+                                {region}
+                                {region === 'ארצי' && <span className="text-xs text-gray-500 mr-1">(למשל: עסקים מקוונים)</span>}
+                            </Label>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             {/* הצגת מיקומים שנבחרו */}
             {selectedLocations.length > 0 && (
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
-                    <Label className="text-sm font-bold text-slate-800 mb-3 block flex items-center gap-2">
-                        <Checkbox checked disabled className="w-4 h-4 opacity-50" />
-                        מיקומים שנבחרו ({selectedLocations.length})
-                    </Label>
+                <div>
+                    <Label className="text-sm font-medium mb-2 block">מיקומים שנבחרו:</Label>
                     <div className="flex flex-wrap gap-2">
-                        {selectedLocations.map((location, index) => {
-                            const isRegion = REGIONS.includes(location);
-                            return (
-                                <Badge 
-                                    key={index} 
-                                    variant="outline"
-                                    className={`
-                                        pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all
-                                        ${isRegion 
-                                            ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' 
-                                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                                        }
-                                    `}
+                        {selectedLocations.map((location, index) => (
+                            <Badge 
+                                key={index} 
+                                variant={REGIONS.includes(location) ? "default" : "secondary"} 
+                                className="text-sm px-3 py-1 flex items-center gap-1 border-2 border-green-500 bg-green-50 text-green-800 shadow-sm"
+                            >
+                                {location}
+                                <button 
+                                    type="button"
+                                    onClick={() => handleRemoveLocation(location)}
+                                    className="mr-1 hover:text-red-700 transition-colors"
                                 >
-                                    {isRegion ? <MapPin className="w-3 h-3 opacity-50" /> : <MapPin className="w-3 h-3 text-slate-400" />}
-                                    {location}
-                                    <button 
-                                        type="button"
-                                        onClick={() => handleRemoveLocation(location)}
-                                        className={`
-                                            w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors
-                                            ${isRegion 
-                                                ? 'hover:bg-teal-200 text-teal-600' 
-                                                : 'hover:bg-slate-200 text-slate-500'
-                                            }
-                                        `}
-                                    >
-                                        <X className="w-3 h-3" />
-                                    </button>
-                                </Badge>
-                            );
-                        })}
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </Badge>
+                        ))}
                     </div>
                 </div>
             )}

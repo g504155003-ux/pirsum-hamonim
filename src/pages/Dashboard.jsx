@@ -159,7 +159,7 @@ export default function Dashboard() {
     };
     
     if (isLoading) {
-        return <div className="min-h-screen bg-white"></div>;
+        return <div className="flex justify-center items-center h-screen bg-white"><LoadingSpinner size="lg" /></div>;
     }
 
     if (error === 'authentication_required') {
@@ -412,7 +412,7 @@ export default function Dashboard() {
                 )}
                 
                 <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
-                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
+                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                             <DialogTitle>עריכת העסק: {editingBusiness?.name}</DialogTitle>
                         </DialogHeader>
@@ -431,7 +431,7 @@ export default function Dashboard() {
                 </Dialog>
                 
                 <Dialog open={!!promotingBusiness} onOpenChange={(open) => !open && setPromotingBusiness(null)}>
-                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
+                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
                             <DialogTitle>שליחת פרסום: {promotingBusiness?.name}</DialogTitle>
                         </DialogHeader>

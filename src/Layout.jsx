@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/popover";
 import AccessibilityMenu from "@/components/AccessibilityMenu";
 import { Button } from "@/components/ui/button";
+import HomePreloader from "@/components/layout/HomePreloader";
 import { AnimatePresence, motion } from "framer-motion";
 
 const clearBusinessIdAndNavigate = (navigate) => {
@@ -131,6 +132,7 @@ export default function Layout({ children }) {
 
     return (
         <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
+        {isHomePage && <HomePreloader />}
         <style>{`
           :root {
             --primary-navy: #0f172a; /* Slate 900 */

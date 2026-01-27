@@ -234,8 +234,9 @@ export default function HomePage() {
             <main className="w-full bg-[#F8F9FA]" id="results-section">
                 
                 {isLoading ? (
-                    // Loading without indicator as requested
-                    <div className="min-h-[50vh]"></div>
+                    <div className="flex justify-center items-center py-20">
+                        <Loader2 className="w-10 h-10 animate-spin text-slate-300" />
+                    </div>
                 ) : (
                     <>
                         {selectedCategories.length > 0 ? (
