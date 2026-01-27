@@ -412,7 +412,7 @@ export default function Dashboard() {
                 )}
                 
                 <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
-                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
                         <DialogHeader>
                             <DialogTitle>עריכת העסק: {editingBusiness?.name}</DialogTitle>
                         </DialogHeader>
@@ -431,7 +431,7 @@ export default function Dashboard() {
                 </Dialog>
                 
                 <Dialog open={!!promotingBusiness} onOpenChange={(open) => !open && setPromotingBusiness(null)}>
-                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
                         <DialogHeader>
                             <DialogTitle>שליחת פרסום: {promotingBusiness?.name}</DialogTitle>
                         </DialogHeader>

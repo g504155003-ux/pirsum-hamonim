@@ -614,7 +614,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </div>
             )}
             
-            <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full">
+            <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
                 <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
                     <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
