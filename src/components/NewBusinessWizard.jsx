@@ -362,7 +362,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 </DialogContent>
             </Dialog>
 
-            <Card className="rounded-3xl shadow-sm border-slate-100 bg-white overflow-hidden">
+            <Card className="rounded-3xl shadow-sm border-slate-100 bg-white overflow-hidden mb-12">
                 {step === 2 && (
                     <div className="p-6 pb-0">
                         <Button 
