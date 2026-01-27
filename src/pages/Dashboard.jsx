@@ -159,7 +159,7 @@ export default function Dashboard() {
     };
     
     if (isLoading) {
-        return <div className="flex justify-center items-center h-screen bg-white"><LoadingSpinner size="lg" /></div>;
+        return <div className="min-h-screen bg-white"></div>;
     }
 
     if (error === 'authentication_required') {

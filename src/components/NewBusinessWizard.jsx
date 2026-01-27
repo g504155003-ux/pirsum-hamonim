@@ -398,12 +398,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             </CardHeader>
             <CardContent>
                 {isLoading ? (
-                    <div className="flex flex-col justify-center items-center h-60">
-                        <Loader2 className="h-16 w-16 animate-spin text-purple-500" />
-                        <p className="mt-4 text-xl font-semibold text-gray-600">
-                            {step === 1 ? 'שומר את פרטי העסק...' : 'שומר...'}
-                        </p>
-                    </div>
+                    <div className="h-60"></div>
                 ) : (
                     <>
                         {step === 1 && (
