@@ -111,7 +111,7 @@ export default function MegaMenu() {
                         className="w-full justify-center gap-2 bg-white hover:bg-slate-50 text-slate-600 border-slate-200"
                         asChild
                     >
-                        <Link to={createPageUrl("Search")}>
+                        <Link to={createPageUrl("Home")}>
                             <Search className="w-4 h-4" />
                             חיפוש מתקדם
                         </Link>
