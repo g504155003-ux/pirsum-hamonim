@@ -250,25 +250,45 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
             </div>
 
             {/* בחירת אזורים - עכשיו שני */}
-            <div>
-                <Label className="text-sm font-medium mb-2 block">אזורים גיאוגרפיים</Label>
-                <p className="text-xs text-gray-600 mb-2">
-                    מתאים לנותני שירות שפועלים באזור סביבה מסוים ולא דווקא בעיר ספציפית
+            <div dir="rtl">
+                <Label className="text-sm font-bold text-slate-800 mb-2 block flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-teal-600" />
+                    אזורי פעילות כלליים
+                </Label>
+                <p className="text-xs text-slate-500 mb-3">
+                    מתאים לנותני שירות שפועלים באזור רחב ולא בעיר ספציפית
                 </p>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md bg-blue-50">
-                    {REGIONS.map(region => (
-                        <div key={region} className="flex items-center space-x-2 space-x-reverse">
-                            <Checkbox 
-                                id={`region-${region}`}
-                                checked={selectedLocations.includes(region)}
-                                onCheckedChange={(checked) => handleToggleRegion(region, checked)}
-                            />
-                            <Label htmlFor={`region-${region}`} className="text-sm font-medium cursor-pointer">
-                                {region}
-                                {region === 'ארצי' && <span className="text-xs text-gray-500 mr-1">(למשל: עסקים מקוונים)</span>}
-                            </Label>
-                        </div>
-                    ))}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {REGIONS.map(region => {
+                        const isSelected = selectedLocations.includes(region);
+                        return (
+                            <label 
+                                key={region} 
+                                className={`
+                                    flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer relative overflow-hidden
+                                    ${isSelected 
+                                        ? 'bg-teal-50 border-teal-500 shadow-sm' 
+                                        : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-slate-50'
+                                    }
+                                `}
+                            >
+                                <Checkbox 
+                                    id={`region-${region}`}
+                                    checked={isSelected}
+                                    onCheckedChange={(checked) => handleToggleRegion(region, checked)}
+                                    className={`data-[state=checked]:bg-teal-600 data-[state=checked]:border-teal-600 ${isSelected ? 'border-teal-600' : 'border-slate-300'}`}
+                                />
+                                <span className={`text-sm font-medium ${isSelected ? 'text-teal-900' : 'text-slate-700'}`}>
+                                    {region}
+                                </span>
+                                {region === 'ארצי' && (
+                                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full mr-auto">
+                                        אונליין
+                                    </span>
+                                )}
+                            </label>
+                        );
+                    })}
                 </div>
             </div>
 
