@@ -590,6 +590,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             />
                         </div>
                     </div>
+
+                    {/* Mobile Steps Indicator */}
+                    <div className="md:hidden mt-4 flex gap-2 justify-between">
+                        {['general', 'location', 'media', 'contact'].map((tab) => (
+                            <button
+                                key={tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all ${
+                                    activeTab === tab
+                                        ? 'bg-teal-600 text-white shadow-md'
+                                        : 'bg-slate-100 text-slate-600'
+                                }`}
+                            >
+                                {tab === 'general' && '1️⃣'}
+                                {tab === 'location' && '2️⃣'}
+                                {tab === 'media' && '3️⃣'}
+                                {tab === 'contact' && '4️⃣'}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
             
