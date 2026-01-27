@@ -15,6 +15,14 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
@@ -62,6 +70,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [categorySearch, setCategorySearch] = useState('');
     const [lastSaved, setLastSaved] = useState(null);
     
+    // Pending approval dialog state
+    const [showPendingApprovalDialog, setShowPendingApprovalDialog] = useState(false);
+    const [savedBusinessData, setSavedBusinessData] = useState(null);
+
     // Phone help request state
     const [showHelpRequest, setShowHelpRequest] = useState(false);
     const [helpRequest, setHelpRequest] = useState({
@@ -413,8 +425,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         from_name: 'מערכת פרסום המונים'
                     });
 
-                    setSuccessMessage('השינויים נשמרו בהצלחה! העסק ימשיך להיות מפורסם עם הפרטים הנוכחיים עד לאישור המנהל.');
-                    onSave(updatedBusiness);
+                    // במקום לסגור ישר, נפתח דיאלוג אישור
+                    setSavedBusinessData(updatedBusiness);
+                    setShowPendingApprovalDialog(true);
                 } else {
                     // עסק לא פעיל (עדיין לא אושר לראשונה) - עדכון ישיר
                     const savedBusiness = await base44.entities.Business.update(business.id, finalData);
@@ -1588,6 +1601,41 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Button>
                 </div>
             </form>
+
+            <Dialog open={showPendingApprovalDialog} onOpenChange={(open) => {
+                if (!open) {
+                    setShowPendingApprovalDialog(false);
+                    if (savedBusinessData) onSave(savedBusinessData);
+                }
+            }}>
+                <DialogContent dir="rtl" className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-bold flex items-center gap-2 text-teal-700">
+                            <CheckCircle className="w-6 h-6" />
+                            השינויים נשמרו בהצלחה!
+                        </DialogTitle>
+                        <DialogDescription className="text-base leading-relaxed pt-2">
+                            פרטי העסק המעודכנים נקלטו במערכת והועברו לאישור מנהל האתר.
+                            <br /><br />
+                            <strong>חשוב לדעת:</strong> עד לקבלת האישור, העסק ימשיך להיות מוצג באתר עם הפרטים הקודמים.
+                            <br />
+                            אנו נשלח אליך עדכון למייל ברגע שהשינויים יאושרו.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="sm:justify-start">
+                        <Button 
+                            type="button" 
+                            className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto"
+                            onClick={() => {
+                                setShowPendingApprovalDialog(false);
+                                if (savedBusinessData) onSave(savedBusinessData);
+                            }}
+                        >
+                            הבנתי, תודה
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
         </TooltipProvider>
     );
