@@ -375,8 +375,8 @@ export default function SearchPage() {
                         {filteredBusinesses.length > 0 ? (
                             <div className={
                                 viewMode === 'grid' 
-                                    ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" 
-                                    : "flex flex-col gap-4 max-w-4xl mx-auto"
+                                    ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6 rounded-2xl border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/20 shadow-lg shadow-teal-500/5" 
+                                    : "flex flex-col gap-4 max-w-4xl mx-auto p-6 rounded-2xl border-2 border-teal-100 bg-gradient-to-br from-white to-teal-50/20 shadow-lg shadow-teal-500/5"
                             }>
                                 {filteredBusinesses.map(business => (
                                     viewMode === 'grid' ? (
