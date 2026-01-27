@@ -192,24 +192,27 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
     return (
         <div className="space-y-4">
             {/* חיפוש ערים - עכשיו ראשון */}
-            <div>
-                <Label className="text-sm font-medium mb-2 block">חיפוש ערים ספציפיות</Label>
-                <p className="text-xs text-gray-600 mb-2">
-                    מתאים לחנויות או אנשי מקצוע שצריך לבוא אליהם פיזית
+            <div dir="rtl">
+                <Label className="text-sm font-bold text-slate-800 mb-2 block flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-teal-600" />
+                    חיפוש עיר ספציפית
+                </Label>
+                <p className="text-xs text-slate-500 mb-3">
+                    הקלד שם עיר כדי להוסיף אותה לרשימת המיקומים
                 </p>
-                <div className="relative p-4 border rounded-md bg-blue-50">
+                <div className="relative">
                     <div className="relative">
-                        <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                         <Input
                             ref={inputRef}
-                            placeholder="הקלד לפחות 3 אותיות משם העיר..."
+                            placeholder="הקלד שם עיר (לדוגמה: ירושלים, בני ברק...)"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
-                            className="pr-10 bg-white"
+                            className="pr-10 h-12 text-lg bg-white border-slate-200 focus:border-teal-500 focus:ring-teal-500"
                         />
                         {isLoading && (
-                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-purple-600" />
+                            <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-teal-600" />
                         )}
                     </div>
 
@@ -217,35 +220,40 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
                     {showDropdown && (suggestions.length > 0 || error) && (
                         <div 
                             ref={dropdownRef}
-                            className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto"
+                            className="absolute z-10 w-full mt-2 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto custom-scrollbar"
                         >
                             {error && (
-                                <div className="p-3 text-sm text-gray-500 text-center">
+                                <div className="p-4 text-sm text-slate-500 text-center bg-slate-50">
                                     {error}
                                 </div>
                             )}
-                            {suggestions.map((city, index) => (
-                                <button
-                                    key={index}
-                                    type="button"
-                                    onClick={() => handleSelectCity(city)}
-                                    className="w-full text-right px-4 py-2 hover:bg-purple-50 transition-colors border-b last:border-b-0 flex items-center gap-2"
-                                    disabled={selectedLocations.includes(city)}
-                                >
-                                    <MapPin className="w-4 h-4 text-purple-600 flex-shrink-0" />
-                                    <span className={selectedLocations.includes(city) ? 'text-gray-400' : 'text-gray-800'}>
-                                        {city}
-                                    </span>
-                                    {selectedLocations.includes(city) && (
-                                        <span className="mr-auto text-xs text-gray-500">(נבחר)</span>
-                                    )}
-                                </button>
-                            ))}
+                            {suggestions.map((city, index) => {
+                                const isSelected = selectedLocations.includes(city);
+                                return (
+                                    <button
+                                        key={index}
+                                        type="button"
+                                        onClick={() => handleSelectCity(city)}
+                                        className={`
+                                            w-full text-right px-4 py-3 transition-colors border-b last:border-b-0 flex items-center gap-3
+                                            ${isSelected ? 'bg-slate-50 opacity-50 cursor-not-allowed' : 'hover:bg-teal-50 cursor-pointer'}
+                                        `}
+                                        disabled={isSelected}
+                                    >
+                                        <div className={`p-1.5 rounded-full ${isSelected ? 'bg-slate-200' : 'bg-teal-100'}`}>
+                                            <MapPin className={`w-4 h-4 ${isSelected ? 'text-slate-500' : 'text-teal-600'}`} />
+                                        </div>
+                                        <span className={`font-medium ${isSelected ? 'text-slate-500' : 'text-slate-800'}`}>
+                                            {city}
+                                        </span>
+                                        {isSelected && (
+                                            <span className="mr-auto text-xs font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded-full">כבר נבחר</span>
+                                        )}
+                                    </button>
+                                );
+                            })}
                         </div>
                     )}
-                    <p className="text-xs text-gray-500 mt-2">
-                        💡 הקלד לפחות 3 אותיות כדי לחפש עיר. החיפוש מתעלם מרווחים (למשל: "תלאביב" ימצא "תל אביב").
-                    </p>
                 </div>
             </div>
 
