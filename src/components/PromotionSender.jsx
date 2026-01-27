@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { verifyEmail } from '@/functions/verifyEmail';
+import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -280,8 +281,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             // שמירה של המיילים הלא תקינים בכל מקרה
             if (invalidEmails.length > 0) {
-                await base44.entities.Business.update(business.id, {
-                    invalid_emails_history: allInvalidEmails
+                await updateBusinessRecipients({
+                    businessId: business.id,
+                    updateData: {
+                        invalid_emails_history: allInvalidEmails
+                    }
                 });
                 
                 // עדכון ה-parent עם המיילים הלא תקינים
@@ -552,7 +556,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 updateData.current_month_start_date = today;
             }
 
-            const updatedBusiness = await base44.entities.Business.update(business.id, updateData);
+            const result = await updateBusinessRecipients({
+                businessId: business.id,
+                updateData: updateData
+            });
+            const updatedBusiness = result.data.business;
 
             let successMsg = `✅ נשלחו בהצלחה ${successCount} מיילים`;
             if (unsubscribedEmails.length > 0) {
@@ -614,10 +622,14 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         
         try {
             const currentPromotion = business.promotion_recipients_count || 0;
-            const updatedBusiness = await base44.entities.Business.update(business.id, {
-                saved_recipients_for_next_month: 0,
-                promotion_recipients_count: currentPromotion + savedCredits
+            const result = await updateBusinessRecipients({
+                businessId: business.id,
+                updateData: {
+                    saved_recipients_for_next_month: 0,
+                    promotion_recipients_count: currentPromotion + savedCredits
+                }
             });
+            const updatedBusiness = result.data.business;
             
             setSuccessMessage(`✅ הומרו ${savedCredits} נמענים שמורים לקידום העסק!`);
             

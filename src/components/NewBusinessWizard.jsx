@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import BusinessForm from './BusinessForm';
 import PromotionSender from './PromotionSender';
 import { base44 } from '@/api/base44Client';
+import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -166,7 +167,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
             }
 
-            const updatedBusiness = await base44.entities.Business.update(businessData.id, updateData);
+            const result = await updateBusinessRecipients({
+                businessId: businessData.id,
+                updateData: updateData
+            });
+            const updatedBusiness = result.data.business;
 
             // עדכון ה-state המקומי מיד עם הנתונים החדשים
             setBusinessData(updatedBusiness);
