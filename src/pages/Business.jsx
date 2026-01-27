@@ -44,21 +44,21 @@ export default function BusinessPage() {
         }
     }, [businessId]); // Run once when ID changes (and we have data, but checking inside)
 
-    if (isLoading) {
-        return <div className="min-h-screen bg-white"></div>;
-    }
-
-    const error = queryError ? (queryError.message || 'שגיאה בטעינת העסק') : null;
-
     const handleBackToList = () => {
         navigate(createPageUrl('Home'));
     };
 
-    if (error || !business) {
+    if (isLoading || !business) {
+        return null;
+    }
+
+    const error = queryError ? (queryError.message || 'שגיאה בטעינת העסק') : null;
+
+    if (error) {
         return (
             <div className="flex flex-col justify-center items-center h-screen">
                 <div className="text-6xl mb-4">😕</div>
-                <h2 className="text-2xl font-bold text-gray-700 mb-2">{error || 'העסק לא נמצא'}</h2>
+                <h2 className="text-2xl font-bold text-gray-700 mb-2">{error}</h2>
                 <button 
                     onClick={handleBackToList}
                     className="mt-4 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold transition-colors"
