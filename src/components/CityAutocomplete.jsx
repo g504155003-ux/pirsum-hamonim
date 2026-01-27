@@ -294,25 +294,44 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
 
             {/* הצגת מיקומים שנבחרו */}
             {selectedLocations.length > 0 && (
-                <div>
-                    <Label className="text-sm font-medium mb-2 block">מיקומים שנבחרו:</Label>
+                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
+                    <Label className="text-sm font-bold text-slate-800 mb-3 block flex items-center gap-2">
+                        <Checkbox checked disabled className="w-4 h-4 opacity-50" />
+                        מיקומים שנבחרו ({selectedLocations.length})
+                    </Label>
                     <div className="flex flex-wrap gap-2">
-                        {selectedLocations.map((location, index) => (
-                            <Badge 
-                                key={index} 
-                                variant={REGIONS.includes(location) ? "default" : "secondary"} 
-                                className="text-sm px-3 py-1 flex items-center gap-1 border-2 border-green-500 bg-green-50 text-green-800 shadow-sm"
-                            >
-                                {location}
-                                <button 
-                                    type="button"
-                                    onClick={() => handleRemoveLocation(location)}
-                                    className="mr-1 hover:text-red-700 transition-colors"
+                        {selectedLocations.map((location, index) => {
+                            const isRegion = REGIONS.includes(location);
+                            return (
+                                <Badge 
+                                    key={index} 
+                                    variant="outline"
+                                    className={`
+                                        pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all
+                                        ${isRegion 
+                                            ? 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100' 
+                                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                                        }
+                                    `}
                                 >
-                                    <X className="w-3 h-3" />
-                                </button>
-                            </Badge>
-                        ))}
+                                    {isRegion ? <MapPin className="w-3 h-3 opacity-50" /> : <MapPin className="w-3 h-3 text-slate-400" />}
+                                    {location}
+                                    <button 
+                                        type="button"
+                                        onClick={() => handleRemoveLocation(location)}
+                                        className={`
+                                            w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors
+                                            ${isRegion 
+                                                ? 'hover:bg-teal-200 text-teal-600' 
+                                                : 'hover:bg-slate-200 text-slate-500'
+                                            }
+                                        `}
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </button>
+                                </Badge>
+                            );
+                        })}
                     </div>
                 </div>
             )}
