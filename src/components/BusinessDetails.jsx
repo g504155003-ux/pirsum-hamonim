@@ -167,7 +167,7 @@ export default function BusinessDetails({ business, onBack }) {
     };
 
     const mainImage = effectiveBusiness.image_urls?.[0];
-    const galleryImages = effectiveBusiness.image_urls || [];
+    const galleryImages = useMemo(() => effectiveBusiness.image_urls || [], [effectiveBusiness.image_urls]);
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
