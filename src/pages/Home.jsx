@@ -2,22 +2,41 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import HeroSection from '@/components/home/HeroSection';
-import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
-import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
 import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Search, MapPin, LayoutGrid } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
     const navigate = useNavigate();
     const [selectedCategories, setSelectedCategories] = useState([]);
+    const [selectedCity, setSelectedCity] = useState("all");
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
+
+    // Filter Dropdown States
+    const [openCategory, setOpenCategory] = useState(false);
+    const [openCity, setOpenCity] = useState(false);
 
     // Fetch Data with React Query
     const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
@@ -35,7 +54,7 @@ export default function HomePage() {
     const isLoading = isBusinessesLoading || isRecsLoading;
 
     // Process Data
-    const { businesses, recommendationCounts, allCategories } = useMemo(() => {
+    const { businesses, recommendationCounts, allCategories, allCities } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
         
@@ -65,12 +84,20 @@ export default function HomePage() {
             }
         });
 
-        // Extract Categories
+        // Extract Categories & Cities
         const businessCategories = new Set();
+        const businessCities = new Set();
+        
         validBusinesses.forEach(business => {
             if (business && Array.isArray(business.categories)) {
                 business.categories.forEach(c => {
                     if (typeof c === 'string' && c.trim()) businessCategories.add(c.trim());
+                });
+            }
+            if (business && Array.isArray(business.locations)) {
+                business.locations.forEach(l => {
+                    // Assuming locations are cities. If "regions" are mixed, we might filter them out if needed, but for now we take all.
+                    if (typeof l === 'string' && l.trim()) businessCities.add(l.trim());
                 });
             }
         });
@@ -78,27 +105,37 @@ export default function HomePage() {
         return {
             businesses: validBusinesses,
             recommendationCounts: counts,
-            allCategories: Array.from(businessCategories).sort()
+            allCategories: Array.from(businessCategories).sort(),
+            allCities: Array.from(businessCities).sort()
         };
     }, [activeBusinesses, allRecommendations]);
 
-    // Filter Logic for Local Discovery
+    // Filter Logic
     const filteredBusinesses = useMemo(() => {
-        if (selectedCategories.length === 0) return businesses;
+        let filtered = businesses;
         
-        if (selectedCategories.includes('all')) {
-            return [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        // Category Filter
+        if (selectedCategories.length > 0 && !selectedCategories.includes('all')) {
+            filtered = filtered.filter(business => 
+                business.categories?.some(cat => selectedCategories.includes(cat))
+            );
         }
 
-        return businesses.filter(business => 
-            business.categories?.some(cat => selectedCategories.includes(cat))
-        ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
-    }, [businesses, selectedCategories]);
+        // City Filter
+        if (selectedCity && selectedCity !== "all") {
+             filtered = filtered.filter(business => 
+                business.locations?.includes(selectedCity)
+            );
+        }
 
-    // Reset visible count when category changes
+        // Sort by recipients (popularity)
+        return [...filtered].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+    }, [businesses, selectedCategories, selectedCity]);
+
+    // Reset visible count when filter changes
     useEffect(() => {
         setVisibleCount(10);
-    }, [selectedCategories]);
+    }, [selectedCategories, selectedCity]);
 
     const handleObserver = useCallback((entries) => {
         const target = entries[0];
@@ -119,7 +156,7 @@ export default function HomePage() {
         return () => {
             if (loader.current) observer.unobserve(loader.current);
         }
-    }, [handleObserver, selectedCategories, filteredBusinesses]);
+    }, [handleObserver, selectedCategories, selectedCity, filteredBusinesses]);
 
     // Handle URL Params for Search - Redirect to Search Page if q exists
     useEffect(() => {
@@ -128,108 +165,165 @@ export default function HomePage() {
         if (q) {
             navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(q)}`, { replace: true });
         }
+        // Also handle 'category' param from MegaMenu
+        const cat = params.get('category'); // Or if it comes as 'q' from MegaMenu logic
+        // Current MegaMenu sends `q=category`. So it redirects to search. 
+        // If we want home page filtering via URL, we might need to adjust MegaMenu or here.
+        // But for now, user requested changes in view, I'll stick to that.
     }, [window.location.search, navigate]);
 
-
-
-    const handleCategoryToggle = (category) => {
-        setSelectedCategories(prev => 
-            prev.includes(category) 
-                ? prev.filter(c => c !== category) 
-                : [...prev, category]
-        );
-        
-        // Scroll to results if we just added a filter
-        if (!selectedCategories.includes(category)) {
-             setTimeout(() => {
-                 document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
-             }, 100);
-        }
-    };
-
-    // Group businesses for Discovery Mode (when no filter is active)
-    const categorizedSections = useMemo(() => {
-        if (selectedCategories.length > 0) return [];
-
-        const sections = [];
-        
-        // 1. Recommended / Promoted (Top 8)
-        const topBusinesses = [...businesses]
-            .sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0))
-            .slice(0, 8);
-            
-        if (topBusinesses.length > 0) {
-            sections.push({
-                id: 'recommended',
-                title: 'עסקים מומלצים',
-                businesses: topBusinesses,
-                onViewAll: null 
-            });
-        }
-
-        // 2. Newest Businesses
-        const newBusinesses = [...businesses]
-            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
-            .slice(0, 8);
-            
-        if (newBusinesses.length > 0) {
-             sections.push({
-                id: 'new',
-                title: 'חדש באתר',
-                businesses: newBusinesses,
-                onViewAll: null
-            });
-        }
-
-        // 3. By Category - Pick top 2 most populated categories
-        const categoriesWithCounts = allCategories
-            .map(cat => ({
-                name: cat,
-                businesses: businesses.filter(b => b.categories?.includes(cat))
-            }))
-            .sort((a, b) => b.businesses.length - a.businesses.length);
-
-        let addedCount = 0;
-        for (const { name, businesses: categoryBusinesses } of categoriesWithCounts) {
-            if (addedCount >= 2) break; // Limit to 2 additional categories (total 4 sections)
-            
-            if (categoryBusinesses.length >= 3) {
-                sections.push({
-                    id: name,
-                    title: name,
-                    businesses: categoryBusinesses,
-                    onViewAll: () => handleCategoryToggle(name)
-                });
-                addedCount++;
-            }
-        }
-
-        return sections;
-    }, [businesses, allCategories, selectedCategories]);
 
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
             <HeroSection />
             
-            <CategoryTabs 
-                categories={allCategories} 
-                selectedCategory={selectedCategories[0] || null} 
-                onSelect={(category) => {
-                    if (!category) {
-                        setSelectedCategories([]);
-                    } else {
-                        setSelectedCategories([category]);
-                        setTimeout(() => {
-                            const resultsEl = document.getElementById('results-section');
-                            if (resultsEl) {
-                                const yOffset = -180; 
-                                const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                                window.scrollTo({top: y, behavior: 'smooth'});
-                            }
-                        }, 100);
-                    }
-                }} 
-            />
+            {/* New Filter Section - Replaces CategoryTabs */}
+            <div className="sticky top-16 md:top-20 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm py-4">
+                <div className="container mx-auto px-4">
+                    <div className="flex flex-col md:flex-row gap-4 items-center justify-center max-w-4xl mx-auto">
+                        
+                        {/* Category Dropdown */}
+                        <Popover open={openCategory} onOpenChange={setOpenCategory}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={openCategory}
+                                    className="w-full md:w-[250px] justify-between rounded-xl h-12 text-base border-slate-300 bg-white"
+                                >
+                                    <div className="flex items-center gap-2 truncate">
+                                        <LayoutGrid className="h-4 w-4 shrink-0 opacity-50" />
+                                        {selectedCategories.length > 0 && !selectedCategories.includes('all')
+                                            ? selectedCategories.join(", ")
+                                            : "כל הקטגוריות"}
+                                    </div>
+                                    <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[300px] p-0">
+                                <Command>
+                                    <CommandInput placeholder="חפש קטגוריה..." />
+                                    <CommandList>
+                                        <CommandEmpty>לא נמצאה קטגוריה.</CommandEmpty>
+                                        <CommandGroup>
+                                            <CommandItem
+                                                value="all"
+                                                onSelect={() => {
+                                                    setSelectedCategories([]);
+                                                    setOpenCategory(false);
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        selectedCategories.length === 0 ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                                כל הקטגוריות
+                                            </CommandItem>
+                                            {allCategories.map((category) => (
+                                                <CommandItem
+                                                    key={category}
+                                                    value={category}
+                                                    onSelect={(currentValue) => {
+                                                        setSelectedCategories([currentValue]);
+                                                        setOpenCategory(false);
+                                                    }}
+                                                >
+                                                    <Check
+                                                        className={cn(
+                                                            "mr-2 h-4 w-4",
+                                                            selectedCategories.includes(category) ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                    {category}
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+
+                        {/* City Dropdown */}
+                        <Popover open={openCity} onOpenChange={setOpenCity}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={openCity}
+                                    className="w-full md:w-[250px] justify-between rounded-xl h-12 text-base border-slate-300 bg-white"
+                                >
+                                    <div className="flex items-center gap-2 truncate">
+                                        <MapPin className="h-4 w-4 shrink-0 opacity-50" />
+                                        {selectedCity && selectedCity !== "all"
+                                            ? selectedCity
+                                            : "כל הערים"}
+                                    </div>
+                                    <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[300px] p-0">
+                                <Command>
+                                    <CommandInput placeholder="חפש עיר..." />
+                                    <CommandList>
+                                        <CommandEmpty>לא נמצאה עיר.</CommandEmpty>
+                                        <CommandGroup>
+                                            <CommandItem
+                                                value="all"
+                                                onSelect={() => {
+                                                    setSelectedCity("all");
+                                                    setOpenCity(false);
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        selectedCity === "all" ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                                כל הערים
+                                            </CommandItem>
+                                            {allCities.map((city) => (
+                                                <CommandItem
+                                                    key={city}
+                                                    value={city}
+                                                    onSelect={(currentValue) => {
+                                                        setSelectedCity(currentValue === selectedCity ? "all" : currentValue);
+                                                        setOpenCity(false);
+                                                    }}
+                                                >
+                                                    <Check
+                                                        className={cn(
+                                                            "mr-2 h-4 w-4",
+                                                            selectedCity === city ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                    {city}
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+
+                        {/* Reset Button */}
+                        {(selectedCategories.length > 0 || selectedCity !== "all") && (
+                            <Button 
+                                variant="ghost" 
+                                onClick={() => {
+                                    setSelectedCategories([]);
+                                    setSelectedCity("all");
+                                }}
+                                className="text-red-500 hover:bg-red-50 hover:text-red-600 rounded-xl"
+                            >
+                                נקה סינון
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            </div>
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
                 
@@ -238,102 +332,56 @@ export default function HomePage() {
                         <Loader2 className="w-10 h-10 animate-spin text-slate-300" />
                     </div>
                 ) : (
-                    <>
-                        {selectedCategories.length > 0 ? (
-                            /* Filtered Grid View (Discovery) */
-                            <div className="container mx-auto px-4 py-8 md:py-12">
-                                <div className="flex justify-between items-center mb-8">
-                                    <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-                                        {selectedCategories.includes('all') ? 'כל העסקים' : `עסקים נבחרים ב${selectedCategories.join(', ')}`}
-                                    </h2>
-                                    <button 
-                                        onClick={() => setSelectedCategories([])} 
-                                        className="text-teal-600 font-bold hover:underline flex items-center gap-2"
-                                    >
-                                        הצג הכל
-                                    </button>
+                    <div className="container mx-auto px-4 py-8 md:py-12">
+                        <div className="flex justify-between items-center mb-8">
+                            <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                                {selectedCategories.length > 0 ? `תוצאות ב${selectedCategories.join(', ')}` : 'כל העסקים'}
+                                {selectedCity !== "all" && ` ב${selectedCity}`}
+                            </h2>
+                            <span className="text-slate-500 font-medium">
+                                {filteredBusinesses.length} עסקים
+                            </span>
+                        </div>
+                        
+                        {filteredBusinesses.length > 0 ? (
+                            <>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                    {filteredBusinesses.slice(0, visibleCount).map(business => (
+                                        <BusinessCard 
+                                            key={business.id} 
+                                            business={business} 
+                                            recommendationCount={recommendationCounts[business.id] || 0}
+                                        />
+                                    ))}
                                 </div>
-                                {filteredBusinesses.length > 0 ? (
-                                    <>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                            {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                                <BusinessCard 
-                                                    key={business.id} 
-                                                    business={business} 
-                                                    recommendationCount={recommendationCounts[business.id] || 0}
-                                                />
-                                            ))}
-                                        </div>
-                                        {filteredBusinesses.length > visibleCount && (
-                                            <div ref={loader} className="flex justify-center mt-12 py-4">
-                                                <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
-                                            </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                                        <div className="text-6xl mb-4">🔍</div>
-                                        <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
+                                {filteredBusinesses.length > visibleCount && (
+                                    <div ref={loader} className="flex justify-center mt-12 py-4">
+                                        <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                                <div className="text-6xl mb-4">🔍</div>
+                                <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
                                     לא נמצאו עסקים
                                     <span className="text-teal-600">.</span>
                                 </h3>
-                                        <p className="text-slate-500 max-w-md mx-auto">
-                                            נסה לבחור קטגוריה אחרת.
-                                        </p>
-                                        <button 
-                                            onClick={() => setSelectedCategories([])}
-                                            className="mt-6 text-teal-600 font-bold hover:underline"
-                                        >
-                                            הצג את כל העסקים
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            /* Full Landing Page Experience */
-                            <div className="flex flex-col gap-16 pb-16">
-                                <div className="container mx-auto px-4 pt-8 md:pt-12 space-y-16">
-                                    {/* Stats Section */}
-                                    <StatsSection 
-                                        businessCount={businesses.length} 
-                                        reviewCount={allRecommendations.length} 
-                                        categoryCount={allCategories.length}
-                                    />
-
-                                    {/* Carousel Sections */}
-                                    <div className="space-y-12">
-                                        {categorizedSections.length > 0 ? (
-                                            categorizedSections.map(section => (
-                                                <BusinessCarouselSection
-                                                    key={section.id}
-                                                    title={section.title}
-                                                    businesses={section.businesses}
-                                                    recommendationCounts={recommendationCounts}
-                                                    onViewAll={section.onViewAll}
-                                                />
-                                            ))
-                                        ) : (
-                                            <div className="text-center py-20">
-                                                <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
-                                                    אין עסקים להצגה כרגע
-                                                    <span className="text-teal-600">.</span>
-                                                </h3>
-                                                <p className="text-slate-500">העסקים הראשונים יופיעו כאן בקרוב</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Why Join CTA - Full Width */}
-                                <WhyJoinSection />
-
-                                {/* Recent Reviews */}
-                                <div className="container mx-auto px-4">
-                                    <RecentReviews reviews={allRecommendations} />
-                                </div>
+                                <p className="text-slate-500 max-w-md mx-auto">
+                                    נסה לשנות את הסינון או לחפש קטגוריה אחרת.
+                                </p>
+                                <button 
+                                    onClick={() => {
+                                        setSelectedCategories([]);
+                                        setSelectedCity("all");
+                                    }}
+                                    className="mt-6 text-teal-600 font-bold hover:underline"
+                                >
+                                    נקה את כל הסינונים
+                                </button>
                             </div>
                         )}
-                    </>
+                    </div>
                 )}
             </main>
         </div>

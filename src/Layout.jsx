@@ -122,8 +122,7 @@ export default function Layout({ children }) {
 
     const navItems = [
       { name: "עמוד הבית", path: createPageUrl("Home") },
-      { name: "אודות", path: createPageUrl("About") },
-      { name: "צור קשר", path: createPageUrl("Contact") },
+      { name: "מועדפים", path: createPageUrl("Favorites") },
     ];
 
     // Mobile State
@@ -207,6 +206,16 @@ export default function Layout({ children }) {
                     {item.name}
                   </Link>
               ))}
+              {user && (
+                 <Link
+                    to={createPageUrl("Dashboard")}
+                    className={`text-base font-medium transition-colors hover:text-teal-600 ${
+                      location.pathname === createPageUrl("Dashboard") ? "text-slate-900 font-bold" : "text-slate-600"
+                    }`}
+                  >
+                    לוח הבקרה
+                  </Link>
+              )}
             </nav>
             
             {/* Actions */}
@@ -216,11 +225,7 @@ export default function Layout({ children }) {
                  <>
                    {user ? (
                       <div className="flex items-center gap-4">
-                        {user.role === 'admin' && (
-                             <Link to={createPageUrl("Admin")} className="text-slate-600 hover:text-slate-900 font-medium">
-                                ניהול
-                             </Link>
-                        )}
+
                         <Link to={createPageUrl("Dashboard")}>
                           <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
                             פרסם עסק
@@ -243,6 +248,14 @@ export default function Layout({ children }) {
                                         לוח בקרה
                                     </Button>
                                 </Link>
+                                {user.role === 'admin' && (
+                                     <Link to={createPageUrl("Admin")}>
+                                        <Button variant="ghost" className="w-full justify-start mb-1">
+                                            <Shield className="w-4 h-4 ml-2" />
+                                            ניהול (Admin)
+                                        </Button>
+                                     </Link>
+                                )}
                                 <Link to={createPageUrl("Favorites")}>
                                     <Button variant="ghost" className="w-full justify-start mb-1">
                                         <Heart className="w-4 h-4 ml-2" />

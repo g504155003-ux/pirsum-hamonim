@@ -129,6 +129,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
             <div className="w-full h-full flex flex-col items-center justify-center gap-4">
                  <img 
+                    key={currentIndex}
                     src={images[currentIndex]} 
                     alt="fullscreen" 
                     className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
