@@ -24,32 +24,35 @@ export default function HeaderSearch() {
     }, []);
 
     useEffect(() => {
-        if (query.length < 2) {
+        if (query.length < 1) {
             setResults([]);
+            setIsOpen(false);
             return;
         }
 
+        setIsLoading(true);
         const delayDebounce = setTimeout(async () => {
-            setIsLoading(true);
             try {
-                // Fetch businesses matching query
-                const businesses = await base44.entities.Business.filter({ is_active: true }); // Ideally filter in query if possible for partial match
+                const businesses = await base44.entities.Business.filter({ is_active: true });
                 
                 const lowerQ = query.toLowerCase();
                 const filtered = businesses.filter(b => 
-                    b.name.toLowerCase().includes(lowerQ) || 
+                    b.name?.toLowerCase().includes(lowerQ) || 
                     b.description?.toLowerCase().includes(lowerQ) ||
-                    b.categories?.some(c => c.toLowerCase().includes(lowerQ))
-                ).slice(0, 5);
+                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
+                ).slice(0, 8);
                 
                 setResults(filtered);
-                setIsOpen(true);
+                if (filtered.length > 0) {
+                    setIsOpen(true);
+                }
             } catch (err) {
                 console.error(err);
+                setResults([]);
             } finally {
                 setIsLoading(false);
             }
-        }, 300);
+        }, 200);
 
         return () => clearTimeout(delayDebounce);
     }, [query]);
