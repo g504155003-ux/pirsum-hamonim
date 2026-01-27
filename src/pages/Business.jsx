@@ -48,7 +48,15 @@ export default function BusinessPage() {
         navigate(createPageUrl('Home'));
     };
 
-    if (isLoading || !business) {
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
+                <LoadingSpinner size="lg" />
+            </div>
+        );
+    }
+
+    if (!business) {
         return null;
     }
 
