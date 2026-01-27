@@ -638,7 +638,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* Sidebar Navigation */}
                 <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
                     <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
-                        <TabsList className="flex flex-row md:flex-col h-auto w-full bg-slate-100 p-1 gap-1 rounded-xl md:bg-white md:border border-slate-200 overflow-x-auto md:overflow-visible">
+                        <TabsList className="hidden md:flex flex-col h-auto w-full bg-white border border-slate-200 overflow-x-auto md:overflow-visible p-1 gap-1 rounded-xl">
                             <TabsTrigger value="general" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
                                 <Building2 className="w-4 h-4 ml-2" />
                                 <span className="hidden md:inline font-medium">פרטים כלליים</span>
