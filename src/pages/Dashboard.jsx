@@ -178,7 +178,7 @@ export default function Dashboard() {
     if (!user) return null;
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-white pb-12">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
                     <div>
