@@ -225,7 +225,7 @@ export default function BusinessDetails({ business, onBack }) {
             {/* Top Navigation Bar (Sticky) */}
             <div className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100 py-3' : 'bg-transparent py-4'}`}>
                 <div className="container mx-auto px-4 flex justify-between items-center">
-                    <Button onClick={onBack} size="lg" className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white rounded-xl gap-2 px-6 shadow-lg shadow-teal-600/20 font-bold">
+                    <Button onClick={onBack} size="lg" className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl gap-2 px-6 shadow-md font-bold">
                         <ArrowRight className="w-5 h-5" />
                         <span>חזרה לרשימת העסקים</span>
                     </Button>
