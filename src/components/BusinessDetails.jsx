@@ -365,11 +365,18 @@ export default function BusinessDetails({ business, onBack }) {
 
                             {pdfFiles.length > 0 && (
                                 <div className="mt-8 pt-6 border-t border-slate-100">
-                                    <h3 className="text-lg font-bold mb-4 text-slate-800">מסמכים לצפיה והורדה</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        {pdfFiles.map((file, idx) => (
-                                            <DocumentPreview key={idx} file={file} />
-                                        ))}
+                                    <div className="bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200 rounded-2xl p-6 shadow-md">
+                                        <div className="flex items-center gap-3 mb-5">
+                                            <div className="bg-purple-600 p-2.5 rounded-xl">
+                                                <FileText className="w-6 h-6 text-white" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-slate-900">מסמכים לצפיה והורדה</h3>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            {pdfFiles.map((file, idx) => (
+                                                <DocumentPreview key={idx} file={file} />
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             )}
