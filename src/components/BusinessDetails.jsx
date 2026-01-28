@@ -365,7 +365,7 @@ export default function BusinessDetails({ business, onBack }) {
 
                             {pdfFiles.length > 0 && (
                                 <div className="mt-8 pt-6 border-t border-slate-100">
-                                    <h3 className="text-lg font-bold mb-4 text-slate-800">מסמכים להורדה</h3>
+                                    <h3 className="text-lg font-bold mb-4 text-slate-800">מסמכים לצפיה והורדה</h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         {pdfFiles.map((file, idx) => (
                                             <DocumentPreview key={idx} file={file} />
