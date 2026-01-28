@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Star, MessageCircle, Plus } from 'lucide-react';
 import AddRecommendation from './AddRecommendation';
 import SendMessageToRecommender from './SendMessageToRecommender';
@@ -171,15 +172,17 @@ export default function RecommendationsList({ businessId, businessName }) {
                 </div>
             </div>
 
-            {showAddRecommendation && (
-                <AddRecommendation
-                    businessId={businessId}
-                    businessName={businessName}
-                    user={user}
-                    onClose={() => setShowAddRecommendation(false)}
-                    onSuccess={handleRecommendationAdded}
-                />
-            )}
+            <Dialog open={showAddRecommendation} onOpenChange={setShowAddRecommendation}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+                    <AddRecommendation
+                        businessId={businessId}
+                        businessName={businessName}
+                        user={user}
+                        onClose={() => setShowAddRecommendation(false)}
+                        onSuccess={handleRecommendationAdded}
+                    />
+                </DialogContent>
+            </Dialog>
 
             {isLoading ? (
                 <div className="text-center py-12">

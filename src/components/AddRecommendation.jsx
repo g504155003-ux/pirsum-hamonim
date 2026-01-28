@@ -175,49 +175,41 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
 
     if (isChecking) {
         return (
-            <Card>
-                <CardContent className="py-8">
-                    <div className="flex items-center justify-center">
-                        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="py-8">
+                <div className="flex items-center justify-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+                </div>
+            </div>
         );
     }
 
     if (hasExistingRecommendation) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>המלצה קיימת</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center space-y-3">
-                        <p className="text-lg font-semibold text-blue-900">
-                            כבר כתבת המלצה על העסק הזה
-                        </p>
-                        <p className="text-sm text-blue-700">
-                            ניתן לכתוב רק המלצה אחת לכל עסק
-                        </p>
-                        <Button
-                            onClick={onClose}
-                            variant="outline"
-                            className="mt-4"
-                        >
-                            סגור
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
+            <div>
+                <div className="text-center mb-4">
+                    <h3 className="text-xl font-bold text-slate-900">המלצה קיימת</h3>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center space-y-3">
+                    <p className="text-lg font-semibold text-blue-900">
+                        כבר כתבת המלצה על העסק הזה
+                    </p>
+                    <p className="text-sm text-blue-700">
+                        ניתן לכתוב רק המלצה אחת לכל עסק
+                    </p>
+                    <Button
+                        onClick={onClose}
+                        variant="outline"
+                        className="mt-4"
+                    >
+                        סגור
+                    </Button>
+                </div>
+            </div>
         );
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>הוסף המלצה ל-{businessName}</CardTitle>
-            </CardHeader>
-            <CardContent>
+        <div>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {showNameChoice && (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -322,7 +314,6 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                         </Button>
                     </div>
                 </form>
-            </CardContent>
-        </Card>
+        </div>
     );
 }
