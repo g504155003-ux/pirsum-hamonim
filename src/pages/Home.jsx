@@ -8,6 +8,7 @@ import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
 import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
+import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -209,6 +210,7 @@ export default function HomePage() {
 
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
+            <HomePreloader />
             <HeroSection />
             
             <CategoryTabs 
