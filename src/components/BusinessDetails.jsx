@@ -322,35 +322,7 @@ export default function BusinessDetails({ business, onBack }) {
                         </div>
                     </div>
                     
-                    <div className="flex gap-3 mt-2 md:mt-0">
-                        {/* Desktop Actions */}
-                        <div className="hidden md:flex gap-3">
-                             {phoneNumbers[0] && (
-                                <Button size="lg" className="rounded-xl bg-slate-900 hover:bg-teal-600 transition-colors shadow-lg shadow-slate-900/10">
-                                    <a href={`tel:${phoneNumbers[0].number}`} className="flex items-center gap-2">
-                                        <Phone className="w-5 h-5" />
-                                        <span>חייג עכשיו</span>
-                                    </a>
-                                </Button>
-                             )}
-                             {acceptContact && (
-                                <Dialog>
-                                    <DialogTrigger asChild>
-                                        <Button size="lg" variant="outline" className="rounded-xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50">
-                                            <Mail className="w-5 h-5 mr-2" />
-                                            שלח הודעה
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-[500px]">
-                                        <DialogHeader>
-                                            <DialogTitle>יצירת קשר עם {effectiveBusiness.name}</DialogTitle>
-                                        </DialogHeader>
-                                        <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
-                                    </DialogContent>
-                                </Dialog>
-                             )}
-                        </div>
-                    </div>
+
                 </div>
             </div>
 
@@ -489,6 +461,43 @@ export default function BusinessDetails({ business, onBack }) {
                                     </div>
                                 ))}
 
+                                {/* Call and Message Actions */}
+                                <div className="pt-4 border-t border-slate-100 space-y-3">
+                                    {phoneNumbers[0] && (
+                                        <Button 
+                                            size="lg" 
+                                            className="w-full rounded-xl bg-slate-900 hover:bg-teal-600 transition-colors shadow-md"
+                                            asChild
+                                        >
+                                            <a href={`tel:${phoneNumbers[0].number}`} className="flex items-center justify-center gap-2">
+                                                <Phone className="w-5 h-5" />
+                                                <span className="font-bold">חייג עכשיו</span>
+                                            </a>
+                                        </Button>
+                                    )}
+                                    
+                                    {acceptContact && (
+                                        <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Button 
+                                                    size="lg" 
+                                                    variant="outline" 
+                                                    className="w-full rounded-xl border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                                                >
+                                                    <Mail className="w-5 h-5 mr-2" />
+                                                    <span className="font-bold">שלח הודעה</span>
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent className="sm:max-w-[500px]">
+                                                <DialogHeader>
+                                                    <DialogTitle>יצירת קשר עם {effectiveBusiness.name}</DialogTitle>
+                                                </DialogHeader>
+                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
+                                            </DialogContent>
+                                        </Dialog>
+                                    )}
+                                </div>
+
                                 {effectiveBusiness.website_url && (
                                     <div className="pt-4 border-t border-slate-100">
                                         <a 
@@ -496,12 +505,15 @@ export default function BusinessDetails({ business, onBack }) {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
-                                            <Button variant="outline" className="w-full justify-between group hover:border-teal-200 hover:bg-teal-50">
-                                                <span className="flex items-center gap-2 text-slate-700 group-hover:text-teal-700">
-                                                    <Globe className="w-4 h-4" />
-                                                    אתר האינטרנט
+                                            <Button 
+                                                size="lg"
+                                                className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white shadow-lg shadow-teal-600/20 border-0"
+                                            >
+                                                <span className="flex items-center justify-center gap-2 font-bold">
+                                                    <Globe className="w-5 h-5" />
+                                                    כניסה לאתר האינטרנט
                                                 </span>
-                                                <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-teal-500" />
+                                                <ExternalLink className="w-4 h-4" />
                                             </Button>
                                         </a>
                                     </div>
