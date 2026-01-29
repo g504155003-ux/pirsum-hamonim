@@ -179,9 +179,15 @@ export default function Layout({ children }) {
             
             {/* Logo - Mobile: Left (End -> order-2), Desktop: Right (Start -> order-1) */}
             <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 mr-auto md:mr-0 flex-shrink-0">
-               <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+               <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight relative inline-block">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
+                 <motion.div 
+                   initial={{ width: 0 }}
+                   animate={{ width: "100%" }}
+                   transition={{ delay: 0.5, duration: 0.8 }}
+                   className="absolute -bottom-1 right-0 h-0.5 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                 />
                </h1>
             </Link>
 
