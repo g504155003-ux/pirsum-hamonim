@@ -14,7 +14,6 @@ import AdminPendingRecommendations from '@/components/AdminPendingRecommendation
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
-import PromotionalBanner from '@/components/admin/PromotionalBanner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1635,8 +1634,6 @@ export default function AdminPage() {
             </Card>
 
             <AdminInviteSender />
-
-            <PromotionalBanner />
 
             <AdminContactMessages />
 
