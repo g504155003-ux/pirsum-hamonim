@@ -186,7 +186,7 @@ export default function Layout({ children }) {
                    initial={{ width: 0 }}
                    animate={{ width: "100%" }}
                    transition={{ delay: 0.5, duration: 0.8 }}
-                   className="absolute -bottom-1 right-0 h-0.5 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                   className="absolute -bottom-1 right-0 h-1 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
                  />
                </h1>
             </Link>
