@@ -4,6 +4,7 @@ import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft } from 'lucide-react
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function BusinessCard({ business, recommendationCount }) {
     const navigate = useNavigate();
