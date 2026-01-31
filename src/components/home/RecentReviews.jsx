@@ -49,7 +49,13 @@ const ReviewCard = ({ review, delay, onClick }) => (
 );
 
 export default function RecentReviews({ reviews }) {
+    const navigate = useNavigate();
+    
     if (!reviews || reviews.length === 0) return null;
+
+    const handleReviewClick = (businessId) => {
+        navigate(createPageUrl('Business') + `?businessId=${businessId}`);
+    };
 
     return (
         <section className="py-24 bg-gradient-to-b from-[#F8F9FA] to-white relative overflow-hidden">
