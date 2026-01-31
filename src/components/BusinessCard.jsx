@@ -47,7 +47,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                 <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
                     {categoryText}
                 </div>
-                <div className="absolute top-3 left-3 z-10">
+                <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
                 </div>
                 {recommendationCount > 0 && (
