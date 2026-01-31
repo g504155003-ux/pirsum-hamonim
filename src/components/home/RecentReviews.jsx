@@ -4,13 +4,14 @@ import { Star, Quote, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
-const ReviewCard = ({ review, delay }) => (
+const ReviewCard = ({ review, delay, onClick }) => (
     <motion.div 
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay }}
-        className="bg-white p-8 rounded-3xl border border-slate-100 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col h-full relative group overflow-hidden"
+        onClick={onClick}
+        className="bg-white p-8 rounded-3xl border border-slate-100 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col h-full relative group overflow-hidden cursor-pointer"
     >
         <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
             <Quote className="w-16 h-16 text-teal-600 rotate-180" />
