@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
             try {
                 // התראה: נשארו 3 ימים או פחות (אבל העסק עדיין פעיל)
                 if (daysRemaining > 0 && daysRemaining <= 3 && business.last_warning_type !== '3_days_left') {
-                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
                         subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                         html: `
@@ -72,17 +72,19 @@ Deno.serve(async (req) => {
                         from_name: 'פרסום המונים - התראה אוטומטית'
                     });
                     
-                    await base44.asServiceRole.entities.Business.update(business.id, {
-                        last_warning_sent_date: now.toISOString(),
-                        last_warning_type: '3_days_left'
-                    });
-                    
-                    sentWarnings++;
+                    if (emailResult?.data?.success) {
+                        await base44.asServiceRole.entities.Business.update(business.id, {
+                            last_warning_sent_date: now.toISOString(),
+                            last_warning_type: '3_days_left'
+                        });
+                        
+                        sentWarnings++;
+                    }
                 }
                 
                 // התראה: העסק פג תוקפו
                 if (daysRemaining <= 0 && business.last_warning_type !== 'expired') {
-                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                    const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
                         html: `
@@ -106,12 +108,14 @@ Deno.serve(async (req) => {
                         from_name: 'פרסום המונים - התראה חשובה'
                     });
                     
-                    await base44.asServiceRole.entities.Business.update(business.id, {
-                        last_warning_sent_date: now.toISOString(),
-                        last_warning_type: 'expired'
-                    });
-                    
-                    sentWarnings++;
+                    if (emailResult?.data?.success) {
+                        await base44.asServiceRole.entities.Business.update(business.id, {
+                            last_warning_sent_date: now.toISOString(),
+                            last_warning_type: 'expired'
+                        });
+                        
+                        sentWarnings++;
+                    }
                 }
                 
             } catch (error) {
