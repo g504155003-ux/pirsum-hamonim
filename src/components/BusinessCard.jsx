@@ -52,10 +52,19 @@ export default function BusinessCard({ business, recommendationCount }) {
                     <FavoriteButton businessId={business.id} />
                 </div>
                 {recommendationCount > 0 && (
-                    <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold">
-                        <Star className="w-3 h-3 fill-amber-400" />
-                        <span>{recommendationCount}</span>
-                    </div>
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
+                                    <Star className="w-3 h-3 fill-amber-400" />
+                                    <span>{recommendationCount}</span>
+                                </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>מספר המלצות</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 )}
             </div>
 
