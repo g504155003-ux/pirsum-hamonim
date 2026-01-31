@@ -76,7 +76,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                 </p>
 
                 {/* Actions Footer */}
-                <div className="grid grid-cols-4 gap-3 mt-auto pt-4 border-t border-slate-100">
+                <div className="grid grid-cols-4 gap-3 mt-auto pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createPageUrl("Business") + `?id=${business.id}`}
                         className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl flex items-center justify-center gap-2 py-3 transition-all text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
