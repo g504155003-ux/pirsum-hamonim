@@ -161,11 +161,9 @@ Deno.serve(async (req) => {
             emailStatus = statusData.last_event || 'sent';
         }
 
-        const isBounced = emailStatus === 'bounced' || emailStatus === 'complained';
-
         return Response.json({
-            success: !isBounced,
-            status: isBounced ? 'bounced' : 'delivered',
+            success: true,
+            status: emailStatus,
             messageId: emailId,
             to: to,
             lastEvent: emailStatus
