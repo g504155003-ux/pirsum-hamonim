@@ -282,29 +282,37 @@ export default function AccessibilityMenu({ className }) {
 
             {/* CSS גלובלי */}
             <style>{`
+                /* מניעת החלת ניגודיות על תפריט הנגישות עצמו */
+                .accessibility-menu-panel,
+                .accessibility-menu-panel * {
+                    background-color: white !important;
+                    color: inherit !important;
+                    border-color: inherit !important;
+                }
+                
                 /* ניגודיות גבוהה */
                 .high-contrast {
                     background-color: #ffffff !important;
                 }
-                .high-contrast *:not(button):not([role="button"]):not(a) {
+                .high-contrast *:not(button):not([role="button"]):not(a):not(.accessibility-menu-panel):not(.accessibility-menu-panel *) {
                     background-color: #ffffff !important;
                     color: #000000 !important;
                 }
-                .high-contrast button,
-                .high-contrast [role="button"],
-                .high-contrast a {
+                .high-contrast button:not(.accessibility-menu-panel *),
+                .high-contrast [role="button"]:not(.accessibility-menu-panel *),
+                .high-contrast a:not(.accessibility-menu-panel *) {
                     background-color: #000000 !important;
                     color: #ffffff !important;
                     border: 2px solid #000000 !important;
                 }
-                .high-contrast button:hover,
-                .high-contrast a:hover {
+                .high-contrast button:hover:not(.accessibility-menu-panel *),
+                .high-contrast a:hover:not(.accessibility-menu-panel *) {
                     background-color: #333333 !important;
                 }
-                .high-contrast img {
+                .high-contrast img:not(.accessibility-menu-panel *) {
                     filter: grayscale(100%) contrast(1.2);
                 }
-                .high-contrast * {
+                .high-contrast *:not(.accessibility-menu-panel):not(.accessibility-menu-panel *) {
                     border-color: #000000 !important;
                 }
 
