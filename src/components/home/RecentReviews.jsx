@@ -54,7 +54,7 @@ export default function RecentReviews({ reviews }) {
     if (!reviews || reviews.length === 0) return null;
 
     const handleReviewClick = (businessId) => {
-        navigate(createPageUrl('Business') + `?businessId=${businessId}`);
+        navigate(createPageUrl('Business') + `?id=${businessId}`);
     };
 
     return (
