@@ -125,7 +125,8 @@ export default function AccessibilityMenu({ className }) {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/50 z-[99998] accessibility-overlay"
+                            className="fixed inset-0 bg-black/50 accessibility-overlay"
+                            style={{ zIndex: 999998 }}
                             onClick={() => setIsOpen(false)}
                         />
                         
@@ -135,7 +136,8 @@ export default function AccessibilityMenu({ className }) {
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 25 }}
-                            className="fixed right-0 top-0 bottom-0 w-80 bg-white shadow-2xl z-[99999] overflow-y-auto accessibility-menu-panel"
+                            className="fixed right-0 top-0 bottom-0 w-80 bg-white shadow-2xl overflow-y-auto accessibility-menu-panel"
+                            style={{ zIndex: 999999 }}
                             dir="rtl"
                         >
                             <div className="p-6 space-y-6">
@@ -285,7 +287,7 @@ export default function AccessibilityMenu({ className }) {
                 /* תפריט נגישות - תמיד גלוי ולא מושפע */
                 .accessibility-menu-panel {
                     position: fixed !important;
-                    z-index: 99999 !important;
+                    z-index: 999999 !important;
                     background-color: white !important;
                 }
                 
@@ -299,7 +301,7 @@ export default function AccessibilityMenu({ className }) {
                 }
                 
                 .accessibility-overlay {
-                    z-index: 99998 !important;
+                    z-index: 999998 !important;
                 }
                 
                 /* ניגודיות גבוהה - לא משפיע על תפריט הנגישות */
