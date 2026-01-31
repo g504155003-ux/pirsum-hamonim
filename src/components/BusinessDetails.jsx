@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { 
     Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
     Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
-    CheckCircle2, Navigation, Clock
+    CheckCircle2, Navigation, Clock, Send, Eye
 } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
