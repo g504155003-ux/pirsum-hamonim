@@ -282,37 +282,54 @@ export default function AccessibilityMenu({ className }) {
 
             {/* CSS גלובלי */}
             <style>{`
-                /* מניעת החלת ניגודיות על תפריט הנגישות עצמו */
-                .accessibility-menu-panel,
-                .accessibility-menu-panel * {
+                /* תפריט נגישות - תמיד גלוי ולא מושפע */
+                .accessibility-menu-panel {
+                    position: fixed !important;
+                    z-index: 9999 !important;
                     background-color: white !important;
-                    color: inherit !important;
-                    border-color: inherit !important;
                 }
                 
-                /* ניגודיות גבוהה */
-                .high-contrast {
+                .accessibility-menu-panel,
+                .accessibility-menu-panel *,
+                .accessibility-overlay {
+                    background-color: initial !important;
+                    color: initial !important;
+                    border-color: initial !important;
+                    filter: none !important;
+                }
+                
+                .accessibility-overlay {
+                    z-index: 9998 !important;
+                }
+                
+                /* ניגודיות גבוהה - לא משפיע על תפריט הנגישות */
+                .high-contrast:not(.accessibility-menu-panel):not(.accessibility-overlay) {
                     background-color: #ffffff !important;
                 }
-                .high-contrast *:not(button):not([role="button"]):not(a):not(.accessibility-menu-panel):not(.accessibility-menu-panel *) {
+                
+                .high-contrast *:not(.accessibility-menu-panel):not(.accessibility-menu-panel *):not(.accessibility-overlay):not(button):not([role="button"]):not(a) {
                     background-color: #ffffff !important;
                     color: #000000 !important;
                 }
-                .high-contrast button:not(.accessibility-menu-panel *),
-                .high-contrast [role="button"]:not(.accessibility-menu-panel *),
-                .high-contrast a:not(.accessibility-menu-panel *) {
+                
+                .high-contrast button:not(.accessibility-menu-panel *):not(.accessibility-overlay),
+                .high-contrast [role="button"]:not(.accessibility-menu-panel *):not(.accessibility-overlay),
+                .high-contrast a:not(.accessibility-menu-panel *):not(.accessibility-overlay) {
                     background-color: #000000 !important;
                     color: #ffffff !important;
                     border: 2px solid #000000 !important;
                 }
+                
                 .high-contrast button:hover:not(.accessibility-menu-panel *),
                 .high-contrast a:hover:not(.accessibility-menu-panel *) {
                     background-color: #333333 !important;
                 }
+                
                 .high-contrast img:not(.accessibility-menu-panel *) {
                     filter: grayscale(100%) contrast(1.2);
                 }
-                .high-contrast *:not(.accessibility-menu-panel):not(.accessibility-menu-panel *) {
+                
+                .high-contrast *:not(.accessibility-menu-panel):not(.accessibility-menu-panel *):not(.accessibility-overlay) {
                     border-color: #000000 !important;
                 }
 
