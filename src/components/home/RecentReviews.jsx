@@ -86,7 +86,12 @@ export default function RecentReviews({ reviews }) {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {reviews.slice(0, 3).map((review, i) => (
-                        <ReviewCard key={review.id || i} review={review} delay={i * 0.1} />
+                        <ReviewCard 
+                            key={review.id || i} 
+                            review={review} 
+                            delay={i * 0.1}
+                            onClick={() => handleReviewClick(review.business_id)}
+                        />
                     ))}
                 </div>
             </div>
