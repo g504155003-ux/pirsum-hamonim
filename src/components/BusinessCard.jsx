@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 
 export default function BusinessCard({ business, recommendationCount }) {
+    const navigate = useNavigate();
+    
     if (!business) return null;
 
     const imageUrl = (business.image_urls && business.image_urls.length > 0) 
@@ -24,11 +26,16 @@ export default function BusinessCard({ business, recommendationCount }) {
         ? business.categories[0]
         : 'כללי';
 
+    const handleCardClick = () => {
+        navigate(createPageUrl("Business") + `?id=${business.id}`);
+    };
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="group bg-white rounded-2xl overflow-hidden border-2 border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full"
+            onClick={handleCardClick}
+            className="group bg-white rounded-2xl overflow-hidden border-2 border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full cursor-pointer"
         >
             {/* Image Section */}
             <div className="relative h-48 overflow-hidden bg-slate-100">
