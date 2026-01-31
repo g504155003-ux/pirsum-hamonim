@@ -226,35 +226,43 @@ export default function BusinessDetails({ business, onBack }) {
             {/* Top Navigation Bar (Sticky) */}
             <div className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-100 py-3' : 'bg-transparent py-4'}`}>
                 <div className="container mx-auto px-4 flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                        <Button onClick={onBack} size="lg" className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white rounded-xl gap-2 px-6 shadow-lg shadow-teal-600/20 font-bold border-0">
-                            <ArrowRight className="w-5 h-5" />
-                            <span className="hidden sm:inline">חזרה לרשימת העסקים</span>
-                            <span className="sm:hidden">חזרה</span>
-                        </Button>
-                        
-                        {/* Stats Icons */}
-                        <div className="hidden md:flex items-center gap-2">
+                    <Button onClick={onBack} size="lg" className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white rounded-xl gap-2 px-6 shadow-lg shadow-teal-600/20 font-bold border-0">
+                        <ArrowRight className="w-5 h-5" />
+                        <span className="hidden sm:inline">חזרה לרשימת העסקים</span>
+                        <span className="sm:hidden">חזרה</span>
+                    </Button>
+                    
+                    {/* Stats Icons - Center */}
+                    <TooltipProvider>
+                        <div className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
                             {business.total_recipients_sent > 0 && (
-                                <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-teal-400 text-sm font-bold border border-slate-700">
-                                    <Send className="w-3.5 h-3.5 fill-teal-400" />
-                                    <span>{business.total_recipients_sent}</span>
-                                </div>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-teal-400 text-sm font-bold border border-slate-700 cursor-help">
+                                            <Send className="w-3.5 h-3.5 fill-teal-400" />
+                                            <span>{business.total_recipients_sent}</span>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>סך מיילים פרסומיים והמלצות שנשלחו</p>
+                                    </TooltipContent>
+                                </Tooltip>
                             )}
                             {business.view_count > 0 && (
-                                <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-purple-400 text-sm font-bold border border-slate-700">
-                                    <Eye className="w-3.5 h-3.5" />
-                                    <span>{business.view_count}</span>
-                                </div>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-purple-400 text-sm font-bold border border-slate-700 cursor-help">
+                                            <Eye className="w-3.5 h-3.5" />
+                                            <span>{business.view_count}</span>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>מספר צפיות בעסק</p>
+                                    </TooltipContent>
+                                </Tooltip>
                             )}
                         </div>
-                    </div>
-                    
-                    {isScrolled && (
-                        <h2 className="font-bold text-slate-900 text-lg truncate max-w-[200px] md:max-w-md">
-                            {effectiveBusiness.name}
-                        </h2>
-                    )}
+                    </TooltipProvider>
 
                     <div className="flex gap-2 items-center">
                         <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100" onClick={handleShare}>
