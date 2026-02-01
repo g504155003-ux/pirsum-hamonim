@@ -24,6 +24,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
@@ -641,30 +642,228 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
                 <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
-                    <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
-                        <TabsList className="hidden md:flex flex-col h-auto w-full bg-white border border-slate-200 overflow-x-auto md:overflow-visible p-1 gap-1 rounded-xl">
-                            <TabsTrigger value="general" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
-                                <Building2 className="w-4 h-4 ml-2" />
-                                <span className="hidden md:inline font-medium">פרטים כלליים</span>
-                                <span className="md:hidden font-medium">כללי</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="location" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
-                                <MapPinned className="w-4 h-4 ml-2" />
-                                <span className="hidden md:inline font-medium">מיקום וכתובת</span>
-                                <span className="md:hidden font-medium">מיקום</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="media" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
-                                <FileImage className="w-4 h-4 ml-2" />
-                                <span className="hidden md:inline font-medium">מדיה וקבצים</span>
-                                <span className="md:hidden font-medium">מדיה</span>
-                            </TabsTrigger>
-                            <TabsTrigger value="contact" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
-                                <Contact className="w-4 h-4 ml-2" />
-                                <span className="hidden md:inline font-medium">יצירת קשר</span>
-                                <span className="md:hidden font-medium">קשר</span>
-                            </TabsTrigger>
-                        </TabsList>
-                    </Tabs>
+                    <div className="hidden md:block">
+                        <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2">
+                            <AccordionItem value="general" className="border-none">
+                                <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
+                                    <div className="flex items-center gap-2">
+                                        <Building2 className="w-4 h-4" />
+                                        <span className="font-medium">פרטים כלליים</span>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-1 pb-0">
+                                    <div className="space-y-1 pr-2">
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("general");
+                                                document.getElementById('name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.name ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            שם העסק
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("general");
+                                                document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.description ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            תיאור קצר
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("general");
+                                                document.querySelector('.ql-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.detailed_description ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            תיאור מפורט
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("general");
+                                                document.querySelector('[placeholder="חיפוש קטגוריה..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.categories?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            קטגוריות
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("general");
+                                                document.querySelector('[placeholder="איך שמעת עלינו?"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.referral_source ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            מקור הגעה
+                                        </button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="location" className="border-none">
+                                <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
+                                    <div className="flex items-center gap-2">
+                                        <MapPinned className="w-4 h-4" />
+                                        <span className="font-medium">מיקום וכתובת</span>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-1 pb-0">
+                                    <div className="space-y-1 pr-2">
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("location");
+                                                setTimeout(() => {
+                                                    document.querySelector('[placeholder="חפש עיר או אזור..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.locations?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            אזורי פעילות וערים
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("location");
+                                                setTimeout(() => {
+                                                    const addressCard = document.querySelector('[placeholder="בחר עיר"]')?.closest('.border.rounded-lg');
+                                                    addressCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.addresses?.some(a => a.street) ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            כתובות פיזיות
+                                        </button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="media" className="border-none">
+                                <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
+                                    <div className="flex items-center gap-2">
+                                        <FileImage className="w-4 h-4" />
+                                        <span className="font-medium">מדיה וקבצים</span>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-1 pb-0">
+                                    <div className="space-y-1 pr-2">
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("media");
+                                                setTimeout(() => {
+                                                    const imagesCard = document.querySelector('.grid.grid-cols-2.md\\:grid-cols-4');
+                                                    imagesCard?.closest('.rounded-2xl')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.image_urls?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            תמונות העסק
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("media");
+                                                setTimeout(() => {
+                                                    const pdfSection = Array.from(document.querySelectorAll('.rounded-2xl')).find(el => 
+                                                        el.textContent.includes('קבצי PDF')
+                                                    );
+                                                    pdfSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.pdf_files?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            קבצי PDF
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("media");
+                                                setTimeout(() => {
+                                                    const tempImageSection = Array.from(document.querySelectorAll('.rounded-2xl')).find(el => 
+                                                        el.textContent.includes('תמונה זמנית למבצעים')
+                                                    );
+                                                    tempImageSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.temporary_image_url ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            תמונה זמנית למבצע
+                                        </button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                            
+                            <AccordionItem value="contact" className="border-none">
+                                <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
+                                    <div className="flex items-center gap-2">
+                                        <Contact className="w-4 h-4" />
+                                        <span className="font-medium">יצירת קשר</span>
+                                    </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-1 pb-0">
+                                    <div className="space-y-1 pr-2">
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("contact");
+                                                setTimeout(() => {
+                                                    document.querySelector('[placeholder="050-1234567"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.phone_numbers?.some(p => p.number) ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            מספרי טלפון
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("contact");
+                                                setTimeout(() => {
+                                                    document.getElementById('website_url')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.website_url ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            אתר אינטרנט
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => {
+                                                setActiveTab("contact");
+                                                setTimeout(() => {
+                                                    document.getElementById('accept_contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                }, 100);
+                                            }}
+                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                        >
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.accept_contact_from_website ? 'bg-green-500' : 'bg-slate-300'}`} />
+                                            קבלת פניות מהאתר
+                                        </button>
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                    </div>
 
                     <div className="hidden md:block mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
                         <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
