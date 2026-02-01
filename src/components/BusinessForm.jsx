@@ -897,10 +897,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             )}
                                         </>
                                     )}
-                                    </CardContent>
-                                    </Card>
-
-                                    <div className="flex justify-between">
+                                </CardContent>
+                            </Card>
+                            
+                            <div className="flex justify-between">
                                 <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
                                     חזור
                                 </Button>
