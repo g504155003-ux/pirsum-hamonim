@@ -196,27 +196,21 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                             overflow: 'hidden',
                             boxShadow: '0 4px 20px rgba(0,0,0,0.08)'
                         }}>
-                            {/* Header */}
-                            <div style={{ backgroundColor: '#0f172a', padding: '20px', textAlign: 'center' }}>
-                                <div style={{ color: 'white', fontSize: '24px', fontWeight: '800', letterSpacing: '1px' }}>פרסום המונים</div>
-                            </div>
-
-                            {/* Body */}
-                            <div style={{ padding: '40px 30px', color: '#334155', fontSize: '16px' }}>
+                            {/* Body - ללא Header */}
+                            <div style={{ padding: '40px 30px', color: '#334155', fontSize: '16px', backgroundColor: '#ffffff' }}>
                                 {emailType === 'recommendation' ? (
                             <>
-                                <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום יקר/ה!</h2>
-                                <p>אני בעל/ת העסק <strong>{business.name}</strong>.</p>
+                                <h1 style={{ color: '#0f172a', fontSize: '28px', fontWeight: 800, margin: '0 0 16px 0', lineHeight: 1.2 }}>שלום יקר/ה!</h1>
+                                <p>אני בעל/ת העסק <strong>"{business.name}"</strong>.</p>
                                 <p>שמחתי מאוד לשרת אותך ומקווה שהשירות עמד בציפיותיך!</p>
                                 
                                 <div style={{ 
-                                    background: currentTheme.gradient,
-                                    backgroundImage: currentTheme.pattern ? `${currentTheme.pattern}, ${currentTheme.gradient}` : currentTheme.gradient,
-                                    backgroundSize: currentTheme.pattern ? '100px 100px, 100%' : '100%',
+                                    background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                                     borderRadius: '16px', 
-                                    padding: '24px', 
-                                    margin: '24px 0', 
+                                    padding: '30px', 
                                     color: 'white', 
+                                    boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
+                                    margin: '24px 0',
                                     textAlign: 'center' 
                                 }}>
                                     {businessImage && (
@@ -224,142 +218,66 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                             <img src={businessImage} alt={business.name} style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: '12px', objectFit: 'cover' }} />
                                         </div>
                                     )}
-                                    <h3 style={{ marginTop: 0, fontSize: '24px' }}>💜 נשמח מאוד להמלצה שלך</h3>
-                                    <p style={{ fontSize: '16px', margin: '16px 0' }}>ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות</p>
+                                    <h3 style={{ marginTop: 0, fontSize: '24px', color: 'white' }}>💜 נשמח מאוד להמלצה שלך</h3>
+                                    <p style={{ fontSize: '16px', margin: '16px 0', opacity: 0.9 }}>ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות</p>
                                 </div>
                                 
                                 <div style={{ textAlign: 'center', margin: '32px 0' }}>
-                                    <a href={businessUrl} style={{ background: currentTheme.button, color: 'white', padding: '16px 32px', textDecoration: 'none', borderRadius: '12px', display: 'inline-block', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-                                        👉 לחץ כאן להמליץ על {business.name}
+                                    <a href={businessUrl} style={{ display: 'inline-block', backgroundColor: '#14b8a6', color: 'white', padding: '14px 32px', borderRadius: '50px', textDecoration: 'none', fontWeight: 700, fontSize: '18px', boxShadow: '0 4px 10px rgba(20, 184, 166, 0.3)', transition: 'all 0.3s ease' }}>
+                                        👉 לחץ כאן להמליץ
                                     </a>
                                 </div>
                                 
-                                <div style={{ backgroundColor: '#f3f4f6', borderRadius: '12px', padding: '20px', margin: '24px 0' }}>
-                                    <h4 style={{ color: '#4b5563', marginTop: 0 }}>איך זה עובד?</h4>
-                                    <ol style={{ color: '#6b7280', fontSize: '14px', lineHeight: 1.8 }}>
-                                        <li>לחץ על הכפתור למעלה</li>
-                                        <li>תגיע לדף העסק שלנו באתר "פרסום המונים"</li>
-                                        <li>כתוב כמה מילים על החוויה שלך</li>
-                                        <li>זהו! זה לוקח פחות מדקה 😊</li>
-                                    </ol>
-                                </div>
-                                
-                                <div style={{ backgroundColor: '#e0e7ff', borderRadius: '12px', padding: '20px', margin: '24px 0' }}>
-                                    <h4 style={{ color: '#4338ca', marginTop: 0 }}>💡 מה זה "פרסום המונים"?</h4>
-                                    <p style={{ color: '#4338ca', fontSize: '14px', lineHeight: 1.6 }}>
-                                        פרסום המונים הוא אתר חדש שמרכז עסקים חרדיים איכותיים במקום אחד. 
-                                        כשאתם כותבים המלצה, אתם עוזרים לעסקים מהקהילה לצמוח ולהתפתח!
-                                    </p>
-                                    <p style={{ color: '#4338ca', fontSize: '14px', marginTop: '12px' }}>
-                                        <strong>גם אתם בעלי עסק?</strong> תוכלו להצטרף ולפרסם את העסק שלכם בחינם!
-                                    </p>
-                                    <div style={{ textAlign: 'center', margin: '12px 0' }}>
-                                        <a href={`${window.location.origin}${createPageUrl("Home")}`} style={{ color: '#4338ca', textDecoration: 'none', fontWeight: 'bold' }}>
-                                            🏪 גלו עסקים נוספים באתר
-                                        </a>
-                                    </div>
-                                </div>
-                                
-                                <div style={{ backgroundColor: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '12px', padding: '16px', margin: '24px 0' }}>
+                                <div style={{ padding: '20px', borderRadius: '12px', margin: '24px 0', borderRight: '4px solid #f59e0b', backgroundColor: '#fffbeb' }}>
                                     <p style={{ color: '#92400e', fontSize: '13px', margin: 0, lineHeight: 1.5 }}>
-                                        💬 <strong>יש לך שאלות או הערות?</strong> תשובה למייל זה תגיע ישירות אליי - אשמח לשמוע!
+                                        💬 <strong>יש לך שאלות?</strong> תשובה למייל זה תגיע ישירות אליי.
                                     </p>
                                 </div>
-                                
-                                <p style={{ marginTop: '24px' }}>תודה רבה על התמיכה שלך! 🙏</p>
-                                <p style={{ fontWeight: 'bold' }}>{business.name}</p>
-                                
-                                <p style={{ color: '#9ca3af', fontSize: '12px', marginTop: '32px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
-                                    קיבלת מייל זה כי השתמשת בשירותי {business.name}. 
-                                    אם יש בעיה או שאלה, פשוט תענה למייל זה.
-                                </p>
                             </>
                         ) : (
                             <>
-                                <h2 style={{ color: '#8b5cf6', marginTop: 0 }}>שלום!</h2>
-                                <p>{business.name} חושב/ת שהעסק שלו יכול לעניין אותך:</p>
+                                <h1 style={{ textAlign: 'center', color: '#0f172a', fontSize: '28px', fontWeight: 800, margin: '0 0 16px 0' }}>המלצה חמה בשבילך ✨</h1>
+                                <p style={{ textAlign: 'center', marginBottom: '30px' }}>{business.name} חושב/ת שהעסק הזה בול בשבילך:</p>
                                 
                                 <div style={{ 
-                                    background: currentTheme.gradient,
-                                    backgroundImage: currentTheme.pattern ? `${currentTheme.pattern}, ${currentTheme.gradient}` : currentTheme.gradient,
-                                    backgroundSize: currentTheme.pattern ? '100px 100px, 100%' : '100%',
+                                    background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
                                     borderRadius: '16px', 
-                                    padding: '24px', 
-                                    margin: '24px 0', 
-                                    color: 'white' 
+                                    padding: '30px', 
+                                    color: 'white', 
+                                    boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
+                                    position: 'relative',
+                                    overflow: 'hidden',
+                                    marginBottom: '30px'
                                 }}>
+                                    <div style={{ position: 'absolute', top: '-20px', left: '-20px', width: '100px', height: '100px', background: '#14b8a6', opacity: 0.1, borderRadius: '50%' }}></div>
+                                    
                                     {businessImage && (
                                         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
                                             <img src={businessImage} alt={business.name} style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: '12px', objectFit: 'cover' }} />
                                         </div>
                                     )}
-                                    <h3 style={{ marginTop: 0, fontSize: '24px' }}>{business.name}</h3>
-                                    <p style={{ fontSize: '16px', margin: '16px 0' }}>{business.description}</p>
+                                    
+                                    <h2 style={{ color: 'white', marginTop: 0, fontSize: '26px', borderBottom: '2px solid #14b8a6', display: 'inline-block', paddingBottom: '10px' }}>{business.name}</h2>
+                                    <p style={{ fontSize: '16px', opacity: 0.9, margin: '20px 0' }}>{business.description}</p>
+                                    
                                     {business.locations && business.locations.length > 0 && (
-                                        <p style={{ fontSize: '14px', opacity: 0.9 }}>📍 {business.locations.join(', ')}</p>
+                                        <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+                                            <span style={{ background: 'rgba(255,255,255,0.1)', padding: '5px 12px', borderRadius: '20px', fontSize: '14px' }}>📍 {business.locations.join(', ')}</span>
+                                        </div>
                                     )}
                                 </div>
                                 
-                                <div style={{ textAlign: 'center', margin: '32px 0' }}>
-                                    <a href={businessUrl} style={{ background: currentTheme.button, color: 'white', padding: '16px 32px', textDecoration: 'none', borderRadius: '12px', display: 'inline-block', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-                                        לחץ כאן לצפייה בעסק
+                                <div style={{ textAlign: 'center' }}>
+                                    <a href={businessUrl} style={{ display: 'inline-block', backgroundColor: '#14b8a6', color: 'white', padding: '14px 32px', borderRadius: '50px', textDecoration: 'none', fontWeight: 700, fontSize: '18px', boxShadow: '0 4px 10px rgba(20, 184, 166, 0.3)', transition: 'all 0.3s ease' }}>
+                                        לפרטים נוספים וצפייה בעסק
                                     </a>
                                 </div>
                                 
-                                <div style={{ backgroundColor: '#e0e7ff', border: '2px solid #8b5cf6', borderRadius: '12px', padding: '16px', margin: '20px 0', textAlign: 'center' }}>
-                                    <p style={{ color: '#5b21b6', fontSize: '16px', fontWeight: 'bold', margin: 0, lineHeight: 1.5 }}>
-                                        העסק {business.name} מפורסם ב"פרסום המונים" - פלטפורמת פרסום עסקים ונותני שירות למגזר החרדי
-                                    </p>
-                                </div>
-                                
-                                <div style={{ backgroundColor: '#f3f4f6', borderRadius: '12px', padding: '20px', margin: '24px 0' }}>
-                                    <h4 style={{ color: '#4b5563', marginTop: 0 }}>💡 מה זה "פרסום המונים"?</h4>
-                                    <p style={{ color: '#6b7280', fontSize: '14px', lineHeight: 1.6 }}>
-                                        "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
-                                        כל בעל עסק מקדם את הפלטפורמה ל-7 אנשי קשר בחודש, ובתמורה - העסק שלו מופיע באתר ומקבל חשיפה.
-                                    </p>
-                                    <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '12px' }}>
-                                        <strong>✨ מיזם חדש!</strong> זהו פרויקט חדש שמתחיל עכשיו, ואנחנו שמחים שאתם חלק ממנו.
-                                    </p>
-                                    <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '12px' }}>
-                                        <strong>אם אתם בעלי עסק:</strong> תוכלו לפרסם את העסק שלכם בחינם (100 העסקים הראשונים) ולקבל חשיפה.
-                                    </p>
-                                    <div style={{ textAlign: 'center', margin: '12px 0' }}>
-                                        <a href={`${window.location.origin}${createPageUrl("Dashboard")}`} style={{ color: '#8b5cf6', textDecoration: 'none', fontWeight: 'bold' }}>
-                                            👉 לחץ כאן להצטרפות לפרסום המונים
-                                        </a>
-                                    </div>
-                                    <p style={{ color: '#6b7280', fontSize: '14px', marginTop: '12px' }}>
-                                        <strong>אם אתם צרכנים:</strong> תוכלו למצוא מגוון עסקים חרדיים איכותיים במקום אחד, לגלות שירותים חדשים ולתמוך בעסקים מהקהילה.
-                                    </p>
-                                    <div style={{ textAlign: 'center', margin: '12px 0' }}>
-                                        <a href={`${window.location.origin}${createPageUrl("Home")}`} style={{ color: '#8b5cf6', textDecoration: 'none', fontWeight: 'bold' }}>
-                                            🏪 לחץ כאן לצפייה בכל העסקים
-                                        </a>
-                                    </div>
-                                </div>
-                                
-                                <div style={{ backgroundColor: '#fef3c7', border: '2px solid #f59e0b', borderRadius: '12px', padding: '16px', margin: '24px 0' }}>
-                                    <p style={{ color: '#92400e', fontSize: '13px', margin: 0, lineHeight: 1.5 }}>
-                                        💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-{business.name}, ולא לצוות "פרסום המונים".
-                                    </p>
-                                </div>
-                                
-                                <p style={{ color: '#9ca3af', fontSize: '12px', marginTop: '32px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
-                                    קיבלת מייל זה כי {business.name} חשב שזה יעניין אותך. 
-                                    אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את {business.name}.
+                                <p style={{ textAlign: 'center', fontSize: '14px', color: '#94a3b8', marginTop: '30px' }}>
+                                    "פרסום המונים" - הקהילה של העסקים החרדיים
                                 </p>
                             </>
                                 )}
-                            </div>
-
-                            {/* Footer */}
-                            <div style={{ backgroundColor: '#f8fafc', padding: '20px', textAlign: 'center', fontSize: '13px', color: '#94a3b8', borderTop: '1px solid #e2e8f0' }}>
-                                <p style={{ margin: 0 }}>הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>
-                                <p style={{ margin: '10px 0' }}>
-                                    <span style={{ color: '#14b8a6', fontWeight: '600', cursor: 'pointer' }}>הסרה מרשימת התפוצה</span>
-                                </p>
-                                <p style={{ margin: '5px 0 0 0' }}>© {new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
                             </div>
                         </div>
                     </div>
