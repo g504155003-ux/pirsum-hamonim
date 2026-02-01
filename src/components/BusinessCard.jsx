@@ -59,7 +59,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <div className="flex flex-col gap-2">
-                                        <div className="text-xs font-bold text-white mb-1 text-right">קטגוריות נוספות:</div>
+                                        <div className="text-xs font-bold text-white mb-1 text-right">:קטגוריות נוספות</div>
                                         <div className="flex flex-col gap-1.5">
                                             {business.categories.slice(1).map((category, idx) => (
                                                 <div key={idx} className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
