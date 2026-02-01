@@ -6,7 +6,7 @@ import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export default function BusinessCard({ business, recommendationCount }) {
+export default function BusinessCard({ business, recommendationCount, onCategoryClick }) {
     const navigate = useNavigate();
     
     if (!business) return null;
