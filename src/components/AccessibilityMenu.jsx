@@ -285,7 +285,7 @@ export default function AccessibilityMenu({ className }) {
                 /* תפריט נגישות - תמיד גלוי ולא מושפע */
                 .accessibility-menu-panel {
                     position: fixed !important;
-                    z-index: 9999 !important;
+                    z-index: 999999 !important;
                     background-color: white !important;
                 }
                 
@@ -299,7 +299,8 @@ export default function AccessibilityMenu({ className }) {
                 }
                 
                 .accessibility-overlay {
-                    z-index: 9998 !important;
+                    position: fixed !important;
+                    z-index: 999998 !important;
                 }
                 
                 /* ניגודיות גבוהה - לא משפיע על תפריט הנגישות */
