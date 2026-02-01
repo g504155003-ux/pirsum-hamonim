@@ -135,7 +135,7 @@ export default function AccessibilityMenu({ className }) {
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 25 }}
-                            className="fixed right-0 top-0 bottom-0 w-80 bg-white shadow-2xl z-[9999] overflow-y-auto accessibility-menu-panel"
+                            className="fixed right-0 top-0 bottom-0 w-80 bg-white shadow-2xl overflow-y-auto accessibility-menu-panel"
                             dir="rtl"
                         >
                             <div className="p-6 space-y-6">
