@@ -45,7 +45,7 @@ export default function BusinessPage() {
     }, [businessId]); // Run once when ID changes (and we have data, but checking inside)
 
     const handleBackToList = () => {
-        navigate(createPageUrl('Home'));
+        navigate(-1); // Go back to previous page with filters intact
     };
 
     if (isLoading) {
