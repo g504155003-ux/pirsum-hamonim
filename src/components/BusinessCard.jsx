@@ -45,8 +45,26 @@ export default function BusinessCard({ business, recommendationCount }) {
                     alt={business.name} 
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
-                    {categoryText}
+                <div className="absolute top-3 right-3 flex items-center gap-2">
+                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                        {categoryText}
+                    </div>
+                    {business.categories && business.categories.length > 1 && (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="bg-teal-500/90 backdrop-blur-sm w-6 h-6 rounded-full text-xs font-bold text-white shadow-sm flex items-center justify-center cursor-help">
+                                        +{business.categories.length - 1}
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <div className="text-xs">
+                                        {business.categories.slice(1).join(', ')}
+                                    </div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )}
                 </div>
                 <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
