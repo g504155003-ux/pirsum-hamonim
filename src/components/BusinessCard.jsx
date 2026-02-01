@@ -47,7 +47,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 />
                 <div className="absolute top-3 right-3 flex items-center gap-2">
                     <div 
-                        className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-white transition-colors"
+                        className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
                         onClick={(e) => {
                             e.stopPropagation();
                             if (onCategoryClick && business.categories?.[0]) {
@@ -72,7 +72,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                                             {business.categories.slice(1).map((category, idx) => (
                                                 <div 
                                                     key={idx} 
-                                                    className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-white transition-colors"
+                                                    className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         if (onCategoryClick) {
