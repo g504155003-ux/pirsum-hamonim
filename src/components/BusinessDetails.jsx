@@ -410,35 +410,43 @@ export default function BusinessDetails({ business, onBack }) {
                             )}
                         </div>
 
-                        {/* Special Offer / Temporary Image */}
+                        {/* Special Offer / Temporary Image Button */}
                         {effectiveBusiness.temporary_image_url && 
                          effectiveBusiness.temporary_image_expiry_date && 
                          new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
-                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-1 border border-amber-100 shadow-lg shadow-amber-100/50">
-                                <div className="bg-white/50 backdrop-blur-sm rounded-[20px] p-6">
-                                    <div className="flex items-center gap-2 mb-4">
-                                        <span className="bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">חם!</span>
-                                        <h3 className="text-xl font-bold text-amber-900">מבצע מיוחד</h3>
-                                    </div>
-                                    <Dialog>
-                                        <DialogTrigger asChild>
-                                            <div className="cursor-pointer group relative rounded-xl overflow-hidden shadow-md">
-                                                <img 
-                                                    src={effectiveBusiness.temporary_image_url} 
-                                                    alt="Special Offer" 
-                                                    className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                />
-                                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                                                    <Maximize className="text-white opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all" />
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <motion.button
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-3xl p-6 shadow-2xl shadow-orange-500/30 border-2 border-orange-300 transition-all"
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-white/20 backdrop-blur-sm p-3 rounded-2xl">
+                                                    <Maximize className="w-7 h-7" />
+                                                </div>
+                                                <div className="text-right">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <span className="bg-yellow-300 text-orange-900 text-xs font-black px-2 py-1 rounded-full animate-pulse">חם!</span>
+                                                        <h3 className="text-2xl font-black">מבצע מיוחד</h3>
+                                                    </div>
+                                                    <p className="text-white/90 text-sm font-medium">לחץ כאן לצפייה במבצע</p>
                                                 </div>
                                             </div>
-                                        </DialogTrigger>
-                                        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none shadow-none">
-                                            <img src={effectiveBusiness.temporary_image_url} alt="Offer Full" className="w-full h-auto rounded-xl" />
-                                        </DialogContent>
-                                    </Dialog>
-                                </div>
-                            </div>
+                                            <ArrowRight className="w-8 h-8 text-white/80" />
+                                        </div>
+                                    </motion.button>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none shadow-none">
+                                    <div className="relative">
+                                        <img src={effectiveBusiness.temporary_image_url} alt="Special Offer" className="w-full h-auto rounded-2xl shadow-2xl" />
+                                        <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg animate-pulse">
+                                            מבצע מיוחד 🔥
+                                        </div>
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                         )}
 
                         {/* PDF Downloads - REMOVED (Moved inside About section with new component) */}
