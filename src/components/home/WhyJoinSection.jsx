@@ -4,8 +4,20 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, ArrowLeft } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 export default function WhyJoinSection() {
+    const { data: activeBusinesses } = useQuery({
+        queryKey: ['activeBusinessCount'],
+        queryFn: async () => {
+            const businesses = await base44.entities.Business.filter({ is_active: true });
+            return businesses.length;
+        },
+        initialData: 0,
+    });
+
+    const displayCount = activeBusinesses > 0 ? Math.floor(activeBusinesses / 10) * 10 : 0;
     return (
         <section className="py-12 md:py-20 bg-slate-900 text-white overflow-hidden relative">
             {/* Background elements */}
