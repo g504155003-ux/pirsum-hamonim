@@ -897,55 +897,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             )}
                                         </>
                                     )}
-                                </CardContent>
-                            </Card>
-                            
-                            <div className="flex justify-between">
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
-                                    חזור
-                                </Button>
-                                <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white">
-                                    המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
-                                </Button>
-                            </div>
-                        </TabsContent>
+                                    </CardContent>
+                                    </Card>
 
-                        {/* Tab 3: Media */}
-                        <TabsContent value="media" className="mt-0 space-y-6">
-                            <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader>
-                                    <CardTitle>תמונות העסק</CardTitle>
-                                    <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                                        {(formData.image_urls || []).map((url, index) => (
-                                            <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200">
-                                                <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover" />
-                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                                    <Button type="button" size="icon" variant="secondary" className="h-8 w-8" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
-                                                    <Button type="button" size="icon" variant="destructive" className="h-8 w-8" onClick={() => handleRemoveImage(index)}><Trash2 className="w-4 h-4" /></Button>
-                                                </div>
-                                                <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
-                                                    {index === 0 ? 'ראשי' : index + 1}
-                                                </div>
-                                            </div>
-                                        ))}
-                                        <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
-                                            <Upload className="w-8 h-8 text-slate-400 mb-2" />
-                                            <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
-                                            <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
-                                        </Label>
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader>
+                                    <Card className="rounded-2xl shadow-sm border-slate-100">
+                                    <CardHeader>
                                     <CardTitle>תמונה זמנית למבצעים</CardTitle>
                                     <CardDescription>תמונה זו תוצג במקום הראשי למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
-                                </CardHeader>
-                                <CardContent>
+                                    </CardHeader>
+                                    <CardContent>
                                     {formData.temporary_image_url ? (
                                         <div className="space-y-3">
                                             <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200">
@@ -1013,6 +973,46 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             />
                                         </Label>
                                     )}
+                                    </CardContent>
+                                    </Card>
+
+                                    <div className="flex justify-between">
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
+                                    חזור
+                                </Button>
+                                <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                    המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                            </div>
+                        </TabsContent>
+
+                        {/* Tab 3: Media */}
+                        <TabsContent value="media" className="mt-0 space-y-6">
+                            <Card className="rounded-2xl shadow-sm border-slate-100">
+                                <CardHeader>
+                                    <CardTitle>תמונות העסק</CardTitle>
+                                    <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                        {(formData.image_urls || []).map((url, index) => (
+                                            <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200">
+                                                <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover" />
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                                    <Button type="button" size="icon" variant="secondary" className="h-8 w-8" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
+                                                    <Button type="button" size="icon" variant="destructive" className="h-8 w-8" onClick={() => handleRemoveImage(index)}><Trash2 className="w-4 h-4" /></Button>
+                                                </div>
+                                                <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+                                                    {index === 0 ? 'ראשי' : index + 1}
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                            <Upload className="w-8 h-8 text-slate-400 mb-2" />
+                                            <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
+                                            <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
+                                        </Label>
+                                    </div>
                                 </CardContent>
                             </Card>
 
