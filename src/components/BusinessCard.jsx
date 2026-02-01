@@ -56,7 +56,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
-                                    <Star className="w-3 h-3 fill-amber-400" />
+                                    <Star className="w-4 h-4 fill-amber-400" />
                                     <span>{recommendationCount}</span>
                                 </div>
                             </TooltipTrigger>
@@ -71,7 +71,7 @@ export default function BusinessCard({ business, recommendationCount }) {
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <div className="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
-                                    <Image className="w-3 h-3" />
+                                    <Image className="w-4 h-4" />
                                     <span>{business.image_urls.length - 1}+</span>
                                 </div>
                             </TooltipTrigger>
