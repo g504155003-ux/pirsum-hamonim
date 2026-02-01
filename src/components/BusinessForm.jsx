@@ -942,6 +942,42 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
+                                    <CardTitle>קבצי PDF (קטלוגים/ספרים)</CardTitle>
+                                    <CardDescription>עד 3 קבצים, מקסימום 15MB לקובץ</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    {(formData.pdf_files || []).map((pdf, index) => (
+                                        <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100">
+                                            <FileText className="w-8 h-8 text-blue-500" />
+                                            <div className="flex-1">
+                                                <Input 
+                                                    value={pdf.name} 
+                                                    onChange={(e) => handlePdfNameChange(index, e.target.value)}
+                                                    placeholder="שם לקובץ (חובה)"
+                                                    className="bg-white h-8"
+                                                />
+                                                <p className="text-xs text-slate-500 mt-1 truncate">{pdf.original_filename}</p>
+                                            </div>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {(formData.pdf_files || []).length < 3 && (
+                                        <div className="flex justify-center">
+                                            <Label className="cursor-pointer">
+                                                <Button type="button" variant="outline" className="pointer-events-none">
+                                                    <Upload className="w-4 h-4 ml-2" /> העלה PDF
+                                                </Button>
+                                                <Input type="file" accept="application/pdf" className="hidden" onChange={handlePdfUpload} disabled={isUploading} />
+                                            </Label>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+
+                            <Card className="rounded-2xl shadow-sm border-slate-100">
+                                <CardHeader>
                                     <CardTitle>תמונה זמנית למבצעים</CardTitle>
                                     <CardDescription>תמונה זו תוצג במקום הראשי למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
                                 </CardHeader>
@@ -1012,42 +1048,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 disabled={isTempImageUploading} 
                                             />
                                         </Label>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader>
-                                    <CardTitle>קבצי PDF (קטלוגים/ספרים)</CardTitle>
-                                    <CardDescription>עד 3 קבצים, מקסימום 15MB לקובץ</CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    {(formData.pdf_files || []).map((pdf, index) => (
-                                        <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100">
-                                            <FileText className="w-8 h-8 text-blue-500" />
-                                            <div className="flex-1">
-                                                <Input 
-                                                    value={pdf.name} 
-                                                    onChange={(e) => handlePdfNameChange(index, e.target.value)}
-                                                    placeholder="שם לקובץ (חובה)"
-                                                    className="bg-white h-8"
-                                                />
-                                                <p className="text-xs text-slate-500 mt-1 truncate">{pdf.original_filename}</p>
-                                            </div>
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
-                                                <Trash2 className="w-4 h-4" />
-                                            </Button>
-                                        </div>
-                                    ))}
-                                    {(formData.pdf_files || []).length < 3 && (
-                                        <div className="flex justify-center">
-                                            <Label className="cursor-pointer">
-                                                <Button type="button" variant="outline" className="pointer-events-none">
-                                                    <Upload className="w-4 h-4 ml-2" /> העלה PDF
-                                                </Button>
-                                                <Input type="file" accept="application/pdf" className="hidden" onChange={handlePdfUpload} disabled={isUploading} />
-                                            </Label>
-                                        </div>
                                     )}
                                 </CardContent>
                             </Card>
