@@ -91,7 +91,7 @@ export default function WhyJoinSection() {
                                     </div>
                                 ))}
                                 <div className="w-12 h-12 rounded-full border-2 border-slate-800 bg-teal-600 flex items-center justify-center text-xs font-bold text-white">
-                                    +{displayCount}
+                                    {displayCount}+
                                 </div>
                             </div>
                         </div>
