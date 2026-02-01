@@ -275,6 +275,12 @@ export default function HomePage() {
                                                    recommendationCount={recommendationCounts[business.id] || 0}
                                                    onCategoryClick={(category) => {
                                                        setSelectedCategories([category]);
+                                                       
+                                                       // Update URL
+                                                       const newUrl = new URL(window.location.href);
+                                                       newUrl.searchParams.set('category', category);
+                                                       window.history.replaceState({}, '', newUrl.toString());
+                                                       
                                                        setTimeout(() => {
                                                            document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
                                                        }, 100);
@@ -330,6 +336,12 @@ export default function HomePage() {
                                                    onViewAll={section.onViewAll}
                                                    onCategoryClick={(category) => {
                                                        setSelectedCategories([category]);
+                                                       
+                                                       // Update URL
+                                                       const newUrl = new URL(window.location.href);
+                                                       newUrl.searchParams.set('category', category);
+                                                       window.history.replaceState({}, '', newUrl.toString());
+                                                       
                                                        setTimeout(() => {
                                                            document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
                                                        }, 100);
