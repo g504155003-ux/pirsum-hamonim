@@ -16,7 +16,9 @@ import { createPageUrl } from '@/utils';
 
 export default function HomePage() {
     const navigate = useNavigate();
-    const [selectedCategories, setSelectedCategories] = useState([]);
+    const urlParams = new URLSearchParams(window.location.search);
+    const categoryFromUrl = urlParams.get('category');
+    const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
 
@@ -217,10 +219,19 @@ export default function HomePage() {
                 categories={allCategories} 
                 selectedCategory={selectedCategories[0] || null} 
                 onSelect={(category) => {
-                    if (!category) {
-                        setSelectedCategories([]);
+                    const newCategories = category ? [category] : [];
+                    setSelectedCategories(newCategories);
+                    
+                    // Update URL
+                    const newUrl = new URL(window.location.href);
+                    if (newCategories.length > 0) {
+                        newUrl.searchParams.set('category', newCategories[0]);
                     } else {
-                        setSelectedCategories([category]);
+                        newUrl.searchParams.delete('category');
+                    }
+                    window.history.replaceState({}, '', newUrl.toString());
+                    
+                    if (category) {
                         setTimeout(() => {
                             const resultsEl = document.getElementById('results-section');
                             if (resultsEl) {
