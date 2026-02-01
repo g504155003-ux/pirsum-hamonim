@@ -979,7 +979,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>תמונה זמנית למבצעים</CardTitle>
-                                    <CardDescription>תמונה זו תוצג במקום הראשי למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
+                                    <CardDescription>תמונה זו תוצג בכפתור בולט מיוחד בדף העסק למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     {formData.temporary_image_url ? (
