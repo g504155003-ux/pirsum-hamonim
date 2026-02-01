@@ -10,7 +10,7 @@ import BusinessCard from '@/components/BusinessCard';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export default function BusinessCarouselSection({ title, businesses, recommendationCounts, onViewAll }) {
+export default function BusinessCarouselSection({ title, businesses, recommendationCounts, onViewAll, onCategoryClick }) {
     if (!businesses || businesses.length === 0) return null;
 
     return (
@@ -46,6 +46,7 @@ export default function BusinessCarouselSection({ title, businesses, recommendat
                                 <BusinessCard 
                                     business={business} 
                                     recommendationCount={recommendationCounts[business.id] || 0}
+                                    onCategoryClick={onCategoryClick}
                                 />
                             </div>
                         </CarouselItem>
