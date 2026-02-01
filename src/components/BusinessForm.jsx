@@ -1024,7 +1024,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <span className="text-sm text-orange-700 font-medium">
                                                 {isTempImageUploading ? 'מעלה...' : 'הוסף תמונת מבצע זמנית'}
                                             </span>
-                                            <span className="text-xs text-slate-500 mt-1">תוצג במקום התמונה הראשית</span>
+                                            <span className="text-xs text-slate-500 mt-1">תוצג בכפתור בולט מיוחד בדף העסק</span>
                                             <Input 
                                                 type="file" 
                                                 accept="image/*" 
