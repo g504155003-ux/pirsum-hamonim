@@ -75,6 +75,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         categories: sourceData?.categories || [],
         image_urls: sourceData?.image_urls || [],
         temporary_image_url: sourceData?.temporary_image_url || null,
+        temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date 
+            ? Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) 
+            : 7,
         pdf_files: sourceData?.pdf_files || [],
         website_url: sourceData?.website_url || '',
         phone_numbers: (() => {
@@ -91,6 +94,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [newCategoryName, setNewCategoryName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [isTempImageUploading, setIsTempImageUploading] = useState(false);
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const [categorySearch, setCategorySearch] = useState('');
@@ -424,7 +428,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             temporary_image_url: formData.temporary_image_url || null,
             temporary_image_expiry_date: formData.temporary_image_url ? (() => {
                 const expiryDate = new Date();
-                expiryDate.setDate(expiryDate.getDate() + 7);
+                expiryDate.setDate(expiryDate.getDate() + (formData.temporary_image_expiry_days || 7));
                 return expiryDate.toISOString();
             })() : null
         };
@@ -933,6 +937,82 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
                                         </Label>
                                     </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="rounded-2xl shadow-sm border-slate-100">
+                                <CardHeader>
+                                    <CardTitle>תמונה זמנית למבצעים</CardTitle>
+                                    <CardDescription>תמונה זו תוצג במקום הראשי למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    {formData.temporary_image_url ? (
+                                        <div className="space-y-3">
+                                            <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200">
+                                                <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover" />
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                                    <Button type="button" size="icon" variant="destructive" onClick={() => {
+                                                        handleChange('temporary_image_url', null);
+                                                        handleChange('temporary_image_expiry_days', 7);
+                                                    }}>
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                                <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">
+                                                    תמונת מבצע
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                                <Clock className="w-5 h-5 text-slate-600" />
+                                                <Label className="font-medium text-sm">תפוגה בעוד:</Label>
+                                                <Select
+                                                    value={String(formData.temporary_image_expiry_days)}
+                                                    onValueChange={(value) => handleChange('temporary_image_expiry_days', Number(value))}
+                                                >
+                                                    <SelectTrigger className="w-32 bg-white">
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {[...Array(10)].map((_, i) => (
+                                                            <SelectItem key={i + 1} value={String(i + 1)}>
+                                                                {i + 1} {i === 0 ? 'יום' : 'ימים'}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <Label className="aspect-video flex flex-col items-center justify-center border-2 border-dashed border-orange-300 bg-orange-50/50 rounded-lg cursor-pointer hover:bg-orange-100/50 transition-colors">
+                                            <Upload className="w-8 h-8 text-orange-500 mb-2" />
+                                            <span className="text-sm text-orange-700 font-medium">
+                                                {isTempImageUploading ? 'מעלה...' : 'הוסף תמונת מבצע זמנית'}
+                                            </span>
+                                            <span className="text-xs text-slate-500 mt-1">תוצג במקום התמונה הראשית</span>
+                                            <Input 
+                                                type="file" 
+                                                accept="image/*" 
+                                                className="hidden" 
+                                                onChange={async (e) => {
+                                                    const file = e.target.files[0];
+                                                    if (!file) return;
+                                                    setIsTempImageUploading(true);
+                                                    try {
+                                                        const result = await base44.integrations.Core.UploadFile({ file });
+                                                        handleChange('temporary_image_url', result.file_url);
+                                                        handleChange('temporary_image_expiry_days', 7);
+                                                    } catch (err) {
+                                                        console.error("Temporary image upload failed", err);
+                                                        setError("העלאת תמונה זמנית נכשלה.");
+                                                    } finally {
+                                                        setIsTempImageUploading(false);
+                                                        e.target.value = '';
+                                                    }
+                                                }} 
+                                                disabled={isTempImageUploading} 
+                                            />
+                                        </Label>
+                                    )}
                                 </CardContent>
                             </Card>
 
