@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function FavoriteButton({ businessId, className }) {
     const [isFavorite, setIsFavorite] = useState(false);
@@ -66,20 +67,29 @@ export default function FavoriteButton({ businessId, className }) {
     };
 
     return (
-        <button
-            onClick={toggleFavorite}
-            disabled={isLoading}
-            className={cn(
-                "p-2 rounded-full transition-all duration-300 hover:scale-110",
-                isFavorite 
-                    ? "bg-red-50 text-red-500" 
-                    : "bg-white/80 backdrop-blur-sm text-slate-400 hover:text-red-500",
-                className
-            )}
-        >
-            <Heart 
-                className={cn("w-5 h-5", isFavorite && "fill-current")} 
-            />
-        </button>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <button
+                        onClick={toggleFavorite}
+                        disabled={isLoading}
+                        className={cn(
+                            "p-2 rounded-full transition-all duration-300 hover:scale-110",
+                            isFavorite 
+                                ? "bg-red-50 text-red-500" 
+                                : "bg-white/80 backdrop-blur-sm text-slate-400 hover:text-red-500",
+                            className
+                        )}
+                    >
+                        <Heart 
+                            className={cn("w-5 h-5", isFavorite && "fill-current")} 
+                        />
+                    </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{isFavorite ? 'הסר מהמועדפים' : 'הוסף למועדפים'}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
     );
 }
