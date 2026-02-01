@@ -23,7 +23,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
@@ -640,22 +640,62 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-20 z-10">
-                    <Accordion type="single" collapsible value={activeTab} onValueChange={setActiveTab} className="w-full space-y-2">
-                        <AccordionItem value="general" className="bg-white rounded-xl shadow-sm border border-slate-200">
-                            <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-slate-50 data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700 rounded-t-xl">
-                                <div className="flex items-center gap-2">
-                                    <Building2 className="w-4 h-4" />
-                                    <span className="font-medium">פרטים כלליים</span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-4 pb-4">
-                                <div className="space-y-4 pt-2">
-                                    <Card className="rounded-2xl shadow-sm border-slate-100">
-                                        <CardHeader>
-                                            <CardTitle>שם העסק ותיאור קצר</CardTitle>
-                                            <CardDescription>הזן את שם העסק ותיאור קצר שיוצג בכרטיס</CardDescription>
-                                        </CardHeader>
+                <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
+                    <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
+                        <TabsList className="hidden md:flex flex-col h-auto w-full bg-white border border-slate-200 overflow-x-auto md:overflow-visible p-1 gap-1 rounded-xl">
+                            <TabsTrigger value="general" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <Building2 className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">פרטים כלליים</span>
+                                <span className="md:hidden font-medium">כללי</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="location" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <MapPinned className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">מיקום וכתובת</span>
+                                <span className="md:hidden font-medium">מיקום</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="media" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <FileImage className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">מדיה וקבצים</span>
+                                <span className="md:hidden font-medium">מדיה</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="contact" className="w-full justify-start gap-2 px-4 py-3 text-right data-[state=active]:bg-teal-50 data-[state=active]:text-teal-700 data-[state=active]:shadow-none data-[state=active]:border-teal-200 border border-transparent rounded-lg hover:bg-slate-50 transition-colors">
+                                <Contact className="w-4 h-4 ml-2" />
+                                <span className="hidden md:inline font-medium">יצירת קשר</span>
+                                <span className="md:hidden font-medium">קשר</span>
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+
+                    <div className="hidden md:block mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                            <HelpCircle className="w-4 h-4" />
+                            צריך עזרה?
+                        </h4>
+                        <p className="text-xs text-blue-800 mb-3">
+                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור.
+                        </p>
+                        <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-200"
+                            onClick={() => setShowHelpRequest(true)}
+                        >
+                            בקש עזרה טלפונית
+                        </Button>
+                    </div>
+                </div>
+
+                {/* Main Content Area */}
+                <div className="flex-1 w-full space-y-6">
+                    <Tabs value={activeTab} className="w-full">
+                        {/* Tab 1: General Info */}
+                        <TabsContent value="general" className="mt-0 space-y-6">
+                            <Card className="rounded-2xl shadow-sm border-slate-100">
+                                <CardHeader>
+                                    <CardTitle>פרטי העסק הבסיסיים</CardTitle>
+                                    <CardDescription>שם העסק, תיאור וקטגוריות</CardDescription>
+                                </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
@@ -668,27 +708,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <Label htmlFor="description" className="mb-2 block">תיאור קצר (יוצג בכרטיס)</Label>
                                         <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" />
                                     </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader>
-                                    <CardTitle>תיאור מפורט</CardTitle>
-                                    <CardDescription>הוסף תיאור מפורט על העסק בעורך טקסט עשיר</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <Label className="mb-2 block">תיאור מפורט (Rich Text)</Label>
-                                    <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
-                                        <ReactQuill
-                                            theme="snow"
-                                            value={formData.detailed_description}
-                                            onChange={(value) => handleChange('detailed_description', value)}
-                                            modules={quillModules}
-                                            formats={quillFormats}
-                                            placeholder="הוסף מידע מפורט על העסק..."
-                                            style={{ minHeight: '200px', textAlign: 'right' }}
-                                            className="text-right"
-                                        />
+                                    <div>
+                                        <Label className="mb-2 block">תיאור מפורט (Rich Text)</Label>
+                                        <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
+                                            <ReactQuill
+                                                theme="snow"
+                                                value={formData.detailed_description}
+                                                onChange={(value) => handleChange('detailed_description', value)}
+                                                modules={quillModules}
+                                                formats={quillFormats}
+                                                placeholder="הוסף מידע מפורט על העסק..."
+                                                style={{ minHeight: '200px', textAlign: 'right' }}
+                                                className="text-right"
+                                            />
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -741,7 +774,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>מקור הגעה (אופציונלי)</CardTitle>
-                                    <CardDescription>עזור לנו להבין איך הגעת אלינו</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <Textarea
@@ -753,19 +785,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     />
                                 </CardContent>
                             </Card>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                            
+                            <div className="flex justify-end">
+                                <Button type="button" onClick={() => setActiveTab("location")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                    המשך למיקום <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                            </div>
+                        </TabsContent>
 
-                        <AccordionItem value="location" className="bg-white rounded-xl shadow-sm border border-slate-200">
-                            <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-slate-50 data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700 rounded-t-xl">
-                                <div className="flex items-center gap-2">
-                                    <MapPinned className="w-4 h-4" />
-                                    <span className="font-medium">מיקום וכתובת</span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-4 pb-4">
-                                <div className="space-y-4 pt-2">
+                        {/* Tab 2: Location */}
+                        <TabsContent value="location" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>אזורי פעילות וערים</CardTitle>
@@ -870,19 +899,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     )}
                                 </CardContent>
                             </Card>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                            
+                            <div className="flex justify-between">
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
+                                    חזור
+                                </Button>
+                                <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                    המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                            </div>
+                        </TabsContent>
 
-                        <AccordionItem value="media" className="bg-white rounded-xl shadow-sm border border-slate-200">
-                            <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-slate-50 data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700 rounded-t-xl">
-                                <div className="flex items-center gap-2">
-                                    <FileImage className="w-4 h-4" />
-                                    <span className="font-medium">מדיה וקבצים</span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-4 pb-4">
-                                <div className="space-y-4 pt-2">
+                        {/* Tab 3: Media */}
+                        <TabsContent value="media" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>תמונות העסק</CardTitle>
@@ -1022,19 +1051,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     )}
                                 </CardContent>
                             </Card>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
 
-                        <AccordionItem value="contact" className="bg-white rounded-xl shadow-sm border border-slate-200">
-                            <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-slate-50 data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700 rounded-t-xl">
-                                <div className="flex items-center gap-2">
-                                    <Contact className="w-4 h-4" />
-                                    <span className="font-medium">יצירת קשר</span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-4 pb-4">
-                                <div className="space-y-4 pt-2">
+                            <div className="flex justify-between">
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("location")}>
+                                    חזור
+                                </Button>
+                                <Button type="button" onClick={() => setActiveTab("contact")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                    המשך לפרטי קשר <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                            </div>
+                        </TabsContent>
+
+                        {/* Tab 4: Contact */}
+                        <TabsContent value="contact" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>יצירת קשר</CardTitle>
@@ -1103,33 +1132,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    </Accordion>
 
-                    <div className="hidden md:block mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
-                            <HelpCircle className="w-4 h-4" />
-                            צריך עזרה?
-                        </h4>
-                        <p className="text-xs text-blue-800 mb-3">
-                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור.
-                        </p>
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-200"
-                            onClick={() => setShowHelpRequest(true)}
-                        >
-                            בקש עזרה טלפונית
-                        </Button>
-                    </div>
-                </div>
+                            <div className="flex justify-between">
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("media")}>
+                                    חזור
+                                </Button>
+                            </div>
+                        </TabsContent>
+                    </Tabs>
 
-                {/* Main Content Area */}
-                <div className="flex-1 w-full space-y-6">
                     {/* Action Bar - Sticky Bottom on Mobile or just bottom block */}
                     <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-sm border-t border-slate-200 p-4 -mx-4 md:mx-0 md:rounded-xl md:border md:shadow-sm mt-6">
                         {error && (
