@@ -79,7 +79,9 @@ export default function WhyJoinSection() {
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-teal-500/20 blur-[100px] rounded-full pointer-events-none group-hover:bg-teal-500/30 transition-all duration-1000" />
                             
                             <h3 className="text-2xl font-bold mb-2 relative z-10">כבר</h3>
-                            <div className="text-7xl font-black text-white mb-2 relative z-10 tracking-tighter">100+</div>
+                            <div className="text-7xl font-black text-white mb-2 relative z-10 tracking-tighter">
+                                {displayCount > 0 ? `${displayCount}+` : '0'}
+                            </div>
                             <h3 className="text-xl text-slate-400 relative z-10">עסקים הצטרפו</h3>
                             
                             <div className="mt-8 flex -space-x-4 space-x-reverse relative z-10">
