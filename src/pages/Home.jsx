@@ -258,11 +258,17 @@ export default function HomePage() {
                                     <>
                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                                             {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                                <BusinessCard 
-                                                    key={business.id} 
-                                                    business={business} 
-                                                    recommendationCount={recommendationCounts[business.id] || 0}
-                                                />
+                                               <BusinessCard 
+                                                   key={business.id} 
+                                                   business={business} 
+                                                   recommendationCount={recommendationCounts[business.id] || 0}
+                                                   onCategoryClick={(category) => {
+                                                       setSelectedCategories([category]);
+                                                       setTimeout(() => {
+                                                           document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                                                       }, 100);
+                                                   }}
+                                               />
                                             ))}
                                         </div>
                                         {filteredBusinesses.length > visibleCount && (
@@ -305,13 +311,19 @@ export default function HomePage() {
                                     <div className="space-y-12">
                                         {categorizedSections.length > 0 ? (
                                             categorizedSections.map(section => (
-                                                <BusinessCarouselSection
-                                                    key={section.id}
-                                                    title={section.title}
-                                                    businesses={section.businesses}
-                                                    recommendationCounts={recommendationCounts}
-                                                    onViewAll={section.onViewAll}
-                                                />
+                                               <BusinessCarouselSection
+                                                   key={section.id}
+                                                   title={section.title}
+                                                   businesses={section.businesses}
+                                                   recommendationCounts={recommendationCounts}
+                                                   onViewAll={section.onViewAll}
+                                                   onCategoryClick={(category) => {
+                                                       setSelectedCategories([category]);
+                                                       setTimeout(() => {
+                                                           document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                                                       }, 100);
+                                                   }}
+                                               />
                                             ))
                                         ) : (
                                             <div className="text-center py-20">

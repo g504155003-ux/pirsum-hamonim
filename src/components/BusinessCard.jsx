@@ -46,7 +46,15 @@ export default function BusinessCard({ business, recommendationCount }) {
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute top-3 right-3 flex items-center gap-2">
-                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                    <div 
+                        className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-white transition-colors"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (onCategoryClick && business.categories?.[0]) {
+                                onCategoryClick(business.categories[0]);
+                            }
+                        }}
+                    >
                         {categoryText}
                     </div>
                     {business.categories && business.categories.length > 1 && (
@@ -62,7 +70,16 @@ export default function BusinessCard({ business, recommendationCount }) {
                                         <div className="text-xs font-bold text-white mb-1 text-right">:קטגוריות נוספות</div>
                                         <div className="flex flex-col gap-1.5">
                                             {business.categories.slice(1).map((category, idx) => (
-                                                <div key={idx} className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                                                <div 
+                                                    key={idx} 
+                                                    className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-white transition-colors"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        if (onCategoryClick) {
+                                                            onCategoryClick(category);
+                                                        }
+                                                    }}
+                                                >
                                                     {category}
                                                 </div>
                                             ))}
