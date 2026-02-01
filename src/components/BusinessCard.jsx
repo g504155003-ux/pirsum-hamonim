@@ -51,6 +51,12 @@ export default function BusinessCard({ business, recommendationCount }) {
                 <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
                 </div>
+                {business.image_urls && business.image_urls.length > 1 && (
+                    <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-slate-700 text-xs font-bold shadow-sm">
+                        <Images className="w-3 h-3" />
+                        <span>+{business.image_urls.length - 1}</span>
+                    </div>
+                )}
                 {recommendationCount > 0 && (
                     <TooltipProvider>
                         <Tooltip>
