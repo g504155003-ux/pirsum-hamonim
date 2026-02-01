@@ -287,20 +287,18 @@ export default function AccessibilityMenu({ className }) {
                     position: fixed !important;
                     z-index: 999999 !important;
                     background-color: white !important;
+                    opacity: 1 !important;
                 }
                 
-                .accessibility-menu-panel,
-                .accessibility-menu-panel *,
-                .accessibility-overlay {
-                    background-color: initial !important;
-                    color: initial !important;
-                    border-color: initial !important;
+                .accessibility-menu-panel * {
                     filter: none !important;
                 }
                 
                 .accessibility-overlay {
                     position: fixed !important;
                     z-index: 999998 !important;
+                    background-color: rgba(0, 0, 0, 0.5) !important;
+                    opacity: 1 !important;
                 }
                 
                 /* ניגודיות גבוהה - לא משפיע על תפריט הנגישות */
