@@ -89,58 +89,92 @@ export default function CategoryMegaMenu({ isOpen, onClose, isFloating = false }
 
     // Mobile/Floating Menu
     return (
-        <>
+        <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 bg-black/30 z-40 md:hidden" onClick={onClose} />
-            )}
-            <div
-                className={`fixed md:hidden bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl shadow-2xl transition-transform duration-300 ${
-                    isOpen ? 'translate-y-0' : 'translate-y-full'
-                }`}
-                style={{ maxHeight: '80vh' }}
-            >
-                <div className="sticky top-0 bg-white border-b border-slate-100 p-4 flex items-center justify-between rounded-t-3xl">
-                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                        <span className="bg-teal-50 p-2 rounded-lg text-teal-600">
-                            <LayoutGrid className="w-5 h-5" />
-                        </span>
-                        קטגוריות
-                    </h3>
-                    <Button
-                        variant="ghost"
-                        size="icon"
+                <>
+                    <motion.div 
+                        className="fixed inset-0 bg-black/40 z-40"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="text-slate-500 hover:text-slate-900"
+                    />
+                    <motion.div
+                        className="fixed inset-0 z-50 flex items-end justify-center md:hidden"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                     >
-                        <X className="w-5 h-5" />
-                    </Button>
-                </div>
-
-                <ScrollArea className="w-full" style={{ maxHeight: 'calc(80vh - 70px)' }}>
-                    <div className="p-4 space-y-2">
-                        {categories.map((category) => {
-                            const Icon = getIconForCategory(category);
-                            return (
-                                <button
-                                    key={category}
-                                    onClick={() => handleCategoryClick(category)}
-                                    className="w-full group flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all duration-200"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-100 text-slate-400 group-hover:border-teal-100 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm">
-                                            <Icon className="h-5 w-5" />
-                                        </div>
-                                        <span className="text-sm font-bold text-slate-700 group-hover:text-teal-700 transition-colors">
-                                            {category}
+                        <motion.div
+                            className="w-full bg-white rounded-t-3xl shadow-2xl overflow-hidden"
+                            initial={{ y: '100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '100%' }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                            style={{ maxHeight: '90vh' }}
+                        >
+                            {/* Draggable Indicator */}
+                            <div className="sticky top-0 bg-white pt-3 pb-4 flex flex-col items-center border-b border-slate-100">
+                                <div className="w-12 h-1 bg-slate-300 rounded-full mb-3"></div>
+                                <div className="w-full px-6 flex items-center justify-between">
+                                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                                        <span className="bg-teal-50 p-2 rounded-lg text-teal-600">
+                                            <LayoutGrid className="w-5 h-5" />
                                         </span>
-                                    </div>
-                                    <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-teal-400 transition-colors" />
-                                </button>
-                            );
-                        })}
-                    </div>
-                </ScrollArea>
-            </div>
-        </>
+                                        קטגוריות
+                                    </h3>
+                                    <motion.button
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={onClose}
+                                        className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
+                                    >
+                                        <X className="w-5 h-5" />
+                                    </motion.button>
+                                </div>
+                            </div>
+
+                            <ScrollArea className="w-full" style={{ maxHeight: 'calc(90vh - 80px)' }}>
+                                <div className="p-4 space-y-2">
+                                    {categories.map((category, idx) => {
+                                        const Icon = getIconForCategory(category);
+                                        return (
+                                            <motion.button
+                                                key={category}
+                                                onClick={() => handleCategoryClick(category)}
+                                                initial={{ opacity: 0, x: 20 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                transition={{ delay: idx * 0.02 }}
+                                                whileHover={{ x: -4 }}
+                                                whileTap={{ scale: 0.98 }}
+                                                className="w-full group flex items-center justify-between p-4 rounded-xl hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all"
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <motion.div 
+                                                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm"
+                                                        whileHover={{ scale: 1.1, rotate: 5 }}
+                                                    >
+                                                        <Icon className="h-5 w-5" />
+                                                    </motion.div>
+                                                    <span className="text-sm font-bold text-slate-700 group-hover:text-teal-700 transition-colors">
+                                                        {category}
+                                                    </span>
+                                                </div>
+                                                <motion.div
+                                                    initial={{ x: 0 }}
+                                                    whileHover={{ x: -2 }}
+                                                >
+                                                    <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-teal-400 transition-colors" />
+                                                </motion.div>
+                                            </motion.button>
+                                        );
+                                    })}
+                                </div>
+                            </ScrollArea>
+                        </motion.div>
+                    </motion.div>
+                </>
+            )}
+        </AnimatePresence>
     );
 }
