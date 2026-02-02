@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Drawer } from 'vaul';
 import { 
-    Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, 
-    GraduationCap, Laptop, ShoppingCart, LayoutGrid, Hammer, Truck,
-    ChevronLeft, X
+    Briefcase, HeartPulse, Home, Hammer, Car, Utensils, Music, 
+    GraduationCap, Laptop, ShoppingCart, LayoutGrid, Truck,
+    X, ChevronLeft, Search, ArrowUpLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from "@/lib/utils";
 
 const getIconForCategory = (categoryName) => {
     const map = {
@@ -50,142 +52,127 @@ export default function CategoryMegaMenu({ isOpen, onClose, isFloating = false }
         onClose();
     };
 
-    // Desktop Mega Menu (Dropdown from bottom with animation)
+    // ------------------------------------------------------------------
+    // DESKTOP: Elegant Dropdown (Opens DOWN from header)
+    // ------------------------------------------------------------------
     if (!isFloating) {
         return (
             <motion.div 
-                className="hidden md:block absolute bottom-full left-1/2 -translate-x-1/2 bg-white border border-slate-200 shadow-2xl rounded-2xl z-50 mb-2"
-                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                className="hidden md:block absolute top-full right-0 mt-2 w-[800px] bg-white/95 backdrop-blur-xl border border-white/20 shadow-2xl rounded-2xl z-50 overflow-hidden"
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
             >
-                <div className="px-8 py-6 max-w-6xl">
-                    <ScrollArea className="w-full" style={{ maxHeight: '60vh' }}>
-                        <div className="grid grid-cols-5 lg:grid-cols-7 gap-3 pr-4">
+                <div className="p-6 bg-gradient-to-b from-white to-slate-50/50">
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span className="bg-teal-100/50 p-2 rounded-lg text-teal-700">
+                                <LayoutGrid className="w-5 h-5" />
+                            </span>
+                            קטגוריות מובילות
+                        </h3>
+                    </div>
+                    
+                    <div className="grid grid-cols-4 gap-4">
+                        {categories.map((category, idx) => {
+                            const Icon = getIconForCategory(category);
+                            return (
+                                <motion.button
+                                    key={category}
+                                    onClick={() => handleCategoryClick(category)}
+                                    className="group relative flex items-center gap-3 p-3 rounded-xl hover:bg-white hover:shadow-lg hover:shadow-slate-200/50 border border-transparent hover:border-slate-100 transition-all duration-300"
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: idx * 0.03 }}
+                                >
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 group-hover:bg-teal-500 group-hover:text-white transition-all duration-300">
+                                        <Icon className="h-5 w-5" />
+                                    </div>
+                                    <span className="text-sm font-medium text-slate-600 group-hover:text-slate-900 transition-colors text-right line-clamp-2">
+                                        {category}
+                                    </span>
+                                </motion.button>
+                            );
+                        })}
+                    </div>
+                </div>
+            </motion.div>
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // MOBILE: Vaul Drawer (Native iOS feel, opens from BOTTOM)
+    // ------------------------------------------------------------------
+    return (
+        <Drawer.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+            <Drawer.Portal>
+                <Drawer.Overlay className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50" />
+                <Drawer.Content className="bg-white flex flex-col rounded-t-[32px] mt-24 h-[85vh] fixed bottom-0 left-0 right-0 z-50 outline-none">
+                    {/* Handle Indicator */}
+                    <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-slate-200 mt-4 mb-2" />
+                    
+                    {/* Header */}
+                    <div className="px-6 pb-4 border-b border-slate-50 flex items-center justify-between">
+                        <div>
+                            <h2 className="text-2xl font-black text-slate-900 tracking-tight">קטגוריות</h2>
+                            <p className="text-slate-500 text-sm">בחרו קטגוריה לסינון העסקים</p>
+                        </div>
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={onClose}
+                            className="bg-slate-100 text-slate-500 rounded-full hover:bg-slate-200"
+                        >
+                            <X className="w-5 h-5" />
+                        </Button>
+                    </div>
+
+                    {/* Content - Scrollable */}
+                    <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+                        <div className="grid grid-cols-1 gap-3 pb-8">
                             {categories.map((category, idx) => {
                                 const Icon = getIconForCategory(category);
                                 return (
                                     <motion.button
                                         key={category}
                                         onClick={() => handleCategoryClick(category)}
-                                        initial={{ opacity: 0, y: 10 }}
+                                        initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: idx * 0.02 }}
-                                        whileHover={{ y: -4, scale: 1.05 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className="group flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all"
+                                        transition={{ delay: idx * 0.03 }}
+                                        className="flex items-center p-4 bg-slate-50 border border-slate-100 rounded-2xl active:scale-[0.98] active:bg-slate-100 transition-all duration-200"
                                     >
-                                        <motion.div 
-                                            className="flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm group-hover:shadow-md"
-                                            whileHover={{ scale: 1.1, rotate: 5 }}
-                                        >
-                                            <Icon className="h-5 w-5" />
-                                        </motion.div>
-                                        <span className="text-xs font-semibold text-slate-700 group-hover:text-teal-700 transition-colors text-center line-clamp-2 leading-tight">
-                                            {category}
-                                        </span>
+                                        <div className="h-12 w-12 rounded-xl bg-white shadow-sm flex items-center justify-center text-teal-600 mr-4 ml-4">
+                                            <Icon className="w-6 h-6" />
+                                        </div>
+                                        <div className="flex-1 text-right">
+                                            <span className="block text-lg font-bold text-slate-900">{category}</span>
+                                            <span className="text-xs text-slate-400">עסקים נבחרים</span>
+                                        </div>
+                                        <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center text-slate-300">
+                                            <ChevronLeft className="w-5 h-5" />
+                                        </div>
                                     </motion.button>
                                 );
                             })}
                         </div>
-                    </ScrollArea>
-                </div>
+                    </div>
 
-                {/* Arrow indicator pointing up */}
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b border-r border-slate-200 rotate-45"></div>
-            </motion.div>
-        );
-    }
-
-    // Mobile/Floating Menu
-    return (
-        <AnimatePresence>
-            {isOpen && (
-                <>
-                    <motion.div 
-                        className="fixed inset-0 bg-black/40 z-40"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={onClose}
-                    />
-                    <motion.div
-                        className="fixed inset-0 z-50 flex items-end justify-center md:hidden"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                    >
-                        <motion.div
-                            className="w-full bg-white rounded-t-3xl shadow-2xl overflow-hidden"
-                            initial={{ y: '100%' }}
-                            animate={{ y: 0 }}
-                            exit={{ y: '100%' }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                            style={{ maxHeight: '90vh' }}
+                    {/* Footer / Search Button */}
+                    <div className="p-4 border-t border-slate-100 bg-white pb-8">
+                         <Button 
+                            onClick={() => {
+                                onClose();
+                                navigate(createPageUrl("Search"));
+                            }}
+                            className="w-full h-14 text-lg font-bold bg-slate-900 text-white rounded-2xl hover:bg-slate-800 shadow-lg shadow-slate-200"
                         >
-                            {/* Draggable Indicator */}
-                            <div className="sticky top-0 bg-white pt-3 pb-4 flex flex-col items-center border-b border-slate-100">
-                                <div className="w-12 h-1 bg-slate-300 rounded-full mb-3"></div>
-                                <div className="w-full px-6 flex items-center justify-between">
-                                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                                        <span className="bg-teal-50 p-2 rounded-lg text-teal-600">
-                                            <LayoutGrid className="w-5 h-5" />
-                                        </span>
-                                        קטגוריות
-                                    </h3>
-                                    <motion.button
-                                        whileHover={{ scale: 1.1 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={onClose}
-                                        className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors"
-                                    >
-                                        <X className="w-5 h-5" />
-                                    </motion.button>
-                                </div>
-                            </div>
-
-                            <ScrollArea className="w-full" style={{ maxHeight: 'calc(90vh - 80px)' }}>
-                                <div className="p-4 space-y-2">
-                                    {categories.map((category, idx) => {
-                                        const Icon = getIconForCategory(category);
-                                        return (
-                                            <motion.button
-                                                key={category}
-                                                onClick={() => handleCategoryClick(category)}
-                                                initial={{ opacity: 0, x: 20 }}
-                                                animate={{ opacity: 1, x: 0 }}
-                                                transition={{ delay: idx * 0.02 }}
-                                                whileHover={{ x: -4 }}
-                                                whileTap={{ scale: 0.98 }}
-                                                className="w-full group flex items-center justify-between p-4 rounded-xl hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all"
-                                            >
-                                                <div className="flex items-center gap-3">
-                                                    <motion.div 
-                                                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm"
-                                                        whileHover={{ scale: 1.1, rotate: 5 }}
-                                                    >
-                                                        <Icon className="h-5 w-5" />
-                                                    </motion.div>
-                                                    <span className="text-sm font-bold text-slate-700 group-hover:text-teal-700 transition-colors">
-                                                        {category}
-                                                    </span>
-                                                </div>
-                                                <motion.div
-                                                    initial={{ x: 0 }}
-                                                    whileHover={{ x: -2 }}
-                                                >
-                                                    <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-teal-400 transition-colors" />
-                                                </motion.div>
-                                            </motion.button>
-                                        );
-                                    })}
-                                </div>
-                            </ScrollArea>
-                        </motion.div>
-                    </motion.div>
-                </>
-            )}
-        </AnimatePresence>
+                            <Search className="w-5 h-5 ml-2" />
+                            חיפוש מתקדם
+                        </Button>
+                    </div>
+                </Drawer.Content>
+            </Drawer.Portal>
+        </Drawer.Root>
     );
 }
