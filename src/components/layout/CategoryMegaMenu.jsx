@@ -52,25 +52,23 @@ export default function CategoryMegaMenu({ isOpen, onClose, isFloating = false }
     // Desktop Mega Menu (Dropdown)
     if (!isFloating) {
         return (
-            <div className="hidden md:block absolute top-full left-0 right-0 bg-white border-b border-slate-100 shadow-lg rounded-b-2xl z-50 mt-0">
-                <div className="container mx-auto px-4 py-8">
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="hidden md:block absolute top-full left-0 right-0 bg-white border-b border-slate-100 shadow-xl rounded-b-3xl z-50 mt-1" style={{ minWidth: '1000px', maxWidth: '1400px' }}>
+                <div className="px-8 py-10">
+                    <div className="grid grid-cols-4 xl:grid-cols-5 gap-6">
                         {categories.map((category) => {
                             const Icon = getIconForCategory(category);
                             return (
                                 <button
                                     key={category}
                                     onClick={() => handleCategoryClick(category)}
-                                    className="group flex items-start gap-3 p-4 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all duration-200 text-right"
+                                    className="group flex flex-col items-center gap-3 p-5 rounded-2xl hover:bg-teal-50 border border-transparent hover:border-teal-100 transition-all duration-300 text-center"
                                 >
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-100 text-slate-400 group-hover:border-teal-100 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm flex-shrink-0">
-                                        <Icon className="h-5 w-5" />
+                                    <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white border border-slate-100 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-100 group-hover:text-teal-600 transition-all shadow-md group-hover:shadow-lg group-hover:scale-110">
+                                        <Icon className="h-7 w-7" />
                                     </div>
-                                    <div>
-                                        <span className="text-sm font-bold text-slate-700 group-hover:text-teal-700 transition-colors block">
-                                            {category}
-                                        </span>
-                                    </div>
+                                    <span className="text-sm font-bold text-slate-700 group-hover:text-teal-700 transition-colors leading-tight">
+                                        {category}
+                                    </span>
                                 </button>
                             );
                         })}
