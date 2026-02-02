@@ -897,15 +897,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
+                                        <div className="flex items-center gap-2 mb-2 flex-row-reverse">
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
+                                            <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" />
+                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <Label htmlFor="description" className="mb-2 block">תיאור קצר (יוצג בכרטיס)</Label>
-                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" />
+                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <Label className="mb-2 block">תיאור מפורט (Rich Text)</Label>
@@ -938,27 +938,22 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             value={categorySearch}
                                             onChange={e => setCategorySearch(e.target.value)}
                                             className="pr-10 text-right"
+                                            dir="rtl"
                                         />
                                     </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md max-h-48 overflow-y-auto bg-slate-50">
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md max-h-48 overflow-y-auto bg-slate-50" dir="rtl">
                                         {availableCategories.filter(item => item.toLowerCase().includes(categorySearch.toLowerCase())).map(item => (
                                             <div key={item} className="flex items-center space-x-2 space-x-reverse bg-white p-2 rounded border border-slate-100">
+                                                <Label htmlFor={`categories-${item}`} className="text-sm cursor-pointer w-full">{item}</Label>
                                                 <Checkbox 
                                                     id={`categories-${item}`}
                                                     checked={(formData.categories || []).includes(item)}
                                                     onCheckedChange={(checked) => handleMultiSelectToggle('categories', item, checked)}
                                                 />
-                                                <Label htmlFor={`categories-${item}`} className="text-sm cursor-pointer w-full">{item}</Label>
                                             </div>
                                         ))}
                                     </div>
-                                    <div className="flex gap-2 items-center">
-                                        <Input 
-                                            placeholder="הוסף קטגוריה חדשה..."
-                                            value={newCategoryName}
-                                            onChange={e => setNewCategoryName(e.target.value)}
-                                            className="max-w-xs text-right"
-                                        />
+                                    <div className="flex gap-2 items-center flex-row-reverse">
                                         <Button 
                                             type="button" 
                                             variant="outline" 
@@ -966,6 +961,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         >
                                             <Plus className="w-4 h-4" />
                                         </Button>
+                                        <Input 
+                                            placeholder="הוסף קטגוריה חדשה..."
+                                            value={newCategoryName}
+                                            onChange={e => setNewCategoryName(e.target.value)}
+                                            className="max-w-xs text-right"
+                                            dir="rtl"
+                                        />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -981,6 +983,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         onChange={(e) => handleChange('referral_source', e.target.value)}
                                         rows={2}
                                         className="text-right"
+                                        dir="rtl"
                                     />
                                 </CardContent>
                             </Card>
@@ -1072,6 +1075,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                     value={address.number || ''}
                                                                     onChange={(e) => handleAddressChange(index, 'number', e.target.value)}
                                                                     className="bg-white"
+                                                                    dir="rtl"
                                                                 />
                                                             </div>
                                                             <Button 
@@ -1146,17 +1150,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     {(formData.pdf_files || []).map((pdf, index) => (
-                                        <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100">
-                                            <FileText className="w-8 h-8 text-blue-500" />
-                                            <div className="flex-1">
+                                        <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100 flex-row-reverse">
+                                            <div className="flex-1 text-right">
                                                 <Input 
                                                     value={pdf.name} 
                                                     onChange={(e) => handlePdfNameChange(index, e.target.value)}
                                                     placeholder="שם לקובץ (חובה)"
                                                     className="bg-white h-8"
+                                                    dir="rtl"
                                                 />
                                                 <p className="text-xs text-slate-500 mt-1 truncate">{pdf.original_filename}</p>
                                             </div>
+                                            <FileText className="w-8 h-8 text-blue-500" />
                                             <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>
@@ -1272,7 +1277,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <div className="space-y-3">
                                         <Label>מספרי טלפון</Label>
                                         {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) => (
-                                            <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                            <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
                                                 <div className="flex-1 min-w-[200px]">
                                                     <Input 
                                                         type="tel" 
@@ -1282,16 +1287,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         className="bg-white text-right [direction:ltr]"
                                                     />
                                                 </div>
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 flex-row-reverse">
+                                                    <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer">
+                                                        וואטסאפ
+                                                        <MessageCircle className="w-3 h-3 text-green-600" />
+                                                    </Label>
                                                     <Checkbox 
                                                         id={`whatsapp-${index}`}
                                                         checked={phone.has_whatsapp}
                                                         onCheckedChange={(checked) => handlePhoneChange(index, 'has_whatsapp', checked)}
                                                     />
-                                                    <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer">
-                                                        <MessageCircle className="w-3 h-3 text-green-600" />
-                                                        וואטסאפ
-                                                    </Label>
                                                 </div>
                                                 {formData.phone_numbers.length > 1 && (
                                                     <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)} className="text-red-500">
@@ -1311,21 +1316,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
-                                        <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100">
-                                            <Checkbox 
-                                                id="accept_contact"
-                                                checked={formData.accept_contact_from_website}
-                                                onCheckedChange={(checked) => handleChange('accept_contact_from_website', checked)}
-                                                className="mt-1"
-                                            />
-                                            <div>
-                                                <Label htmlFor="accept_contact" className="font-semibold text-gray-900 cursor-pointer">
+                                        <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 flex-row-reverse">
+                                            <div className="text-right">
+                                                <Label htmlFor="accept_contact" className="font-semibold text-gray-900 cursor-pointer block">
                                                     קבלת פניות מהאתר
                                                 </Label>
                                                 <p className="text-sm text-gray-500">
                                                     מאפשר ללקוחות לשלוח הודעה דרך טופס באתר. ההודעה תגיע למייל שלך. המייל שלך נשאר חסוי.
                                                 </p>
                                             </div>
+                                            <Checkbox 
+                                                id="accept_contact"
+                                                checked={formData.accept_contact_from_website}
+                                                onCheckedChange={(checked) => handleChange('accept_contact_from_website', checked)}
+                                                className="mt-1"
+                                            />
                                         </div>
                                     </div>
                                 </CardContent>
