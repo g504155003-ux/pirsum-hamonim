@@ -199,15 +199,14 @@ export default function Layout({ children }) {
             </div>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6 order-2 flex-shrink-0 relative">
+            <nav className="hidden md:flex items-center gap-6 order-2 flex-shrink-0 relative group">
               <button 
-                onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
-                className="group inline-flex h-10 items-center justify-center rounded-md bg-transparent px-2 py-2 text-base font-medium text-slate-600 transition-colors hover:text-teal-600 hover:bg-teal-50 focus:outline-none"
+                className="group inline-flex h-10 items-center justify-center rounded-md bg-transparent px-3 py-2 text-base font-medium text-slate-600 transition-colors hover:text-teal-600 hover:bg-teal-50 focus:outline-none"
               >
-                <LayoutGrid className="w-4 h-4 ml-2 group-hover:text-teal-600 transition-colors" />
+                <LayoutGrid className="w-5 h-5 ml-2 group-hover:text-teal-600 transition-colors" />
                 קטגוריות
               </button>
-              {isCategoryMenuOpen && <CategoryMegaMenu isOpen={true} onClose={() => setIsCategoryMenuOpen(false)} isFloating={false} />}
+              <CategoryMegaMenu isOpen={true} onClose={() => {}} isFloating={false} />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
                   <Link
