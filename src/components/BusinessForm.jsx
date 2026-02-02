@@ -863,6 +863,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
+                    </div>
 
                         <div className="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
                             <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
