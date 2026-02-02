@@ -643,7 +643,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 {/* Sidebar Navigation */}
                 <div className="w-full md:w-64 flex-shrink-0 rounded-xl">
                     <div className="hidden md:block sticky top-24">
-                    <div className="hidden md:block">
                         <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
                             <AccordionItem value="general" className="border-none">
                                 <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
