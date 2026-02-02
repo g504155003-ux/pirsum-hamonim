@@ -50,40 +50,51 @@ export default function CategoryMegaMenu({ isOpen, onClose, isFloating = false }
         onClose();
     };
 
-    // Desktop Mega Menu (Dropdown)
+    // Desktop Mega Menu (Dropdown from bottom with animation)
     if (!isFloating) {
-        // Group categories by first letter
-        const groupedCategories = categories.reduce((acc, cat) => {
-            const letter = cat.charAt(0);
-            if (!acc[letter]) acc[letter] = [];
-            acc[letter].push(cat);
-            return acc;
-        }, {});
-
         return (
-            <div className="hidden md:block absolute top-full left-0 right-0 bg-white border-b border-slate-100 shadow-2xl z-50 mt-0">
-                <div className="container mx-auto px-8 py-6">
-                    <div className="grid grid-cols-5 lg:grid-cols-6 gap-2">
-                        {categories.map((category) => {
-                            const Icon = getIconForCategory(category);
-                            return (
-                                <button
-                                    key={category}
-                                    onClick={() => handleCategoryClick(category)}
-                                    className="group flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all duration-200"
-                                >
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm group-hover:shadow-md">
-                                        <Icon className="h-5 w-5" />
-                                    </div>
-                                    <span className="text-xs font-semibold text-slate-700 group-hover:text-teal-700 transition-colors text-center line-clamp-2 leading-tight">
-                                        {category}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
+            <motion.div 
+                className="hidden md:block absolute bottom-full left-1/2 -translate-x-1/2 bg-white border border-slate-200 shadow-2xl rounded-2xl z-50 mb-2"
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            >
+                <div className="px-8 py-6 max-w-6xl">
+                    <ScrollArea className="w-full" style={{ maxHeight: '60vh' }}>
+                        <div className="grid grid-cols-5 lg:grid-cols-7 gap-3 pr-4">
+                            {categories.map((category, idx) => {
+                                const Icon = getIconForCategory(category);
+                                return (
+                                    <motion.button
+                                        key={category}
+                                        onClick={() => handleCategoryClick(category)}
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: idx * 0.02 }}
+                                        whileHover={{ y: -4, scale: 1.05 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="group flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all"
+                                    >
+                                        <motion.div 
+                                            className="flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:border-teal-200 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all shadow-sm group-hover:shadow-md"
+                                            whileHover={{ scale: 1.1, rotate: 5 }}
+                                        >
+                                            <Icon className="h-5 w-5" />
+                                        </motion.div>
+                                        <span className="text-xs font-semibold text-slate-700 group-hover:text-teal-700 transition-colors text-center line-clamp-2 leading-tight">
+                                            {category}
+                                        </span>
+                                    </motion.button>
+                                );
+                            })}
+                        </div>
+                    </ScrollArea>
                 </div>
-            </div>
+
+                {/* Arrow indicator pointing up */}
+                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white border-b border-r border-slate-200 rotate-45"></div>
+            </motion.div>
         );
     }
 
