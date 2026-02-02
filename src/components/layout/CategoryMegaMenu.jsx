@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, 
     GraduationCap, Laptop, ShoppingCart, LayoutGrid, Hammer, Truck,
