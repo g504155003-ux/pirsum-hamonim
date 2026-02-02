@@ -2,11 +2,10 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, LayoutGrid } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
-import CategoryMegaMenu from "@/components/layout/CategoryMegaMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
@@ -32,7 +31,6 @@ export default function Layout({ children }) {
     const [user, setUser] = useState(null);
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
 
     // PWA Manifest and Meta Tags
     useEffect(() => {
@@ -199,21 +197,9 @@ export default function Layout({ children }) {
             </div>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-8 order-2 flex-shrink-0 relative group">
-              <div className="relative">
-                <button 
-                  className="group inline-flex h-10 items-center justify-center rounded-md bg-transparent px-3 py-2 text-base font-medium text-slate-600 transition-colors hover:text-teal-600 hover:bg-teal-50 focus:outline-none"
-                >
-                  <LayoutGrid className="w-5 h-5 ml-2 group-hover:text-teal-600 transition-colors" />
-                  קטגוריות
-                </button>
-                <div className="invisible group-hover:visible">
-                  <CategoryMegaMenu isOpen={true} onClose={() => {}} isFloating={false} />
-                </div>
-              </div>
-
-              <div className="w-px h-6 bg-slate-200"></div>
-
+            <nav className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
+              <MegaMenu />
+              <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
                   <Link
                     key={item.name}
