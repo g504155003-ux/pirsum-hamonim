@@ -136,6 +136,9 @@ export default function Dashboard() {
 
     const handleBusinessSaved = (savedBusiness) => {
         queryClient.invalidateQueries(['userBusinesses']);
+        if (savedBusiness?.id) {
+            queryClient.invalidateQueries(['business', savedBusiness.id]);
+        }
         if ((savedBusiness.current_month_recipients_count || 0) >= 7 || savedBusiness.is_active) { 
             setShowNewBusinessWizard(false);
         }
