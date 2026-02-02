@@ -6,8 +6,8 @@ import BusinessForm from '@/components/BusinessForm';
 import PromotionSender from '@/components/PromotionSender';
 import NewBusinessWizard from '@/components/NewBusinessWizard';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
-import RecipientsHistory from '@/components/RecipientsHistory';
 import PendingRecommendations from '@/components/PendingRecommendations';
+import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
 import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { differenceInDays, addDays, format } from 'date-fns';
@@ -114,7 +114,10 @@ export default function Dashboard() {
 
     const { data: userBusinessesData, isLoading: isBusinessesLoading, refetch: refetchBusinesses } = useQuery({
         queryKey: ['userBusinesses', user?.email],
-        queryFn: () => base44.entities.Business.filter({ owner_email: user.email }, '-created_date'),
+        queryFn: async () => {
+            const { data } = await base44.functions.invoke('getUserBusinessesLight');
+            return data;
+        },
         enabled: !!user?.email
     });
 
@@ -321,88 +324,12 @@ export default function Dashboard() {
                                              </div>
 
                                              {isExpanded && (
-                                                 <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
-                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                                                         <Button
-                                                             onClick={() => setPromotingBusiness(business)}
-                                                             className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                                                         >
-                                                             <Send className="w-5 h-5" />
-                                                             <div className="text-right">
-                                                                 <div className="font-bold">שליחת פרסום</div>
-                                                                 <div className="text-xs text-slate-400 font-normal">צבור נקודות וקדם את העסק</div>
-                                                             </div>
-                                                         </Button>
-
-                                                         <Button
-                                                             onClick={() => setEditingBusiness(business)}
-                                                             variant="outline"
-                                                             className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                                                         >
-                                                             <Edit className="w-5 h-5" />
-                                                             <div className="text-right">
-                                                                 <div className="font-bold">עריכת פרטים</div>
-                                                                 <div className="text-xs text-slate-400 font-normal">עדכן תמונות, תיאור ופרטי קשר</div>
-                                                             </div>
-                                                         </Button>
-                                                     </div>
-
-                                                     <div className="bg-white border border-slate-100 rounded-xl p-6 mb-8">
-                                                         <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                                             <Activity className="w-4 h-4 text-teal-500" />
-                                                             פעילות והיסטוריה
-                                                         </h4>
-                                                         <RecipientsHistory business={business} />
-                                                     </div>
-
-                                                     <div className="flex justify-end pt-4 border-t border-slate-200/50">
-                                                         <div className="flex gap-3">
-                                                             <AlertDialog>
-                                                                 <AlertDialogTrigger asChild>
-                                                                     <Button variant="ghost" size="sm" className="text-slate-400 hover:text-orange-600 text-xs">
-                                                                         הסר זמנית
-                                                                     </Button>
-                                                                 </AlertDialogTrigger>
-                                                                 <AlertDialogContent dir="rtl">
-                                                                     <AlertDialogHeader>
-                                                                         <AlertDialogTitle>הסרת עסק מהפרסום</AlertDialogTitle>
-                                                                         <AlertDialogDescription>
-                                                                             העסק יוסר זמנית מהאתר. הנתונים יישמרו.
-                                                                         </AlertDialogDescription>
-                                                                     </AlertDialogHeader>
-                                                                     <AlertDialogFooter>
-                                                                         <AlertDialogCancel>ביטול</AlertDialogCancel>
-                                                                         <AlertDialogAction onClick={() => handleDeactivateBusiness(business.id)} className="bg-orange-600">
-                                                                             הסר
-                                                                         </AlertDialogAction>
-                                                                     </AlertDialogFooter>
-                                                                 </AlertDialogContent>
-                                                             </AlertDialog>
-
-                                                             <AlertDialog>
-                                                                 <AlertDialogTrigger asChild>
-                                                                     <Button variant="ghost" size="sm" className="text-slate-400 hover:text-red-600 text-xs">
-                                                                         מחק לצמיתות
-                                                                     </Button>
-                                                                 </AlertDialogTrigger>
-                                                                 <AlertDialogContent dir="rtl">
-                                                                     <AlertDialogHeader>
-                                                                         <AlertDialogTitle>מחיקת עסק</AlertDialogTitle>
-                                                                         <AlertDialogDescription>
-                                                                             פעולה זו תמחק את העסק ואת כל הנתונים שלו לצמיתות.
-                                                                         </AlertDialogDescription>
-                                                                     </AlertDialogHeader>
-                                                                     <AlertDialogFooter>
-                                                                         <AlertDialogCancel>ביטול</AlertDialogCancel>
-                                                                         <AlertDialogAction onClick={() => handleDeleteBusiness(business.id)} className="bg-red-600">
-                                                                             מחק
-                                                                         </AlertDialogAction>
-                                                                     </AlertDialogFooter>
-                                                                 </AlertDialogContent>
-                                                             </AlertDialog>
-                                                         </div>
-                                                     </div>
-                                                 </div>
+                                                 <BusinessExpandedView 
+                                                     businessId={business.id}
+                                                     initialData={business}
+                                                     onEdit={setEditingBusiness}
+                                                     onPromote={setPromotingBusiness}
+                                                 />
                                              )}
                                          </div>
                                      );
