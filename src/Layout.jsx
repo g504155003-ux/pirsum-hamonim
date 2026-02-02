@@ -6,6 +6,7 @@ import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X,
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
+import CategoryMegaMenu from "@/components/layout/CategoryMegaMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
