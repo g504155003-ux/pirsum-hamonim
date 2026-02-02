@@ -21,6 +21,7 @@ export default function HomePage() {
     const categoryFromUrl = urlParams.get('category');
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
     const [visibleCount, setVisibleCount] = useState(10);
+    const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
     const loader = useRef(null);
 
     // Fetch Data with React Query
