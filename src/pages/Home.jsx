@@ -117,10 +117,10 @@ export default function HomePage() {
         return result.sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
     }, [businesses, selectedCategories, selectedCity, onlyWithRecommendations, allRecommendations]);
 
-    // Reset visible count when category changes
+    // Reset visible count when filters change
     useEffect(() => {
         setVisibleCount(10);
-    }, [selectedCategories]);
+    }, [selectedCategories, selectedCity, onlyWithRecommendations]);
 
     const handleObserver = useCallback((entries) => {
         const target = entries[0];

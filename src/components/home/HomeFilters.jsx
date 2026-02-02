@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Filter, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Select,
@@ -67,7 +67,6 @@ export default function HomeFilters({
                     <Sheet>
                         <SheetTrigger asChild>
                             <Button variant="outline" className="md:hidden gap-2 w-full">
-                                <Filter className="w-4 h-4" />
                                 סינון מתקדם
                             </Button>
                         </SheetTrigger>
