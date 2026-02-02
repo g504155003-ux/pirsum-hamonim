@@ -215,7 +215,6 @@ export default function Layout({ children }) {
             
             {/* Actions */}
             <div className="hidden md:flex items-center gap-4 order-3">
-               <AccessibilityMenu />
                {!isCheckingAuth && (
                  <>
                    {user ? (
@@ -285,8 +284,9 @@ export default function Layout({ children }) {
                       </div>
                    )}
                  </>
-               )}
-            </div>
+                 )}
+                 <AccessibilityMenu />
+                 </div>
 
             {/* Mobile Menu Button */}
             <div className="md:hidden flex items-center gap-1 order-1">
