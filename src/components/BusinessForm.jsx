@@ -866,23 +866,24 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </Accordion>
                     </div>
 
-                    <div className="hidden md:block mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
-                            <HelpCircle className="w-4 h-4" />
-                            צריך עזרה?
-                        </h4>
-                        <p className="text-xs text-blue-800 mb-3">
-                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור.
-                        </p>
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-200"
-                            onClick={() => setShowHelpRequest(true)}
-                        >
-                            בקש עזרה טלפונית
-                        </Button>
+                        <div className="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                            <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                <HelpCircle className="w-4 h-4" />
+                                צריך עזרה?
+                            </h4>
+                            <p className="text-xs text-blue-800 mb-3">
+                                אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור.
+                            </p>
+                            <Button 
+                                type="button" 
+                                variant="outline" 
+                                size="sm" 
+                                className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-200"
+                                onClick={() => setShowHelpRequest(true)}
+                            >
+                                בקש עזרה טלפונית
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
