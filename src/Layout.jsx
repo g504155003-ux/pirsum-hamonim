@@ -246,18 +246,14 @@ export default function Layout({ children }) {
                                     <p className="font-bold text-slate-900">{user.full_name}</p>
                                     <p className="text-xs text-slate-500 truncate">{user.email}</p>
                                 </div>
-                                <Link to={createPageUrl("Dashboard")}>
-                                    <Button variant="ghost" className="w-full justify-start mb-1">
-                                        <LayoutDashboard className="w-4 h-4 ml-2" />
-                                        לוח בקרה
-                                    </Button>
-                                </Link>
-                                <Link to={createPageUrl("Favorites")}>
-                                    <Button variant="ghost" className="w-full justify-start mb-1">
-                                        <Heart className="w-4 h-4 ml-2" />
-                                        מועדפים
-                                    </Button>
-                                </Link>
+                                {user.role === 'admin' && (
+                                    <Link to={createPageUrl("Admin")}>
+                                        <Button variant="ghost" className="w-full justify-start mb-1">
+                                            <Shield className="w-4 h-4 ml-2" />
+                                            ניהול
+                                        </Button>
+                                    </Link>
+                                )}
                                 <Button 
                                     variant="ghost" 
                                     className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
