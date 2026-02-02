@@ -1176,10 +1176,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader>
-                                    <CardTitle>תמונה זמנית למבצעים</CardTitle>
-                                    <CardDescription>תמונה זו תוצג בכפתור בולט מיוחד בדף העסק למספר ימים שתבחר, ולאחר מכן תוסר אוטומטית</CardDescription>
-                                </CardHeader>
+                                 <CardHeader>
+                                     <CardTitle>תמונה זמנית למבצע</CardTitle>
+                                     <CardDescription>תמונה זו תוצג בכפתור בולט מיוחד בדף העסק למספר ימים שתבחר ולאחר מכן תוסר אוטומטית</CardDescription>
+                                 </CardHeader>
                                 <CardContent>
                                     {formData.temporary_image_url ? (
                                         <div className="space-y-3">
@@ -1279,8 +1279,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         value={phone.number} 
                                                         onChange={e => handlePhoneChange(index, 'number', e.target.value)} 
                                                         placeholder="050-1234567"
-                                                        className="bg-white text-right"
-                                                        dir="ltr" 
+                                                        className="bg-white text-right [direction:ltr]"
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
@@ -1308,7 +1307,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                                     <div className="pt-4 border-t border-slate-100">
                                         <Label htmlFor="website_url">אתר אינטרנט</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right" dir="ltr" />
+                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right [direction:ltr]" />
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
