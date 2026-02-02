@@ -219,11 +219,7 @@ export default function Layout({ children }) {
                  <>
                    {user ? (
                          <div className="flex items-center gap-4">
-                           {user.role === 'admin' && (
-                                <Link to={createPageUrl("Admin")} className="text-slate-600 hover:text-slate-900 font-medium">
-                                   ניהול
-                                </Link>
-                           )}
+
                            <Link to={createPageUrl("Favorites")} className="text-slate-600 hover:text-slate-900 font-medium">
                              מועדפים
                            </Link>
