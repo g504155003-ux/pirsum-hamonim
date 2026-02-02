@@ -32,6 +32,7 @@ export default function Layout({ children }) {
     const [user, setUser] = useState(null);
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
 
     // PWA Manifest and Meta Tags
     useEffect(() => {
