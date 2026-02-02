@@ -909,7 +909,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     <div>
                                         <Label className="mb-2 block">תיאור מפורט (Rich Text)</Label>
-                                        <div className="border rounded-md" style={{ direction: 'rtl' }} translate="no">
+                                        <div className="border rounded-md [direction:rtl]" translate="no">
                                             <ReactQuill
                                                 theme="snow"
                                                 value={formData.detailed_description}
@@ -917,8 +917,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 modules={quillModules}
                                                 formats={quillFormats}
                                                 placeholder="הוסף מידע מפורט על העסק..."
-                                                style={{ minHeight: '200px', textAlign: 'right' }}
-                                                className="text-right"
+                                                style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl' }}
+                                                className="text-right [direction:rtl]"
                                             />
                                         </div>
                                     </div>
