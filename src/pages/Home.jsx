@@ -317,13 +317,6 @@ export default function HomePage() {
                             /* Full Landing Page Experience */
                             <div className="flex flex-col gap-16 pb-16">
                                 <div className="container mx-auto px-4 pt-8 md:pt-12 space-y-16">
-                                    {/* Stats Section */}
-                                    <StatsSection 
-                                        businessCount={businesses.length} 
-                                        reviewCount={allRecommendations.length} 
-                                        categoryCount={allCategories.length}
-                                    />
-
                                     {/* Carousel Sections */}
                                     <div className="space-y-12">
                                         {categorizedSections.length > 0 ? (
@@ -367,7 +360,16 @@ export default function HomePage() {
                                 <div className="container mx-auto px-4">
                                     <RecentReviews reviews={allRecommendations} />
                                 </div>
-                            </div>
+
+                                {/* Stats Section Moved Here */}
+                                <div className="container mx-auto px-4">
+                                    <StatsSection 
+                                        businessCount={businesses.length} 
+                                        reviewCount={allRecommendations.length} 
+                                        categoryCount={allCategories.length}
+                                    />
+                                </div>
+                                </div>
                         )}
                     </>
                 )}

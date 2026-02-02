@@ -2,16 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function HomePreloader() {
-    const [isVisible, setIsVisible] = useState(true);
+     const [isVisible, setIsVisible] = useState(() => {
+         const hasShown = localStorage.getItem('homePreloaderShown');
+         return !hasShown;
+     });
 
-    useEffect(() => {
-        // Show for 2 seconds then fade out
-        const timer = setTimeout(() => {
-            setIsVisible(false);
-        }, 2000);
-
-        return () => clearTimeout(timer);
-    }, []);
+     useEffect(() => {
+         if (isVisible) {
+             const timer = setTimeout(() => {
+                 setIsVisible(false);
+                 localStorage.setItem('homePreloaderShown', 'true');
+             }, 2000);
+             return () => clearTimeout(timer);
+         }
+     }, [isVisible]);
 
     return (
         <AnimatePresence>

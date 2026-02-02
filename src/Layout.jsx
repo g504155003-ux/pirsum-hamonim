@@ -219,17 +219,23 @@ export default function Layout({ children }) {
                {!isCheckingAuth && (
                  <>
                    {user ? (
-                      <div className="flex items-center gap-4">
-                        {user.role === 'admin' && (
-                             <Link to={createPageUrl("Admin")} className="text-slate-600 hover:text-slate-900 font-medium">
-                                ניהול
-                             </Link>
-                        )}
-                        <Link to={createPageUrl("Dashboard")}>
-                          <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
-                            פרסם עסק
-                          </Button>
-                        </Link>
+                         <div className="flex items-center gap-4">
+                           {user.role === 'admin' && (
+                                <Link to={createPageUrl("Admin")} className="text-slate-600 hover:text-slate-900 font-medium">
+                                   ניהול
+                                </Link>
+                           )}
+                           <Link to={createPageUrl("Favorites")} className="text-slate-600 hover:text-slate-900 font-medium">
+                             מועדפים
+                           </Link>
+                           <Link to={createPageUrl("Dashboard")} className="text-slate-600 hover:text-slate-900 font-medium">
+                             לוח בקרה
+                           </Link>
+                           <Link to={createPageUrl("Dashboard")}>
+                             <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
+                               פרסם עסק
+                             </Button>
+                           </Link>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <button className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors">

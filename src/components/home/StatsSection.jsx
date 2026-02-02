@@ -3,13 +3,13 @@ import { motion } from 'framer-motion';
 import { Users, Star, Building2, TrendingUp } from 'lucide-react';
 
 const StatCard = ({ icon: Icon, value, label, delay }) => (
-    <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, delay }}
-        className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center hover:shadow-lg hover:border-teal-100 transition-all"
-    >
+     <motion.div 
+         initial={{ opacity: 0, y: 20 }}
+         whileInView={{ opacity: 1, y: 0 }}
+         viewport={{ once: true }}
+         transition={{ duration: 0.5, delay }}
+         className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center text-center transition-all"
+     >
         <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 mb-4">
             <Icon className="w-6 h-6" />
         </div>
