@@ -641,7 +641,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 flex-shrink-0 rounded-xl md:sticky md:top-20 z-10">
+                <div className="w-full md:w-64 flex-shrink-0 rounded-xl md:sticky md:top-24 md:self-start z-10">
                     <div className="hidden md:block">
                         <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
                             <AccordionItem value="general" className="border-none">
