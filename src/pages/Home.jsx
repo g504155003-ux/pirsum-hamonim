@@ -213,9 +213,26 @@ export default function HomePage() {
     }, [businesses, allCategories, selectedCategories]);
 
     return (
-        <div className="min-h-screen bg-[#F8F9FA]">
-            <HomePreloader />
-            <HeroSection />
+            <div className="min-h-screen bg-[#F8F9FA] relative">
+                <HomePreloader />
+
+                {/* Floating Category Button - Mobile Only */}
+                <button
+                    onClick={() => setIsCategoryMenuOpen(true)}
+                    className="md:hidden fixed bottom-24 left-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full p-4 shadow-lg z-40 flex items-center justify-center transition-all hover:scale-110"
+                    title="פתח קטגוריות"
+                >
+                    <LayoutGrid className="w-6 h-6" />
+                </button>
+
+                {/* Floating Categories Menu */}
+                <CategoryMegaMenu 
+                    isOpen={isCategoryMenuOpen}
+                    onClose={() => setIsCategoryMenuOpen(false)}
+                    isFloating={true}
+                />
+
+                <HeroSection />
             
             <CategoryTabs 
                 categories={allCategories} 
