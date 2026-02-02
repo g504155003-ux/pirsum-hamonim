@@ -207,7 +207,11 @@ export default function Layout({ children }) {
                 קטגוריות
               </button>
               <CategoryMegaMenu isOpen={true} onClose={() => {}} isFloating={false} />
+              </nav>
+
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
+
+              <nav className="hidden md:flex items-center gap-6"
               {navItems.map((item) => (
                   <Link
                     key={item.name}
