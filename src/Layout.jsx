@@ -214,7 +214,7 @@ export default function Layout({ children }) {
             </nav>
             
             {/* Actions */}
-            <div className="hidden md:flex items-center gap-4 order-3">
+            <div className="hidden md:flex items-center gap-4 order-3 mr-6">
                {!isCheckingAuth && (
                  <>
                    {user ? (
