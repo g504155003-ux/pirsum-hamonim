@@ -25,7 +25,7 @@ export default function HomePage() {
     // Fetch Data with React Query
     const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinesses'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
         staleTime: 1000 * 60 * 5, // Cache for 5 minutes
     });
 

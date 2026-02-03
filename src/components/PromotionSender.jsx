@@ -508,8 +508,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 return;
             }
 
+            // Fetch fresh business data to ensure history is not overwritten with stale/light data
+            const [freshBusiness] = await base44.entities.Business.filter({ id: business.id });
+            const businessToUpdate = freshBusiness || business;
+
             // חישוב זיכויים רק לפי מיילים מוצלחים
-            const currentCredits = business?.current_month_recipients_count || 0;
+            const currentCredits = businessToUpdate?.current_month_recipients_count || 0;
             const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
             
             let creditsToAdd = Math.min(successCount, remainingNeeded);
@@ -535,16 +539,17 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
             }));
 
-            const updatedHistory = [...getRecipientsHistory(), ...newHistory];
+            const currentHistory = businessToUpdate.recipients_history || [];
+            const updatedHistory = [...currentHistory, ...newHistory];
 
             const newMonthRecipients = currentCredits + creditsToAdd;
-            const currentSaved = business.saved_recipients_for_next_month || 0;
+            const currentSaved = businessToUpdate.saved_recipients_for_next_month || 0;
             
             const updateData = {
                 recipients_history: updatedHistory,
                 current_month_recipients_count: newMonthRecipients,
-                total_recipients_sent: (business.total_recipients_sent || 0) + successCount,
-                promotion_recipients_count: (business.promotion_recipients_count || 0) + recipientsForPromotion,
+                total_recipients_sent: (businessToUpdate.total_recipients_sent || 0) + successCount,
+                promotion_recipients_count: (businessToUpdate.promotion_recipients_count || 0) + recipientsForPromotion,
                 saved_recipients_for_next_month: currentSaved + recipientsToSave
             };
 
@@ -552,7 +557,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 updateData.promotion_choice_locked = true;
             }
 
-            if (!business.current_month_start_date) {
+            if (!businessToUpdate.current_month_start_date) {
                 updateData.current_month_start_date = today;
             }
 

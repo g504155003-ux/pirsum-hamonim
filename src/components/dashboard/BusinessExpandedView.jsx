@@ -27,7 +27,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             return results[0];
         },
         initialData: initialData,
-        staleTime: 1000 * 60 // 1 minute
+        // Removed staleTime to ensure we always fetch full data (including recipients_history)
+        // because initialData might be the "light" version from the list.
     });
 
     const handleDeactivateBusiness = async () => {
