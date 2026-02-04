@@ -116,26 +116,13 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
     const currentOptimizedUrl = getOptimizedUrl(images[currentIndex]);
 
-    // Smart Preloading: Only preload neighbors AFTER current image is fully loaded
-    useEffect(() => {
-        if (isLoaded) {
-            const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
-            const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
-            const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
-            
-            // Load next image first (highest probability)
-            const imgNext = new Image();
-            imgNext.src = getOptimizedUrl(images[nextIndex]);
-            
-            // Load next-next (buffer for quick swiping)
-            const imgNextNext = new Image();
-            imgNextNext.src = getOptimizedUrl(images[nextNextIndex]);
+    // Calculate indexes for rendering hidden preloaded images
+    const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
+    const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+    const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
+    const prevPrevIndex = prevIndex === 0 ? images.length - 1 : prevIndex - 1;
 
-            // Then load previous
-            const imgPrev = new Image();
-            imgPrev.src = getOptimizedUrl(images[prevIndex]);
-        }
-    }, [isLoaded, currentIndex, images]);
+    // Smart Preloading: We use hidden img tags below to force browser decoding
     
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -152,6 +139,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
         >
             <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full z-50"><X size={24} /></button>
@@ -166,11 +154,11 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                      </div>
                  )}
                  <img 
-                    key={currentIndex}
                     src={currentOptimizedUrl} 
                     alt="fullscreen" 
                     fetchPriority="high"
-                    className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                    decoding="sync"
+                    className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-200 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
                     onLoad={() => {
                         setIsLoading(false);
                         setIsLoaded(true);
@@ -182,6 +170,15 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                         }
                     }}
                  />
+                 
+                 {/* Hidden images for aggressive preloading and DECODING */}
+                 <div className="hidden" aria-hidden="true">
+                    <img src={getOptimizedUrl(images[nextIndex])} alt="" />
+                    <img src={getOptimizedUrl(images[prevIndex])} alt="" />
+                    <img src={getOptimizedUrl(images[nextNextIndex])} alt="" />
+                    <img src={getOptimizedUrl(images[prevPrevIndex])} alt="" />
+                 </div>
+
                  <div className="text-white/50 text-sm font-medium tracking-widest z-10">
                     {currentIndex + 1} / {images.length}
                  </div>
