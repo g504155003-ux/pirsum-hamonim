@@ -88,28 +88,35 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
 const FullscreenGallery = ({ images, startIndex, onClose }) => {
     const [currentIndex, setCurrentIndex] = useState(startIndex);
     const [isLoading, setIsLoading] = useState(true);
+    const [isLoaded, setIsLoaded] = useState(false);
 
     const goToPrevious = useCallback(() => {
         setIsLoading(true);
+        setIsLoaded(false);
         setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1));
     }, [images.length]);
 
     const goToNext = useCallback(() => {
         setIsLoading(true);
+        setIsLoaded(false);
         setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
     }, [images.length]);
     
-    // Aggressive preloading of neighbors
+    // Smart Preloading: Only preload neighbors AFTER current image is fully loaded
     useEffect(() => {
-        const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
-        const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
-        const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
-        
-        [nextIndex, prevIndex, nextNextIndex].forEach(index => {
-            const img = new Image();
-            img.src = images[index];
-        });
-    }, [currentIndex, images]);
+        if (isLoaded) {
+            const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
+            const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+            
+            // Load next image first (highest probability)
+            const imgNext = new Image();
+            imgNext.src = images[nextIndex];
+            
+            // Then load previous
+            const imgPrev = new Image();
+            imgPrev.src = images[prevIndex];
+        }
+    }, [isLoaded, currentIndex, images]);
     
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -129,10 +136,10 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
         >
-            <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full"><X size={24} /></button>
+            <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full z-50"><X size={24} /></button>
             
-            <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronLeft size={32} /></button>
-            <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronRight size={32} /></button>
+            <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20 z-50"><ChevronLeft size={32} /></button>
+            <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20 z-50"><ChevronRight size={32} /></button>
 
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 relative">
                  {isLoading && (
@@ -144,8 +151,12 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                     key={currentIndex}
                     src={images[currentIndex]} 
                     alt="fullscreen" 
+                    fetchPriority="high"
                     className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                    onLoad={() => setIsLoading(false)}
+                    onLoad={() => {
+                        setIsLoading(false);
+                        setIsLoaded(true);
+                    }}
                  />
                  <div className="text-white/50 text-sm font-medium tracking-widest z-10">
                     {currentIndex + 1} / {images.length}
