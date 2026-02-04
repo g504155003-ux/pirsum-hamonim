@@ -4,14 +4,21 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
 
 export default function HeaderSearch() {
     const navigate = useNavigate();
     const [query, setQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [results, setResults] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
     const containerRef = useRef(null);
+
+    // Shared query with Home Page - fetches all active businesses once
+    const { data: allBusinesses = [], isLoading: isDataLoading } = useQuery({
+        queryKey: ['activeBusinesses'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+        staleTime: 1000 * 60 * 5, // 5 minutes cache
+    });
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -30,32 +37,21 @@ export default function HeaderSearch() {
             return;
         }
 
-        setIsLoading(true);
-        const delayDebounce = setTimeout(async () => {
-            try {
-                const businesses = await base44.entities.Business.filter({ is_active: true });
-                
-                const lowerQ = query.toLowerCase();
-                const filtered = businesses.filter(b => 
-                    b.name?.toLowerCase().includes(lowerQ) || 
-                    b.description?.toLowerCase().includes(lowerQ) ||
-                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
-                ).slice(0, 8);
-                
-                setResults(filtered);
-                if (filtered.length > 0) {
-                    setIsOpen(true);
-                }
-            } catch (err) {
-                console.error(err);
-                setResults([]);
-            } finally {
-                setIsLoading(false);
-            }
-        }, 200);
+        // Client-side filtering
+        const lowerQ = query.toLowerCase();
+        const filtered = allBusinesses.filter(b => 
+            b.name?.toLowerCase().includes(lowerQ) || 
+            b.description?.toLowerCase().includes(lowerQ) ||
+            b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
+        ).slice(0, 8);
+        
+        setResults(filtered);
+        if (filtered.length > 0) {
+            setIsOpen(true);
+        }
+    }, [query, allBusinesses]);
 
-        return () => clearTimeout(delayDebounce);
-    }, [query]);
+    const isLoading = isDataLoading && query.length >= 1;
 
     const handleSearch = (e) => {
         e.preventDefault();
