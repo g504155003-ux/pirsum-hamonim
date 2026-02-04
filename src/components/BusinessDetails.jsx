@@ -102,19 +102,32 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
         setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
     }, [images.length]);
     
+    // Helper to get optimized image URL
+    const getOptimizedUrl = (url) => {
+        if (!url) return '';
+        // Check if it's a Supabase Storage URL
+        if (url.includes('supabase.co/storage/v1/object/public')) {
+            return url
+                .replace('/object/public', '/render/image/public') + '?width=1200&quality=75&resize=contain';
+        }
+        return url;
+    };
+
+    const currentOptimizedUrl = getOptimizedUrl(images[currentIndex]);
+
     // Smart Preloading: Only preload neighbors AFTER current image is fully loaded
     useEffect(() => {
         if (isLoaded) {
             const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
             const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
             
-            // Load next image first (highest probability)
+            // Load next image first (highest probability) - optimized version
             const imgNext = new Image();
-            imgNext.src = images[nextIndex];
+            imgNext.src = getOptimizedUrl(images[nextIndex]);
             
-            // Then load previous
+            // Then load previous - optimized version
             const imgPrev = new Image();
-            imgPrev.src = images[prevIndex];
+            imgPrev.src = getOptimizedUrl(images[prevIndex]);
         }
     }, [isLoaded, currentIndex, images]);
     
@@ -127,7 +140,6 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose, goToPrevious, goToNext]);
-
 
     return (
         <motion.div 
@@ -149,13 +161,19 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                  )}
                  <img 
                     key={currentIndex}
-                    src={images[currentIndex]} 
+                    src={currentOptimizedUrl} 
                     alt="fullscreen" 
                     fetchPriority="high"
                     className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
                     onLoad={() => {
                         setIsLoading(false);
                         setIsLoaded(true);
+                    }}
+                    onError={(e) => {
+                        // Fallback to original if optimization fails
+                        if (e.target.src !== images[currentIndex]) {
+                            e.target.src = images[currentIndex];
+                        }
                     }}
                  />
                  <div className="text-white/50 text-sm font-medium tracking-widest z-10">
