@@ -87,23 +87,29 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
 
 const FullscreenGallery = ({ images, startIndex, onClose }) => {
     const [currentIndex, setCurrentIndex] = useState(startIndex);
-    const [loadedImages, setLoadedImages] = useState(new Set([startIndex]));
+    const [isLoading, setIsLoading] = useState(true);
 
-    const goToPrevious = useCallback(() => setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1)), [images.length]);
-    const goToNext = useCallback(() => setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1)), [images.length]);
+    const goToPrevious = useCallback(() => {
+        setIsLoading(true);
+        setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1));
+    }, [images.length]);
+
+    const goToNext = useCallback(() => {
+        setIsLoading(true);
+        setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
+    }, [images.length]);
     
+    // Aggressive preloading of neighbors
     useEffect(() => {
         const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
         const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+        const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
         
-        [nextIndex, prevIndex].forEach(index => {
-            if (!loadedImages.has(index)) {
-                const img = new Image();
-                img.src = images[index];
-                img.onload = () => setLoadedImages(prev => new Set([...prev, index]));
-            }
+        [nextIndex, prevIndex, nextNextIndex].forEach(index => {
+            const img = new Image();
+            img.src = images[index];
         });
-    }, [currentIndex, images, loadedImages]);
+    }, [currentIndex, images]);
     
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -128,13 +134,20 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             <button onClick={goToPrevious} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronLeft size={32} /></button>
             <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20"><ChevronRight size={32} /></button>
 
-            <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-4 relative">
+                 {isLoading && (
+                     <div className="absolute inset-0 flex items-center justify-center z-0">
+                         <Loader2 className="w-12 h-12 text-white/50 animate-spin" />
+                     </div>
+                 )}
                  <img 
+                    key={currentIndex}
                     src={images[currentIndex]} 
                     alt="fullscreen" 
-                    className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
+                    className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
+                    onLoad={() => setIsLoading(false)}
                  />
-                 <div className="text-white/50 text-sm font-medium tracking-widest">
+                 <div className="text-white/50 text-sm font-medium tracking-widest z-10">
                     {currentIndex + 1} / {images.length}
                  </div>
             </div>
