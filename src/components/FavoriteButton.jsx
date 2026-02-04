@@ -1,46 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Heart } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 export default function FavoriteButton({ businessId, className }) {
-    const [isFavorite, setIsFavorite] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
-    const [user, setUser] = useState(null);
+    const queryClient = useQueryClient();
 
-    useEffect(() => {
-        checkStatus();
-    }, [businessId]);
+    const { data: user } = useQuery({
+        queryKey: ['user-me'],
+        queryFn: () => base44.auth.me(),
+        staleTime: Infinity,
+        retry: false
+    });
 
-    const checkStatus = async () => {
-        try {
-            const currentUser = await base44.auth.me();
-            setUser(currentUser);
-            if (currentUser) {
-                const favs = await base44.entities.Favorite.filter({
-                    user_email: currentUser.email,
-                    business_id: businessId
-                });
-                setIsFavorite(favs.length > 0);
-            }
-        } catch (e) {
-            // Not logged in or error
-        }
-    };
+    const { data: isFavorite, isLoading } = useQuery({
+        queryKey: ['favorite', businessId, user?.email],
+        queryFn: async () => {
+            if (!user?.email) return false;
+            const favs = await base44.entities.Favorite.filter({
+                user_email: user.email,
+                business_id: businessId
+            });
+            return favs.length > 0;
+        },
+        enabled: !!businessId && !!user?.email,
+        staleTime: 1000 * 60 * 5, // 5 minutes cache
+    });
 
-    const toggleFavorite = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (!user) {
-            toast.error('עליך להתחבר כדי לשמור למועדפים');
-            return;
-        }
-
-        setIsLoading(true);
-        try {
+    const toggleMutation = useMutation({
+        mutationFn: async () => {
+            if (!user) throw new Error('NOT_LOGGED_IN');
+            
             if (isFavorite) {
                 const favs = await base44.entities.Favorite.filter({
                     user_email: user.email,
@@ -48,31 +41,41 @@ export default function FavoriteButton({ businessId, className }) {
                 });
                 if (favs.length > 0) {
                     await base44.entities.Favorite.delete(favs[0].id);
-                    setIsFavorite(false);
-                    toast.success('הוסר מהמועדפים');
                 }
+                return false; // new state
             } else {
                 await base44.entities.Favorite.create({
                     user_email: user.email,
                     business_id: businessId
                 });
-                setIsFavorite(true);
-                toast.success('נוסף למועדפים');
+                return true; // new state
             }
-        } catch (error) {
-            toast.error('שגיאה בשמירה');
-        } finally {
-            setIsLoading(false);
+        },
+        onSuccess: (newState) => {
+            queryClient.setQueryData(['favorite', businessId, user?.email], newState);
+            toast.success(newState ? 'נוסף למועדפים' : 'הוסר מהמועדפים');
+            queryClient.invalidateQueries(['favorites']); // Invalidate list if exists
+        },
+        onError: (err) => {
+            if (err.message === 'NOT_LOGGED_IN') {
+                toast.error('עליך להתחבר כדי לשמור למועדפים');
+            } else {
+                toast.error('שגיאה בשמירה');
+            }
         }
-    };
+    });
 
     return (
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <button
-                        onClick={toggleFavorite}
-                        disabled={isLoading}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleMutation.mutate();
+                        }}
+                        disabled={isLoading || toggleMutation.isPending}
                         className={cn(
                             "p-2 rounded-full transition-all duration-300 hover:scale-110",
                             isFavorite 

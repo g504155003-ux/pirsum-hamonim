@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -26,8 +26,11 @@ export default function BusinessPage() {
     });
 
     // View Count Logic
+    const hasViewedRef = useRef(false);
+
     useEffect(() => {
-        if (business && businessId) {
+        if (business && businessId && !hasViewedRef.current) {
+            hasViewedRef.current = true;
             const incrementView = async () => {
                 try {
                     const currentUser = await base44.auth.me().catch(() => null);
@@ -42,7 +45,7 @@ export default function BusinessPage() {
             };
             incrementView();
         }
-    }, [businessId]); // Run once when ID changes (and we have data, but checking inside)
+    }, [business, businessId]);
 
     const handleBackToList = () => {
         navigate(-1); // Go back to previous page with filters intact
