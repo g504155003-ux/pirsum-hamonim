@@ -16,47 +16,64 @@ export default function FavoriteButton({ businessId, className }) {
         retry: false
     });
 
-    const { data: isFavorite, isLoading } = useQuery({
-        queryKey: ['favorite', businessId, user?.email],
+    // Optimized: Fetch ALL favorites for this user once
+    const { data: userFavorites = [], isLoading: isFetchingFavorites } = useQuery({
+        queryKey: ['userFavorites', user?.email],
         queryFn: async () => {
-            if (!user?.email) return false;
-            const favs = await base44.entities.Favorite.filter({
-                user_email: user.email,
-                business_id: businessId
-            });
-            return favs.length > 0;
+            if (!user?.email) return [];
+            return await base44.entities.Favorite.filter({ user_email: user.email }, undefined, 1000);
         },
-        enabled: !!businessId && !!user?.email,
+        enabled: !!user?.email,
         staleTime: 1000 * 60 * 5, // 5 minutes cache
     });
+
+    const favoriteRecord = userFavorites.find(f => f.business_id === businessId);
+    const isFavorite = !!favoriteRecord;
 
     const toggleMutation = useMutation({
         mutationFn: async () => {
             if (!user) throw new Error('NOT_LOGGED_IN');
             
             if (isFavorite) {
-                const favs = await base44.entities.Favorite.filter({
-                    user_email: user.email,
-                    business_id: businessId
-                });
-                if (favs.length > 0) {
-                    await base44.entities.Favorite.delete(favs[0].id);
+                if (favoriteRecord) {
+                    await base44.entities.Favorite.delete(favoriteRecord.id);
+                    return { type: 'remove', id: favoriteRecord.id };
                 }
-                return false; // new state
             } else {
-                await base44.entities.Favorite.create({
+                const newFav = await base44.entities.Favorite.create({
                     user_email: user.email,
                     business_id: businessId
                 });
-                return true; // new state
+                return { type: 'add', data: newFav };
             }
         },
-        onSuccess: (newState) => {
-            queryClient.setQueryData(['favorite', businessId, user?.email], newState);
-            toast.success(newState ? 'נוסף למועדפים' : 'הוסר מהמועדפים');
-            queryClient.invalidateQueries(['favorites']); // Invalidate list if exists
+        onMutate: async () => {
+            // Optimistic Update
+            await queryClient.cancelQueries(['userFavorites', user?.email]);
+            const previousFavorites = queryClient.getQueryData(['userFavorites', user?.email]);
+            
+            queryClient.setQueryData(['userFavorites', user?.email], (old = []) => {
+                if (isFavorite) {
+                    return old.filter(f => f.business_id !== businessId);
+                } else {
+                    return [...old, { id: 'temp-' + Date.now(), business_id: businessId, user_email: user.email }];
+                }
+            });
+            
+            return { previousFavorites };
         },
-        onError: (err) => {
+        onSuccess: (result) => {
+            if (result?.type === 'remove') {
+                toast.success('הוסר מהמועדפים');
+            } else if (result?.type === 'add') {
+                toast.success('נוסף למועדפים');
+            }
+            queryClient.invalidateQueries(['userFavorites', user?.email]);
+        },
+        onError: (err, variables, context) => {
+            if (context?.previousFavorites) {
+                queryClient.setQueryData(['userFavorites', user?.email], context.previousFavorites);
+            }
             if (err.message === 'NOT_LOGGED_IN') {
                 toast.error('עליך להתחבר כדי לשמור למועדפים');
             } else {
@@ -75,7 +92,7 @@ export default function FavoriteButton({ businessId, className }) {
                             e.stopPropagation();
                             toggleMutation.mutate();
                         }}
-                        disabled={isLoading || toggleMutation.isPending}
+                        disabled={isFetchingFavorites || toggleMutation.isPending}
                         className={cn(
                             "p-2 rounded-full transition-all duration-300 hover:scale-110",
                             isFavorite 
