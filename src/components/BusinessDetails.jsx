@@ -462,7 +462,7 @@ export default function BusinessDetails({ business, onBack }) {
                                     <span className="font-bold text-sm text-slate-900">דעת הקהל</span>
                                 </div>
                             </div>
-                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} />
+                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} business={business} />
                         </div>
                     </div>
 

@@ -36,8 +36,13 @@ export default function BusinessPage() {
                     const currentUser = await base44.auth.me().catch(() => null);
                     // Don't increment view count if the business owner is viewing their own business
                     if (!currentUser || currentUser.email !== business.created_by) {
+                        // Optimistically update the cache to avoid re-fetching
+                        queryClient.setQueryData(['business', businessId], (oldData) => {
+                            if (!oldData) return oldData;
+                            return { ...oldData, view_count: (oldData.view_count || 0) + 1 };
+                        });
+                        
                         await base44.entities.Business.update(businessId, { view_count: (business.view_count || 0) + 1 });
-                        queryClient.invalidateQueries(['business', businessId]);
                     }
                 } catch (err) {
                     console.error('Failed to update view count:', err);

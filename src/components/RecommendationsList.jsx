@@ -7,7 +7,7 @@ import { Star, MessageCircle, Plus } from 'lucide-react';
 import AddRecommendation from './AddRecommendation';
 import SendMessageToRecommender from './SendMessageToRecommender';
 
-export default function RecommendationsList({ businessId, businessName }) {
+export default function RecommendationsList({ businessId, businessName, business }) {
     const [recommendations, setRecommendations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showAddRecommendation, setShowAddRecommendation] = useState(false);
@@ -15,24 +15,11 @@ export default function RecommendationsList({ businessId, businessName }) {
     const [user, setUser] = useState(null);
     const [userRecommendation, setUserRecommendation] = useState(null);
     const [isBusinessOwner, setIsBusinessOwner] = useState(false);
-    const [business, setBusiness] = useState(null);
 
     useEffect(() => {
-        loadBusiness();
         loadRecommendations();
         checkUser();
-    }, [businessId]);
-
-    const loadBusiness = async () => {
-        try {
-            const businesses = await base44.entities.Business.filter({ id: businessId });
-            if (businesses && businesses.length > 0) {
-                setBusiness(businesses[0]);
-            }
-        } catch (error) {
-            console.error('Failed to load business:', error);
-        }
-    };
+    }, [businessId, business]);
 
     const checkUser = async () => {
         try {
