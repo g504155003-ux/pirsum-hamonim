@@ -107,8 +107,9 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
         if (!url) return '';
         // Check if it's a Supabase Storage URL
         if (url.includes('supabase.co/storage/v1/object/public')) {
+            // Super aggressive optimization: WebP, lower quality (50), standard HD width (800px)
             return url
-                .replace('/object/public', '/render/image/public') + '?width=1200&quality=75&resize=contain';
+                .replace('/object/public', '/render/image/public') + '?width=800&quality=50&resize=contain&format=webp';
         }
         return url;
     };
@@ -120,12 +121,17 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
         if (isLoaded) {
             const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
             const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
+            const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
             
-            // Load next image first (highest probability) - optimized version
+            // Load next image first (highest probability)
             const imgNext = new Image();
             imgNext.src = getOptimizedUrl(images[nextIndex]);
             
-            // Then load previous - optimized version
+            // Load next-next (buffer for quick swiping)
+            const imgNextNext = new Image();
+            imgNextNext.src = getOptimizedUrl(images[nextNextIndex]);
+
+            // Then load previous
             const imgPrev = new Image();
             imgPrev.src = getOptimizedUrl(images[prevIndex]);
         }
