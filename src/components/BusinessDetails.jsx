@@ -116,14 +116,10 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
     const currentOptimizedUrl = getOptimizedUrl(images[currentIndex]);
 
-    // Calculate indexes for rendering hidden preloaded images
+    // Calculate indexes for rendering hidden preloaded images - Only immediate neighbors
     const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
     const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
-    const nextNextIndex = nextIndex === images.length - 1 ? 0 : nextIndex + 1;
-    const prevPrevIndex = prevIndex === 0 ? images.length - 1 : prevIndex - 1;
 
-    // Smart Preloading: We use hidden img tags below to force browser decoding
-    
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') onClose();
@@ -139,7 +135,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.15 }} // Faster open/close
             className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
         >
             <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full z-50"><X size={24} /></button>
@@ -148,35 +144,28 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20 z-50"><ChevronRight size={32} /></button>
 
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 relative">
-                 {isLoading && (
-                     <div className="absolute inset-0 flex items-center justify-center z-0">
-                         <Loader2 className="w-12 h-12 text-white/50 animate-spin" />
-                     </div>
-                 )}
+                 {/* Spinner always rendered behind image */}
+                 <div className="absolute inset-0 flex items-center justify-center z-0">
+                     <Loader2 className="w-12 h-12 text-white/30 animate-spin" />
+                 </div>
+                 
                  <img 
                     src={currentOptimizedUrl} 
                     alt="fullscreen" 
                     fetchPriority="high"
-                    decoding="sync"
-                    className={`max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 transition-opacity duration-200 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
-                    onLoad={() => {
-                        setIsLoading(false);
-                        setIsLoaded(true);
-                    }}
+                    decoding="async" // Async prevents UI blocking
+                    className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 bg-black/5"
                     onError={(e) => {
-                        // Fallback to original if optimization fails
                         if (e.target.src !== images[currentIndex]) {
                             e.target.src = images[currentIndex];
                         }
                     }}
                  />
                  
-                 {/* Hidden images for aggressive preloading and DECODING */}
+                 {/* Preload only immediate neighbors to save bandwidth */}
                  <div className="hidden" aria-hidden="true">
                     <img src={getOptimizedUrl(images[nextIndex])} alt="" />
                     <img src={getOptimizedUrl(images[prevIndex])} alt="" />
-                    <img src={getOptimizedUrl(images[nextNextIndex])} alt="" />
-                    <img src={getOptimizedUrl(images[prevPrevIndex])} alt="" />
                  </div>
 
                  <div className="text-white/50 text-sm font-medium tracking-widest z-10">
