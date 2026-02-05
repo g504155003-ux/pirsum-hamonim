@@ -1,5 +1,55 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
+// --- עיצוב וצבעים (מותאם לאתר) ---
+const COLORS = {
+    primary: "#0f172a",
+    accent: "#14b8a6",
+    bg: "#f8fafc",
+    card: "#ffffff",
+    text: "#334155",
+};
+
+const STYLES = {
+    container: `max-width: 600px; margin: 0 auto; background-color: ${COLORS.card}; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
+    header: `background-color: ${COLORS.primary}; padding: 20px; text-align: center;`,
+    logo: `color: white; font-size: 24px; font-weight: 800; text-decoration: none; letter-spacing: 1px;`,
+    body: `padding: 40px 30px; text-align: right; direction: rtl; color: ${COLORS.text}; font-size: 16px; line-height: 1.6;`,
+    footer: `background-color: ${COLORS.bg}; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;`,
+    unsubscribe: `color: ${COLORS.accent}; text-decoration: none; font-weight: 600;`
+};
+
+function generateEmailTemplate(content, unsubscribeUrl, subject) {
+    return `
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
+    <div style="${STYLES.container}">
+        <div style="${STYLES.header}">
+            <div style="${STYLES.logo}">פרסום המונים</div>
+        </div>
+        
+        <div style="${STYLES.body}">
+            ${content}
+        </div>
+        
+        <div style="${STYLES.footer}">
+            <p style="margin: 0;">הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>
+            <p style="margin: 10px 0;">
+                <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
+            </p>
+            <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+}
+
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
