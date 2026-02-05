@@ -121,7 +121,7 @@ export default function CategoryTabs({
                             value={sortBy || "recommended"} 
                             onValueChange={onSortChange}
                         >
-                            <SelectTrigger className="w-[150px] h-10 rounded-xl border-slate-200 bg-white hover:bg-slate-50 shadow-sm text-right" dir="rtl">
+                            <SelectTrigger className="w-[150px] h-10 rounded-xl border-slate-200 bg-white hover:bg-slate-50 shadow-sm text-right transition-all duration-200" dir="rtl">
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ArrowUpDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">
