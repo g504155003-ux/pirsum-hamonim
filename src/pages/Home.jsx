@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryTabs from '@/components/home/CategoryTabs';
 import BusinessCard from '@/components/BusinessCard';
-import BusinessCarouselSection from '@/components/home/BusinessCarouselSection';
 import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
