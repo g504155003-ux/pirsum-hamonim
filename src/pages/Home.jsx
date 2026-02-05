@@ -255,9 +255,12 @@ export default function HomePage() {
             
             <CategoryTabs 
                 categories={allCategories} 
+                cities={allCities}
                 selectedCategory={selectedCategories[0] || null} 
-                onSelect={(category) => {
-                    const newCategories = category ? [category] : [];
+                selectedCity={selectedCity}
+                sortBy={sortBy}
+                onSelectCategory={(category) => {
+                    const newCategories = category && category !== 'all' ? [category] : [];
                     setSelectedCategories(newCategories);
                     
                     // Update URL
@@ -279,7 +282,9 @@ export default function HomePage() {
                             }
                         }, 100);
                     }
-                }} 
+                }}
+                onSelectCity={setSelectedCity}
+                onSortChange={setSortBy}
             />
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
