@@ -47,9 +47,9 @@ export default function CategoryTabs({
     };
 
     return (
-        <div className="sticky top-16 md:top-20 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-sm transition-all duration-300">
-            <div className="container mx-auto px-4 py-3">
-                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div className="sticky top-16 md:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80">
+            <div className="container mx-auto px-4 py-4">
+                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
                     
                     {/* Search Bar */}
                     <div className="relative flex-grow lg:flex-grow-0 lg:w-1/4">
@@ -59,7 +59,7 @@ export default function CategoryTabs({
                                 placeholder="חיפוש עסק..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pr-10 pl-4 h-10 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all shadow-sm text-base md:text-sm"
+                                className="w-full pr-11 pl-5 h-11 rounded-full border-slate-200 bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all shadow-sm hover:shadow-md hover:border-teal-200 text-base"
                             />
                             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         </form>
@@ -74,8 +74,10 @@ export default function CategoryTabs({
                             onValueChange={(val) => onSelectCategory(val === "all" ? null : val)}
                         >
                             <SelectTrigger 
-                                className={`w-[160px] h-10 rounded-xl transition-all duration-200 shadow-sm text-right ${
-                                    selectedCategory ? 'border-teal-500 ring-1 ring-teal-500 bg-teal-50/30 text-teal-900 font-medium' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                                className={`w-[160px] h-11 rounded-full transition-all duration-200 shadow-sm hover:shadow-md text-right ${
+                                    selectedCategory 
+                                        ? 'border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-100' 
+                                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:border-teal-200'
                                 }`}
                                 dir="rtl"
                             >
@@ -98,8 +100,10 @@ export default function CategoryTabs({
                             onValueChange={(val) => onSelectCity(val === "all" ? null : val)}
                         >
                             <SelectTrigger 
-                                className={`w-[140px] h-10 rounded-xl transition-all duration-200 shadow-sm text-right ${
-                                    selectedCity ? 'border-teal-500 ring-1 ring-teal-500 bg-teal-50/30 text-teal-900 font-medium' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                                className={`w-[140px] h-11 rounded-full transition-all duration-200 shadow-sm hover:shadow-md text-right ${
+                                    selectedCity 
+                                        ? 'border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-100' 
+                                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:border-teal-200'
                                 }`}
                                 dir="rtl"
                             >
@@ -121,7 +125,7 @@ export default function CategoryTabs({
                             value={sortBy || "recommended"} 
                             onValueChange={onSortChange}
                         >
-                            <SelectTrigger className="w-[150px] h-10 rounded-xl border-slate-200 bg-white hover:bg-slate-50 shadow-sm text-right transition-all duration-200" dir="rtl">
+                            <SelectTrigger className="w-[150px] h-11 rounded-full border-slate-200 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md text-right transition-all duration-200 hover:border-teal-200 text-slate-600" dir="rtl">
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ArrowUpDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">
