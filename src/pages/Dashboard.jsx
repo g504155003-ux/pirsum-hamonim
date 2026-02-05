@@ -294,17 +294,24 @@ export default function Dashboard() {
                 )}
                 
                 {showNewBusinessWizard && (
-                    <NewBusinessWizard 
-                        user={user}
-                        existingDraft={draftBusiness}
-                        businesses={businesses}
-                        onSave={handleBusinessSaved} 
-                        onCancel={() => {
-                            if (businesses.length > 0 || draftBusiness) {
-                                setShowNewBusinessWizard(false);
-                            }
-                        }}
-                    />
+                    <Suspense fallback={
+                        <div className="flex flex-col justify-center items-center h-60 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                            <Loader2 className="h-12 w-12 animate-spin text-teal-600 mb-4" />
+                            <p className="text-slate-500 font-medium">טוען את אשף העסקים...</p>
+                        </div>
+                    }>
+                        <NewBusinessWizard 
+                            user={user}
+                            existingDraft={draftBusiness}
+                            businesses={businesses}
+                            onSave={handleBusinessSaved} 
+                            onCancel={() => {
+                                if (businesses.length > 0 || draftBusiness) {
+                                    setShowNewBusinessWizard(false);
+                                }
+                            }}
+                        />
+                    </Suspense>
                 )}
                 
                 {businesses.length > 0 && !showNewBusinessWizard && (
