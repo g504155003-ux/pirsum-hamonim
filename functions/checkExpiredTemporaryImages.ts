@@ -84,11 +84,14 @@ Deno.serve(async (req) => {
                 
                 if (shouldSendNotification && business.created_by) {
                     try {
-                        // שלח מייל לבעל העסק באמצעות הפונקציה החדשה והמעוצבת
-                        await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
-                            to: business.created_by,
-                            subject: `⏰ התמונה הזמנית של העסק "${business.name}" הסתיימה`,
-                            html: `
+                        const to = business.created_by;
+                        
+                        // בדיקת הסרה מרשימת תפוצה
+                        const unsubscribed = await base44.asServiceRole.entities.UnsubscribeList.filter({ email: to });
+                        
+                        if (unsubscribed.length === 0 && RESEND_API_KEY) {
+                            const subject = `⏰ התמונה הזמנית של העסק "${business.name}" הסתיימה`;
+                            const htmlContent = `
                                 <h1 style="color: #f59e0b; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">תזכורת: תוקף התמונה פג</h1>
                                 <p>שלום,</p>
                                 <p>התמונה הזמנית של העסק שלך <strong>"${business.name}"</strong> הגיעה לתאריך התפוגה ולא מוצגת יותר בדף העסק.</p>
@@ -110,16 +113,40 @@ Deno.serve(async (req) => {
                                         עדכן תמונה זמנית
                                     </a>
                                 </div>
-                            `,
-                            from_name: 'פרסום המונים'
-                        });
-                        
-                        // עדכן שההתראה נשלחה
-                        await base44.asServiceRole.entities.Business.update(business.id, {
-                            temporary_image_last_notification_sent: now.toISOString()
-                        });
-                        
-                        notificationsSent++;
+                            `;
+
+                            const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
+                            const styledHtml = generateEmailTemplate(htmlContent, unsubscribeUrl, subject);
+
+                            // שליחת המייל ישירות מול Resend
+                            const emailData = {
+                                from: `פרסום המונים <info@pirsum-hamonim.com>`,
+                                to: [to],
+                                subject: subject,
+                                html: styledHtml,
+                                reply_to: ['info@pirsum-hamonim.com']
+                            };
+
+                            const response = await fetch('https://api.resend.com/emails', {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': `Bearer ${RESEND_API_KEY}`,
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(emailData)
+                            });
+
+                            if (response.ok) {
+                                // עדכן שההתראה נשלחה
+                                await base44.asServiceRole.entities.Business.update(business.id, {
+                                    temporary_image_last_notification_sent: now.toISOString()
+                                });
+                                notificationsSent++;
+                            } else {
+                                const errorText = await response.text();
+                                console.error(`Failed to send email to ${to}: ${response.status} ${errorText}`);
+                            }
+                        }
                     } catch (emailError) {
                         console.error(`Failed to send notification for business ${business.id}:`, emailError);
                     }
