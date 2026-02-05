@@ -73,7 +73,12 @@ export default function CategoryTabs({
                             value={selectedCategory || "all"} 
                             onValueChange={(val) => onSelectCategory(val === "all" ? null : val)}
                         >
-                            <SelectTrigger className="w-[160px] h-10 rounded-xl border-slate-200 bg-white hover:bg-slate-50 shadow-sm text-right" dir="rtl">
+                            <SelectTrigger 
+                                className={`w-[160px] h-10 rounded-xl transition-all duration-200 shadow-sm text-right ${
+                                    selectedCategory ? 'border-teal-500 ring-1 ring-teal-500 bg-teal-50/30 text-teal-900 font-medium' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                                }`}
+                                dir="rtl"
+                            >
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ListFilter className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">{selectedCategory || "כל הקטגוריות"}</span>
@@ -92,7 +97,12 @@ export default function CategoryTabs({
                             value={selectedCity || "all"} 
                             onValueChange={(val) => onSelectCity(val === "all" ? null : val)}
                         >
-                            <SelectTrigger className="w-[140px] h-10 rounded-xl border-slate-200 bg-white hover:bg-slate-50 shadow-sm text-right" dir="rtl">
+                            <SelectTrigger 
+                                className={`w-[140px] h-10 rounded-xl transition-all duration-200 shadow-sm text-right ${
+                                    selectedCity ? 'border-teal-500 ring-1 ring-teal-500 bg-teal-50/30 text-teal-900 font-medium' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                                }`}
+                                dir="rtl"
+                            >
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <MapPin className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">{selectedCity || "כל הארץ"}</span>
