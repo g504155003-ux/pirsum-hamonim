@@ -86,7 +86,7 @@ export default function CategoryTabs({
                                     <span className="truncate flex-1 text-right block">{selectedCategory || "כל הקטגוריות"}</span>
                                 </div>
                             </SelectTrigger>
-                            <SelectContent align="end" dir="rtl">
+                            <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
                                 <SelectItem value="all">כל הקטגוריות</SelectItem>
                                 {categories.map(cat => (
                                     <SelectItem key={cat} value={cat}>{cat}</SelectItem>
@@ -112,7 +112,7 @@ export default function CategoryTabs({
                                     <span className="truncate flex-1 text-right block">{selectedCity || "כל הארץ"}</span>
                                 </div>
                             </SelectTrigger>
-                            <SelectContent align="end" dir="rtl">
+                            <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
                                 <SelectItem value="all">כל הארץ</SelectItem>
                                 {cities.map(city => (
                                     <SelectItem key={city} value={city}>{city}</SelectItem>
@@ -135,7 +135,7 @@ export default function CategoryTabs({
                                     </span>
                                 </div>
                             </SelectTrigger>
-                            <SelectContent align="end" dir="rtl">
+                            <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
                                 <SelectItem value="recommended">מומלצים ביותר</SelectItem>
                                 <SelectItem value="newest">חדש באתר</SelectItem>
                                 <SelectItem value="name">לפי שם (א-ב)</SelectItem>
