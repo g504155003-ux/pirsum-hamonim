@@ -375,13 +375,15 @@ export default function Dashboard() {
                         </DialogHeader>
                         {editingBusiness && (
                             <div className="mt-4">
-                                <BusinessForm 
-                                    business={editingBusiness} 
-                                    onSave={(savedBusiness) => {
-                                        handleBusinessSaved(savedBusiness);
-                                        setEditingBusiness(null);
-                                    }}
-                                />
+                                <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
+                                    <BusinessForm 
+                                        business={editingBusiness} 
+                                        onSave={(savedBusiness) => {
+                                            handleBusinessSaved(savedBusiness);
+                                            setEditingBusiness(null);
+                                        }}
+                                    />
+                                </Suspense>
                             </div>
                         )}
                     </DialogContent>
@@ -394,13 +396,15 @@ export default function Dashboard() {
                         </DialogHeader>
                         {promotingBusiness && (
                             <div className="mt-4 space-y-8">
-                                <PromotionSender 
-                                    user={user} 
-                                    business={promotingBusiness} 
-                                    onPromotionSent={(savedBusiness) => {
-                                        handleBusinessSaved(savedBusiness);
-                                    }}
-                                />
+                                <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
+                                    <PromotionSender 
+                                        user={user} 
+                                        business={promotingBusiness} 
+                                        onPromotionSent={(savedBusiness) => {
+                                            handleBusinessSaved(savedBusiness);
+                                        }}
+                                    />
+                                </Suspense>
                                 <div className="border-t border-slate-100 pt-6">
                                     <BusinessRankingBoard />
                                 </div>
