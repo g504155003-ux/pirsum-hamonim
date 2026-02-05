@@ -166,8 +166,26 @@ export default function Dashboard() {
         }
     };
     
+    // Skeleton Loader
     if (isLoading) {
-        return <div className="min-h-screen bg-white"></div>;
+        return (
+            <div className="min-h-screen bg-white pb-12">
+                <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
+                        <div className="space-y-4">
+                            <div className="h-10 w-64 bg-slate-100 rounded-lg animate-pulse"></div>
+                            <div className="h-6 w-48 bg-slate-50 rounded-lg animate-pulse"></div>
+                        </div>
+                        <div className="h-12 w-40 bg-slate-100 rounded-xl animate-pulse"></div>
+                    </div>
+                    <div className="grid gap-6">
+                        {[1, 2, 3].map(i => (
+                            <div key={i} className="h-32 bg-slate-50 rounded-3xl animate-pulse border border-slate-100"></div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     if (error === 'authentication_required') {
