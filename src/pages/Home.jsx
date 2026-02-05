@@ -38,7 +38,10 @@ export default function HomePage() {
     const isLoading = isBusinessesLoading || isRecsLoading;
 
     // Process Data
-    const { businesses, recommendationCounts, allCategories } = useMemo(() => {
+    const [selectedCity, setSelectedCity] = useState(null);
+    const [sortBy, setSortBy] = useState('recommended');
+
+    const { businesses, recommendationCounts, allCategories, allCities } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
         
@@ -68,12 +71,22 @@ export default function HomePage() {
             }
         });
 
-        // Extract Categories
+        // Extract Categories & Cities
         const businessCategories = new Set();
+        const businessCities = new Set();
+
         validBusinesses.forEach(business => {
             if (business && Array.isArray(business.categories)) {
                 business.categories.forEach(c => {
                     if (typeof c === 'string' && c.trim()) businessCategories.add(c.trim());
+                });
+            }
+            if (business.locations && Array.isArray(business.locations)) {
+                business.locations.forEach(l => businessCities.add(l));
+            }
+            if (business.addresses && Array.isArray(business.addresses)) {
+                business.addresses.forEach(a => {
+                    if (a.city) businessCities.add(a.city);
                 });
             }
         });
@@ -81,22 +94,47 @@ export default function HomePage() {
         return {
             businesses: validBusinesses,
             recommendationCounts: counts,
-            allCategories: Array.from(businessCategories).sort()
+            allCategories: Array.from(businessCategories).sort(),
+            allCities: Array.from(businessCities).sort()
         };
     }, [activeBusinesses, allRecommendations]);
 
     // Filter Logic for Local Discovery
     const filteredBusinesses = useMemo(() => {
-        if (selectedCategories.length === 0) return businesses;
-        
-        if (selectedCategories.includes('all')) {
-            return [...businesses].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+        let result = businesses;
+
+        // Filter by Category
+        if (selectedCategories.length > 0 && !selectedCategories.includes('all')) {
+            result = result.filter(business => 
+                business.categories?.some(cat => selectedCategories.includes(cat))
+            );
         }
 
-        return businesses.filter(business => 
-            business.categories?.some(cat => selectedCategories.includes(cat))
-        ).sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
-    }, [businesses, selectedCategories]);
+        // Filter by City
+        if (selectedCity && selectedCity !== 'all') {
+            result = result.filter(business => {
+                const hasLocation = business.locations?.includes(selectedCity);
+                const hasAddress = business.addresses?.some(a => a.city === selectedCity);
+                return hasLocation || hasAddress;
+            });
+        }
+
+        // Sort
+        switch (sortBy) {
+            case 'newest':
+                result = [...result].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+                break;
+            case 'name':
+                result = [...result].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                break;
+            case 'recommended':
+            default:
+                result = [...result].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+                break;
+        }
+
+        return result;
+    }, [businesses, selectedCategories, selectedCity, sortBy]);
 
     // Reset visible count when category changes
     useEffect(() => {
