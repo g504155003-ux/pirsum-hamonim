@@ -1,15 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Business } from '@/entities/Business';
-import BusinessForm from '@/components/BusinessForm';
-import PromotionSender from '@/components/PromotionSender';
-import NewBusinessWizard from '@/components/NewBusinessWizard';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight } from 'lucide-react';
+import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight, Loader2 } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+
+// Lazy load heavy components
+const BusinessForm = lazy(() => import('@/components/BusinessForm'));
+const PromotionSender = lazy(() => import('@/components/PromotionSender'));
+const NewBusinessWizard = lazy(() => import('@/components/NewBusinessWizard'));
 import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
