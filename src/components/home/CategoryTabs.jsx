@@ -23,12 +23,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import MultiSelectFilter from "@/components/MultiSelectFilter";
 
 export default function CategoryTabs({ 
     categories, 
     cities,
-    selectedCategory, 
-    selectedCity,
+    selectedCategories, 
+    selectedCities,
     sortBy,
     onSelectCategory,
     onSelectCity,
@@ -108,11 +109,11 @@ export default function CategoryTabs({
         }
     };
 
-    const hasActiveFilters = selectedCategory || selectedCity;
+    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0;
 
     const clearFilters = () => {
-        onSelectCategory(null);
-        onSelectCity(null);
+        onSelectCategory([]);
+        onSelectCity([]);
         setSearchTerm('');
         setResults([]);
         setIsOpen(false);
@@ -192,57 +193,31 @@ export default function CategoryTabs({
                     {/* Filters Group */}
                     <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center">
                         
-                        {/* Category Select */}
-                        <Select 
-                            value={selectedCategory || "all"} 
-                            onValueChange={(val) => onSelectCategory(val === "all" ? null : val)}
-                        >
-                            <SelectTrigger 
-                                className={`w-[160px] h-11 rounded-full transition-all duration-200 shadow-sm hover:shadow-md text-right ${
-                                    selectedCategory 
-                                        ? 'border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-100' 
-                                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:border-teal-200'
-                                }`}
-                                dir="rtl"
-                            >
-                                <div className="flex items-center gap-2 truncate w-full">
-                                    <ListFilter className="w-4 h-4 text-slate-500 flex-shrink-0" />
-                                    <span className="truncate flex-1 text-right block">{selectedCategory || "כל הקטגוריות"}</span>
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
-                                <SelectItem value="all">כל הקטגוריות</SelectItem>
-                                {categories.map(cat => (
-                                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        {/* Category MultiSelect */}
+                        <div className="w-[200px] shrink-0">
+                            <MultiSelectFilter
+                                options={categories}
+                                selectedValues={selectedCategories}
+                                onChange={onSelectCategory}
+                                placeholder="כל הקטגוריות"
+                                searchPlaceholder="חפש קטגוריה..."
+                                emptyMessage="לא נמצאו קטגוריות"
+                                className="rounded-full h-11"
+                            />
+                        </div>
 
-                        {/* City Select */}
-                        <Select 
-                            value={selectedCity || "all"} 
-                            onValueChange={(val) => onSelectCity(val === "all" ? null : val)}
-                        >
-                            <SelectTrigger 
-                                className={`w-[140px] h-11 rounded-full transition-all duration-200 shadow-sm hover:shadow-md text-right ${
-                                    selectedCity 
-                                        ? 'border-teal-500 bg-teal-50 text-teal-900 font-bold ring-2 ring-teal-100' 
-                                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:border-teal-200'
-                                }`}
-                                dir="rtl"
-                            >
-                                <div className="flex items-center gap-2 truncate w-full">
-                                    <MapPin className="w-4 h-4 text-slate-500 flex-shrink-0" />
-                                    <span className="truncate flex-1 text-right block">{selectedCity || "כל הארץ"}</span>
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
-                                <SelectItem value="all">כל הארץ</SelectItem>
-                                {cities.map(city => (
-                                    <SelectItem key={city} value={city}>{city}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        {/* City MultiSelect */}
+                        <div className="w-[180px] shrink-0">
+                            <MultiSelectFilter
+                                options={cities}
+                                selectedValues={selectedCities}
+                                onChange={onSelectCity}
+                                placeholder="כל הארץ"
+                                searchPlaceholder="חפש עיר..."
+                                emptyMessage="לא נמצאו ערים"
+                                className="rounded-full h-11"
+                            />
+                        </div>
 
                         {/* Sort Select */}
                         <Select 

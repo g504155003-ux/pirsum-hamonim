@@ -37,7 +37,7 @@ export default function HomePage() {
     const isLoading = isBusinessesLoading || isRecsLoading;
 
     // Process Data
-    const [selectedCity, setSelectedCity] = useState(null);
+    const [selectedCities, setSelectedCities] = useState([]);
     const [sortBy, setSortBy] = useState('recommended');
 
     const { businesses, recommendationCounts, allCategories, allCities } = useMemo(() => {
@@ -110,10 +110,10 @@ export default function HomePage() {
         }
 
         // Filter by City
-        if (selectedCity && selectedCity !== 'all') {
+        if (selectedCities.length > 0) {
             result = result.filter(business => {
-                const hasLocation = business.locations?.includes(selectedCity);
-                const hasAddress = business.addresses?.some(a => a.city === selectedCity);
+                const hasLocation = business.locations?.some(loc => selectedCities.includes(loc));
+                const hasAddress = business.addresses?.some(a => selectedCities.includes(a.city));
                 return hasLocation || hasAddress;
             });
         }
@@ -133,7 +133,7 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCity, sortBy]);
+    }, [businesses, selectedCategories, selectedCities, sortBy]);
 
     // Reset visible count when category changes
     useEffect(() => {
@@ -197,23 +197,22 @@ export default function HomePage() {
             <CategoryTabs 
                 categories={allCategories} 
                 cities={allCities}
-                selectedCategory={selectedCategories[0] || null} 
-                selectedCity={selectedCity}
+                selectedCategories={selectedCategories} 
+                selectedCities={selectedCities}
                 sortBy={sortBy}
-                onSelectCategory={(category) => {
-                    const newCategories = category && category !== 'all' ? [category] : [];
-                    setSelectedCategories(newCategories);
+                onSelectCategory={(categories) => {
+                    setSelectedCategories(categories);
                     
-                    // Update URL
+                    // Update URL (only first category for simplicity or clear if multiple/none)
                     const newUrl = new URL(window.location.href);
-                    if (newCategories.length > 0) {
-                        newUrl.searchParams.set('category', newCategories[0]);
+                    if (categories.length === 1) {
+                        newUrl.searchParams.set('category', categories[0]);
                     } else {
                         newUrl.searchParams.delete('category');
                     }
                     window.history.replaceState({}, '', newUrl.toString());
                     
-                    if (category) {
+                    if (categories.length > 0) {
                         setTimeout(() => {
                             const resultsEl = document.getElementById('results-section');
                             if (resultsEl) {
@@ -224,7 +223,7 @@ export default function HomePage() {
                         }, 100);
                     }
                 }}
-                onSelectCity={setSelectedCity}
+                onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
             />
 
@@ -242,12 +241,12 @@ export default function HomePage() {
                                         ? `עסקים נבחרים ב${selectedCategories.join(', ')}`
                                         : 'כל העסקים'}
                                 </h2>
-                                {(selectedCategories.length > 0 || selectedCity) && (
+                                {(selectedCategories.length > 0 || selectedCities.length > 0) && (
                                     <button 
                                         onClick={() => {
                                             setSelectedCategories([]);
-                                            setSelectedCity(null);
-                                        }} 
+                                            setSelectedCities([]);
+                                        }}
                                         className="text-teal-600 font-bold hover:underline flex items-center gap-2"
                                     >
                                         הצג הכל
@@ -296,7 +295,7 @@ export default function HomePage() {
                                     <button 
                                         onClick={() => {
                                             setSelectedCategories([]);
-                                            setSelectedCity(null);
+                                            setSelectedCities([]);
                                         }}
                                         className="mt-6 text-teal-600 font-bold hover:underline"
                                     >
@@ -306,7 +305,7 @@ export default function HomePage() {
                             )}
                         </div>
 
-                        {selectedCategories.length === 0 && !selectedCity && (
+                        {selectedCategories.length === 0 && selectedCities.length === 0 && (
                             <div className="flex flex-col gap-16 pb-16">
                                 <WhyJoinSection />
                                 <div className="container mx-auto px-4">
