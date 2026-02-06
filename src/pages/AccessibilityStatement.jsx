@@ -61,14 +61,7 @@ export default function AccessibilityStatement() {
                                 <Mail className="w-5 h-5 text-slate-400" />
                                 <span><strong>דוא"ל:</strong> support@pirsum-hamonim.co.il</span>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <Phone className="w-5 h-5 text-slate-400" />
-                                <span><strong>טלפון:</strong> 050-0000000 (להחלפה במספר האמיתי)</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <MapPin className="w-5 h-5 text-slate-400" />
-                                <span><strong>כתובת:</strong> משרדי החברה (דיגיטלי)</span>
-                            </div>
+
                         </div>
                     </section>
 
