@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, X, Loader2, Building2 } from 'lucide-react';
+import { differenceInDays, addDays } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -37,13 +38,33 @@ export default function HeaderSearch() {
             return;
         }
 
+        // Helper to check if business is active based on subscription
+        const isBusinessActiveSubscription = (business) => {
+            if (!business.is_active) return false;
+            if (!business.current_month_start_date) {
+                 // Manual approval without start date
+                return (business.total_recipients_sent || 0) > 0;
+            }
+            const monthStart = new Date(business.current_month_start_date);
+            const savedRecipients = business.saved_recipients_for_next_month || 0;
+            const extraDays = Math.floor(savedRecipients / 7) * 30;
+            const monthEnd = addDays(monthStart, 30 + extraDays);
+            return differenceInDays(monthEnd, new Date()) > 0;
+        };
+
         // Client-side filtering
         const lowerQ = query.toLowerCase();
-        const filtered = allBusinesses.filter(b => 
-            b.name?.toLowerCase().includes(lowerQ) || 
-            b.description?.toLowerCase().includes(lowerQ) ||
-            b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
-        ).slice(0, 8);
+        const filtered = allBusinesses.filter(b => {
+             // First check strict active criteria
+             if (!isBusinessActiveSubscription(b)) return false;
+
+             // Then match search query
+             return (
+                b.name?.toLowerCase().includes(lowerQ) || 
+                b.description?.toLowerCase().includes(lowerQ) ||
+                b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
+             );
+        }).slice(0, 8);
         
         setResults(filtered);
         if (filtered.length > 0) {
