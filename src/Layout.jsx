@@ -340,6 +340,7 @@ export default function Layout({ children }) {
                         <p className="text-slate-400 text-sm">הפלטפורמה המובילה לעסקים בקהילה.</p>
                      </div>
                      <div className="flex flex-wrap justify-center gap-6 md:gap-8">
+                         <Link to={createPageUrl("AccessibilityStatement")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">הצהרת נגישות</Link>
                          <Link to={createPageUrl("TermsOfService")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">תקנון</Link>
                          <Link to={createPageUrl("PrivacyPolicy")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">מדיניות פרטיות</Link>
                          <Link to={createPageUrl("Contact")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">צור קשר</Link>

@@ -61,6 +61,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Search from './pages/Search';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
+import AccessibilityStatement from './pages/AccessibilityStatement';
 import __Layout from './Layout.jsx';
 
 
@@ -79,6 +80,7 @@ export const PAGES = {
     "Search": Search,
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
+    "AccessibilityStatement": AccessibilityStatement,
 }
 
 export const pagesConfig = {
