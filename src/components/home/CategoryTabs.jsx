@@ -129,7 +129,7 @@ export default function CategoryTabs({
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ArrowUpDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">
-                                        {sortBy === 'recommended' && 'מומלצים ביותר'}
+                                        {sortBy === 'recommended' && 'כל העסקים'}
                                         {sortBy === 'newest' && 'חדש באתר'}
                                         {sortBy === 'name' && 'לפי שם (א-ב)'}
                                     </span>
