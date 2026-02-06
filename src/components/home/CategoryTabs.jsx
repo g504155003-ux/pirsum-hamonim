@@ -136,7 +136,7 @@ export default function CategoryTabs({
                                 </div>
                             </SelectTrigger>
                             <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
-                                <SelectItem value="recommended">מומלצים ביותר</SelectItem>
+                                <SelectItem value="recommended">כל העסקים</SelectItem>
                                 <SelectItem value="newest">חדש באתר</SelectItem>
                                 <SelectItem value="name">לפי שם (א-ב)</SelectItem>
                             </SelectContent>
