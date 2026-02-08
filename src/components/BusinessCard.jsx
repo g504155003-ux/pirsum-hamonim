@@ -13,7 +13,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
 
     const imageUrl = (business.image_urls && business.image_urls.length > 0) 
         ? business.image_urls[0] 
-        : "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
+        : null;
 
     const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number;
     const mainPhone = business.phone_numbers?.[0]?.number;
