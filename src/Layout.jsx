@@ -32,6 +32,25 @@ export default function Layout({ children }) {
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+    // Google Analytics
+    useEffect(() => {
+        if (!document.querySelector('script[src*="G-0JX67WSP79"]')) {
+            const gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = "https://www.googletagmanager.com/gtag/js?id=G-0JX67WSP79";
+            document.head.appendChild(gaScript);
+
+            const gaConfig = document.createElement('script');
+            gaConfig.innerHTML = `
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-0JX67WSP79');
+            `;
+            document.head.appendChild(gaConfig);
+        }
+    }, []);
+
     // PWA Manifest and Meta Tags
     useEffect(() => {
       // Load Assistant Font
