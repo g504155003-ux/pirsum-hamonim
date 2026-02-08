@@ -40,11 +40,17 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         >
             {/* Image Section */}
             <div className="relative h-48 overflow-hidden bg-slate-100">
-                <img 
-                    src={imageUrl} 
-                    alt={business.name} 
-                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                />
+                {imageUrl ? (
+                    <img 
+                        src={imageUrl} 
+                        alt={business.name} 
+                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-slate-50">
+                        <Image className="w-12 h-12 text-slate-200" />
+                    </div>
+                )}
                 <div className="absolute top-3 right-3 flex items-center gap-2">
                     <div 
                         className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
