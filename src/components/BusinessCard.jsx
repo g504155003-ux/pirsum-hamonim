@@ -47,8 +47,10 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-slate-50">
-                        <Image className="w-12 h-12 text-slate-200" />
+                    <div className="w-full h-full flex items-center justify-center bg-slate-100 p-4 overflow-hidden">
+                        <span className="text-slate-300 font-black text-2xl text-center leading-tight select-none break-words line-clamp-3">
+                            {business.name}
+                        </span>
                     </div>
                 )}
                 <div className="absolute top-3 right-3 flex items-center gap-2">
