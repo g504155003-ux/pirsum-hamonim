@@ -48,7 +48,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-slate-100 p-4 overflow-hidden">
-                        <span className="text-slate-300 font-black text-2xl text-center leading-tight select-none break-words line-clamp-3">
+                        <span className="text-slate-400 font-black text-2xl text-center leading-tight select-none break-words line-clamp-3">
                             {business.name}
                         </span>
                     </div>
