@@ -118,6 +118,34 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
+    const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
+
+    const handleGenerateLogo = async () => {
+        if (!formData.name) {
+            setError('נא להזין שם עסק לפני יצירת לוגו');
+            return;
+        }
+
+        setIsGeneratingLogo(true);
+        try {
+            const res = await base44.functions.invoke('generateBusinessLogo', {
+                name: formData.name,
+                description: formData.description
+            });
+
+            if (res.data?.url) {
+                handleChange('image_urls', [res.data.url, ...formData.image_urls]);
+                setSuccessMessage('לוגו נוצר והוסף בהצלחה!');
+            } else {
+                throw new Error("No URL returned");
+            }
+        } catch (err) {
+            console.error(err);
+            setError('שגיאה ביצירת לוגו');
+        } finally {
+            setIsGeneratingLogo(false);
+        }
+    };
 
     const handleAiGenerate = async (field) => {
         if (!formData.name) {
@@ -1177,8 +1205,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="media" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>תמונות העסק</CardTitle>
-                                    <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <CardTitle>תמונות העסק</CardTitle>
+                                            <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                                            onClick={handleGenerateLogo}
+                                            disabled={isGeneratingLogo}
+                                        >
+                                            {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}
+                                            צור לוגו עם AI
+                                        </Button>
+                                    </div>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
