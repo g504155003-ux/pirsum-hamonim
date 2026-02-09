@@ -15,6 +15,41 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
 export default function HomePage() {
+    const { startTour } = useOnboarding();
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            startTour('welcome-tour', [
+                {
+                    target: 'body',
+                    title: 'ברוכים הבאים לפרסום המונים! 👋',
+                    content: 'הפלטפורמה המובילה לעסקים חרדיים. בואו נעשה סיור קצר כדי שתכירו את האפשרויות.'
+                },
+                {
+                    target: '#tour-search-desktop',
+                    title: 'חיפוש חכם 🔍',
+                    content: 'כאן תוכלו לחפש עסקים, שירותים ומוצרים בקלות.'
+                },
+                {
+                    target: '#tour-nav-desktop',
+                    title: 'תפריט ראשי 📂',
+                    content: 'דפדפו בין הקטגוריות והאפשרויות השונות באתר.'
+                },
+                {
+                    target: '#tour-categories-bar',
+                    title: 'סינון מהיר ⚡',
+                    content: 'סננו תוצאות לפי קטגוריות מובילות בלחיצה אחת.'
+                },
+                {
+                    target: '#tour-add-business-guest',
+                    title: 'הצטרפו אלינו! 🚀',
+                    content: 'בעלי עסק? פרסמו אותו כאן והגיעו לקהל יעד איכותי.'
+                }
+            ]);
+        }, 2000);
+        return () => clearTimeout(timer);
+    }, []);
+
     const navigate = useNavigate();
     const location = useLocation();
     const urlParams = new URLSearchParams(location.search);
