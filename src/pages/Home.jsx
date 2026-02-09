@@ -7,6 +7,7 @@ import BusinessCard from '@/components/BusinessCard';
 import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
+import AiRecommendations from '@/components/home/AiRecommendations';
 import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
@@ -26,6 +27,10 @@ export default function HomePage() {
         const cat = params.get('category');
         if (cat) {
             setSelectedCategories([cat]);
+            
+            // Track user preference
+            base44.functions.invoke('updateUserPreferences', { category: cat }).catch(console.error);
+
             // Scroll to results when category is selected
             // Timeout increased to ensure Mobile Menu / Sheet is fully closed and body scroll is unlocked
             setTimeout(() => {
@@ -255,6 +260,13 @@ export default function HomePage() {
             />
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
+                
+                {/* AI Recommendations Section - Show only when no filters are active (on main view) */}
+                {selectedCategories.length === 0 && selectedCities.length === 0 && (
+                    <div className="mb-12">
+                        <AiRecommendations />
+                    </div>
+                )}
                 
                 {isLoading ? (
                     // Loading without indicator as requested

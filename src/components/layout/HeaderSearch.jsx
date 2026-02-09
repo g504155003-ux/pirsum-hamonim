@@ -78,6 +78,8 @@ export default function HeaderSearch() {
         e.preventDefault();
         if (query.trim()) {
             setIsOpen(false);
+            // Track search
+            base44.functions.invoke('updateUserPreferences', { search_term: query }).catch(console.error);
             navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(query)}`);
         }
     };
