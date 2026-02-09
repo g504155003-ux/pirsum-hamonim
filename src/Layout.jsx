@@ -140,30 +140,6 @@ export default function Layout({ children }) {
         .finally(() => setIsCheckingAuth(false));
     }, [location.pathname]);
 
-    // UTM Params Cleaner
-    useEffect(() => {
-        const cleanUtmParams = () => {
-            if (history.replaceState) {
-                const url = new URL(window.location.href);
-                let paramsChanged = false;
-                for (const key of Array.from(url.searchParams.keys())) {
-                    if (key.startsWith('utm_') || key === 'fbclid' || key === 'gclid' || key === 'msclkid') {
-                        url.searchParams.delete(key);
-                        paramsChanged = true;
-                    }
-                }
-                if (paramsChanged) {
-                    window.history.replaceState({}, '', url.toString());
-                }
-            }
-        };
-
-        // Increase the delay to give analytics scripts more time to read the parameters
-        const timer = setTimeout(cleanUtmParams, 500);
-
-        return () => clearTimeout(timer);
-    }, [location.search]);
-
     const navItems = [
       { name: "עמוד הבית", path: createPageUrl("Home") },
       { name: "אודות", path: createPageUrl("About") },
