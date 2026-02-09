@@ -24,6 +24,7 @@ import {
     ChevronLeft, Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { differenceInDays, addDays } from 'date-fns';
 
 // Shared utility for icons
 const getIconForCategory = (categoryName) => {
@@ -56,22 +57,55 @@ export default function MegaMenu() {
     }, [categories]);
 
     useEffect(() => {
-        const fetchCategories = async () => {
+        const fetchCategoriesFromActiveBusinesses = async () => {
             try {
-                const cats = await base44.entities.Category.list();
-                if (cats && cats.length > 0) {
-                    setCategories(cats.map(c => c.name).sort());
+                // Fetch only active businesses
+                const businesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
+                
+                // Logic to check if business is currently promoted/active based on subscription (Same as Home page)
+                const isBusinessActiveSubscription = (business) => {
+                    if (!business.is_active) return false;
+                    if (!business.current_month_start_date) {
+                         // Manual approval without start date
+                        return (business.total_recipients_sent || 0) > 0;
+                    }
+                    const monthStart = new Date(business.current_month_start_date);
+                    const savedRecipients = business.saved_recipients_for_next_month || 0;
+                    const extraDays = Math.floor(savedRecipients / 7) * 30;
+                    const monthEnd = addDays(monthStart, 30 + extraDays);
+                    return differenceInDays(monthEnd, new Date()) > 0;
+                };
+
+                const validBusinesses = businesses.filter(isBusinessActiveSubscription);
+                
+                // Extract unique categories from valid businesses
+                const categorySet = new Set();
+                validBusinesses.forEach(business => {
+                    if (business.categories && Array.isArray(business.categories)) {
+                        business.categories.forEach(cat => {
+                            if (cat && typeof cat === 'string') {
+                                categorySet.add(cat.trim());
+                            }
+                        });
+                    }
+                });
+
+                const uniqueCategories = Array.from(categorySet).sort();
+                
+                if (uniqueCategories.length > 0) {
+                    setCategories(uniqueCategories);
                 } else {
-                    setCategories([
-                        'שיפוצים ובניה', 'בריאות ורפואה', 'רכב ותחבורה', 'מזון וקולינריה',
-                        'שירותי משרד', 'מחשבים ודיגיטל', 'אירועים ושמחות', 'לימודים וקורסים'
-                    ].sort());
+                    // Fallback only if absolutely no active businesses found (rare in prod, common in dev)
+                     const cats = await base44.entities.Category.list();
+                     if (cats && cats.length > 0) {
+                         setCategories(cats.map(c => c.name).sort());
+                     }
                 }
             } catch (error) {
-                console.error("Failed to fetch categories:", error);
+                console.error("Failed to fetch categories from businesses:", error);
             }
         };
-        fetchCategories();
+        fetchCategoriesFromActiveBusinesses();
     }, []);
 
     return (
