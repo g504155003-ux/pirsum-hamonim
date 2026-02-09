@@ -13,6 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { useOnboarding } from "@/components/onboarding/OnboardingContext";
 
 export default function HomePage() {
     const { startTour } = useOnboarding();
@@ -261,8 +262,9 @@ export default function HomePage() {
             <HomePreloader />
             <HeroSection />
             
+            <div id="tour-categories-bar">
             <CategoryTabs 
-                categories={allCategories} 
+                categories={allCategories}
                 cities={allCities}
                 selectedCategories={selectedCategories} 
                 selectedCities={selectedCities}
@@ -293,6 +295,7 @@ export default function HomePage() {
                 onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
             />
+            </div>
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
                 
