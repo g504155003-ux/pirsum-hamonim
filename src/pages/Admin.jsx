@@ -1634,6 +1634,7 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
+            <AdminUpdateSender />
             <AdminInviteSender />
 
             <AdminContactMessages />
