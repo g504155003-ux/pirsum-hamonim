@@ -7,6 +7,8 @@ import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
+import TourSpotlight from "@/components/onboarding/TourSpotlight";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import {
@@ -149,6 +151,8 @@ export default function Layout({ children }) {
     const isHomePage = location.pathname === createPageUrl("Home") || location.pathname === '/';
 
     return (
+      <OnboardingProvider>
+        <TourSpotlight />
         <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
         <style>{`
           :root {
@@ -211,12 +215,12 @@ export default function Layout({ children }) {
             </Link>
 
             {/* Desktop Search - New Addition */}
-            <div className="hidden md:block flex-1 max-w-xl mx-8 order-2">
+            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl mx-8 order-2">
                 <HeaderSearch />
             </div>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
@@ -246,7 +250,7 @@ export default function Layout({ children }) {
                              לוח בקרה
                            </Link>
                            <Link to={createPageUrl("Dashboard")}>
-                             <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
+                             <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
                                פרסם עסק
                              </Button>
                            </Link>
@@ -288,7 +292,7 @@ export default function Layout({ children }) {
                             התחברות
                          </button>
                          <Link to={createPageUrl("Dashboard")}>
-                            <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all">
+                            <Button id="tour-add-business-guest" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all">
                                 פרסם עסק ב-13 ₪
                             </Button>
                          </Link>
@@ -373,5 +377,6 @@ export default function Layout({ children }) {
             </div>
         </footer>
       </div>
+      </OnboardingProvider>
     );
 }
