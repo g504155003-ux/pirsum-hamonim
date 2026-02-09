@@ -1268,8 +1268,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="contact" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-right">יצירת קשר</CardTitle>
-                                    <CardDescription className="text-right">איך הלקוחות יפנו אליך?</CardDescription>
+                                    <CardTitle>יצירת קשר</CardTitle>
+                                    <CardDescription>איך הלקוחות יפנו אליך?</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
