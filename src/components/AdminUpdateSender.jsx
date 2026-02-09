@@ -160,6 +160,7 @@ export default function AdminUpdateSender() {
                         </AlertDialogContent>
                     </AlertDialog>
                 </div>
+            </div>
                 
                 <div className="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center gap-3 text-sm text-slate-600">
                     <Users className="w-4 h-4 text-slate-400" />
