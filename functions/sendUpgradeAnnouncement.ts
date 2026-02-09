@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
                             <div style="text-align: center; margin: 40px 0;">
                                 <a href="https://pirsum-hamonim.com" style="background-color: #0f172a; color: white; padding: 16px 32px; text-decoration: none; font-weight: bold; border-radius: 12px; font-size: 18px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2);">
-                                    כנס עכשיו לאתר החדש (קישור תקין) 🚀
+                                    כנס עכשיו לאתר החדש 🚀
                                 </a>
                             </div>
 
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
 
                                 <div style="text-align: center; margin: 40px 0;">
                                     <a href="https://pirsum-hamonim.com" style="background-color: #0f172a; color: white; padding: 16px 32px; text-decoration: none; font-weight: bold; border-radius: 12px; font-size: 18px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2);">
-                                        כנס עכשיו לאתר החדש (קישור תקין) 🚀
+                                        כנס עכשיו לאתר החדש 🚀
                                     </a>
                                 </div>
 
