@@ -10,14 +10,30 @@ import WhyJoinSection from '@/components/home/WhyJoinSection';
 import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
 export default function HomePage() {
     const navigate = useNavigate();
-    const urlParams = new URLSearchParams(window.location.search);
+    const location = useLocation();
+    const urlParams = new URLSearchParams(location.search);
     const categoryFromUrl = urlParams.get('category');
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
+
+    // Sync state with URL changes
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const cat = params.get('category');
+        if (cat) {
+            setSelectedCategories([cat]);
+        } else {
+            // Only clear if we are not in a state where we want to keep them (optional, but good for back button)
+            // If the URL has no category, we might want to reset, or keep current state if it was user action.
+            // But since the user wants the menu to drive this, if the menu link is clicked, URL changes.
+            // If we navigate back to home with no params, we likely want to show all.
+            setSelectedCategories([]);
+        }
+    }, [location.search]);
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
 
