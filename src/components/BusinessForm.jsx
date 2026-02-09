@@ -1169,10 +1169,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     ))}
                                     {(formData.pdf_files || []).length < 3 && (
                                         <div className="flex justify-center">
-                                            <Label className="cursor-pointer">
-                                                <Button type="button" variant="outline" className="pointer-events-none">
-                                                    <Upload className="w-4 h-4 ml-2" /> העלה PDF
-                                                </Button>
+                                            <Label className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
+                                                <Upload className="w-4 h-4 ml-2" /> העלה PDF
                                                 <Input type="file" accept="application/pdf" className="hidden" onChange={handlePdfUpload} disabled={isUploading} />
                                             </Label>
                                         </div>
