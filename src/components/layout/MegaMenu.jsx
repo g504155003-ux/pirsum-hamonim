@@ -120,7 +120,7 @@ export default function MegaMenu() {
                                                 return (
                                                     <Link
                                                         key={category}
-                                                        to={`${createPageUrl("Home")}?q=${encodeURIComponent(category)}`}
+                                                        to={`${createPageUrl("Home")}?category=${encodeURIComponent(category)}`}
                                                         onClick={() => setIsOpen(false)}
                                                         className="group flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all duration-200"
                                                     >
