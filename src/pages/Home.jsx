@@ -42,7 +42,7 @@ export default function HomePage() {
                     content: 'סננו תוצאות לפי קטגוריות מובילות בלחיצה אחת.'
                 },
                 {
-                    target: '#tour-add-business-guest',
+                    target: '#tour-add-business, #tour-add-business-guest',
                     title: 'הצטרפו אלינו! 🚀',
                     content: 'בעלי עסק? פרסמו אותו כאן והגיעו לקהל יעד איכותי.'
                 }
