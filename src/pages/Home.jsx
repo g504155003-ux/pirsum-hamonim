@@ -27,14 +27,20 @@ export default function HomePage() {
         if (cat) {
             setSelectedCategories([cat]);
             // Scroll to results when category is selected
+            // Timeout increased to ensure Mobile Menu / Sheet is fully closed and body scroll is unlocked
             setTimeout(() => {
                 const resultsEl = document.getElementById('results-section');
                 if (resultsEl) {
-                    const yOffset = -180; 
-                    const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                    window.scrollTo({top: y, behavior: 'smooth'});
+                    const headerOffset = 120; // Adjusted for sticky header
+                    const elementPosition = resultsEl.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.scrollY - headerOffset;
+                    
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
                 }
-            }, 300);
+            }, 600);
         } else {
             setSelectedCategories([]);
         }
