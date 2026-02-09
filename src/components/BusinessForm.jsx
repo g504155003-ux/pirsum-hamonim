@@ -1219,7 +1219,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </Button>
                                         <div className="text-right">
                                             <CardTitle>תמונות העסק</CardTitle>
-                                            <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                            <CardDescription>.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
                                         </div>
                                     </div>
                                 </CardHeader>
