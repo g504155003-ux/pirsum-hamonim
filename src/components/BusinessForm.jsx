@@ -988,7 +988,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardContent>
                             </Card>
                             
-                            <div className="flex justify-end">
+                            <div className="flex justify-start">
                                 <Button type="button" onClick={() => setActiveTab("location")} className="bg-teal-600 hover:bg-teal-700 text-white">
                                     המשך למיקום <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
                                 </Button>
