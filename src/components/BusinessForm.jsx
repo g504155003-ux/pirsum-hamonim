@@ -1217,7 +1217,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}
                                             צור לוגו עם AI
                                         </Button>
-                                        <div className="text-left">
+                                        <div className="text-right">
                                             <CardTitle>תמונות העסק</CardTitle>
                                             <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
                                         </div>
