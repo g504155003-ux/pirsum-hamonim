@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
                     <div dir="rtl" style="font-family: 'Assistant', Arial, sans-serif; text-align: right; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto;">
                         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px; border-radius: 16px 16px 0 0; text-align: center;">
                             <h1 style="color: white; margin: 0; font-size: 28px;">התחדשנו בשבילך! ✨</h1>
-                            <p style="color: #94a3b8; font-size: 18px; margin-top: 10px;">חווית פרסום חדשה ומתקדמת</p>
+                            <p style="color: #94a3b8; font-size: 18px; margin-top: 10px;">האקספו החרדי הגדול - בדיגיטל</p>
                         </div>
                         
                         <div style="background-color: white; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px;">
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
                         <div dir="rtl" style="font-family: 'Assistant', Arial, sans-serif; text-align: right; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto;">
                             <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px; border-radius: 16px 16px 0 0; text-align: center;">
                                 <h1 style="color: white; margin: 0; font-size: 28px;">התחדשנו בשבילך! ✨</h1>
-                                <p style="color: #94a3b8; font-size: 18px; margin-top: 10px;">חווית פרסום חדשה ומתקדמת</p>
+                                <p style="color: #94a3b8; font-size: 18px; margin-top: 10px;">האקספו החרדי הגדול - בדיגיטל</p>
                             </div>
                             
                             <div style="background-color: white; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px;">
