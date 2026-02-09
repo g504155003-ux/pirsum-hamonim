@@ -1104,11 +1104,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
                             
                             <div className="flex justify-between">
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
-                                    חזור
-                                </Button>
                                 <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white">
                                     המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
+                                    חזור
                                 </Button>
                             </div>
                         </TabsContent>
@@ -1255,11 +1255,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
 
                             <div className="flex justify-between">
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("location")}>
-                                    חזור
-                                </Button>
                                 <Button type="button" onClick={() => setActiveTab("contact")} className="bg-teal-600 hover:bg-teal-700 text-white">
                                     המשך לפרטי קשר <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
+                                </Button>
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("location")}>
+                                    חזור
                                 </Button>
                             </div>
                         </TabsContent>
