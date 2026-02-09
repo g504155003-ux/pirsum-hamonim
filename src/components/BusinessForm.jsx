@@ -1145,7 +1145,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>קבצי PDF (קטלוגים/ספרים)</CardTitle>
+                                    <CardTitle className="text-right" dir="rtl">קבצי PDF (קטלוגים/ספרים)</CardTitle>
                                     <CardDescription>עד 3 קבצים, מקסימום 15MB לקובץ</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
