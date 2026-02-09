@@ -1269,7 +1269,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>יצירת קשר</CardTitle>
-                                    <CardDescription>איך הלקוחות יפנו אליך?</CardDescription>
+                                    <CardDescription>?איך הלקוחות יפנו אליך</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
