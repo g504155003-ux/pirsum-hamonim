@@ -22,7 +22,7 @@ export default function HomePage() {
         const timer = setTimeout(() => {
             startTour('welcome-tour', [
                 {
-                    target: 'body',
+                    target: null, // Center screen, no scroll
                     title: 'ברוכים הבאים לפרסום המונים! 👋',
                     content: 'הפלטפורמה המובילה לעסקים חרדיים. בואו נעשה סיור קצר כדי שתכירו את האפשרויות.'
                 },

@@ -16,7 +16,10 @@ export default function TourSpotlight() {
         const updatePosition = () => {
             setIsCalculating(true);
             const step = activeTour.steps[activeTour.currentStepIndex];
-            const element = document.querySelector(step.target);
+            // Only query if target is provided and is a string
+            const element = (step.target && typeof step.target === 'string') 
+                ? document.querySelector(step.target) 
+                : null;
             
             if (element) {
                 // Scroll into view if needed
@@ -109,7 +112,10 @@ export default function TourSpotlight() {
                         <div 
                             className="absolute pointer-events-auto flex justify-center w-full"
                             style={{ 
-                                top: targetRect.bottom + 20 < window.innerHeight - 200 ? targetRect.bottom + 16 : targetRect.top - 200,
+                                top: !currentStep.target 
+                                    ? '50%' 
+                                    : (targetRect.bottom + 20 < window.innerHeight - 200 ? targetRect.bottom + 16 : targetRect.top - 200),
+                                transform: !currentStep.target ? 'translateY(-50%)' : 'none',
                                 // Simple positioning logic: prefer bottom, if not enough space flip to top
                                 // For RTL, we want right alignment relative to the element usually, but center is safer for mobile
                             }}
