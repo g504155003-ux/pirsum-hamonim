@@ -1206,10 +1206,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <div className="flex justify-between items-center">
-                                        <div>
-                                            <CardTitle>תמונות העסק</CardTitle>
-                                            <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
-                                        </div>
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -1221,6 +1217,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}
                                             צור לוגו עם AI
                                         </Button>
+                                        <div className="text-left">
+                                            <CardTitle>תמונות העסק</CardTitle>
+                                            <CardDescription>העלה תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                        </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
