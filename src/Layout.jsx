@@ -133,6 +133,33 @@ export default function Layout({ children }) {
       window.scrollTo(0, 0);
     }, [location.pathname]);
 
+    // Clean UTM parameters from URL
+    useEffect(() => {
+        const cleanUtmParams = () => {
+            if (window.history.replaceState) {
+                const url = new URL(window.location.href);
+                let paramsChanged = false;
+                const keysToRemove = [];
+                
+                for (const key of Array.from(url.searchParams.keys())) {
+                    if (key.startsWith('utm_') || key === 'fbclid' || key === 'gclid' || key === 'msclkid') {
+                        keysToRemove.push(key);
+                    }
+                }
+                
+                if (keysToRemove.length > 0) {
+                    keysToRemove.forEach(key => url.searchParams.delete(key));
+                    window.history.replaceState({}, '', url.toString());
+                }
+            }
+        };
+
+        // Delay slightly to ensure analytics scripts have time to read the parameters
+        const timer = setTimeout(cleanUtmParams, 500); 
+
+        return () => clearTimeout(timer);
+    }, [location.search]);
+
     useEffect(() => {
       base44.auth.me()
         .then(setUser)
