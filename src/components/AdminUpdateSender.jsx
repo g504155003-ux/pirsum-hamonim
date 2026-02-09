@@ -37,6 +37,13 @@ export default function AdminUpdateSender() {
         countRecipients();
     }, []);
 
+    const [user, setUser] = useState(null);
+    const [isTestLoading, setIsTestLoading] = useState(false);
+
+    useEffect(() => {
+        base44.auth.me().then(setUser).catch(() => {});
+    }, []);
+
     const handleSendUpdate = async () => {
         setIsLoading(true);
         try {
@@ -58,6 +65,29 @@ export default function AdminUpdateSender() {
         }
     };
 
+    const handleSendTest = async () => {
+        if (!user?.email) {
+            toast.error("לא ניתן לזהות את כתובת המייל שלך");
+            return;
+        }
+        
+        setIsTestLoading(true);
+        try {
+            const response = await base44.functions.invoke('sendUpgradeAnnouncement', { testEmail: user.email });
+            
+            if (response.data.success) {
+                toast.success(`מייל בדיקה נשלח בהצלחה ל-${user.email}`);
+            } else {
+                toast.error('אירעה שגיאה בשליחת המייל');
+            }
+        } catch (error) {
+            console.error("Failed to send test email:", error);
+            toast.error('שגיאה בתקשורת עם השרת');
+        } finally {
+            setIsTestLoading(false);
+        }
+    };
+
     return (
         <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
             <CardHeader className="border-b border-slate-100 pb-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
@@ -76,25 +106,40 @@ export default function AdminUpdateSender() {
                         </p>
                     </div>
 
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button 
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold py-6 px-8 rounded-xl shadow-lg shadow-teal-900/10 transition-all hover:-translate-y-1"
-                                disabled={isLoading || isCounting || recipientCount === 0}
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <Loader2 className="w-5 h-5 ml-2 animate-spin" />
-                                        שולח...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Send className="w-5 h-5 ml-2" />
-                                        שלח עדכון לכולם
-                                    </>
-                                )}
-                            </Button>
-                        </AlertDialogTrigger>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        <Button 
+                            variant="outline"
+                            onClick={handleSendTest}
+                            disabled={isTestLoading || !user}
+                            className="py-6 px-6 rounded-xl border-slate-200 hover:bg-slate-50"
+                        >
+                            {isTestLoading ? (
+                                <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                            ) : (
+                                <Send className="w-5 h-5 ml-2 text-slate-500" />
+                            )}
+                            שלח לי דוגמא
+                        </Button>
+
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button 
+                                    className="bg-teal-600 hover:bg-teal-700 text-white font-bold py-6 px-8 rounded-xl shadow-lg shadow-teal-900/10 transition-all hover:-translate-y-1"
+                                    disabled={isLoading || isCounting || recipientCount === 0}
+                                >
+                                    {isLoading ? (
+                                        <>
+                                            <Loader2 className="w-5 h-5 ml-2 animate-spin" />
+                                            שולח...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="w-5 h-5 ml-2" />
+                                            שלח עדכון לכולם
+                                        </>
+                                    )}
+                                </Button>
+                            </AlertDialogTrigger>
                         <AlertDialogContent dir="rtl">
                             <AlertDialogHeader>
                                 <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
