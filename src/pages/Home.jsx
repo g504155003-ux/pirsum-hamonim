@@ -26,11 +26,16 @@ export default function HomePage() {
         const cat = params.get('category');
         if (cat) {
             setSelectedCategories([cat]);
+            // Scroll to results when category is selected
+            setTimeout(() => {
+                const resultsEl = document.getElementById('results-section');
+                if (resultsEl) {
+                    const yOffset = -180; 
+                    const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({top: y, behavior: 'smooth'});
+                }
+            }, 300);
         } else {
-            // Only clear if we are not in a state where we want to keep them (optional, but good for back button)
-            // If the URL has no category, we might want to reset, or keep current state if it was user action.
-            // But since the user wants the menu to drive this, if the menu link is clicked, URL changes.
-            // If we navigate back to home with no params, we likely want to show all.
             setSelectedCategories([]);
         }
     }, [location.search]);
