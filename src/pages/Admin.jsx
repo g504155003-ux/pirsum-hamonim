@@ -1948,6 +1948,7 @@ export default function AdminPage() {
                                 business={editingBusiness} 
                                 onSave={handleSaveBusiness}
                                 onCancel={() => setEditingBusiness(null)}
+                                isAdmin={true}
                             />
                         </div>
                     )}

@@ -33,7 +33,7 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
-export default function BusinessForm({ business, onSave, onCancel, submitButtonText }) {
+export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin }) {
     // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
     const effectiveBusiness = React.useMemo(() => {
         if (!business) return null;
@@ -498,8 +498,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
         try {
             if (business) {
-                // אם העסק כבר פעיל - השינויים נשמרים בהמתנה לאישור (כמחרוזת JSON כדי למנוע בעיות ולידציה)
-                if (business.is_active) {
+                // אם העסק כבר פעיל וזה לא מנהל - השינויים נשמרים בהמתנה לאישור
+                if (business.is_active && !isAdmin) {
                     const updatedBusiness = await base44.entities.Business.update(business.id, { 
                         has_pending_changes: true,
                         pending_changes: JSON.stringify(finalData) // שמירה כמחרוזת JSON
@@ -523,8 +523,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     setSavedBusinessData(updatedBusiness);
                     setShowPendingApprovalDialog(true);
                 } else {
-                    // עסק לא פעיל (עדיין לא אושר לראשונה) - עדכון ישיר
-                    const savedBusiness = await base44.entities.Business.update(business.id, finalData);
+                    // עסק לא פעיל או עריכת מנהל - עדכון ישיר
+                    const updatePayload = { ...finalData };
+                    
+                    // אם זה מנהל, ננקה את דגלי ההמתנה לאישור (כי המנהל מאשר בעצם את השינויים)
+                    if (isAdmin) {
+                        updatePayload.has_pending_changes = false;
+                        updatePayload.pending_changes = null;
+                    }
+
+                    const savedBusiness = await base44.entities.Business.update(business.id, updatePayload);
                     setSuccessMessage('השינויים נשמרו בהצלחה!');
                     onSave(savedBusiness);
                 }
