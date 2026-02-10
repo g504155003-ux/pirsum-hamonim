@@ -1401,8 +1401,8 @@ export default function AdminPage() {
                             <p style="font-weight: bold; margin-top: 0; color: #334155;">אולי אחת מהסיבות הבאות?</p>
                             <ul style="margin-bottom: 0; color: #475569;">
                                 <li style="margin-bottom: 8px;">האם יש קושי טכני במילוי הטופס?</li>
-                                <li style="margin-bottom: 8px;">האם חסרים לך 7 אנשי קשר למשלוח?</li>
-                                <li style="margin-bottom: 8px;">האם יש משהו לא ברור בתנאי השימוש?</li>
+                                <li style="margin-bottom: 8px;">האם יש קושי בהבנת המערכת?</li>
+                                <li style="margin-bottom: 8px;">האם לא ברור לך התועלת בפרסום ?</li>
                                 <li>האם החלטת לוותר מסיבה אחרת?</li>
                             </ul>
                         </div>
