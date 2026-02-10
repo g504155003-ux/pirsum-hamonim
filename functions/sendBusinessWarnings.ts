@@ -29,7 +29,12 @@ Deno.serve(async (req) => {
             
             const monthStart = new Date(business.current_month_start_date);
             const savedRecipients = business.saved_recipients_for_next_month || 0;
-            const extraDays = Math.floor(savedRecipients / 7) * 30;
+            
+            // Credit for current month activity
+            const currentSent = business.current_month_recipients_count || 0;
+            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
+            
+            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
             const monthEnd = addDays(monthStart, 30 + extraDays);
             const daysRemaining = differenceInDays(monthEnd, now);
             

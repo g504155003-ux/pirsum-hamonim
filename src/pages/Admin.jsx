@@ -159,9 +159,13 @@ function AdminBusinessList({
 
         const monthStart = new Date(business.current_month_start_date);
         const savedRecipients = business.saved_recipients_for_next_month || 0;
+        
+        // Credit for current month activity
+        const currentSent = business.current_month_recipients_count || 0;
+        const earnedExtraDays = currentSent >= 7 ? 30 : 0;
 
         // כל 7 נמענים שמורים = 30 ימים נוספים
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
+        const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
         const monthEnd = addDays(monthStart, 30 + extraDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
         
@@ -1220,7 +1224,11 @@ export default function AdminPage() {
             if (business.is_active && newCount >= 7 && business.current_month_start_date) {
                 const monthStart = new Date(business.current_month_start_date);
                 const savedRecipients = business.saved_recipients_for_next_month || 0;
-                const extraDays = Math.floor(savedRecipients / 7) * 30;
+                
+                // Credit for current month activity
+                const earnedExtraDays = newCount >= 7 ? 30 : 0;
+
+                const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
                 const monthEnd = addDays(monthStart, 30 + extraDays);
                 const daysRemaining = differenceInDays(monthEnd, new Date());
                 
@@ -1244,7 +1252,12 @@ export default function AdminPage() {
         try {
             const monthStart = new Date(business.current_month_start_date);
             const savedRecipients = business.saved_recipients_for_next_month || 0;
-            const extraDays = Math.floor(savedRecipients / 7) * 30;
+            
+            // Credit for current month activity
+            const currentSent = business.current_month_recipients_count || 0;
+            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
+            
+            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
             const monthEnd = addDays(monthStart, 30 + extraDays);
             const daysRemaining = differenceInDays(monthEnd, new Date());
             
@@ -1661,7 +1674,12 @@ export default function AdminPage() {
                             if (!b.current_month_start_date) return false;
                             const monthStart = new Date(b.current_month_start_date);
                             const savedRecipients = b.saved_recipients_for_next_month || 0;
-                            const extraDays = Math.floor(savedRecipients / 7) * 30;
+                            
+                            // Credit for current month activity
+                            const currentSent = b.current_month_recipients_count || 0;
+                            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
+
+                            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
                             const monthEnd = addDays(monthStart, 30 + extraDays);
                             const daysRemaining = differenceInDays(monthEnd, new Date());
                             return daysRemaining > 0 && daysRemaining <= 3;
@@ -1671,7 +1689,12 @@ export default function AdminPage() {
                             if (!b.current_month_start_date) return false;
                             const monthStart = new Date(b.current_month_start_date);
                             const savedRecipients = b.saved_recipients_for_next_month || 0;
-                            const extraDays = Math.floor(savedRecipients / 7) * 30;
+
+                            // Credit for current month activity
+                            const currentSent = b.current_month_recipients_count || 0;
+                            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
+
+                            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
                             const monthEnd = addDays(monthStart, 30 + extraDays);
                             const daysRemaining = differenceInDays(monthEnd, new Date());
                             return daysRemaining <= 0;
