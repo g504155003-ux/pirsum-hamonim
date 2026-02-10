@@ -1078,12 +1078,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     {/* Selected Categories Display */}
                                     {formData.categories && formData.categories.length > 0 && (
                                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
-                                            <div className="flex justify-between items-start mb-3">
+                                            <div className="flex flex-col gap-2 mb-4">
                                                 <Label className="text-sm font-bold text-slate-800 block flex items-center gap-2">
                                                     <Tag className="w-4 h-4 text-teal-600" />
                                                     קטגוריות שנבחרו ({formData.categories.length})
                                                 </Label>
-                                                <p className="text-xs text-slate-500">לחץ על הכוכב כדי לסמן קטגוריה ראשית</p>
+                                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 leading-relaxed">
+                                                    <strong>שים לב:</strong> עליך לסמן בכוכב <Star className="w-3 h-3 inline text-amber-500 fill-amber-500" /> את הקטגוריה הראשית.
+                                                    <br />
+                                                    הקטגוריה הראשית היא היחידה שתופיע בכרטיס העסק (בתוצאות החיפוש). שאר הקטגוריות יופיעו רק בתוך דף העסק המלא.
+                                                </div>
                                             </div>
                                             <div className="flex flex-wrap gap-2">
                                                 {formData.categories.map((category, index) => {
