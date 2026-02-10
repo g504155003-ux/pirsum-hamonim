@@ -220,7 +220,7 @@ function AdminBusinessList({
                         const pendingEmailsCount = business.pending_recipients_to_send?.length || 0;
                         
                         return (
-                            <div key={business.id} className="p-6 hover:bg-slate-50/50 transition-colors">
+                            <div id={`business-${business.id}`} key={business.id} className="p-6 hover:bg-slate-50/50 transition-colors">
                                 <div className="flex flex-col md:flex-row justify-between items-start gap-6">
                                     <div className="flex-1">
                                         <h3 className="font-bold text-lg text-gray-800">{business.name}</h3>
@@ -1707,7 +1707,32 @@ export default function AdminPage() {
                                         <h4 className="font-bold text-orange-900 mb-2">⏰ התראה 1 - נשארו 3 ימים או פחות ({needWarning1.length})</h4>
                                         <ul className="list-disc list-inside space-y-1 text-orange-800">
                                             {needWarning1.map(b => (
-                                                <li key={b.id}>{b.name} ({b.created_by})</li>
+                                                <li key={b.id}>
+                                                    <button 
+                                                        onClick={() => {
+                                                            const el = document.getElementById(`business-${b.id}`);
+                                                            if (el) {
+                                                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                                // הבהוב קצר לזיהוי
+                                                                const originalTransition = el.style.transition;
+                                                                const originalBg = el.style.backgroundColor;
+                                                                
+                                                                el.style.transition = 'background-color 0.5s ease';
+                                                                el.style.backgroundColor = '#fef9c3'; // yellow-100
+                                                                
+                                                                setTimeout(() => {
+                                                                    el.style.backgroundColor = originalBg;
+                                                                    setTimeout(() => {
+                                                                        el.style.transition = originalTransition;
+                                                                    }, 500);
+                                                                }, 1500);
+                                                            }
+                                                        }}
+                                                        className="hover:underline text-right font-medium focus:outline-none"
+                                                    >
+                                                        {b.name} ({b.created_by})
+                                                    </button>
+                                                </li>
                                             ))}
                                         </ul>
                                     </div>
@@ -1718,7 +1743,32 @@ export default function AdminPage() {
                                         <h4 className="font-bold text-red-900 mb-2">🚨 התראה 2 - העסק פג תוקפו ({needWarning2.length})</h4>
                                         <ul className="list-disc list-inside space-y-1 text-red-800">
                                             {needWarning2.map(b => (
-                                                <li key={b.id}>{b.name} ({b.created_by})</li>
+                                                <li key={b.id}>
+                                                    <button 
+                                                        onClick={() => {
+                                                            const el = document.getElementById(`business-${b.id}`);
+                                                            if (el) {
+                                                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                                // הבהוב קצר לזיהוי
+                                                                const originalTransition = el.style.transition;
+                                                                const originalBg = el.style.backgroundColor;
+                                                                
+                                                                el.style.transition = 'background-color 0.5s ease';
+                                                                el.style.backgroundColor = '#fef9c3'; // yellow-100
+                                                                
+                                                                setTimeout(() => {
+                                                                    el.style.backgroundColor = originalBg;
+                                                                    setTimeout(() => {
+                                                                        el.style.transition = originalTransition;
+                                                                    }, 500);
+                                                                }, 1500);
+                                                            }
+                                                        }}
+                                                        className="hover:underline text-right font-medium focus:outline-none"
+                                                    >
+                                                        {b.name} ({b.created_by})
+                                                    </button>
+                                                </li>
                                             ))}
                                         </ul>
                                     </div>
