@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized: Admin access required' }, { status: 403 });
         }
 
-        const { testEmail } = await req.json().catch(() => ({}));
+        const { testEmail, countOnly } = await req.json().catch(() => ({}));
 
         const getEmailContent = (name) => `
             <div dir="rtl" style="font-family: 'Assistant', Arial, sans-serif; text-align: right; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto;">
@@ -105,6 +105,13 @@ Deno.serve(async (req) => {
         const uniqueEmails = Array.from(recipientsMap.keys());
         
         console.log(`Found ${uniqueEmails.length} unique recipients (Users + Invites)`);
+
+        if (countOnly) {
+            return Response.json({ 
+                count: uniqueEmails.length, 
+                message: `Found ${uniqueEmails.length} unique recipients` 
+            });
+        }
 
         let sentCount = 0;
         let failedCount = 0;
