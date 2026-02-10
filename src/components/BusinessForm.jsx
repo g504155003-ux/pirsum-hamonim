@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -1065,6 +1065,35 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             dir="rtl"
                                         />
                                     </div>
+
+                                    {/* Selected Categories Display */}
+                                    {formData.categories && formData.categories.length > 0 && (
+                                        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
+                                            <Label className="text-sm font-bold text-slate-800 mb-3 block flex items-center gap-2">
+                                                <Tag className="w-4 h-4 text-teal-600" />
+                                                קטגוריות שנבחרו ({formData.categories.length})
+                                            </Label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {formData.categories.map((category, index) => (
+                                                    <Badge
+                                                        key={index}
+                                                        variant="outline"
+                                                        className="pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100"
+                                                    >
+                                                        <Tag className="w-3 h-3 opacity-50" />
+                                                        {category}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMultiSelectToggle('categories', category, false)}
+                                                            className="w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors hover:bg-teal-200 text-teal-600"
+                                                        >
+                                                            <X className="w-3 h-3" />
+                                                        </button>
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                 </CardContent>
                             </Card>
 
