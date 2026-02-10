@@ -15,6 +15,7 @@ import AdminPendingRecommendations from '@/components/AdminPendingRecommendation
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
+import AdminSidebar from '@/components/admin/AdminSidebar';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1569,9 +1570,14 @@ export default function AdminPage() {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 pb-20 space-y-12">
+            <div className="container mx-auto px-4 pb-20">
+                <div className="flex flex-col lg:flex-row gap-8 items-start">
+                    <AdminSidebar />
+                    
+                    <div className="flex-1 min-w-0 space-y-12">
 
-            <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+            <div id="quick-actions">
+                <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                 <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                     <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
                         <div className="bg-teal-50 p-2 rounded-lg">
@@ -1646,16 +1652,27 @@ export default function AdminPage() {
                     </div>
                 </CardContent>
             </Card>
+            </div>
 
-            <AdminUpdateSender />
-            <AdminInviteSender />
+            <div id="update-sender">
+                <AdminUpdateSender />
+            </div>
+            
+            <div id="invite-sender">
+                <AdminInviteSender />
+            </div>
 
-            <AdminContactMessages />
+            <div id="contact-messages">
+                <AdminContactMessages />
+            </div>
 
             <AdminPendingRecommendations />
             
-            <AdminRestrictedDates />
+            <div id="restricted-dates">
+                <AdminRestrictedDates />
+            </div>
             
+            <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                 <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                     <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
@@ -1787,10 +1804,12 @@ export default function AdminPage() {
                     })()}
                 </CardContent>
             </Card>
+            </div>
 
             <div className="space-y-8">
-                <AdminBusinessList 
-                    title="עסקים ממתינים לאישור"
+                <div id="pending-businesses">
+                    <AdminBusinessList 
+                        title="עסקים ממתינים לאישור"
                     businesses={pendingBusinesses}
                     onApprove={handleApprove}
                     onDelete={handleDelete}
@@ -1804,9 +1823,11 @@ export default function AdminPage() {
                     showApproveButton={true}
                     processingBusinesses={processingBusinesses}
                 />
+                </div>
 
-                <AdminBusinessList 
-                    title="עסקים עם שינויים ממתינים לאישור"
+                <div id="pending-changes">
+                    <AdminBusinessList 
+                        title="עסקים עם שינויים ממתינים לאישור"
                     businesses={businessesWithPendingChanges}
                     onApproveChanges={handleApproveChanges}
                     onDelete={handleDelete}
@@ -1819,9 +1840,11 @@ export default function AdminPage() {
                     showApproveChangesButton={true}
                     processingBusinesses={processingBusinesses}
                 />
+                </div>
                 
-                <AdminBusinessList 
-                    title="עסקים פעילים"
+                <div id="active-businesses">
+                    <AdminBusinessList 
+                        title="עסקים פעילים"
                     businesses={activeBusinesses}
                     onDelete={handleDelete}
                     onEdit={setEditingBusiness}
@@ -1832,6 +1855,9 @@ export default function AdminPage() {
                     onSendWarning2={handleSendWarning2}
                     onUpdateRecipients={handleUpdateRecipients}
                 />
+                </div>
+            </div>
+            </div>
             </div>
             
             <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
