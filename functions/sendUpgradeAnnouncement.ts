@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
                             <h2 style="color: #0d9488; margin-top: 0;">שלום בעל עסק יקר,</h2>
                             
                             <p style="font-size: 16px; background-color: #fff1f2; padding: 15px; border-radius: 8px; border-right: 4px solid #e11d48; color: #be123c; margin-bottom: 20px;">
-                                    <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת. עמכם הסליחה! 🙏
+                                    <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת:<br><a href="https://pirsum-hamonim.com" style="color: #be123c; text-decoration: underline; font-weight: bold;">https://pirsum-hamonim.com</a><br>עמכם הסליחה! 🙏
                                 </p>
                                 <p style="font-size: 16px;">אנחנו נרגשים לעדכן ששדרגנו את אתר <strong>"פרסום המונים"</strong> עם עיצוב חדש, נקי ומודרני!</p>
                             
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
                                 <h2 style="color: #0d9488; margin-top: 0;">שלום ${businessName},</h2>
                                 
                                 <p style="font-size: 16px; background-color: #fff1f2; padding: 15px; border-radius: 8px; border-right: 4px solid #e11d48; color: #be123c; margin-bottom: 20px;">
-                                    <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת. עמכם הסליחה! 🙏
+                                    <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת:<br><a href="https://pirsum-hamonim.com" style="color: #be123c; text-decoration: underline; font-weight: bold;">https://pirsum-hamonim.com</a><br>עמכם הסליחה! 🙏
                                 </p>
                                 <p style="font-size: 16px;">אנחנו נרגשים לעדכן ששדרגנו את אתר <strong>"פרסום המונים"</strong> עם עיצוב חדש, נקי ומודרני!</p>
                                 
