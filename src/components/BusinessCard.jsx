@@ -66,6 +66,38 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     >
                         {categoryText}
                     </div>
+                    {business.categories && business.categories.filter(c => c !== categoryText).length > 0 && (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200">
+                                        +{business.categories.filter(c => c !== categoryText).length}
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <div className="flex flex-col gap-2">
+                                        <div className="text-xs font-bold text-white mb-1 text-right">:קטגוריות נוספות</div>
+                                        <div className="flex flex-col gap-1.5">
+                                            {business.categories.filter(c => c !== categoryText).map((category, idx) => (
+                                                <div 
+                                                    key={idx} 
+                                                    className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        if (onCategoryClick) {
+                                                            onCategoryClick(category);
+                                                        }
+                                                    }}
+                                                >
+                                                    {category}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )}
                 </div>
                 <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
