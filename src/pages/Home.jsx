@@ -34,7 +34,9 @@ export default function HomePage() {
                 {
                     target: '#tour-nav-desktop',
                     title: 'תפריט ראשי 📂',
-                    content: 'דפדפו בין הקטגוריות והאפשרויות השונות באתר.'
+                    content: 'דפדפו בין הקטגוריות והאפשרויות השונות באתר.',
+                    padding: 16,
+                    radius: 12
                 },
                 {
                     target: '#tour-categories-bar',
