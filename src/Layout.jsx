@@ -53,26 +53,6 @@ export default function Layout({ children }) {
         }
     }, []);
 
-    // Clean URL parameters after load (500ms delay)
-    useEffect(() => {
-        const handleLoad = () => {
-            setTimeout(() => {
-                if (window.history.replaceState && window.location.search) {
-                    const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
-                    window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
-                }
-            }, 500);
-        };
-
-        if (document.readyState === 'complete') {
-            handleLoad();
-        } else {
-            window.addEventListener('load', handleLoad);
-        }
-
-        return () => window.removeEventListener('load', handleLoad);
-    }, []);
-
     // PWA Manifest and Meta Tags
     useEffect(() => {
       // Load Assistant Font
