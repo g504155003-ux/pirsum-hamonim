@@ -24,9 +24,17 @@ export default function AdminUpdateSender() {
     useEffect(() => {
         const countRecipients = async () => {
             try {
-                // אנחנו רק סופרים הזמנות ייחודיות כדי לתת אומדן
-                const invites = await base44.entities.BusinessInvite.list(undefined, 10000);
-                const uniqueEmails = new Set(invites.map(i => i.email));
+                // שליפת משתמשים והזמנות כדי לתת אומדן מדויק
+                const [invites, users] = await Promise.all([
+                    base44.entities.BusinessInvite.list(undefined, 10000),
+                    base44.entities.User.list(undefined, 10000)
+                ]);
+
+                const uniqueEmails = new Set([
+                    ...(invites?.map(i => i.email.toLowerCase()) || []),
+                    ...(users?.map(u => u.email.toLowerCase()) || [])
+                ]);
+                
                 setRecipientCount(uniqueEmails.size);
             } catch (error) {
                 console.error("Error counting recipients:", error);
@@ -101,7 +109,7 @@ export default function AdminUpdateSender() {
                     <div>
                         <h3 className="text-lg font-bold text-slate-900 mb-2">שליחת עדכון על העיצוב החדש</h3>
                         <p className="text-slate-600 max-w-xl">
-                            שלח מייל חגיגי לכל העסקים שהוזמנו בעבר ({isCounting ? 'מחשב...' : recipientCount} נמענים).
+                            שלח מייל חגיגי לכל המשתמשים והעסקים שהוזמנו ({isCounting ? 'מחשב...' : recipientCount} נמענים).
                             המייל מעדכן על העיצוב החדש ומזמין אותם להיכנס למערכת.
                         </p>
                     </div>
@@ -144,7 +152,7 @@ export default function AdminUpdateSender() {
                             <AlertDialogHeader>
                                 <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    פעולה זו תשלח מייל ל-{recipientCount} נמענים שהוזמנו בעבר למערכת.
+                                    פעולה זו תשלח מייל ל-{recipientCount} משתמשים ומוזמנים (לאחר סינון כפילויות).
                                     <br /><br />
                                     <strong>נושא המייל:</strong> התחדשנו! עיצוב חדש ושדרוג חווית השימוש בפרסום המונים
                                     <br />

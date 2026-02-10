@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
 
         const { testEmail } = await req.json().catch(() => ({}));
 
-        const getEmailContent = (businessName) => `
+        const getEmailContent = (name) => `
             <div dir="rtl" style="font-family: 'Assistant', Arial, sans-serif; text-align: right; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto;">
                 <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px; border-radius: 16px 16px 0 0; text-align: center;">
                     <h1 style="color: white; margin: 0; font-size: 28px;">התחדשנו בשבילך! ✨</h1>
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
                 </div>
                 
                 <div style="background-color: white; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px;">
-                    <h2 style="color: #0d9488; margin-top: 0;">שלום ${businessName},</h2>
+                    <h2 style="color: #0d9488; margin-top: 0;">שלום ${name},</h2>
                     
                     <p style="font-size: 16px; background-color: #fff1f2; padding: 15px; border-radius: 8px; border-right: 4px solid #e11d48; color: #be123c; margin-bottom: 20px;">
                         <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת:<br><a href="https://pirsum-hamonim.com" style="color: #be123c; text-decoration: underline; font-weight: bold;">https://pirsum-hamonim.com</a><br>עמכם הסליחה! 🙏
@@ -69,24 +69,46 @@ Deno.serve(async (req) => {
             return Response.json({ success: true, sent: 1, message: "Test email sent" });
         }
 
-        // שליפת כל ההזמנות שנשלחו בעבר
-        const invites = await base44.entities.BusinessInvite.list(undefined, 10000);
+        // 1. שליפת כל ההזמנות שנשלחו בעבר
+        const invitesPromise = base44.entities.BusinessInvite.list(undefined, 10000);
         
-        if (!invites || invites.length === 0) {
-            return Response.json({ count: 0, message: "No invites found" });
+        // 2. שליפת כל המשתמשים הרשומים (כ-Service Role כדי לקבל גישה)
+        const usersPromise = base44.asServiceRole.entities.User.list(undefined, 10000);
+
+        const [invites, users] = await Promise.all([invitesPromise, usersPromise]);
+        
+        // מיפוי נתונים: אימייל -> שם
+        const recipientsMap = new Map();
+
+        // קודם נוסיף הזמנות
+        if (invites && invites.length > 0) {
+            invites.forEach(invite => {
+                if (invite.email) {
+                    recipientsMap.set(invite.email.toLowerCase(), invite.business_name || 'בעל עסק יקר');
+                }
+            });
         }
 
-        // סינון מיילים כפולים
-        const uniqueEmails = [...new Set(invites.map(invite => invite.email))];
-        
-        console.log(`Found ${uniqueEmails.length} unique recipients`);
+        // אחר כך נוסיף משתמשים (הם ידרסו את השמות מההזמנות אם יש כפילות, וזה עדיף כי זה שם עדכני)
+        if (users && users.length > 0) {
+            users.forEach(u => {
+                if (u.email) {
+                    recipientsMap.set(u.email.toLowerCase(), u.full_name || 'בעל עסק יקר');
+                }
+            });
+        }
 
-        // יצירת מפה לחיפוש מהיר של שמות עסקים
-        const invitesMap = new Map(invites.map(i => [i.email, i]));
+        if (recipientsMap.size === 0) {
+            return Response.json({ count: 0, message: "No recipients found" });
+        }
+
+        const uniqueEmails = Array.from(recipientsMap.keys());
+        
+        console.log(`Found ${uniqueEmails.length} unique recipients (Users + Invites)`);
 
         let sentCount = 0;
         let failedCount = 0;
-        const BATCH_SIZE = 50; // גודל ה-Batch כפי שהתבקש
+        const BATCH_SIZE = 50; 
 
         // לולאה שרצה בקפיצות של 50
         for (let i = 0; i < uniqueEmails.length; i += BATCH_SIZE) {
@@ -96,14 +118,13 @@ Deno.serve(async (req) => {
             // שליחת ה-Batch במקביל
             await Promise.all(batch.map(async (email) => {
                 try {
-                    const inviteData = invitesMap.get(email);
-                    const businessName = inviteData?.business_name || 'בעל עסק יקר';
+                    const name = recipientsMap.get(email);
 
                     await resend.emails.send({
                         from: 'פרסום המונים <info@pirsum-hamonim.com>',
                         to: email,
                         subject: '🚀 תיקון קישור: התחדשנו! עיצוב חדש ושדרוג חווית השימוש בפרסום המונים',
-                        html: getEmailContent(businessName)
+                        html: getEmailContent(name)
                     });
                     sentCount++;
                 } catch (error) {
@@ -112,7 +133,7 @@ Deno.serve(async (req) => {
                 }
             }));
 
-            // השהיה קטנה בין באצ'ים למניעת עומס חריג
+            // השהיה קטנה בין באצ'ים
             if (i + BATCH_SIZE < uniqueEmails.length) {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
