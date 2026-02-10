@@ -53,6 +53,29 @@ export default function Layout({ children }) {
         }
     }, []);
 
+    // Clean UTM parameters (User requested logic)
+    useEffect(() => {
+        // Delay to allow Google Analytics to capture the UTM params first
+        const timer = setTimeout(() => {
+            const params = new URLSearchParams(window.location.search);
+            let hasUtm = false;
+
+            for (const key of params.keys()) {
+                if (key.startsWith('utm_')) {
+                    hasUtm = true;
+                    break;
+                }
+            }
+
+            if (hasUtm) {
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }, 2000); // 2 seconds delay
+
+        return () => clearTimeout(timer);
+    }, []);
+
     // PWA Manifest and Meta Tags
     useEffect(() => {
       // Load Assistant Font
