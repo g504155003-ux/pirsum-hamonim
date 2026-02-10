@@ -84,7 +84,8 @@ Deno.serve(async (req) => {
         if (invites && invites.length > 0) {
             invites.forEach(invite => {
                 if (invite.email) {
-                    recipientsMap.set(invite.email.toLowerCase(), invite.business_name || 'בעל עסק יקר');
+                    const normalizedEmail = invite.email.trim().toLowerCase();
+                    recipientsMap.set(normalizedEmail, invite.business_name || 'בעל עסק יקר');
                 }
             });
         }
@@ -93,7 +94,8 @@ Deno.serve(async (req) => {
         if (users && users.length > 0) {
             users.forEach(u => {
                 if (u.email) {
-                    recipientsMap.set(u.email.toLowerCase(), u.full_name || 'בעל עסק יקר');
+                    const normalizedEmail = u.email.trim().toLowerCase();
+                    recipientsMap.set(normalizedEmail, u.full_name || 'בעל עסק יקר');
                 }
             });
         }
