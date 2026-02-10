@@ -28,13 +28,18 @@ export default function TourSpotlight() {
                 // Wait a bit for scroll to finish/settle
                 setTimeout(() => {
                     const rect = element.getBoundingClientRect();
+                    const padding = step.padding !== undefined ? step.padding : 4;
+                    const radius = step.radius !== undefined ? step.radius : 8;
+                    
                     setTargetRect({
                         top: rect.top,
                         left: rect.left,
                         width: rect.width,
                         height: rect.height,
                         bottom: rect.bottom,
-                        right: rect.right
+                        right: rect.right,
+                        padding,
+                        radius
                     });
                     setIsCalculating(false);
                 }, 300);
