@@ -269,7 +269,6 @@ export default function HomePage() {
             <HomePreloader />
             <HeroSection />
             
-            <div id="tour-categories-bar">
             <CategoryTabs 
                 categories={allCategories}
                 cities={allCities}
@@ -302,7 +301,6 @@ export default function HomePage() {
                 onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
             />
-            </div>
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
                 
