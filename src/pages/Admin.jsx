@@ -140,6 +140,7 @@ function AdminBusinessList({
     onSendWarning1,
     onSendWarning2,
     onUpdateRecipients,
+    onSendInquiry,
     showApproveButton = false,
     showApproveChangesButton = false,
     processingBusinesses = new Set()
@@ -577,6 +578,18 @@ function AdminBusinessList({
                                             >
                                                 <Zap className="w-4 h-4 ml-2" />
                                                 מייל דחיפה
+                                            </Button>
+                                        )}
+
+                                        {onSendInquiry && business.last_push_email_sent_date && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onSendInquiry(business)}
+                                                className="border-purple-400 text-purple-700 hover:bg-purple-50"
+                                            >
+                                                <MessageSquare className="w-4 h-4 ml-2" />
+                                                בירור
                                             </Button>
                                         )}
                                         
@@ -1370,6 +1383,56 @@ export default function AdminPage() {
         }
     };
 
+    const handleSendInquiry = async (business) => {
+        if (!confirm(`האם לשלוח מייל בירור ל-${business.name}?`)) return;
+
+        try {
+            await sendEmailViaResend({
+                to: business.created_by,
+                subject: `🤔 הכל בסדר עם הרישום של "${business.name}"?`,
+                html: `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #0d9488;">שלום,</h2>
+                        <p>שמנו לב שהתחלת את תהליך הרישום של העסק <strong>"${business.name}"</strong> ב"פרסום המונים" אך הוא טרם הושלם.</p>
+                        
+                        <p>אנחנו כאן כדי לעזור! האם יש משהו שמונע ממך להתקדם?</p>
+                        
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                            <p style="font-weight: bold; margin-top: 0; color: #334155;">אולי אחת מהסיבות הבאות?</p>
+                            <ul style="margin-bottom: 0; color: #475569;">
+                                <li style="margin-bottom: 8px;">האם יש קושי טכני במילוי הטופס?</li>
+                                <li style="margin-bottom: 8px;">האם חסרים לך 7 אנשי קשר למשלוח?</li>
+                                <li style="margin-bottom: 8px;">האם יש משהו לא ברור בתנאי השימוש?</li>
+                                <li>האם החלטת לוותר מסיבה אחרת?</li>
+                            </ul>
+                        </div>
+                        
+                        <p style="background-color: #f0fdfa; border-right: 4px solid #0d9488; padding: 15px; color: #0f766e;">
+                            <strong>💡 אנחנו זמינים עבורך!</strong><br>
+                            ניתן לענות ישירות למייל זה - אנחנו מקבלים את התשובות וממתינים למענה ממך כדי לסייע בכל שאלה או בעיה.
+                            נשמח לעזור לך לסיים את הרישום ולהתחיל לקבל חשיפה!
+                        </p>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0f172a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                                חזרה ללוח הבקרה להמשך רישום
+                            </a>
+                        </div>
+                        
+                        <p style="color: #64748b; font-size: 14px;">בברכה,<br>צוות פרסום המונים</p>
+                    </div>
+                `,
+                from_name: 'צוות פרסום המונים - שירות לקוחות',
+                reply_to: 'info@pirsum-hamonim.com'
+            });
+            
+            alert('מייל בירור נשלח בהצלחה! ✅');
+        } catch (error) {
+            console.error('Failed to send inquiry email:', error);
+            alert('שגיאה בשליחת המייל.');
+        }
+    };
+
     const handleSendPushEmail = async (business) => {
         const currentCredits = business.current_month_recipients_count || 0;
         const remaining = 7 - currentCredits;
@@ -1810,19 +1873,20 @@ export default function AdminPage() {
                 <div id="pending-businesses">
                     <AdminBusinessList 
                         title="עסקים ממתינים לאישור"
-                    businesses={pendingBusinesses}
-                    onApprove={handleApprove}
-                    onDelete={handleDelete}
-                    onEdit={setEditingBusiness}
-                    onSendMessage={setMessagingBusiness}
-                    onToggleActive={handleToggleActive}
-                    onSendPushEmail={handleSendPushEmail}
-                    onSendWarning1={handleSendWarning1}
-                    onSendWarning2={handleSendWarning2}
-                    onUpdateRecipients={handleUpdateRecipients}
-                    showApproveButton={true}
-                    processingBusinesses={processingBusinesses}
-                />
+                        businesses={pendingBusinesses}
+                        onApprove={handleApprove}
+                        onDelete={handleDelete}
+                        onEdit={setEditingBusiness}
+                        onSendMessage={setMessagingBusiness}
+                        onToggleActive={handleToggleActive}
+                        onSendPushEmail={handleSendPushEmail}
+                        onSendInquiry={handleSendInquiry}
+                        onSendWarning1={handleSendWarning1}
+                        onSendWarning2={handleSendWarning2}
+                        onUpdateRecipients={handleUpdateRecipients}
+                        showApproveButton={true}
+                        processingBusinesses={processingBusinesses}
+                    />
                 </div>
 
                 <div id="pending-changes">
