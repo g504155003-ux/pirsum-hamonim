@@ -83,7 +83,7 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                             <Star className="w-16 h-16 text-amber-500" />
                         </div>
                         <div className="relative z-10">
-                            <p className="text-amber-800 font-medium mb-1">העסק שלך צבר עד כה</p>
+                            <p className="text-amber-800 font-medium mb-1">העסק שלך ({stats.firstBusinessName}) צבר עד כה</p>
                             <div className="text-4xl font-black text-amber-500 my-2">{stats.recommendationCount}</div>
                             <p className="text-amber-800 font-medium">המלצות מאושרות! ⭐</p>
                         </div>
