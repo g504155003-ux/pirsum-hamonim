@@ -303,7 +303,7 @@ function AdminBusinessList({
                                         
                                         {/* מספר מיילים שנשלחו */}
                                         {/* היסטוריית מיילים שנשלחו מהמערכת */}
-                                        {(business.last_warning_sent_date || business.last_push_email_sent_date) && (
+                                        {(business.last_warning_sent_date || business.last_push_email_sent_date || business.last_inquiry_sent_date) && (
                                             <div className="mt-3 p-3 rounded-lg bg-blue-50 border border-blue-200">
                                                 <div className="font-semibold text-blue-800 mb-2">📧 היסטוריית מיילים אוטומטיים:</div>
                                                 <div className="space-y-1 text-sm">
@@ -320,6 +320,11 @@ function AdminBusinessList({
                                                     {business.last_push_email_sent_date && (
                                                         <div className="text-yellow-700">
                                                             ⚡ מייל דחיפה - {format(new Date(business.last_push_email_sent_date), 'd בMMMM HH:mm', { locale: he })}
+                                                        </div>
+                                                    )}
+                                                    {business.last_inquiry_sent_date && (
+                                                        <div className="text-purple-700">
+                                                            🤔 מייל בירור - {format(new Date(business.last_inquiry_sent_date), 'd בMMMM HH:mm', { locale: he })}
                                                         </div>
                                                     )}
                                                 </div>
@@ -1426,6 +1431,11 @@ export default function AdminPage() {
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
+            await base44.entities.Business.update(business.id, {
+                last_inquiry_sent_date: new Date().toISOString()
+            });
+
+            await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
             console.error('Failed to send inquiry email:', error);
