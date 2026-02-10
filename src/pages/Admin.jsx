@@ -10,6 +10,7 @@ import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
 import AdminUpdateSender from '@/components/AdminUpdateSender';
+import EmailTemplatesManager from '@/components/admin/EmailTemplatesManager';
 import AdminContactMessages from '@/components/AdminContactMessages';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
@@ -1635,6 +1636,7 @@ export default function AdminPage() {
             </Card>
 
             <AdminUpdateSender />
+            <EmailTemplatesManager />
             <AdminInviteSender />
 
             <AdminContactMessages />
