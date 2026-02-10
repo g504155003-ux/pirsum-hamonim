@@ -23,9 +23,10 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         ? business.locations.join(', ') 
         : 'כל הארץ';
 
-    const categoryText = business.categories && business.categories.length > 0
-        ? business.categories[0]
-        : 'כללי';
+    // Use main_category if available, otherwise first category, otherwise fallback
+    const categoryText = business.main_category 
+        ? business.main_category 
+        : (business.categories && business.categories.length > 0 ? business.categories[0] : 'כללי');
 
     const handleCardClick = () => {
         navigate(createPageUrl("Business") + `?id=${business.id}`);
@@ -58,45 +59,13 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
                         onClick={(e) => {
                             e.stopPropagation();
-                            if (onCategoryClick && business.categories?.[0]) {
-                                onCategoryClick(business.categories[0]);
+                            if (onCategoryClick) {
+                                onCategoryClick(categoryText);
                             }
                         }}
                     >
                         {categoryText}
                     </div>
-                    {business.categories && business.categories.length > 1 && (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="bg-teal-500/90 backdrop-blur-sm w-6 h-6 rounded-full text-xs font-bold text-white shadow-sm flex items-center justify-center cursor-help">
-                                        +{business.categories.length - 1}
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <div className="flex flex-col gap-2">
-                                        <div className="text-xs font-bold text-white mb-1 text-right">:קטגוריות נוספות</div>
-                                        <div className="flex flex-col gap-1.5">
-                                            {business.categories.slice(1).map((category, idx) => (
-                                                <div 
-                                                    key={idx} 
-                                                    className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        if (onCategoryClick) {
-                                                            onCategoryClick(category);
-                                                        }
-                                                    }}
-                                                >
-                                                    {category}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    )}
                 </div>
                 <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
