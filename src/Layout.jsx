@@ -11,6 +11,7 @@ import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
 import TourSpotlight from "@/components/onboarding/TourSpotlight";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
+import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
 import {
   Popover,
   PopoverContent,
@@ -369,6 +370,8 @@ export default function Layout({ children }) {
             </header>
 
             <BusinessJoinTicker />
+            
+            <BusinessOwnerWelcomeModal user={user} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
