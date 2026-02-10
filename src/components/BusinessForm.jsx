@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -74,6 +74,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         locations: sourceData?.locations || [],
         addresses: sourceData?.addresses || [],
         categories: sourceData?.categories || [],
+        main_category: sourceData?.main_category || (sourceData?.categories?.[0] || ''),
         image_urls: sourceData?.image_urls || [],
         temporary_image_url: sourceData?.temporary_image_url || null,
         temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date 
@@ -313,6 +314,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         if (isChecked) {
             if (!currentSelection.includes(value)) {
                 currentSelection.push(value);
+                // אם זו הקטגוריה הראשונה שנבחרת, נגדיר אותה כראשית אוטומטית
+                if (field === 'categories' && currentSelection.length === 1) {
+                    handleChange('main_category', value);
+                }
             }
         } else {
             currentSelection = currentSelection.filter(item => item !== value);
@@ -320,6 +325,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 // When a city is de-selected, remove all addresses associated with that city
                 const updatedAddresses = (formData.addresses || []).filter(addr => addr.city !== value);
                 handleChange('addresses', updatedAddresses);
+            }
+            // אם הסרנו את הקטגוריה הראשית, נגדיר את הראשונה ברשימה כחדשה (או ריק)
+            if (field === 'categories' && formData.main_category === value) {
+                handleChange('main_category', currentSelection.length > 0 ? currentSelection[0] : '');
             }
         }
         handleChange(field, currentSelection);
@@ -1069,28 +1078,48 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     {/* Selected Categories Display */}
                                     {formData.categories && formData.categories.length > 0 && (
                                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
-                                            <Label className="text-sm font-bold text-slate-800 mb-3 block flex items-center gap-2">
-                                                <Tag className="w-4 h-4 text-teal-600" />
-                                                קטגוריות שנבחרו ({formData.categories.length})
-                                            </Label>
+                                            <div className="flex justify-between items-start mb-3">
+                                                <Label className="text-sm font-bold text-slate-800 block flex items-center gap-2">
+                                                    <Tag className="w-4 h-4 text-teal-600" />
+                                                    קטגוריות שנבחרו ({formData.categories.length})
+                                                </Label>
+                                                <p className="text-xs text-slate-500">לחץ על הכוכב כדי לסמן קטגוריה ראשית</p>
+                                            </div>
                                             <div className="flex flex-wrap gap-2">
-                                                {formData.categories.map((category, index) => (
-                                                    <Badge
-                                                        key={index}
-                                                        variant="outline"
-                                                        className="pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100"
-                                                    >
-                                                        <Tag className="w-3 h-3 opacity-50" />
-                                                        {category}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleMultiSelectToggle('categories', category, false)}
-                                                            className="w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors hover:bg-teal-200 text-teal-600"
+                                                {formData.categories.map((category, index) => {
+                                                    const isMain = formData.main_category === category;
+                                                    return (
+                                                        <Badge
+                                                            key={index}
+                                                            variant="outline"
+                                                            className={`pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
+                                                                isMain 
+                                                                    ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 shadow-sm' 
+                                                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                                                            }`}
+                                                            onClick={() => handleChange('main_category', category)}
                                                         >
-                                                            <X className="w-3 h-3" />
-                                                        </button>
-                                                    </Badge>
-                                                ))}
+                                                            {isMain ? (
+                                                                <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                                                            ) : (
+                                                                <Star className="w-3.5 h-3.5 text-slate-300 hover:text-amber-400 transition-colors" />
+                                                            )}
+                                                            {category}
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleMultiSelectToggle('categories', category, false);
+                                                                }}
+                                                                className={`w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors ${
+                                                                    isMain ? 'hover:bg-amber-200/50 text-amber-700' : 'hover:bg-slate-200 text-slate-500'
+                                                                }`}
+                                                            >
+                                                                <X className="w-3 h-3" />
+                                                            </button>
+                                                        </Badge>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}
