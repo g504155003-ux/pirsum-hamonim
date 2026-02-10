@@ -28,18 +28,13 @@ export default function TourSpotlight() {
                 // Wait a bit for scroll to finish/settle
                 setTimeout(() => {
                     const rect = element.getBoundingClientRect();
-                    const padding = step.padding !== undefined ? step.padding : 4;
-                    const radius = step.radius !== undefined ? step.radius : 8;
-                    
                     setTargetRect({
                         top: rect.top,
                         left: rect.left,
                         width: rect.width,
                         height: rect.height,
                         bottom: rect.bottom,
-                        right: rect.right,
-                        padding,
-                        radius
+                        right: rect.right
                     });
                     setIsCalculating(false);
                 }, 300);
@@ -86,11 +81,11 @@ export default function TourSpotlight() {
                                 <mask id="spotlight-mask">
                                     <rect x="0" y="0" width="100%" height="100%" fill="white" />
                                     <rect 
-                                        x={targetRect.left - targetRect.padding} 
-                                        y={targetRect.top - targetRect.padding} 
-                                        width={targetRect.width + (targetRect.padding * 2)} 
-                                        height={targetRect.height + (targetRect.padding * 2)} 
-                                        rx={targetRect.radius} 
+                                        x={targetRect.left - 4} 
+                                        y={targetRect.top - 4} 
+                                        width={targetRect.width + 8} 
+                                        height={targetRect.height + 8} 
+                                        rx="8" 
                                         fill="black" 
                                     />
                                 </mask>
@@ -108,17 +103,9 @@ export default function TourSpotlight() {
                         {/* Highlight Border */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ 
-                                opacity: 1, 
-                                scale: 1, 
-                                top: targetRect.top - targetRect.padding, 
-                                left: targetRect.left - targetRect.padding, 
-                                width: targetRect.width + (targetRect.padding * 2), 
-                                height: targetRect.height + (targetRect.padding * 2),
-                                borderRadius: targetRect.radius
-                            }}
+                            animate={{ opacity: 1, scale: 1, top: targetRect.top - 4, left: targetRect.left - 4, width: targetRect.width + 8, height: targetRect.height + 8 }}
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            className="absolute border-2 border-teal-500 pointer-events-none box-content shadow-[0_0_20px_rgba(20,184,166,0.5)]"
+                            className="absolute border-2 border-teal-500 rounded-lg pointer-events-none box-content shadow-[0_0_20px_rgba(20,184,166,0.5)]"
                         />
 
                         {/* Tooltip Card */}
