@@ -1086,7 +1086,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 leading-relaxed">
                                                     <strong>שים לב:</strong> עליך לסמן בכוכב <Star className="w-3 h-3 inline text-amber-500 fill-amber-500" /> את הקטגוריה הראשית.
                                                     <br />
-                                                    הקטגוריה הראשית היא היחידה שתופיע בכרטיס העסק (בתוצאות החיפוש). שאר הקטגוריות יופיעו רק בתוך דף העסק המלא.
+                                                    הקטגוריה הראשית היא היחידה שתופיע בכרטיס העסק. שאר הקטגוריות יופיעו רק בתוך דף העסק המלא.
                                                 </div>
                                             </div>
                                             <div className="flex flex-wrap gap-2">
