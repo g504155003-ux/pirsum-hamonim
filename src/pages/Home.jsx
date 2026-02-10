@@ -44,7 +44,7 @@ export default function HomePage() {
                 {
                     target: '#tour-add-business, #tour-add-business-guest',
                     title: 'הצטרפו אלינו! 🚀',
-                    content: 'בעלי עסק? פרסמו את העסק כאן והגיעו לקהל יעד איכותי.'
+                    content: 'בעלי עסק? פרסמו אותו כאן והגיעו לקהל יעד איכותי.'
                 }
             ]);
         }, 2000);
