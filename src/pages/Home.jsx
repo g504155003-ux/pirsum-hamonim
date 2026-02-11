@@ -245,6 +245,33 @@ export default function HomePage() {
         }
     }, [window.location.search, navigate]);
 
+    // SEO: WebSite Schema
+    useEffect(() => {
+        const schemaData = {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "פרסום המונים",
+            "url": window.location.origin,
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": `${window.location.origin}${createPageUrl("Search")}?q={search_term_string}`
+                },
+                "query-input": "required name=search_term_string"
+            }
+        };
+
+        let script = document.querySelector('#website-schema');
+        if (!script) {
+            script = document.createElement('script');
+            script.id = 'website-schema';
+            script.type = 'application/ld+json';
+            document.head.appendChild(script);
+        }
+        script.text = JSON.stringify(schemaData);
+    }, []);
+
 
 
     const handleCategoryToggle = (category) => {

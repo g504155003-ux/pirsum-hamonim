@@ -305,6 +305,37 @@ export default function BusinessDetails({ business, onBack }) {
             }).filter(Boolean) : []
         };
 
+        // Breadcrumbs Schema
+        const breadcrumbSchema = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "דף הבית",
+                    "item": window.location.origin
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": effectiveBusiness.main_category || "עסקים",
+                    "item": `${window.location.origin}/search?category=${encodeURIComponent(effectiveBusiness.main_category || 'all')}`
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": effectiveBusiness.name,
+                    "item": window.location.href
+                }
+            ]
+        };
+
+        const finalSchema = {
+            "@context": "https://schema.org",
+            "@graph": [schemaData, breadcrumbSchema]
+        };
+
         let script = document.querySelector('#business-schema');
         if (!script) {
             script = document.createElement('script');
@@ -312,7 +343,7 @@ export default function BusinessDetails({ business, onBack }) {
             script.type = 'application/ld+json';
             document.head.appendChild(script);
         }
-        script.text = JSON.stringify(schemaData);
+        script.text = JSON.stringify(finalSchema);
 
         return () => {
             // Cleanup: Reset title? Maybe not necessary as we move to another page.
