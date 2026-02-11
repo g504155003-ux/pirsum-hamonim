@@ -29,7 +29,8 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         : (business.categories && business.categories.length > 0 ? business.categories[0] : 'כללי');
 
     const handleCardClick = () => {
-        navigate(createPageUrl("Business") + `?id=${business.id}`);
+        const queryName = business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : '';
+        navigate(createPageUrl("Business") + `?id=${business.id}${queryName}`);
     };
 
     return (
@@ -154,7 +155,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 {/* Actions Footer */}
                 <div className="grid grid-cols-4 gap-3 mt-auto pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
-                        to={createPageUrl("Business") + `?id=${business.id}`}
+                        to={createPageUrl("Business") + `?id=${business.id}${business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : ''}`}
                         className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl flex items-center justify-center gap-2 py-3 transition-all text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
                     >
                         פרטים
