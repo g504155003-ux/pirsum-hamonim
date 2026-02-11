@@ -141,6 +141,7 @@ function AdminBusinessList({
     onSendWarning2,
     onUpdateRecipients,
     onSendInquiry,
+    onExtendMonth,
     showApproveButton = false,
     showApproveChangesButton = false,
     processingBusinesses = new Set()
@@ -571,6 +572,18 @@ function AdminBusinessList({
                                             >
                                                 <AlertCircle className="w-4 h-4 ml-2" />
                                                 התראה 2
+                                            </Button>
+                                        )}
+
+                                        {onExtendMonth && status.type === 'expired' && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onExtendMonth(business)}
+                                                className="border-blue-400 text-blue-700 hover:bg-blue-50"
+                                            >
+                                                <Zap className="w-4 h-4 ml-2" />
+                                                הארך בחודש (מתנה)
                                             </Button>
                                         )}
                                         
@@ -1045,6 +1058,24 @@ export default function AdminPage() {
         } catch (error) {
             console.error("Failed to toggle business active status:", error);
             alert("שגיאה בשינוי סטטוס העסק.");
+        }
+    };
+
+    const handleExtendMonthWithoutEmails = async (business) => {
+        if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (ללא הוספת מיילים)`)) return;
+
+        try {
+            await base44.entities.Business.update(business.id, {
+                is_active: true,
+                current_month_start_date: new Date().toISOString().split('T')[0],
+                last_warning_sent_date: null,
+                last_warning_type: null
+            });
+            await loadBusinesses();
+            alert('תוקף העסק הוארך בחודש בהצלחה! ✅');
+        } catch (error) {
+            console.error("Failed to extend business month:", error);
+            alert("שגיאה בהארכת התוקף.");
         }
     };
 
@@ -1962,6 +1993,7 @@ export default function AdminPage() {
                     onSendWarning1={handleSendWarning1}
                     onSendWarning2={handleSendWarning2}
                     onUpdateRecipients={handleUpdateRecipients}
+                    onExtendMonth={handleExtendMonthWithoutEmails}
                 />
                 </div>
             </div>
