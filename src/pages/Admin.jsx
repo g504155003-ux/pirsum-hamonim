@@ -1795,9 +1795,9 @@ export default function AdminPage() {
                                 {needWarning1.length > 0 && (
                                     <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
                                         <h4 className="font-bold text-orange-900 mb-2">⏰ התראה 1 - נשארו 3 ימים או פחות ({needWarning1.length})</h4>
-                                        <ul className="list-disc list-inside space-y-1 text-orange-800">
+                                        <ul className="space-y-2 text-orange-800">
                                             {needWarning1.map(b => (
-                                                <li key={b.id}>
+                                                <li key={b.id} className="flex justify-between items-center gap-2 p-1 hover:bg-orange-100/50 rounded">
                                                     <button 
                                                         onClick={() => {
                                                             const el = document.getElementById(`business-${b.id}`);
@@ -1818,10 +1818,27 @@ export default function AdminPage() {
                                                                 }, 1500);
                                                             }
                                                         }}
-                                                        className="hover:underline text-right font-medium focus:outline-none"
+                                                        className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm"
                                                     >
-                                                        {b.name} ({b.created_by})
+                                                        • {b.name} ({b.created_by})
                                                     </button>
+                                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                                        {b.last_warning_type === '3_days_left' && b.last_warning_sent_date ? (
+                                                            <span className="text-[10px] text-orange-700 bg-orange-200/50 px-2 py-0.5 rounded-full border border-orange-200">
+                                                                נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}
+                                                            </span>
+                                                        ) : (
+                                                            <Button 
+                                                                size="sm" 
+                                                                variant="outline"
+                                                                onClick={() => handleSendWarning1(b)}
+                                                                className="h-6 text-[10px] border-orange-400 text-orange-700 hover:bg-orange-100 px-2 bg-white"
+                                                            >
+                                                                <AlertCircle className="w-3 h-3 ml-1" />
+                                                                שלח התראה
+                                                            </Button>
+                                                        )}
+                                                    </div>
                                                 </li>
                                             ))}
                                         </ul>
@@ -1831,9 +1848,9 @@ export default function AdminPage() {
                                 {needWarning2.length > 0 && (
                                     <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4">
                                         <h4 className="font-bold text-red-900 mb-2">🚨 התראה 2 - העסק פג תוקפו ({needWarning2.length})</h4>
-                                        <ul className="list-disc list-inside space-y-1 text-red-800">
+                                        <ul className="space-y-2 text-red-800">
                                             {needWarning2.map(b => (
-                                                <li key={b.id}>
+                                                <li key={b.id} className="flex justify-between items-center gap-2 p-1 hover:bg-red-100/50 rounded">
                                                     <button 
                                                         onClick={() => {
                                                             const el = document.getElementById(`business-${b.id}`);
@@ -1854,10 +1871,27 @@ export default function AdminPage() {
                                                                 }, 1500);
                                                             }
                                                         }}
-                                                        className="hover:underline text-right font-medium focus:outline-none"
+                                                        className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm"
                                                     >
-                                                        {b.name} ({b.created_by})
+                                                        • {b.name} ({b.created_by})
                                                     </button>
+                                                    <div className="flex items-center gap-2 flex-shrink-0">
+                                                        {b.last_warning_type === 'expired' && b.last_warning_sent_date ? (
+                                                            <span className="text-[10px] text-red-700 bg-red-200/50 px-2 py-0.5 rounded-full border border-red-200">
+                                                                נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}
+                                                            </span>
+                                                        ) : (
+                                                            <Button 
+                                                                size="sm" 
+                                                                variant="outline"
+                                                                onClick={() => handleSendWarning2(b)}
+                                                                className="h-6 text-[10px] border-red-400 text-red-700 hover:bg-red-100 px-2 bg-white"
+                                                            >
+                                                                <AlertCircle className="w-3 h-3 ml-1" />
+                                                                שלח התראה
+                                                            </Button>
+                                                        )}
+                                                    </div>
                                                 </li>
                                             ))}
                                         </ul>
