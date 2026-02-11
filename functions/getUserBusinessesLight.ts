@@ -9,8 +9,21 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // Fetch all businesses for the user
-        const businesses = await base44.entities.Business.filter({ owner_email: user.email }, '-created_date');
+        // Fetch businesses where the user is the owner
+        const businessesByOwner = await base44.entities.Business.filter({ owner_email: user.email }, '-created_date');
+
+        // Fetch businesses where the user is the creator
+        const businessesByCreator = await base44.entities.Business.filter({ created_by: user.email }, '-created_date');
+
+        // Combine and remove duplicates (a business might be in both if the owner created it themselves)
+        const allBusinessesMap = new Map();
+        businessesByOwner.forEach(b => allBusinessesMap.set(b.id, b));
+        businessesByCreator.forEach(b => allBusinessesMap.set(b.id, b));
+
+        const businesses = Array.from(allBusinessesMap.values());
+
+        // Sort combined businesses by creation date (latest first)
+        businesses.sort((a, b) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime());
 
         // Map to lightweight objects, excluding heavy fields like recipients_history, detailed_description, pdf_files
         const lightBusinesses = businesses.map(b => ({
