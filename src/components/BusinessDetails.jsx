@@ -238,7 +238,7 @@ export default function BusinessDetails({ business, onBack }) {
     );
     
     const acceptContact = effectiveBusiness.accept_contact_from_website || false;
-    const businessOwnerEmail = acceptContact ? business.created_by : null;
+    const businessOwnerEmail = acceptContact ? (business.owner_email || business.created_by) : null;
 
     const openGallery = (index) => {
         setGalleryStartIndex(index);
