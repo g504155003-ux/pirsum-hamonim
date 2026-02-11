@@ -163,12 +163,8 @@ function AdminBusinessList({
         const monthStart = new Date(business.current_month_start_date);
         const savedRecipients = business.saved_recipients_for_next_month || 0;
         
-        // Credit for current month activity
-        const currentSent = business.current_month_recipients_count || 0;
-        const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-
         // כל 7 נמענים שמורים = 30 ימים נוספים
-        const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
+        const extraDays = Math.floor(savedRecipients / 7) * 30;
         const monthEnd = addDays(monthStart, 30 + extraDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
         
