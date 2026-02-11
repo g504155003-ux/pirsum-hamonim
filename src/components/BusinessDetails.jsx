@@ -245,6 +245,81 @@ export default function BusinessDetails({ business, onBack }) {
         return business.locations && business.locations.length > 0 ? business.locations[0] : '';
     };
 
+    // SEO & Schema Markup Injection
+    useEffect(() => {
+        if (!effectiveBusiness) return;
+
+        // 1. Update Document Title
+        const title = effectiveBusiness.seo_title || `${effectiveBusiness.name} - פרסום המונים`;
+        document.title = title;
+
+        // 2. Update Meta Description
+        const description = effectiveBusiness.seo_description || effectiveBusiness.description || `כל הפרטים על ${effectiveBusiness.name} בפרסום המונים.`;
+        let metaDescription = document.querySelector('meta[name="description"]');
+        if (!metaDescription) {
+            metaDescription = document.createElement('meta');
+            metaDescription.name = "description";
+            document.head.appendChild(metaDescription);
+        }
+        metaDescription.content = description;
+
+        // 3. Open Graph Tags
+        const setMetaTag = (property, content) => {
+            let tag = document.querySelector(`meta[property="${property}"]`);
+            if (!tag) {
+                tag = document.createElement('meta');
+                tag.setAttribute('property', property);
+                document.head.appendChild(tag);
+            }
+            tag.content = content;
+        };
+
+        setMetaTag('og:title', title);
+        setMetaTag('og:description', description);
+        setMetaTag('og:type', 'business.business');
+        setMetaTag('og:url', window.location.href);
+        if (effectiveBusiness.image_urls?.[0]) {
+            setMetaTag('og:image', effectiveBusiness.image_urls[0]);
+        }
+
+        // 4. JSON-LD Structured Data
+        const schemaData = {
+            "@context": "https://schema.org",
+            "@type": "LocalBusiness",
+            "name": effectiveBusiness.name,
+            "image": effectiveBusiness.image_urls || [],
+            "description": description,
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": addresses[0]?.address || "",
+                "addressLocality": addresses[0]?.city || locations[0] || "",
+                "addressCountry": "IL"
+            },
+            "telephone": phoneNumbers[0]?.number || "",
+            "url": window.location.href,
+            "openingHours": effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
+                const dayMap = {
+                    sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
+                };
+                return hours ? `${dayMap[day]} ${hours}` : null;
+            }).filter(Boolean) : []
+        };
+
+        let script = document.querySelector('#business-schema');
+        if (!script) {
+            script = document.createElement('script');
+            script.id = 'business-schema';
+            script.type = 'application/ld+json';
+            document.head.appendChild(script);
+        }
+        script.text = JSON.stringify(schemaData);
+
+        return () => {
+            // Cleanup: Reset title? Maybe not necessary as we move to another page.
+            // But good practice to clean up if unmounting but remaining in SPA
+        };
+    }, [effectiveBusiness]);
+
     return (
         <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-12">
             <AnimatePresence>
@@ -507,6 +582,34 @@ export default function BusinessDetails({ business, onBack }) {
                             <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
                             
                             <div className="space-y-4">
+                                {effectiveBusiness.opening_hours && Object.keys(effectiveBusiness.opening_hours).length > 0 && (
+                                    <div className="bg-slate-50 p-4 rounded-2xl mb-4 border border-slate-100">
+                                        <div className="flex items-center gap-2 mb-3 text-slate-900 font-bold">
+                                            <Clock className="w-4 h-4 text-teal-600" />
+                                            <span>שעות פעילות</span>
+                                        </div>
+                                        <div className="space-y-2 text-sm">
+                                            {[
+                                                { k: 'sunday', l: 'ראשון' },
+                                                { k: 'monday', l: 'שני' },
+                                                { k: 'tuesday', l: 'שלישי' },
+                                                { k: 'wednesday', l: 'רביעי' },
+                                                { k: 'thursday', l: 'חמישי' },
+                                                { k: 'friday', l: 'שישי' },
+                                                { k: 'saturday', l: 'שבת' },
+                                            ].map(day => {
+                                                const hours = effectiveBusiness.opening_hours[day.k];
+                                                if (!hours) return null;
+                                                return (
+                                                    <div key={day.k} className="flex justify-between items-center text-slate-600">
+                                                        <span>{day.l}</span>
+                                                        <span className="font-medium dir-ltr">{hours}</span>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
                                 {phoneNumbers.map((phone, i) => (
                                     <div key={i} className="space-y-2">
                                         <div className="flex items-center gap-3">
