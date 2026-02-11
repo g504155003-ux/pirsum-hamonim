@@ -1011,7 +1011,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 disabled={isAiGenerating['detailed_description']}
                                             >
                                                 {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
-                                                כתוב תיאור מלא עם AI
+                                               AI כתוב תיאור מלא עם
                                             </Button>
                                         </div>
                                         <div className="border rounded-md" dir="rtl" translate="no">
