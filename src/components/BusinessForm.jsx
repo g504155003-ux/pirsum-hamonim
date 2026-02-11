@@ -985,7 +985,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
-                                            <Label htmlFor="description">תיאור קצר (יוצג בכרטיס)</Label>
                                             <Button
                                                 type="button"
                                                 variant="ghost"
@@ -997,12 +996,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                 נסח עבורי עם AI
                                             </Button>
+                                            <Label htmlFor="description">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
                                         <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
-                                            <Label>תיאור מפורט (Rich Text)</Label>
                                             <Button
                                                 type="button"
                                                 variant="ghost"
@@ -1014,6 +1013,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                 כתוב תיאור מלא עם AI
                                             </Button>
+                                            <Label>תיאור מפורט (Rich Text)</Label>
                                         </div>
                                         <div className="border rounded-md" dir="rtl" translate="no">
                                             <ReactQuill
