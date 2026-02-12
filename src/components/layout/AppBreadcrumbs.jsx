@@ -1,0 +1,115 @@
+import React, { useState, useEffect } from 'react';
+import { useLocation, Link, useSearchParams } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Home } from 'lucide-react';
+
+const routeNameMap = {
+    "Directory": "אינדקס עסקים",
+    "Search": "חיפוש",
+    "About": "אודות",
+    "Contact": "צור קשר",
+    "Favorites": "מועדפים",
+    "FAQ": "שאלות ותשובות",
+    "TermsOfService": "תקנון",
+    "PrivacyPolicy": "מדיניות פרטיות",
+    "AccessibilityStatement": "הצהרת נגישות",
+    "Dashboard": "לוח בקרה",
+    "Admin": "ניהול מערכת",
+    "Business": "דף עסק"
+};
+
+export default function AppBreadcrumbs() {
+    const location = useLocation();
+    const [searchParams] = useSearchParams();
+    const [businessName, setBusinessName] = useState("");
+    
+    // Path segments (remove empty strings)
+    const pathSegments = location.pathname.split('/').filter(Boolean);
+    
+    // Don't show on home page
+    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "")) {
+        return null;
+    }
+
+    const currentPage = pathSegments[0]; // Assuming flat structure mostly
+    const businessId = searchParams.get('id');
+    const category = searchParams.get('category');
+    const city = searchParams.get('city');
+
+    useEffect(() => {
+        if (currentPage === "Business" && businessId) {
+            base44.entities.Business.filter({ id: businessId })
+                .then(res => {
+                    if (res && res.length > 0) {
+                        setBusinessName(res[0].name);
+                    }
+                })
+                .catch(console.error);
+        } else {
+            setBusinessName("");
+        }
+    }, [currentPage, businessId]);
+
+    // Build crumbs
+    const crumbs = [
+        { name: "דף הבית", path: createPageUrl("Home"), icon: <Home className="w-4 h-4 ml-1" /> }
+    ];
+
+    if (currentPage === "Business" && businessName) {
+        crumbs.push({ name: "אינדקס עסקים", path: createPageUrl("Directory") });
+        crumbs.push({ name: businessName, isPage: true });
+    } else if (currentPage === "Search") {
+        crumbs.push({ name: "אינדקס עסקים", path: createPageUrl("Directory") });
+        
+        let label = "חיפוש";
+        if (category) label = `${category}`;
+        else if (city && city !== 'all') label = `${city}`;
+        
+        crumbs.push({ name: label, isPage: true });
+    } else if (routeNameMap[currentPage]) {
+        crumbs.push({ name: routeNameMap[currentPage], isPage: true });
+    } else if (currentPage) {
+        // Fallback for unknown pages
+        crumbs.push({ name: currentPage, isPage: true });
+    }
+
+    return (
+        <div className="bg-slate-50 border-b border-slate-200 py-3">
+            <div className="container mx-auto px-4">
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        {crumbs.map((crumb, index) => (
+                            <React.Fragment key={index}>
+                                <BreadcrumbItem>
+                                    {crumb.isPage ? (
+                                        <BreadcrumbPage className="font-semibold text-slate-800 flex items-center">
+                                            {crumb.icon}
+                                            {crumb.name}
+                                        </BreadcrumbPage>
+                                    ) : (
+                                        <BreadcrumbLink asChild>
+                                            <Link to={crumb.path} className="flex items-center hover:text-teal-600 transition-colors">
+                                                {crumb.icon}
+                                                {crumb.name}
+                                            </Link>
+                                        </BreadcrumbLink>
+                                    )}
+                                </BreadcrumbItem>
+                                {index < crumbs.length - 1 && <BreadcrumbSeparator />}
+                            </React.Fragment>
+                        ))}
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
+        </div>
+    );
+}

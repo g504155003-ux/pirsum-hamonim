@@ -12,6 +12,7 @@ import TourSpotlight from "@/components/onboarding/TourSpotlight";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import {
   Popover,
   PopoverContent,
@@ -375,7 +376,8 @@ export default function Layout({ children }) {
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
-        <main className="flex-grow">
+        <main className="flex-grow flex flex-col">
+            <AppBreadcrumbs />
             <div className="min-h-full">
               {children}
             </div>
