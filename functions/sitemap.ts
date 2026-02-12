@@ -22,10 +22,12 @@ Deno.serve(async (req) => {
             { path: '/AccessibilityStatement', priority: 0.3, changefreq: 'yearly' },
         ];
 
-        // Fetch Active Businesses
-        // We use service role to make sure we get all of them, though standard user role with proper ACL is fine too.
-        // Assuming public access is allowed for active businesses.
-        const businesses = await base44.entities.Business.filter({ is_active: true }, '-updated_date', 1000);
+        // Fetch Data in Parallel
+        const [businesses, categories, cities] = await Promise.all([
+            base44.entities.Business.filter({ is_active: true }, '-updated_date', 1000),
+            base44.entities.Category.list(),
+            base44.entities.City.list()
+        ]);
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
@@ -37,6 +39,26 @@ Deno.serve(async (req) => {
     <loc>${baseUrl}${page.path}</loc>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
+  </url>`;
+        });
+
+        // Add Categories
+        categories?.forEach(cat => {
+            xml += `
+  <url>
+    <loc>${baseUrl}/Search?category=${encodeURIComponent(cat.name)}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`;
+        });
+
+         // Add Cities
+         cities?.forEach(city => {
+            xml += `
+  <url>
+    <loc>${baseUrl}/Search?city=${encodeURIComponent(city.name)}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>`;
         });
 
