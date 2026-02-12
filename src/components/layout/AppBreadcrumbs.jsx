@@ -55,7 +55,7 @@ export default function AppBreadcrumbs() {
     }, [currentPage, businessId]);
 
     // Don't show on home page
-    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "")) {
+    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home")) {
         return null;
     }
 
