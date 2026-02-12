@@ -1,9 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
-// Helper to process a batch of businesses
+// Helper to process a single business
 async function processBusiness(base44, business) {
     if (business.seo_title && business.seo_description && business.keywords?.length > 0) {
-        return { id: business.id, name: business.name, status: 'skipped (already has SEO)' };
+        return { id: business.id, name: business.name, status: 'skipped' };
     }
 
     try {
@@ -14,7 +14,7 @@ async function processBusiness(base44, business) {
         Business Name: ${business.name}
         Description: ${business.description || ''}
         Categories: ${business.categories?.join(', ') || ''}
-        Location: ${business.address?.city || business.locations?.join(', ') || ''}
+        Location: ${business.addresses?.[0]?.city || business.locations?.join(', ') || ''}
 
         Return a JSON object with:
         1. "seo_title": Catchy title, max 60 chars, includes business name and main keyword.
@@ -37,7 +37,7 @@ async function processBusiness(base44, business) {
             }
         });
 
-        // Parse response if it's a string (though response_json_schema should return object)
+        // Parse response
         const seoData = typeof response === 'string' ? JSON.parse(response) : response;
 
         // Update the business
@@ -55,6 +55,17 @@ async function processBusiness(base44, business) {
     }
 }
 
+// Helper for concurrent processing with limited concurrency
+async function processBatch(base44, businesses, concurrency = 5) {
+    const results = [];
+    for (let i = 0; i < businesses.length; i += concurrency) {
+        const chunk = businesses.slice(i, i + concurrency);
+        const chunkResults = await Promise.all(chunk.map(b => processBusiness(base44, b)));
+        results.push(...chunkResults);
+    }
+    return results;
+}
+
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
@@ -66,22 +77,26 @@ Deno.serve(async (req) => {
         }
 
         // Get payload params
-        let { limit = 5, offset = 0 } = await req.json().catch(() => ({}));
+        let { limit = 50, offset = 0, concurrency = 5 } = await req.json().catch(() => ({}));
         
-        // Fetch businesses (getting a batch to process)
+        // Fetch businesses
+        // Note: Fetching more than limit to ensure we find enough candidates if many are skipped
+        // But for simplicity, let's just stick to the requested limit for now.
         const businesses = await base44.entities.Business.list('-created_date', limit, offset);
 
-        const results = [];
-        
-        for (const business of businesses) {
-            const result = await processBusiness(base44, business);
-            results.push(result);
-        }
+        const processedResults = await processBatch(base44, businesses, concurrency);
+
+        const summary = {
+            total_fetched: businesses.length,
+            updated: processedResults.filter(r => r.status === 'updated').length,
+            skipped: processedResults.filter(r => r.status === 'skipped').length,
+            errors: processedResults.filter(r => r.status === 'error').length
+        };
 
         return Response.json({ 
             success: true, 
-            processed: results.length,
-            results 
+            summary,
+            results: processedResults
         });
 
     } catch (error) {
