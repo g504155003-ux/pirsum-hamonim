@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.11';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 // Helper to process a batch of businesses
 async function processBusiness(base44, business) {
@@ -69,14 +69,10 @@ Deno.serve(async (req) => {
         let { limit = 5, offset = 0 } = await req.json().catch(() => ({}));
         
         // Fetch businesses (getting a batch to process)
-        // Note: list() usually takes sort and limit. We'll grab a chunk.
-        // If we want to process ALL, we'd need a more robust background job, 
-        // but for this implementation we'll allow processing in batches.
         const businesses = await base44.entities.Business.list('-created_date', limit, offset);
 
         const results = [];
         
-        // Process in parallel with a small concurrency limit is safer, but loop is fine for small batches
         for (const business of businesses) {
             const result = await processBusiness(base44, business);
             results.push(result);
