@@ -65,7 +65,6 @@ export default function AppBreadcrumbs() {
     ];
 
     if (currentPage === "Business" && businessName) {
-        crumbs.push({ name: "אינדקס עסקים", path: createPageUrl("Directory") });
         crumbs.push({ name: businessName, isPage: true });
     } else if (currentPage === "Search") {
         crumbs.push({ name: "אינדקס עסקים", path: createPageUrl("Directory") });
