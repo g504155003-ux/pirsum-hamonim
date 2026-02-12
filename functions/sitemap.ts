@@ -1,0 +1,68 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+
+Deno.serve(async (req) => {
+    try {
+        const base44 = createClientFromRequest(req);
+        const url = new URL(req.url);
+        const host = req.headers.get("host") || url.host;
+        const protocol = "https"; 
+        const baseUrl = `${protocol}://${host}`;
+
+        // Static Pages
+        const staticPages = [
+            { path: '/', priority: 1.0, changefreq: 'daily' },
+            { path: '/About', priority: 0.8, changefreq: 'monthly' },
+            { path: '/Contact', priority: 0.8, changefreq: 'monthly' },
+            { path: '/Directory', priority: 0.9, changefreq: 'daily' },
+            { path: '/Search', priority: 0.9, changefreq: 'daily' },
+            { path: '/Favorites', priority: 0.5, changefreq: 'monthly' },
+            { path: '/FAQ', priority: 0.6, changefreq: 'monthly' },
+            { path: '/PrivacyPolicy', priority: 0.3, changefreq: 'yearly' },
+            { path: '/TermsOfService', priority: 0.3, changefreq: 'yearly' },
+            { path: '/AccessibilityStatement', priority: 0.3, changefreq: 'yearly' },
+        ];
+
+        // Fetch Active Businesses
+        // We use service role to make sure we get all of them, though standard user role with proper ACL is fine too.
+        // Assuming public access is allowed for active businesses.
+        const businesses = await base44.entities.Business.filter({ is_active: true }, '-updated_date', 1000);
+
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
+
+        // Add Static Pages
+        staticPages.forEach(page => {
+            xml += `
+  <url>
+    <loc>${baseUrl}${page.path}</loc>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`;
+        });
+
+        // Add Business Pages
+        businesses.forEach(business => {
+            const lastMod = business.updated_date ? new Date(business.updated_date).toISOString() : new Date(business.created_date).toISOString();
+            xml += `
+  <url>
+    <loc>${baseUrl}/Business?id=${business.id}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`;
+        });
+
+        xml += `
+</urlset>`;
+
+        return new Response(xml, {
+            headers: {
+                "Content-Type": "application/xml",
+                "Cache-Control": "public, max-age=3600"
+            }
+        });
+
+    } catch (error) {
+        return Response.json({ error: error.message }, { status: 500 });
+    }
+});
