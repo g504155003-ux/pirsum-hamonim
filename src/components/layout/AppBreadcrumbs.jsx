@@ -34,11 +34,6 @@ export default function AppBreadcrumbs() {
     
     // Path segments (remove empty strings)
     const pathSegments = location.pathname.split('/').filter(Boolean);
-    
-    // Don't show on home page
-    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "")) {
-        return null;
-    }
 
     const currentPage = pathSegments[0]; // Assuming flat structure mostly
     const businessId = searchParams.get('id');
@@ -58,6 +53,11 @@ export default function AppBreadcrumbs() {
             setBusinessName("");
         }
     }, [currentPage, businessId]);
+
+    // Don't show on home page
+    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "")) {
+        return null;
+    }
 
     // Build crumbs
     const crumbs = [
