@@ -139,18 +139,44 @@ export default function SearchPage() {
         if (city) setSelectedCity(city);
     }, [location.search]);
 
+    // Smart Search Query
+    const { data: smartSearchResults, isFetching: isSmartSearching } = useQuery({
+        queryKey: ['smartSearch', searchTerm],
+        queryFn: async () => {
+            if (!searchTerm || searchTerm.length < 2) return null;
+            try {
+                const res = await base44.functions.invoke('smartSearch', { query: searchTerm });
+                return res.data?.results || [];
+            } catch (err) {
+                console.error("Smart search failed", err);
+                return [];
+            }
+        },
+        enabled: !!searchTerm && searchTerm.length >= 2,
+        staleTime: 1000 * 60 * 5,
+        keepPreviousData: true
+    });
+
     // Filter Logic
     useEffect(() => {
         let result = businesses;
 
-        // Search Term
-        if (searchTerm) {
-            const term = searchTerm.toLowerCase();
-            result = result.filter(b => 
-                b.name?.toLowerCase().includes(term) || 
-                b.description?.toLowerCase().includes(term) ||
-                b.categories?.some(c => c.toLowerCase().includes(term))
-            );
+        // Search Term - Use Smart Search results if available, otherwise fallback or empty
+        if (searchTerm && searchTerm.length >= 2) {
+            if (smartSearchResults) {
+                // If we have smart results, use them
+                // We also need to intersect with other filters if applied
+                const smartIds = new Set(smartSearchResults.map(b => b.id));
+                result = result.filter(b => smartIds.has(b.id));
+            } else {
+                // Fallback client side while loading or if failed
+                const term = searchTerm.toLowerCase();
+                result = result.filter(b => 
+                    b.name?.toLowerCase().includes(term) || 
+                    b.description?.toLowerCase().includes(term) ||
+                    b.categories?.some(c => c.toLowerCase().includes(term))
+                );
+            }
         }
 
         // Category
