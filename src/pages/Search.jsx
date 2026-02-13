@@ -116,7 +116,7 @@ export default function SearchPage() {
         staleTime: 1000 * 60 * 60,
     });
 
-    const isLoading = isBusinessesLoading || isRecsLoading;
+    const isLoading = isBusinessesLoading || isRecsLoading || (searchTerm && isSmartSearching);
 
     // Process Recommendations
     const recommendationCounts = useMemo(() => {
