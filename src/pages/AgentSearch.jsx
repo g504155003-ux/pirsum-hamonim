@@ -65,25 +65,25 @@ export default function AgentSearchPage() {
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 min-h-[calc(100vh-80px)] flex flex-col gap-4">
-            <div className="text-center space-y-2 mb-4">
+            <div className="space-y-2 mb-4 text-right">
                 <div className="inline-flex items-center justify-center p-3 bg-teal-100 rounded-full mb-2">
                     <Bot className="w-8 h-8 text-teal-600" />
                 </div>
                 <h1 className="text-3xl font-bold text-slate-900">העוזר החכם</h1>
-                <p className="text-slate-500 max-w-lg mx-auto">
+                <p className="text-slate-500 max-w-lg">
                     התייעץ עם ה-AI שלנו כדי למצוא עסקים, בעלי מקצוע ושירותים בהתאמה אישית מלאה.
                 </p>
             </div>
 
             <Card className="flex-grow flex flex-col overflow-hidden shadow-lg border-slate-200 bg-white/50 backdrop-blur-sm">
-                <ScrollArea className="flex-grow p-4 md:p-6 h-[500px]">
+                <ScrollArea className="flex-grow p-4 md:p-6 h-[500px]" dir="rtl">
                     <div className="space-y-6">
                         {messages.map((msg, idx) => (
                             <motion.div 
                                 key={idx}
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+                                className={`flex gap-4 ${msg.role === 'user' ? 'flex-row' : 'flex-row-reverse'}`}
                             >
                                 <Avatar className={`w-10 h-10 border ${msg.role === 'assistant' ? 'bg-teal-50 border-teal-100' : 'bg-slate-100 border-slate-200'}`}>
                                     {msg.role === 'assistant' ? (
@@ -93,7 +93,7 @@ export default function AgentSearchPage() {
                                     )}
                                 </Avatar>
                                 
-                                <div className={`flex flex-col gap-2 max-w-[85%] ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+                                <div className={`flex flex-col gap-2 max-w-[85%] ${msg.role === 'user' ? 'items-start' : 'items-end'}`}>
                                     <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed whitespace-pre-wrap ${
                                         msg.role === 'user' 
                                             ? 'bg-slate-800 text-white rounded-tr-sm' 
