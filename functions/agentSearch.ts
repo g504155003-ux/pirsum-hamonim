@@ -1,0 +1,81 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+
+Deno.serve(async (req) => {
+    try {
+        const base44 = createClientFromRequest(req);
+        const { messages } = await req.json();
+
+        if (!messages || !Array.isArray(messages) || messages.length === 0) {
+            return Response.json({ error: "Messages array is required" }, { status: 400 });
+        }
+
+        const lastUserMessage = messages[messages.length - 1].content;
+
+        // 1. Search for relevant businesses using smartSearch
+        // We invoke the existing function internally
+        const searchResponse = await base44.functions.invoke('smartSearch', { query: lastUserMessage });
+        const searchResults = searchResponse.data?.results || [];
+
+        // 2. Format context from search results
+        let businessesContext = "";
+        if (searchResults.length > 0) {
+            businessesContext = "Found the following relevant businesses:\n\n";
+            searchResults.slice(0, 5).forEach((b, i) => { // Top 5 results for context
+                businessesContext += `${i + 1}. **${b.name}**\n`;
+                businessesContext += `   Description: ${b.description || 'N/A'}\n`;
+                businessesContext += `   Categories: ${b.categories?.join(', ') || 'N/A'}\n`;
+                businessesContext += `   Location: ${b.locations?.join(', ') || 'N/A'}\n`;
+                businessesContext += `   Phone: ${b.phone_numbers?.map(p => p.number).join(', ') || 'N/A'}\n`;
+                businessesContext += `   ID: ${b.id}\n\n`;
+            });
+        } else {
+            businessesContext = "No specific businesses found matching the query directly in the index.\n";
+        }
+
+        // 3. Construct Prompt
+        // We'll include the conversation history in a simplified format
+        const historyText = messages.slice(-6, -1).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
+
+        const prompt = `
+            You are a helpful and knowledgeable AI assistant for a business directory in the Orthodox Jewish community in Israel.
+            
+            Current User Question: "${lastUserMessage}"
+            
+            CONTEXT FROM DATABASE (Search Results):
+            ${businessesContext}
+            
+            PREVIOUS CONVERSATION:
+            ${historyText}
+            
+            INSTRUCTIONS:
+            1. Answer the user's question based PRIMARILY on the "CONTEXT FROM DATABASE".
+            2. If relevant businesses are listed, recommend them explicitly. Mention their names and why they fit.
+            3. If no businesses are found, apologize politely and suggest broader search terms or categories.
+            4. Be friendly, professional, and concise.
+            5. Reply in HEBREW (unless the user asks in English).
+            6. Do not invent businesses that are not in the context.
+            
+            Provide your response in markdown format.
+        `;
+
+        // 4. Call LLM
+        const llmRes = await base44.integrations.Core.InvokeLLM({
+            prompt: prompt
+        });
+
+        // 5. Return response
+        // InvokeLLM returns a string directly if no schema is provided, or an object if schema is provided. 
+        // Based on docs: "If response_json_schema is specified... returns a dict... otherwise returns a string."
+        // We didn't specify schema, so llmRes is the string response.
+
+        return Response.json({ 
+            role: "assistant", 
+            content: llmRes,
+            related_businesses: searchResults.slice(0, 5) // Return raw data for UI to display cards if needed
+        });
+
+    } catch (error) {
+        console.error('Agent search error:', error);
+        return Response.json({ error: error.message }, { status: 500 });
+    }
+});

@@ -167,6 +167,7 @@ export default function Layout({ children }) {
 
     const navItems = [
       { name: "עמוד הבית", path: createPageUrl("Home") },
+      { name: "העוזר החכם", path: createPageUrl("AgentSearch") },
       { name: "אודות", path: createPageUrl("About") },
       { name: "צור קשר", path: createPageUrl("Contact") },
     ];
