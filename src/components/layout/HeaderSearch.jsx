@@ -67,8 +67,11 @@ export default function HeaderSearch() {
         }).slice(0, 8);
         
         setResults(filtered);
-        if (filtered.length > 0) {
+        // Open if we have results OR if query is long enough for smart search
+        if (filtered.length > 0 || query.length >= 3) {
             setIsOpen(true);
+        } else {
+            setIsOpen(false);
         }
     }, [query, allBusinesses]);
 
