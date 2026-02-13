@@ -166,10 +166,9 @@ export default function SearchPage() {
         // Search Term - Use Smart Search results if available, otherwise fallback or empty
         if (searchTerm && searchTerm.length >= 2) {
             if (smartSearchResults) {
-                // If we have smart results, use them
-                // We also need to intersect with other filters if applied
-                const smartIds = new Set(smartSearchResults.map(b => b.id));
-                result = result.filter(b => smartIds.has(b.id));
+                // Use smart search results directly as they are sorted by relevance
+                // and contain the full business objects (hydrated in backend)
+                result = smartSearchResults;
             } else {
                 // Fallback client side while loading or if failed
                 const term = searchTerm.toLowerCase();
