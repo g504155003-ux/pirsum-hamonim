@@ -102,7 +102,7 @@ export default function HeaderSearch() {
             </form>
 
             <AnimatePresence>
-                {isOpen && (results.length > 0 || isLoading) && (
+                {isOpen && (
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -115,37 +115,59 @@ export default function HeaderSearch() {
                             </div>
                         ) : (
                             <div className="py-2">
-                                {results.map((business) => (
-                                    <div
-                                        key={business.id}
-                                        onClick={() => {
-                                            navigate(`${createPageUrl("Business")}?id=${business.id}`);
-                                            setIsOpen(false);
-                                            setQuery('');
-                                        }}
-                                        className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
-                                    >
-                                        <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0 text-teal-600">
-                                            {business.image_urls?.[0] ? (
-                                                <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
-                                            ) : (
-                                                <Building2 className="w-4 h-4" />
-                                            )}
+                                {results.length > 0 ? (
+                                    <>
+                                        {results.map((business) => (
+                                            <div
+                                                key={business.id}
+                                                onClick={() => {
+                                                    navigate(`${createPageUrl("Business")}?id=${business.id}`);
+                                                    setIsOpen(false);
+                                                    setQuery('');
+                                                }}
+                                                className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
+                                            >
+                                                <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0 text-teal-600">
+                                                    {business.image_urls?.[0] ? (
+                                                        <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
+                                                    ) : (
+                                                        <Building2 className="w-4 h-4" />
+                                                    )}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
+                                                    <div className="text-xs text-slate-500 truncate flex items-center gap-1">
+                                                        {business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div 
+                                            onClick={handleSearch}
+                                            className="px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
+                                        >
+                                            צפה בכל התוצאות
                                         </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
-                                            <div className="text-xs text-slate-500 truncate flex items-center gap-1">
-                                                {business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}
+                                    </>
+                                ) : (
+                                    query.length >= 2 && (
+                                        <div 
+                                            onClick={handleSearch}
+                                            className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors"
+                                        >
+                                            <div className="text-sm font-medium text-slate-700 mb-1">
+                                                לא נמצאו תוצאות ישירות ל-"{query}"
+                                            </div>
+                                            <div className="flex items-center justify-center gap-2 text-teal-600 text-sm font-bold bg-teal-50 py-2 px-4 rounded-full mx-auto w-fit">
+                                                <Search className="w-4 h-4" />
+                                                לחץ לחיפוש חכם 🤖
+                                            </div>
+                                            <div className="text-[10px] text-slate-400 mt-2">
+                                                נחפש גם בתיאורים, מסמכים ואתרי העסקים
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
-                                <div 
-                                    onClick={handleSearch}
-                                    className="px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
-                                >
-                                    צפה בכל התוצאות
-                                </div>
+                                    )
+                                )}
                             </div>
                         )}
                     </motion.div>
