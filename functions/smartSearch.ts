@@ -17,10 +17,16 @@ Deno.serve(async (req) => {
                     You are a search assistant for a directory of businesses (Orthodox Jewish community in Israel).
                     The user is searching for: "${query}".
                     
-                    Analyze the intent and extract 5-10 relevant keywords and synonyms in Hebrew.
+                    Analyze the intent and extract 10-20 relevant keywords and synonyms in Hebrew.
+                    
+                    CRITICAL INSTRUCTIONS:
+                    1. If the user searches for a specific task or service (e.g., "Capital Declaration", "Renovation"), YOU MUST include the PROFESSIONALS who perform it (e.g., "Tax Consultant", "Accountant", "Contractor").
+                    2. If the user searches for a problem, include the solution providers.
+                    
                     Include:
-                    - Specific product names (e.g. if searching for "event", include "catering", "hall", "equipment")
-                    - Related categories
+                    - Professionals and Job Titles (e.g., "Tax Consultant", "CPA", "Bookkeeper" for "Tax Return")
+                    - Related business categories
+                    - Synonyms and related terms
                     - The original terms
                     
                     Return ONLY a JSON object: { "keywords": ["word1", "word2", ...] }
