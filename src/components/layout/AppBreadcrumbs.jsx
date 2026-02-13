@@ -64,11 +64,11 @@ export default function AppBreadcrumbs() {
         { name: "דף הבית", path: createPageUrl("Home"), icon: <Home className="w-4 h-4 ml-1" /> }
     ];
 
-    if (currentPage === "Business" && businessName) {
-        crumbs.push({ name: businessName, isPage: true });
+    if (currentPage === "Business") {
+        if (businessName) {
+            crumbs.push({ name: businessName, isPage: true });
+        }
     } else if (currentPage === "Search") {
-        crumbs.push({ name: "אינדקס עסקים", path: createPageUrl("Directory") });
-        
         let label = "חיפוש";
         if (category) label = `${category}`;
         else if (city && city !== 'all') label = `${city}`;
