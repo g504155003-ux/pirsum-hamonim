@@ -7,6 +7,7 @@ import {
     Search, Filter, MapPin, Star, LayoutGrid, List as ListIcon, 
     ChevronDown, X, Loader2 
 } from 'lucide-react';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -389,7 +390,10 @@ export default function SearchPage() {
             {/* Results */}
             <main className="container mx-auto px-4 py-8">
                 {isLoading ? (
-                    <div className="min-h-[50vh]"></div>
+                    <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 text-center">
+                        <LoadingSpinner size="lg" className="text-teal-600" />
+                        <p className="text-lg text-slate-600 font-medium animate-pulse">מחפשים לכם את העסק המתאים....</p>
+                    </div>
                 ) : (
                     <>
                         <div className="mb-6 text-slate-500">
