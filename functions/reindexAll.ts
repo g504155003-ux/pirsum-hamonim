@@ -1,34 +1,121 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import * as cheerio from 'npm:cheerio@1.0.0-rc.12';
+import pdf from 'npm:pdf-parse@1.1.1';
+import { Buffer } from "node:buffer";
+
+// Helper function to process a single business (copied logic)
+async function indexBusiness(base44, business) {
+    try {
+        let contentParts = [];
+        
+        // 2. Add Basic Info
+        contentParts.push(business.name || '');
+        contentParts.push(business.description || '');
+        contentParts.push(business.detailed_description || ''); 
+        if (business.categories) contentParts.push(business.categories.join(' '));
+        if (business.locations) contentParts.push(business.locations.join(' '));
+
+        // 3. Scrape Website
+        if (business.website_url) {
+            try {
+                let url = business.website_url;
+                if (!url.startsWith('http')) url = 'https://' + url;
+
+                const response = await fetch(url, {
+                    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Base44Bot/1.0)' },
+                    signal: AbortSignal.timeout(5000) 
+                });
+                
+                if (response.ok) {
+                    const html = await response.text();
+                    const $ = cheerio.load(html);
+                    $('script, style, nav, footer, header').remove();
+                    const text = $('body').text().replace(/\s+/g, ' ').trim();
+                    contentParts.push(text.substring(0, 5000));
+                }
+            } catch (err) {
+                console.warn(`Failed to scrape website for business ${business.id}:`, err.message);
+            }
+        }
+
+        // 4. Parse PDFs
+        if (business.pdf_files && business.pdf_files.length > 0) {
+            for (const file of business.pdf_files) {
+                try {
+                    if (!file.url) continue;
+                    const response = await fetch(file.url);
+                    if (!response.ok) continue;
+
+                    const arrayBuffer = await response.arrayBuffer();
+                    const buffer = Buffer.from(arrayBuffer);
+                    
+                    const data = await pdf(buffer);
+                    if (data.text) {
+                        contentParts.push(data.text.replace(/\s+/g, ' ').trim().substring(0, 5000));
+                    }
+                } catch (err) {
+                    console.warn(`Failed to parse PDF for business ${business.id}:`, err.message);
+                }
+            }
+        }
+
+        // 5. Clean and Combine
+        const fullContent = contentParts
+            .join(' ')
+            .replace(/<[^>]*>/g, ' ') 
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+
+        // 6. Update/Create Index
+        const existingIndex = await base44.entities.BusinessSearchIndex.filter({ business_id: business.id });
+        
+        if (existingIndex && existingIndex.length > 0) {
+            await base44.entities.BusinessSearchIndex.update(existingIndex[0].id, {
+                content: fullContent,
+                last_indexed: new Date().toISOString()
+            });
+        } else {
+            await base44.entities.BusinessSearchIndex.create({
+                business_id: business.id,
+                content: fullContent,
+                last_indexed: new Date().toISOString()
+            });
+        }
+        
+        return { success: true, length: fullContent.length };
+
+    } catch (err) {
+        console.error(`Indexing logic failed for ${business.id}:`, err);
+        throw err;
+    }
+}
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        // Fetch all active businesses
-        // We use filter with limit 1000 to get as many as possible
+        // Use service role to bypass potential RLS or permission issues if running as admin task
+        // But createClientFromRequest uses user token. 
+        // We can use base44.asServiceRole if available and needed.
+        // For now, standard client should work if the user has permissions. 
+        // If run via test_backend_function, it might be a test user. 
+        // Let's assume standard client is fine for now, if not we switch to service role.
+
         const businesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
-        
         console.log(`Found ${businesses.length} active businesses to reindex.`);
 
         const results = [];
         
-        // Process sequentially to avoid rate limits / overwhelming the system
         for (const business of businesses) {
             console.log(`Indexing ${business.name} (${business.id})...`);
             try {
-                // Invoke the indexing function for this business
-                // Using fire-and-forget might be faster but we want to know if it succeeds.
-                // However, to prevent timeout of THIS function, maybe we should just trigger them?
-                // But invoke awaits the response. 
-                // Let's await to be safe and report results.
-                
-                const res = await base44.functions.invoke('indexBusinessContent', { business_id: business.id });
-                
+                const res = await indexBusiness(base44, business);
                 results.push({ 
                     id: business.id, 
                     name: business.name, 
                     success: true,
-                    details: res.data 
+                    details: res 
                 });
             } catch (err) {
                 console.error(`Failed to index ${business.id}:`, err);
