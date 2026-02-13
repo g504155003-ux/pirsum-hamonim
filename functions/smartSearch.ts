@@ -14,22 +14,22 @@ Deno.serve(async (req) => {
         try {
             const llmRes = await base44.integrations.Core.InvokeLLM({
                 prompt: `
-                    You are a search assistant for a directory of businesses (Orthodox Jewish community in Israel).
-                    The user is searching for: "${query}".
-                    
-                    Analyze the intent and extract 10-20 relevant keywords and synonyms in Hebrew.
-                    
-                    CRITICAL INSTRUCTIONS:
-                    1. If the user searches for a specific task or service (e.g., "Capital Declaration", "Renovation"), YOU MUST include the PROFESSIONALS who perform it (e.g., "Tax Consultant", "Accountant", "Contractor").
-                    2. If the user searches for a problem, include the solution providers.
-                    
-                    Include:
-                    - Professionals and Job Titles (e.g., "Tax Consultant", "CPA", "Bookkeeper" for "Tax Return")
-                    - Related business categories
-                    - Synonyms and related terms
-                    - The original terms
-                    
-                    Return ONLY a JSON object: { "keywords": ["word1", "word2", ...] }
+                    You are a smart search engine for a business directory in Israel (Ultra-Orthodox community).
+                    User Query: "${query}"
+
+                    GOAL: Generate 20-30 Hebrew search keywords to find ALL relevant businesses, even if the user uses different terminology.
+
+                    STRATEGY:
+                    1.  **Morphology & Stemming (CRITICAL)**: For every word, generate ALL its variations. 
+                        *   Example: "עריכת" -> "עריכה", "עורך", "עורכת", "לערוך".
+                        *   Example: "ספר" -> "ספרים", "בספר", "לספר".
+                    2.  **Related Services & Professionals**: 
+                        *   "עריכת ספר" (Edit book) -> MUST include "עימוד" (Layout), "עיצוב כריכה" (Cover design), "הוצאה לאור" (Publishing), "הדפסה" (Printing), "הגהה" (Proofreading).
+                        *   "שיפוץ" (Renovation) -> "קבלן", "אינסטלטור", "חשמלאי", "צבע".
+                    3.  **Synonyms**: "כתיבה" <-> "תוכן", "קופירייטינג".
+                    4.  **Community Specifics**: Use terms common in the Haredi sector (e.g., "מכון", "גמ״ח" if relevant).
+
+                    Output strictly JSON: { "keywords": ["word1", "word2", ...] }
                 `,
                 response_json_schema: {
                     type: "object",
@@ -40,7 +40,9 @@ Deno.serve(async (req) => {
             });
             
             if (llmRes && llmRes.keywords) {
-                keywords = [...new Set([...keywords, ...llmRes.keywords])];
+                // Filter out very short words (less than 2 chars) unless they are the exact query
+                const filteredKw = llmRes.keywords.filter(k => k.length > 1 || k === query);
+                keywords = [...new Set([...keywords, ...filteredKw])];
             }
         } catch (e) {
             console.warn("LLM expansion failed, using raw query", e);
