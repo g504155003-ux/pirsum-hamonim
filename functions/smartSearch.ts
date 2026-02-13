@@ -13,21 +13,29 @@ Deno.serve(async (req) => {
         // 1. LLM Expansion (Smart Understanding)
         let expandedTerms = [query];
         
+        // Add individual words from query to ensure partial matches (e.g. "עריכת ספר" -> "עריכת", "ספר")
+        const individualWords = query.split(/\s+/).filter(w => w.length > 1);
+        expandedTerms = [...expandedTerms, ...individualWords];
+
         try {
             const llmRes = await base44.integrations.Core.InvokeLLM({
                 prompt: `
-                    You are a search intelligence engine for a business directory (Orthodox Jewish community in Israel).
+                    You are a highly intelligent search engine for a Hebrew business directory.
                     User Query: "${query}"
                     
-                    Tasks:
-                    1. Correct typos (Hebrew/English).
-                    2. Identify the core intent (e.g. "small business consulting" -> "Business Consultant", "Accountant").
-                    3. Generate a list of 5-10 specific search terms (keywords, profession names, synonyms).
+                    Your Goal: Expand the query to match relevant businesses even if exact words are missing.
+                    
+                    Instructions:
+                    1. **Analyze Intent**: What service/product is the user looking for?
+                    2. **Map Action to Professional**: 
+                       - "עריכת ספר" (Editing a book) -> "עימוד" (Layout), "הוצאה לאור" (Publishing), "גרפיקה" (Graphics), "הקלדה" (Typing).
+                       - "שיפוץ" (Renovation) -> "קבלן" (Contractor), "אינסטלטור" (Plumber).
+                    3. **Synonyms & Related**: Include singular/plural, related verbs/nouns in Hebrew.
                     
                     Return JSON:
                     {
-                        "corrected_query": "string (fixed typo)",
-                        "search_terms": ["term1", "term2", ...]
+                        "corrected_query": "string (if typo found)",
+                        "search_terms": ["term1", "term2", "term3", "term4", "term5", ...]
                     }
                 `,
                 response_json_schema: {
@@ -63,7 +71,7 @@ Deno.serve(async (req) => {
         const fuseOptions = {
             includeScore: true,
             keys: ['content', 'keywords'],
-            threshold: 0.3, // Allows fuzzy matching (0.0 = exact, 1.0 = match anything)
+            threshold: 0.4, // Allows fuzzy matching (0.0 = exact, 1.0 = match anything)
             ignoreLocation: true,
             useExtendedSearch: true
         };
