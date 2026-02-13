@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import Fuse from 'npm:fuse.js@7.0.0';
 
 Deno.serve(async (req) => {
     try {
@@ -10,97 +11,91 @@ Deno.serve(async (req) => {
         }
 
         // 1. LLM Expansion (Smart Understanding)
-        let keywords = [query];
+        let expandedTerms = [query];
+        
         try {
             const llmRes = await base44.integrations.Core.InvokeLLM({
                 prompt: `
-                    You are a search assistant for a directory of businesses (Orthodox Jewish community in Israel).
-                    The user is searching for: "${query}".
+                    You are a search intelligence engine for a business directory (Orthodox Jewish community in Israel).
+                    User Query: "${query}"
                     
-                    Analyze the intent and extract 10-20 relevant keywords and synonyms in Hebrew.
+                    Tasks:
+                    1. Correct typos (Hebrew/English).
+                    2. Identify the core intent (e.g. "small business consulting" -> "Business Consultant", "Accountant").
+                    3. Generate a list of 5-10 specific search terms (keywords, profession names, synonyms).
                     
-                    CRITICAL INSTRUCTIONS:
-                    1. If the user searches for a specific task or service (e.g., "Capital Declaration", "Renovation"), YOU MUST include the PROFESSIONALS who perform it (e.g., "Tax Consultant", "Accountant", "Contractor").
-                    2. If the user searches for a problem, include the solution providers.
-                    
-                    Include:
-                    - Professionals and Job Titles (e.g., "Tax Consultant", "CPA", "Bookkeeper" for "Tax Return")
-                    - Related business categories
-                    - Synonyms and related terms
-                    - The original terms
-                    
-                    Return ONLY a JSON object: { "keywords": ["word1", "word2", ...] }
+                    Return JSON:
+                    {
+                        "corrected_query": "string (fixed typo)",
+                        "search_terms": ["term1", "term2", ...]
+                    }
                 `,
                 response_json_schema: {
                     type: "object",
                     properties: {
-                        keywords: { type: "array", items: { type: "string" } }
+                        corrected_query: { type: "string" },
+                        search_terms: { type: "array", items: { type: "string" } }
                     }
                 }
             });
             
-            if (llmRes && llmRes.keywords) {
-                keywords = [...new Set([...keywords, ...llmRes.keywords])];
+            if (llmRes) {
+                 if (llmRes.corrected_query) expandedTerms.push(llmRes.corrected_query);
+                 if (llmRes.search_terms) expandedTerms = [...expandedTerms, ...llmRes.search_terms];
             }
         } catch (e) {
-            console.warn("LLM expansion failed, using raw query", e);
+            console.warn("LLM expansion failed", e);
         }
 
-        console.log("Search Keywords:", keywords);
+        // Remove duplicates and empty strings
+        expandedTerms = [...new Set(expandedTerms.map(t => t.trim()).filter(Boolean))];
+        console.log("Search Terms:", expandedTerms);
 
         // 2. Fetch Index
-        // Note: For larger datasets, this should be paginated or use a real search engine.
-        // For < 1000 businesses, fetching all text is acceptable (~2-5MB).
+        // Fetching top 1000 records
         const indices = await base44.entities.BusinessSearchIndex.filter({}, undefined, 1000);
         
-        // 3. Score
-        const scored = indices.map(idx => {
-            let score = 0;
-            const content = (idx.content || '').toLowerCase();
-            
-            keywords.forEach(kw => {
-                const term = kw.toLowerCase().trim();
-                if (!term) return;
-                
-                // Simple occurrence count
-                const matches = content.split(term).length - 1;
-                score += matches;
-                
-                // Bonus for exact query match
-                if (content.includes(query.toLowerCase())) {
-                    score += 5;
-                }
-            });
-            
-            return { business_id: idx.business_id, score };
-        });
-
-        // 4. Filter and Sort
-        const topResults = scored
-            .filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 20); // Top 20
-
-        if (topResults.length === 0) {
-            return Response.json({ results: [], keywords });
+        if (!indices || indices.length === 0) {
+             return Response.json({ results: [], keywords: expandedTerms });
         }
 
-        // 5. Hydrate Business Data
-        // We can't filter by array of IDs efficiently in one call if the list is long, 
-        // but for 20 items we can fetch all or filter with a loop?
-        // Base44 filter doesn't support "in" operator easily in all versions.
-        // Safest is to fetch all active businesses (cached in frontend usually, but here we are backend)
-        // OR make 20 calls (slower)
-        // OR fetch all active businesses and filter in memory.
+        // 3. Fuzzy Search with Fuse.js
+        const fuseOptions = {
+            includeScore: true,
+            keys: ['content', 'keywords'],
+            threshold: 0.3, // Allows fuzzy matching (0.0 = exact, 1.0 = match anything)
+            ignoreLocation: true,
+            useExtendedSearch: true
+        };
+
+        const fuse = new Fuse(indices, fuseOptions);
+
+        // Search for any of the expanded terms using OR logic
+        // "term1 | term2 | term3"
+        const fuseQueryString = expandedTerms.join(" | ");
         
+        let searchResults = fuse.search(fuseQueryString);
+
+        // 4. Hydrate and Sort
+        // searchResults is [{ item, score }] where lower score is better
+        const topHits = searchResults.slice(0, 20);
+
+        if (topHits.length === 0) {
+            return Response.json({ results: [], keywords: expandedTerms });
+        }
+
         const allBusinesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
         const businessMap = new Map(allBusinesses.map(b => [b.id, b]));
         
-        const finalResults = topResults
-            .map(item => businessMap.get(item.business_id))
-            .filter(Boolean); // Remove if not found/inactive
+        const finalResults = topHits
+            .map(hit => {
+                const business = businessMap.get(hit.item.business_id);
+                // Return business with score for potential debugging/sorting
+                return business ? { ...business, searchScore: hit.score } : null;
+            })
+            .filter(Boolean);
 
-        return Response.json({ results: finalResults, keywords });
+        return Response.json({ results: finalResults, keywords: expandedTerms });
 
     } catch (error) {
         console.error('Smart search error:', error);
