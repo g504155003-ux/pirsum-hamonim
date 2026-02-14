@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, Sparkles } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
@@ -167,7 +167,6 @@ export default function Layout({ children }) {
 
     const navItems = [
       { name: "עמוד הבית", path: createPageUrl("Home") },
-      { name: "העוזר החכם", path: createPageUrl("AgentSearch") },
       { name: "אודות", path: createPageUrl("About") },
       { name: "צור קשר", path: createPageUrl("Contact") },
     ];
@@ -246,7 +245,18 @@ export default function Layout({ children }) {
             </div>
 
             {/* Desktop Nav */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-4 order-2 flex-shrink-0">
+              <Link to={createPageUrl("AgentSearch")}>
+                  <Button 
+                    variant="outline" 
+                    className="border-teal-200 bg-teal-50/50 text-teal-700 hover:bg-teal-100 hover:text-teal-800 hover:border-teal-300 gap-2 shadow-sm group transition-all duration-300"
+                  >
+                      <div className="bg-teal-100 p-1 rounded-md group-hover:scale-110 transition-transform">
+                        <Bot className="w-4 h-4 text-teal-600" />
+                      </div>
+                      <span className="font-bold">העוזר החכם</span>
+                  </Button>
+              </Link>
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
