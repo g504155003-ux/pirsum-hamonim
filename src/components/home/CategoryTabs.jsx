@@ -193,22 +193,7 @@ export default function CategoryTabs({
 
                     {/* Filters Group */}
                     <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center">
-                        
-                        <Button 
-                            variant={sortBy === 'grouped_categories' ? "default" : "outline"}
-                            onClick={() => {
-                                if (sortBy === 'grouped_categories') {
-                                    onSortChange('recommended');
-                                } else {
-                                    onSelectCategory([]);
-                                    onSelectCity([]);
-                                    onSortChange('grouped_categories');
-                                }
-                            }}
-                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
-                        >
-                            {sortBy === 'grouped_categories' ? 'כל העסקים' : 'קטגוריות'}
-                        </Button>
+
 
                         {/* Category MultiSelect */}
                         <div className="w-[200px] shrink-0">
@@ -259,6 +244,22 @@ export default function CategoryTabs({
                                 <SelectItem value="grouped_categories">לפי קטגוריות</SelectItem>
                             </SelectContent>
                         </Select>
+
+                        <Button 
+                            variant={sortBy === 'grouped_categories' ? "default" : "outline"}
+                            onClick={() => {
+                                if (sortBy === 'grouped_categories') {
+                                    onSortChange('recommended');
+                                } else {
+                                    onSelectCategory([]);
+                                    onSelectCity([]);
+                                    onSortChange('grouped_categories');
+                                }
+                            }}
+                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
+                        >
+                            {sortBy === 'grouped_categories' ? 'כל העסקים' : 'קטגוריות'}
+                        </Button>
 
                         {/* Clear Filters Button */}
                         {hasActiveFilters && (
