@@ -247,7 +247,7 @@ export default function HeroSection() {
                                 <p className="text-slate-300">
                                     <span className="text-amber-300 font-bold text-lg">100 העסקים הראשונים - 3 חודשים חינם!</span>
                                     <br />
-                                    <span className="opacity-90">ואח"כ רק ב-13 ₪ לחודש. </span>
+                                    <span className="opacity-90">ואח"כ רק ב-19 ₪ לחודש. </span>
                                     <span className="inline-flex items-center gap-1 text-teal-400 font-bold hover:text-teal-300 underline decoration-teal-400/30 underline-offset-4 transition-colors">
                                         איך זה עובד?
                                     </span>
