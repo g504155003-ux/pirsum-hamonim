@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
@@ -167,7 +167,6 @@ export default function Layout({ children }) {
 
     const navItems = [
       { name: "עמוד הבית", path: createPageUrl("Home") },
-      { name: "העוזר החכם", path: createPageUrl("AgentSearch") },
       { name: "אודות", path: createPageUrl("About") },
       { name: "צור קשר", path: createPageUrl("Contact") },
     ];
@@ -247,6 +246,18 @@ export default function Layout({ children }) {
 
             {/* Desktop Nav */}
             <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
+              <Link to={createPageUrl("AgentSearch")} className="relative group">
+                <div className="bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 p-2.5 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
+                    <Bot className="w-6 h-6" />
+                </div>
+                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-teal-500"></span>
+                </span>
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                  העוזר החכם
+                </div>
+              </Link>
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (
