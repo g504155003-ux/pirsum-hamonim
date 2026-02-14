@@ -201,7 +201,7 @@ export default function HomePage() {
             case 'name':
                 result = [...result].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 break;
-            case 'category':
+            case 'grouped_categories':
                 result = [...result].sort((a, b) => {
                     const catA = a.main_category || (a.categories && a.categories[0]) || '';
                     const catB = b.main_category || (b.categories && b.categories[0]) || '';
@@ -371,7 +371,7 @@ export default function HomePage() {
                             </div>
                             {filteredBusinesses.length > 0 ? (
                                 <>
-                                    {sortBy === 'category' ? (
+                                    {sortBy === 'grouped_categories' ? (
                                         <div className="space-y-12">
                                             {Object.entries(
                                                 filteredBusinesses.reduce((acc, business) => {
