@@ -197,13 +197,17 @@ export default function CategoryTabs({
                         <Button 
                             variant={sortBy === 'grouped_categories' ? "default" : "outline"}
                             onClick={() => {
-                                onSelectCategory([]);
-                                onSelectCity([]);
-                                onSortChange('grouped_categories');
+                                if (sortBy === 'grouped_categories') {
+                                    onSortChange('recommended');
+                                } else {
+                                    onSelectCategory([]);
+                                    onSelectCity([]);
+                                    onSortChange('grouped_categories');
+                                }
                             }}
                             className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
                         >
-                            קטגוריות
+                            {sortBy === 'grouped_categories' ? 'כל העסקים' : 'קטגוריות'}
                         </Button>
 
                         {/* Category MultiSelect */}
