@@ -66,10 +66,12 @@ export default function AgentSearchPage() {
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 min-h-[calc(100vh-80px)] flex flex-col gap-4">
             <div className="space-y-2 mb-4 text-right">
-                <div className="inline-flex items-center justify-center p-3 bg-teal-100 rounded-full mb-2">
-                    <Bot className="w-8 h-8 text-teal-600" />
+                <div className="flex items-center gap-3 mb-2">
+                    <div className="inline-flex items-center justify-center p-3 bg-teal-100 rounded-full">
+                        <Bot className="w-8 h-8 text-teal-600" />
+                    </div>
+                    <h1 className="text-3xl font-bold text-slate-900">העוזר החכם</h1>
                 </div>
-                <h1 className="text-3xl font-bold text-slate-900">העוזר החכם</h1>
                 <p className="text-slate-500 max-w-lg">
                     התייעץ עם ה-AI שלנו כדי למצוא עסקים, בעלי מקצוע ושירותים בהתאמה אישית מלאה.
                 </p>
