@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { 
     Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
     Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
-    CheckCircle2, Navigation, Clock, Send, Eye
+    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw
 } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
@@ -21,6 +21,42 @@ import FavoriteButton from '@/components/FavoriteButton';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 // --- Sub-components ---
+
+const SpecialOfferContent = ({ imageUrl }) => {
+    const [scale, setScale] = useState(1);
+    
+    const handleZoomIn = () => setScale(prev => Math.min(prev + 0.25, 3));
+    const handleZoomOut = () => setScale(prev => Math.max(prev - 0.25, 0.5));
+    const handleReset = () => setScale(1);
+
+    return (
+        <div className="relative flex flex-col items-center justify-center bg-black/50 p-4 rounded-xl overflow-hidden min-h-[50vh] backdrop-blur-sm">
+             {/* Controls */}
+             <div className="absolute top-4 left-4 flex gap-2 z-50">
+                 <Button variant="secondary" size="icon" onClick={handleZoomIn} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="הגדל"><ZoomIn className="w-5 h-5 text-slate-700" /></Button>
+                 <Button variant="secondary" size="icon" onClick={handleZoomOut} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="הקטן"><ZoomOut className="w-5 h-5 text-slate-700" /></Button>
+                 <Button variant="secondary" size="icon" onClick={handleReset} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="אפס גודל"><RotateCcw className="w-5 h-5 text-slate-700" /></Button>
+             </div>
+             
+             <div className="overflow-auto w-full h-full flex items-center justify-center">
+                <img 
+                    src={imageUrl} 
+                    alt="Special Offer" 
+                    style={{ 
+                        transform: `scale(${scale})`, 
+                        transition: 'transform 0.2s ease-out',
+                        transformOrigin: 'center center'
+                    }} 
+                    className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" 
+                />
+             </div>
+             
+             <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none z-50">
+                מבצע מיוחד 🔥
+             </div>
+        </div>
+    );
+};
 
 const ContactForm = ({ businessEmail, businessName, business }) => {
     const [senderName, setSenderName] = useState('');
@@ -604,13 +640,8 @@ export default function BusinessDetails({ business, onBack }) {
                                         </div>
                                     </motion.button>
                                 </DialogTrigger>
-                                <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none shadow-none">
-                                    <div className="relative">
-                                        <img src={effectiveBusiness.temporary_image_url} alt="Special Offer" className="w-full h-auto rounded-2xl shadow-2xl" />
-                                        <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg animate-pulse">
-                                            מבצע מיוחד 🔥
-                                        </div>
-                                    </div>
+                                <DialogContent className="max-w-5xl p-0 overflow-hidden bg-transparent border-none shadow-none">
+                                    <SpecialOfferContent imageUrl={effectiveBusiness.temporary_image_url} />
                                 </DialogContent>
                             </Dialog>
                         )}
