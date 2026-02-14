@@ -87,8 +87,8 @@ Deno.serve(async (req) => {
                     }
                 }
                 
-                // התראה: העסק פג תוקפו
-                if (daysRemaining <= 0 && business.last_warning_type !== 'expired') {
+                // התראה: העסק פג תוקפו (רק כשהימים שליליים - כלומר עבר התאריך)
+                if (daysRemaining < 0 && business.last_warning_type !== 'expired') {
                     const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,

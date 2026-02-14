@@ -50,6 +50,7 @@
 import About from './pages/About';
 import AccessibilityStatement from './pages/AccessibilityStatement';
 import Admin from './pages/Admin';
+import AgentSearch from './pages/AgentSearch';
 import Business from './pages/Business';
 import Contact from './pages/Contact';
 import Dashboard from './pages/Dashboard';
@@ -62,7 +63,6 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import Search from './pages/Search';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
-import AgentSearch from './pages/AgentSearch';
 import __Layout from './Layout.jsx';
 
 
@@ -70,6 +70,7 @@ export const PAGES = {
     "About": About,
     "AccessibilityStatement": AccessibilityStatement,
     "Admin": Admin,
+    "AgentSearch": AgentSearch,
     "Business": Business,
     "Contact": Contact,
     "Dashboard": Dashboard,
@@ -82,7 +83,6 @@ export const PAGES = {
     "Search": Search,
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
-    "AgentSearch": AgentSearch,
 }
 
 export const pagesConfig = {

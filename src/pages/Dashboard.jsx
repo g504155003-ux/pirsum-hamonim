@@ -72,11 +72,20 @@ const StatusBadge = ({ business }) => {
     const monthEnd = addDays(monthStart, 30 + extraDays);
     const daysRemaining = differenceInDays(monthEnd, new Date());
 
-    if (daysRemaining <= 0) {
+    if (daysRemaining < 0) {
         return (
             <div className="flex items-center gap-2 text-red-600 border border-red-200 px-3 py-1 rounded-full text-sm">
                 <span className="w-2 h-2 bg-red-600 rounded-full"></span>
                 לא פעיל
+            </div>
+        );
+    }
+
+    if (daysRemaining === 0) {
+        return (
+            <div className="flex items-center gap-2 text-orange-600 border border-orange-200 px-3 py-1 rounded-full text-sm">
+                <span className="w-2 h-2 bg-orange-600 rounded-full animate-pulse"></span>
+                מסתיים היום
             </div>
         );
     }
