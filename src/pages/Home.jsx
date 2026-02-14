@@ -201,6 +201,13 @@ export default function HomePage() {
             case 'name':
                 result = [...result].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 break;
+            case 'category':
+                result = [...result].sort((a, b) => {
+                    const catA = a.main_category || (a.categories && a.categories[0]) || '';
+                    const catB = b.main_category || (b.categories && b.categories[0]) || '';
+                    return catA.localeCompare(catB, 'he');
+                });
+                break;
             case 'recommended':
             default:
                 result = [...result].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
