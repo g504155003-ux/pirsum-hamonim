@@ -55,6 +55,25 @@ export default function Layout({ children }) {
         }
     }, []);
 
+    // Track Music Campaign
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('utm_source') === 'email' && 
+            params.get('utm_medium') === 'newsletter' && 
+            params.get('utm_campaign') === 'music') {
+            
+            base44.analytics.track({
+                eventName: "music_campaign_visit",
+                properties: {
+                    source: 'email',
+                    medium: 'newsletter',
+                    campaign: 'music',
+                    path: window.location.pathname
+                }
+            });
+        }
+    }, []);
+
     // Clean UTM parameters (User requested logic)
     useEffect(() => {
         // Delay to allow Google Analytics to capture the UTM params first
