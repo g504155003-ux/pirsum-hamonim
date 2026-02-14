@@ -371,31 +371,68 @@ export default function HomePage() {
                             </div>
                             {filteredBusinesses.length > 0 ? (
                                 <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                        {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                           <BusinessCard 
-                                               key={business.id} 
-                                               business={business} 
-                                               recommendationCount={recommendationCounts[business.id] || 0}
-                                               onCategoryClick={(category) => {
-                                                   setSelectedCategories([category]);
-                                                   
-                                                   // Update URL
-                                                   const newUrl = new URL(window.location.href);
-                                                   newUrl.searchParams.set('category', category);
-                                                   window.history.replaceState({}, '', newUrl.toString());
-                                                   
-                                                   setTimeout(() => {
-                                                       document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
-                                                   }, 100);
-                                               }}
-                                           />
-                                        ))}
-                                    </div>
-                                    {filteredBusinesses.length > visibleCount && (
-                                        <div ref={loader} className="flex justify-center mt-12 py-4">
-                                            <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
+                                    {sortBy === 'category' ? (
+                                        <div className="space-y-12">
+                                            {Object.entries(
+                                                filteredBusinesses.reduce((acc, business) => {
+                                                    const cat = business.main_category || (business.categories && business.categories[0]) || 'אחר';
+                                                    if (!acc[cat]) acc[cat] = [];
+                                                    acc[cat].push(business);
+                                                    return acc;
+                                                }, {})
+                                            ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
+                                                <div key={category}>
+                                                    <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                                        {items.map(business => (
+                                                            <BusinessCard 
+                                                                key={business.id} 
+                                                                business={business} 
+                                                                recommendationCount={recommendationCounts[business.id] || 0}
+                                                                onCategoryClick={(cat) => {
+                                                                    setSelectedCategories([cat]);
+                                                                    const newUrl = new URL(window.location.href);
+                                                                    newUrl.searchParams.set('category', cat);
+                                                                    window.history.replaceState({}, '', newUrl.toString());
+                                                                    setTimeout(() => {
+                                                                        document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                                                                    }, 100);
+                                                                }}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
                                         </div>
+                                    ) : (
+                                        <>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                                {filteredBusinesses.slice(0, visibleCount).map(business => (
+                                                   <BusinessCard 
+                                                       key={business.id} 
+                                                       business={business} 
+                                                       recommendationCount={recommendationCounts[business.id] || 0}
+                                                       onCategoryClick={(category) => {
+                                                           setSelectedCategories([category]);
+                                                           
+                                                           // Update URL
+                                                           const newUrl = new URL(window.location.href);
+                                                           newUrl.searchParams.set('category', category);
+                                                           window.history.replaceState({}, '', newUrl.toString());
+                                                           
+                                                           setTimeout(() => {
+                                                               document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                                                           }, 100);
+                                                       }}
+                                                   />
+                                                ))}
+                                            </div>
+                                            {filteredBusinesses.length > visibleCount && (
+                                                <div ref={loader} className="flex justify-center mt-12 py-4">
+                                                    <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
+                                                </div>
+                                            )}
+                                        </>
                                     )}
                                 </>
                             ) : (
