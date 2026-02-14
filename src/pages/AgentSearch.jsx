@@ -83,9 +83,9 @@ export default function AgentSearchPage() {
                                 key={idx}
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className={`flex gap-4 ${msg.role === 'user' ? 'flex-row' : 'flex-row-reverse'}`}
+                                className="flex gap-4 flex-row-reverse"
                             >
-                                <Avatar className={`w-10 h-10 border ${msg.role === 'assistant' ? 'bg-teal-50 border-teal-100' : 'bg-slate-100 border-slate-200'}`}>
+                                <Avatar className={`w-10 h-10 border flex-shrink-0 ${msg.role === 'assistant' ? 'bg-teal-50 border-teal-100' : 'bg-slate-100 border-slate-200'}`}>
                                     {msg.role === 'assistant' ? (
                                         <Bot className="w-6 h-6 text-teal-600 m-auto" />
                                     ) : (
@@ -93,11 +93,11 @@ export default function AgentSearchPage() {
                                     )}
                                 </Avatar>
                                 
-                                <div className={`flex flex-col gap-2 max-w-[85%] min-w-0 ${msg.role === 'user' ? 'items-start' : 'items-end'}`}>
-                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed break-words overflow-hidden w-fit ${
+                                <div className="flex flex-col gap-2 max-w-[85%] min-w-0 items-end">
+                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed break-words w-fit max-w-full ${
                                         msg.role === 'user' 
-                                            ? 'bg-slate-800 text-white rounded-tr-sm' 
-                                            : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm'
+                                            ? 'bg-slate-800 text-white rounded-bl-sm' 
+                                            : 'bg-white border border-slate-100 text-slate-800 rounded-br-sm'
                                     }`}>
                                         <ReactMarkdown 
                                             components={{
