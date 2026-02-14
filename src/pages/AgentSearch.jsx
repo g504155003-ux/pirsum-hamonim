@@ -70,7 +70,7 @@ export default function AgentSearchPage() {
                     <div className="inline-flex items-center justify-center p-3 bg-teal-100 rounded-full">
                         <Bot className="w-8 h-8 text-teal-600" />
                     </div>
-                    <h1 className="text-3xl font-bold text-slate-900">העוזר החכם</h1>
+                    <h1 className="text-3xl font-bold text-slate-900">העוזר ההחכם</h1>
                 </div>
                 <p className="text-slate-500 max-w-lg">
                     התייעץ עם ה-AI שלנו כדי למצוא עסקים, בעלי מקצוע ושירותים בהתאמה אישית מלאה.
