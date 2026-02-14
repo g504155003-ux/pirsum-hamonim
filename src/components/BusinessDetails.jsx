@@ -30,15 +30,21 @@ const SpecialOfferContent = ({ imageUrl }) => {
     const handleReset = () => setScale(1);
 
     return (
-        <div className="relative flex flex-col items-center justify-center bg-black/50 p-4 rounded-xl overflow-hidden min-h-[50vh] backdrop-blur-sm">
-             {/* Controls */}
-             <div className="absolute top-4 left-4 flex gap-2 z-50">
-                 <Button variant="secondary" size="icon" onClick={handleZoomIn} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="הגדל"><ZoomIn className="w-5 h-5 text-slate-700" /></Button>
-                 <Button variant="secondary" size="icon" onClick={handleZoomOut} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="הקטן"><ZoomOut className="w-5 h-5 text-slate-700" /></Button>
-                 <Button variant="secondary" size="icon" onClick={handleReset} className="rounded-full shadow-md bg-white/90 hover:bg-white" title="אפס גודל"><RotateCcw className="w-5 h-5 text-slate-700" /></Button>
+        <div className="relative w-full h-[80vh] flex items-center justify-center bg-black/80 rounded-xl overflow-hidden">
+             {/* Controls - Fixed to top-left of container */}
+             <div className="absolute top-4 left-4 flex gap-2 z-[60]">
+                 <Button variant="secondary" size="icon" onClick={handleZoomIn} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הגדל"><ZoomIn className="w-5 h-5 text-slate-900" /></Button>
+                 <Button variant="secondary" size="icon" onClick={handleZoomOut} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הקטן"><ZoomOut className="w-5 h-5 text-slate-900" /></Button>
+                 <Button variant="secondary" size="icon" onClick={handleReset} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="אפס גודל"><RotateCcw className="w-5 h-5 text-slate-900" /></Button>
              </div>
              
-             <div className="overflow-auto w-full h-full flex items-center justify-center">
+             {/* Badge - Fixed to top-right */}
+             <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none z-[60]">
+                מבצע מיוחד 🔥
+             </div>
+             
+             {/* Scroll container for zoomed image */}
+             <div className="w-full h-full overflow-auto flex items-center justify-center p-4">
                 <img 
                     src={imageUrl} 
                     alt="Special Offer" 
@@ -47,12 +53,8 @@ const SpecialOfferContent = ({ imageUrl }) => {
                         transition: 'transform 0.2s ease-out',
                         transformOrigin: 'center center'
                     }} 
-                    className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" 
+                    className="max-w-full max-h-full object-contain shadow-2xl" 
                 />
-             </div>
-             
-             <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none z-50">
-                מבצע מיוחד 🔥
              </div>
         </div>
     );
