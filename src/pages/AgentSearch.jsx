@@ -93,13 +93,22 @@ export default function AgentSearchPage() {
                                     )}
                                 </Avatar>
                                 
-                                <div className={`flex flex-col gap-2 max-w-[85%] ${msg.role === 'user' ? 'items-start' : 'items-end'}`}>
-                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed whitespace-pre-wrap ${
+                                <div className={`flex flex-col gap-2 max-w-[85%] min-w-0 ${msg.role === 'user' ? 'items-start' : 'items-end'}`}>
+                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed break-words overflow-hidden w-fit ${
                                         msg.role === 'user' 
                                             ? 'bg-slate-800 text-white rounded-tr-sm' 
                                             : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm'
                                     }`}>
-                                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                                        <ReactMarkdown 
+                                            components={{
+                                                p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
+                                                a: ({node, ...props}) => <a className="underline text-teal-500 hover:text-teal-600" {...props} />,
+                                                ul: ({node, ...props}) => <ul className="list-disc mr-4 mb-2" {...props} />,
+                                                ol: ({node, ...props}) => <ol className="list-decimal mr-4 mb-2" {...props} />,
+                                            }}
+                                        >
+                                            {msg.content}
+                                        </ReactMarkdown>
                                     </div>
 
                                     {/* Display Related Businesses Cards if available */}
