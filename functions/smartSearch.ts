@@ -1,4 +1,22 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import { differenceInDays, addDays } from 'npm:date-fns@3.6.0';
+
+const isBusinessActiveSubscription = (business) => {
+    if (!business.is_active) return false;
+    if (!business.current_month_start_date) {
+        return (business.total_recipients_sent || 0) > 0;
+    }
+    const monthStart = new Date(business.current_month_start_date);
+    const savedRecipients = business.saved_recipients_for_next_month || 0;
+    
+    const currentSent = business.current_month_recipients_count || 0;
+    const earnedExtraDays = currentSent >= 7 ? 30 : 0;
+
+    const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
+    const monthEnd = addDays(monthStart, 30 + extraDays);
+    
+    return differenceInDays(monthEnd, new Date()) >= 0;
+};
 
 Deno.serve(async (req) => {
     try {
@@ -96,7 +114,10 @@ Deno.serve(async (req) => {
         // OR fetch all active businesses and filter in memory.
         
         const allBusinesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
-        const businessMap = new Map(allBusinesses.map(b => [b.id, b]));
+        
+        // Filter out expired businesses
+        const activeBusinesses = allBusinesses.filter(isBusinessActiveSubscription);
+        const businessMap = new Map(activeBusinesses.map(b => [b.id, b]));
         
         const finalResults = topResults
             .map(item => businessMap.get(item.business_id))
