@@ -31,6 +31,9 @@ export default function CategoryTabs({
     selectedCategories, 
     selectedCities,
     sortBy,
+    showNewThisWeek,
+    onToggleNewThisWeek,
+    hasNewBusinesses,
     onSelectCategory,
     onSelectCity,
     onSortChange
@@ -109,9 +112,10 @@ export default function CategoryTabs({
         }
     };
 
-    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0;
+    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek;
 
     const clearFilters = () => {
+        if (showNewThisWeek && onToggleNewThisWeek) onToggleNewThisWeek();
         onSelectCategory([]);
         onSelectCity([]);
         setSearchTerm('');
@@ -260,6 +264,21 @@ export default function CategoryTabs({
                         >
                             {sortBy === 'grouped_categories' ? 'כל העסקים' : 'לפי קטגוריות'}
                         </Button>
+
+                        {/* New This Week Button */}
+                        {hasNewBusinesses && (
+                            <Button 
+                                variant={showNewThisWeek ? "default" : "outline"}
+                                onClick={onToggleNewThisWeek}
+                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${
+                                    showNewThisWeek 
+                                        ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-500' 
+                                        : 'bg-white border-amber-300 text-amber-700 hover:bg-amber-50 hover:border-amber-400'
+                                }`}
+                            >
+                                {showNewThisWeek ? 'כל העסקים' : 'חדשים מהשבוע'}
+                            </Button>
+                        )}
 
                         {/* Clear Filters Button */}
                         {hasActiveFilters && (

@@ -107,8 +107,9 @@ export default function HomePage() {
     // Process Data
     const [selectedCities, setSelectedCities] = useState([]);
     const [sortBy, setSortBy] = useState('recommended');
+    const [showNewThisWeek, setShowNewThisWeek] = useState(false);
 
-    const { businesses, recommendationCounts, allCategories, allCities } = useMemo(() => {
+    const { businesses, recommendationCounts, allCategories, allCities, hasNewBusinesses } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
         
@@ -165,11 +166,18 @@ export default function HomePage() {
             }
         });
 
+        // Check for new businesses (last 7 days)
+        const hasNew = validBusinesses.some(b => {
+            if (!b.created_date) return false;
+            return differenceInDays(new Date(), new Date(b.created_date)) <= 7;
+        });
+
         return {
             businesses: validBusinesses,
             recommendationCounts: counts,
             allCategories: Array.from(businessCategories).sort(),
-            allCities: Array.from(businessCities).sort()
+            allCities: Array.from(businessCities).sort(),
+            hasNewBusinesses: hasNew
         };
     }, [activeBusinesses, allRecommendations]);
 
@@ -190,6 +198,14 @@ export default function HomePage() {
                 const hasLocation = business.locations?.some(loc => selectedCities.includes(loc));
                 const hasAddress = business.addresses?.some(a => selectedCities.includes(a.city));
                 return hasLocation || hasAddress;
+            });
+        }
+
+        // Filter New This Week
+        if (showNewThisWeek) {
+            result = result.filter(b => {
+                if (!b.created_date) return false;
+                return differenceInDays(new Date(), new Date(b.created_date)) <= 7;
             });
         }
 
@@ -215,7 +231,7 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCities, sortBy]);
+    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek]);
 
     // Reset visible count when category changes
     useEffect(() => {
@@ -309,6 +325,9 @@ export default function HomePage() {
                 selectedCategories={selectedCategories} 
                 selectedCities={selectedCities}
                 sortBy={sortBy}
+                showNewThisWeek={showNewThisWeek}
+                onToggleNewThisWeek={() => setShowNewThisWeek(prev => !prev)}
+                hasNewBusinesses={hasNewBusinesses}
                 onSelectCategory={(categories) => {
                     setSelectedCategories(categories);
                     
