@@ -237,7 +237,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                         ) : (
                             <>
                                 <h1 style={{ textAlign: 'center', color: '#0f172a', fontSize: '28px', fontWeight: 800, margin: '0 0 16px 0' }}>המלצה חמה בשבילך ✨</h1>
-                                <p style={{ textAlign: 'center', marginBottom: '30px' }}>{business.name} חושב/ת שהעסק הזה בול בשבילך:</p>
+                                <p style={{ textAlign: 'center', marginBottom: '30px' }}>{business.name} חושב/ת שהעסק הזה בדיוק בשבילך:</p>
                                 
                                 <div style={{ 
                                     background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
