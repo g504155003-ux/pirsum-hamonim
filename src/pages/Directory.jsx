@@ -15,6 +15,46 @@ export default function DirectoryPage() {
     const [stats, setStats] = useState({ businesses: 0, reviews: 0 });
     const [isLoading, setIsLoading] = useState(true);
 
+    // SEO Implementation
+    useEffect(() => {
+        document.title = "אינדקס עסקים חרדיים - פרסום המונים | קטלוג עסקים מומלצים";
+        
+        const metaDescription = document.querySelector('meta[name="description"]') || document.createElement('meta');
+        metaDescription.name = "description";
+        metaDescription.content = "אינדקס העסקים המלא של פרסום המונים. מצאו בעלי מקצוע, שירותים ועסקים בקהילה החרדית. חיפוש לפי קטגוריה, עיר או תחום.";
+        document.head.appendChild(metaDescription);
+
+        // Canonical URL
+        let linkCanonical = document.querySelector('link[rel="canonical"]') || document.createElement('link');
+        linkCanonical.rel = 'canonical';
+        linkCanonical.href = window.location.href;
+        document.head.appendChild(linkCanonical);
+
+        // Schema.org
+        const schema = {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "אינדקס עסקים חרדיים",
+            "description": "אינדקס העסקים המלא של פרסום המונים",
+            "url": window.location.href,
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": "פרסום המונים",
+                "url": window.location.origin
+            }
+        };
+
+        let script = document.querySelector('#directory-schema');
+        if (!script) {
+            script = document.createElement('script');
+            script.id = 'directory-schema';
+            script.type = 'application/ld+json';
+            document.head.appendChild(script);
+        }
+        script.text = JSON.stringify(schema);
+
+    }, []);
+
     useEffect(() => {
         const fetchData = async () => {
             try {

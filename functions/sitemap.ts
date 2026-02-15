@@ -65,9 +65,16 @@ Deno.serve(async (req) => {
         // Add Business Pages
         businesses.forEach(business => {
             const lastMod = business.updated_date ? new Date(business.updated_date).toISOString() : new Date(business.created_date).toISOString();
+            
+            let slug = '';
+            if (business.name) {
+                const cleanName = business.name.trim().replace(/\s+/g, '-');
+                slug = `&amp;name=${encodeURIComponent(cleanName)}`;
+            }
+
             xml += `
   <url>
-    <loc>${baseUrl}/Business?id=${business.id}</loc>
+    <loc>${baseUrl}/Business?id=${business.id}${slug}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

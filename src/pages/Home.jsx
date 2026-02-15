@@ -89,6 +89,40 @@ export default function HomePage() {
     const [visibleCount, setVisibleCount] = useState(10);
     const loader = useRef(null);
 
+    // SEO for Home Page
+    useEffect(() => {
+        document.title = "פרסום המונים - הקהילה של העסקים החרדיים | פרסום הדדי";
+        
+        const description = "פלטפורמת הפרסום השיתופית המובילה למגזר החרדי. בעלי עסקים מפרסמים זה את זה ומקבלים חשיפה רחבה. הצטרפו לקהילה עסקית תומכת וצומחת.";
+        
+        // Update Meta Description
+        let metaDescription = document.querySelector('meta[name="description"]');
+        if (!metaDescription) {
+            metaDescription = document.createElement('meta');
+            metaDescription.name = "description";
+            document.head.appendChild(metaDescription);
+        }
+        metaDescription.content = description;
+
+        // Open Graph
+        const setMetaTag = (property, content) => {
+            let tag = document.querySelector(`meta[property="${property}"]`);
+            if (!tag) {
+                tag = document.createElement('meta');
+                tag.setAttribute('property', property);
+                document.head.appendChild(tag);
+            }
+            tag.content = content;
+        };
+
+        setMetaTag('og:title', "פרסום המונים - מפרסמים ומתפרסמים");
+        setMetaTag('og:description', description);
+        setMetaTag('og:type', 'website');
+        setMetaTag('og:url', window.location.origin);
+        setMetaTag('og:image', `${window.location.origin}/og-image.jpg`); // Assuming an OG image exists or will exist
+
+    }, []);
+
     // Fetch Data with React Query
     const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinesses'],

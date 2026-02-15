@@ -327,6 +327,27 @@ export default function BusinessDetails({ business, onBack }) {
         }
         metaDescription.content = description;
 
+        // Keywords
+        if (effectiveBusiness.keywords && effectiveBusiness.keywords.length > 0) {
+            let metaKeywords = document.querySelector('meta[name="keywords"]');
+            if (!metaKeywords) {
+                metaKeywords = document.createElement('meta');
+                metaKeywords.name = "keywords";
+                document.head.appendChild(metaKeywords);
+            }
+            metaKeywords.content = effectiveBusiness.keywords.join(', ');
+        }
+
+        // Canonical URL
+        let linkCanonical = document.querySelector('link[rel="canonical"]');
+        if (!linkCanonical) {
+            linkCanonical = document.createElement('link');
+            linkCanonical.rel = 'canonical';
+            document.head.appendChild(linkCanonical);
+        }
+        linkCanonical.href = window.location.href.split('?')[0] + `?id=${effectiveBusiness.id}&name=${encodeURIComponent(effectiveBusiness.name.trim().replace(/\s+/g, '-'))}`;
+
+
         // 3. Open Graph Tags
         const setMetaTag = (property, content) => {
             let tag = document.querySelector(`meta[property="${property}"]`);
