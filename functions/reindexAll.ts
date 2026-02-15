@@ -34,8 +34,8 @@ Deno.serve(async (req) => {
                     }
 
                     console.log(`Indexing ${business.name} (${business.id})...`);
-                    // Call the indexing function directly
-                    const res = await base44.functions.invoke('indexBusinessContent', { business_id: business.id });
+                    // Call the indexing function directly using service role
+                    const res = await base44.asServiceRole.functions.invoke('indexBusinessContent', { business_id: business.id });
                     return { id: business.id, name: business.name, success: true, details: res.data };
                 } catch (err) {
                     console.error(`Failed to index ${business.id}:`, err);
