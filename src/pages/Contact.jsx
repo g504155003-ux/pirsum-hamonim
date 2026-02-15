@@ -37,22 +37,25 @@ export default function ContactPage() {
                 </div>
             `;
 
-            // שליחה דרך base44 ל-g504155003@gmail.com
-            await SendEmail({
-                to: 'g504155003@gmail.com',
-                subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                body: emailContent,
-                from_name: 'טופס צור קשר (פרסום המונים)'
-            });
+            // שליחה במקביל ל-2 המיילים
+            await Promise.all([
+                // שליחה דרך base44 למנהל
+                SendEmail({
+                    to: 'g504155003@gmail.com',
+                    subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
+                    body: emailContent,
+                    from_name: 'טופס צור קשר (פרסום המונים)'
+                }).catch(err => console.error("Failed to send to manager via SendEmail:", err)),
 
-            // שליחה דרך resend ל-info@pirsum-hamonim.com
-            await sendEmailViaResend({
-                to: 'info@pirsum-hamonim.com',
-                subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                html: emailContent,
-                from_name: 'טופס צור קשר - פרסום המונים',
-                reply_to: formData.email
-            });
+                // שליחה דרך resend ל-info@pirsum-hamonim.com
+                sendEmailViaResend({
+                    to: 'info@pirsum-hamonim.com',
+                    subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
+                    html: emailContent,
+                    from_name: 'טופס צור קשר - פרסום המונים',
+                    reply_to: formData.email
+                }).catch(err => console.error("Failed to send to info via Resend:", err))
+            ]);
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
             setFormData({ name: '', email: '', message: '' });
