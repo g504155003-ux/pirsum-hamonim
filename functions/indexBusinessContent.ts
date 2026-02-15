@@ -6,9 +6,12 @@ import { Buffer } from "node:buffer";
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        const { business_id } = await req.json();
+        const body = await req.json();
+        // Support both direct calls and automation payloads
+        const business_id = body.business_id || body.event?.entity_id || body.data?.id;
 
         if (!business_id) {
+            console.error("Missing business_id in payload:", JSON.stringify(body));
             return Response.json({ error: 'business_id is required' }, { status: 400 });
         }
 
