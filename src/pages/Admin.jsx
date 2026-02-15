@@ -769,7 +769,12 @@ export default function AdminPage() {
     }, [loadBusinesses]);
 
     const sendPendingEmails = async (business, pendingRecipients) => {
-        const businessUrl = `${window.location.origin}${createPageUrl("Home")}?businessId=${business.id}`;
+        const createBusinessSlug = (name) => {
+            if (!name) return 'business';
+            return name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FF\w-]/g, '');
+        };
+        const slug = createBusinessSlug(business.name);
+        const businessUrl = `${window.location.origin}${createPageUrl("Business")}?id=${business.id}&name=${encodeURIComponent(slug)}`;
         const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
         
         for (const email of pendingRecipients) {
@@ -778,67 +783,37 @@ export default function AdminPage() {
                     to: email,
                     subject: `${business.name} - המלצה על עסק מעולה`,
                     html: `
-                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #0f172a;">שלום!</h2>
-                            <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
+                        <h1 style="text-align: center; color: #0f172a; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">המלצה חמה בשבילך ✨</h1>
+                        <p style="text-align: center; margin-bottom: 30px;">${business.name} חושב/ת שהעסק הזה בדיוק בשבילך:</p>
+                        
+                        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 30px; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); position: relative; overflow: hidden; margin-bottom: 30px;">
+                            <div style="position: absolute; top: -20px; left: -20px; width: 100px; height: 100px; background: #14b8a6; opacity: 0.1; border-radius: 50%;"></div>
                             
-                            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
-                                ${businessImage ? `
-                                    <div style="text-align: center; margin-bottom: 20px;">
-                                        <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
-                                    </div>
-                                ` : ''}
-                                <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
-                                <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
-                                ${business.locations && business.locations.length > 0 ? `
-                                    <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
-                                ` : ''}
-                            </div>
-                            
-                            <div style="text-align: center; margin: 32px 0;">
-                                <a href="${businessUrl}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
-                                    לחץ כאן לצפייה בעסק
-                                </a>
-                            </div>
-                            
-                            <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                                <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
-                                <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
-                                    "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
-                                    כל בעל עסק מקדם את הפלטפורמה ל-7 אנשי קשר בחודש, ובתמורה - העסק שלו מופיע באתר ומקבל חשיפה.
-                                </p>
-                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
-                                    <strong>✨ מיזם חדש!</strong> זהו פרויקט חדש שמתחיל עכשיו, ואנחנו שמחים שאתם חלק ממנו.
-                                </p>
-                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
-                                    <strong>אם אתם בעלי עסק:</strong> תוכלו לפרסם את העסק שלכם בחינם (100 העסקים הראשונים) ולקבל חשיפה.
-                                </p>
-                                <div style="text-align: center; margin: 12px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="color: #0d9488; text-decoration: none; font-weight: 800;">
-                                        👉 לחץ כאן להצטרפות לפרסום המונים
-                                    </a>
+                            ${businessImage ? `
+                                <div style="text-align: center; margin-bottom: 20px;">
+                                    <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
                                 </div>
-                                <p style="color: #6b7280; font-size: 14px; margin-top: 12px;">
-                                    <strong>אם אתם צרכנים:</strong> תוכלו למצוא מגוון עסקים חרדיים איכותיים במקום אחד, לגלות שירותים חדשים ולתמוך בעסקים מהקהילה.
-                                </p>
-                                <div style="text-align: center; margin: 12px 0;">
-                                    <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #0d9488; text-decoration: none; font-weight: 800;">
-                                        🏪 לחץ כאן לצפייה בכל העסקים
-                                    </a>
-                                </div>
-                            </div>
+                            ` : ''}
                             
-                            <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
-                                <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
-                                    💬 <strong>רוצה לענות?</strong> לחיצה על כפתור "תשובה" במייל תשלח את התגובה ישירות ל-${business.name}, ולא לצוות "פרסום המונים".
-                                </p>
-                            </div>
-
-                            <p style="color: #9ca3af; font-size: 12px; margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px;">
-                                קיבלת מייל זה כי ${business.name} חשב שזה יעניין אותך. 
-                                אם אינך מעוניין לקבל מיילים נוספים, אנא עדכן את ${business.name}.
-                            </p>
+                            <h2 style="color: white; margin-top: 0; font-size: 26px; border-bottom: 2px solid #14b8a6; display: inline-block; padding-bottom: 10px;">${business.name}</h2>
+                            <p style="font-size: 16px; opacity: 0.9; margin: 20px 0;">${business.description}</p>
+                            
+                            ${business.locations && business.locations.length > 0 ? `
+                                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; font-size: 14px;">📍 ${business.locations.join(', ')}</span>
+                                </div>
+                            ` : ''}
                         </div>
+                        
+                        <div style="text-align: center;">
+                            <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
+                                לפרטים נוספים וצפייה בעסק
+                            </a>
+                        </div>
+                        
+                        <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">
+                            "פרסום המונים" - הקהילה של העסקים החרדיים
+                        </p>
                     `,
                     from_name: business.name,
                     reply_to: business.created_by

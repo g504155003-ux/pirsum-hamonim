@@ -432,7 +432,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         emailSubject = `${business.name} - המלצה על עסק מעולה`;
                         emailBody = `
                             <h1 style="text-align: center; color: #0f172a; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">המלצה חמה בשבילך ✨</h1>
-                            <p style="text-align: center; margin-bottom: 30px;">${business.name} חושב/ת שהעסק הזה בול בשבילך:</p>
+                            <p style="text-align: center; margin-bottom: 30px;">${business.name} חושב/ת שהעסק הזה בדיוק בשבילך:</p>
                             
                             <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 30px; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); position: relative; overflow: hidden; margin-bottom: 30px;">
                                 <div style="position: absolute; top: -20px; left: -20px; width: 100px; height: 100px; background: #14b8a6; opacity: 0.1; border-radius: 50%;"></div>
