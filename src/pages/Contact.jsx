@@ -101,15 +101,7 @@ export default function ContactPage() {
                                         <p className="text-slate-500">info@pirsum-hamonim.com</p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-4 p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                    <div className="bg-teal-50 p-3 rounded-xl">
-                                        <MapPin className="w-6 h-6 text-teal-600" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-slate-900 mb-1">כתובת</h3>
-                                        <p className="text-slate-500">בני ברק, ישראל</p>
-                                    </div>
-                                </div>
+
                             </div>
                         </motion.div>
 
