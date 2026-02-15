@@ -110,7 +110,7 @@ export default function HeroSection() {
 
 
                     <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight relative inline-block">
-                        כל בעלי המקצוע של הקהילה <br className="hidden md:block"/>
+                        כל העסקים ובעלי המקצוע של הקהילה <br className="hidden md:block"/>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-teal-500">
                             במקום אחד
                         </span>
