@@ -121,7 +121,8 @@ export default function HeaderSearch() {
                                             <div
                                                 key={business.id}
                                                 onClick={() => {
-                                                    navigate(`${createPageUrl("Business")}?id=${business.id}`);
+                                                    const queryName = business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : '';
+                                                    navigate(`${createPageUrl("Business")}?id=${business.id}${queryName}`);
                                                     setIsOpen(false);
                                                     setQuery('');
                                                 }}
