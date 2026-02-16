@@ -66,23 +66,56 @@ async function indexBusiness(base44, business) {
             .trim()
             .toLowerCase();
 
+        // 5.5 Generate Keywords using LLM
+        let keywords = [];
+        try {
+            const llmRes = await base44.integrations.Core.InvokeLLM({
+                prompt: `
+                    Analyze the following business content and generate 30-40 Hebrew keywords for a search engine.
+                    Include:
+                    1. Synonyms for the main service (e.g. עיצוב -> גרפיקה, מיתוג, לוגו).
+                    2. Related services (e.g. שיפוץ -> אינסטלציה, חשמל, צבע).
+                    3. Target audience (e.g. נשים, חרדי, עסקים).
+                    4. Variations of the business name.
+                    
+                    Business Name: ${business.name}
+                    Content Sample: ${fullContent.substring(0, 1000)}...
+
+                    Output strictly JSON: { "keywords": ["word1", "word2", ...] }
+                `,
+                response_json_schema: {
+                    type: "object",
+                    properties: {
+                        keywords: { type: "array", items: { type: "string" } }
+                    }
+                }
+            });
+            if (llmRes && llmRes.keywords) {
+                keywords = llmRes.keywords;
+            }
+        } catch (err) {
+            console.warn(`Failed to generate keywords for ${business.name}:`, err.message);
+        }
+
         // 6. Update/Create Index
         const existingIndex = await base44.entities.BusinessSearchIndex.filter({ business_id: business.id });
         
         if (existingIndex && existingIndex.length > 0) {
             await base44.entities.BusinessSearchIndex.update(existingIndex[0].id, {
                 content: fullContent,
+                keywords: keywords,
                 last_indexed: new Date().toISOString()
             });
         } else {
             await base44.entities.BusinessSearchIndex.create({
                 business_id: business.id,
                 content: fullContent,
+                keywords: keywords,
                 last_indexed: new Date().toISOString()
             });
         }
         
-        return { success: true, length: fullContent.length };
+        return { success: true, length: fullContent.length, keywords_count: keywords.length };
 
     } catch (err) {
         console.error(`Indexing logic failed for ${business.id}:`, err);
