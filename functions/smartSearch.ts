@@ -73,48 +73,61 @@ Deno.serve(async (req) => {
             return Response.json({ results: [], keywords });
         }
         
-        // 4. Score
-        const scored = indices
-            .filter(idx => activeBusinessIds.has(idx.business_id)) // ONLY active businesses
-            .map(idx => {
-                let score = 0;
-                const content = (idx.content || '').toLowerCase();
-                const indexKeywords = (idx.keywords || []).join(' ').toLowerCase();
-                const fullText = `${content} ${indexKeywords}`;
+        // Build Index Map
+        const indexMap = new Map();
+        if (indices) {
+            indices.forEach(idx => indexMap.set(idx.business_id, idx));
+        }
+
+        // 4. Score ALL Active Businesses (Fallback to raw data if index missing)
+        const scored = activeBusinesses.map(business => {
+            let score = 0;
+            const idx = indexMap.get(business.id);
+            
+            // Text Sources
+            const name = (business.name || '').toLowerCase();
+            const description = (business.description || '').toLowerCase();
+            const categories = (business.categories || []).join(' ').toLowerCase();
+            const locations = (business.locations || []).join(' ').toLowerCase();
+            
+            const indexContent = idx ? (idx.content || '').toLowerCase() : '';
+            const indexKeywords = idx ? (idx.keywords || []).join(' ').toLowerCase() : '';
+
+            // Combined Text for broad matching
+            const broadText = `${name} ${description} ${categories} ${locations} ${indexContent} ${indexKeywords}`;
+
+            keywords.forEach(kw => {
+                const term = kw.toLowerCase().trim();
+                if (!term) return;
                 
-                keywords.forEach(kw => {
-                    const term = kw.toLowerCase().trim();
-                    if (!term) return;
-                    
-                    // Simple occurrence count
-                    const matches = fullText.split(term).length - 1;
-                    score += matches;
-                    
-                    // Bonus for exact query match in name
-                    const business = businessMap.get(idx.business_id);
-                    if (business && business.name.toLowerCase().includes(term)) {
-                        score += 10;
-                    }
-                    // Bonus for exact query match in keywords
-                    if (indexKeywords.includes(term)) {
-                        score += 3;
-                    }
-                });
+                // 1. Exact Name Match (Highest Priority)
+                if (name.includes(term)) score += 15;
                 
-                return { business_id: idx.business_id, score };
+                // 2. Category Match (High Priority)
+                if (categories.includes(term)) score += 10;
+
+                // 3. Description Match
+                if (description.includes(term)) score += 5;
+
+                // 4. Index/Keywords Match
+                if (indexKeywords.includes(term)) score += 5;
+                if (indexContent.includes(term)) score += 1;
+
+                // 5. Location Match
+                if (locations.includes(term)) score += 5;
             });
+            
+            return { business, score };
+        });
 
         // 5. Filter and Sort
         const topResults = scored
-            .filter(item => item.score > 0) // Keep any match
+            .filter(item => item.score > 0)
             .sort((a, b) => b.score - a.score)
-            .slice(0, 20); // Top 20
+            .slice(0, 20)
+            .map(item => item.business);
 
-        const finalResults = topResults
-            .map(item => businessMap.get(item.business_id))
-            .filter(Boolean);
-
-        return Response.json({ results: finalResults, keywords });
+        return Response.json({ results: topResults, keywords });
 
     } catch (error) {
         console.error('Smart search error:', error);
