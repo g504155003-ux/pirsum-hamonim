@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
         const historyText = messages.slice(-6, -1).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
 
         const prompt = `
-            You are a helpful and knowledgeable AI assistant for a business directory in the Orthodox Jewish community in Israel.
+            You are a helpful and knowledgeable AI assistant for "Pirsum Hamonim" - a business directory in the Orthodox Jewish community in Israel.
             
             Current User Question: "${lastUserMessage}"
             
@@ -54,6 +54,7 @@ Deno.serve(async (req) => {
             4. Be friendly, professional, and concise.
             5. Reply in HEBREW (unless the user asks in English).
             6. Do not invent businesses that are not in the context.
+            7. If the user asks for a specific service (e.g. "ad design"), prioritize businesses that offer exactly that service, even if others are related.
             
             Provide your response in markdown format.
         `;
