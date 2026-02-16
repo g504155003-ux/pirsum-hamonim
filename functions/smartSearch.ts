@@ -27,38 +27,44 @@ Deno.serve(async (req) => {
             return Response.json({ results: [] });
         }
 
-        // 1. Setup - No LLM, Instant Search
+        // Start parallel operations for maximum speed
+        const [allActiveBusinesses, indices, llmRes] = await Promise.all([
+            base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+            base44.entities.BusinessSearchIndex.filter({}, undefined, 1000),
+            base44.integrations.Core.InvokeLLM({
+                prompt: `
+                    User Query: "${query}"
+                    Task: Generate 15-20 precise Hebrew keywords to find relevant businesses.
+                    
+                    Guidelines:
+                    1. Focus on the *intent* (e.g., "design ad" -> graphic design, branding, advertising).
+                    2. Include synonyms, related professions, and variations.
+                    3. If specific location mentioned, include it.
+                    4. IMPORTANT: Return ONLY the JSON object.
+
+                    Output JSON: { "keywords": ["word1", "word2"] }
+                `,
+                response_json_schema: {
+                    type: "object",
+                    properties: {
+                        keywords: { type: "array", items: { type: "string" } }
+                    }
+                }
+            }).catch(err => {
+                console.warn("LLM failed, using fallback:", err);
+                return { keywords: query.split(/\s+/) };
+            })
+        ]);
+
+        // Process Keywords
         let keywords = [query];
-        // Basic Hebrew Stemming/Normalization (Manual)
-        const terms = query.split(/\s+/).filter(t => t.length > 1);
-        keywords = [...terms];
-        
-        // Common synonym mapping for speed (Manual fallback until index is updated)
-        const synonyms = {
-            "מודעה": ["עיצוב", "גרפיקה", "פרסום", "מיתוג"],
-            "לוגו": ["עיצוב", "גרפיקה", "מיתוג"],
-            "אתר": ["בניית", "פיתוח", "אינטרנט", "דיגיטל"],
-            "משלוח": ["שליחויות", "הובלות"],
-            "צילום": ["צלם", "תמונות", "וידאו"],
-            "עריכה": ["וידאו", "סרטים", "לשון", "תוכן"],
-            "כתיבה": ["תוכן", "קופירייטינג", "עריכה"],
-            "אוכל": ["קייטרינג", "מסעדה", "מזון"],
-            "ספר": ["תספורת", "מספרה", "עיצוב שיער"],
-            "איפור": ["מאפרת", "יופי", "קוסמטיקה"]
-        };
+        if (llmRes && llmRes.keywords) {
+             const filteredKw = llmRes.keywords.filter(k => k.length > 1);
+             keywords = [...new Set([...keywords, ...filteredKw])];
+        }
+        console.log("Search Keywords (Smart):", keywords);
 
-        terms.forEach(term => {
-            for (const [key, syns] of Object.entries(synonyms)) {
-                if (term.includes(key)) keywords.push(...syns);
-            }
-        });
-        
-        keywords = [...new Set(keywords)];
-        console.log("Search Keywords (Fast):", keywords);
-
-        // 2. Fetch Active Businesses FIRST (Fixing the "Not Enough Results" bug)
-        // We fetch ALL active businesses first to ensure we only search relevant ones.
-        const allActiveBusinesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
+        // Filter Active Businesses
         const activeBusinesses = allActiveBusinesses.filter(isBusinessActiveSubscription);
         const activeBusinessIds = new Set(activeBusinesses.map(b => b.id));
         const businessMap = new Map(activeBusinesses.map(b => [b.id, b]));
@@ -66,9 +72,6 @@ Deno.serve(async (req) => {
         if (activeBusinesses.length === 0) {
             return Response.json({ results: [], keywords });
         }
-
-        // 3. Fetch Index (Only for active businesses ideally, but we fetch all and filter in memory for speed)
-        const indices = await base44.entities.BusinessSearchIndex.filter({}, undefined, 1000);
         
         // 4. Score
         const scored = indices
