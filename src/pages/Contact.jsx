@@ -47,14 +47,13 @@ export default function ContactPage() {
                     from_name: 'טופס צור קשר (פרסום המונים)'
                 }).catch(err => console.error("Failed to send to manager via SendEmail:", err)),
 
-                // שליחה דרך resend ל-info@pirsum-hamonim.com
-                sendEmailViaResend({
+                // שליחה דרך base44 למנהל (Info)
+                SendEmail({
                     to: 'info@pirsum-hamonim.com',
                     subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                    html: emailContent,
-                    from_name: 'טופס צור קשר - פרסום המונים',
-                    reply_to: formData.email
-                }).catch(err => console.error("Failed to send to info via Resend:", err))
+                    body: emailContent,
+                    from_name: 'טופס צור קשר (פרסום המונים)'
+                }).catch(err => console.error("Failed to send to info via SendEmail:", err))
             ]);
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
