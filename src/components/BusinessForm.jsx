@@ -204,16 +204,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         'link'
     ];
 
-    // Auto-save draft every 3 seconds
+    // Auto-save draft on every change
     useEffect(() => {
         if (business) return; // Don't auto-save when editing existing business
         
-        const timer = setInterval(() => {
-            localStorage.setItem('businessFormDraft', JSON.stringify(formData));
-            setLastSaved(new Date());
-        }, 3000);
-        
-        return () => clearInterval(timer);
+        localStorage.setItem('businessFormDraft', JSON.stringify(formData));
+        setLastSaved(new Date());
     }, [formData, business]);
 
     useEffect(() => {
