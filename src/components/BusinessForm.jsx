@@ -1532,14 +1532,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     ביטול
                                 </Button>
                             )}
-                            <Button 
-                                onClick={handleSubmit} 
-                                disabled={isLoading || isUploading} 
-                                className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8"
-                            >
-                                {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
-                                {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
-                            </Button>
+                            {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') && (
+                                <Button 
+                                    onClick={handleSubmit} 
+                                    disabled={isLoading || isUploading} 
+                                    className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8"
+                                >
+                                    {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
+                                    {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>
