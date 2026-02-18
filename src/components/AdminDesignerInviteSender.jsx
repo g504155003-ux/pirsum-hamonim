@@ -49,6 +49,9 @@ export default function AdminDesignerInviteSender() {
                     בברכה,<br>
                     צוות 'פרסום המונים'
                 </p>
+                <p style="color: #0d9488; font-size: 14px; font-weight: bold; margin-top: 10px;">
+                    מחכים למענה מכם, ניתן להשיב למייל זה.
+                </p>
             </div>
         `;
     };
