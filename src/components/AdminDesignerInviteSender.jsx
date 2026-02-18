@@ -50,7 +50,7 @@ export default function AdminDesignerInviteSender() {
                     צוות 'פרסום המונים'
                 </p>
                 <p style="color: #0d9488; font-size: 14px; font-weight: bold; margin-top: 10px;">
-                    מחכים למענה מכם, ניתן להשיב למייל זה.
+                    נשמח לשמוע מכם! ניתן להשיב ישירות למייל זה.
                 </p>
             </div>
         `;
@@ -94,7 +94,8 @@ export default function AdminDesignerInviteSender() {
                     subject: "הצעה לשיתוף פעולה (ללא עלות) – מיזם 'פרסום המונים'",
                     html: getDesignerInviteHtml(invite.name),
                     from_name: 'צוות פרסום המונים',
-                    reply_to: 'info@pirsum-hamonim.com'
+                    reply_to: 'info@pirsum-hamonim.com',
+                    hide_automated_message: true
                 });
                 
                 newResults.push({ 

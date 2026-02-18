@@ -25,7 +25,7 @@ const STYLES = {
     unsubscribe: `color: ${COLORS.accent}; text-decoration: none; font-weight: 600;`
 };
 
-function generateEmailTemplate(content, unsubscribeUrl, subject) {
+function generateEmailTemplate(content, unsubscribeUrl, subject, hideAutomatedMessage) {
     return `
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
@@ -51,7 +51,7 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
         </div>
         
         <div style="${STYLES.footer}">
-            <p style="margin: 0;">הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>
+            ${!hideAutomatedMessage ? `<p style="margin: 0;">הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>` : ''}
             <p style="margin: 10px 0;">
                 <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
             </p>
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to, subject, html, from_name = 'פרסום המונים', reply_to } = await req.json();
+        const { to, subject, html, from_name = 'פרסום המונים', reply_to, hide_automated_message } = await req.json();
         
         if (!to || !subject || !html) {
             return Response.json(
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
         
         // יצירת ה-HTML המעוצב עם הצבעים החדשים
-        const styledHtml = generateEmailTemplate(html, unsubscribeUrl, subject);
+        const styledHtml = generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);
 
         const emailData = {
             from: `${from_name} <info@pirsum-hamonim.com>`,
