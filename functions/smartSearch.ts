@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
         const topResults = scored
             .filter(item => item.score > 0)
             .sort((a, b) => b.score - a.score)
-            .slice(0, 20)
+            .slice(0, 50)
             .map(item => item.business);
 
         return Response.json({ results: topResults, keywords });

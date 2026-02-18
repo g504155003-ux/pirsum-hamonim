@@ -19,8 +19,8 @@ Deno.serve(async (req) => {
         // 2. Format context from search results
         let businessesContext = "";
         if (searchResults.length > 0) {
-            businessesContext = "Found the following relevant businesses:\n\n";
-            searchResults.slice(0, 5).forEach((b, i) => { // Top 5 results for context
+            businessesContext = "Found the following relevant businesses (showing top 15 out of " + searchResults.length + "):\n\n";
+            searchResults.slice(0, 15).forEach((b, i) => { // Increased to 15 for context
                 businessesContext += `${i + 1}. **${b.name}**\n`;
                 businessesContext += `   Description: ${b.description || 'N/A'}\n`;
                 businessesContext += `   Categories: ${b.categories?.join(', ') || 'N/A'}\n`;
@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
         return Response.json({ 
             role: "assistant", 
             content: llmRes.content,
-            related_businesses: llmRes.should_show_results ? searchResults.slice(0, 5) : []
+            related_businesses: llmRes.should_show_results ? searchResults : []
         });
 
     } catch (error) {
