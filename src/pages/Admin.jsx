@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
+import AdminDesignerInviteSender from '@/components/AdminDesignerInviteSender';
 import AdminUpdateSender from '@/components/AdminUpdateSender';
 import AdminContactMessages from '@/components/AdminContactMessages';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
@@ -1735,6 +1736,10 @@ export default function AdminPage() {
             
             <div id="invite-sender">
                 <AdminInviteSender />
+            </div>
+
+            <div id="designer-invites">
+                <AdminDesignerInviteSender />
             </div>
 
             <div id="contact-messages">
