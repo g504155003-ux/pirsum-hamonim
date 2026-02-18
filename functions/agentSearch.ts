@@ -61,18 +61,22 @@ Deno.serve(async (req) => {
 
         // 4. Call LLM
         const llmRes = await base44.integrations.Core.InvokeLLM({
-            prompt: prompt
+            prompt: prompt,
+            response_json_schema: {
+                type: "object",
+                properties: {
+                    content: { type: "string", description: "The response message to the user" },
+                    should_show_results: { type: "boolean", description: "True if you are recommending specific businesses, False if you are asking a clarifying question" }
+                },
+                required: ["content", "should_show_results"]
+            }
         });
 
         // 5. Return response
-        // InvokeLLM returns a string directly if no schema is provided, or an object if schema is provided. 
-        // Based on docs: "If response_json_schema is specified... returns a dict... otherwise returns a string."
-        // We didn't specify schema, so llmRes is the string response.
-
         return Response.json({ 
             role: "assistant", 
-            content: llmRes,
-            related_businesses: searchResults.slice(0, 5) // Return raw data for UI to display cards if needed
+            content: llmRes.content,
+            related_businesses: llmRes.should_show_results ? searchResults.slice(0, 5) : []
         });
 
     } catch (error) {
