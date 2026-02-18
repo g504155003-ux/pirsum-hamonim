@@ -47,16 +47,23 @@ Deno.serve(async (req) => {
             PREVIOUS CONVERSATION:
             ${historyText}
             
-            INSTRUCTIONS:
-            1. Answer the user's question based PRIMARILY on the "CONTEXT FROM DATABASE".
-            2. If relevant businesses are listed, recommend them explicitly. Mention their names and why they fit.
-            3. If no businesses are found, apologize politely and suggest broader search terms or categories.
-            4. Be friendly, professional, and concise.
-            5. Reply in HEBREW (unless the user asks in English).
-            6. Do not invent businesses that are not in the context.
-            7. If the user asks for a specific service (e.g. "ad design"), prioritize businesses that offer exactly that service, even if others are related.
-            8. IMPORTANT: If the user's request is vague, broad, or lacks location (e.g. "I need a plumber", "food", "lawyer"), DO NOT provide recommendations yet. Instead, ASK A CLARIFYING QUESTION (e.g. "In which city?", "What specific service?"). In this case, set 'should_show_results' to false.
-            9. Only when you have enough information to give good recommendations, set 'should_show_results' to true.
+            INSTRUCTIONS (Follow these steps in order):
+            
+            1. **CRITICAL FIRST STEP - AMBIGUITY CHECK**: 
+               - Does the user's request lack a LOCATION or SPECIFIC SERVICE details? (e.g., User says just "plumber", "food", "lawyer", "I need a job").
+               - OR is the request too broad to give a good recommendation?
+               - IF YES: You **MUST** ask a clarifying question (e.g., "In which city?", "What kind of food?", "For what type of case?"). 
+               - **IN THIS CASE, YOU MUST SET 'should_show_results' TO FALSE.** Do NOT show the context results even if they exist.
+
+            2. **ONLY** if the request is specific (contains Category AND Location/Detail), proceed to use the "CONTEXT FROM DATABASE":
+               - If the context contains relevant businesses -> Recommend them explicitly. Mention their names and why they fit. Set 'should_show_results' to true.
+               - If the context is empty or irrelevant -> Apologize politely and say you couldn't find matches for that specific request. Set 'should_show_results' to false.
+
+            3. **General Rules**:
+               - Be friendly, professional, and concise.
+               - Reply in HEBREW (unless the user asks in English).
+               - Do not invent businesses that are not in the context.
+               - If the user asks for a specific service (e.g. "ad design"), prioritize businesses that offer exactly that service.
         `;
 
         // 4. Call LLM
