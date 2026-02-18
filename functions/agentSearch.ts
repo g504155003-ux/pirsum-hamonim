@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
             5. Reply in HEBREW (unless the user asks in English).
             6. Do not invent businesses that are not in the context.
             7. If the user asks for a specific service (e.g. "ad design"), prioritize businesses that offer exactly that service, even if others are related.
-            
-            Provide your response in markdown format.
+            8. IMPORTANT: If the user's request is vague, broad, or lacks location (e.g. "I need a plumber", "food", "lawyer"), DO NOT provide recommendations yet. Instead, ASK A CLARIFYING QUESTION (e.g. "In which city?", "What specific service?"). In this case, set 'should_show_results' to false.
+            9. Only when you have enough information to give good recommendations, set 'should_show_results' to true.
         `;
 
         // 4. Call LLM
