@@ -35,6 +35,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import { motion } from 'framer-motion';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
@@ -703,13 +704,21 @@ export default function AdminPage() {
     const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
     const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
     const [showPrintForm, setShowPrintForm] = useState(false);
+    const [aiOnboardingEnabled, setAiOnboardingEnabled] = useState(true);
 
     const loadBusinesses = useCallback(async () => {
         try {
-            const [allBusinesses, allInvites] = await Promise.all([
+            const [allBusinesses, allInvites, settings] = await Promise.all([
                 base44.entities.Business.list(),
-                base44.entities.BusinessInvite.list().catch(() => [])
+                base44.entities.BusinessInvite.list().catch(() => []),
+                base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' }).catch(() => [])
             ]);
+            
+            if (settings && settings.length > 0) {
+                setAiOnboardingEnabled(settings[0].is_enabled);
+            } else {
+                setAiOnboardingEnabled(true); // Default to true if not set
+            }
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
@@ -1069,6 +1078,21 @@ export default function AdminPage() {
     const handleAddBusinessSave = async () => {
         await loadBusinesses();
         setShowAddBusinessDialog(false);
+    };
+
+    const handleToggleAiOnboarding = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'enable_ai_onboarding', is_enabled: checked });
+            }
+            setAiOnboardingEnabled(checked);
+        } catch (error) {
+            console.error("Failed to update AI onboarding setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
     };
 
     const handleExportToHTML = () => {
@@ -1651,6 +1675,31 @@ export default function AdminPage() {
                     <AdminSidebar />
                     
                     <div className="flex-1 min-w-0 space-y-12">
+
+            <div id="system-settings" className="mb-8">
+                <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                    <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
+                        <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
+                            <div className="bg-slate-100 p-2 rounded-lg">
+                                <Shield className="w-5 h-5 text-slate-600" />
+                            </div>
+                            הגדרות מערכת
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-8">
+                        <div className="flex items-center justify-between max-w-xl p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div>
+                                <h3 className="font-bold text-slate-900">אפשר הוספת עסק ע"י נציג AI</h3>
+                                <p className="text-sm text-slate-500">כאשר כבוי, האפשרות תוסר מלוח הבקרה ותישאר רק הוספה ידנית.</p>
+                            </div>
+                            <Switch 
+                                checked={aiOnboardingEnabled} 
+                                onCheckedChange={handleToggleAiOnboarding} 
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             <div id="quick-actions">
                 <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">

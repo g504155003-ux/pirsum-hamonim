@@ -134,6 +134,17 @@ export default function Dashboard() {
         enabled: !!user?.email
     });
 
+    const { data: aiSettings } = useQuery({
+        queryKey: ['systemSettings', 'ai_onboarding'],
+        queryFn: async () => {
+            const settings = await base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' });
+            return settings && settings.length > 0 ? settings[0] : { is_enabled: true };
+        },
+        initialData: { is_enabled: true }
+    });
+    
+    const aiOnboardingEnabled = aiSettings?.is_enabled !== false;
+
     const isLoading = isUserLoading || (!!user && isBusinessesLoading);
     const error = userError ? 'authentication_required' : '';
 
@@ -230,14 +241,23 @@ export default function Dashboard() {
                     </div>
                      {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
                          <div className="flex gap-2">
-                             <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
-                                 <Bot className="w-5 h-5 ml-2" />
-                                 <span>הוסף עם נציג AI</span>
-                             </Button>
-                             <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
-                                 <Plus className="w-5 h-5 ml-2" />
-                                 <span>הוספה ידנית</span>
-                             </Button>
+                             {aiOnboardingEnabled ? (
+                                 <>
+                                     <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                         <Bot className="w-5 h-5 ml-2" />
+                                         <span>הוסף עם נציג AI</span>
+                                     </Button>
+                                     <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
+                                         <Plus className="w-5 h-5 ml-2" />
+                                         <span>הוספה ידנית</span>
+                                     </Button>
+                                 </>
+                             ) : (
+                                 <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                     <Plus className="w-5 h-5 ml-2" />
+                                     <span>הוסף עסק חדש</span>
+                                 </Button>
+                             )}
                          </div>
                      )}
                 </div>
@@ -256,14 +276,23 @@ export default function Dashboard() {
                             <p className="text-slate-500 mt-2 max-w-md mx-auto">נראה שעדיין לא הוספת עסק. זה הזמן להצטרף למהפכת הפרסום!</p>
                         </div>
                         <div className="flex flex-col md:flex-row gap-4 w-full max-w-md">
-                             <Button onClick={() => setShowAiWizard(true)} className="flex-1 h-14 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 text-lg font-bold">
-                                 <Bot className="w-6 h-6 ml-2" />
-                                 <span>הוסף עם נציג AI</span>
-                             </Button>
-                             <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="flex-1 h-14 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl text-lg font-bold bg-white">
-                                 <Plus className="w-5 h-5 ml-2" />
-                                 <span>הוספה ידנית</span>
-                             </Button>
+                             {aiOnboardingEnabled ? (
+                                 <>
+                                     <Button onClick={() => setShowAiWizard(true)} className="flex-1 h-14 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 text-lg font-bold">
+                                         <Bot className="w-6 h-6 ml-2" />
+                                         <span>הוסף עם נציג AI</span>
+                                     </Button>
+                                     <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="flex-1 h-14 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl text-lg font-bold bg-white">
+                                         <Plus className="w-5 h-5 ml-2" />
+                                         <span>הוספה ידנית</span>
+                                     </Button>
+                                 </>
+                             ) : (
+                                 <Button onClick={() => setShowNewBusinessWizard(true)} className="flex-1 h-14 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 text-lg font-bold">
+                                     <Plus className="w-6 h-6 ml-2" />
+                                     <span>הוסף עסק חדש</span>
+                                 </Button>
+                             )}
                         </div>
                     </div>
                 )}
