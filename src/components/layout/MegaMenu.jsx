@@ -1,32 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { 
-    Sheet, 
-    SheetContent, 
-    SheetHeader, 
-    SheetTitle, 
-    SheetTrigger,
-    SheetDescription
-} from "@/components/ui/sheet";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { cn } from "@/lib/utils";
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { 
     Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, 
     GraduationCap, Laptop, ShoppingCart, LayoutGrid, Hammer, Truck,
-    ChevronLeft, Search
+    Search, ChevronLeft, Sparkles, ArrowLeft
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { differenceInDays, addDays } from 'date-fns';
+import { motion, AnimatePresence } from 'framer-motion';
 
-// Shared utility for icons
 const getIconForCategory = (categoryName) => {
     const map = {
         'בריאות': HeartPulse, 'רפואה': HeartPulse, 'בניה': Home, 'נדל"ן': Home,
@@ -41,157 +24,185 @@ const getIconForCategory = (categoryName) => {
 export default function MegaMenu() {
     const [categories, setCategories] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
-
-    const groupedCategories = useMemo(() => {
-        const grouped = {};
-        categories.forEach(cat => {
-            if (!cat) return;
-            const firstLetter = cat.trim().charAt(0);
-            if (!grouped[firstLetter]) grouped[firstLetter] = [];
-            grouped[firstLetter].push(cat);
-        });
-        return Object.keys(grouped).sort().map(letter => ({
-            letter,
-            items: grouped[letter].sort()
-        }));
-    }, [categories]);
+    const [hoveredCategory, setHoveredCategory] = useState(null);
+    const menuRef = useRef(null);
+    const triggerRef = useRef(null);
 
     useEffect(() => {
-        const fetchCategoriesFromActiveBusinesses = async () => {
-            try {
-                // Fetch only active businesses
-                const businesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
-                
-                // Logic to check if business is currently promoted/active based on subscription (Same as Home page)
-                const isBusinessActiveSubscription = (business) => {
-                    if (!business.is_active) return false;
-                    if (!business.current_month_start_date) {
-                         // Manual approval without start date
-                        return (business.total_recipients_sent || 0) > 0;
-                    }
-                    const monthStart = new Date(business.current_month_start_date);
-                    const savedRecipients = business.saved_recipients_for_next_month || 0;
-                    const extraDays = Math.floor(savedRecipients / 7) * 30;
-                    const monthEnd = addDays(monthStart, 30 + extraDays);
-                    return differenceInDays(monthEnd, new Date()) > 0;
-                };
-
-                const validBusinesses = businesses.filter(isBusinessActiveSubscription);
-                
-                // Extract unique categories from valid businesses
-                const categorySet = new Set();
-                validBusinesses.forEach(business => {
-                    if (business.categories && Array.isArray(business.categories)) {
-                        business.categories.forEach(cat => {
-                            if (cat && typeof cat === 'string') {
-                                categorySet.add(cat.trim());
-                            }
-                        });
-                    }
-                });
-
-                const uniqueCategories = Array.from(categorySet).sort();
-                
-                if (uniqueCategories.length > 0) {
-                    setCategories(uniqueCategories);
-                } else {
-                    // Fallback only if absolutely no active businesses found (rare in prod, common in dev)
-                     const cats = await base44.entities.Category.list();
-                     if (cats && cats.length > 0) {
-                         setCategories(cats.map(c => c.name).sort());
-                     }
-                }
-            } catch (error) {
-                console.error("Failed to fetch categories from businesses:", error);
+        const handleClickOutside = (e) => {
+            if (
+                menuRef.current && !menuRef.current.contains(e.target) &&
+                triggerRef.current && !triggerRef.current.contains(e.target)
+            ) {
+                setIsOpen(false);
             }
         };
-        fetchCategoriesFromActiveBusinesses();
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const businesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
+                const isActive = (b) => {
+                    if (!b.is_active) return false;
+                    if (!b.current_month_start_date) return (b.total_recipients_sent || 0) > 0;
+                    const end = addDays(new Date(b.current_month_start_date), 30 + Math.floor((b.saved_recipients_for_next_month || 0) / 7) * 30);
+                    return differenceInDays(end, new Date()) > 0;
+                };
+                const categorySet = new Set();
+                businesses.filter(isActive).forEach(b => {
+                    (b.categories || []).forEach(cat => { if (cat) categorySet.add(cat.trim()); });
+                });
+                const unique = Array.from(categorySet).sort();
+                if (unique.length > 0) {
+                    setCategories(unique);
+                    setHoveredCategory(unique[0]);
+                } else {
+                    const cats = await base44.entities.Category.list();
+                    const names = (cats || []).map(c => c.name).sort();
+                    setCategories(names);
+                    if (names.length > 0) setHoveredCategory(names[0]);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        };
+        fetchCategories();
+    }, []);
+
+    const columns = [[], [], []];
+    categories.forEach((cat, i) => columns[i % 3].push(cat));
+
     return (
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-                <Button 
-                    variant="ghost" 
-                    className="group inline-flex h-10 items-center justify-center rounded-md bg-transparent px-2 py-2 text-base font-medium text-slate-600 transition-colors hover:text-teal-600 hover:bg-teal-50 focus:outline-none data-[state=open]:bg-teal-50 data-[state=open]:text-teal-600"
+        <div className="relative" dir="rtl">
+            {/* Trigger */}
+            <button
+                ref={triggerRef}
+                onClick={() => setIsOpen(v => !v)}
+                className={`group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-all duration-200 ${
+                    isOpen 
+                        ? 'bg-teal-50 text-teal-700' 
+                        : 'text-slate-600 hover:text-teal-600 hover:bg-teal-50'
+                }`}
+            >
+                <LayoutGrid className="w-4 h-4" />
+                קטגוריות
+                <motion.div
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="w-3.5 h-3.5 opacity-50"
                 >
-                    <LayoutGrid className="w-4 h-4 ml-2 group-hover:text-teal-600 transition-colors" />
-                    קטגוריות
-                </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[340px] sm:w-[400px] p-0 flex flex-col h-full border-l border-slate-100 shadow-2xl">
-                <SheetHeader className="p-6 border-b border-slate-50 bg-white/50 backdrop-blur-sm sticky top-0 z-10">
-                    <SheetTitle className="flex items-center gap-2 text-xl font-black text-slate-900">
-                        <span className="bg-teal-50 p-2 rounded-lg text-teal-600">
-                            <LayoutGrid className="w-5 h-5" />
-                        </span>
-                        כל הקטגוריות
-                    </SheetTitle>
-                    <SheetDescription className="text-sm text-slate-500 mr-1">
-                        בחר קטגוריה לצפייה בעסקים
-                    </SheetDescription>
-                </SheetHeader>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </motion.div>
+            </button>
 
-                <ScrollArea className="flex-1 px-4 py-4" dir="rtl">
-                    <div className="pb-8">
-                        <Accordion type="single" collapsible className="w-full">
-                            {groupedCategories.map(({ letter, items }) => (
-                                <AccordionItem key={letter} value={letter} className="border-b border-slate-50 last:border-0">
-                                    <AccordionTrigger className="hover:no-underline py-3 px-2 hover:bg-slate-50/50 rounded-lg transition-colors">
-                                        <div className="flex items-center gap-3 w-full">
-                                            <span className="w-8 h-8 flex items-center justify-center bg-teal-50 text-teal-700 font-black rounded-lg text-lg shadow-sm">
-                                                {letter}
-                                            </span>
-                                            <span className="text-xs text-slate-400 font-medium">
-                                                ({items.length} קטגוריות)
-                                            </span>
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent>
-                                        <div className="grid gap-1 pr-3 pl-1 py-2">
-                                            {items.map((category) => {
-                                                const Icon = getIconForCategory(category);
-                                                return (
-                                                    <Link
-                                                        key={category}
-                                                        to={`${createPageUrl("Home")}?category=${encodeURIComponent(category)}`}
-                                                        onClick={() => setIsOpen(false)}
-                                                        className="group flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all duration-200"
-                                                    >
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white border border-slate-100 text-slate-400 group-hover:border-teal-100 group-hover:bg-teal-50 group-hover:text-teal-600 transition-all">
-                                                                <Icon className="h-3.5 w-3.5" />
-                                                            </div>
-                                                            <span className="text-sm font-medium text-slate-600 group-hover:text-teal-700 transition-colors">
-                                                                {category}
-                                                            </span>
-                                                        </div>
-                                                        <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-teal-400 opacity-0 group-hover:opacity-100 transform translate-x-1 group-hover:translate-x-0 transition-all" />
-                                                    </Link>
-                                                );
-                                            })}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                        </Accordion>
-                    </div>
-                </ScrollArea>
-
-                <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-                    <Button 
-                        onClick={() => setIsOpen(false)} 
-                        variant="outline" 
-                        className="w-full justify-center gap-2 bg-white hover:bg-slate-50 text-slate-600 border-slate-200"
-                        asChild
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        ref={menuRef}
+                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                        className="absolute top-full right-0 mt-3 z-[999] w-[760px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
+                        style={{ boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
                     >
-                        <Link to={createPageUrl("Search")}>
-                            <Search className="w-4 h-4" />
-                            חיפוש מתקדם
-                        </Link>
-                    </Button>
-                </div>
-            </SheetContent>
-        </Sheet>
+                        {/* Header */}
+                        <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-6 py-4 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-teal-500/20 p-2 rounded-lg">
+                                    <LayoutGrid className="w-4 h-4 text-teal-400" />
+                                </div>
+                                <div>
+                                    <p className="text-white font-bold text-sm">כל הקטגוריות</p>
+                                    <p className="text-slate-400 text-xs">{categories.length} קטגוריות פעילות</p>
+                                </div>
+                            </div>
+                            <Link
+                                to={createPageUrl("Search")}
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-2 text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all"
+                            >
+                                <Search className="w-3.5 h-3.5" />
+                                חיפוש מתקדם
+                            </Link>
+                        </div>
+
+                        {/* Body */}
+                        <div className="flex bg-white" style={{ minHeight: 340 }}>
+                            {/* Left sidebar - featured */}
+                            <div className="w-44 flex-shrink-0 bg-slate-50 border-l border-slate-100 p-3 flex flex-col gap-1">
+                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">מובילים</p>
+                                {categories.slice(0, 8).map(cat => {
+                                    const Icon = getIconForCategory(cat);
+                                    return (
+                                        <Link
+                                            key={`side-${cat}`}
+                                            to={`${createPageUrl("Home")}?category=${encodeURIComponent(cat)}`}
+                                            onClick={() => setIsOpen(false)}
+                                            onMouseEnter={() => setHoveredCategory(cat)}
+                                            className={`flex items-center gap-2 px-2 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
+                                                hoveredCategory === cat
+                                                    ? 'bg-teal-600 text-white shadow-sm'
+                                                    : 'text-slate-600 hover:bg-white hover:text-teal-700 hover:shadow-sm'
+                                            }`}
+                                        >
+                                            <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                                            <span className="truncate">{cat}</span>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Main grid */}
+                            <div className="flex-1 p-5 overflow-y-auto" style={{ maxHeight: 380 }}>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-3">כל הקטגוריות</p>
+                                <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+                                    {categories.map(cat => {
+                                        const Icon = getIconForCategory(cat);
+                                        return (
+                                            <Link
+                                                key={cat}
+                                                to={`${createPageUrl("Home")}?category=${encodeURIComponent(cat)}`}
+                                                onClick={() => setIsOpen(false)}
+                                                onMouseEnter={() => setHoveredCategory(cat)}
+                                                className="group flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-teal-50 transition-all duration-150"
+                                            >
+                                                <div className="w-6 h-6 flex items-center justify-center rounded-md bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-600 transition-all flex-shrink-0">
+                                                    <Icon className="w-3 h-3" />
+                                                </div>
+                                                <span className="text-xs text-slate-600 group-hover:text-teal-700 font-medium truncate transition-colors">
+                                                    {cat}
+                                                </span>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="bg-gradient-to-l from-teal-600 to-teal-700 px-6 py-3 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Sparkles className="w-3.5 h-3.5 text-teal-200" />
+                                <span className="text-teal-100 text-xs">מצא את העסק המושלם עבורך</span>
+                            </div>
+                            <Link
+                                to={createPageUrl("Search")}
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
+                            >
+                                לכל העסקים
+                                <ArrowLeft className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
