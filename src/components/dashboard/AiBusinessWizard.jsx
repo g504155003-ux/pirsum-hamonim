@@ -92,7 +92,7 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
     };
 
     return (
-        <div className="flex flex-col h-[600px] max-h-[80vh] bg-slate-50 rounded-xl overflow-hidden shadow-2xl border border-slate-200">
+        <div className="flex flex-col h-[400px] max-h-[80vh] bg-slate-50 rounded-xl overflow-hidden shadow-2xl border border-slate-200">
             {/* Header */}
             <div className="bg-slate-900 p-4 flex items-center justify-between text-white shrink-0">
                 <div className="flex items-center gap-3">
