@@ -44,19 +44,7 @@ Response Format (JSON):
 - is_complete: Boolean, true only if all 5 fields are present and valid.
 `;
 
-        const messages = [
-            { role: "system", content: systemPrompt },
-            ...history
-        ];
 
-        const response = await base44.integrations.Core.InvokeLLM({
-            prompt: "Analyze the conversation and provide the next step.", // The prompt is mainly in the system message via history, but InvokeLLM takes 'prompt' as the main input. We can pass the history as context if the integration supports it, but standard InvokeLLM might just take a prompt.
-            // Wait, InvokeLLM usually takes a single prompt string. Passing history as a chat structure might be tricky if the integration expects a string.
-            // Let's combine history into a string transcript.
-            
-            // Actually, let's look at InvokeLLM definition: 'prompt': {'title': 'Prompt', 'type': 'string'}.
-            // So we need to format the chat history into the prompt string.
-        });
         
         // Refined approach for InvokeLLM (Text-based):
         const transcript = history.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
