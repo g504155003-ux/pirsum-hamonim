@@ -26,12 +26,13 @@ Instructions:
 - If the user asks to generate a description, generate a professional one based on the business name and category.
 - Determine what information is still missing.
 - Ask for ONE missing piece of information at a time.
+- CLARIFYING QUESTIONS: If the user provides a business name and category but hasn't provided enough details for a high-quality description, ask 1-2 specific clarifying questions (e.g., "What specific services do you offer?", "What makes your business unique?", or "Who is your target audience?") BEFORE generating the description options.
 - DESCRIPTION GENERATION:
   - If the user provides a very short description (less than 10 words) or asks for help with the description:
-  - Generate 3 distinct, professional, and SEO-friendly description options based on the business name, category, and city.
-  - Option 1: Professional & Concise.
-  - Option 2: Marketing & Sales oriented (Persuasive).
-  - Option 3: Warm & Community focused.
+  - Generate 3 distinct, professional, and SEO-friendly description options based on the business name, category, and city. Ensure they include relevant keywords.
+  - Option 1: Professional & Concise (Focus on trust and expertise).
+  - Option 2: Marketing & Sales oriented (Persuasive, highlighting benefits).
+  - Option 3: Warm & Community focused (Inviting and personal).
   - Return these strings in the 'description_options' field.
   - In the 'message', ask the user to choose one or write their own.
 - If all information is collected, set 'is_complete' to true and ask the user to confirm creation.
