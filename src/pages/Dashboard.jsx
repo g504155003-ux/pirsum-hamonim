@@ -5,7 +5,7 @@ import { Business } from '@/entities/Business';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight, Loader2, Bot, Sparkles } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 // Lazy load heavy components
@@ -244,6 +244,28 @@ export default function Dashboard() {
                 
                 {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
+                )}
+
+                {businesses.length === 0 && !draftBusiness && !showNewBusinessWizard && !showAiWizard && (
+                    <div className="bg-slate-50 rounded-3xl p-8 md:p-12 text-center border-2 border-dashed border-slate-200 flex flex-col items-center justify-center space-y-6">
+                        <div className="bg-white p-4 rounded-full shadow-sm">
+                            <Building className="w-12 h-12 text-slate-300" />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl font-bold text-slate-900">אין עדיין עסקים</h2>
+                            <p className="text-slate-500 mt-2 max-w-md mx-auto">נראה שעדיין לא הוספת עסק. זה הזמן להצטרף למהפכת הפרסום!</p>
+                        </div>
+                        <div className="flex flex-col md:flex-row gap-4 w-full max-w-md">
+                             <Button onClick={() => setShowAiWizard(true)} className="flex-1 h-14 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 text-lg font-bold">
+                                 <Bot className="w-6 h-6 ml-2" />
+                                 <span>הוסף עם נציג AI</span>
+                             </Button>
+                             <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="flex-1 h-14 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl text-lg font-bold bg-white">
+                                 <Plus className="w-5 h-5 ml-2" />
+                                 <span>הוספה ידנית</span>
+                             </Button>
+                        </div>
+                    </div>
                 )}
                 
                 {draftBusiness && !showNewBusinessWizard && !showAiWizard && (
