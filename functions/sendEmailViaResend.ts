@@ -18,7 +18,7 @@ const COLORS = {
 
 const STYLES = {
     container: `max-width: 600px; margin: 0 auto; background-color: ${COLORS.card}; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
-    header: `background-color: ${COLORS.primary}; padding: 20px; text-align: center;`,
+    header: `background: linear-gradient(to bottom right, #1a1a1a, #000000); padding: 30px 20px; text-align: center;`,
     logo: `color: white; font-size: 24px; font-weight: 800; text-decoration: none; letter-spacing: 1px;`,
     body: `padding: 40px 30px; text-align: right; direction: rtl; color: ${COLORS.text}; font-size: 16px; line-height: 1.6;`,
     footer: `background-color: ${COLORS.bg}; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;`,
@@ -44,6 +44,7 @@ function generateEmailTemplate(content, unsubscribeUrl, subject, hideAutomatedMe
     <div style="${STYLES.container}">
         <div style="${STYLES.header}">
             <div style="${STYLES.logo}">פרסום המונים</div>
+            <div style="color: #cbd5e1; font-size: 14px; margin-top: 8px; letter-spacing: 0.5px;">אתר לפרסום עסקים ובעלי מקצוע למגזר החרדי</div>
         </div>
         
         <div style="${STYLES.body}">
