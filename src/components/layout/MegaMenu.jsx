@@ -104,12 +104,12 @@ export default function MegaMenu() {
                 {isOpen && (
                     <motion.div
                         ref={menuRef}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 8 }}
+                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="fixed top-[72px] z-[999] w-[760px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
-                        style={{ boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)', left: '50vw', transform: 'translateX(-50%)' }}
+                        className="fixed top-[72px] left-1/2 -translate-x-1/2 z-[999] w-[760px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
+                        style={{ boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
                     >
                         {/* Header */}
                         <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-6 py-4 flex items-center justify-between">
