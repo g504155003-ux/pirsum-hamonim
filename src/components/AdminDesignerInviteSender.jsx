@@ -15,43 +15,33 @@ export default function AdminDesignerInviteSender() {
     const getDesignerInviteHtml = (name) => {
         const displayName = name || 'שם הגרפיקאי/ת';
         return `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #333;">
-                <h2 style="color: #0d9488;">שלום ${displayName},</h2>
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; color: #333;">
+                <p style="font-size: 16px;">היי ${displayName},</p>
                 
-                <p>אנו מהמיזם החדש "פרסום המונים" – אינדקס עסקים ייעודי למגזר החרדי.</p>
-                <p>במסגרת עבודתך עם בעלי עסקים, אנו מציעים לך כלי שיעניק להם ערך נוסף, ויחזק את החשיפה שלך:</p>
+                <p>אני פונה אליך באופן אישי כי רציתי לעניין אותך במיזם חדש שהקמנו - <strong>"פרסום המונים"</strong>.</p>
                 
-                <div style="background-color: #f0fdfa; border-right: 4px solid #0d9488; padding: 15px; margin: 20px 0;">
-                    <p style="margin: 0; font-weight: bold;">המטרה שלנו היא להגיע ל-250 עסקים ראשונים, ולכן כרגע הפרסום באתר הוא חינמי לחלוטין.</p>
-                    <p style="margin: 10px 0 0 0;">אני מזמין אותך להציע ללקוחות שלך להירשם לאתר.</p>
-                </div>
+                <p>מדובר באתר אינדקס עסקים ייעודי וחדשני למגזר החרדי. <br>
+                הרעיון שעומד מאחורי האתר הוא לתת לבעלי עסקים <strong>במה מכובדת ומרכזית</strong> להציג את העסק שלהם בצורה מלאה ומקצועית - עם גלריית תמונות, המלצות, וכל המידע שהלקוח מחפש, ולא רק "שורה" באינדקס רגיל.</p>
 
-                <h3 style="color: #0f766e;">מה יוצא לך מזה?</h3>
+                <p>חשבתי שזה יכול לעניין אותך, כי במסגרת עבודתך עם בעלי עסקים, אנחנו מציעים כאן כלי שנותן להם ערך אמיתי (וחשיפה חינם!), וגם יכול לחזק את המיתוג שלך.</p>
                 
-                <ul style="list-style-type: none; padding: 0;">
-                    <li style="margin-bottom: 15px;">
-                        <strong>🎁 שירות אקסטרה ללקוח:</strong><br>
-                        אתה מעניק ללקוח שלך בונוס של פרסום דיגיטלי חינם, שירות שמוסיף לך נקודות זכות אצלו.
-                    </li>
-                    <li style="margin-bottom: 15px;">
-                        <strong>📢 קרדיט בולט ומיתוג:</strong><br>
-                        בכל דף עסק שיגיע דרכך, תופיע שורה בולטת: "מיתוג/פרסום ע"י: [שם המשרד שלך] + טלפון/קישור". זוהי חשיפה קבועה וממוקדת עבורך מול בעלי עסקים אחרים שנכנסים לאתר.
-                    </li>
+                <p>המטרה שלנו כרגע היא להגיע ל-250 עסקים ראשונים, ולכן הרישום הוא <strong>חינמי לגמרי</strong>.</p>
+
+                <p><strong>מה יוצא לך מזה?</strong></p>
+                <ul style="padding-right: 20px;">
+                    <li style="margin-bottom: 8px;">🎁 <strong>שירות אקסטרה ללקוח:</strong> את/ה נותנ/ת ללקוח הטבה של פרסום דיגיטלי מתנה.</li>
+                    <li>📢 <strong>קרדיט ומיתוג שלך:</strong> בכל דף עסק שיגיע דרכך, תופיע שורה בולטת עם הקרדיט שלך ("מיתוג ע"י...") ופרטי התקשרות איתך. זו חשיפה מעולה מול בעלי עסקים אחרים.</li>
                 </ul>
 
                 <p>אשמח לשמוע ממך ולצרף את העסקים המובחרים שלך.</p>
                 
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="https://pirsum-hamonim.com" style="background-color: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">למעבר לאתר פרסום המונים</a>
-                </div>
+                <p>
+                    <a href="https://pirsum-hamonim.com" style="color: #0d9488; font-weight: bold; text-decoration: underline;">למעבר לאתר והתרשמות</a>
+                </p>
 
-                <p style="color: #666; font-size: 14px; margin-top: 30px;">
-                    בברכה,<br>
-                    צוות 'פרסום המונים'
-                </p>
-                <p style="color: #0d9488; font-size: 14px; font-weight: bold; margin-top: 10px;">
-                    נשמח לשמוע מכם! ניתן להשיב ישירות למייל זה.
-                </p>
+                <br>
+                <p>בברכה,<br>צוות האתר</p>
+                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">נשמח לשמוע מכם! ניתן להשיב ישירות למייל זה.</p>
             </div>
         `;
     };
