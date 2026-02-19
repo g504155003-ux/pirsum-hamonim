@@ -12,6 +12,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 const BusinessForm = lazy(() => import('@/components/BusinessForm'));
 const PromotionSender = lazy(() => import('@/components/PromotionSender'));
 const NewBusinessWizard = lazy(() => import('@/components/NewBusinessWizard'));
+const AiBusinessWizard = lazy(() => import('@/components/dashboard/AiBusinessWizard'));
 import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
@@ -113,6 +114,7 @@ const StatusBadge = ({ business }) => {
 export default function Dashboard() {
     const queryClient = useQueryClient();
     const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(false);
+    const [showAiWizard, setShowAiWizard] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
@@ -141,7 +143,8 @@ export default function Dashboard() {
 
     useEffect(() => {
         if (!isLoading && !error && businessesArray.length === 0) {
-            setShowNewBusinessWizard(true);
+            // Don't auto-open wizard anymore, let user choose between AI and manual
+            // setShowNewBusinessWizard(true);
         }
     }, [isLoading, error, businessesArray.length]);
 
@@ -150,9 +153,8 @@ export default function Dashboard() {
         if (savedBusiness?.id) {
             queryClient.invalidateQueries(['business', savedBusiness.id]);
         }
-        if ((savedBusiness.current_month_recipients_count || 0) >= 7 || savedBusiness.is_active) { 
-            setShowNewBusinessWizard(false);
-        }
+        setShowNewBusinessWizard(false);
+        setShowAiWizard(false);
     };
 
     const handleDeactivateBusiness = async (businessId) => {
@@ -226,19 +228,25 @@ export default function Dashboard() {
                             <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
                         </div>
                     </div>
-                     {!showNewBusinessWizard && (businesses.length > 0 || draftBusiness) && (
-                         <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 text-base font-bold">
-                             <Plus className="w-5 h-5 ml-2" />
-                             <span>הוסף עסק חדש</span>
-                         </Button>
+                     {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
+                         <div className="flex gap-2">
+                             <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                 <Bot className="w-5 h-5 ml-2" />
+                                 <span>הוסף עם נציג AI</span>
+                             </Button>
+                             <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
+                                 <Plus className="w-5 h-5 ml-2" />
+                                 <span>הוספה ידנית</span>
+                             </Button>
+                         </div>
                      )}
                 </div>
                 
-                {user && !showNewBusinessWizard && (
+                {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
                 )}
                 
-                {draftBusiness && !showNewBusinessWizard && (
+                {draftBusiness && !showNewBusinessWizard && !showAiWizard && (
                     <div className="border border-orange-200 bg-orange-50 rounded-2xl p-6 md:p-8 shadow-sm">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div className="flex-1">
@@ -302,6 +310,15 @@ export default function Dashboard() {
                     </div>
                 )}
                 
+                {showAiWizard && (
+                    <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
+                         <AiBusinessWizard 
+                            onComplete={() => handleBusinessSaved({})}
+                            onCancel={() => setShowAiWizard(false)}
+                         />
+                    </Suspense>
+                )}
+
                 {showNewBusinessWizard && (
                     <Suspense fallback={
                         <div className="flex flex-col justify-center items-center h-60 bg-white rounded-3xl border border-slate-100 shadow-sm">
@@ -314,16 +331,12 @@ export default function Dashboard() {
                             existingDraft={draftBusiness}
                             businesses={businesses}
                             onSave={handleBusinessSaved} 
-                            onCancel={() => {
-                                if (businesses.length > 0 || draftBusiness) {
-                                    setShowNewBusinessWizard(false);
-                                }
-                            }}
+                            onCancel={() => setShowNewBusinessWizard(false)}
                         />
                     </Suspense>
                 )}
                 
-                {businesses.length > 0 && !showNewBusinessWizard && (
+                {businesses.length > 0 && !showNewBusinessWizard && !showAiWizard && (
                     <div className="space-y-8">
                          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                             <div className="bg-slate-100 p-2 rounded-lg">
