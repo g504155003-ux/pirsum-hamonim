@@ -137,10 +137,11 @@ export default function Dashboard() {
     const { data: aiSettings } = useQuery({
         queryKey: ['systemSettings', 'ai_onboarding'],
         queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' });
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' });
             return settings && settings.length > 0 ? settings[0] : { is_enabled: true };
         },
-        initialData: { is_enabled: true }
+        // Remove initialData to force fetch on mount and avoid stale default
+        refetchOnWindowFocus: true
     });
     
     const aiOnboardingEnabled = aiSettings?.is_enabled !== false;

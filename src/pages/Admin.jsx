@@ -711,7 +711,7 @@ export default function AdminPage() {
             const [allBusinesses, allInvites, settings] = await Promise.all([
                 base44.entities.Business.list(),
                 base44.entities.BusinessInvite.list().catch(() => []),
-                base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' }).catch(() => [])
+                base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' }).catch(() => [])
             ]);
             
             if (settings && settings.length > 0) {
@@ -1082,7 +1082,7 @@ export default function AdminPage() {
 
     const handleToggleAiOnboarding = async (checked) => {
         try {
-            const settings = await base44.entities.SystemSetting.list({ key: 'enable_ai_onboarding' });
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' });
             if (settings && settings.length > 0) {
                 await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
             } else {
