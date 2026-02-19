@@ -26,12 +26,21 @@ Instructions:
 - If the user asks to generate a description, generate a professional one based on the business name and category.
 - Determine what information is still missing.
 - Ask for ONE missing piece of information at a time.
+- DESCRIPTION GENERATION:
+  - If the user provides a very short description (less than 10 words) or asks for help with the description:
+  - Generate 3 distinct, professional, and SEO-friendly description options based on the business name, category, and city.
+  - Option 1: Professional & Concise.
+  - Option 2: Marketing & Sales oriented (Persuasive).
+  - Option 3: Warm & Community focused.
+  - Return these strings in the 'description_options' field.
+  - In the 'message', ask the user to choose one or write their own.
 - If all information is collected, set 'is_complete' to true and ask the user to confirm creation.
 - If the user provides invalid data (e.g. invalid phone), politely ask again.
 
 Response Format (JSON):
 - message: The response to the user.
 - extracted_data: The updated data object (include all fields collected so far).
+- description_options: Array of strings (optional, only when offering description suggestions).
 - is_complete: Boolean, true only if all 5 fields are present and valid.
 `;
 
@@ -68,6 +77,10 @@ Response Format (JSON):
                             city: { type: "string" },
                             phone: { type: "string" }
                         }
+                    },
+                    description_options: { 
+                        type: "array", 
+                        items: { type: "string" } 
                     },
                     is_complete: { type: "boolean" }
                 },

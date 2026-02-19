@@ -13,6 +13,7 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [businessData, setBusinessData] = useState({});
+    const [descriptionOptions, setDescriptionOptions] = useState([]);
     const [isComplete, setIsComplete] = useState(false);
     const messagesEndRef = useRef(null);
 
@@ -24,10 +25,11 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
         scrollToBottom();
     }, [messages]);
 
-    const handleSend = async () => {
-        if (!input.trim()) return;
+    const handleSend = async (manualInput = null) => {
+        const textToSend = typeof manualInput === 'string' ? manualInput : input;
+        if (!textToSend?.trim()) return;
 
-        const userMessage = { role: 'user', content: input };
+        const userMessage = { role: 'user', content: textToSend };
         setMessages(prev => [...prev, userMessage]);
         setInput('');
         setIsLoading(true);
@@ -56,6 +58,10 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
 
             setMessages(prev => [...prev, { role: 'assistant', content: result.message }]);
             
+            if (result.description_options && result.description_options.length > 0) {
+                setDescriptionOptions(result.description_options);
+            }
+
             if (result.is_complete) {
                 setIsComplete(true);
             }
@@ -141,6 +147,20 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
                             <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
                             <span className="text-xs text-slate-400">חושב...</span>
                         </div>
+                    </div>
+                )}
+                {descriptionOptions.length > 0 && (
+                    <div className="flex flex-col gap-2 ml-11 mr-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        <p className="text-xs text-slate-500 font-medium mr-1">אפשרויות מוצעות:</p>
+                        {descriptionOptions.map((option, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => handleSend(option)}
+                                className="bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-200 p-3 rounded-xl text-right text-sm text-slate-700 hover:text-teal-800 transition-all shadow-sm hover:shadow text-right"
+                            >
+                                {option}
+                            </button>
+                        ))}
                     </div>
                 )}
                 <div ref={messagesEndRef} />
