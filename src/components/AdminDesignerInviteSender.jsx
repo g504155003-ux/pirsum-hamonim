@@ -1,16 +1,58 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Palette, Eye } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Palette, Eye, History, ChevronDown, ChevronUp, Download, Search } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { format } from 'date-fns';
+import { he } from 'date-fns/locale';
 
 export default function AdminDesignerInviteSender() {
-    const [invites, setInvites] = useState([{ name: '', email: '' }]);
+    const [invites, setInvites] = useState([{ name: '', email: '', alreadySent: false }]);
     const [isLoading, setIsLoading] = useState(false);
     const [results, setResults] = useState([]);
     const [showPreview, setShowPreview] = useState(false);
+    const [sentInvites, setSentInvites] = useState([]);
+    const [showHistory, setShowHistory] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        loadSentInvites();
+    }, []);
+
+    const loadSentInvites = async () => {
+        const invitesList = await base44.entities.DesignerInvite.list('-sent_date');
+        setSentInvites(invitesList || []);
+    };
+
+    const checkIfAlreadySent = (email) => {
+        const invite = sentInvites.find(inv => inv.email.toLowerCase() === email.toLowerCase());
+        return !!invite;
+    };
+
+    const downloadAsCSV = () => {
+        if (sentInvites.length === 0) return;
+        
+        const headers = ['שם הגרפיקאי/ת', 'כתובת מייל', 'תאריך שליחה'];
+        const rows = sentInvites.map(inv => [
+            inv.name,
+            inv.email,
+            format(new Date(inv.sent_date), 'dd/MM/yyyy HH:mm', { locale: he })
+        ]);
+        
+        const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `היסטוריית_הזמנות_גרפיקאים_${format(new Date(), 'dd-MM-yyyy')}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
 
     const getDesignerInviteHtml = (name) => {
         const displayName = name || 'שם הגרפיקאי/ת';
@@ -49,11 +91,16 @@ export default function AdminDesignerInviteSender() {
     const handleChange = (index, field, value) => {
         const newInvites = [...invites];
         newInvites[index][field] = value;
+
+        if (field === 'email') {
+            newInvites[index].alreadySent = checkIfAlreadySent(value);
+        }
+
         setInvites(newInvites);
     };
 
     const addRow = () => {
-        setInvites([...invites, { name: '', email: '' }]);
+        setInvites([...invites, { name: '', email: '', alreadySent: false }]);
     };
 
     const removeRow = (index) => {
@@ -88,6 +135,13 @@ export default function AdminDesignerInviteSender() {
                     hide_automated_message: true
                 });
                 
+                // שמור בהיסטוריה
+                await base44.entities.DesignerInvite.create({
+                    name: invite.name,
+                    email: invite.email,
+                    sent_date: new Date().toISOString()
+                });
+
                 newResults.push({ 
                     success: true, 
                     message: `✅ נשלח בהצלחה ל-${invite.name} (${invite.email})` 
@@ -105,9 +159,10 @@ export default function AdminDesignerInviteSender() {
         
         const allSuccess = newResults.every(r => r.success);
         if (allSuccess) {
-            setInvites([{ name: '', email: '' }]);
+            setInvites([{ name: '', email: '', alreadySent: false }]);
         }
         
+        await loadSentInvites();
         setIsLoading(false);
     };
 
@@ -161,9 +216,16 @@ export default function AdminDesignerInviteSender() {
                                             placeholder="email@example.com"
                                             value={invite.email}
                                             onChange={(e) => handleChange(index, 'email', e.target.value)}
+                                            className={invite.alreadySent ? 'border-orange-400 bg-orange-50' : ''}
                                             style={{ direction: 'ltr', textAlign: 'left' }}
                                             disabled={isLoading}
                                         />
+                                        {invite.alreadySent && (
+                                            <p className="text-orange-600 text-xs flex items-center gap-1 mt-1">
+                                                <AlertCircle className="w-3 h-3" />
+                                                כתובת זו כבר קיבלה הזמנה בעבר
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="col-span-1 flex justify-center">
                                         {invites.length > 1 && (
@@ -235,6 +297,73 @@ export default function AdminDesignerInviteSender() {
                         </div>
                     )}
                 </form>
+
+                {/* היסטוריית שליחות */}
+                <div className="mt-6 border-t pt-4">
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="ghost"
+                            onClick={() => setShowHistory(!showHistory)}
+                            className="flex-1 flex items-center justify-between"
+                        >
+                            <div className="flex items-center gap-2">
+                                <History className="w-5 h-5" />
+                                <span>היסטוריית הזמנות ({sentInvites.length})</span>
+                            </div>
+                            {showHistory ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        </Button>
+                        {sentInvites.length > 0 && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={downloadAsCSV}
+                                className="flex items-center gap-1"
+                            >
+                                <Download className="w-4 h-4" />
+                                הורד כ-Excel
+                            </Button>
+                        )}
+                    </div>
+                    
+                    {showHistory && (
+                        <div className="mt-4 space-y-3">
+                            <div className="relative">
+                                <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Input
+                                    placeholder="חיפוש לפי שם או מייל..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="pr-10"
+                                />
+                            </div>
+                            
+                            <div className="space-y-2 max-h-64 overflow-y-auto">
+                                {sentInvites.length === 0 ? (
+                                    <p className="text-gray-500 text-center text-sm py-4">אין הזמנות שנשלחו עדיין</p>
+                                ) : (
+                                    sentInvites
+                                        .filter(inv => {
+                                            if (!searchTerm.trim()) return true;
+                                            const search = searchTerm.toLowerCase();
+                                            return (inv.name && inv.name.toLowerCase().includes(search)) ||
+                                                   inv.email.toLowerCase().includes(search);
+                                        })
+                                        .map((inv, index) => (
+                                    <div key={index} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-gray-50">
+                                        <div className="flex-1">
+                                            <p className="font-medium text-gray-800">{inv.name || 'ללא שם'}</p>
+                                            <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
+                                        </div>
+                                        <div className="text-xs text-gray-400">
+                                            {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
+                                        </div>
+                                    </div>
+                                        ))
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
             </CardContent>
             
             <Dialog open={showPreview} onOpenChange={setShowPreview}>
