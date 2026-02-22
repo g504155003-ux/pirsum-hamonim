@@ -24,11 +24,11 @@ Deno.serve(async (req) => {
             { path: '/AccessibilityStatement', priority: 0.3, changefreq: 'yearly' },
         ];
 
-        // Fetch Data in Parallel
+        // Fetch Data in Parallel (using service role - no auth required)
         const [businesses, categories, cities] = await Promise.all([
-            base44.entities.Business.filter({ is_active: true }, '-updated_date', 1000),
-            base44.entities.Category.list(),
-            base44.entities.City.list()
+            base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', 1000),
+            base44.asServiceRole.entities.Category.list(),
+            base44.asServiceRole.entities.City.list()
         ]);
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>
