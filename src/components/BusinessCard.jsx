@@ -46,7 +46,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <img 
                         src={imageUrl} 
                         alt={business.name} 
-                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                        className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-slate-100 p-4 overflow-hidden">
