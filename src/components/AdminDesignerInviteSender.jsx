@@ -57,33 +57,33 @@ export default function AdminDesignerInviteSender() {
     const getDesignerInviteHtml = (name) => {
         const displayName = name || 'שם הגרפיקאי/ת';
         return `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; color: #333;">
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
                 <p style="font-size: 16px;">שלום ${displayName},</p>
                 
-                <p>הוקם מיזם חדש בשם - <strong>"פרסום המונים"</strong>.</p>
-                
-                <p>מדובר באתר (https://pirsum-hamonim.com/Home) אינדקס עסקים ייעודי וחדשני למגזר החרדי. <br>
-                הרעיון שעומד מאחורי האתר הוא לתת לבעלי עסקים <strong>במה מכובדת ומרכזית</strong> להציג את העסק שלהם בצורה מלאה ומקצועית - עם גלריית תמונות, המלצות, וכל המידע שהלקוח מחפש, ולא רק "שורה" באינדקס רגיל.</p>
+                <p>הוקם מיזם חדש בשם <strong>"פרסום המונים"</strong> – אינדקס עסקים ייעודי וחדשני למגזר החרדי.<br>
+                👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488;">https://pirsum-hamonim.com/Home</a></p>
 
-                <p>במסגרת עבודתך עם בעלי עסקים, אנחנו מציעים כאן כלי שנותן להם ערך אמיתי, וגם יכול לחזק את המיתוג שלך.</p>
-                
-                <p>המטרה שלנו כרגע היא להגיע ל-250 עסקים ראשונים, ולכן הרישום הוא <strong>חינמי לגמרי למשך 3 חודשים</strong>.</p>
+                <p>הרעיון: לתת לבעלי עסקים במה מכובדת, מקצועית ומרכזית – עם גלריית תמונות, המלצות, וכל המידע שהלקוח באמת מחפש, ולא רק "שורה" באינדקס רגיל.</p>
+
+                <p>אנחנו פונים אליך כשותף להפצה:<br>
+                במסגרת עבודתך עם בעלי עסקים, נשמח שתצרף את הלקוחות שלך למיזם, ותאפשר להם ליהנות מחשיפה איכותית – ובמקביל תחזק את המיתוג והנראות שלך מולם.</p>
+
+                <p>🎯 <strong>מבצע השקה – 250 העסקים הראשונים:</strong><br>
+                הרישום חינמי לחלוטין ל־3 חודשים, ולכן זו הזדמנות מצוינת עבורך לצרף כמה שיותר עסקים שאתה עובד איתם.</p>
 
                 <p><strong>מה יוצא לך מזה?</strong></p>
                 <ul style="padding-right: 20px;">
-                    <li style="margin-bottom: 8px;">🎁 <strong>שירות אקסטרה ללקוח:</strong> את/ה נותנ/ת ללקוח הטבה של פרסום דיגיטלי מתנה.</li>
-                    <li>📢 <strong>קרדיט ומיתוג שלך:</strong> בכל דף עסק שיגיע דרכך, תופיע שורה בולטת עם הקרדיט שלך ("מיתוג ע"י...") ופרטי התקשרות איתך. זו חשיפה מעולה מול בעלי עסקים אחרים.</li>
+                    <li style="margin-bottom: 8px;">🎁 <strong>ערך מוסף משמעותי ללקוחות שלך</strong> – פרסום דיגיטלי איכותי במתנה.</li>
+                    <li style="margin-bottom: 8px;">📢 <strong>קרדיט ומיתוג שלך</strong> – בכל דף עסק שתצרף, תופיע שורת קרדיט בולטת עם שמך ופרטי ההתקשרות שלך, לחשיפה רחבה מול בעלי עסקים נוספים.</li>
+                    <li style="margin-bottom: 8px;">🚀 <strong>מינוף עסקי</strong> – כל עסק שתצרף מגדיל את החשיפה שלך ומייצר עבורך לידים פוטנציאליים חדשים.</li>
                 </ul>
 
-        
-                
-                <p>
-                    <a href="https://pirsum-hamonim.com" style="color: #0d9488; font-weight: bold; text-decoration: underline;">למעבר לאתר והתרשמות</a>
-                </p>
+                <p>למעבר לאתר והתרשמות:<br>
+                👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488; font-weight: bold; text-decoration: underline;">https://pirsum-hamonim.com/Home</a></p>
 
                 <br>
-                <p>בברכה,<br>צוות האתר</p>
-                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">נשמח לשמוע מכם! ניתן להשיב ישירות למייל זה.</p>
+                <p>בברכה,<br>צוות פרסום המונים</p>
+                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">נשמח לשמוע מכם – ניתן להשיב ישירות למייל זה.</p>
             </div>
         `;
     };
