@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
     // Allow CORS and handle OPTIONS preflight
@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
     }
 
     try {
-        const base44 = createClient({ appId: Deno.env.get("BASE44_APP_ID") });
+        const base44 = createClientFromRequest(req);
         const baseUrl = "https://pirsum-hamonim.com";
 
         // Static Pages
@@ -24,11 +24,11 @@ Deno.serve(async (req) => {
             { path: '/AccessibilityStatement', priority: 0.3, changefreq: 'yearly' },
         ];
 
-        // Fetch Data in Parallel (using service role - no auth required)
+        // Fetch Data in Parallel (public data - no user auth needed)
         const [businesses, categories, cities] = await Promise.all([
-            base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', 1000),
-            base44.asServiceRole.entities.Category.list(),
-            base44.asServiceRole.entities.City.list()
+            base44.entities.Business.filter({ is_active: true }, '-updated_date', 1000),
+            base44.entities.Category.list(),
+            base44.entities.City.list()
         ]);
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
   </url>`;
         });
 
-         // Add Cities
-         cities?.forEach(city => {
+        // Add Cities
+        cities?.forEach(city => {
             xml += `
   <url>
     <loc>${baseUrl}/Search?city=${encodeURIComponent(city.name)}</loc>
