@@ -1,8 +1,13 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClient } from 'npm:@base44/sdk@0.8.6';
 
 Deno.serve(async (req) => {
+    // Allow CORS and handle OPTIONS preflight
+    if (req.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
+    }
+
     try {
-        const base44 = createClientFromRequest(req);
+        const base44 = createClient({ appId: Deno.env.get("BASE44_APP_ID") });
         const baseUrl = "https://pirsum-hamonim.com";
 
         // Static Pages
