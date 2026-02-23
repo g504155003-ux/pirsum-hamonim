@@ -271,7 +271,7 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek]);
+    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite]);
 
     // Reset visible count when category changes
     useEffect(() => {
