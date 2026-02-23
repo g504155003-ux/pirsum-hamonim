@@ -880,8 +880,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1 relative">
                                             <Input
-                                                type="email"
-                                                placeholder="example@email.com"
+                                               type="text"
+                                               placeholder="example@email.com"
                                                 value={recipient}
                                                 onChange={(e) => handleRecipientChange(index, e.target.value)}
                                                 onPaste={(e) => handlePaste(index, e)}
