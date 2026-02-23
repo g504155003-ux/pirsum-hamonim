@@ -315,6 +315,19 @@ export default function CategoryTabs({
                             </Button>
                         )}
 
+                        {/* With Website Button */}
+                        <Button 
+                            variant={showWithWebsite ? "default" : "outline"}
+                            onClick={onToggleWithWebsite}
+                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
+                                showWithWebsite 
+                                    ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600' 
+                                    : 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-400'
+                            }`}
+                        >
+                            🌐 עם אתר
+                        </Button>
+
                         {/* Clear Filters Button */}
                         {hasActiveFilters && (
                             <Button 
