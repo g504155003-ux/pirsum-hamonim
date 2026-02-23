@@ -17,6 +17,7 @@ export default function AdminDesignerInviteSender() {
     const [sentInvites, setSentInvites] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [sendingFollowUp, setSendingFollowUp] = useState(null);
 
     useEffect(() => {
         loadSentInvites();
