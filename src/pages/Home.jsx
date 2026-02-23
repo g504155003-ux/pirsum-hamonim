@@ -368,6 +368,8 @@ export default function HomePage() {
                 showNewThisWeek={showNewThisWeek}
                 onToggleNewThisWeek={() => setShowNewThisWeek(prev => !prev)}
                 hasNewBusinesses={hasNewBusinesses}
+                showWithWebsite={showWithWebsite}
+                onToggleWithWebsite={() => setShowWithWebsite(prev => !prev)}
                 onSelectCategory={(categories) => {
                     setSelectedCategories(categories);
                     
