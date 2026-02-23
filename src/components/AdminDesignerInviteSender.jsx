@@ -120,8 +120,9 @@ export default function AdminDesignerInviteSender() {
                 html: getFollowUpHtml(inv.name),
                 from_name: 'צוות פרסום המונים',
                 reply_to: 'info@pirsum-hamonim.com',
-                hide_automated_message: true
+                raw_html: true
             });
+            setFollowUpSentDates(prev => ({ ...prev, [inv.id]: new Date() }));
         } catch (err) {
             console.error('Failed to send follow-up:', err);
         } finally {
