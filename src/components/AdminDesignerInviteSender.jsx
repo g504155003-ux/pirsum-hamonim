@@ -174,7 +174,7 @@ export default function AdminDesignerInviteSender() {
                     html: getDesignerInviteHtml(invite.name),
                     from_name: 'צוות פרסום המונים',
                     reply_to: 'info@pirsum-hamonim.com',
-                    hide_automated_message: true
+                    raw_html: true
                 });
                 
                 // שמור בהיסטוריה
