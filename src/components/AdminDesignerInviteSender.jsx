@@ -394,8 +394,24 @@ export default function AdminDesignerInviteSender() {
                                             <p className="font-medium text-gray-800">{inv.name || 'ללא שם'}</p>
                                             <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
                                         </div>
-                                        <div className="text-xs text-gray-400">
-                                            {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
+                                        <div className="flex items-center gap-2">
+                                            <div className="text-xs text-gray-400">
+                                                {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
+                                            </div>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => handleSendFollowUp(inv)}
+                                                disabled={sendingFollowUp === inv.id}
+                                                className="text-purple-600 border-purple-200 hover:bg-purple-50 text-xs"
+                                            >
+                                                {sendingFollowUp === inv.id ? (
+                                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                                ) : (
+                                                    <RefreshCw className="w-3 h-3 ml-1" />
+                                                )}
+                                                מעקב
+                                            </Button>
                                         </div>
                                     </div>
                                         ))
