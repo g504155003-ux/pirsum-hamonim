@@ -114,7 +114,7 @@ export default function CategoryTabs({
         }
     };
 
-    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek;
+    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek || showWithWebsite;
 
     const clearFilters = () => {
         if (showNewThisWeek && onToggleNewThisWeek) onToggleNewThisWeek();
