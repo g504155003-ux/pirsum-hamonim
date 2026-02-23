@@ -143,7 +143,7 @@ export default function CategoryTabs({
                         </form>
 
                         <AnimatePresence>
-                            {isOpen && (results.length > 0 || isLoading) && (
+                            {isOpen && (results.length > 0 || isLoading || searchTerm.length >= 2) && (
                                 <motion.div
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
