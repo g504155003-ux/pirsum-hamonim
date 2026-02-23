@@ -89,6 +89,45 @@ export default function AdminDesignerInviteSender() {
         `;
     };
 
+    const getFollowUpHtml = (name) => {
+        const displayName = name || 'שם הגרפיקאי/ת';
+        return `
+            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
+                <p style="font-size: 16px;">שלום ${displayName},</p>
+
+                <p>לפני מספר ימים שלחתי לך הצעה לשיתוף פעולה עם <strong>פרסום המונים</strong>, ורציתי לבדוק האם הייתה לך הזדמנות לעיין בה.</p>
+
+                <p>אשמח לשמוע את דעתך – האם ההצעה מעניינת אותך? יש שאלות שמנעו ממך להגיב? אשמח לענות על כל שאלה ולמצוא ביחד את הדרך הנכונה להתקדם.</p>
+
+                <p>אם עוד לא הספקת להיכנס לאתר, הנה הקישור:<br>
+                👉 <a href="https://pirsum-hamonim.com" style="color: #0d9488; font-weight: bold;">https://pirsum-hamonim.com</a></p>
+
+                <p>מחכה לתגובתך,<br>
+                צוות פרסום המונים</p>
+
+                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">ניתן להשיב ישירות למייל זה.</p>
+            </div>
+        `;
+    };
+
+    const handleSendFollowUp = async (inv) => {
+        setSendingFollowUp(inv.id);
+        try {
+            await sendEmailViaResend({
+                to: inv.email,
+                subject: `המשך שיחה – הצעת שיתוף פעולה עם פרסום המונים`,
+                html: getFollowUpHtml(inv.name),
+                from_name: 'צוות פרסום המונים',
+                reply_to: 'info@pirsum-hamonim.com',
+                hide_automated_message: true
+            });
+        } catch (err) {
+            console.error('Failed to send follow-up:', err);
+        } finally {
+            setSendingFollowUp(null);
+        }
+    };
+
     const handleChange = (index, field, value) => {
         const newInvites = [...invites];
         newInvites[index][field] = value;
