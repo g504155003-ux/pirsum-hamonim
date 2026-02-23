@@ -34,6 +34,8 @@ export default function CategoryTabs({
     showNewThisWeek,
     onToggleNewThisWeek,
     hasNewBusinesses,
+    showWithWebsite,
+    onToggleWithWebsite,
     onSelectCategory,
     onSelectCity,
     onSortChange
