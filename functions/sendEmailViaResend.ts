@@ -99,8 +99,8 @@ Deno.serve(async (req) => {
 
         const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
         
-        // יצירת ה-HTML המעוצב עם הצבעים החדשים
-        const styledHtml = generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);
+        // אם raw_html=true - שלח את ה-HTML כמות שהוא (ללא תבנית)
+        const styledHtml = raw_html ? html : generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);
 
         const emailData = {
             from: `${from_name} <info@pirsum-hamonim.com>`,
