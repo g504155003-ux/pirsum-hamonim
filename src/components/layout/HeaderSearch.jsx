@@ -153,7 +153,10 @@ export default function HeaderSearch() {
                                 ) : (
                                     query.length >= 2 && (
                                         <div 
-                                            onClick={handleSearch}
+                                            onClick={() => {
+                                                setIsOpen(false);
+                                                navigate(`${createPageUrl("AgentSearch")}?q=${encodeURIComponent(query)}`);
+                                            }}
                                             className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors"
                                         >
                                             <div className="text-sm font-medium text-slate-700 mb-1">
