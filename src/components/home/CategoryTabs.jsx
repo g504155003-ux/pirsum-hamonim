@@ -118,6 +118,7 @@ export default function CategoryTabs({
 
     const clearFilters = () => {
         if (showNewThisWeek && onToggleNewThisWeek) onToggleNewThisWeek();
+        if (showWithWebsite && onToggleWithWebsite) onToggleWithWebsite();
         onSelectCategory([]);
         onSelectCity([]);
         setSearchTerm('');
