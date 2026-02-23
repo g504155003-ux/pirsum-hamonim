@@ -110,7 +110,7 @@ export default function MegaMenu() {
                         transition={{ duration: 0.18, ease: 'easeOut' }}
                         className="fixed mt-3 z-[999] w-[760px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
                         style={{ top: triggerRef.current ? triggerRef.current.getBoundingClientRect().bottom + 12 : 80, left: '50%', transform: 'translateX(-50%)', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
-                        style={{ boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
+
                     >
                         {/* Header */}
                         <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-6 py-4 flex items-center justify-between">
