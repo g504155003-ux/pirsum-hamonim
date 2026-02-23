@@ -154,7 +154,7 @@ export default function CategoryTabs({
                                         <div className="p-4 flex justify-center text-slate-400">
                                             <Loader2 className="w-5 h-5 animate-spin" />
                                         </div>
-                                    ) : (
+                                    ) : results.length > 0 ? (
                                         <div className="py-2 max-h-[300px] overflow-y-auto">
                                             {results.map((business) => (
                                                 <div
@@ -189,6 +189,27 @@ export default function CategoryTabs({
                                                 צפה בכל התוצאות
                                             </div>
                                         </div>
+                                    ) : (
+                                        searchTerm.length >= 2 && (
+                                            <div
+                                                onClick={() => {
+                                                    setIsOpen(false);
+                                                    navigate(`${createPageUrl("AgentSearch")}?q=${encodeURIComponent(searchTerm)}`);
+                                                }}
+                                                className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors"
+                                            >
+                                                <div className="text-sm font-medium text-slate-700 mb-1">
+                                                    לא נמצאו תוצאות ישירות ל-"{searchTerm}"
+                                                </div>
+                                                <div className="flex items-center justify-center gap-2 text-teal-600 text-sm font-bold bg-teal-50 py-2 px-4 rounded-full mx-auto w-fit">
+                                                    <Search className="w-4 h-4" />
+                                                    לחץ לחיפוש חכם 🤖
+                                                </div>
+                                                <div className="text-[10px] text-slate-400 mt-2">
+                                                    נחפש גם בתיאורים, מסמכים ואתרי העסקים
+                                                </div>
+                                            </div>
+                                        )
                                     )}
                                 </motion.div>
                             )}
