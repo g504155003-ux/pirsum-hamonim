@@ -109,7 +109,7 @@ export default function MegaMenu() {
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.18, ease: 'easeOut' }}
                         className="fixed mt-3 z-[999] w-[760px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
-                        style={{ top: triggerRef.current ? triggerRef.current.getBoundingClientRect().bottom + 12 : 80, left: '50%', transform: 'translateX(-50%)', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
+                        style={{ top: triggerRef.current ? triggerRef.current.getBoundingClientRect().bottom + 12 : 80, left: 'calc(50vw - 380px)', right: 'auto', transform: 'none', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}
 
                     >
                         {/* Header */}
