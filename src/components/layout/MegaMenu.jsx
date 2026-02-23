@@ -76,7 +76,7 @@ export default function MegaMenu() {
     categories.forEach((cat, i) => columns[i % 3].push(cat));
 
     return (
-        <div className="relative" dir="rtl">
+        <div className="relative" dir="rtl" style={{ position: 'static' }}>
             {/* Trigger */}
             <button
                 ref={triggerRef}
