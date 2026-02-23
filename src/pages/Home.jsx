@@ -244,6 +244,11 @@ export default function HomePage() {
             });
         }
 
+        // Filter With Website
+        if (showWithWebsite) {
+            result = result.filter(b => b.website_url && b.website_url.trim().length > 0);
+        }
+
         // Sort
         switch (sortBy) {
             case 'newest':
