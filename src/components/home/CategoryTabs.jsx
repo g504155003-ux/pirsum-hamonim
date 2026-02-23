@@ -182,11 +182,22 @@ export default function CategoryTabs({
                                                     </div>
                                                 </div>
                                             ))}
-                                            <div 
-                                                onClick={handleSearch}
-                                                className="px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
-                                            >
-                                                צפה בכל התוצאות
+                                            <div className="flex border-t border-slate-100">
+                                                <div 
+                                                    onClick={handleSearch}
+                                                    className="flex-1 px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors border-l border-slate-100"
+                                                >
+                                                    צפה בכל התוצאות
+                                                </div>
+                                                <div 
+                                                    onClick={() => {
+                                                        setIsOpen(false);
+                                                        navigate(`${createPageUrl("AgentSearch")}?q=${encodeURIComponent(searchTerm)}`);
+                                                    }}
+                                                    className="flex-1 px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
+                                                >
+                                                    חיפוש חכם 🤖
+                                                </div>
                                             </div>
                                         </div>
                                     ) : (
