@@ -123,12 +123,12 @@ export default function MegaMenu() {
                                 </div>
                             </div>
                             <Link
-                                to={createPageUrl("Search")}
+                                to={createPageUrl("AgentSearch")}
                                 onClick={() => setIsOpen(false)}
                                 className="flex items-center gap-2 text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all"
                             >
                                 <Search className="w-3.5 h-3.5" />
-                                חיפוש מתקדם
+                                חיפוש חכם 🤖
                             </Link>
                         </div>
 
