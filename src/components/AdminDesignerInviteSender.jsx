@@ -396,10 +396,15 @@ export default function AdminDesignerInviteSender() {
                                             <p className="font-medium text-gray-800">{inv.name || 'ללא שם'}</p>
                                             <p className="text-sm text-gray-500" style={{ direction: 'ltr', textAlign: 'left' }}>{inv.email}</p>
                                         </div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-2 flex-wrap justify-end">
                                             <div className="text-xs text-gray-400">
                                                 {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
                                             </div>
+                                            {followUpSentDates[inv.id] && (
+                                                <div className="text-xs text-purple-500">
+                                                    מעקב: {format(followUpSentDates[inv.id], 'd MMM yyyy HH:mm', { locale: he })}
+                                                </div>
+                                            )}
                                             <Button
                                                 variant="outline"
                                                 size="sm"
