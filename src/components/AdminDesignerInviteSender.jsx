@@ -4,7 +4,7 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Palette, Eye, History, ChevronDown, ChevronUp, Download, Search } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, CheckCircle, AlertCircle, Palette, Eye, History, ChevronDown, ChevronUp, Download, Search, RefreshCw } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
