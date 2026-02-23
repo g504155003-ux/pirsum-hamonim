@@ -142,6 +142,7 @@ export default function HomePage() {
     const [selectedCities, setSelectedCities] = useState([]);
     const [sortBy, setSortBy] = useState('recommended');
     const [showNewThisWeek, setShowNewThisWeek] = useState(false);
+    const [showWithWebsite, setShowWithWebsite] = useState(false);
 
     const { businesses, recommendationCounts, allCategories, allCities, hasNewBusinesses } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
