@@ -24,8 +24,18 @@ function FeaturedBannerCard({ business }) {
     }, []);
 
     const v = {
-        hidden: { opacity: 0, y: 12 },
-        visible: (d) => ({ opacity: 1, y: 0, transition: { delay: d, duration: 0.4 } }),
+        hidden: { opacity: 0, y: 16 },
+        visible: (d) => ({ opacity: 1, y: 0, transition: { delay: d, duration: 0.5, ease: "easeOut" } }),
+    };
+
+    const wordVariants = {
+        hidden: {},
+        visible: (d) => ({ transition: { staggerChildren: 0.06, delayChildren: d } }),
+    };
+
+    const charVariants = {
+        hidden: { opacity: 0, y: 10 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
     };
 
     return (
