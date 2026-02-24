@@ -61,9 +61,9 @@ function FeaturedBannerCard({ business }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-4 gap-2">
+            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-2 md:p-4 gap-1 md:gap-2">
                 <motion.span custom={0.1} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
+                    className="text-[10px] md:text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
                 </motion.span>
 
@@ -73,20 +73,20 @@ function FeaturedBannerCard({ business }) {
                     variants={wordVariants}
                     initial="hidden"
                     animate={entered ? "visible" : "hidden"}
-                    className="text-white text-lg font-black leading-tight flex flex-wrap gap-x-1"
+                    className="text-white text-sm md:text-lg font-black leading-tight flex flex-wrap gap-x-1"
                 >
                     {business.name.split(' ').map((word, i) => (
                         <motion.span key={i} variants={charVariants}>{word}</motion.span>
                     ))}
                 </motion.h3>
 
-                {/* Animated char-by-char description */}
+                {/* Description - hidden on mobile */}
                 <motion.p
                     custom={0.7}
                     variants={wordVariants}
                     initial="hidden"
                     animate={entered ? "visible" : "hidden"}
-                    className="text-white/70 text-xs line-clamp-2 flex flex-wrap gap-x-1"
+                    className="hidden md:flex text-white/70 text-xs line-clamp-2 flex-wrap gap-x-1"
                 >
                     {business.description?.split(' ').slice(0, 10).map((word, i) => (
                         <motion.span key={i} variants={charVariants}>{word}</motion.span>
@@ -99,13 +99,13 @@ function FeaturedBannerCard({ business }) {
                         whileTap={{ scale: 0.95 }}
                         animate={{ y: [0, -3, 0] }}
                         transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut", repeatDelay: 1 }}
-                        className="inline-block mt-1"
+                        className="inline-block mt-0.5 md:mt-1"
                     >
                         <Link
                             to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
-                            className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow"
+                            className="inline-flex items-center gap-1 bg-teal-500 hover:bg-teal-400 text-white text-[10px] md:text-xs font-bold px-2 py-1 md:px-3 md:py-1.5 rounded-xl shadow"
                         >
-                            צפייה בעסק <ArrowLeft className="w-3.5 h-3.5" />
+                            צפייה בעסק <ArrowLeft className="w-3 h-3 md:w-3.5 md:h-3.5" />
                         </Link>
                     </motion.div>
                 </motion.div>
