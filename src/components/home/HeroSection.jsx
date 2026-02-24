@@ -355,7 +355,6 @@ export default function HeroSection() {
                     </Link>
                 </motion.div>
 
-                <InlineFeaturedBanners />
             </div>
         </section>
     );
