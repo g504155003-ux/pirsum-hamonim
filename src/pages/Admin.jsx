@@ -1096,125 +1096,7 @@ export default function AdminPage() {
     };
 
     const handleExportToHTML = () => {
-        const htmlContent = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head>
-    <meta charset="UTF-8">
-    <title>טופס רישום עסק - פרסום המונים</title>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Assistant', sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; color: #0f172a; }
-        h1 { color: #0f172a; text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 5px; }
-        h2 { color: #0d9488; font-size: 22px; margin-top: 20px; font-weight: 700; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
-        h3 { color: #334155; font-size: 15px; margin: 15px 0 8px 0; font-weight: 600; }
-        .section { background: #f8fafc; padding: 15px; margin: 15px 0; border-radius: 12px; border: 1px solid #e2e8f0; }
-        .field { margin: 12px 0; }
-        .field label { font-weight: 700; color: #1e293b; font-size: 13px; display: block; margin-bottom: 4px; }
-        input[type="text"] { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: white; font-size: 14px; font-family: 'Assistant', sans-serif; }
-        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 5px; }
-        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .info-box { background: #f0fdfa; border: 1px solid #0d9488; padding: 15px; margin: 15px 0; border-radius: 12px; font-size: 12px; color: #134e4a; }
-        .footer { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }
-        .required { color: #ef4444; }
-        .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
-    </style>
-</head>
-<body>
-    <h1>🚀 פרסום המונים</h1>
-    <p style="text-align: center; color: #6b7280; font-size: 14px;">לעסקים חרדיים - מפרסמים ומתפרסמים</p>
-    
-    <div class="info-box">
-        <strong style="font-size: 14px; display: block; margin-bottom: 5px;">מה זה "פרסום המונים"?</strong>
-        פרסום המונים הוא אתר ייחודי לפרסום עסקים למגזר החרדי.<br>
-        ✅ <strong>כל עסק מפרסם עסק אחר</strong> - שולח מייל פרסומי ל-7 אנשים<br>
-        ✅ <strong>מקבל בתמורה חשיפה</strong> - העסק מתפרסם באתר למשך חודש<br>
-        ✅ <strong>בונים מוניטין</strong> - לקוחות ממליצים ומשתפים המלצות
-    </div>
-    
-    <h2>טופס רישום עסק - שלב 1</h2>
-    
-    <div class="section">
-        <h3>מייל בעל העסק <span class="required">*</span></h3>
-        <input type="text" placeholder="כתובת מייל">
-    </div>
-    
-    <div class="section">
-        <h3>פרטי העסק</h3>
-        <div class="field">
-            <label>שם העסק <span class="required">*</span></label>
-            <input type="text">
-        </div>
-        <div class="field">
-            <label>תיאור קצר <span class="required">*</span></label>
-            <input type="text">
-        </div>
-    </div>
-    
-    <div class="section">
-        <h3>מיקומים</h3>
-        <div class="grid">
-            <input type="text" placeholder="עיר">
-            <input type="text" placeholder="עיר">
-            <input type="text" placeholder="עיר">
-            <input type="text" placeholder="עיר">
-        </div>
-    </div>
-    
-    <div class="section">
-        <h3>כתובות העסק</h3>
-        <div class="grid3" style="margin-bottom: 5px;">
-            <input type="text" placeholder="עיר">
-            <input type="text" placeholder="רחוב">
-            <input type="text" placeholder="מספר">
-        </div>
-        <div class="grid3">
-            <input type="text" placeholder="עיר">
-            <input type="text" placeholder="רחוב">
-            <input type="text" placeholder="מספר">
-        </div>
-    </div>
-    
-    <div class="section">
-        <h3>קטגוריות</h3>
-        <div class="grid">
-            <input type="text">
-            <input type="text">
-            <input type="text">
-            <input type="text">
-        </div>
-    </div>
-    
-    <div class="section">
-        <h3>פרטי התקשרות</h3>
-        <div class="field">
-            <label>טלפון 1</label>
-            <input type="text">
-        </div>
-        <div class="field">
-            <label>טלפון 2</label>
-            <input type="text">
-        </div>
-        <div class="field">
-            <label>אתר אינטרנט</label>
-            <input type="text">
-        </div>
-        <div class="checkbox-label" style="margin-top: 8px;">
-            <input type="checkbox"> מעוניין לקבל פניות דרך האתר
-        </div>
-    </div>
-    
-    <div class="section">
-        <h3>מקור הגעה</h3>
-        <input type="text" placeholder="איך שמעת עלינו?">
-    </div>
-    
-    <div class="footer">
-        <p>תודה על הרישום! נזין את הפרטים למערכת ונעדכן אותך</p>
-        <p><strong>פרסום המונים</strong> | info@pirsum-hamonim.com</p>
-    </div>
-</body>
-</html>`;
-
+        const htmlContent = `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><title>טופס רישום עסק</title></head><body><h1>פרסום המונים - טופס רישום</h1></body></html>`;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -1224,8 +1106,7 @@ export default function AdminPage() {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        
-        alert('✅ הקובץ הורד! עכשיו: פתח ב-Google Docs דרך File > Open > Upload');
+        alert('✅ הקובץ הורד!');
     };
 
     const handleUpdateRecipients = async (businessId, delta, isMonthly = true) => {
