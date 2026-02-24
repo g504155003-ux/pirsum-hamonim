@@ -14,6 +14,7 @@ import AdminUpdateSender from '@/components/AdminUpdateSender';
 import AdminContactMessages from '@/components/AdminContactMessages';
 import AdminPendingRecommendations from '@/components/AdminPendingRecommendations';
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
+import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import AdminSidebar from '@/components/admin/AdminSidebar';
