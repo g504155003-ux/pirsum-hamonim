@@ -1679,6 +1679,10 @@ export default function AdminPage() {
 
             <AdminPendingRecommendations />
             
+            <div id="featured-banners">
+                <AdminFeaturedBanners />
+            </div>
+
             <div id="restricted-dates">
                 <AdminRestrictedDates />
             </div>
