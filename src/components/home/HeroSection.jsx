@@ -238,7 +238,7 @@ export default function HeroSection() {
                 <div className="absolute top-[40%] -left-[10%] w-[40%] h-[40%] bg-slate-50 rounded-full blur-3xl opacity-80" />
             </div>
 
-            <div className="w-full px-0 relative z-10 mb-6">
+            <div className="w-full px-0 relative z-10 mb-2 md:mb-6">
                 <InlineFeaturedBanners />
             </div>
 
