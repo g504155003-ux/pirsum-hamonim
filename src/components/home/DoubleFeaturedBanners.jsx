@@ -1,93 +1,80 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Globe } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-const PASTEL_COLORS = [
-    'bg-teal-50 border-teal-100',
-    'bg-blue-50 border-blue-100',
-    'bg-amber-50 border-amber-100',
-    'bg-purple-50 border-purple-100',
-];
-
-function FeaturedBannerCard({ business, colorIndex = 0 }) {
+function FeaturedBannerCard({ business }) {
     if (!business) return null;
 
-    const imageUrl = business.image_urls?.[0];
-    const colorClass = PASTEL_COLORS[colorIndex % PASTEL_COLORS.length];
+    const images = business.image_urls?.filter(Boolean) || [];
+    const [currentImg, setCurrentImg] = useState(0);
+
+    useEffect(() => {
+        if (images.length <= 1) return;
+        const timer = setInterval(() => {
+            setCurrentImg(prev => (prev + 1) % images.length);
+        }, 3500);
+        return () => clearInterval(timer);
+    }, [images.length]);
+
+    const displayImage = images[currentImg] || null;
 
     return (
-        <motion.div
-            whileHover={{ y: -6, boxShadow: '0 20px 40px rgba(0,0,0,0.10)' }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className={`rounded-2xl border ${colorClass} bg-white shadow-sm overflow-hidden flex flex-col h-full`}
-            style={{ borderRadius: 16 }}
-        >
-            <Link to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`} className="flex flex-col h-full group">
-                {/* Image */}
-                {imageUrl && (
-                    <div className="w-full h-48 overflow-hidden flex-shrink-0">
-                        <img
-                            src={imageUrl}
-                            alt={business.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                    </div>
+        <div className="relative rounded-2xl overflow-hidden shadow-md h-full min-h-[220px] group">
+            {/* Background Image with animation */}
+            <AnimatePresence mode="wait">
+                {displayImage ? (
+                    <motion.img
+                        key={currentImg}
+                        src={displayImage}
+                        alt={business.name}
+                        initial={{ opacity: 0, scale: 1.04 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                 )}
+            </AnimatePresence>
 
-                <div className="flex flex-col flex-grow p-6">
-                    {/* Logo / Icon placeholder */}
-                    <div className="flex items-center gap-3 mb-3">
-                        {imageUrl ? (
-                            <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-100 flex-shrink-0 shadow-sm">
-                                <img src={imageUrl} alt={business.name} className="w-full h-full object-cover" />
-                            </div>
-                        ) : (
-                            <div className="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center flex-shrink-0">
-                                <span className="text-2xl font-black text-teal-600">{business.name?.charAt(0)}</span>
-                            </div>
-                        )}
-                        <div>
-                            <span className="text-xs font-semibold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-100">
-                                ✨ מומלץ
-                            </span>
-                        </div>
-                    </div>
+            {/* Dark overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
-                    {/* Name */}
-                    <h3 className="text-xl font-black text-slate-900 mb-2 group-hover:text-teal-600 transition-colors leading-tight">
+            {/* Content */}
+            <div className="relative z-10 flex flex-col justify-end h-full p-5 min-h-[220px]">
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
+                >
+                    <span className="text-xs font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full mb-2 inline-block">
+                        ✨ עסק מומלץ
+                    </span>
+                    <h3 className="text-white text-xl font-black mb-1 leading-tight drop-shadow">
                         {business.name}
                     </h3>
-
-                    {/* Description */}
-                    <p className="text-slate-500 text-sm leading-relaxed flex-grow line-clamp-3 mb-4">
+                    <p className="text-white/80 text-sm leading-relaxed line-clamp-2 mb-3">
                         {business.description}
                     </p>
-
-                    {/* CTA */}
-                    <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
-                        <span className="text-teal-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
-                            צפייה בפרטים
-                            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-                        </span>
-                        {business.website_url && (
-                            <span className="text-xs text-slate-400 flex items-center gap-1">
-                                <Globe className="w-3.5 h-3.5" />
-                                אתר
-                            </span>
-                        )}
-                    </div>
-                </div>
-            </Link>
-        </motion.div>
+                    <Link
+                        to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
+                        className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-white text-sm font-bold px-4 py-2 rounded-xl transition-all group-hover:gap-3 shadow-lg"
+                    >
+                        צפייה בעסק
+                        <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+                    </Link>
+                </motion.div>
+            </div>
+        </div>
     );
 }
 
 export default function DoubleFeaturedBanners() {
-    // Fetch featured banner settings
     const { data: settings = [] } = useQuery({
         queryKey: ['featuredBannersSettings'],
         queryFn: () => base44.entities.SystemSetting.filter({ key: 'featured_banners' }),
@@ -117,10 +104,10 @@ export default function DoubleFeaturedBanners() {
     if (bannerBusinesses.length === 0) return null;
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-4 py-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {bannerBusinesses.map((business, idx) => (
-                    <FeaturedBannerCard key={business.id} business={business} colorIndex={idx} />
+                {bannerBusinesses.map(business => (
+                    <FeaturedBannerCard key={business.id} business={business} />
                 ))}
             </div>
         </div>
