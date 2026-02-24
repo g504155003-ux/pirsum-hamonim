@@ -29,41 +29,45 @@ function FeaturedBannerCard({ business }) {
     };
 
     return (
-        <div className="relative rounded-2xl overflow-hidden shadow-md group" style={{ height: '100%' }}>
-            <AnimatePresence mode="wait">
-                {images[currentImg] ? (
-                    <motion.img
-                        key={currentImg}
-                        src={images[currentImg]}
-                        alt={business.name}
-                        initial={{ opacity: 0, scale: 1.06 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.85 }}
-                        className="absolute inset-0 w-full h-full object-cover"
-                    />
-                ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
-                )}
-            </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="relative z-10 flex flex-col justify-end h-full p-4 gap-1">
+        <div className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse" style={{ height: '100%' }}>
+            {/* Image - fixed width on the right */}
+            <div className="relative w-2/5 flex-shrink-0 overflow-hidden">
+                <AnimatePresence mode="wait">
+                    {images[currentImg] ? (
+                        <motion.img
+                            key={currentImg}
+                            src={images[currentImg]}
+                            alt={business.name}
+                            initial={{ opacity: 0, scale: 1.06 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.85 }}
+                            className="absolute inset-0 w-full h-full object-contain bg-slate-900"
+                        />
+                    ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
+                    )}
+                </AnimatePresence>
+            </div>
+
+            {/* Text content - on the left */}
+            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-4 gap-2">
                 <motion.span custom={0.1} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
                     className="text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
                 </motion.span>
                 <motion.h3 custom={0.5} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-white text-lg font-black leading-tight drop-shadow">
+                    className="text-white text-lg font-black leading-tight">
                     {business.name}
                 </motion.h3>
                 <motion.p custom={0.85} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-white/75 text-xs line-clamp-1">
+                    className="text-white/70 text-xs line-clamp-2">
                     {business.description}
                 </motion.p>
                 <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}>
                     <Link
                         to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
-                        className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow mt-1"
+                        className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow"
                     >
                         צפייה בעסק <ArrowLeft className="w-3.5 h-3.5" />
                     </Link>
