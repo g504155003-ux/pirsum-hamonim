@@ -66,21 +66,48 @@ function FeaturedBannerCard({ business }) {
                     className="text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
                 </motion.span>
-                <motion.h3 custom={0.5} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-white text-lg font-black leading-tight">
-                    {business.name}
+
+                {/* Animated word-by-word title */}
+                <motion.h3
+                    custom={0.3}
+                    variants={wordVariants}
+                    initial="hidden"
+                    animate={entered ? "visible" : "hidden"}
+                    className="text-white text-lg font-black leading-tight flex flex-wrap gap-x-1"
+                >
+                    {business.name.split(' ').map((word, i) => (
+                        <motion.span key={i} variants={charVariants}>{word}</motion.span>
+                    ))}
                 </motion.h3>
-                <motion.p custom={0.85} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-white/70 text-xs line-clamp-2">
-                    {business.description}
+
+                {/* Animated char-by-char description */}
+                <motion.p
+                    custom={0.7}
+                    variants={wordVariants}
+                    initial="hidden"
+                    animate={entered ? "visible" : "hidden"}
+                    className="text-white/70 text-xs line-clamp-2 flex flex-wrap gap-x-1"
+                >
+                    {business.description?.split(' ').slice(0, 10).map((word, i) => (
+                        <motion.span key={i} variants={charVariants}>{word}</motion.span>
+                    ))}
                 </motion.p>
+
                 <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}>
-                    <Link
-                        to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
-                        className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow"
+                    <motion.div
+                        whileHover={{ scale: 1.06 }}
+                        whileTap={{ scale: 0.95 }}
+                        animate={{ y: [0, -3, 0] }}
+                        transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut", repeatDelay: 1 }}
+                        className="inline-block mt-1"
                     >
-                        צפייה בעסק <ArrowLeft className="w-3.5 h-3.5" />
-                    </Link>
+                        <Link
+                            to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
+                            className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow"
+                        >
+                            צפייה בעסק <ArrowLeft className="w-3.5 h-3.5" />
+                        </Link>
+                    </motion.div>
                 </motion.div>
             </div>
         </div>
