@@ -8,6 +8,7 @@ import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
 import AiRecommendations from '@/components/home/AiRecommendations';
+import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
 import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
