@@ -215,6 +215,8 @@ export default function HeroSection() {
                         />
                     </h1>
                 </motion.div>
+
+                <InlineFeaturedBanners />
                 
                 <motion.p 
                     initial={{ opacity: 0, y: 20 }}
