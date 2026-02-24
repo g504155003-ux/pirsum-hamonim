@@ -196,13 +196,13 @@ export default function HeroSection() {
             </div>
 
             <div className="max-w-4xl mx-auto space-y-8 relative z-10">
+                <InlineFeaturedBanners />
+
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: "easeOut" }}
                 >
-
-
                     <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight relative inline-block">
                         כל העסקים ובעלי המקצוע של הקהילה <br className="hidden md:block"/>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-teal-500">
