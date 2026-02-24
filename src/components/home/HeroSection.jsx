@@ -103,7 +103,7 @@ function FeaturedBannerCard({ business }) {
                     >
                         <Link
                             to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
-                            className="inline-flex items-center gap-1 bg-teal-500 hover:bg-teal-400 text-white text-[10px] md:text-xs font-bold px-2 py-1 md:px-3 md:py-1.5 rounded-xl shadow"
+                            className="inline-flex items-center gap-1 bg-teal-500 hover:bg-teal-400 text-white text-[9px] md:text-xs font-bold px-1.5 py-0.5 md:px-3 md:py-1.5 rounded-lg md:rounded-xl shadow"
                         >
                             צפייה בעסק <ArrowLeft className="w-3 h-3 md:w-3.5 md:h-3.5" />
                         </Link>
