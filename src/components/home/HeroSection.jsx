@@ -63,7 +63,7 @@ function FeaturedBannerCard({ business }) {
             {/* Text content - on the left */}
             <div className="flex-grow bg-slate-900 flex flex-col justify-center p-2 md:p-4 gap-1 md:gap-2">
                 <motion.span custom={0.1} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
-                    className="text-[10px] md:text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
+                    className="hidden md:block text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
                 </motion.span>
 
@@ -73,7 +73,7 @@ function FeaturedBannerCard({ business }) {
                     variants={wordVariants}
                     initial="hidden"
                     animate={entered ? "visible" : "hidden"}
-                    className="text-white text-sm md:text-lg font-black leading-tight flex flex-wrap gap-x-1"
+                    className="text-white text-xs md:text-lg font-black leading-tight flex flex-wrap gap-x-1"
                 >
                     {business.name.split(' ').map((word, i) => (
                         <motion.span key={i} variants={charVariants}>{word}</motion.span>
