@@ -359,6 +359,7 @@ export default function HomePage() {
         <div className="min-h-screen bg-[#F8F9FA]">
             <HomePreloader />
             <HeroSection />
+            <DoubleFeaturedBanners />
             <CategoryTabs 
                 categories={allCategories}
                 cities={allCities}
