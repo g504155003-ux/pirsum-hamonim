@@ -134,8 +134,8 @@ function InlineFeaturedBanners() {
     if (!businesses.length) return null;
 
     return (
-        <div className="px-12 md:px-24">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mt-6" style={{ height: '180px' }}>
+        <div className="px-4 md:px-24">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-16 mt-6">
                 {businesses.map(b => <FeaturedBannerCard key={b.id} business={b} />)}
             </div>
         </div>
