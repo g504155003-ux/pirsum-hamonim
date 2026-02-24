@@ -188,7 +188,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section className="relative bg-white pt-16 md:pt-24 pb-8 md:pb-10 px-4 text-center border-b border-slate-100 overflow-hidden">
+        <section className="relative bg-white pt-16 md:pt-24 pb-4 px-4 text-center border-b-0 overflow-hidden">
             {/* Background Decoration */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
                 <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-teal-50/50 rounded-full blur-3xl opacity-60" />
