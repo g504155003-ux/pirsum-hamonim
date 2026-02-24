@@ -39,7 +39,7 @@ function FeaturedBannerCard({ business }) {
     };
 
     return (
-        <div className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse" style={{ height: '100%' }}>
+        <div className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-24 md:h-full">
             {/* Image - fixed width on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden">
                 <AnimatePresence mode="wait">
