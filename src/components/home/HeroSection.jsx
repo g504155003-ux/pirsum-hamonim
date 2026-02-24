@@ -196,6 +196,8 @@ export default function HeroSection() {
             </div>
 
             <div className="max-w-4xl mx-auto space-y-8 relative z-10">
+                <InlineFeaturedBanners />
+
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
