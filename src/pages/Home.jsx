@@ -360,7 +360,6 @@ export default function HomePage() {
             <HomePreloader />
             <HeroSection />
             <DoubleFeaturedBanners />
-            
             <CategoryTabs 
                 categories={allCategories}
                 cities={allCities}
