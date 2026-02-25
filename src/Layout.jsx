@@ -405,6 +405,7 @@ export default function Layout({ children }) {
             <BusinessJoinTicker />
             
             <BusinessOwnerWelcomeModal user={user} />
+            <CookieBanner />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
