@@ -129,7 +129,7 @@ function FeaturedBannerCard({ business }) {
                     ))}
                 </motion.p>
 
-                <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0">
+                <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0 mt-auto md:mt-0">
                     <motion.div
                         whileHover={{ scale: 1.06 }}
                         whileTap={{ scale: 0.95 }}
