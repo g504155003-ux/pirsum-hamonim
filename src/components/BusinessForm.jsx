@@ -1563,7 +1563,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     className="mt-0.5 flex-shrink-0"
                                 />
                                 <label htmlFor="business-privacy-consent" className="text-sm text-slate-600 leading-relaxed cursor-pointer">
-                                    קראתי ואני מסכים/ה ל<Link to={createPageUrl("PrivacyPolicy")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">מדיניות הפרטיות</Link> ול<Link to={createPageUrl("TermsOfService")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">תקנון האתר</Link>. אני מאשר/ת שהפרטים שהזנתי נכונים ומסרתי אותם מרצון חופשי לצורך פרסום העסק.
+                                    קראתי ואני מסכים/ה ל<Link to={createPageUrl("PrivacyPolicy")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">מדיניות הפרטיות</Link> ול<Link to={createPageUrl("TermsOfService")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">תקנון האתר</Link>. אני מאשר/ת שמסרתי את הפרטים מרצון חופשי לצורך פרסום העסק בלבד.
                                 </label>
                             </div>
                         )}
