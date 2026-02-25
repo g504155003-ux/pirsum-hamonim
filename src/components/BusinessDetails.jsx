@@ -12,6 +12,9 @@ import {
     Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
     CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2 } from 'lucide-react';
 import RecommendationsList from './RecommendationsList';
 import { motion, AnimatePresence } from 'framer-motion';
