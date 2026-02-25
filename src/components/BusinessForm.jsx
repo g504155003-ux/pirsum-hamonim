@@ -122,6 +122,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
+    const [privacyConsent, setPrivacyConsent] = useState(false);
 
     const handleGenerateLogo = async () => {
         if (!formData.name) {
