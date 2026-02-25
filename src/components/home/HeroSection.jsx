@@ -129,13 +129,11 @@ function FeaturedBannerCard({ business }) {
                     ))}
                 </motion.p>
 
-                <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}>
+                <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0">
                     <motion.div
                         whileHover={{ scale: 1.06 }}
                         whileTap={{ scale: 0.95 }}
-                        animate={{ y: [0, -3, 0] }}
-                        transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut", repeatDelay: 1 }}
-                        className="inline-block mt-0.5 md:mt-1"
+                        className="inline-block"
                     >
                         <Link
                             to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
