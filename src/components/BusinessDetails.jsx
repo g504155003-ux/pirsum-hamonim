@@ -69,6 +69,7 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState({ type: '', message: '' });
     const [isLoading, setIsLoading] = useState(false);
+    const [privacyConsent, setPrivacyConsent] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
