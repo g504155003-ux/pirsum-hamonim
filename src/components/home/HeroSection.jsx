@@ -103,31 +103,34 @@ function FeaturedBannerCard({ business }) {
                     </AnimatePresence>
                 </div>
 
-                {/* Desktop: animated word-by-word title */}
-                <motion.h3
-                    custom={0.3}
-                    variants={wordVariants}
-                    initial="hidden"
-                    animate={entered ? "visible" : "hidden"}
-                    className="hidden md:flex text-white text-lg font-black leading-tight flex-wrap gap-x-1"
-                >
-                    {business.name.split(' ').map((word, i) => (
-                        <motion.span key={i} variants={charVariants}>{word}</motion.span>
-                    ))}
-                </motion.h3>
-
-                {/* Desktop: description */}
-                <motion.p
-                    custom={0.7}
-                    variants={wordVariants}
-                    initial="hidden"
-                    animate={entered ? "visible" : "hidden"}
-                    className="hidden md:flex text-white/70 text-xs line-clamp-2 flex-wrap gap-x-1"
-                >
-                    {business.description?.split(' ').slice(0, 10).map((word, i) => (
-                        <motion.span key={i} variants={charVariants}>{word}</motion.span>
-                    ))}
-                </motion.p>
+                {/* Desktop: toggle name/description */}
+                <div className="hidden md:block overflow-hidden flex-1 flex items-center">
+                    <AnimatePresence mode="wait">
+                        {!showDescription ? (
+                            <motion.h3
+                                key="name-desktop"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.3 }}
+                                className="text-white text-lg font-black leading-tight"
+                            >
+                                {business.name}
+                            </motion.h3>
+                        ) : (
+                            <motion.p
+                                key="desc-desktop"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.3 }}
+                                className="text-white/70 text-xs line-clamp-2 leading-relaxed"
+                            >
+                                {business.description}
+                            </motion.p>
+                        )}
+                    </AnimatePresence>
+                </div>
 
                 <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0 mt-auto md:mt-0">
                     <motion.div
