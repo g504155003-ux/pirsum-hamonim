@@ -478,6 +478,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             return;
         }
 
+        // בדיקת הסכמה לתנאים (רק עסק חדש)
+        if (!business && !privacyConsent) {
+            setError('יש לאשר את מדיניות הפרטיות לפני שמירת העסק.');
+            setIsLoading(false);
+            return;
+        }
+
         // בדיקת כפילות שם עסק
         try {
             const existingBusinesses = await base44.entities.Business.list();
