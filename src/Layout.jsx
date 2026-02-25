@@ -37,6 +37,37 @@ export default function Layout({ children }) {
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+    // Default SEO meta tags (overridden by individual pages/businesses)
+    useEffect(() => {
+        const isBusinessPage = window.location.search.includes('id=') && window.location.pathname.includes('Business');
+        if (!isBusinessPage) {
+            document.title = 'פרסום המונים - עסקים חרדיים | הפלטפורמה המובילה לקהילה';
+            
+            const setMeta = (name, content, property = false) => {
+                const attr = property ? 'property' : 'name';
+                let tag = document.querySelector(`meta[${attr}="${name}"]`);
+                if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attr, name); document.head.appendChild(tag); }
+                tag.content = content;
+            };
+            const setLink = (rel, href) => {
+                let tag = document.querySelector(`link[rel="${rel}"]`);
+                if (!tag) { tag = document.createElement('link'); tag.rel = rel; document.head.appendChild(tag); }
+                tag.href = href;
+            };
+
+            setMeta('description', 'פרסום המונים - הפלטפורמה המובילה לעסקים בקהילה החרדית. מצאו עסקים מומלצים בכל תחום - שירותים, מזון, חינוך, בגדים ועוד.');
+            setMeta('keywords', 'עסקים חרדיים, פרסום עסקי, קהילה חרדית, עסקים מומלצים, ישראל');
+            setMeta('robots', 'index, follow');
+            setMeta('og:title', 'פרסום המונים - עסקים חרדיים', true);
+            setMeta('og:description', 'הפלטפורמה המובילה לעסקים בקהילה החרדית. מצאו עסקים מומלצים בכל תחום.', true);
+            setMeta('og:type', 'website', true);
+            setMeta('og:url', 'https://pirsum-hamonim.com/', true);
+            setMeta('og:locale', 'he_IL', true);
+            setMeta('og:site_name', 'פרסום המונים', true);
+            setLink('canonical', 'https://pirsum-hamonim.com' + window.location.pathname);
+        }
+    }, [location.pathname]);
+
     // Google Analytics
     useEffect(() => {
         if (!document.querySelector('script[src*="G-0JX67WSP79"]')) {
