@@ -6,6 +6,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 export default function HeaderSearch() {
     const navigate = useNavigate();
@@ -121,8 +122,7 @@ export default function HeaderSearch() {
                                             <div
                                                 key={business.id}
                                                 onClick={() => {
-                                                    const queryName = business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : '';
-                                                    navigate(`${createPageUrl("Business")}?id=${business.id}${queryName}`);
+                                                    navigate(createBusinessUrl(business.id, business.name));
                                                     setIsOpen(false);
                                                     setQuery('');
                                                 }}

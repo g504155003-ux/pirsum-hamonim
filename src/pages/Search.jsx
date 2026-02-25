@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 import { 
     Search, Filter, MapPin, Star, LayoutGrid, List as ListIcon, 
     ChevronDown, X, Loader2 
@@ -69,7 +70,7 @@ const BusinessListItem = ({ business, recommendationCount }) => {
                 </div>
                 <p className="text-slate-600 text-sm mt-3 line-clamp-2 flex-grow">{business.description}</p>
                 <div className="mt-4 pt-4 border-t border-slate-50 flex justify-end">
-                    <Link to={createPageUrl("Business") + `?id=${business.id}${business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : ''}`}>
+                    <Link to={createBusinessUrl(business.id, business.name)}>
                         <Button size="sm" className="bg-slate-900 hover:bg-slate-800">
                             צפה בפרטים
                         </Button>
