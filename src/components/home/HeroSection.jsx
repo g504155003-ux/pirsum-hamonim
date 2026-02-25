@@ -149,7 +149,7 @@ function FeaturedBannerCard({ business }) {
                     </motion.div>
                 </motion.div>
             </div>
-        </div>
+        </Link>
     );
 }
 
