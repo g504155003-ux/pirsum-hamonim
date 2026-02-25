@@ -146,13 +146,26 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
                 <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} required rows={4} className="bg-slate-50 border-slate-200 resize-none" />
             </div>
             
+            {/* Privacy Consent Checkbox */}
+            <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <Checkbox
+                    id="contact-privacy"
+                    checked={privacyConsent}
+                    onCheckedChange={setPrivacyConsent}
+                    className="mt-0.5 flex-shrink-0"
+                />
+                <label htmlFor="contact-privacy" className="text-sm text-slate-600 leading-relaxed cursor-pointer">
+                    קראתי ואני מסכים/ה ל<Link to={createPageUrl("PrivacyPolicy")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">מדיניות הפרטיות</Link> ומאשר/ת כי המידע שמסרתי ישמש לצורך העברת הפנייה לבעל העסק בלבד. מסירת המידע נעשית מרצון חופשי.
+                </label>
+            </div>
+
             {status.message && (
                 <div className={`p-3 rounded-lg text-sm font-medium ${status.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
                     {status.message}
                 </div>
             )}
             
-            <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800" disabled={isLoading}>
+            <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800" disabled={isLoading || !privacyConsent}>
                 {isLoading ? <Loader2 className="animate-spin w-4 h-4" /> : 'שלח הודעה'}
             </Button>
         </form>
