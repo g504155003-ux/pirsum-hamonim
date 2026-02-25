@@ -45,8 +45,10 @@ function FeaturedBannerCard({ business }) {
         visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
     };
 
+    const businessUrl = createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`;
+
     return (
-        <div className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 md:h-full">
+        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 md:h-full cursor-pointer">
             {/* Image - fixed width on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden">
                 <AnimatePresence mode="wait">
