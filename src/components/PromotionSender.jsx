@@ -891,9 +891,17 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-3">
-                        <Label className="text-lg font-semibold text-right">
-                            כתובות מייל של הנמענים
-                        </Label>
+                        <div className="flex items-center justify-between">
+                            <Label className="text-lg font-semibold text-right">
+                                כתובות מייל של הנמענים
+                            </Label>
+                            {isNewBusiness && draftSaved && (
+                                <span className="text-xs text-green-600 flex items-center gap-1 font-medium animate-pulse">
+                                    <CheckCircle className="w-3 h-3" />
+                                    נשמר טיוטה
+                                </span>
+                            )}
+                        </div>
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 text-right">
                             <p className="font-semibold">💡 טיפ: הדבקה מרובה</p>
                             <p>ניתן להעתיק רשימת מיילים מאקסל ולהדביק - כל מייל יתווסף אוטומטית לתיבה נפרדת</p>
