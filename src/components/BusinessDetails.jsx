@@ -509,8 +509,8 @@ export default function BusinessDetails({ business, onBack }) {
                     >
                         {mainImage ? (
                             <>
-                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
-                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-contain object-center transition-transform duration-700 group-hover:scale-105 bg-slate-100" />
+                                <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors" />
                             </>
                         ) : (
                             <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
