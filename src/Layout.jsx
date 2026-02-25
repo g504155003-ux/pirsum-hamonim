@@ -12,6 +12,7 @@ import TourSpotlight from "@/components/onboarding/TourSpotlight";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
+import CookieBanner from "@/components/layout/CookieBanner";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import {
   Popover,
