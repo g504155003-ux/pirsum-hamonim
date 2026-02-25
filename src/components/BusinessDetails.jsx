@@ -76,6 +76,12 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
         setIsLoading(true);
         setStatus({ type: '', message: '' });
 
+        if (!privacyConsent) {
+            setStatus({ type: 'error', message: 'יש לאשר את מדיניות הפרטיות לפני שליחת ההודעה.' });
+            setIsLoading(false);
+            return;
+        }
+
         try {
             await base44.entities.ContactMessage.create({
                 business_id: business.id,
