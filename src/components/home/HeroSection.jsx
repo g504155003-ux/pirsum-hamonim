@@ -68,7 +68,7 @@ function FeaturedBannerCard({ business }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-2 md:p-4 gap-1 md:gap-2">
+            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-2 md:p-4 gap-1 md:gap-2 overflow-hidden">
                 <motion.span custom={0.1} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
                     className="hidden md:block text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
