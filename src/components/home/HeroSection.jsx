@@ -68,14 +68,14 @@ function FeaturedBannerCard({ business }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow bg-slate-900 flex flex-col justify-center p-2 md:p-4 gap-1 md:gap-2 overflow-hidden">
+            <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
                 <motion.span custom={0.1} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"}
                     className="hidden md:block text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit">
                     ✨ עסק מומלץ
                 </motion.span>
 
-                {/* Mobile: toggle name/description. Desktop: show both */}
-                <div className="md:hidden overflow-hidden">
+                {/* Mobile: toggle name/description with fixed height */}
+                <div className="md:hidden flex-1 flex items-center overflow-hidden min-h-0">
                     <AnimatePresence mode="wait">
                         {!showDescription ? (
                             <motion.h3
@@ -84,7 +84,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white text-xs font-black leading-tight"
+                                className="text-white text-xs font-black leading-tight line-clamp-2"
                             >
                                 {business.name}
                             </motion.h3>
