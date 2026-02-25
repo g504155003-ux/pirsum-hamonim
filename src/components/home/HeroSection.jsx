@@ -46,7 +46,7 @@ function FeaturedBannerCard({ business }) {
         visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
     };
 
-    const businessUrl = createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`;
+    const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
         <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 md:h-full cursor-pointer">
@@ -340,7 +340,7 @@ export default function HeroSection() {
                                     {suggestions.map((business) => (
                                         <Link 
                                             key={business.id}
-                                            to={createPageUrl("Business") + `?id=${business.id}`}
+                                            to={createBusinessUrl(business.id, business.name)}
                                             className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-lg group transition-colors"
                                             onClick={() => setShowSuggestions(false)}
                                         >
