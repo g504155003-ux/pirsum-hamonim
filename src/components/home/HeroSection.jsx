@@ -124,7 +124,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white/70 text-xs line-clamp-2 leading-relaxed"
+                                className="text-white/70 text-sm line-clamp-3 leading-relaxed"
                             >
                                 {business.description}
                             </motion.p>
