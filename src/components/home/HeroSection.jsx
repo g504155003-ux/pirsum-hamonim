@@ -11,6 +11,7 @@ function FeaturedBannerCard({ business }) {
     const images = business.image_urls?.filter(Boolean) || [];
     const [currentImg, setCurrentImg] = useState(0);
     const [entered, setEntered] = useState(false);
+    const [showDescription, setShowDescription] = useState(false);
 
     useEffect(() => {
         if (images.length <= 1) return;
@@ -21,6 +22,12 @@ function FeaturedBannerCard({ business }) {
     useEffect(() => {
         const t = setTimeout(() => setEntered(true), 80);
         return () => clearTimeout(t);
+    }, []);
+
+    // Mobile: toggle between name and description every 3 seconds
+    useEffect(() => {
+        const t = setInterval(() => setShowDescription(p => !p), 3000);
+        return () => clearInterval(t);
     }, []);
 
     const v = {
