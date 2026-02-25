@@ -50,23 +50,20 @@ function FeaturedBannerCard({ business }) {
     return (
         <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 md:h-full cursor-pointer">
             {/* Image - fixed width on the right */}
-            <div className="relative w-2/5 flex-shrink-0 overflow-hidden">
-                <AnimatePresence mode="wait">
-                    {images[currentImg] ? (
-                        <motion.img
-                            key={currentImg}
-                            src={images[currentImg]}
-                            alt={business.name}
-                            initial={{ opacity: 0, scale: 1.06 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.85 }}
-                            className="absolute inset-0 w-full h-full object-cover md:object-contain bg-slate-900"
-                        />
-                    ) : (
-                        <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
-                    )}
-                </AnimatePresence>
+            <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
+                {images.length === 0 && (
+                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
+                )}
+                {images.map((src, idx) => (
+                    <motion.img
+                        key={src}
+                        src={src}
+                        alt={business.name}
+                        animate={{ opacity: idx === currentImg ? 1 : 0 }}
+                        transition={{ duration: 0.85 }}
+                        className="absolute inset-0 w-full h-full object-cover md:object-contain"
+                    />
+                ))}
             </div>
 
             {/* Text content - on the left */}
