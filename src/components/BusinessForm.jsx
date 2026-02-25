@@ -1505,7 +1505,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
-                                        <Label htmlFor="website_url">אתר אינטרנט</Label>
+                                        <Label htmlFor="website_url">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
                                         <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right [direction:ltr]" />
                                     </div>
 
