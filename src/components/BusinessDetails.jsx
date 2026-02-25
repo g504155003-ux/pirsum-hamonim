@@ -361,14 +361,16 @@ export default function BusinessDetails({ business, onBack }) {
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        // Canonical URL
+        // Canonical URL - clean slug format
+        const cleanSlug = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + effectiveBusiness.id;
+        const canonicalUrl = `https://pirsum-hamonim.com/Business?slug=${encodeURIComponent(cleanSlug)}`;
         let linkCanonical = document.querySelector('link[rel="canonical"]');
         if (!linkCanonical) {
             linkCanonical = document.createElement('link');
             linkCanonical.rel = 'canonical';
             document.head.appendChild(linkCanonical);
         }
-        linkCanonical.href = window.location.href.split('?')[0] + `?id=${effectiveBusiness.id}&name=${encodeURIComponent(effectiveBusiness.name.trim().replace(/\s+/g, '-'))}`;
+        linkCanonical.href = canonicalUrl;
 
 
         // 3. Open Graph Tags
