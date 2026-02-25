@@ -74,12 +74,19 @@ Deno.serve(async (req) => {
                 slug = `&amp;name=${encodeURIComponent(cleanName)}`;
             }
 
+            // Determine priority based on activity
+            const hasImage = (business.image_urls || []).length > 0;
+            const hasDescription = !!(business.description);
+            const hasPhone = (business.phone_numbers || []).length > 0;
+            const completeness = [hasImage, hasDescription, hasPhone].filter(Boolean).length;
+            const priority = completeness === 3 ? '0.9' : completeness === 2 ? '0.8' : '0.7';
+
             xml += `
   <url>
     <loc>${baseUrl}/Business?id=${business.id}${slug}</loc>
     <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>${priority}</priority>
   </url>`;
         });
 
