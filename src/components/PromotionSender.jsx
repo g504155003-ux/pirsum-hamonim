@@ -51,8 +51,35 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
     const [sendingProgress, setSendingProgress] = useState({ current: 0, total: 0, phase: '' });
+    const [draftSaved, setDraftSaved] = useState(false);
+    const autoSaveTimerRef = React.useRef(null);
 
     const minRecipients = isNewBusiness ? 1 : 1;
+
+    // Auto-save draft every time recipients change (only for new business flow)
+    useEffect(() => {
+        if (!isNewBusiness || !business?.id) return;
+
+        const draftEmails = recipients.filter(r => r.trim().length > 3 && r.includes('@'));
+        if (draftEmails.length === 0) return;
+
+        if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = setTimeout(async () => {
+            try {
+                const existingPending = business?.pending_recipients_to_send || [];
+                const merged = Array.from(new Set([...existingPending, ...draftEmails.map(e => e.trim().toLowerCase())]));
+                await base44.entities.Business.update(business.id, {
+                    pending_recipients_to_send: merged
+                });
+                setDraftSaved(true);
+                setTimeout(() => setDraftSaved(false), 3000);
+            } catch (e) {
+                console.error('Auto-save draft failed', e);
+            }
+        }, 8000); // שמירה אחרי 8 שניות של שקט
+
+        return () => { if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current); };
+    }, [recipients, isNewBusiness, business?.id]);
 
     const getRecipientsHistory = () => {
         return business?.recipients_history || [];
