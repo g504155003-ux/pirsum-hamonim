@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 function FeaturedBannerCard({ business }) {
     const images = business.image_urls?.filter(Boolean) || [];
@@ -99,7 +100,7 @@ function FeaturedBannerCard({ business }) {
                     animate={entered ? "visible" : "hidden"}
                 >
                     <Link
-                        to={createPageUrl('Business') + `?id=${business.id}&name=${encodeURIComponent((business.name || '').replace(/\s+/g, '-'))}`}
+                        to={createBusinessUrl(business.id, business.name)}
                         className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-md mt-1"
                     >
                         צפייה בעסק
