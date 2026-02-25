@@ -74,20 +74,49 @@ function FeaturedBannerCard({ business }) {
                     ✨ עסק מומלץ
                 </motion.span>
 
-                {/* Animated word-by-word title */}
+                {/* Mobile: toggle name/description. Desktop: show both */}
+                <div className="md:hidden overflow-hidden">
+                    <AnimatePresence mode="wait">
+                        {!showDescription ? (
+                            <motion.h3
+                                key="name"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.3 }}
+                                className="text-white text-xs font-black leading-tight"
+                            >
+                                {business.name}
+                            </motion.h3>
+                        ) : (
+                            <motion.p
+                                key="desc"
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ duration: 0.3 }}
+                                className="text-white/80 text-[10px] line-clamp-2 leading-tight"
+                            >
+                                {business.description}
+                            </motion.p>
+                        )}
+                    </AnimatePresence>
+                </div>
+
+                {/* Desktop: animated word-by-word title */}
                 <motion.h3
                     custom={0.3}
                     variants={wordVariants}
                     initial="hidden"
                     animate={entered ? "visible" : "hidden"}
-                    className="text-white text-xs md:text-lg font-black leading-tight flex flex-wrap gap-x-1"
+                    className="hidden md:flex text-white text-lg font-black leading-tight flex-wrap gap-x-1"
                 >
                     {business.name.split(' ').map((word, i) => (
                         <motion.span key={i} variants={charVariants}>{word}</motion.span>
                     ))}
                 </motion.h3>
 
-                {/* Description - hidden on mobile */}
+                {/* Desktop: description */}
                 <motion.p
                     custom={0.7}
                     variants={wordVariants}
