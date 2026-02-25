@@ -1553,6 +1553,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </div>
                         )}
                         
+                        {/* Privacy Consent - only for new businesses */}
+                        {!business && (
+                            <div className="flex items-start gap-3 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <Checkbox
+                                    id="business-privacy-consent"
+                                    checked={privacyConsent}
+                                    onCheckedChange={setPrivacyConsent}
+                                    className="mt-0.5 flex-shrink-0"
+                                />
+                                <label htmlFor="business-privacy-consent" className="text-sm text-slate-600 leading-relaxed cursor-pointer">
+                                    קראתי ואני מסכים/ה ל<Link to={createPageUrl("PrivacyPolicy")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">מדיניות הפרטיות</Link> ול<Link to={createPageUrl("TermsOfService")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">תקנון האתר</Link>. אני מאשר/ת שהפרטים שהזנתי נכונים ומסרתי אותם מרצון חופשי לצורך פרסום העסק.
+                                </label>
+                            </div>
+                        )}
+
                         <div className="flex gap-3 items-center justify-end">
                             {onCancel && (
                                 <Button type="button" variant="ghost" onClick={onCancel}>
@@ -1562,7 +1577,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') && (
                                 <Button 
                                     onClick={handleSubmit} 
-                                    disabled={isLoading || isUploading} 
+                                    disabled={isLoading || isUploading || (!business && !privacyConsent)} 
                                     className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8"
                                 >
                                     {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
