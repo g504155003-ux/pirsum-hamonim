@@ -5,12 +5,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { createPageUrl } from '@/utils';
+import { extractIdFromSlug } from '@/components/business/businessSlug';
 
 export default function BusinessPage() {
     const location = useLocation();
     const navigate = useNavigate();
     const urlParams = new URLSearchParams(location.search);
-    const businessId = urlParams.get('id');
+
+    // Support both new slug format (?slug=...) and old format (?id=...)
+    const slug = urlParams.get('slug');
+    const businessId = slug ? extractIdFromSlug(slug) : urlParams.get('id');
+
     const queryClient = useQueryClient();
 
     const { data: business, isLoading, error: queryError } = useQuery({

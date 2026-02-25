@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 export default function BusinessCard({ business, recommendationCount, onCategoryClick }) {
     const navigate = useNavigate();
