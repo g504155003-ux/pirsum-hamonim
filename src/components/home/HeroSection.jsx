@@ -59,7 +59,7 @@ function FeaturedBannerCard({ business }) {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.85 }}
-                            className="absolute inset-0 w-full h-full object-contain bg-slate-900"
+                            className="absolute inset-0 w-full h-full object-cover md:object-contain bg-slate-900"
                         />
                     ) : (
                         <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
