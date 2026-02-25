@@ -474,6 +474,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             setIsLoading(false);
             return;
         }
+
+        // בדיקת כפילות שם עסק
+        try {
+            const existingBusinesses = await base44.entities.Business.list();
+            const duplicate = existingBusinesses.find(b => {
+                if (business && b.id === business.id) return false; // אל תסמן את עצמו ככפול בעת עריכה
+                return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
+            });
+            if (duplicate) {
+                setError(`עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.`);
+                setActiveTab("general");
+                setIsLoading(false);
+                return;
+            }
+        } catch (err) {
+            console.error("Failed to check duplicate business name", err);
+        }
         
         // Filter out addresses that don't have a city or street defined
         const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
