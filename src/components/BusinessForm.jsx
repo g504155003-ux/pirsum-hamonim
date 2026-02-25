@@ -30,6 +30,8 @@ import 'react-quill/dist/quill.snow.css';
 import CityAutocomplete from './CityAutocomplete';
 import StreetAutocomplete from './StreetAutocomplete';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
