@@ -701,7 +701,6 @@ export default function AdminPage() {
     const [businessesWithPendingChanges, setBusinessesWithPendingChanges] = useState([]);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [messagingBusiness, setMessagingBusiness] = useState(null);
-    const [isSendingWarnings, setIsSendingWarnings] = useState(false);
     const [processingBusinesses, setProcessingBusinesses] = useState(new Set());
     const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
     const [showPrintForm, setShowPrintForm] = useState(false);
