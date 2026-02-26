@@ -886,9 +886,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 )}
 
                 <Button
-                    variant="outline"
                     onClick={() => setShowEmailPreview(true)}
-                    className="w-full border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl h-12"
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl h-12 shadow-md hover:shadow-lg transition-all"
                 >
                     <Eye className="w-5 h-5 ml-2" />
                     תצוגה מקדימה של המייל {emailType === 'recommendation' ? 'לבקשת המלצה' : 'הפרסומי'}
