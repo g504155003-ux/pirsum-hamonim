@@ -37,7 +37,7 @@ const MONTHS_TO_BLOCK = 3;
 const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 
-export default function PromotionSender({ user, business, onPromotionSent, isNewBusiness = false, onPromotionSuccess }) {
+export default function PromotionSender({ user, business, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied }) {
     const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
