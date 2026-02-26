@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createPageUrl } from '@/utils';
 import EmailPreview from '@/components/EmailPreview';
