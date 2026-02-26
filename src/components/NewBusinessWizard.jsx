@@ -29,6 +29,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [currentCredits, setCurrentCredits] = useState(existingDraft?.current_month_recipients_count || 0);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     
+    const [couponApplied, setCouponApplied] = useState(false);
+
     // Phone help request state
     const [showHelpRequest, setShowHelpRequest] = useState(false);
     const [helpRequest, setHelpRequest] = useState({
