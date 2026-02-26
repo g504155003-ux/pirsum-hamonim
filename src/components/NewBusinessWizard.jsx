@@ -465,6 +465,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     business={businessData}
                                     onPromotionSuccess={handlePromotionSuccess}
                                     isNewBusiness={true}
+                                    onCouponApplied={(applied) => setCouponApplied(applied)}
                                 />
                                 <Button 
                                     variant="ghost" 
