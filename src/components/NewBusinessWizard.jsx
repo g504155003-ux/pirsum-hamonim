@@ -169,6 +169,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
             }
 
+            // אם הוזן קופון - שמור ימי בונוס (14 ימים = 2 שבועות * 1 נמען ליום ≈ 14 נמענים שמורים)
+            if (couponApplied) {
+                updateData.saved_recipients_for_next_month = (businessData.saved_recipients_for_next_month || 0) + 14;
+                updateData.coupon_code_used = 'WELCOME2';
+            }
+
             const result = await updateBusinessRecipients({
                 businessId: businessData.id,
                 updateData: updateData
