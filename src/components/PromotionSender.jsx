@@ -980,6 +980,51 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                             <Plus className="w-4 h-4 ml-2" />
                             הוסף נמען
                         </Button>
+
+                        {/* קופון הטבה */}
+                        {isNewBusiness && (
+                            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                                <div className="flex items-center gap-2 mb-3 justify-end">
+                                    <p className="text-sm font-bold text-amber-900">יש לך קופון? הזן כאן לקבלת 2 שבועות פרסום בונוס</p>
+                                    <div className="bg-amber-100 p-1.5 rounded-lg">
+                                        <Tag className="w-4 h-4 text-amber-600" />
+                                    </div>
+                                </div>
+                                {couponApplied ? (
+                                    <div className="flex items-center justify-end gap-2 bg-green-100 border border-green-300 rounded-xl p-3">
+                                        <span className="text-green-800 font-bold text-sm">✅ קופון הופעל! +14 ימי פרסום בונוס</span>
+                                        <CheckCircle className="w-5 h-5 text-green-600" />
+                                    </div>
+                                ) : (
+                                    <div className="flex gap-2">
+                                        <Button
+                                            type="button"
+                                            onClick={() => {
+                                                if (couponCode.trim().toUpperCase() === COUPON_CODE) {
+                                                    setCouponApplied(true);
+                                                    setCouponError('');
+                                                } else {
+                                                    setCouponError('קוד קופון שגוי');
+                                                }
+                                            }}
+                                            className="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 rounded-xl flex-shrink-0"
+                                        >
+                                            הפעל
+                                        </Button>
+                                        <div className="flex-1">
+                                            <Input
+                                                type="text"
+                                                placeholder="הזן קוד קופון"
+                                                value={couponCode}
+                                                onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
+                                                className={`text-center tracking-widest font-bold uppercase ${couponError ? 'border-red-400 bg-red-50' : 'border-amber-200'}`}
+                                            />
+                                            {couponError && <p className="text-red-600 text-xs mt-1 text-right font-medium">{couponError}</p>}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {isLoading && sendingProgress.total > 0 && (
