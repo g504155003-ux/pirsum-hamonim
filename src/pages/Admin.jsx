@@ -207,17 +207,18 @@ function AdminBusinessList({
     return (
         <Card className="border-0 shadow-sm bg-white overflow-hidden rounded-3xl">
             <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
-                <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-3 text-slate-900 text-xl font-bold">
+                <div className="flex items-center justify-between gap-4">
+                    <CardTitle className="flex items-center gap-3 text-slate-900 text-xl font-bold flex-shrink-0">
                         <div className="w-1 h-8 bg-teal-500 rounded-full"></div>
                         {title}
                         <span className="bg-slate-900 text-white text-sm px-3 py-1 rounded-full font-bold">{businesses.length}</span>
                     </CardTitle>
+                    <AdminBusinessSearch value={searchQuery} onChange={setSearchQuery} />
                 </div>
             </CardHeader>
             <CardContent className="p-0">
                 <div className="divide-y divide-slate-100">
-                    {businesses.map(business => {
+                    {displayedBusinesses.map(business => {
                         const status = getBusinessStatus(business);
                         const pendingEmailsCount = business.pending_recipients_to_send?.length || 0;
                         
