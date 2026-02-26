@@ -49,6 +49,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const [emailType, setEmailType] = useState('promotion'); // 'promotion' | 'recommendation'
     const [showProgressDialog, setShowProgressDialog] = useState(false);
     const [progressDialogData, setProgressDialogData] = useState(null);
+    const [couponCode, setCouponCode] = useState('');
+    const [couponApplied, setCouponApplied] = useState(false);
+    const [couponError, setCouponError] = useState('');
     
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
