@@ -34,6 +34,8 @@ import { he } from 'date-fns/locale';
 
 const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
+const COUPON_CODE = 'WELCOME2';
+const COUPON_BONUS_DAYS = 14;
 
 export default function PromotionSender({ user, business, onPromotionSent, isNewBusiness = false, onPromotionSuccess }) {
     const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
