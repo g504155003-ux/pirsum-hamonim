@@ -80,7 +80,6 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
     if (!pendingChanges) return null;
 
     let changesObj = pendingChanges;
-    // אם התקבל כמחרוזת JSON, המר לאובייקט
     if (typeof pendingChanges === 'string') {
         try {
             changesObj = JSON.parse(pendingChanges);
@@ -93,9 +92,7 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
     Object.keys(changesObj).forEach(key => {
         const oldValue = originalData[key];
         const newValue = changesObj[key];
-        
         const isDifferent = JSON.stringify(oldValue) !== JSON.stringify(newValue);
-        
         if (isDifferent) {
             changedFields.push({
                 field: getFieldLabel(key),
@@ -241,7 +238,6 @@ function AdminBusinessList({
                                             תאריך יצירה: {format(new Date(business.created_date), 'd בMMMM yyyy', { locale: he })}
                                         </p>
 
-                                        {/* מקור הגעה */}
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             {business.source && business.source.fromInvite && (
                                                 <div className="bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
@@ -265,8 +261,6 @@ function AdminBusinessList({
                                                 <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
                                                     ✅ בעל העסק הזין {pendingEmailsCount} כתובות מייל לפרסום - המיילים יישלחו אוטומטית כשתאשר!
                                                 </div>
-
-                                                {/* תצוגת המיילים הממתינים לשליחה */}
                                                 <div className="mt-3">
                                                     <h4 className="font-semibold text-gray-800 mb-2">
                                                         📧 מיילים ממתינים לשליחה ({pendingEmailsCount})
@@ -276,14 +270,10 @@ function AdminBusinessList({
                                                             <div key={idx} className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 flex items-center justify-between gap-3">
                                                                 <div className="flex-1 text-right">
                                                                     <div className="font-medium text-gray-800" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</div>
-                                                                    <div className="text-xs text-yellow-700 mt-1">
-                                                                        ⏳ ממתין לשליחה לאחר אישור
-                                                                    </div>
+                                                                    <div className="text-xs text-yellow-700 mt-1">⏳ ממתין לשליחה לאחר אישור</div>
                                                                 </div>
                                                                 <div>
-                                                                    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
-                                                                        ממתין
-                                                                    </span>
+                                                                    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">ממתין</span>
                                                                 </div>
                                                             </div>
                                                         ))}
@@ -302,8 +292,6 @@ function AdminBusinessList({
                                             {status.text}
                                         </div>
                                         
-                                        {/* מספר מיילים שנשלחו */}
-                                        {/* היסטוריית מיילים שנשלחו מהמערכת */}
                                         {(business.last_warning_sent_date || business.last_push_email_sent_date || business.last_inquiry_sent_date) && (
                                             <div className="mt-3 p-3 rounded-lg bg-blue-50 border border-blue-200">
                                                 <div className="font-semibold text-blue-800 mb-2">📧 היסטוריית מיילים אוטומטיים:</div>
@@ -408,7 +396,6 @@ function AdminBusinessList({
                                             )}
                                         </div>
                                         
-                                        {/* היסטוריית נמענים */}
                                         <div className="mt-3">
                                             <h4 className="font-semibold text-gray-800 mb-2">
                                                 📧 היסטוריית שליחת מיילים ({business.recipients_history?.length || 0})
@@ -421,23 +408,18 @@ function AdminBusinessList({
                                                                 <div className="font-medium text-gray-800" style={{ direction: 'ltr', textAlign: 'left' }}>{recipient.email}</div>
                                                                 <div className="text-xs text-gray-500 mt-1">
                                                                     {recipient.sent_date ? new Date(recipient.sent_date).toLocaleDateString('he-IL', { 
-                                                                        year: 'numeric', 
-                                                                        month: 'long', 
-                                                                        day: 'numeric',
-                                                                        hour: '2-digit',
-                                                                        minute: '2-digit'
+                                                                        year: 'numeric', month: 'long', day: 'numeric',
+                                                                        hour: '2-digit', minute: '2-digit'
                                                                     }) : 'תאריך לא ידוע'}
                                                                 </div>
                                                             </div>
                                                             <div>
                                                                 {recipient.type === 'recommendation' ? (
-                                                                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
-                                                                        בקשת המלצה
-                                                                    </span>
+                                                                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">בקשת המלצה</span>
+                                                                ) : recipient.type === 'gift' ? (
+                                                                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">🎁 מתנה</span>
                                                                 ) : (
-                                                                    <span className="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border border-teal-100">
-                                                                        מייל פרסומי
-                                                                    </span>
+                                                                    <span className="bg-teal-50 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border border-teal-100">מייל פרסומי</span>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -458,7 +440,6 @@ function AdminBusinessList({
                                                 >
                                                     {expandedChanges[business.id] ? '▼' : '◄'} הצג שינויים ממתינים
                                                 </Button>
-                                                
                                                 {expandedChanges[business.id] && (
                                                     <div className="mt-3 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
                                                         <h4 className="font-semibold text-yellow-900 mb-3">שינויים ממתינים לאישור:</h4>
@@ -620,15 +601,9 @@ function AdminBusinessList({
                                                         className={business.is_active ? "border-orange-300 text-orange-700 hover:bg-orange-50" : "border-green-300 text-green-700 hover:bg-green-50"}
                                                     >
                                                         {business.is_active ? (
-                                                            <>
-                                                                <EyeOff className="w-4 h-4 ml-2" />
-                                                                הסר מהאתר
-                                                            </>
+                                                            <><EyeOff className="w-4 h-4 ml-2" />הסר מהאתר</>
                                                         ) : (
-                                                            <>
-                                                                <Eye className="w-4 h-4 ml-2" />
-                                                                הפעל מחדש
-                                                            </>
+                                                            <><Eye className="w-4 h-4 ml-2" />הפעל מחדש</>
                                                         )}
                                                     </Button>
                                                 </AlertDialogTrigger>
@@ -719,33 +694,21 @@ export default function AdminPage() {
             if (settings && settings.length > 0) {
                 setAiOnboardingEnabled(settings[0].is_enabled);
             } else {
-                setAiOnboardingEnabled(true); // Default to true if not set
+                setAiOnboardingEnabled(true);
             }
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
             
-            // בדיקת מקור הגעה עבור כל עסק
             const enrichedBusinesses = businessesArray.map(business => {
                 const ownerEmail = business.created_by;
-                
-                // בדיקה אם הגיע מהזמנה
                 const fromInvite = invitesArray.some(invite => invite.email === ownerEmail);
-                
-                // בדיקה אם הגיע ממייל פרסומי של עסק אחר
                 const fromPromotion = businessesArray.some(otherBusiness => 
                     otherBusiness.id !== business.id && 
                     Array.isArray(otherBusiness.recipients_history) &&
                     otherBusiness.recipients_history.some(recipient => recipient.email === ownerEmail)
                 );
-                
-                return {
-                    ...business,
-                    source: {
-                        fromInvite,
-                        fromPromotion
-                    }
-                };
+                return { ...business, source: { fromInvite, fromPromotion } };
             });
             
             setBusinesses(enrichedBusinesses);
@@ -797,35 +760,16 @@ export default function AdminPage() {
                     html: `
                         <h1 style="text-align: center; color: #0f172a; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">המלצה חמה בשבילך ✨</h1>
                         <p style="text-align: center; margin-bottom: 30px;">${business.name} חושב/ת שהעסק הזה בדיוק בשבילך:</p>
-                        
                         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 30px; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); position: relative; overflow: hidden; margin-bottom: 30px;">
-                            <div style="position: absolute; top: -20px; left: -20px; width: 100px; height: 100px; background: #14b8a6; opacity: 0.1; border-radius: 50%;"></div>
-                            
-                            ${businessImage ? `
-                                <div style="text-align: center; margin-bottom: 20px;">
-                                    <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
-                                </div>
-                            ` : ''}
-                            
+                            ${businessImage ? `<div style="text-align: center; margin-bottom: 20px;"><img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" /></div>` : ''}
                             <h2 style="color: white; margin-top: 0; font-size: 26px; border-bottom: 2px solid #14b8a6; display: inline-block; padding-bottom: 10px;">${business.name}</h2>
                             <p style="font-size: 16px; opacity: 0.9; margin: 20px 0;">${business.description}</p>
-                            
-                            ${business.locations && business.locations.length > 0 ? `
-                                <div style="display: flex; gap: 10px; margin-top: 20px;">
-                                    <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; font-size: 14px;">📍 ${business.locations.join(', ')}</span>
-                                </div>
-                            ` : ''}
+                            ${business.locations && business.locations.length > 0 ? `<div style="display: flex; gap: 10px; margin-top: 20px;"><span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; font-size: 14px;">📍 ${business.locations.join(', ')}</span></div>` : ''}
                         </div>
-                        
                         <div style="text-align: center;">
-                            <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
-                                לפרטים נוספים וצפייה בעסק
-                            </a>
+                            <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px;">לפרטים נוספים וצפייה בעסק</a>
                         </div>
-                        
-                        <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">
-                            "פרסום המונים" - הקהילה של העסקים החרדיים
-                        </p>
+                        <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">"פרסום המונים" - הקהילה של העסקים החרדיים</p>
                     `,
                     from_name: business.name,
                     reply_to: business.created_by
@@ -837,103 +781,51 @@ export default function AdminPage() {
     };
 
     const handleApprove = async (businessId) => {
-        // מניעת לחיצה כפולה
-        if (processingBusinesses.has(businessId)) {
-            console.log('Business is already being processed');
-            return;
-        }
-        
+        if (processingBusinesses.has(businessId)) return;
         setProcessingBusinesses(prev => new Set([...prev, businessId]));
         
         try {
             const businessToApprove = businesses.find(b => b.id === businessId);
-            
-            // בדיקה נוספת - אם העסק כבר מאושר, לא נאשר אותו שוב
             if (businessToApprove?.is_active) {
-                console.log('Business is already approved');
-                setProcessingBusinesses(prev => {
-                    const newSet = new Set(prev);
-                    newSet.delete(businessId);
-                    return newSet;
-                });
+                setProcessingBusinesses(prev => { const s = new Set(prev); s.delete(businessId); return s; });
                 return;
             }
             
             const pendingRecipients = businessToApprove?.pending_recipients_to_send || [];
             const pendingRecipientsCount = pendingRecipients.length;
-            
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
             
-            // יצירת היסטוריית נמענים עבור המיילים הראשונים
             const newHistory = pendingRecipients.map(email => ({
-                email: email,
-                sent_date: today,
-                month: currentMonth,
-                type: 'promotion'
+                email, sent_date: today, month: currentMonth, type: 'promotion'
             }));
-            
-            // שמירה של ה-recipients_history הקיים (אם קיים) ומיזוג עם המיילים החדשים
             const existingHistory = businessToApprove?.recipients_history || [];
             const combinedHistory = [...existingHistory, ...newHistory];
             
-            // עדכון העסק לסטטוס מאושר
             await base44.entities.Business.update(businessId, { 
                 is_active: true,
                 current_month_start_date: today,
                 current_month_recipients_count: pendingRecipientsCount,
                 total_recipients_sent: pendingRecipientsCount,
                 recipients_history: combinedHistory,
-                pending_recipients_to_send: [] // מנקה את הרשימה אחרי השליחה
+                pending_recipients_to_send: []
             });
             
-            // שליחת המיילים הפרסומיים לנמענים (אם יש)
             if (pendingRecipientsCount > 0) {
-                try {
-                    await sendPendingEmails(businessToApprove, pendingRecipients);
-                } catch (emailError) {
-                    console.error("Failed to send pending emails:", emailError);
-                    // ממשיכים גם אם שליחת המיילים נכשלה - העסק כבר אושר
-                }
+                try { await sendPendingEmails(businessToApprove, pendingRecipients); } catch (e) {}
             }
             
-            // שליחת מייל לבעל העסק (זה עובד כי זה משתמש רשום)
             if (businessToApprove) {
                 await sendEmailViaResend({
                     to: businessToApprove.created_by,
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
-                    html: `
-                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                            <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
-                            <p>שלום,</p>
-                            <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
-                            
-                            ${pendingRecipientsCount > 0 ? `
-                            <div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                                <h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3>
-                                <p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת. הם כבר יכולים לצפות בעסק שלך!</p>
-                            </div>
-                            ` : ''}
-                            
-                            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                                <h3 style="color: #15803d; margin-top: 0;">מה הלאה?</h3>
-                                <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
-                                <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
-                                <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
-                                <p>🚀 ככל שתשלח יותר מיילים מעבר ל-7 הנדרשים - תוכל לבחור לקדם את העסק למקום גבוה יותר באתר!</p>
-                                <p>⭐ יש לך אפשרות לשלוח גם <strong>בקשות המלצה</strong> ללקוחות - זה נחשב בדיוק כמו מייל פרסומי. הלקוחות יכולים לרשום המלצות על העסק שלך, מה שיבנה את המוניטין שלך באתר.</p>
-                            </div>
-                            
-                            <div style="text-align: center; margin: 30px 0;">
-                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
-                                    כנס ללוח הבקרה שלך
-                                </a>
-                            </div>
-                            
-                            <p>תודה שהצטרפת לקהילת "פרסום המונים"!</p>
-                            <p>בהצלחה,<br>צוות פרסום המונים</p>
-                        </div>
-                    `,
+                    html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                        ${pendingRecipientsCount > 0 ? `<div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;"><h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3><p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת.</p></div>` : ''}
+                        <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
+                        <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                    </div>`,
                     from_name: 'צוות פרסום המונים',
                     reply_to: 'info@pirsum-hamonim.com'
                 });
@@ -944,95 +836,54 @@ export default function AdminPage() {
             console.error("Failed to approve business:", error);
             alert("שגיאה באישור העסק.");
         } finally {
-            setProcessingBusinesses(prev => {
-                const newSet = new Set(prev);
-                newSet.delete(businessId);
-                return newSet;
-            });
+            setProcessingBusinesses(prev => { const s = new Set(prev); s.delete(businessId); return s; });
         }
     };
 
     const handleApproveChanges = async (businessId) => {
-        // מניעת לחיצה כפולה
-        if (processingBusinesses.has(businessId)) {
-            console.log('Business is already being processed');
-            return;
-        }
-        
+        if (processingBusinesses.has(businessId)) return;
         setProcessingBusinesses(prev => new Set([...prev, businessId]));
         
         try {
             const business = businesses.find(b => b.id === businessId);
             if (!business || !business.pending_changes) {
                 alert("לא נמצאו שינויים ממתינים לאישור.");
-                setProcessingBusinesses(prev => {
-                    const newSet = new Set(prev);
-                    newSet.delete(businessId);
-                    return newSet;
-                });
+                setProcessingBusinesses(prev => { const s = new Set(prev); s.delete(businessId); return s; });
                 return;
             }
 
             let pendingChangesObj = business.pending_changes;
-            // אם הנתונים שמורים כמחרוזת JSON, בצע המרה
             if (typeof pendingChangesObj === 'string') {
-                try {
-                    pendingChangesObj = JSON.parse(pendingChangesObj);
-                } catch (e) {
-                    console.error("Failed to parse pending changes for approval", e);
-                    alert("שגיאה בפענוח נתוני השינויים. אנא בדוק את הנתונים בבסיס הנתונים.");
-                    setProcessingBusinesses(prev => {
-                        const newSet = new Set(prev);
-                        newSet.delete(businessId);
-                        return newSet;
-                    });
+                try { pendingChangesObj = JSON.parse(pendingChangesObj); } catch (e) {
+                    alert("שגיאה בפענוח נתוני השינויים.");
+                    setProcessingBusinesses(prev => { const s = new Set(prev); s.delete(businessId); return s; });
                     return;
                 }
             }
 
-            const updatedData = {
-                ...pendingChangesObj,
-                has_pending_changes: false,
-                pending_changes: null
-            };
-
-            await base44.entities.Business.update(businessId, updatedData);
+            await base44.entities.Business.update(businessId, { ...pendingChangesObj, has_pending_changes: false, pending_changes: null });
 
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `✅ השינויים לעסק "${business.name}" אושרו!`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
-                        <p>שלום,</p>
-                        <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו על ידי צוות האתר.</p>
-                        <p>השינויים כעת מוצגים באתר ויראו לכל המבקרים.</p>
-                        
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Business")}?id=${businessId}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
-                                צפה בעסק המעודכן
-                            </a>
-                        </div>
-                        
-                        <p>בהצלחה,<br>צוות פרסום המונים</p>
-                    </div>
-                `,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
+                    <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו.</p>
+                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Business")}?id=${businessId}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">צפה בעסק המעודכן</a></div>
+                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+                </div>`,
                 from_name: 'צוות פרסום המונים',
                 reply_to: 'info@pirsum-hamonim.com'
-                });
+            });
 
-                await loadBusinesses();
-                } catch (error) {
-                console.error("Failed to approve changes:", error);
-                alert("שגיאה באישור השינויים.");
-                } finally {
-                setProcessingBusinesses(prev => {
-                const newSet = new Set(prev);
-                newSet.delete(businessId);
-                return newSet;
-                });
-                }
-                };
+            await loadBusinesses();
+        } catch (error) {
+            console.error("Failed to approve changes:", error);
+            alert("שגיאה באישור השינויים.");
+        } finally {
+            setProcessingBusinesses(prev => { const s = new Set(prev); s.delete(businessId); return s; });
+        }
+    };
 
     const handleToggleActive = async (businessId, currentlyActive) => {
         try {
@@ -1045,12 +896,23 @@ export default function AdminPage() {
     };
 
     const handleExtendMonthWithoutEmails = async (business) => {
-        if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (ללא הוספת מיילים)`)) return;
+        if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (מתנה - ללא שליחת מיילים בפועל)`)) return;
 
         try {
+            // מוסיפים 7 רשומות פיקטיביות מסוג 'gift' - כל 7 = חודש אחד
+            // רשומות gift נספרות לחישוב תאריך הסיום, אך לא לדירוג (total_recipients_sent לא משתנה)
+            const today = new Date().toISOString().split('T')[0];
+            const currentHistory = business.recipients_history || [];
+            const giftEntries = Array.from({ length: 7 }, (_, i) => ({
+                email: `gift-${Date.now()}-${i}@system`,
+                sent_date: today,
+                month: today.substring(0, 7),
+                type: 'gift'
+            }));
+
             await base44.entities.Business.update(business.id, {
                 is_active: true,
-                current_month_start_date: new Date().toISOString().split('T')[0],
+                recipients_history: [...currentHistory, ...giftEntries],
                 last_warning_sent_date: null,
                 last_warning_type: null
             });
@@ -1123,11 +985,9 @@ export default function AdminPage() {
             let newTotal = totalSent;
 
             if (isMonthly) {
-                // עדכון חודשי - גם ההיסטורי משתנה באותו כיוון
                 newCount = Math.max(0, currentCount + delta);
                 newTotal = Math.max(0, totalSent + delta);
             } else {
-                // עדכון היסטורי - רק ההיסטורי משתנה, אבל חייב להישאר >= חודשי
                 newTotal = Math.max(newCount, totalSent + delta);
             }
 
@@ -1136,12 +996,10 @@ export default function AdminPage() {
                 total_recipients_sent: newTotal
             };
             
-            // אם המנהל מזין מיילים לעסק פעיל, ואין לו תאריך התחלה - הוסף אותו
             if (business.is_active && !business.current_month_start_date) {
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
             }
             
-            // אם הגענו ל-7 והעסק לא פעיל, נפעיל אותו עם תאריך התחלה חדש
             if (newCount >= 7 && !business.is_active) {
                 updateData.is_active = true;
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
@@ -1149,19 +1007,13 @@ export default function AdminPage() {
                 updateData.last_warning_type = null;
             }
             
-            // אם העסק פעיל אבל פג תוקפו והגענו ל-7 מיילים - אפס את התאריך ואת ההתראות
             if (business.is_active && newCount >= 7 && business.current_month_start_date) {
                 const monthStart = new Date(business.current_month_start_date);
                 const savedRecipients = business.saved_recipients_for_next_month || 0;
-                
-                // Credit for current month activity
                 const earnedExtraDays = newCount >= 7 ? 30 : 0;
-
                 const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
                 const monthEnd = addDays(monthStart, 30 + extraDays);
                 const daysRemaining = differenceInDays(monthEnd, new Date());
-                
-                // אם העסק פג תוקפו, אפס את תאריך ההתחלה והתראות
                 if (daysRemaining <= 0) {
                     updateData.current_month_start_date = new Date().toISOString().split('T')[0];
                     updateData.last_warning_sent_date = null;
@@ -1181,57 +1033,29 @@ export default function AdminPage() {
         try {
             const monthStart = new Date(business.current_month_start_date);
             const savedRecipients = business.saved_recipients_for_next_month || 0;
-            
-            // Credit for current month activity
             const currentSent = business.current_month_recipients_count || 0;
             const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-            
             const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
             const monthEnd = addDays(monthStart, 30 + extraDays);
             const daysRemaining = differenceInDays(monthEnd, new Date());
-            
             const viewCount = business.view_count || 0;
             
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
-                        <p>שלום,</p>
-                        <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
-                        
-                        <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                            <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
-                            <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
-                        </div>
-                        
-                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
-                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
-                        </div>
-                        
-                        <h3 style="color: #0d9488;">מה קורה אם לא אשלח פרסום?</h3>
-                        <p>אם לא תשלח פרסום ל-7 נמענים עד תום התקופה, העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות פוטנציאליים.</p>
-                        
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
-                                שלח פרסום עכשיו
-                            </a>
-                        </div>
-                        
-                        <p>תודה שאתה חלק מקהילת "פרסום המונים"!</p>
-                        <p>בהצלחה,<br>צוות פרסום המונים</p>
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
+                    <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
+                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
                     </div>
-                `,
+                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">שלח פרסום עכשיו</a></div>
+                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+                </div>`,
                 from_name: 'פרסום המונים - התראה אוטומטית'
             });
             
-            await base44.entities.Business.update(business.id, {
-                last_warning_sent_date: new Date().toISOString(),
-                last_warning_type: '3_days_left'
-            });
-            
+            await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: '3_days_left' });
             await loadBusinesses();
             alert('✅ התראה 1 נשלחה בהצלחה!');
         } catch (error) {
@@ -1247,49 +1071,19 @@ export default function AdminPage() {
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
-                        <p>שלום,</p>
-                        <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
-                        
-                        <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                            <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
-                            <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
-                        </div>
-                        
-                        <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
-                            <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
-                        </div>
-                        
-                        <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
-                        <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
-                        <ol style="font-size: 16px; line-height: 2;">
-                            <li>היכנס ללוח הבקרה שלך</li>
-                            <li>שלח פרסום ל-7 נמענים חדשים</li>
-                            <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
-                        </ol>
-                        
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
-                                חזור לפרסום עכשיו!
-                            </a>
-                        </div>
-                        
-                        <p style="font-size: 14px; color: #666;">💡 <strong>טיפ:</strong> כדי למנע מצב זה בעתיד, אפשר לשלוח פרסומים מוקדם יותר ולשמור נמענים נוספים לחודש הבא.</p>
-                        
-                        <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
+                    <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
+                    <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
                     </div>
-                `,
+                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">חזור לפרסום עכשיו!</a></div>
+                    <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
+                </div>`,
                 from_name: 'פרסום המונים - התראה חשובה'
             });
             
-            await base44.entities.Business.update(business.id, {
-                last_warning_sent_date: new Date().toISOString(),
-                last_warning_type: 'expired'
-            });
-            
+            await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
@@ -1305,46 +1099,18 @@ export default function AdminPage() {
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `🤔 הכל בסדר עם הרישום של "${business.name}"?`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0d9488;">שלום,</h2>
-                        <p>שמנו לב שהתחלת את תהליך הרישום של העסק <strong>"${business.name}"</strong> ב"פרסום המונים" אך הוא טרם הושלם.</p>
-                        
-                        <p>אנחנו כאן כדי לעזור! האם יש משהו שמונע ממך להתקדם?</p>
-                        
-                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <p style="font-weight: bold; margin-top: 0; color: #334155;">אולי אחת מהסיבות הבאות?</p>
-                            <ul style="margin-bottom: 0; color: #475569;">
-                                <li style="margin-bottom: 8px;">האם יש קושי טכני במילוי הטופס?</li>
-                                <li style="margin-bottom: 8px;">האם יש קושי בהבנת המערכת?</li>
-                                <li style="margin-bottom: 8px;">האם לא ברור לך התועלת בפרסום ?</li>
-                                <li>האם החלטת לוותר מסיבה אחרת?</li>
-                            </ul>
-                        </div>
-                        
-                        <p style="background-color: #f0fdfa; border-right: 4px solid #0d9488; padding: 15px; color: #0f766e;">
-                            <strong>💡 אנחנו זמינים עבורך!</strong><br>
-                            ניתן לענות ישירות למייל זה - אנחנו מקבלים את התשובות וממתינים למענה ממך כדי לסייע בכל שאלה או בעיה.
-                            נשמח לעזור לך לסיים את הרישום ולהתחיל לקבל חשיפה!
-                        </p>
-                        
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0f172a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
-                                חזרה ללוח הבקרה להמשך רישום
-                            </a>
-                        </div>
-                        
-                        <p style="color: #64748b; font-size: 14px;">בברכה,<br>צוות פרסום המונים</p>
-                    </div>
-                `,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #0d9488;">שלום,</h2>
+                    <p>שמנו לב שהתחלת את תהליך הרישום של העסק <strong>"${business.name}"</strong> אך הוא טרם הושלם.</p>
+                    <p>אנחנו כאן כדי לעזור! ניתן לענות ישירות למייל זה.</p>
+                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0f172a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">חזרה ללוח הבקרה</a></div>
+                    <p style="color: #64748b; font-size: 14px;">בברכה,<br>צוות פרסום המונים</p>
+                </div>`,
                 from_name: 'צוות פרסום המונים - שירות לקוחות',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
-            await base44.entities.Business.update(business.id, {
-                last_inquiry_sent_date: new Date().toISOString()
-            });
-
+            await base44.entities.Business.update(business.id, { last_inquiry_sent_date: new Date().toISOString() });
             await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
@@ -1356,8 +1122,6 @@ export default function AdminPage() {
     const handleSendPushEmail = async (business) => {
         const currentCredits = business.current_month_recipients_count || 0;
         const remaining = 7 - currentCredits;
-        
-        // קבע אם זה עסק שממתין לאישור או עסק פעיל שפג תוקפו
         const isPending = !business.is_active;
         const isExpired = business.is_active && business.current_month_start_date && 
                           differenceInDays(addDays(new Date(business.current_month_start_date), 30), new Date()) <= 0;
@@ -1365,131 +1129,37 @@ export default function AdminPage() {
         let subject, body;
         
         if (isPending) {
-            // עסק שממתין לאישור - לא גמר להזין 7 נמענים
             subject = `🚀 סיים את רישום העסק "${business.name}" - רק ${remaining} נמענים נותרו!`;
-            body = `
-                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
-                    <p>שלום,</p>
-                    <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
-                    
-                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${remaining} נמענים נוספים! 🎯</h3>
-                        <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
-                    </div>
-                    
-                    <h3 style="color: #0d9488;">למה כדאי להשלים עכשיו?</h3>
-                    <ul style="font-size: 16px; line-height: 2;">
-                        <li>✅ העסק שלך יאושר ויעלה לאתר תוך זמן קצר</li>
-                        <li>✅ תתחיל לקבל חשיפה ללקוחות פוטנציאליים</li>
-                        <li>✅ 100 העסקים הראשונים מקבלים 3 חודשים חינם!</li>
-                        <li>✅ תוכל לקבל המלצות מלקוחות שלך - מה שיבנה את המוניטין שלך באתר</li>
-                        <li>✅ זה לוקח רק כמה דקות להשלים</li>
-                    </ul>
-                    
-                    <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
-                            השלם את הרישום עכשיו! 🚀
-                        </a>
-                    </div>
-                    
-                    <p style="font-size: 14px; color: #666;">💡 <strong>זכור:</strong> המיילים יישלחו רק לאחר שהעסק יאושר, אז אין צורך לדאוג - תוכל לשלוח בנוחות!</p>
-                    
-                    <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
-                    
-                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-bottom: 4px solid #14b8a6;">
-                        <h3 style="color: white; margin-top: 0; display: flex; align-items: center; gap: 10px;">
-                            <span style="font-size: 32px;">🚀</span>
-                            <span>מה זה „פרסום המונים"?</span>
-                        </h3>
-                        <p style="color: white; line-height: 1.8; margin: 15px 0;">
-                            „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
-                            כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
-                        </p>
-                    </div>
-                    
-                    <div style="background-color: #f0fdfa; padding: 20px; border-radius: 10px; border-right: 4px solid #0d9488; margin: 20px 0;">
-                        <h3 style="color: #0f766e; margin-top: 0;">💡 איך זה עובד?</h3>
-                        <ul style="list-style: none; padding: 0; margin: 0;">
-                            <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
-                                <span style="line-height: 1.6;">אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
-                            </li>
-                            <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
-                                <span style="line-height: 1.6;">דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
-                            </li>
-                            <li style="margin: 12px 0; display: flex; align-items: start; gap: 10px;">
-                                <span style="color: #0d9488; font-size: 24px; line-height: 1;">✓</span>
-                                <span style="line-height: 1.6;">כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
-                            </li>
-                        </ul>
-                        <p style="margin-top: 20px; font-weight: bold; color: #333; line-height: 1.6;">
-                            השיטה הזו מאפשרת להגיע לקהלים חדשים, בלי תקציבי פרסום גבוהים, ומחזקת את הקהילה העסקית ונותני השירות לציבור החרדי.
-                        </p>
-                    </div>
-                    
-                    <p>אנחנו מחכים לראות את העסק שלך באתר! 🌟</p>
-                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+            body = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
+                <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong>, אך טרם השלמת את התהליך.</p>
+                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${remaining} נמענים נוספים! 🎯</h3>
+                    <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
                 </div>
-            `;
+                <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">השלם את הרישום עכשיו! 🚀</a></div>
+                <p>בהצלחה,<br>צוות פרסום המונים</p>
+            </div>`;
         } else if (isExpired) {
-            // עסק פעיל שפג תוקפו
             subject = `⚠️ העסק "${business.name}" ירד מהאתר - חזור לפרסום בקלות!`;
-            body = `
-                <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2 style="color: #dc2626;">⚠️ העסק שלך ירד מהפרסום!</h2>
-                    <p>שלום,</p>
-                    <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים והוא כבר לא מופיע באתר.</p>
-                    
-                    <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #991b1b; margin-top: 0;">😢 לקוחות פוטנציאליים לא יכולים למצוא אותך</h3>
-                        <p style="font-size: 18px; color: #7f1d1d;">אבל אתה יכול לשנות את זה בקלות!</p>
-                    </div>
-                    
-                    <h3 style="color: #0d9488;">איך מחזירים את העסק לאוויר?</h3>
-                    <p style="font-size: 16px;">פשוט מאוד - שלח פרסום ל-7 נמענים חדשים:</p>
-                    <ol style="font-size: 16px; line-height: 2;">
-                        <li>היכנס ללוח הבקרה שלך</li>
-                        <li>שלח פרסום ל-7 אנשי קשר (חברים, משפחה, קולגות)</li>
-                        <li>העסק יחזור להיות פעיל ל-30 יום נוספים!</li>
-                    </ol>
-                    
-                    <div style="background-color: #dbeafe; border: 1px solid #3b82f6; border-radius: 12px; padding: 16px; margin: 20px 0;">
-                        <p style="color: #1e40af; font-size: 14px; margin: 0;">
-                            💡 <strong>טיפ:</strong> תוכל לשלוח נמענים נוספים מעבר ל-7 ולשמור אותם לחודש הבא - כך לא תצטרך לדאוג בכל חודש!
-                        </p>
-                    </div>
-                    
-                    <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">
-                            חזור לפרסום עכשיו! 🔥
-                        </a>
-                    </div>
-                    
-                    <p>אל תפספס לקוחות פוטנציאליים - זה לוקח רק כמה דקות!</p>
-                    <p>בהצלחה,<br>צוות פרסום המונים</p>
-                </div>
-            `;
+            body = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                <h2 style="color: #dc2626;">⚠️ העסק שלך ירד מהפרסום!</h2>
+                <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים והוא כבר לא מופיע באתר.</p>
+                <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">חזור לפרסום עכשיו! 🔥</a></div>
+                <p>בהצלחה,<br>צוות פרסום המונים</p>
+            </div>`;
         } else {
-            // במקרה אחר (לא אמור להגיע לכאן)
             alert('לא ניתן לשלוח מייל דחיפה לעסק זה.');
             return;
         }
         
         try {
             await sendEmailViaResend({
-                to: business.created_by,
-                subject: subject,
-                html: body,
+                to: business.created_by, subject, html: body,
                 from_name: 'צוות פרסום המונים - דחוף',
                 reply_to: 'info@pirsum-hamonim.com'
             });
-            
-            await base44.entities.Business.update(business.id, {
-                last_push_email_sent_date: new Date().toISOString()
-            });
-            
+            await base44.entities.Business.update(business.id, { last_push_email_sent_date: new Date().toISOString() });
             await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {
@@ -1507,10 +1177,7 @@ export default function AdminPage() {
             <div className="container mx-auto py-20 text-center">
                 <AlertCircle className="h-12 w-12 mx-auto text-purple-500" />
                 <p className="mt-4 text-2xl font-bold text-gray-700">נדרשת התחברות</p>
-                <p className="mt-2 text-gray-600">כדי לגשת לאזור הניהול, עליך להתחבר תחילה.</p>
-                <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="btn-primary mt-8 px-8 py-3 text-lg">
-                    התחברות
-                </button>
+                <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="btn-primary mt-8 px-8 py-3 text-lg">התחברות</button>
             </div>
         );
     }
@@ -1520,35 +1187,21 @@ export default function AdminPage() {
             <div className="container mx-auto py-20 text-center">
                 <AlertCircle className="h-12 w-12 mx-auto text-red-500" />
                 <p className="mt-4 text-2xl font-bold text-gray-700">אין לך הרשאת גישה לעמוד זה.</p>
-                <p className="mt-2 text-gray-600">רק מנהלים יכולים לגשת לאזור הניהול.</p>
             </div>
         );
     }
     
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
-            {/* Header Section */}
             <div className="bg-white border-b border-slate-100 mb-12">
                 <div className="container mx-auto px-4 py-12 md:py-16">
-                    <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="max-w-4xl"
-                    >
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="max-w-4xl">
                         <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4 relative inline-block">
                             לוח בקרה למנהל
                             <span className="text-teal-600 text-5xl">.</span>
-                            <motion.div 
-                                initial={{ width: 0 }}
-                                animate={{ width: "100%" }}
-                                transition={{ delay: 0.5, duration: 0.8 }}
-                                className="absolute -bottom-2 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
-                            />
+                            <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.5, duration: 0.8 }} className="absolute -bottom-2 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full" />
                         </h1>
-                        <p className="text-xl text-slate-500 font-medium max-w-2xl mt-4">
-                            ניהול עסקים, משתמשים ותוכן במקום אחד.
-                        </p>
+                        <p className="text-xl text-slate-500 font-medium max-w-2xl mt-4">ניהול עסקים, משתמשים ותוכן במקום אחד.</p>
                     </motion.div>
                 </div>
             </div>
@@ -1563,9 +1216,7 @@ export default function AdminPage() {
                 <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                     <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                         <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-                            <div className="bg-slate-100 p-2 rounded-lg">
-                                <Shield className="w-5 h-5 text-slate-600" />
-                            </div>
+                            <div className="bg-slate-100 p-2 rounded-lg"><Shield className="w-5 h-5 text-slate-600" /></div>
                             הגדרות מערכת
                         </CardTitle>
                     </CardHeader>
@@ -1575,10 +1226,7 @@ export default function AdminPage() {
                                 <h3 className="font-bold text-slate-900">אפשר הוספת עסק ע"י נציג AI</h3>
                                 <p className="text-sm text-slate-500">כאשר כבוי, האפשרות תוסר מלוח הבקרה ותישאר רק הוספה ידנית.</p>
                             </div>
-                            <Switch 
-                                checked={aiOnboardingEnabled} 
-                                onCheckedChange={handleToggleAiOnboarding} 
-                            />
+                            <Switch checked={aiOnboardingEnabled} onCheckedChange={handleToggleAiOnboarding} />
                         </div>
                     </CardContent>
                 </Card>
@@ -1588,120 +1236,51 @@ export default function AdminPage() {
                 <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                 <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                     <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-                        <div className="bg-teal-50 p-2 rounded-lg">
-                            <Plus className="w-5 h-5 text-teal-600" />
-                        </div>
+                        <div className="bg-teal-50 p-2 rounded-lg"><Plus className="w-5 h-5 text-teal-600" /></div>
                         פעולות מהירות
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-8">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Button 
-                            onClick={() => setShowAddBusinessDialog(true)}
-                            className="h-auto py-4 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6"
-                        >
-                            <div className="bg-teal-500/20 p-2 rounded-lg ml-3">
-                                <Plus className="w-5 h-5" />
-                            </div>
-                            <div className="text-right">
-                                <div className="font-bold">הוסף עסק</div>
-                                <div className="text-xs text-teal-100 opacity-80">רישום ידני למשתמש</div>
-                            </div>
+                        <Button onClick={() => setShowAddBusinessDialog(true)} className="h-auto py-4 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6">
+                            <div className="bg-teal-500/20 p-2 rounded-lg ml-3"><Plus className="w-5 h-5" /></div>
+                            <div className="text-right"><div className="font-bold">הוסף עסק</div><div className="text-xs text-teal-100 opacity-80">רישום ידני למשתמש</div></div>
                         </Button>
-                        <Button 
-                            onClick={() => setShowPrintForm(true)}
-                            variant="outline"
-                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
-                        >
-                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
-                                <Printer className="w-5 h-5 text-slate-600" />
-                            </div>
-                            <div className="text-right">
-                                <div className="font-bold">טופס להדפסה</div>
-                                <div className="text-xs text-slate-500">הורדת PDF ריק</div>
-                            </div>
+                        <Button onClick={() => setShowPrintForm(true)} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3"><Printer className="w-5 h-5 text-slate-600" /></div>
+                            <div className="text-right"><div className="font-bold">טופס להדפסה</div><div className="text-xs text-slate-500">הורדת PDF ריק</div></div>
                         </Button>
-                        <Button 
-                            onClick={handleExportToHTML}
-                            variant="outline"
-                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
-                        >
-                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
-                                <FileDown className="w-5 h-5 text-slate-600" />
-                            </div>
-                            <div className="text-right">
-                                <div className="font-bold">ייצוא ל-Docs</div>
-                                <div className="text-xs text-slate-500">עריכה ב-Google Docs</div>
-                            </div>
+                        <Button onClick={handleExportToHTML} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3"><FileDown className="w-5 h-5 text-slate-600" /></div>
+                            <div className="text-right"><div className="font-bold">ייצוא ל-Docs</div><div className="text-xs text-slate-500">עריכה ב-Google Docs</div></div>
                         </Button>
-                        <Button 
-                            onClick={async () => {
-                                if (confirm('לשלוח את כל הטמפלטים למייל KOBI@MEDIA-DEAL.CO.IL?')) {
-                                    try {
-                                        alert('מתחיל שליחה...');
-                                        await base44.functions.invoke('sendAllTestEmails', { email: 'KOBI@MEDIA-DEAL.CO.IL' });
-                                        alert('המיילים נשלחו בהצלחה!');
-                                    } catch (e) {
-                                        alert('שגיאה בשליחה: ' + e.message);
-                                    }
-                                }
-                            }}
-                            variant="outline"
-                            className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6"
-                        >
-                            <div className="bg-slate-100 p-2 rounded-lg ml-3">
-                                <Mail className="w-5 h-5 text-slate-600" />
-                            </div>
-                            <div className="text-right">
-                                <div className="font-bold">שלח טמפלטים</div>
-                                <div className="text-xs text-slate-500">בדיקת כל המיילים</div>
-                            </div>
+                        <Button onClick={async () => { if (confirm('לשלוח את כל הטמפלטים למייל KOBI@MEDIA-DEAL.CO.IL?')) { try { alert('מתחיל שליחה...'); await base44.functions.invoke('sendAllTestEmails', { email: 'KOBI@MEDIA-DEAL.CO.IL' }); alert('המיילים נשלחו בהצלחה!'); } catch (e) { alert('שגיאה בשליחה: ' + e.message); } } }} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
+                            <div className="bg-slate-100 p-2 rounded-lg ml-3"><Mail className="w-5 h-5 text-slate-600" /></div>
+                            <div className="text-right"><div className="font-bold">שלח טמפלטים</div><div className="text-xs text-slate-500">בדיקת כל המיילים</div></div>
                         </Button>
                     </div>
                 </CardContent>
             </Card>
             </div>
 
-            <div id="update-sender">
-                <AdminUpdateSender />
-            </div>
-            
-            <div id="invite-sender">
-                <AdminInviteSender />
-            </div>
-
-            <div id="designer-invites">
-                <AdminDesignerInviteSender />
-            </div>
-
-            <div id="contact-messages">
-                <AdminContactMessages />
-            </div>
-
+            <div id="update-sender"><AdminUpdateSender /></div>
+            <div id="invite-sender"><AdminInviteSender /></div>
+            <div id="designer-invites"><AdminDesignerInviteSender /></div>
+            <div id="contact-messages"><AdminContactMessages /></div>
             <AdminPendingRecommendations />
-            
-            <div id="featured-banners">
-                <AdminFeaturedBanners />
-            </div>
-
-            <div id="restricted-dates">
-                <AdminRestrictedDates />
-            </div>
+            <div id="featured-banners"><AdminFeaturedBanners /></div>
+            <div id="restricted-dates"><AdminRestrictedDates /></div>
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                 <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                     <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-                        <div className="bg-orange-50 p-2 rounded-lg">
-                            <AlertCircle className="w-5 h-5 text-orange-600" />
-                        </div>
+                        <div className="bg-orange-50 p-2 rounded-lg"><AlertCircle className="w-5 h-5 text-orange-600" /></div>
                         התראות נדרשות
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-8">
-                    <p className="text-slate-500 mb-6 text-sm">
-                        רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).
-                    </p>
+                    <p className="text-slate-500 mb-6 text-sm">רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).</p>
                     {(() => {
                         const calcMonthEnd = (b) => {
                             const monthStart = new Date(b.current_month_start_date);
@@ -1731,45 +1310,14 @@ export default function AdminPage() {
                                         <ul className="space-y-2 text-orange-800">
                                             {needWarning1.map(b => (
                                                 <li key={b.id} className="flex justify-between items-center gap-2 p-1 hover:bg-orange-100/50 rounded">
-                                                    <button 
-                                                        onClick={() => {
-                                                            const el = document.getElementById(`business-${b.id}`);
-                                                            if (el) {
-                                                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                                                // הבהוב קצר לזיהוי
-                                                                const originalTransition = el.style.transition;
-                                                                const originalBg = el.style.backgroundColor;
-                                                                
-                                                                el.style.transition = 'background-color 0.5s ease';
-                                                                el.style.backgroundColor = '#fef9c3'; // yellow-100
-                                                                
-                                                                setTimeout(() => {
-                                                                    el.style.backgroundColor = originalBg;
-                                                                    setTimeout(() => {
-                                                                        el.style.transition = originalTransition;
-                                                                    }, 500);
-                                                                }, 1500);
-                                                            }
-                                                        }}
-                                                        className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm"
-                                                    >
+                                                    <button onClick={() => { const el = document.getElementById(`business-${b.id}`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.transition = 'background-color 0.5s ease'; el.style.backgroundColor = '#fef9c3'; setTimeout(() => { el.style.backgroundColor = ''; }, 1500); } }} className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm">
                                                         • {b.name} ({b.created_by})
                                                     </button>
                                                     <div className="flex items-center gap-2 flex-shrink-0">
                                                         {b.last_warning_type === '3_days_left' && b.last_warning_sent_date ? (
-                                                            <span className="text-[10px] text-orange-700 bg-orange-200/50 px-2 py-0.5 rounded-full border border-orange-200">
-                                                                נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}
-                                                            </span>
+                                                            <span className="text-[10px] text-orange-700 bg-orange-200/50 px-2 py-0.5 rounded-full border border-orange-200">נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}</span>
                                                         ) : (
-                                                            <Button 
-                                                                size="sm" 
-                                                                variant="outline"
-                                                                onClick={() => handleSendWarning1(b)}
-                                                                className="h-6 text-[10px] border-orange-400 text-orange-700 hover:bg-orange-100 px-2 bg-white"
-                                                            >
-                                                                <AlertCircle className="w-3 h-3 ml-1" />
-                                                                שלח התראה
-                                                            </Button>
+                                                            <Button size="sm" variant="outline" onClick={() => handleSendWarning1(b)} className="h-6 text-[10px] border-orange-400 text-orange-700 hover:bg-orange-100 px-2 bg-white"><AlertCircle className="w-3 h-3 ml-1" />שלח התראה</Button>
                                                         )}
                                                     </div>
                                                 </li>
@@ -1784,45 +1332,14 @@ export default function AdminPage() {
                                         <ul className="space-y-2 text-red-800">
                                             {needWarning2.map(b => (
                                                 <li key={b.id} className="flex justify-between items-center gap-2 p-1 hover:bg-red-100/50 rounded">
-                                                    <button 
-                                                        onClick={() => {
-                                                            const el = document.getElementById(`business-${b.id}`);
-                                                            if (el) {
-                                                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                                                // הבהוב קצר לזיהוי
-                                                                const originalTransition = el.style.transition;
-                                                                const originalBg = el.style.backgroundColor;
-                                                                
-                                                                el.style.transition = 'background-color 0.5s ease';
-                                                                el.style.backgroundColor = '#fef9c3'; // yellow-100
-                                                                
-                                                                setTimeout(() => {
-                                                                    el.style.backgroundColor = originalBg;
-                                                                    setTimeout(() => {
-                                                                        el.style.transition = originalTransition;
-                                                                    }, 500);
-                                                                }, 1500);
-                                                            }
-                                                        }}
-                                                        className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm"
-                                                    >
+                                                    <button onClick={() => { const el = document.getElementById(`business-${b.id}`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.transition = 'background-color 0.5s ease'; el.style.backgroundColor = '#fef9c3'; setTimeout(() => { el.style.backgroundColor = ''; }, 1500); } }} className="hover:underline text-right font-medium focus:outline-none flex-1 truncate text-sm">
                                                         • {b.name} ({b.created_by})
                                                     </button>
                                                     <div className="flex items-center gap-2 flex-shrink-0">
                                                         {b.last_warning_type === 'expired' && b.last_warning_sent_date ? (
-                                                            <span className="text-[10px] text-red-700 bg-red-200/50 px-2 py-0.5 rounded-full border border-red-200">
-                                                                נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}
-                                                            </span>
+                                                            <span className="text-[10px] text-red-700 bg-red-200/50 px-2 py-0.5 rounded-full border border-red-200">נשלח ב-{format(new Date(b.last_warning_sent_date), 'd/M HH:mm')}</span>
                                                         ) : (
-                                                            <Button 
-                                                                size="sm" 
-                                                                variant="outline"
-                                                                onClick={() => handleSendWarning2(b)}
-                                                                className="h-6 text-[10px] border-red-400 text-red-700 hover:bg-red-100 px-2 bg-white"
-                                                            >
-                                                                <AlertCircle className="w-3 h-3 ml-1" />
-                                                                שלח התראה
-                                                            </Button>
+                                                            <Button size="sm" variant="outline" onClick={() => handleSendWarning2(b)} className="h-6 text-[10px] border-red-400 text-red-700 hover:bg-red-100 px-2 bg-white"><AlertCircle className="w-3 h-3 ml-1" />שלח התראה</Button>
                                                         )}
                                                     </div>
                                                 </li>
@@ -1833,9 +1350,7 @@ export default function AdminPage() {
                                 
                                 {needWarning1.length === 0 && needWarning2.length === 0 && (
                                     <div className="bg-green-50 border border-green-100 rounded-xl p-6 text-center">
-                                        <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                                            <Check className="w-6 h-6" />
-                                        </div>
+                                        <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3"><Check className="w-6 h-6" /></div>
                                         <p className="text-green-800 font-medium">הכל תקין - אין צורך בהתראות כרגע</p>
                                     </div>
                                 )}
@@ -1869,34 +1384,34 @@ export default function AdminPage() {
                 <div id="pending-changes">
                     <AdminBusinessList 
                         title="עסקים עם שינויים ממתינים לאישור"
-                    businesses={businessesWithPendingChanges}
-                    onApproveChanges={handleApproveChanges}
-                    onDelete={handleDelete}
-                    onEdit={setEditingBusiness}
-                    onSendMessage={setMessagingBusiness}
-                    onToggleActive={handleToggleActive}
-                    onSendWarning1={handleSendWarning1}
-                    onSendWarning2={handleSendWarning2}
-                    onUpdateRecipients={handleUpdateRecipients}
-                    showApproveChangesButton={true}
-                    processingBusinesses={processingBusinesses}
-                />
+                        businesses={businessesWithPendingChanges}
+                        onApproveChanges={handleApproveChanges}
+                        onDelete={handleDelete}
+                        onEdit={setEditingBusiness}
+                        onSendMessage={setMessagingBusiness}
+                        onToggleActive={handleToggleActive}
+                        onSendWarning1={handleSendWarning1}
+                        onSendWarning2={handleSendWarning2}
+                        onUpdateRecipients={handleUpdateRecipients}
+                        showApproveChangesButton={true}
+                        processingBusinesses={processingBusinesses}
+                    />
                 </div>
                 
                 <div id="active-businesses">
                     <AdminBusinessList 
                         title="עסקים פעילים"
-                    businesses={activeBusinesses}
-                    onDelete={handleDelete}
-                    onEdit={setEditingBusiness}
-                    onSendMessage={setMessagingBusiness}
-                    onToggleActive={handleToggleActive}
-                    onSendPushEmail={handleSendPushEmail}
-                    onSendWarning1={handleSendWarning1}
-                    onSendWarning2={handleSendWarning2}
-                    onUpdateRecipients={handleUpdateRecipients}
-                    onExtendMonth={handleExtendMonthWithoutEmails}
-                />
+                        businesses={activeBusinesses}
+                        onDelete={handleDelete}
+                        onEdit={setEditingBusiness}
+                        onSendMessage={setMessagingBusiness}
+                        onToggleActive={handleToggleActive}
+                        onSendPushEmail={handleSendPushEmail}
+                        onSendWarning1={handleSendWarning1}
+                        onSendWarning2={handleSendWarning2}
+                        onUpdateRecipients={handleUpdateRecipients}
+                        onExtendMonth={handleExtendMonthWithoutEmails}
+                    />
                 </div>
             </div>
             </div>
@@ -1906,18 +1421,11 @@ export default function AdminPage() {
                 <DialogContent className="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>עריכת עסק: {editingBusiness?.name}</DialogTitle>
-                        <DialogDescription>
-                            בצע את השינויים הנדרשים בעסק. השינויים יישמרו מיד.
-                        </DialogDescription>
+                        <DialogDescription>בצע את השינויים הנדרשים בעסק. השינויים יישמרו מיד.</DialogDescription>
                     </DialogHeader>
                     {editingBusiness && (
-                         <div className="max-h-[70vh] overflow-y-auto p-1 mt-4">
-                            <BusinessForm 
-                                business={editingBusiness} 
-                                onSave={handleSaveBusiness}
-                                onCancel={() => setEditingBusiness(null)}
-                                isAdmin={true}
-                            />
+                        <div className="max-h-[70vh] overflow-y-auto p-1 mt-4">
+                            <BusinessForm business={editingBusiness} onSave={handleSaveBusiness} onCancel={() => setEditingBusiness(null)} isAdmin={true} />
                         </div>
                     )}
                 </DialogContent>
@@ -1927,16 +1435,9 @@ export default function AdminPage() {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>שליחת הודעה לבעל העסק</DialogTitle>
-                        <DialogDescription>
-                            ההודעה תישלח לכתובת המייל של המשתמש שיצר את העסק: {messagingBusiness?.created_by}
-                        </DialogDescription>
+                        <DialogDescription>ההודעה תישלח לכתובת המייל: {messagingBusiness?.created_by}</DialogDescription>
                     </DialogHeader>
-                    {messagingBusiness && (
-                        <AdminMessageForm 
-                            business={messagingBusiness} 
-                            onSent={() => setMessagingBusiness(null)}
-                        />
-                    )}
+                    {messagingBusiness && <AdminMessageForm business={messagingBusiness} onSent={() => setMessagingBusiness(null)} />}
                 </DialogContent>
             </Dialog>
 
@@ -1944,15 +1445,10 @@ export default function AdminPage() {
                 <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>הוספת עסק חדש עבור משתמש</DialogTitle>
-                        <DialogDescription>
-                            מלא את כל פרטי העסק והזן את כתובת המייל של בעל העסק
-                        </DialogDescription>
+                        <DialogDescription>מלא את כל פרטי העסק והזן את כתובת המייל של בעל העסק</DialogDescription>
                     </DialogHeader>
                     <div className="mt-4">
-                        <AdminAddBusinessForm 
-                            onSave={handleAddBusinessSave}
-                            onCancel={() => setShowAddBusinessDialog(false)}
-                        />
+                        <AdminAddBusinessForm onSave={handleAddBusinessSave} onCancel={() => setShowAddBusinessDialog(false)} />
                     </div>
                 </DialogContent>
             </Dialog>
@@ -1961,26 +1457,15 @@ export default function AdminPage() {
                 <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>טופס רישום עסק להדפסה</DialogTitle>
-                        <DialogDescription>
-                            טופס ריק למילוי ידני. לחץ על "הדפס" כדי להדפיס או לשמור כ-PDF
-                        </DialogDescription>
+                        <DialogDescription>טופס ריק למילוי ידני. לחץ על "הדפס" כדי להדפיס או לשמור כ-PDF</DialogDescription>
                     </DialogHeader>
                     <div className="mt-4">
                         <BusinessRegistrationPrintForm />
                         <div className="mt-6 flex justify-center gap-3 no-print">
-                            <Button 
-                                onClick={() => window.print()}
-                                className="bg-slate-900 hover:bg-slate-800 text-white"
-                            >
-                                <Printer className="w-5 h-5 ml-2" />
-                                הדפס טופס
+                            <Button onClick={() => window.print()} className="bg-slate-900 hover:bg-slate-800 text-white">
+                                <Printer className="w-5 h-5 ml-2" />הדפס טופס
                             </Button>
-                            <Button 
-                                onClick={() => setShowPrintForm(false)}
-                                variant="outline"
-                            >
-                                סגור
-                            </Button>
+                            <Button onClick={() => setShowPrintForm(false)} variant="outline">סגור</Button>
                         </div>
                     </div>
                 </DialogContent>
