@@ -164,11 +164,11 @@ function AdminBusinessList({
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
         const monthStart = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
-        
-        // כל 7 נמענים שמורים = 30 ימים נוספים
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
-        const monthEnd = addDays(monthStart, 30 + extraDays);
+        // כל 7 מיילים תקינים שנשלחו בפועל = חודש פרסום אחד
+        const totalSentValid = business.recipients_history?.length || 0;
+        const monthsEarned = Math.floor(totalSentValid / 7);
+        const totalDays = monthsEarned * 30;
+        const monthEnd = addDays(monthStart, totalDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
         
         if (daysRemaining <= 0) {
