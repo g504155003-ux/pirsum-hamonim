@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import AdminBusinessList from '@/components/admin/AdminBusinessListComponent';
 import BusinessForm from '@/components/BusinessForm';
 import AdminMessageForm from '@/components/AdminMessageForm';
 import AdminInviteSender from '@/components/AdminInviteSender';
