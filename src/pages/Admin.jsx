@@ -991,9 +991,24 @@ export default function AdminPage() {
                 newTotal = Math.max(newCount, totalSent + delta);
             }
 
+            // עדכון recipients_history כדי שחישוב הסטטוס יהיה מדויק
+            let newHistory = [...(business.recipients_history || [])];
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = today.substring(0, 7);
+            if (delta > 0) {
+                // הוסף רשומה ידנית
+                for (let i = 0; i < delta; i++) {
+                    newHistory.push({ email: `manual-${Date.now()}-${i}@admin`, sent_date: today, month: currentMonth, type: 'promotion' });
+                }
+            } else if (delta < 0) {
+                // הסר את הרשומה האחרונה
+                newHistory = newHistory.slice(0, newHistory.length + delta);
+            }
+
             const updateData = {
                 current_month_recipients_count: newCount,
-                total_recipients_sent: newTotal
+                total_recipients_sent: newTotal,
+                recipients_history: newHistory
             };
             
             if (business.is_active && !business.current_month_start_date) {
