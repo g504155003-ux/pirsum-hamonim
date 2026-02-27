@@ -164,8 +164,9 @@ function AdminBusinessList({
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
         const monthStart = new Date(business.current_month_start_date);
-        // כל 7 מיילים תקינים שנשלחו בפועל = חודש פרסום אחד
-        const totalSentValid = business.recipients_history?.length || 0;
+        // כל 7 מיילים = חודש פרסום. אם יש recipients_history - נשתמש בו, אחרת נשתמש ב-total_recipients_sent
+        const historyCount = business.recipients_history?.length || 0;
+        const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
         const monthsEarned = Math.floor(totalSentValid / 7);
         const totalDays = monthsEarned * 30;
         const monthEnd = addDays(monthStart, totalDays);
