@@ -1702,33 +1702,22 @@ export default function AdminPage() {
                         רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).
                     </p>
                     {(() => {
+                        const calcMonthEnd = (b) => {
+                            const monthStart = new Date(b.current_month_start_date);
+                            const totalSentValid = b.recipients_history?.length || 0;
+                            const monthsEarned = Math.floor(totalSentValid / 7);
+                            return addDays(monthStart, monthsEarned * 30);
+                        };
+
                         const needWarning1 = activeBusinesses.filter(b => {
                             if (!b.current_month_start_date) return false;
-                            const monthStart = new Date(b.current_month_start_date);
-                            const savedRecipients = b.saved_recipients_for_next_month || 0;
-                            
-                            // Credit for current month activity
-                            const currentSent = b.current_month_recipients_count || 0;
-                            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-
-                            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-                            const monthEnd = addDays(monthStart, 30 + extraDays);
-                            const daysRemaining = differenceInDays(monthEnd, new Date());
+                            const daysRemaining = differenceInDays(calcMonthEnd(b), new Date());
                             return daysRemaining > 0 && daysRemaining <= 3;
                         });
                         
                         const needWarning2 = activeBusinesses.filter(b => {
                             if (!b.current_month_start_date) return false;
-                            const monthStart = new Date(b.current_month_start_date);
-                            const savedRecipients = b.saved_recipients_for_next_month || 0;
-
-                            // Credit for current month activity
-                            const currentSent = b.current_month_recipients_count || 0;
-                            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-
-                            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-                            const monthEnd = addDays(monthStart, 30 + extraDays);
-                            const daysRemaining = differenceInDays(monthEnd, new Date());
+                            const daysRemaining = differenceInDays(calcMonthEnd(b), new Date());
                             return daysRemaining <= 0;
                         });
                         
