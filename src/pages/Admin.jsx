@@ -1106,18 +1106,44 @@ export default function AdminPage() {
     const handleSendWarning2 = async (business) => {
         try {
             const viewCount = business.view_count || 0;
-            
+
             await sendEmailViaResend({
                 to: business.created_by,
-                subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
-                    <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
+                subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #dc2626;">🚨 העסק שלך כבר לא מופיע באתר</h2>
+                    <p>שלום,</p>
+                    <p>חודש הפרסום של העסק שלך <strong>"${business.name}"</strong> הסתיים, והעסק הוסר זמנית מהאתר "פרסום המונים".</p>
+
                     <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
+                        <h3 style="color: #991b1b; margin-top: 0; font-size: 20px;">העסק אינו גלוי כעת ללקוחות</h3>
+                        <p style="color: #7f1d1d; margin: 0;">לקוחות שמחפשים את השירותים שלך לא יוכלו למצוא אותך.</p>
                     </div>
-                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">חזור לפרסום עכשיו!</a></div>
-                    <p>אנחנו כאן לעזור!<br>צוות פרסום המונים</p>
+
+                    ${viewCount > 0 ? `
+                    <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך צבר ${viewCount} צפיות!</h3>
+                        <p style="color: #4338ca; margin: 0;">השקעת את הזמן לבנות נוכחות - חבל לאבד את כל החשיפה הזו.</p>
+                    </div>
+                    ` : ''}
+
+                    <h3 style="color: #0d9488;">איך מחזירים את העסק לאתר?</h3>
+                    <p>הפתרון פשוט ומהיר - רק 3 צעדים:</p>
+                    <ol style="font-size: 16px; line-height: 2.4; color: #334155;">
+                        <li>היכנס ללוח הבקרה שלך</li>
+                        <li>שלח מייל פרסומי ל-7 אנשי קשר (חברים, משפחה, קולגות - כל אחד שיכול להתעניין בשירותים שלך)</li>
+                        <li>העסק יחזור להיות פעיל ומוצג באתר ל-30 יום נוספים! 🎉</li>
+                    </ol>
+
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(220,38,38,0.3);">
+                            החזר את העסק לאתר ›
+                        </a>
+                    </div>
+
+                    <p style="font-size: 14px; color: #64748b;">💡 <strong>טיפ:</strong> תוכל לשלוח יותר מ-7 נמענים - כל 7 נוספים שומרים לך עוד חודש קדימה מראש.</p>
+
+                    <p>נשמח לראות אותך חוזר!<br>צוות פרסום המונים</p>
                 </div>`,
                 from_name: 'פרסום המונים - התראה חשובה'
             });
