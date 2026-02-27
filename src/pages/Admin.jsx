@@ -1705,7 +1705,8 @@ export default function AdminPage() {
                     {(() => {
                         const calcMonthEnd = (b) => {
                             const monthStart = new Date(b.current_month_start_date);
-                            const totalSentValid = b.recipients_history?.length || 0;
+                            const historyCount = b.recipients_history?.length || 0;
+                            const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
                             const monthsEarned = Math.floor(totalSentValid / 7);
                             return addDays(monthStart, monthsEarned * 30);
                         };
