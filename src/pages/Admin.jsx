@@ -1053,8 +1053,6 @@ export default function AdminPage() {
             const monthEnd = addDays(monthStart, monthsEarned * 30);
             const daysRemaining = differenceInDays(monthEnd, new Date());
             const viewCount = business.view_count || 0;
-            
-            const viewCount = business.view_count || 0;
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
