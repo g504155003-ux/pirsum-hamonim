@@ -68,9 +68,10 @@ const StatusBadge = ({ business }) => {
 
     // עסק מאושר ופעיל
     const monthStart = new Date(business.current_month_start_date);
-    const savedRecipients = business.saved_recipients_for_next_month || 0;
-    const extraDays = Math.floor(savedRecipients / 7) * 30;
-    const monthEnd = addDays(monthStart, 30 + extraDays);
+    const historyCount = business.recipients_history?.length || 0;
+    const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+    const monthsEarned = Math.floor(totalSentValid / 7);
+    const monthEnd = addDays(monthStart, monthsEarned * 30);
     const daysRemaining = differenceInDays(monthEnd, new Date());
 
     if (daysRemaining < 0) {
