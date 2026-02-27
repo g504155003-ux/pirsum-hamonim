@@ -1054,17 +1054,44 @@ export default function AdminPage() {
             const daysRemaining = differenceInDays(monthEnd, new Date());
             const viewCount = business.view_count || 0;
             
+            const viewCount = business.view_count || 0;
             await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
-                    <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #f59e0b;">⏰ תזכורת חשובה - הפרסום שלך מסתיים בקרוב</h2>
+                    <p>שלום,</p>
+                    <p>חודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב ב"פרסום המונים".</p>
+
                     <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #92400e; margin-top: 0;">נשארו רק ${daysRemaining} ימים!</h3>
+                        <h3 style="color: #92400e; margin-top: 0; font-size: 22px;">נשארו רק ${daysRemaining} ימים!</h3>
+                        <p style="color: #78350f; margin: 0;">אם לא תפעל עד אז - העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות.</p>
                     </div>
-                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">שלח פרסום עכשיו</a></div>
-                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+
+                    ${viewCount > 0 ? `
+                    <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
+                        <p style="color: #4338ca; margin: 0;">חבל לאבד את החשיפה הזו - לקוחות פוטנציאליים עוברים כל יום דרך האתר.</p>
+                    </div>
+                    ` : ''}
+
+                    <h3 style="color: #0d9488;">מה צריך לעשות?</h3>
+                    <p>כדי לשמור על הפרסום שלך פעיל לחודש נוסף:</p>
+                    <ol style="font-size: 16px; line-height: 2.2; color: #334155;">
+                        <li>היכנס ללוח הבקרה שלך</li>
+                        <li>שלח מייל פרסומי ל-7 אנשי קשר (חברים, משפחה, קולגות - כל אחד שיכול להיות מעוניין בשירותים שלך)</li>
+                        <li>זהו! העסק שלך יישאר פעיל ל-30 יום נוספים 🎉</li>
+                    </ol>
+
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13,148,136,0.3);">
+                            שלח פרסום עכשיו ›
+                        </a>
+                    </div>
+
+                    <p style="font-size: 14px; color: #64748b;">💡 <strong>טיפ:</strong> תוכל לשלוח גם יותר מ-7 נמענים - כל 7 נוספים שומרים לך עוד חודש קדימה.</p>
+
+                    <p>תודה שאתה חלק מקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
                 </div>`,
                 from_name: 'פרסום המונים - התראה אוטומטית'
             });
