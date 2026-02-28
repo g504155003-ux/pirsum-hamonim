@@ -28,14 +28,10 @@ Deno.serve(async (req) => {
             if (!business.current_month_start_date) continue;
             
             const monthStart = new Date(business.current_month_start_date);
-            const savedRecipients = business.saved_recipients_for_next_month || 0;
-            
-            // Credit for current month activity
-            const currentSent = business.current_month_recipients_count || 0;
-            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-            
-            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-            const monthEnd = addDays(monthStart, 30 + extraDays);
+            const historyCount = (business.recipients_history || []).length;
+            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+            const monthsEarned = Math.floor(totalSentValid / 7);
+            const monthEnd = addDays(monthStart, monthsEarned * 30);
             const daysRemaining = differenceInDays(monthEnd, now);
             
             // בדוק אם התראה כבר נשלחה היום
