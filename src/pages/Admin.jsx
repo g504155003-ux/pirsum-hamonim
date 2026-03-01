@@ -1273,7 +1273,20 @@ export default function AdminPage() {
 
             <div className="container mx-auto px-4 pb-20">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
-                    <AdminSidebar />
+                    <AdminSidebar counts={{
+                        contactMessages: (() => { try { return document.querySelectorAll('[data-pending-contact]').length; } catch { return 0; } })(),
+                        pendingBusinesses: pendingBusinesses.length,
+                        pendingChanges: businessesWithPendingChanges.length,
+                        requiredAlerts: (() => {
+                            const calcMonthEnd = (b) => {
+                                const monthStart = new Date(b.current_month_start_date);
+                                const historyCount = b.recipients_history?.length || 0;
+                                const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
+                                return addDays(monthStart, Math.floor(totalSentValid / 7) * 30);
+                            };
+                            return activeBusinesses.filter(b => b.current_month_start_date && differenceInDays(calcMonthEnd(b), new Date()) <= 3).length;
+                        })(),
+                    }} />
                     
                     <div className="flex-1 min-w-0 space-y-12">
 
