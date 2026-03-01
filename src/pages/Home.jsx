@@ -155,20 +155,13 @@ export default function HomePage() {
         const isBusinessActiveSubscription = (business) => {
             if (!business.is_active) return false;
             if (!business.current_month_start_date) {
-                 // Manual approval without start date
                 return (business.total_recipients_sent || 0) > 0;
             }
             const monthStart = new Date(business.current_month_start_date);
-            const savedRecipients = business.saved_recipients_for_next_month || 0;
-            
-            // Credit for current month activity
-            const currentSent = business.current_month_recipients_count || 0;
-            const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-
-            const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-            const monthEnd = addDays(monthStart, 30 + extraDays);
-            
-            // Use end of day logic or simple comparison
+            const historyCount = (business.recipients_history || []).length;
+            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+            const monthsEarned = Math.floor(totalSentValid / 7);
+            const monthEnd = addDays(monthStart, monthsEarned * 30);
             return differenceInDays(monthEnd, new Date()) >= 0;
         };
 
