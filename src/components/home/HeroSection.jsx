@@ -177,6 +177,24 @@ export default function HeroSection() {
     const [typingSpeed, setTypingSpeed] = useState(150);
     const wrapperRef = useRef(null);
 
+    // Shared cache with Home page
+    const { data: allBusinesses = [] } = useQuery({
+        queryKey: ['activeBusinesses'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+        staleTime: 1000 * 60 * 5,
+    });
+
+    const isBusinessActiveSubscription = (business) => {
+        if (!business.is_active) return false;
+        if (!business.current_month_start_date) return (business.total_recipients_sent || 0) > 0;
+        const monthStart = new Date(business.current_month_start_date);
+        const historyCount = (business.recipients_history || []).length;
+        const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+        const monthsEarned = Math.floor(totalSentValid / 7);
+        const monthEnd = addDays(monthStart, monthsEarned * 30);
+        return differenceInDays(monthEnd, new Date()) >= 0;
+    };
+
     const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "קייטרינג", "צלם אירועים"];
 
     // Typing Effect
