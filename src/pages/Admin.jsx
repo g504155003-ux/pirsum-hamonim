@@ -1345,7 +1345,7 @@ export default function AdminPage() {
             <div id="invite-sender"><AdminInviteSender /></div>
             <div id="designer-invites"><AdminDesignerInviteSender /></div>
             <div id="contact-messages"><AdminContactMessages /></div>
-            <AdminPendingRecommendations />
+            <div id="pending-recommendations"><AdminPendingRecommendations /></div>
             <div id="featured-banners"><AdminFeaturedBanners /></div>
             <div id="restricted-dates"><AdminRestrictedDates /></div>
             
