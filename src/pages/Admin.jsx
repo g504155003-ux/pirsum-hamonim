@@ -692,7 +692,7 @@ export default function AdminPage() {
                 base44.entities.BusinessInvite.list().catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' }).catch(() => []),
                 base44.entities.ContactMessage.filter({ status: 'pending' }).catch(() => []),
-                base44.entities.Recommendation.filter({ admin_approved: false }).catch(() => [])
+                base44.entities.Recommendation.filter({ admin_approved: false, business_owner_approved: true }).catch(() => [])
             ]);
             setPendingContactMessages(contactMsgs.length);
             setPendingRecommendations(recs.length);
