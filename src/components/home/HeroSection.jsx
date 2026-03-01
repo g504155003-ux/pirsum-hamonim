@@ -233,38 +233,24 @@ export default function HeroSection() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [wrapperRef]);
 
-    // Live Search Logic
+    // Live Search Logic - uses cached data, no extra API calls
     useEffect(() => {
-        let isActive = true;
+        if (searchTerm.length < 2) {
+            setSuggestions([]);
+            setShowSuggestions(false);
+            return;
+        }
 
-        const fetchSuggestions = async () => {
-            if (searchTerm.length < 2) {
-                setSuggestions([]);
-                return;
-            }
+        const term = searchTerm.toLowerCase();
+        const matches = allBusinesses.filter(b => {
+            if (!isBusinessActiveSubscription(b)) return false;
+            return b.name?.toLowerCase().includes(term) ||
+                b.categories?.some(c => c?.toLowerCase().includes(term));
+        }).slice(0, 5);
 
-            try {
-                const results = await base44.entities.Business.filter({ is_active: true });
-                if (!isActive) return;
-
-                const term = searchTerm.toLowerCase();
-                const matches = results.filter(b => 
-                    b.name.toLowerCase().includes(term) || 
-                    b.categories?.some(c => c.toLowerCase().includes(term))
-                ).slice(0, 5);
-                setSuggestions(matches);
-                setShowSuggestions(true);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
-        const timeoutId = setTimeout(fetchSuggestions, 300);
-        return () => {
-            clearTimeout(timeoutId);
-            isActive = false;
-        };
-    }, [searchTerm]);
+        setSuggestions(matches);
+        setShowSuggestions(true);
+    }, [searchTerm, allBusinesses]);
 
     const handleSearch = (e) => {
         e.preventDefault();
