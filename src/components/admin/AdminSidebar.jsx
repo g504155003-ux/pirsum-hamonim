@@ -1,40 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
-    Clock, Edit, CheckCircle, ChevronLeft 
+    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
-export default function AdminSidebar() {
+function Badge({ count }) {
+    if (!count || count === 0) return null;
+    return (
+        <span className="mr-auto bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center leading-none">
+            {count}
+        </span>
+    );
+}
+
+export default function AdminSidebar({ counts = {} }) {
     const [activeSection, setActiveSection] = useState('');
 
     const menuItems = [
         { id: 'quick-actions', label: 'פעולות מהירות', icon: Zap },
         { id: 'invite-sender', label: 'שליחת הזמנות', icon: Mail },
-        { id: 'contact-messages', label: 'הודעות ממתינות', icon: MessageSquare },
+        { id: 'designer-invites', label: 'הזמנות לגרפיקאים', icon: Palette },
+        { id: 'contact-messages', label: 'הודעות ממתינות', icon: MessageSquare, countKey: 'contactMessages' },
+        { id: 'pending-recommendations', label: 'המלצות ממתינות', icon: Star, countKey: 'pendingRecommendations' },
+        { id: 'featured-banners', label: 'ניהול באנרים', icon: Image },
         { id: 'restricted-dates', label: 'ימי איסור שליחה', icon: CalendarOff },
-        { id: 'required-alerts', label: 'התראות נדרשות', icon: AlertCircle },
-        { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock },
-        { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit },
+        { id: 'required-alerts', label: 'התראות נדרשות', icon: AlertCircle, countKey: 'requiredAlerts' },
+        { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
+        { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit, countKey: 'pendingChanges' },
         { id: 'active-businesses', label: 'עסקים פעילים', icon: CheckCircle },
     ];
 
     const scrollToSection = (id) => {
         const element = document.getElementById(id);
         if (element) {
-            const offset = 100; // Header height + padding
+            const offset = 100;
             const elementPosition = element.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-            window.scrollTo({
-                top: offsetPosition,
-                behavior: "smooth"
-            });
+            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
             setActiveSection(id);
         }
     };
 
-    // Spy on scroll to update active section
     useEffect(() => {
         const handleScroll = () => {
             let current = '';
@@ -62,6 +69,7 @@ export default function AdminSidebar() {
                 {menuItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = activeSection === item.id;
+                    const count = item.countKey ? (counts[item.countKey] || 0) : 0;
                     return (
                         <button
                             key={item.id}
@@ -73,9 +81,10 @@ export default function AdminSidebar() {
                                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                             )}
                         >
-                            <Icon className={cn("w-4 h-4", isActive ? "text-teal-600" : "text-slate-400")} />
-                            {item.label}
-                            {isActive && <ChevronLeft className="w-4 h-4 mr-auto text-teal-400" />}
+                            <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-teal-600" : "text-slate-400")} />
+                            <span className="flex-1 text-right">{item.label}</span>
+                            <Badge count={count} />
+                            {isActive && !count && <ChevronLeft className="w-4 h-4 text-teal-400" />}
                         </button>
                     );
                 })}
