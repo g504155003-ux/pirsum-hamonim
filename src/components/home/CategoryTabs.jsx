@@ -74,14 +74,14 @@ export default function CategoryTabs({
         const isBusinessActiveSubscription = (business) => {
             if (!business.is_active) return false;
             if (!business.current_month_start_date) {
-                 // Manual approval without start date
                 return (business.total_recipients_sent || 0) > 0;
             }
             const monthStart = new Date(business.current_month_start_date);
-            const savedRecipients = business.saved_recipients_for_next_month || 0;
-            const extraDays = Math.floor(savedRecipients / 7) * 30;
-            const monthEnd = addDays(monthStart, 30 + extraDays);
-            return differenceInDays(monthEnd, new Date()) > 0;
+            const historyCount = (business.recipients_history || []).length;
+            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+            const monthsEarned = Math.floor(totalSentValid / 7);
+            const monthEnd = addDays(monthStart, monthsEarned * 30);
+            return differenceInDays(monthEnd, new Date()) >= 0;
         };
 
         // Client-side filtering
