@@ -1280,7 +1280,8 @@ export default function AdminPage() {
             <div className="container mx-auto px-4 pb-20">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
                     <AdminSidebar counts={{
-                        contactMessages: (() => { try { return document.querySelectorAll('[data-pending-contact]').length; } catch { return 0; } })(),
+                        contactMessages: pendingContactMessages,
+                        pendingRecommendations: pendingRecommendations,
                         pendingBusinesses: pendingBusinesses.length,
                         pendingChanges: businessesWithPendingChanges.length,
                         requiredAlerts: (() => {
