@@ -252,31 +252,34 @@ export default function Dashboard() {
                     </div>
 
                     {!showNewBusinessWizard && !showAiWizard && (
-                        <div className="flex flex-col md:flex-row items-stretch gap-4 w-full md:w-auto">
-                            <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01]">
+                        <div className="flex flex-col gap-4 w-full md:flex-1">
+                            <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] w-full">
                                 <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                                <div className="relative flex flex-row items-center gap-4 bg-slate-900/95 backdrop-blur-sm px-5 py-4 rounded-2xl h-full">
+                                <div className="relative flex flex-row items-center gap-6 bg-slate-900/95 backdrop-blur-sm px-8 py-5 rounded-2xl h-full">
                                     <div className="flex-shrink-0 relative">
                                         <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                        <div className="relative w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-2xl group-hover:scale-110 transition-transform duration-300">
+                                        <div className="relative w-14 h-14 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-3xl group-hover:scale-110 transition-transform duration-300">
                                             🎁
                                         </div>
                                     </div>
-                                    <div className="text-right space-y-0.5">
+                                    <div className="text-right flex-1 space-y-1">
                                         <div className="flex items-center gap-2">
                                             <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">מבצע השקה</span>
-                                            <span className="font-bold text-white text-base">הצטרף אלינו!</span>
+                                            <span className="font-bold text-white text-lg">בעל עסק? הצטרף אלינו!</span>
                                         </div>
                                         <p className="text-slate-300 text-sm">
-                                            <span className="text-amber-300 font-bold">200 הראשונים - 2 חודשים חינם!</span>
-                                            <span className="opacity-75"> ללא התחייבות</span>
+                                            <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
+                                            <span className="opacity-75 mr-1">ללא התחייבות להמשיך</span>
                                         </p>
+                                    </div>
+                                    <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
+                                        <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-teal-400 transition-colors rotate-180" />
                                     </div>
                                 </div>
                             </Link>
 
                             {(businesses.length > 0 || draftBusiness) && (
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 justify-center">
                                     {aiOnboardingEnabled ? (
                                         <>
                                             <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
