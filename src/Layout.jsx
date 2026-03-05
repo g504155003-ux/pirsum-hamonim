@@ -381,7 +381,7 @@ export default function Layout({ children }) {
                          </button>
                          <Link to={createPageUrl("Dashboard")}>
                             <Button id="tour-add-business-guest" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all">
-                                פרסם עסק ב-13 ₪
+                                פרסם עסק ב-19 ₪
                             </Button>
                          </Link>
                       </div>
