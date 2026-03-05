@@ -78,7 +78,7 @@ export default function AgentSearchPage() {
             </div>
 
             <Card className="flex-grow flex flex-col overflow-hidden shadow-lg border-slate-200 bg-white/50 backdrop-blur-sm">
-                <ScrollArea className="flex-grow p-4 md:p-6 h-[180px]" dir="rtl">
+                <ScrollArea className="flex-grow p-4 md:p-6 h-[120px]" dir="rtl">
                     <div className="space-y-6">
                         {messages.map((msg, idx) => (
                             <motion.div 
