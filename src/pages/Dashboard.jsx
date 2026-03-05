@@ -239,7 +239,7 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-white pb-12">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="flex flex-row items-center gap-4 pb-8 border-b border-slate-100">
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-4 pb-8 border-b border-slate-100">
                     {/* Title */}
                     <div className="flex-shrink-0">
                         <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
