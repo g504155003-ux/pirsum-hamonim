@@ -494,7 +494,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                             </li>
                                             <li className="flex items-start gap-2">
                                                 <span className="text-red-600 font-bold">•</span>
-                                                <span><strong>אתה האחראי בלבד:</strong> הפלטפורמה אינה אחראית לתוכן או לחוקיות השליחות שלך</span>
+                                                <span><strong>אתה האחראי בלבד:</strong> הפלטפורמה אינה אחראית לחוקיות השליחות שלך</span>
                                             </li>
                                         </ul>
                                         <p className="pt-2 text-red-800 bg-red-100 rounded-lg p-3 font-medium border-l-4 border-red-600">
