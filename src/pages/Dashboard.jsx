@@ -66,17 +66,12 @@ const StatusBadge = ({ business }) => {
     }
 
     // עסק מאושר ופעיל
-    const recipientsHistory = business.recipients_history || [];
-    const now = new Date();
-    
-    // חישוב הימים הנותרים בהתאם לנמענים הישנים (3 חודשים מתאריך השליחה האחרון)
-    let daysRemaining = -1;
-    if (recipientsHistory.length > 0) {
-        const lastRecipient = recipientsHistory[recipientsHistory.length - 1];
-        const lastSentDate = new Date(lastRecipient.sent_date);
-        const expiryDate = addDays(lastSentDate, 90); // 3 חודשים = ~90 ימים
-        daysRemaining = differenceInDays(expiryDate, now);
-    }
+    const monthStart = new Date(business.current_month_start_date);
+    const historyCount = business.recipients_history?.length || 0;
+    const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
+    const monthsEarned = Math.floor(totalSentValid / 7);
+    const monthEnd = addDays(monthStart, monthsEarned * 30);
+    const daysRemaining = differenceInDays(monthEnd, new Date());
 
     if (daysRemaining < 0) {
         return (
