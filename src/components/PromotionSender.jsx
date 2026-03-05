@@ -1016,7 +1016,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                                 placeholder="הזן קוד קופון"
                                                 value={couponCode}
                                                 onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
-                                                className={`text-center tracking-widest font-bold uppercase ${couponError ? 'border-red-400 bg-red-50' : 'border-amber-200'}`}
+                                                className={`text-center tracking-widest font-bold uppercase text-sm md:text-base ${couponError ? 'border-red-400 bg-red-50' : 'border-amber-200'}`}
                                             />
                                             {couponError && <p className="text-red-600 text-xs mt-1 text-right font-medium">{couponError}</p>}
                                         </div>
