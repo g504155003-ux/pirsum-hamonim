@@ -225,7 +225,17 @@ export default function Dashboard() {
         );
     }
     
-    if (!user) return null;
+    if (!user) {
+        base44.auth.redirectToLogin(window.location.href);
+        return (
+            <div className="min-h-screen bg-white flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-teal-600 mx-auto mb-4" />
+                    <p className="text-slate-500">מעביר לדף ההתחברות...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-white pb-12">
