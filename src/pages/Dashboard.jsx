@@ -263,8 +263,8 @@ export default function Dashboard() {
                                         🎁
                                     </div>
                                 </div>
-                                <div className="text-right flex-1 flex flex-col items-end">
-                                    <div className="flex items-center gap-2 mb-1">
+                                <div className="text-right flex-1">
+                                    <div className="flex items-center justify-end gap-2 mb-1">
                                         <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
                                         <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                     </div>
