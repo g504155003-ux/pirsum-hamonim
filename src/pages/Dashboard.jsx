@@ -273,7 +273,7 @@ export default function Dashboard() {
                                         <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
                                     </p>
                                     <p className="text-emerald-400 text-sm font-semibold mt-1">
-                                        ואח"כ רק ב־228 ₪ לשנה (19₪×12) במקום 558 ₪ לשנה
+                                        ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 558 ₪ לשנה
                                     </p>
                                 </div>
 
