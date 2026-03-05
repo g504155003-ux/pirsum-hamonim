@@ -2,21 +2,12 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Business } from '@/entities/Business';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, CheckCircle, Plus, Building, AlertTriangle, Edit, Send, Trash2, ChevronDown, ChevronUp, Mail, Activity, ArrowRight, Loader2, Bot, Sparkles } from 'lucide-react';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-
-// Lazy load heavy components
-const BusinessForm = lazy(() => import('@/components/BusinessForm'));
-const PromotionSender = lazy(() => import('@/components/PromotionSender'));
-const NewBusinessWizard = lazy(() => import('@/components/NewBusinessWizard'));
-const AiBusinessWizard = lazy(() => import('@/components/dashboard/AiBusinessWizard'));
-import { differenceInDays, addDays, format } from 'date-fns';
-import { he } from 'date-fns/locale';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
+import { differenceInDays, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -35,6 +26,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+
+// Lazy load heavy components
+const BusinessForm = lazy(() => import('@/components/BusinessForm'));
+const PromotionSender = lazy(() => import('@/components/PromotionSender'));
+const NewBusinessWizard = lazy(() => import('@/components/NewBusinessWizard'));
+const AiBusinessWizard = lazy(() => import('@/components/dashboard/AiBusinessWizard'));
 
 const StatusBadge = ({ business }) => {
     // עסק שטרם אושר
