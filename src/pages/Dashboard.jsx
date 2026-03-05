@@ -264,7 +264,7 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                                 <div className="text-right flex-1">
-                                    <div className="flex items-center justify-end md:justify-start gap-2 mb-1 md:pl-0 pl-[88px]">
+                                    <div className="flex items-center justify-end md:justify-start gap-2 mb-1 md:pl-0 pl-11">
                                         <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                         <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
                                     </div>
