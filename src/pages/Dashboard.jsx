@@ -257,7 +257,7 @@ export default function Dashboard() {
                         <Link to={createPageUrl("Dashboard")} className="w-full md:flex-1 block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] md:mx-4">
                             <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                             <div className="relative flex flex-row items-center gap-5 bg-slate-900/95 backdrop-blur-sm px-6 py-4 rounded-2xl h-full">
-                                <div className="flex-shrink-0 relative">
+                                <div className="flex-shrink-0 relative -mt-3 md:mt-0">
                                     <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
                                     <div className="relative w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
                                         🎁
