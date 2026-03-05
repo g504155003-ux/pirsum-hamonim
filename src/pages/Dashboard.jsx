@@ -254,7 +254,7 @@ export default function Dashboard() {
 
                     {/* Banner - fills space between title and button */}
                     {!showNewBusinessWizard && !showAiWizard && (
-                        <Link to={createPageUrl("Dashboard")} className="flex-1 block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] mx-4">
+                        <Link to={createPageUrl("Dashboard")} className="w-full md:flex-1 block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] md:mx-4">
                             <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                             <div className="relative flex flex-row items-center gap-5 bg-slate-900/95 backdrop-blur-sm px-6 py-4 rounded-2xl h-full">
                                 <div className="flex-shrink-0 relative">
