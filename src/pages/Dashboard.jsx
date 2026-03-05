@@ -242,17 +242,18 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-white pb-12">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
-                    <div>
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
-                            לוח הבקרה
-                            <span className="text-teal-600 text-5xl">.</span>
-                        </h1>
-                        <div className="flex items-center gap-3 mt-2">
-                            <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
-                            <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                <div className="flex flex-col gap-6 pb-8 border-b border-slate-100">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div>
+                            <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
+                                לוח הבקרה
+                                <span className="text-teal-600 text-5xl">.</span>
+                            </h1>
+                            <div className="flex items-center gap-3 mt-2">
+                                <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
+                                <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                            </div>
                         </div>
-                    </div>
                      {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
                          <div className="flex gap-2">
                              {aiOnboardingEnabled ? (
