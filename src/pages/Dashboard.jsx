@@ -259,7 +259,7 @@ export default function Dashboard() {
                             <div className="relative flex flex-row items-center gap-5 bg-slate-900/95 backdrop-blur-sm px-6 py-4 rounded-2xl h-full">
                                 <div className="flex-shrink-0 relative">
                                     <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                    <div className="relative w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-2xl group-hover:scale-110 transition-transform duration-300">
+                                    <div className="relative w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
                                         🎁
                                     </div>
                                 </div>
