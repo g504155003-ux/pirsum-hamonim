@@ -265,8 +265,8 @@ export default function Dashboard() {
                                 </div>
                                 <div className="text-right flex-1">
                                     <div className="flex items-center justify-end gap-2 mb-1">
-                                        <span className="font-bold text-white text-base">בעל עסק? הצטרף אלינו!</span>
-                                        <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">מבצע השקה</span>
+                                        <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
+                                        <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                     </div>
                                     <p className="text-slate-300 text-sm">
                                         <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
