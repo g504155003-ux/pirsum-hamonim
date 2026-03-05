@@ -273,9 +273,7 @@ export default function Dashboard() {
                                         <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
                                     </p>
                                 </div>
-                                <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
-                                    <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-teal-400 transition-colors rotate-180" />
-                                </div>
+
                             </div>
                         </Link>
                     )}
