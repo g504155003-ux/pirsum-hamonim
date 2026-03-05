@@ -437,20 +437,28 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         שלב הפרסום - המפתח להצלחה
                                     </h3>
                                     <div className="space-y-4 text-slate-700">
-                                        <p className="text-base leading-relaxed font-medium">
-                                            בשלב זה תפרסם את העסק שלך באמצעות שליחת מיילים לאנשים מהסביבה שלך.
+                                        <p className="text-lg leading-relaxed font-bold text-indigo-900 bg-indigo-50 p-4 rounded-xl border-2 border-indigo-300">
+                                            🚀 בשלב זה תפרסם את העסק שלך באמצעות שליחת מיילים לאנשים מהסביבה שלך - וזה המפתח לצמיחה!
                                         </p>
                                         <div className="grid md:grid-cols-2 gap-4">
-                                            <div className="bg-white rounded-xl p-5 border border-indigo-100 shadow-sm">
-                                                <h4 className="font-bold text-indigo-900 mb-3 text-sm">🎯 למה זה חשוב?</h4>
-                                                <ul className="space-y-3 text-sm text-slate-600">
+                                            <div className="bg-gradient-to-br from-green-50 to-white rounded-xl p-5 border-2 border-green-300 shadow-sm">
+                                                <h4 className="font-bold text-green-900 mb-3 text-sm">✨ התועלת של השליחות</h4>
+                                                <ul className="space-y-3 text-sm text-green-900">
                                                     <li className="flex items-start gap-2">
-                                                        <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full mt-1.5"></div>
-                                                        <span><strong>חשיפה רחבה:</strong> כל אדם ששולח מייל יוצר גל פרסום</span>
+                                                        <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5"></div>
+                                                        <span><strong>הגעה ישירה:</strong> כל אחד מהנמענים פוגש את העסק שלך ישירות בתיבת הדוא"ל שלהם</span>
                                                     </li>
                                                     <li className="flex items-start gap-2">
-                                                        <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full mt-1.5"></div>
-                                                        <span><strong>ללא עלות:</strong> במקום לשלם על פרסום, משתפים מאמץ</span>
+                                                        <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5"></div>
+                                                        <span><strong>העברת מלל:</strong> כל מישהו שמוכן לשלוח את המייל שלך הופך לשליח שלך - גל פרסום עצמי גדל</span>
+                                                    </li>
+                                                    <li className="flex items-start gap-2">
+                                                        <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5"></div>
+                                                        <span><strong>ללא עלות:</strong> פרסום אמיתי בכוח הקהילה, ללא תשלום על כל מייל</span>
+                                                    </li>
+                                                    <li className="flex items-start gap-2">
+                                                        <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5"></div>
+                                                        <span><strong>אמינות גבוהה:</strong> המלצה מחבר משפחה תמיד חזקה יותר מפרסום</span>
                                                     </li>
                                                 </ul>
                                             </div>
