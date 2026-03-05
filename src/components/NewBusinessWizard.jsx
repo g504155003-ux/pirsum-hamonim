@@ -473,7 +473,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     </h4>
                                     <div className="space-y-3 text-sm text-red-900">
                                         <p className="font-semibold">
-                                            השולח בעד תחת אחריותו לעמוד בחוקי הדיוור:
+                                            בעל העסק אחראי לעמידה בחוקי הדיוור:
                                         </p>
                                         <ul className="space-y-2 ml-4">
                                             <li className="flex items-start gap-2">
