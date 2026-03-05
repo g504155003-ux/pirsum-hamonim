@@ -486,7 +486,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         <ul className="space-y-2 ml-4">
                                             <li className="flex items-start gap-2">
                                                 <span className="text-red-600 font-bold">•</span>
-                                                <span><strong>שלח רק לנמענים שהסכימו:</strong> אתה יכול לשלוח מיילים רק לאנשים שהם בעצמם אישרו זאת, כגון חברים קרובים, בני משפחה, קולגות, או לקוחות קיימים שאתה יודע שיתעניינו</span>
+                                                <span><strong>שלח רק לנמענים שהסכימו:</strong> אתה יכול לשלוח מיילים רק לאנשים שהם בעצמם אישרו זאת, כגון חברים קרובים, בני משפחה, קולגות, או לקוחות קיימים שאתה יודע שהם מסכימים לקבל את המיילים שלך</span>
                                             </li>
                                             <li className="flex items-start gap-2">
                                                 <span className="text-red-600 font-bold">•</span>
