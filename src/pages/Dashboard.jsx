@@ -272,7 +272,7 @@ export default function Dashboard() {
                                         <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
                                         <span className="text-slate-400 block md:inline"> · ללא התחייבות להמשיך</span>
                                     </p>
-                                    <p className="text-emerald-400 text-sm font-semibold mt-1 pl-6 md:pl-0">
+                                    <p className="text-emerald-400 text-sm font-semibold mt-1 pl-10 md:pl-0">
                                         ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 558 ₪ לשנה
                                     </p>
                                 </div>
