@@ -268,7 +268,7 @@ export default function Dashboard() {
                                         <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                         <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
                                     </div>
-                                    <p className="text-slate-300 text-sm">
+                                    <p className="text-slate-300 text-sm line-clamp-2">
                                         <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
                                         <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
                                     </p>
