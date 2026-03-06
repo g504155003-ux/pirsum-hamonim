@@ -474,34 +474,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         </div>
                                     </div>
                                 </div>
-                                <div className="bg-red-50 border-2 border-red-300 rounded-2xl p-6 md:p-8 mb-8 shadow-sm">
-                                    <h4 className="text-lg font-bold text-red-900 mb-4 flex items-center gap-2">
-                                        <span className="text-2xl">⚠️</span>
-                                        אחריות משפטית חשובה
-                                    </h4>
-                                    <div className="space-y-3 text-sm text-red-900">
-                                        <p className="font-semibold">
-                                            בעל העסק אחראי לעמידה בחוקי הדיוור:
-                                        </p>
-                                        <ul className="space-y-2 ml-4">
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-red-600 font-bold">•</span>
-                                                <span><strong>שלח רק לנמענים שהסכימו:</strong> אתה יכול לשלוח מיילים רק לאנשים שהם בעצמם אישרו זאת, כגון חברים קרובים, בני משפחה, קולגות, או לקוחות קיימים שאתה יודע שהם מסכימים לקבל את המיילים שלך</span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-red-600 font-bold">•</span>
-                                                <span><strong>אל תשלח למוקדים בתפזורת:</strong> איסור הדיוור אוסר על שליחת מיילים לא מבוקשים (ספאם)</span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-red-600 font-bold">•</span>
-                                                <span><strong>אתה האחראי בלבד:</strong> הפלטפורמה אינה אחראית לחוקיות השליחות שלך</span>
-                                            </li>
-                                        </ul>
-                                        <p className="pt-2 text-red-800 bg-red-100 rounded-lg p-3 font-medium border-l-4 border-red-600">
-                                            🔴 הפרת החוק עלולה להביא לעונשים כוללים קנסות וחסימת כתובת מייל
-                                        </p>
-                                    </div>
-                                </div>
                                 <PromotionSender 
                                     user={user}
                                     business={businessData}
