@@ -1553,8 +1553,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </div>
                         )}
                         
-                        {/* Privacy Consent - only for new businesses, only on contact tab */}
-                        {!business && activeTab === 'contact' && (
+                        {/* Privacy Consent - only for new businesses */}
+                        {!business && (
                             <div className="flex items-start gap-3 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
                                 <Checkbox
                                     id="business-privacy-consent"
