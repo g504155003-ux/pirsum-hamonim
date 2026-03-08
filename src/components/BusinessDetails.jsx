@@ -387,7 +387,7 @@ export default function BusinessDetails({ business, onBack }) {
         setMetaTag('og:title', title);
         setMetaTag('og:description', description);
         setMetaTag('og:type', 'business.business');
-        setMetaTag('og:url', window.location.href);
+        setMetaTag('og:url', canonicalUrl);
         if (effectiveBusiness.image_urls?.[0]) {
             setMetaTag('og:image', effectiveBusiness.image_urls[0]);
         }
