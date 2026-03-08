@@ -436,7 +436,7 @@ export default function BusinessDetails({ business, onBack }) {
                     "@type": "ListItem",
                     "position": 3,
                     "name": effectiveBusiness.name,
-                    "item": window.location.href
+                    "item": canonicalUrl
                 }
             ]
         };
