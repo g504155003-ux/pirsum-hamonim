@@ -406,7 +406,7 @@ export default function BusinessDetails({ business, onBack }) {
                 "addressCountry": "IL"
             },
             "telephone": phoneNumbers[0]?.number || "",
-            "url": window.location.href,
+            "url": canonicalUrl,
             "openingHours": effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
                 const dayMap = {
                     sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
