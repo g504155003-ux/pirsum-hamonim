@@ -150,6 +150,9 @@ ${businessNames ? `דוגמאות לעסקים: ${businessNames}.` : ''}
                     why_section_title: { type: "string" },
                     why_section_text: { type: "string" },
                     join_cta_text: { type: "string" },
+                    business_join_headline: { type: "string" },
+                    business_join_subtext: { type: "string" },
+                    business_join_benefits: { type: "array", items: { type: "string" } },
                     faq_items: {
                         type: "array",
                         items: {
