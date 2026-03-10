@@ -126,7 +126,7 @@ export default function JoinUs() {
 
                 {/* Pricing */}
                 <section className="flex justify-center">
-                    <div className="space-y-6 w-full max-w-md">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
                         <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-3xl p-8 text-white shadow-xl">
                             <div className="text-center mb-6">
                                 <div className="text-5xl font-black mb-1">₪19</div>
