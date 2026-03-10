@@ -146,23 +146,7 @@ export default function JoinUs() {
                             </div>
                         </div>
 
-                        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                            <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                                מה אומרים עסקים אחרים
-                            </h3>
-                            <div className="space-y-4">
-                                {[
-                                    { name: 'מאפיית דוד', text: 'הגענו ללקוחות חדשים שלא הכירו אותנו כלל!' },
-                                    { name: 'עו"ד יוסף כהן', text: 'הפלטפורמה הביאה לי פניות רציניות מהיום הראשון.' },
-                                ].map((t, i) => (
-                                    <div key={i} className="border-r-2 border-teal-200 pr-3">
-                                        <p className="text-slate-600 text-sm mb-1">"{t.text}"</p>
-                                        <p className="text-xs text-slate-400 font-medium">— {t.name}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+
                     </div>
                 </section>
 
