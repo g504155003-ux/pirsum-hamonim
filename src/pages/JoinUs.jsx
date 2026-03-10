@@ -225,6 +225,7 @@ export default function JoinUs() {
                             </div>
                         </div>
                     </div>
+                    </div>
                 </section>
 
                 {/* Bottom CTA */}
