@@ -97,7 +97,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 <div className="flex gap-3">
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-orange-600 text-xs">
+                            <Button variant="outline" size="sm" className="text-orange-600 border-orange-200 hover:bg-orange-50 hover:border-orange-300 text-xs font-medium">
                                 הסר זמנית
                             </Button>
                         </AlertDialogTrigger>
