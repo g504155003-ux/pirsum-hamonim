@@ -192,14 +192,24 @@ export default function MegaMenu() {
                                 <Sparkles className="w-3.5 h-3.5 text-teal-200" />
                                 <span className="text-teal-100 text-xs">מצא את העסק המושלם עבורך</span>
                             </div>
-                            <Link
-                                to={createPageUrl("Search")}
-                                onClick={() => setIsOpen(false)}
-                                className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
-                            >
-                                לכל העסקים
-                                <ArrowLeft className="w-3.5 h-3.5" />
-                            </Link>
+                            <div className="flex items-center gap-4">
+                                <Link
+                                    to={createPageUrl("BusinessMap")}
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
+                                >
+                                    <Map className="w-3.5 h-3.5" />
+                                    עסקים במפה
+                                </Link>
+                                <Link
+                                    to={createPageUrl("Search")}
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
+                                >
+                                    לכל העסקים
+                                    <ArrowLeft className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
                         </div>
                     </motion.div>
                 )}
