@@ -166,12 +166,15 @@ export default function CategoryCity() {
                         <ChevronLeft className="w-4 h-4" />
                         <span className="text-white">{pageData.city}</span>
                     </div>
-                    <div className="flex items-center gap-3 mb-4">
+                    <div className="flex items-center gap-3 mb-4 flex-wrap">
                         <Badge className="bg-teal-600 text-white border-0 text-sm px-3 py-1">
                             <Tag className="w-3 h-3 ml-1" />{pageData.category}
                         </Badge>
                         <Badge className="bg-slate-700 text-white border-0 text-sm px-3 py-1">
                             <MapPin className="w-3 h-3 ml-1" />{pageData.city}
+                        </Badge>
+                        <Badge className="bg-amber-600 text-white border-0 text-sm px-3 py-1">
+                            מותאם לציבור החרדי ✡
                         </Badge>
                     </div>
                     <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">{pageData.h1_title}</h1>
