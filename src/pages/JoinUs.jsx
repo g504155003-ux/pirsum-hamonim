@@ -39,57 +39,7 @@ export default function JoinUs() {
             .then(businesses => setStats({ businesses: businesses.length, categories: new Set(businesses.flatMap(b => b.categories || [])).size }))
             .catch(() => {});
 
-        base44.auth.me().then(setUser).catch(() => {});
     }, []);
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!formData.name || !formData.phone) return;
-        setIsSubmitting(true);
-        try {
-            await base44.integrations.Core.SendEmail({
-                to: 'g504155003@gmail.com',
-                subject: `בקשה חדשה להצטרפות - ${formData.business_name || formData.name}`,
-                body: `<div dir="rtl">
-                    <h2>בקשה חדשה להצטרפות לפרסום המונים</h2>
-                    <p><strong>שם:</strong> ${formData.name}</p>
-                    <p><strong>טלפון:</strong> ${formData.phone}</p>
-                    <p><strong>מייל:</strong> ${formData.email || 'לא צוין'}</p>
-                    <p><strong>שם העסק:</strong> ${formData.business_name || 'לא צוין'}</p>
-                    <p><strong>קטגוריה:</strong> ${formData.category || 'לא צוין'}</p>
-                    <p><strong>עיר:</strong> ${formData.city || 'לא צוין'}</p>
-                </div>`,
-                from_name: 'פרסום המונים - הצטרפות'
-            });
-            setSubmitted(true);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    if (submitted) {
-        return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4" dir="rtl">
-                <div className="bg-white rounded-3xl shadow-xl p-10 max-w-lg w-full text-center">
-                    <div className="w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <CheckCircle className="w-10 h-10 text-teal-600" />
-                    </div>
-                    <h1 className="text-2xl font-black text-slate-900 mb-3">קיבלנו את הפרטים!</h1>
-                    <p className="text-slate-500 mb-8 leading-relaxed">ניצור איתך קשר בהקדם. בינתיים, תוכל להתחיל ולהירשם לאתר ולפרסם את העסק ישירות.</p>
-                    <div className="flex flex-col gap-3">
-                        <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} className="bg-teal-600 hover:bg-teal-700 text-white h-12 text-base font-bold">
-                            פרסם את העסק עכשיו
-                        </Button>
-                        <Link to={createPageUrl("Home")}>
-                            <Button variant="outline" className="w-full h-12">חזרה לדף הבית</Button>
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="min-h-screen bg-slate-50" dir="rtl">
