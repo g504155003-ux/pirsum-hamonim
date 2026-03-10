@@ -22,11 +22,11 @@ export default function JoinUs() {
     const [stats, setStats] = useState({ businesses: 0, categories: 0 });
 
     useEffect(() => {
-        // SEO
         const title = categoryParam && cityParam
             ? `הצטרף אלינו - ${categoryParam} ב${cityParam} | פרסום המונים`
             : 'הצטרף אלינו | פרסום המונים - פרסם את העסק שלך';
         document.title = title;
+
         const desc = categoryParam
             ? `פרסם את העסק שלך בתחום ${categoryParam}${cityParam ? ` ב${cityParam}` : ''} ב-19 ₪ לחודש בלבד. 200 הראשונים - 2 חודשים חינם!`
             : 'פרסם את העסק שלך בפלטפורמה המובילה לקהילה החרדית. 200 הראשונים מקבלים 2 חודשים חינם!';
@@ -34,11 +34,9 @@ export default function JoinUs() {
         if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
         meta.content = desc;
 
-        // Load stats
         base44.entities.Business.filter({ is_active: true })
             .then(businesses => setStats({ businesses: businesses.length, categories: new Set(businesses.flatMap(b => b.categories || [])).size }))
             .catch(() => {});
-
     }, []);
 
     return (
@@ -72,8 +70,8 @@ export default function JoinUs() {
 
                     <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
                         {categoryParam && cityParam
-                            ? <>פרסם את העסק שלך<br /><span className="text-teal-400">{categoryParam} ב{cityParam}</span></>
-                            : <>הצטרף לפלטפורמה<br /><span className="text-teal-400">המובילה לקהילה</span></>
+                            ? <><span>פרסם את העסק שלך</span><br /><span className="text-teal-400">{categoryParam} ב{cityParam}</span></>
+                            : <><span>הצטרף לפלטפורמה</span><br /><span className="text-teal-400">המובילה לקהילה</span></>
                         }
                     </h1>
                     <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-8">
@@ -93,7 +91,6 @@ export default function JoinUs() {
                         </div>
                     </div>
 
-                    {/* Stats */}
                     <div className="flex flex-wrap justify-center gap-8">
                         <div className="text-center">
                             <div className="text-3xl font-black text-white">{stats.businesses}+</div>
@@ -127,9 +124,8 @@ export default function JoinUs() {
                     </div>
                 </section>
 
-                {/* Main CTA section */}
+                {/* Pricing */}
                 <section className="flex justify-center">
-                    {/* Pricing only */}
                     <div className="space-y-6 w-full max-w-md">
                         <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-3xl p-8 text-white shadow-xl">
                             <div className="text-center mb-6">
@@ -179,6 +175,7 @@ export default function JoinUs() {
                         <ArrowLeft className="w-5 h-5 mr-2" />
                     </Button>
                 </section>
+
             </div>
         </div>
     );
