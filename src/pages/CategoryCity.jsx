@@ -12,7 +12,7 @@ function BusinessCard({ business }) {
     const mainImage = (business.image_urls || [])[0];
     const phone = (business.phone_numbers || [])[0]?.number;
     return (
-        <Link to={getBusinessPageUrl(business)} className="block group">
+        <Link to={createBusinessUrl(business.id, business.name)} className="block group">
             <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                 <div className="h-32 bg-slate-50 overflow-hidden">
                     {mainImage ? (
