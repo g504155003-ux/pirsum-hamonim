@@ -216,20 +216,34 @@ export default function CategoryCity() {
                     </section>
                 )}
 
-                {/* Join CTA */}
-                <section className="bg-gradient-to-r from-teal-600 to-teal-700 rounded-2xl p-8 text-white text-center shadow-lg">
-                    <Plus className="w-10 h-10 mx-auto mb-4 opacity-80" />
-                    <h2 className="text-2xl font-bold mb-3">
-                        {businesses.length === 0 ? `היה הראשון בתחום ${pageData.category} ב${pageData.city}!` : pageData.join_cta_text}
-                    </h2>
-                    <p className="text-teal-100 mb-6 max-w-lg mx-auto">
-                        הצטרף לפלטפורמה המובילה לעסקים המותאמים לציבור החרדי. 200 העסקים הראשונים מקבלים 2 חודשים חינם!
-                    </p>
-                    <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
-                        <Button className="bg-white text-teal-700 hover:bg-teal-50 font-bold px-8 h-12 text-base shadow-md">
-                            הצטרף עכשיו בחינם
-                        </Button>
-                    </Link>
+                {/* Join CTA - Business Owner */}
+                <section className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-8 text-white shadow-lg overflow-hidden relative">
+                    <div className="absolute top-0 left-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+                    <div className="relative z-10">
+                        <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-3 py-1 text-amber-300 text-xs font-bold mb-4">
+                            🎁 200 הראשונים – 2 חודשים חינם
+                        </div>
+                        <h2 className="text-2xl md:text-3xl font-black mb-3 leading-tight">
+                            {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון בתחום ${pageData.category} ב${pageData.city}!` : pageData.join_cta_text)}
+                        </h2>
+                        <p className="text-slate-300 mb-6 max-w-xl leading-relaxed">
+                            {pageData.business_join_subtext || `הגע ללקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${pageData.city}. רק 19 ₪ לחודש.`}
+                        </p>
+                        {pageData.business_join_benefits && pageData.business_join_benefits.length > 0 && (
+                            <ul className="flex flex-wrap gap-3 mb-6">
+                                {pageData.business_join_benefits.map((benefit, i) => (
+                                    <li key={i} className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-sm text-white">
+                                        <span className="text-teal-400">✓</span> {benefit}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
+                            <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
+                                הצטרף עכשיו – חינם לחודשיים
+                            </Button>
+                        </Link>
+                    </div>
                 </section>
 
                 {/* FAQ */}

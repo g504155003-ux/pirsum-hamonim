@@ -53,19 +53,19 @@ import Admin from './pages/Admin';
 import AgentSearch from './pages/AgentSearch';
 import Business from './pages/Business';
 import BusinessMap from './pages/BusinessMap';
+import CategoryCity from './pages/CategoryCity';
 import Contact from './pages/Contact';
 import Dashboard from './pages/Dashboard';
 import Directory from './pages/Directory';
 import FAQ from './pages/FAQ';
 import Favorites from './pages/Favorites';
 import Home from './pages/Home';
+import JoinUs from './pages/JoinUs';
 import PdfViewer from './pages/PdfViewer';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Search from './pages/Search';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
-import CategoryCity from './pages/CategoryCity';
-import JoinUs from './pages/JoinUs';
 import __Layout from './Layout.jsx';
 
 
@@ -76,19 +76,19 @@ export const PAGES = {
     "AgentSearch": AgentSearch,
     "Business": Business,
     "BusinessMap": BusinessMap,
+    "CategoryCity": CategoryCity,
     "Contact": Contact,
     "Dashboard": Dashboard,
     "Directory": Directory,
     "FAQ": FAQ,
     "Favorites": Favorites,
     "Home": Home,
+    "JoinUs": JoinUs,
     "PdfViewer": PdfViewer,
     "PrivacyPolicy": PrivacyPolicy,
     "Search": Search,
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
-    "CategoryCity": CategoryCity,
-    "JoinUs": JoinUs,
 }
 
 export const pagesConfig = {
