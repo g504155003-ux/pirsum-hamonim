@@ -527,6 +527,7 @@ export default function HomePage() {
                                         categoryCount={allCategories.length}
                                     />
                                 </div>
+                                <CategoryCityLinks />
                             </div>
                         )}
                     </>
