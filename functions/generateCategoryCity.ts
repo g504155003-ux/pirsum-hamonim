@@ -178,6 +178,9 @@ ${businessNames ? `דוגמאות לעסקים: ${businessNames}.` : ''}
             why_section_title: aiResult.why_section_title || 'למה לבחור אצלנו',
             why_section_text: aiResult.why_section_text || '',
             join_cta_text: aiResult.join_cta_text || `הצטרף אלינו כ${category} ב${city}`,
+            business_join_headline: aiResult.business_join_headline || `יש לך עסק ${category} ב${city}? הצטרף עכשיו`,
+            business_join_subtext: aiResult.business_join_subtext || `הגע ללקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${city}`,
+            business_join_benefits: aiResult.business_join_benefits || [],
             faq_items: aiResult.faq_items || [],
             business_count: businessCount,
             is_generated: true
