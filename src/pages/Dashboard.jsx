@@ -463,9 +463,14 @@ export default function Dashboard() {
 
                                                  <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-4">
                                                      <StatusBadge business={business} />
-                                                     <div className={`text-slate-300 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
-                                                         <ChevronDown className="w-5 h-5" />
-                                                     </div>
+                                                     <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-all duration-200 ${
+                                                        isExpanded 
+                                                            ? 'bg-teal-50 border-teal-200 text-teal-700' 
+                                                            : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-teal-50 hover:border-teal-200 hover:text-teal-700'
+                                                    }`}>
+                                                        <span>{isExpanded ? 'סגור' : 'פרטים'}</span>
+                                                        <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                                                    </div>
                                                  </div>
                                              </div>
 
