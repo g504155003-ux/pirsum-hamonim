@@ -7,6 +7,7 @@ import BusinessCard from '@/components/BusinessCard';
 import StatsSection from '@/components/home/StatsSection';
 import RecentReviews from '@/components/home/RecentReviews';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
+import CategoryCityLinks from '@/components/home/CategoryCityLinks';
 import AiRecommendations from '@/components/home/AiRecommendations';
 import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
 import HomePreloader from '@/components/layout/HomePreloader';

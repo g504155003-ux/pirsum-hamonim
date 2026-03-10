@@ -220,7 +220,7 @@ export default function CategoryCity() {
                         {businesses.length === 0 ? `היה הראשון בתחום ${pageData.category} ב${pageData.city}!` : pageData.join_cta_text}
                     </h2>
                     <p className="text-teal-100 mb-6 max-w-lg mx-auto">
-                        הצטרף לפלטפורמה המובילה לעסקים בקהילה החרדית. 200 העסקים הראשונים מקבלים 2 חודשים חינם!
+                        הצטרף לפלטפורמה המובילה לעסקים המותאמים לציבור החרדי. 200 העסקים הראשונים מקבלים 2 חודשים חינם!
                     </p>
                     <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
                         <Button className="bg-white text-teal-700 hover:bg-teal-50 font-bold px-8 h-12 text-base shadow-md">
