@@ -185,42 +185,9 @@ export default function JoinUs() {
                 </section>
 
                 {/* Main CTA section */}
-                <section className="grid md:grid-cols-2 gap-10 items-start">
-                    {/* Form */}
-                    <div className="bg-white rounded-3xl p-8 shadow-lg border border-slate-100 order-1">
-                        <h2 className="text-xl font-black text-slate-900 mb-2">השאר פרטים ונחזור אליך</h2>
-                        <p className="text-slate-500 text-sm mb-6">או <button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} className="text-teal-600 font-semibold hover:underline">הירשם עכשיו ופרסם בעצמך</button></p>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div>
-                                <Label>שם מלא *</Label>
-                                <Input value={formData.name} onChange={e => setFormData(p => ({...p, name: e.target.value}))} placeholder="ישראל ישראלי" required className="mt-1" dir="rtl" />
-                            </div>
-                            <div>
-                                <Label>טלפון *</Label>
-                                <Input value={formData.phone} onChange={e => setFormData(p => ({...p, phone: e.target.value}))} placeholder="050-0000000" required className="mt-1" type="tel" />
-                            </div>
-                            <div>
-                                <Label>מייל</Label>
-                                <Input value={formData.email} onChange={e => setFormData(p => ({...p, email: e.target.value}))} placeholder="your@email.com" className="mt-1" type="email" />
-                            </div>
-                            <div>
-                                <Label>שם העסק</Label>
-                                <Input value={formData.business_name} onChange={e => setFormData(p => ({...p, business_name: e.target.value}))} placeholder="שם העסק שלך" className="mt-1" dir="rtl" />
-                            </div>
-                            <Button type="submit" className="w-full h-12 bg-teal-600 hover:bg-teal-700 text-white font-bold text-base" disabled={isSubmitting}>
-                                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'שלח ואחזור אליך'}
-                            </Button>
-                        </form>
-                        <div className="mt-4 pt-4 border-t border-slate-100 text-center">
-                            <p className="text-slate-500 text-sm mb-3">או הצטרף ישירות:</p>
-                            <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} variant="outline" className="w-full h-11 font-bold border-teal-200 text-teal-700 hover:bg-teal-50">
-                                הרשמה עצמאית →
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Pricing */}
-                    <div className="space-y-6 order-2">
+                <section className="flex justify-center">
+                    {/* Pricing only */}
+                    <div className="space-y-6 w-full max-w-md">
                         <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-3xl p-8 text-white shadow-xl">
                             <div className="text-center mb-6">
                                 <div className="text-5xl font-black mb-1">₪19</div>
