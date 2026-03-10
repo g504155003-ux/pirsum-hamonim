@@ -61,6 +61,29 @@ Deno.serve(async (req) => {
   </url>`;
         });
 
+        // CategoryCity landing pages
+        categoryCityPages.forEach(page => {
+            const lastMod = page.updated_date
+                ? new Date(page.updated_date).toISOString()
+                : new Date(page.created_date).toISOString();
+            const priority = page.business_count > 0 ? '0.8' : '0.5';
+            xml += `
+  <url>
+    <loc>${baseUrl}/CategoryCity?slug=${encodeURIComponent(page.slug)}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+            // Also add JoinUs page for each category+city
+            xml += `
+  <url>
+    <loc>${baseUrl}/JoinUs?category=${encodeURIComponent(page.category)}&amp;city=${encodeURIComponent(page.city)}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`;
+        });
+
         xml += `
 </urlset>`;
 
