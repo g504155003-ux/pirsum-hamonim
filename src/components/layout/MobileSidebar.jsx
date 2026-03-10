@@ -19,7 +19,8 @@ import {
     ChevronLeft,
     Menu,
     LayoutGrid,
-    Search
+    Search,
+    Map
 } from 'lucide-react';
 
 export default function MobileSidebar({ isOpen, onOpenChange, user }) {

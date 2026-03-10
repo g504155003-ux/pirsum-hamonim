@@ -5,7 +5,7 @@ import { createPageUrl } from '@/utils';
 import { 
     Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, 
     GraduationCap, Laptop, ShoppingCart, LayoutGrid, Hammer, Truck,
-    Search, ChevronLeft, Sparkles, ArrowLeft
+    Search, ChevronLeft, Sparkles, ArrowLeft, Map
 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
