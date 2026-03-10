@@ -15,6 +15,7 @@ const BENEFITS = [
 ];
 
 export default function JoinUs() {
+    const navigate = useNavigate();
     const urlParams = new URLSearchParams(window.location.search);
     const categoryParam = urlParams.get('category') || '';
     const cityParam = urlParams.get('city') || '';
