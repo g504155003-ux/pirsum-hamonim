@@ -123,6 +123,13 @@ ${businessNames ? `דוגמאות לעסקים: ${businessNames}.` : ''}
   "why_section_title": "כותרת ייחודית לסעיף יתרונות - שונה לגמרי מ'למה לבחור'",
   "why_section_text": "טקסט של 2-3 משפטים בגישת: ${instr.angle}",
   "join_cta_text": "קריאה לפעולה לבעלי עסקי ${category} ב${city} - בטון ${instr.tone}",
+  "business_join_headline": "כותרת מושכת לבעל עסק ${category} שמוזמן להצטרף - למה כדאי לו עכשיו? (עד 60 תווים)",
+  "business_join_subtext": "2-3 משפטים שמסבירים לבעל עסק ${category} מה הוא מרוויח: לקוחות חרדיים ממוקדים, ${instr.businessAngle}",
+  "business_join_benefits": [
+    "יתרון ספציפי 1 לעסק ${category} בפלטפורמה - קצר ומוחשי",
+    "יתרון ספציפי 2",
+    "יתרון ספציפי 3"
+  ],
   "faq_items": [
     {"question": "שאלה ספציפית לתחום ${category} ב${city}", "answer": "תשובה מפורטת"},
     {"question": "שאלה שניה ספציפית לתחום", "answer": "תשובה"},
