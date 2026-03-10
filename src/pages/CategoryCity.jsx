@@ -216,33 +216,42 @@ export default function CategoryCity() {
                     </section>
                 )}
 
-                {/* Join CTA - Business Owner */}
-                <section className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-8 text-white shadow-lg overflow-hidden relative">
-                    <div className="absolute top-0 left-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-                    <div className="relative z-10">
-                        <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-3 py-1 text-amber-300 text-xs font-bold mb-4">
-                            🎁 200 הראשונים – 2 חודשים חינם
+                {/* Join CTA - tailored per category */}
+                <section className="bg-gradient-to-br from-slate-900 to-teal-900 rounded-2xl p-8 text-white shadow-xl">
+                    <div className="flex flex-col md:flex-row items-center gap-8">
+                        <div className="flex-1 text-center md:text-right">
+                            <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-3 py-1 text-amber-300 text-xs font-bold mb-4">
+                                🎁 200 הראשונים: 2 חודשים חינם!
+                            </div>
+                            <h2 className="text-2xl md:text-3xl font-black mb-3">
+                                {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון ב${pageData.category} ב${pageData.city}!` : pageData.join_cta_text)}
+                            </h2>
+                            <p className="text-slate-300 mb-6 leading-relaxed">
+                                {pageData.business_join_subtext || `הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${pageData.city}`}
+                            </p>
+                            {pageData.business_join_benefits && pageData.business_join_benefits.length > 0 && (
+                                <ul className="space-y-2 mb-6 text-right">
+                                    {pageData.business_join_benefits.map((benefit, i) => (
+                                        <li key={i} className="flex items-center gap-2 text-sm text-teal-100">
+                                            <span className="text-teal-400 font-bold flex-shrink-0">✓</span>
+                                            {benefit}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
+                                <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
+                                    <Plus className="w-5 h-5 ml-1" />
+                                    הצטרף עכשיו - חינם לחודשיים
+                                </Button>
+                            </Link>
                         </div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-3 leading-tight">
-                            {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון בתחום ${pageData.category} ב${pageData.city}!` : pageData.join_cta_text)}
-                        </h2>
-                        <p className="text-slate-300 mb-6 max-w-xl leading-relaxed">
-                            {pageData.business_join_subtext || `הגע ללקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${pageData.city}. רק 19 ₪ לחודש.`}
-                        </p>
-                        {pageData.business_join_benefits && pageData.business_join_benefits.length > 0 && (
-                            <ul className="flex flex-wrap gap-3 mb-6">
-                                {pageData.business_join_benefits.map((benefit, i) => (
-                                    <li key={i} className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-sm text-white">
-                                        <span className="text-teal-400">✓</span> {benefit}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
-                            <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
-                                הצטרף עכשיו – חינם לחודשיים
-                            </Button>
-                        </Link>
+                        <div className="hidden md:flex flex-col items-center gap-4 bg-white/5 border border-white/10 rounded-xl p-6 min-w-48 text-center">
+                            <div className="text-4xl font-black text-white">₪19</div>
+                            <div className="text-slate-400 text-sm">לחודש</div>
+                            <div className="w-full h-px bg-white/10" />
+                            <div className="text-teal-300 text-xs font-bold">ללא התחייבות</div>
+                        </div>
                     </div>
                 </section>
 
