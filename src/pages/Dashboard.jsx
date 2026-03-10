@@ -113,7 +113,8 @@ const StatusBadge = ({ business }) => {
 
 export default function Dashboard() {
     const queryClient = useQueryClient();
-    const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(false);
+    const urlAction = new URLSearchParams(window.location.search).get('action');
+    const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new');
     const [showAiWizard, setShowAiWizard] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
