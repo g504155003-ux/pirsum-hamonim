@@ -20,10 +20,6 @@ export default function JoinUs() {
     const cityParam = urlParams.get('city') || '';
 
     const [stats, setStats] = useState({ businesses: 0, categories: 0 });
-    const [formData, setFormData] = useState({ name: '', phone: '', email: '', business_name: '', category: categoryParam, city: cityParam });
-    const [submitted, setSubmitted] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [user, setUser] = useState(null);
 
     useEffect(() => {
         // SEO
