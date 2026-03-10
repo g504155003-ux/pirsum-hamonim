@@ -150,15 +150,14 @@ export default function JoinUs() {
                     </div>
                 </section>
 
-                {/* Bottom CTA */}
-                <section className="text-center bg-slate-900 rounded-3xl p-12 text-white">
-                    <h2 className="text-2xl md:text-3xl font-black mb-4">מוכן להתחיל?</h2>
-                    <p className="text-slate-400 mb-8">הצטרף עכשיו ופרסם את העסק שלך בדקות</p>
-                    <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-10 h-14 text-lg shadow-xl">
-                        התחל עכשיו - חינם לחודשיים
-                        <ArrowLeft className="w-5 h-5 mr-2" />
-                    </Button>
-                </section>
+                        <div className="bg-slate-900 rounded-3xl p-8 text-white flex flex-col justify-center items-center text-center">
+                            <h2 className="text-2xl font-black mb-4">מוכן להתחיל?</h2>
+                            <p className="text-slate-400 mb-8">הצטרף עכשיו ופרסם את העסק שלך בדקות</p>
+                            <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 h-12 text-base shadow-xl">
+                                התחל עכשיו - חינם לחודשיים
+                                <ArrowLeft className="w-5 h-5 mr-2" />
+                            </Button>
+                        </div>
 
             </div>
         </div>
