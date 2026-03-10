@@ -119,7 +119,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-red-600 text-xs">
+                            <Button variant="outline" size="sm" className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 text-xs font-medium">
                                 מחק לצמיתות
                             </Button>
                         </AlertDialogTrigger>
