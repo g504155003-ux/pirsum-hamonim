@@ -1,0 +1,261 @@
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { Building2, MapPin, Tag, ChevronLeft, Star, Phone, Globe, Plus, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { getBusinessPageUrl } from '@/components/business/businessSlug';
+
+function BusinessCard({ business }) {
+    const mainImage = (business.image_urls || [])[0];
+    const phone = (business.phone_numbers || [])[0]?.number;
+    return (
+        <Link to={getBusinessPageUrl(business)} className="block group">
+            <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+                <div className="h-32 bg-slate-50 overflow-hidden">
+                    {mainImage ? (
+                        <img src={mainImage} alt={business.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                            <Building2 className="w-8 h-8 text-slate-300" />
+                        </div>
+                    )}
+                </div>
+                <div className="p-4">
+                    <h3 className="font-bold text-slate-900 text-sm mb-1 line-clamp-1">{business.name}</h3>
+                    {business.description && (
+                        <p className="text-xs text-slate-500 line-clamp-2 mb-2">{business.description}</p>
+                    )}
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {business.main_category && (
+                            <Badge variant="secondary" className="text-xs">{business.main_category}</Badge>
+                        )}
+                        {phone && (
+                            <span className="text-xs text-teal-600 flex items-center gap-1">
+                                <Phone className="w-3 h-3" />{phone}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </Link>
+    );
+}
+
+function FaqItem({ question, answer }) {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className="border border-slate-100 rounded-xl overflow-hidden">
+            <button
+                onClick={() => setOpen(!open)}
+                className="w-full flex items-center justify-between p-4 text-right bg-white hover:bg-slate-50 transition-colors"
+            >
+                <span className="font-medium text-slate-800 text-sm">{question}</span>
+                {open ? <ChevronUp className="w-4 h-4 text-slate-400 flex-shrink-0 mr-2" /> : <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0 mr-2" />}
+            </button>
+            {open && (
+                <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-slate-50">
+                    {answer}
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default function CategoryCity() {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug');
+    const categoryParam = params.get('category');
+    const cityParam = params.get('city');
+
+    const [pageData, setPageData] = useState(null);
+    const [businesses, setBusinesses] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [notFound, setNotFound] = useState(false);
+
+    useEffect(() => {
+        const load = async () => {
+            setIsLoading(true);
+            try {
+                // Find the page by slug or category+city
+                let pages = [];
+                if (slug) {
+                    pages = await base44.entities.CategoryCityPage.filter({ slug });
+                } else if (categoryParam && cityParam) {
+                    const computedSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+                    pages = await base44.entities.CategoryCityPage.filter({ slug: computedSlug });
+                }
+
+                if (!pages || pages.length === 0) {
+                    setNotFound(true);
+                    setIsLoading(false);
+                    return;
+                }
+
+                const page = pages[0];
+                setPageData(page);
+
+                // SEO
+                document.title = page.meta_title || `${page.category} ב${page.city} | פרסום המונים`;
+                const setMeta = (name, content, prop = false) => {
+                    const attr = prop ? 'property' : 'name';
+                    let tag = document.querySelector(`meta[${attr}="${name}"]`);
+                    if (!tag) { tag = document.createElement('meta'); tag.setAttribute(attr, name); document.head.appendChild(tag); }
+                    tag.content = content;
+                };
+                setMeta('description', page.meta_description || '');
+                setMeta('og:title', page.meta_title || '', true);
+                setMeta('og:description', page.meta_description || '', true);
+
+                // Fetch businesses
+                const allBusinesses = await base44.entities.Business.filter({ is_active: true });
+                const filtered = allBusinesses.filter(b => {
+                    const hasCategory = (b.categories || []).includes(page.category) || b.main_category === page.category;
+                    const hasCity = (b.locations || []).includes(page.city) || page.city === 'ארצי';
+                    return hasCategory && hasCity;
+                });
+                setBusinesses(filtered);
+
+            } catch (err) {
+                console.error(err);
+                setNotFound(true);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        load();
+    }, [slug, categoryParam, cityParam]);
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-slate-50 py-12" dir="rtl">
+                <div className="container mx-auto px-4 max-w-5xl space-y-6">
+                    <Skeleton className="h-12 w-2/3" />
+                    <Skeleton className="h-6 w-1/2" />
+                    <Skeleton className="h-40 w-full rounded-2xl" />
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (notFound || !pageData) {
+        return (
+            <div className="min-h-screen bg-slate-50 flex items-center justify-center" dir="rtl">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold text-slate-800 mb-4">העמוד לא נמצא</h1>
+                    <Link to={createPageUrl("Home")}><Button>חזרה לדף הבית</Button></Link>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-slate-50" dir="rtl">
+            {/* Hero */}
+            <div className="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-14 md:py-20">
+                <div className="container mx-auto px-4 max-w-5xl">
+                    <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+                        <Link to={createPageUrl("Home")} className="hover:text-white transition-colors">דף הבית</Link>
+                        <ChevronLeft className="w-4 h-4" />
+                        <span className="text-slate-300">{pageData.category}</span>
+                        <ChevronLeft className="w-4 h-4" />
+                        <span className="text-white">{pageData.city}</span>
+                    </div>
+                    <div className="flex items-center gap-3 mb-4">
+                        <Badge className="bg-teal-600 text-white border-0 text-sm px-3 py-1">
+                            <Tag className="w-3 h-3 ml-1" />{pageData.category}
+                        </Badge>
+                        <Badge className="bg-slate-700 text-white border-0 text-sm px-3 py-1">
+                            <MapPin className="w-3 h-3 ml-1" />{pageData.city}
+                        </Badge>
+                    </div>
+                    <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">{pageData.h1_title}</h1>
+                    {pageData.intro_paragraph && (
+                        <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">{pageData.intro_paragraph}</p>
+                    )}
+                    <div className="mt-6 flex items-center gap-2 text-teal-400 text-sm font-medium">
+                        <Building2 className="w-4 h-4" />
+                        {businesses.length > 0 ? `${businesses.length} עסקים בתחום זה` : 'היה הראשון בתחום זה!'}
+                    </div>
+                </div>
+            </div>
+
+            <div className="container mx-auto px-4 max-w-5xl py-12 space-y-12">
+
+                {/* Business List */}
+                {businesses.length > 0 ? (
+                    <section>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6">
+                            {pageData.category} ב{pageData.city}
+                        </h2>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {businesses.map(b => <BusinessCard key={b.id} business={b} />)}
+                        </div>
+                    </section>
+                ) : (
+                    <section className="bg-white rounded-2xl p-8 text-center border border-slate-100">
+                        <Building2 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
+                        <h2 className="text-xl font-bold text-slate-800 mb-2">עדיין אין עסקים בתחום זה</h2>
+                        <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{pageData.city}</p>
+                    </section>
+                )}
+
+                {/* Why section */}
+                {pageData.why_section_title && (
+                    <section className="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4">{pageData.why_section_title}</h2>
+                        <p className="text-slate-600 leading-relaxed">{pageData.why_section_text}</p>
+                    </section>
+                )}
+
+                {/* Join CTA */}
+                <section className="bg-gradient-to-r from-teal-600 to-teal-700 rounded-2xl p-8 text-white text-center shadow-lg">
+                    <Plus className="w-10 h-10 mx-auto mb-4 opacity-80" />
+                    <h2 className="text-2xl font-bold mb-3">
+                        {businesses.length === 0 ? `היה הראשון בתחום ${pageData.category} ב${pageData.city}!` : pageData.join_cta_text}
+                    </h2>
+                    <p className="text-teal-100 mb-6 max-w-lg mx-auto">
+                        הצטרף לפלטפורמה המובילה לעסקים בקהילה החרדית. 200 העסקים הראשונים מקבלים 2 חודשים חינם!
+                    </p>
+                    <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
+                        <Button className="bg-white text-teal-700 hover:bg-teal-50 font-bold px-8 h-12 text-base shadow-md">
+                            הצטרף עכשיו בחינם
+                        </Button>
+                    </Link>
+                </section>
+
+                {/* FAQ */}
+                {pageData.faq_items && pageData.faq_items.length > 0 && (
+                    <section>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6">שאלות נפוצות</h2>
+                        <div className="space-y-3">
+                            {pageData.faq_items.map((item, i) => (
+                                <FaqItem key={i} question={item.question} answer={item.answer} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Schema.org FAQ structured data */}
+                {pageData.faq_items && pageData.faq_items.length > 0 && (
+                    <script type="application/ld+json" dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            "@context": "https://schema.org",
+                            "@type": "FAQPage",
+                            "mainEntity": pageData.faq_items.map(item => ({
+                                "@type": "Question",
+                                "name": item.question,
+                                "acceptedAnswer": { "@type": "Answer", "text": item.answer }
+                            }))
+                        })
+                    }} />
+                )}
+            </div>
+        </div>
+    );
+}
