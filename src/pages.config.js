@@ -65,6 +65,7 @@ import Search from './pages/Search';
 import TermsOfService from './pages/TermsOfService';
 import unsubscribe from './pages/unsubscribe';
 import CategoryCity from './pages/CategoryCity';
+import JoinUs from './pages/JoinUs';
 import __Layout from './Layout.jsx';
 
 
@@ -87,6 +88,7 @@ export const PAGES = {
     "TermsOfService": TermsOfService,
     "unsubscribe": unsubscribe,
     "CategoryCity": CategoryCity,
+    "JoinUs": JoinUs,
 }
 
 export const pagesConfig = {
