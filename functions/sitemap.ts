@@ -19,8 +19,9 @@ Deno.serve(async (req) => {
             { path: '/TermsOfService', priority: 0.3, changefreq: 'yearly' },
         ];
 
-        // Fetch active businesses only
+        // Fetch active businesses + CategoryCity pages
         const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', 1000);
+        const categoryCityPages = await base44.asServiceRole.entities.CategoryCityPage.list('-updated_date', 5000);
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
