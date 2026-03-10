@@ -147,17 +147,16 @@ export default function JoinUs() {
                         </div>
 
 
-                    </div>
-                </section>
-
                         <div className="bg-slate-900 rounded-3xl p-8 text-white flex flex-col justify-center items-center text-center">
                             <h2 className="text-2xl font-black mb-4">מוכן להתחיל?</h2>
                             <p className="text-slate-400 mb-8">הצטרף עכשיו ופרסם את העסק שלך בדקות</p>
-                            <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 h-12 text-base shadow-xl">
+                            <Button onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard") + "?action=new")} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 h-12 text-base shadow-xl">
                                 התחל עכשיו - חינם לחודשיים
                                 <ArrowLeft className="w-5 h-5 mr-2" />
                             </Button>
                         </div>
+                    </div>
+                </section>
 
             </div>
         </div>
