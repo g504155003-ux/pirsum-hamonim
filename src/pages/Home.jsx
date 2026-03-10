@@ -516,6 +516,7 @@ export default function HomePage() {
                         {selectedCategories.length === 0 && selectedCities.length === 0 && (
                             <div className="flex flex-col gap-16 pb-16">
                                 <WhyJoinSection />
+
                                 <div className="container mx-auto px-4">
                                     <RecentReviews reviews={allRecommendations} />
                                 </div>
