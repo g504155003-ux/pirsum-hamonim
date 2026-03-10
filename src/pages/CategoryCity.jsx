@@ -6,7 +6,7 @@ import { Building2, MapPin, Tag, ChevronLeft, Star, Phone, Globe, Plus, ChevronD
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getBusinessPageUrl } from '@/components/business/businessSlug';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 function BusinessCard({ business }) {
     const mainImage = (business.image_urls || [])[0];
