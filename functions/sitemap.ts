@@ -217,7 +217,7 @@ function urlEntry(loc, lastmod, changefreq, priority) {
 function xmlHeaders() {
     return {
         "Content-Type": "application/xml",
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "public, max-age=300",
         "Access-Control-Allow-Origin": "*"
     };
 }
