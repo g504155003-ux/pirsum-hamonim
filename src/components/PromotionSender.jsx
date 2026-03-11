@@ -311,16 +311,14 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const allInvalidSet = new Set([...existingInvalid, ...invalidEmails]);
             const allInvalidEmails = Array.from(allInvalidSet);
 
-            // שמירה של המיילים הלא תקינים בכל מקרה
-            if (invalidEmails.length > 0) {
+            // שמירה מיידית של המיילים הלא תקינים (גם אם אין מיילים תקינים)
+            if (invalidEmails.length > 0 && verifiedEmails.length === 0) {
                 await updateBusinessRecipients({
                     businessId: business.id,
                     updateData: {
                         invalid_emails_history: allInvalidEmails
                     }
                 });
-                
-                // עדכון ה-parent עם המיילים הלא תקינים
                 if (onPromotionSuccess) {
                     const existingEmails = business?.pending_recipients_to_send || [];
                     const existingHistory = business?.recipients_history || [];
