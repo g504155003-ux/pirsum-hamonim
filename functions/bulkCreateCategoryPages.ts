@@ -111,9 +111,15 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו כבר קיימים
-        const existingPages = await base44.asServiceRole.entities.CategoryCityPage.list(undefined, 5000);
-        const existingSlugs = new Set(existingPages.map(p => p.slug));
+        // בדוק אילו כבר קיימים - טען בדפים של 5000
+        const existingSlugs = new Set();
+        let existingOffset = 0;
+        while (true) {
+            const page = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', 5000);
+            page.forEach(p => existingSlugs.add(p.slug));
+            if (page.length < 5000) break;
+            existingOffset += 5000;
+        }
 
         let created = 0;
         let skipped = 0;
