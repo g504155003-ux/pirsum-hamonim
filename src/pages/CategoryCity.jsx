@@ -256,7 +256,12 @@ export default function CategoryCity() {
                         </Badge>
                     </div>
                     <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">
-                        {pageData.h1_title || `${pageData.category} ב${parentCity ? `${parentCity} / ` : ''}${pageData.city}`}
+                        {pageData.h1_title || `${pageData.category} ב${pageData.city}`}
+                        {parentCity && (
+                            <span className="block text-xl md:text-2xl font-semibold text-teal-300 mt-1">
+                                {pageData.city} – שכונה ב{parentCity}
+                            </span>
+                        )}
                     </h1>
                     {pageData.intro_paragraph && (
                         <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">{pageData.intro_paragraph}</p>
