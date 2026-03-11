@@ -143,6 +143,7 @@ function AdminBusinessList({
     onUpdateRecipients,
     onSendInquiry,
     onExtendMonth,
+    loadBusinesses,
     showApproveButton = false,
     showApproveChangesButton = false,
     processingBusinesses = new Set()
