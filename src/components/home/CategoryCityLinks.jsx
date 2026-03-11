@@ -103,7 +103,7 @@ export default function CategoryCityLinks() {
         ? (grouped[activeCategory]?.[activeCity] || [])
         : [];
 
-    if (sortedCategories.length === 0) return null;
+    if (sortedCategories.length === 0 && allCities.length === 0) return null;
 
     return (
         <div className="flex justify-center py-6 bg-white border-t border-slate-100" dir="rtl" ref={menuRef}>
