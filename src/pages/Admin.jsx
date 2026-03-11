@@ -276,24 +276,75 @@ function AdminBusinessList({
                                                     </h4>
                                                     {pendingEmailsCount > 0 && (
                                                         <div className="max-h-48 overflow-y-auto space-y-1 mb-3">
-                                                            {business.pending_recipients_to_send.map((email, idx) => (
-                                                                <div key={idx} className="bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200 flex items-center justify-between gap-2">
-                                                                    <span className="text-yellow-800 text-xs font-semibold">⏳</span>
-                                                                    <span className="flex-1 text-gray-800 text-sm font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
-                                                                    <button
-                                                                        onClick={async () => {
-                                                                            const updated = business.pending_recipients_to_send.filter((_, i) => i !== idx);
-                                                                            await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated, current_month_recipients_count: updated.length });
-                                                                            await onUpdateRecipients(business.id, 0, true); // refresh
-                                                                            loadBusinesses && loadBusinesses();
-                                                                        }}
-                                                                        className="text-red-400 hover:text-red-600 transition-colors"
-                                                                        title="הסר מייל"
-                                                                    >
-                                                                        ✕
-                                                                    </button>
-                                                                </div>
-                                                            ))}
+                                                            {business.pending_recipients_to_send.map((email, idx) => {
+                                                                const editKey = `${business.id}-${idx}`;
+                                                                const isEditing = editKey in editingEmailIdx;
+                                                                return (
+                                                                    <div key={idx} className="bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200 flex items-center gap-2">
+                                                                        <span className="text-yellow-800 text-xs font-semibold flex-shrink-0">⏳</span>
+                                                                        {isEditing ? (
+                                                                            <>
+                                                                                <input
+                                                                                    autoFocus
+                                                                                    type="email"
+                                                                                    value={editingEmailIdx[editKey]}
+                                                                                    onChange={e => setEditingEmailIdx(prev => ({ ...prev, [editKey]: e.target.value }))}
+                                                                                    className="flex-1 text-sm border border-teal-300 rounded px-2 py-0.5 outline-none focus:border-teal-500 bg-white"
+                                                                                    style={{ direction: 'ltr' }}
+                                                                                    onKeyDown={async (e) => {
+                                                                                        if (e.key === 'Enter') {
+                                                                                            const newEmail = editingEmailIdx[editKey].trim().toLowerCase();
+                                                                                            if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) return;
+                                                                                            const updated = [...business.pending_recipients_to_send];
+                                                                                            updated[idx] = newEmail;
+                                                                                            await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated });
+                                                                                            setEditingEmailIdx(prev => { const n = {...prev}; delete n[editKey]; return n; });
+                                                                                            loadBusinesses && loadBusinesses();
+                                                                                        }
+                                                                                        if (e.key === 'Escape') {
+                                                                                            setEditingEmailIdx(prev => { const n = {...prev}; delete n[editKey]; return n; });
+                                                                                        }
+                                                                                    }}
+                                                                                />
+                                                                                <button
+                                                                                    onClick={async () => {
+                                                                                        const newEmail = editingEmailIdx[editKey].trim().toLowerCase();
+                                                                                        if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) { alert('מייל לא תקין'); return; }
+                                                                                        const updated = [...business.pending_recipients_to_send];
+                                                                                        updated[idx] = newEmail;
+                                                                                        await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated });
+                                                                                        setEditingEmailIdx(prev => { const n = {...prev}; delete n[editKey]; return n; });
+                                                                                        loadBusinesses && loadBusinesses();
+                                                                                    }}
+                                                                                    className="text-teal-600 hover:text-teal-800 text-xs font-bold flex-shrink-0"
+                                                                                >✓</button>
+                                                                                <button
+                                                                                    onClick={() => setEditingEmailIdx(prev => { const n = {...prev}; delete n[editKey]; return n; })}
+                                                                                    className="text-slate-400 hover:text-slate-600 text-xs flex-shrink-0"
+                                                                                >✕</button>
+                                                                            </>
+                                                                        ) : (
+                                                                            <>
+                                                                                <span className="flex-1 text-gray-800 text-sm font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                                                                <button
+                                                                                    onClick={() => setEditingEmailIdx(prev => ({ ...prev, [editKey]: email }))}
+                                                                                    className="text-slate-400 hover:text-teal-600 transition-colors flex-shrink-0"
+                                                                                    title="ערוך מייל"
+                                                                                ><Pencil className="w-3 h-3" /></button>
+                                                                                <button
+                                                                                    onClick={async () => {
+                                                                                        const updated = business.pending_recipients_to_send.filter((_, i) => i !== idx);
+                                                                                        await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated, current_month_recipients_count: updated.length });
+                                                                                        loadBusinesses && loadBusinesses();
+                                                                                    }}
+                                                                                    className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
+                                                                                    title="הסר מייל"
+                                                                                >✕</button>
+                                                                            </>
+                                                                        )}
+                                                                    </div>
+                                                                );
+                                                            })}
                                                         </div>
                                                     )}
                                                     {/* הוספת מייל ידנית */}
