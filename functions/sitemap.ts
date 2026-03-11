@@ -15,7 +15,10 @@ Deno.serve(async (req) => {
 
         // ── SITEMAP INDEX ─────────────────────────────────────────────
         if (!type) {
-            const TAXONOMY_PAGES = 50; // 50 pages × 500 = 25,000 URLs
+            // Get all categories to build per-category sitemaps
+            const categories = await base44.asServiceRole.entities.Category.list();
+            const cats = Array.isArray(categories) ? categories : [];
+
             let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
@@ -27,13 +30,13 @@ Deno.serve(async (req) => {
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
 
-            for (let i = 0; i < TAXONOMY_PAGES; i++) {
+            cats.forEach((cat, i) => {
                 xml += `
   <sitemap>
     <loc>${funcBase}?type=taxonomy&amp;page=${i}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
-            }
+            });
 
             xml += `\n</sitemapindex>`;
             return new Response(xml, { headers: xmlHeaders() });
@@ -50,7 +53,6 @@ Deno.serve(async (req) => {
                 { path: '/PrivacyPolicy', priority: 0.3, changefreq: 'yearly' },
                 { path: '/TermsOfService', priority: 0.3, changefreq: 'yearly' },
             ];
-
             let xml = urlsetOpen();
             staticPages.forEach(p => {
                 xml += urlEntry(`${baseUrl}${p.path}`, null, p.changefreq, p.priority);
@@ -78,28 +80,28 @@ Deno.serve(async (req) => {
             return new Response(xml, { headers: xmlHeaders() });
         }
 
-        // ── TAXONOMY PAGES (CategoryCityPage) ─────────────────────────
-        // Each page fetches 500 records using created_date sort + different sort direction per page pair
+        // ── TAXONOMY PAGES — one sitemap per category ─────────────────
         if (type === 'taxonomy') {
-            const PAGE_SIZE = 500;
-            // Alternate sort direction to get different slices
-            const sortDir = page % 2 === 0 ? '-created_date' : 'created_date';
-            const skip = Math.floor(page / 2) * PAGE_SIZE;
+            // Get the category at index `page`
+            const categories = await base44.asServiceRole.entities.Category.list();
+            const cats = Array.isArray(categories) ? categories : [];
+            const cat = cats[page];
 
-            let rawPages;
-            if (skip === 0) {
-                rawPages = await base44.asServiceRole.entities.CategoryCityPage.list(sortDir, PAGE_SIZE);
-            } else {
-                // Fetch skip+PAGE_SIZE and slice
-                const all = await base44.asServiceRole.entities.CategoryCityPage.list(sortDir, skip + PAGE_SIZE);
-                const arr = Array.isArray(all) ? all : [];
-                rawPages = arr.slice(skip);
+            if (!cat) {
+                // Return empty sitemap if page out of range
+                const xml = urlsetOpen() + '\n</urlset>';
+                return new Response(xml, { headers: xmlHeaders() });
             }
 
-            const chunk = Array.isArray(rawPages) ? rawPages : [];
+            const pages = await base44.asServiceRole.entities.CategoryCityPage.filter(
+                { category: cat.name },
+                'city',
+                2000
+            );
+            const list = Array.isArray(pages) ? pages : [];
 
             let xml = urlsetOpen();
-            chunk.forEach(p => {
+            list.forEach(p => {
                 if (!p.slug) return;
                 const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(p.slug)}`;
                 const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date(p.created_date).toISOString();
