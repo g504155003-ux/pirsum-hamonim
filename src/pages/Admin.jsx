@@ -149,6 +149,8 @@ function AdminBusinessList({
 }) {
     const [expandedChanges, setExpandedChanges] = useState({});
     const [updatingRecipients, setUpdatingRecipients] = useState({});
+    const [addEmailInputs, setAddEmailInputs] = useState({}); // { businessId: emailString }
+    const [addEmailLoading, setAddEmailLoading] = useState({});
 
     const toggleChanges = (businessId) => {
         setExpandedChanges(prev => ({
