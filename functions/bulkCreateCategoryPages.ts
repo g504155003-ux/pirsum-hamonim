@@ -111,18 +111,18 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו slugs מה-batch הנוכחי כבר קיימים
-        const batchSlugs = batch.map(({ category, city }) => makeSlug(category, city));
-        // filter על כל הקיימים בטווח הרלוונטי
+        // ספור כמה כבר קיימים - אם offset > total_existing אז הכל חדש
+        const existingCount = await base44.asServiceRole.entities.CategoryCityPage.filter({})
+            .then(r => r.length).catch(() => 0);
+        
+        // טען slugs קיימים רק אם יש פחות מ-10000 (כדי לא להחריג בזיכרון)
         const existingSlugs = new Set();
-        for (let i = 0; i < batchSlugs.length; i += 50) {
-            const chunk = batchSlugs.slice(i, i + 50);
-            // בדוק כל slug בנפרד - נשתמש ב-filter
-            for (const slug of chunk) {
-                try {
-                    const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, undefined, 1);
-                    if (found && found.length > 0) existingSlugs.add(slug);
-                } catch (_) {}
+        if (existingCount < 10000) {
+            const pages1 = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', 5000);
+            pages1.forEach(p => existingSlugs.add(p.slug));
+            if (existingCount > 5000) {
+                const pages2 = await base44.asServiceRole.entities.CategoryCityPage.list('created_date', 5000);
+                pages2.forEach(p => existingSlugs.add(p.slug));
             }
         }
 
