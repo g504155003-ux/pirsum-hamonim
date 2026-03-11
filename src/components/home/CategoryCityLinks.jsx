@@ -221,7 +221,7 @@ export default function CategoryCityLinks() {
                                 {citiesForCategory.map(city => (
                                     <div
                                         key={city}
-                                        onMouseEnter={() => setActiveCity(city)}
+                                        onMouseEnter={() => { setActiveCity(city); setActiveNeighborhood(null); }}
                                         className={`flex items-center justify-between px-4 py-2 cursor-pointer text-sm transition-colors ${activeCity === city ? 'bg-teal-50 text-teal-700 font-semibold' : 'text-slate-700 hover:bg-slate-50'}`}
                                     >
                                         <span>{city}</span>
