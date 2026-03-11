@@ -259,30 +259,93 @@ function AdminBusinessList({
                                             )}
                                         </div>
                                         
-                                        {pendingEmailsCount > 0 && !business.is_active && (
-                                            <>
-                                                <div className="mt-3 p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300">
-                                                    ✅ בעל העסק הזין {pendingEmailsCount} כתובות מייל לפרסום - המיילים יישלחו אוטומטית כשתאשר!
-                                                </div>
-                                                <div className="mt-3">
-                                                    <h4 className="font-semibold text-gray-800 mb-2">
-                                                        📧 מיילים ממתינים לשליחה ({pendingEmailsCount})
-                                                    </h4>
-                                                    <div className="max-h-64 overflow-y-auto space-y-2">
-                                                        {business.pending_recipients_to_send.map((email, idx) => (
-                                                            <div key={idx} className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 flex items-center justify-between gap-3">
-                                                                <div className="flex-1 text-right">
-                                                                    <div className="font-medium text-gray-800" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</div>
-                                                                    <div className="text-xs text-yellow-700 mt-1">⏳ ממתין לשליחה לאחר אישור</div>
-                                                                </div>
-                                                                <div>
-                                                                    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">ממתין</span>
-                                                                </div>
-                                                            </div>
-                                                        ))}
+                                        {/* מיילים ממתינים לשליחה - עם אפשרות הוספה ידנית */}
+                                        {!business.is_active && (
+                                            <div className="mt-3">
+                                                {pendingEmailsCount > 0 && (
+                                                    <div className="p-3 rounded-lg font-semibold bg-green-100 text-green-800 border border-green-300 mb-2">
+                                                        ✅ {pendingEmailsCount} כתובות מייל - יישלחו אוטומטית כשתאשר!
                                                     </div>
+                                                )}
+                                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                                    <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                                        <Mail className="w-4 h-4 text-slate-600" />
+                                                        מיילים ממתינים לשליחה ({pendingEmailsCount})
+                                                    </h4>
+                                                    {pendingEmailsCount > 0 && (
+                                                        <div className="max-h-48 overflow-y-auto space-y-1 mb-3">
+                                                            {business.pending_recipients_to_send.map((email, idx) => (
+                                                                <div key={idx} className="bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200 flex items-center justify-between gap-2">
+                                                                    <span className="text-yellow-800 text-xs font-semibold">⏳</span>
+                                                                    <span className="flex-1 text-gray-800 text-sm font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                                                    <button
+                                                                        onClick={async () => {
+                                                                            const updated = business.pending_recipients_to_send.filter((_, i) => i !== idx);
+                                                                            await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated, current_month_recipients_count: updated.length });
+                                                                            await onUpdateRecipients(business.id, 0, true); // refresh
+                                                                            loadBusinesses && loadBusinesses();
+                                                                        }}
+                                                                        className="text-red-400 hover:text-red-600 transition-colors"
+                                                                        title="הסר מייל"
+                                                                    >
+                                                                        ✕
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    {/* הוספת מייל ידנית */}
+                                                    <div className="flex gap-2 mt-2">
+                                                        <Button
+                                                            size="sm"
+                                                            disabled={addEmailLoading[business.id]}
+                                                            onClick={async () => {
+                                                                const email = (addEmailInputs[business.id] || '').trim().toLowerCase();
+                                                                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                                                                    alert('כתובת מייל לא תקינה');
+                                                                    return;
+                                                                }
+                                                                if ((business.pending_recipients_to_send || []).includes(email)) {
+                                                                    alert('מייל זה כבר ברשימה');
+                                                                    return;
+                                                                }
+                                                                setAddEmailLoading(prev => ({ ...prev, [business.id]: true }));
+                                                                const updated = [...(business.pending_recipients_to_send || []), email];
+                                                                await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated, current_month_recipients_count: updated.length });
+                                                                setAddEmailInputs(prev => ({ ...prev, [business.id]: '' }));
+                                                                setAddEmailLoading(prev => ({ ...prev, [business.id]: false }));
+                                                                await loadBusinesses();
+                                                            }}
+                                                            className="bg-teal-600 hover:bg-teal-700 text-white flex-shrink-0"
+                                                        >
+                                                            {addEmailLoading[business.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
+                                                        </Button>
+                                                        <input
+                                                            type="email"
+                                                            placeholder="הוסף מייל ידנית..."
+                                                            value={addEmailInputs[business.id] || ''}
+                                                            onChange={e => setAddEmailInputs(prev => ({ ...prev, [business.id]: e.target.value }))}
+                                                            onKeyDown={async (e) => {
+                                                                if (e.key === 'Enter') {
+                                                                    e.preventDefault();
+                                                                    const email = (addEmailInputs[business.id] || '').trim().toLowerCase();
+                                                                    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+                                                                    if ((business.pending_recipients_to_send || []).includes(email)) return;
+                                                                    setAddEmailLoading(prev => ({ ...prev, [business.id]: true }));
+                                                                    const updated = [...(business.pending_recipients_to_send || []), email];
+                                                                    await base44.entities.Business.update(business.id, { pending_recipients_to_send: updated, current_month_recipients_count: updated.length });
+                                                                    setAddEmailInputs(prev => ({ ...prev, [business.id]: '' }));
+                                                                    setAddEmailLoading(prev => ({ ...prev, [business.id]: false }));
+                                                                    await loadBusinesses();
+                                                                }
+                                                            }}
+                                                            className="flex-1 text-sm border border-slate-200 rounded-lg px-3 py-1.5 outline-none focus:border-teal-400"
+                                                            style={{ direction: 'ltr' }}
+                                                        />
+                                                    </div>
+                                                    <p className="text-xs text-slate-400 mt-2 text-right">לחץ Enter או על הכפתור כדי להוסיף</p>
                                                 </div>
-                                            </>
+                                            </div>
                                         )}
                                         
                                         <div className={`mt-3 p-3 rounded-lg font-semibold ${
