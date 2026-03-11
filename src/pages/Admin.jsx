@@ -1374,7 +1374,7 @@ export default function AdminPage() {
                             const historyCount = b.recipients_history?.length || 0;
                             const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
                             const monthsEarned = Math.floor(totalSentValid / 7);
-                            return addDays(monthStart, monthsEarned * 30);
+                            return addDays(monthStart, (monthsEarned * 30) + 1);
                         };
 
                         const needWarning1 = activeBusinesses.filter(b => {
