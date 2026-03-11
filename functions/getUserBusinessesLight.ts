@@ -19,6 +19,7 @@ Deno.serve(async (req) => {
             is_active: b.is_active,
             current_month_start_date: b.current_month_start_date,
             current_month_recipients_count: b.current_month_recipients_count,
+            total_recipients_sent: b.total_recipients_sent,
             saved_recipients_for_next_month: b.saved_recipients_for_next_month,
             locations: b.locations,
             image_urls: b.image_urls ? b.image_urls.slice(0, 1) : [], // Only keep the first image for the thumbnail
