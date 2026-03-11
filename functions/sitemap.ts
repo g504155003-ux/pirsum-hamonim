@@ -93,9 +93,8 @@ Deno.serve(async (req) => {
 
         // ── TAXONOMY PAGES (CategoryCityPage) ─────────────────────────
         if (type === 'taxonomy') {
-            const PAGE_SIZE = 1000;
-            const allPages = await base44.asServiceRole.entities.CategoryCityPage.filter({}, '-created_date', 50000);
-            const chunk = allPages.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+            const PAGE_SIZE = 500;
+            const chunk = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', PAGE_SIZE, page * PAGE_SIZE);
 
             let xml = urlsetOpen();
             chunk.forEach(p => {
