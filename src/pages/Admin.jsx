@@ -1544,6 +1544,7 @@ export default function AdminPage() {
                         onSendWarning1={handleSendWarning1}
                         onSendWarning2={handleSendWarning2}
                         onUpdateRecipients={handleUpdateRecipients}
+                        loadBusinesses={loadBusinesses}
                         showApproveButton={true}
                         processingBusinesses={processingBusinesses}
                     />
