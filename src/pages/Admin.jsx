@@ -399,7 +399,7 @@ function AdminBusinessList({
                                         
                                         <div className="mt-3">
                                             <h4 className="font-semibold text-gray-800 mb-2">
-                                                📧 מיילים שנשלחו בהצלחה ({business.recipients_history?.filter(r => r.type !== 'gift' && !r.email?.startsWith('manual-')).length || 0})
+                                                📧 היסטוריית שליחת מיילים ({business.recipients_history?.length || 0})
                                             </h4>
                                             {business.recipients_history && business.recipients_history.length > 0 ? (
                                                 <div className="max-h-64 overflow-y-auto space-y-2">
