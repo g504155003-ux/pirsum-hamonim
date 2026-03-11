@@ -221,10 +221,21 @@ export default function CategoryCity() {
             {/* Hero */}
             <div className="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-14 md:py-20">
                 <div className="container mx-auto px-4 max-w-5xl">
-                    <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+                    <div className="flex items-center gap-2 text-slate-400 text-sm mb-4 flex-wrap">
                         <Link to={createPageUrl("Home")} className="hover:text-white transition-colors">דף הבית</Link>
                         <ChevronLeft className="w-4 h-4" />
                         <span className="text-slate-300">{pageData.category}</span>
+                        {parentCity && (
+                            <>
+                                <ChevronLeft className="w-4 h-4" />
+                                <Link
+                                    to={`${createPageUrl("CategoryCity")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(parentCity)}`}
+                                    className="text-slate-300 hover:text-white transition-colors"
+                                >
+                                    {parentCity}
+                                </Link>
+                            </>
+                        )}
                         <ChevronLeft className="w-4 h-4" />
                         <span className="text-white">{pageData.city}</span>
                     </div>
@@ -232,6 +243,11 @@ export default function CategoryCity() {
                         <Badge className="bg-teal-600 text-white border-0 text-sm px-3 py-1">
                             <Tag className="w-3 h-3 ml-1" />{pageData.category}
                         </Badge>
+                        {parentCity && (
+                            <Badge className="bg-slate-600 text-white border-0 text-sm px-3 py-1">
+                                <MapPin className="w-3 h-3 ml-1" />{parentCity}
+                            </Badge>
+                        )}
                         <Badge className="bg-slate-700 text-white border-0 text-sm px-3 py-1">
                             <MapPin className="w-3 h-3 ml-1" />{pageData.city}
                         </Badge>
@@ -239,7 +255,9 @@ export default function CategoryCity() {
                             מותאם לציבור החרדי ✡
                         </Badge>
                     </div>
-                    <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">{pageData.h1_title}</h1>
+                    <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight">
+                        {pageData.h1_title || `${pageData.category} ב${parentCity ? `${parentCity} / ` : ''}${pageData.city}`}
+                    </h1>
                     {pageData.intro_paragraph && (
                         <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">{pageData.intro_paragraph}</p>
                     )}
