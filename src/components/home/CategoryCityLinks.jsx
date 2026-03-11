@@ -232,7 +232,7 @@ export default function CategoryCityLinks() {
                             </div>
                         )}
 
-                        {/* Column 3: Businesses + Join */}
+                        {/* Column 3: Neighborhoods + Businesses + Join */}
                         {activeCategory && activeCity && (
                             <div className="w-52 overflow-y-auto max-h-80 py-2">
                                 <Link
@@ -241,21 +241,39 @@ export default function CategoryCityLinks() {
                                 >
                                     {activeCategory} ב{activeCity} ←
                                 </Link>
-                                <div className="border-t border-slate-50 mt-1">
-                                    {businessesForCityAndCategory.length > 0 ? (
-                                        businessesForCityAndCategory.slice(0, 8).map(b => (
+
+                                {/* Neighborhoods */}
+                                {neighborhoodsForCity.length > 0 && (
+                                    <div className="border-t border-slate-100 mt-1">
+                                        <p className="px-4 py-1 text-xs text-slate-400 font-medium">שכונות</p>
+                                        {neighborhoodsForCity.map(hood => (
+                                            <Link
+                                                key={hood}
+                                                to={getCategoryPageUrl(activeCategory, hood)}
+                                                className="block px-4 py-1.5 text-sm text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition-colors truncate"
+                                            >
+                                                {hood}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Businesses in this city */}
+                                {businessesForCityAndCategory.length > 0 && (
+                                    <div className="border-t border-slate-100 mt-1">
+                                        <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים</p>
+                                        {businessesForCityAndCategory.slice(0, 5).map(b => (
                                             <Link
                                                 key={b.id}
                                                 to={`${createPageUrl("Business")}?id=${b.id}`}
-                                                className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors truncate"
+                                                className="block px-4 py-1.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors truncate"
                                             >
                                                 {b.name}
                                             </Link>
-                                        ))
-                                    ) : (
-                                        <p className="px-4 py-2 text-xs text-slate-400">אין עסקים עדיין</p>
-                                    )}
-                                </div>
+                                        ))}
+                                    </div>
+                                )}
+
                                 <Link
                                     to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(activeCategory)}&city=${encodeURIComponent(activeCity)}`}
                                     className="flex items-center gap-1 px-4 py-2 text-xs text-amber-600 hover:bg-amber-50 transition-colors border-t border-slate-100 mt-1"
