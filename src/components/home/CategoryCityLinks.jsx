@@ -254,19 +254,20 @@ export default function CategoryCityLinks() {
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">שכונות</p>
                                         {neighborhoodsForCity.map(hood => (
-                                            <Link
+                                            <div
                                                 key={hood}
-                                                to={getCategoryPageUrl(activeCategory, hood)}
-                                                className="block px-4 py-1.5 text-sm text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition-colors truncate"
+                                                onMouseEnter={() => setActiveNeighborhood(hood)}
+                                                className={`flex items-center justify-between px-4 py-1.5 cursor-pointer text-sm transition-colors ${activeNeighborhood === hood ? 'bg-teal-50 text-teal-700 font-semibold' : 'text-slate-600 hover:bg-teal-50 hover:text-teal-700'}`}
                                             >
-                                                {hood}
-                                            </Link>
+                                                <span className="truncate">{hood}</span>
+                                                <ChevronLeft className="w-3 h-3 opacity-40 flex-shrink-0 mr-1" />
+                                            </div>
                                         ))}
                                     </div>
                                 )}
 
-                                {/* Businesses in this city */}
-                                {businessesForCityAndCategory.length > 0 && (
+                                {/* Businesses in city (if no neighborhoods) */}
+                                {neighborhoodsForCity.length === 0 && businessesForCityAndCategory.length > 0 && (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים</p>
                                         {businessesForCityAndCategory.slice(0, 5).map(b => (
@@ -288,6 +289,52 @@ export default function CategoryCityLinks() {
                                     <Plus className="w-3 h-3" />
                                     הצטרף לפרסם ב{activeCity}
                                 </Link>
+                            </div>
+                        )}
+
+                        {/* Column 4: Neighborhood businesses + Join */}
+                        {activeCategory && activeCity && activeNeighborhood && (
+                            <div className="w-52 border-r border-slate-100 overflow-y-auto max-h-80 py-2">
+                                <Link
+                                    to={getCategoryPageUrl(activeCategory, activeNeighborhood)}
+                                    className="block px-4 py-2 text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors"
+                                >
+                                    {activeCategory} ב{activeCity} / {activeNeighborhood} ←
+                                </Link>
+
+                                {businessesForNeighborhood.length > 0 ? (
+                                    <div className="border-t border-slate-100 mt-1">
+                                        <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים בשכונה</p>
+                                        {businessesForNeighborhood.slice(0, 6).map(b => (
+                                            <Link
+                                                key={b.id}
+                                                to={`${createPageUrl("Business")}?id=${b.id}`}
+                                                className="block px-4 py-1.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors truncate"
+                                            >
+                                                {b.name}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="px-4 py-2 text-xs text-slate-400 border-t border-slate-100 mt-1">אין עסקים עדיין בשכונה זו</p>
+                                )}
+
+                                <div className="border-t border-slate-100 mt-1">
+                                    <Link
+                                        to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(activeCategory)}&city=${encodeURIComponent(activeNeighborhood)}`}
+                                        className="flex items-center gap-1 px-4 py-2 text-xs text-amber-600 hover:bg-amber-50 transition-colors"
+                                    >
+                                        <Plus className="w-3 h-3" />
+                                        הצטרף לפרסם ב{activeNeighborhood}
+                                    </Link>
+                                    <Link
+                                        to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(activeCategory)}&city=${encodeURIComponent(activeCity)}`}
+                                        className="flex items-center gap-1 px-4 py-2 text-xs text-slate-500 hover:bg-slate-50 transition-colors"
+                                    >
+                                        <Plus className="w-3 h-3" />
+                                        הצטרף לפרסם ב{activeCity}
+                                    </Link>
+                                </div>
                             </div>
                         )}
                     </div>
