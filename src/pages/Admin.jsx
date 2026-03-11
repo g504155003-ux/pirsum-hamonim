@@ -166,7 +166,7 @@ function AdminBusinessList({
         const historyCount = business.recipients_history?.length || 0;
         const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
         const monthsEarned = Math.floor(totalSentValid / 7);
-        const totalDays = monthsEarned * 30;
+        const totalDays = (monthsEarned * 30) + 1;
         const monthEnd = addDays(monthStart, totalDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
         
