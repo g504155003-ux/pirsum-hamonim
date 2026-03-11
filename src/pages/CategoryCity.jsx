@@ -139,22 +139,42 @@ export default function CategoryCity() {
         const load = async () => {
             setIsLoading(true);
             try {
-                // Find the page by slug or category+city
-                let pages = [];
-                if (slug) {
-                    pages = await base44.entities.CategoryCityPage.filter({ slug });
-                } else if (categoryParam && cityParam) {
-                    const computedSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-                    pages = await base44.entities.CategoryCityPage.filter({ slug: computedSlug });
+                // Parse slug to extract category and city
+                let category = categoryParam;
+                let city = cityParam;
+
+                if (slug && !category && !city) {
+                    // Decode slug: category-city format
+                    const decoded = decodeURIComponent(slug);
+                    const parts = decoded.split('-');
+                    if (parts.length >= 2) {
+                        city = parts[parts.length - 1];
+                        category = parts.slice(0, -1).join('-');
+                    }
                 }
 
-                if (!pages || pages.length === 0) {
+                if (!category || !city) {
                     setNotFound(true);
                     setIsLoading(false);
                     return;
                 }
 
-                const page = pages[0];
+                // Try to find a customized page in DB
+                let pages = await base44.entities.CategoryCityPage.filter({ slug });
+                let page = pages && pages.length > 0 ? pages[0] : null;
+
+                // If not found, create a dynamic page object
+                if (!page) {
+                    page = {
+                        category,
+                        city,
+                        slug: slug || `${category}-${city}`,
+                        h1_title: `${category} ב${city}`,
+                        meta_title: `${category} ב${city} | פרסום המונים`,
+                        meta_description: `עסקים בתחום ${category} ב${city}. מצאו שירותים וביקורות של עסקים חרדיים בקהילה.`,
+                    };
+                }
+
                 setPageData(page);
 
                 // SEO
