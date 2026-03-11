@@ -188,6 +188,8 @@ export default function CategoryCity() {
         load();
     }, [slug, categoryParam, cityParam]);
 
+    const parentCity = pageData ? CITY_NEIGHBORHOODS_REVERSE[pageData.city] : null;
+
     if (isLoading) {
         return (
             <div className="min-h-screen bg-slate-50 py-12" dir="rtl">
