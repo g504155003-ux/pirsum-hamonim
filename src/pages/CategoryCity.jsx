@@ -307,7 +307,7 @@ export default function CategoryCity() {
                                 🎁 200 הראשונים: 2 חודשים חינם!
                             </div>
                             <h2 className="text-2xl md:text-3xl font-black mb-3">
-                                {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון ב${pageData.category} ב${pageData.city}!` : pageData.join_cta_text)}
+                                {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון ב${pageData.category} ב${parentCity || pageData.city}${parentCity ? ` – שכונת ${pageData.city}` : ''}!` : pageData.join_cta_text)}
                             </h2>
                             <p className="text-slate-300 mb-6 leading-relaxed">
                                 {pageData.business_join_subtext || `הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${parentCity || pageData.city}${parentCity ? ` – שכונת ${pageData.city}` : ''}`}
