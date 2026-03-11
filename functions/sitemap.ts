@@ -1,5 +1,82 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
+// רשימת ערים וקטגוריות — אותו נתון כמו ב-bulkCreateCategoryPages
+const MAIN_CITIES = ['ירושלים','בני ברק','בית שמש','מודיעין עילית','ביתר עילית','אלעד','רכסים','עמנואל','קריית יערים','תפרח','אשדוד','פתח תקווה','נתניה','חיפה','צפת','טבריה','נתיבות','אופקים','אשקלון','קריית גת','רחובות','רמלה','לוד','בית שאן','ערד','יבנאל','חריש','גבעת זאב','קריית מלאכי','קריית שמונה','חדרה','רעננה','כפר סבא','הרצליה','תל אביב - יפו','בת ים','חולון','ראשון לציון','רמת גן','גבעתיים','פרדס חנה','זכרון יעקב','טירת כרמל','נהריה','עפולה','נצרת עילית','דימונה','שדרות','אילת','גני מודיעין','כוכב יעקב','כפר חב"ד','יד בנימין','מירון','עמוקה','יסוד המעלה'];
+
+const CITY_NEIGHBORHOODS = {
+    'ירושלים': ['מאה שערים','גאולה','בית ישראל','הבוכרים','מקור ברוך','סנהדריה','סנהדריה מורחבת','רוממה','הר נוף','רמת שלמה','שמואל הנביא','בית וגן','נווה יעקב','קריית בעלז','קריית צאנז ירושלים','גבעת שאול','רמת אשכול','מעלות דפנה','גבעת המבתר','רמות','קריית משה ירושלים','קריית מטרסדורף'],
+    'בני ברק': ['רמת אלחנן','קריית הרצוג','פרדס כץ','שיכון ו','שיכון ג',"קריית ויז'ניץ",'קריית נדבורנה'],
+    'בית שמש': ['רמת בית שמש א','רמת בית שמש ב','רמת בית שמש ג','רמת בית שמש ד','רמת בית שמש ה','חפציבה','הקריה החרדית'],
+    'מודיעין עילית': ['קריית ספר','ברכפלד','אחוזת ברכפלד'],
+    'ביתר עילית': ['גבעה A','גבעה B','גבעה C','גבעה D'],
+    'אלעד': ['מרכז העיר אלעד','נוף איילון','שער העיר'],
+    'רכסים': ['רכסים מרכז','שכונת הפרחים'],
+    'עמנואל': ['עמנואל מרכז','נווה אורנים'],
+    'קריית יערים': ['טלז סטון מרכז'],
+    'תפרח': ['תפרח מרכז'],
+    'אשדוד': ['רובע ג','רובע ז','רובע ח','רובע יג'],
+    'פתח תקווה': ['הדר גנים','עמישב'],
+    'נתניה': ['קריית צאנז נתניה','רמת אפרים','קריית נורדאו'],
+    'חיפה': ['הדר חיפה','נווה שאנן חיפה'],
+    'צפת': ['קריית חב"ד צפת','כנען'],
+    'טבריה': ['קריית שמואל טבריה'],
+    'נתיבות': ['נווה שרון','נווה נוי'],
+    'אופקים': ['שפירא','מישור הגפן'],
+    'אשקלון': ['ברנע'],
+    'קריית גת': ['כרמי גת'],
+    'רחובות': ['קריית משה רחובות'],
+    'רמלה': ['קריית האמנים','שכונת גני דן'],
+    'לוד': ['רמת אשכול לוד','גני איילון'],
+    'בית שאן': ['קריית רבין'],
+    'ערד': ['רננים','חלמיש'],
+    'חריש': ['הפרחים חריש','אבני חן'],
+    'גבעת זאב': ['גבעת זאב מרכז','אגוז'],
+    'קריית מלאכי': ['קריית שמואל קריית מלאכי'],
+    'קריית שמונה': ['קריית יוסף'],
+    'חדרה': ['גבעת אולגה'],
+    'רעננה': ['קריית שרת רעננה'],
+    'כפר סבא': ['שכונת עליה'],
+    'הרצליה': ['נווה ישראל'],
+    'תל אביב - יפו': ['נווה שאנן תל אביב','יד אליהו'],
+    'בת ים': ['רמת הנשיא'],
+    'חולון': ['קריית שרת חולון'],
+    'ראשון לציון': ['רמת אליהו'],
+    'רמת גן': ['שכונת הבילויים'],
+    'גבעתיים': ['גבעת רמב"ם'],
+    'פרדס חנה': ['נווה אשר'],
+    'זכרון יעקב': ['שכונת מול היקב'],
+    'טירת כרמל': ['גלי כרמל'],
+    'נהריה': ['עין שרה'],
+    'עפולה': ['עפולה עילית'],
+    'נצרת עילית': ['הר יונה'],
+    'דימונה': ['שכונת השחר'],
+    'שדרות': ['שכונת האחוזה'],
+    'אילת': ['שחמון'],
+    'גני מודיעין': ['גני מודיעין מרכז'],
+    'כוכב יעקב': ['כוכב יעקב מרכז'],
+    'כפר חב"ד': ['כפר חב"ד א','כפר חב"ד ב'],
+    'יד בנימין': ['יד בנימין מרכז'],
+    'מירון': ['מירון מרכז'],
+    'עמוקה': ['עמוקה מרכז'],
+    'יסוד המעלה': ['יסוד המעלה מרכז'],
+    'יבנאל': ['יבנאל המושבה'],
+};
+
+function makeSlug(category, city) {
+    return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+}
+
+function buildAllLocations() {
+    const locs = [];
+    for (const city of MAIN_CITIES) {
+        locs.push(city);
+        for (const hood of (CITY_NEIGHBORHOODS[city] || [])) {
+            locs.push(hood);
+        }
+    }
+    return locs;
+}
+
 Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
@@ -15,9 +92,13 @@ Deno.serve(async (req) => {
 
         // ── SITEMAP INDEX ─────────────────────────────────────────────
         if (!type) {
-            // Get all categories to build per-category sitemaps
+            // חשב כמה taxonomy pages נדרשים
             const categories = await base44.asServiceRole.entities.Category.list();
-            const cats = Array.isArray(categories) ? categories : [];
+            const catCount = (Array.isArray(categories) ? categories : []).length;
+            const allLocations = buildAllLocations();
+            const totalCombos = catCount * allLocations.length;
+            const PAGE_SIZE = 500;
+            const taxonomyPageCount = Math.ceil(totalCombos / PAGE_SIZE);
 
             let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -30,13 +111,13 @@ Deno.serve(async (req) => {
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
 
-            cats.forEach((cat, i) => {
+            for (let i = 0; i < taxonomyPageCount; i++) {
                 xml += `
   <sitemap>
     <loc>${funcBase}?type=taxonomy&amp;page=${i}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
-            });
+            }
 
             xml += `\n</sitemapindex>`;
             return new Response(xml, { headers: xmlHeaders() });
@@ -80,33 +161,33 @@ Deno.serve(async (req) => {
             return new Response(xml, { headers: xmlHeaders() });
         }
 
-        // ── TAXONOMY PAGES — one sitemap per category ─────────────────
+        // ── TAXONOMY PAGES ─────────────────────────────────────────────
+        // מייצרים URLs מהלוגיקה בלי לשלוף מה-DB (מהיר, ללא timeout)
         if (type === 'taxonomy') {
-            // Get the category at index `page`
-            const categories = await base44.asServiceRole.entities.Category.list();
-            const cats = Array.isArray(categories) ? categories : [];
-            const cat = cats[page];
+            const PAGE_SIZE = 500;
 
-            if (!cat) {
-                // Return empty sitemap if page out of range
-                const xml = urlsetOpen() + '\n</urlset>';
-                return new Response(xml, { headers: xmlHeaders() });
+            // שלוף קטגוריות בלבד (מהיר — עשרות רשומות)
+            const categories = await base44.asServiceRole.entities.Category.list();
+            const catNames = (Array.isArray(categories) ? categories : []).map(c => c.name).filter(Boolean);
+
+            const allLocations = buildAllLocations();
+
+            // בנה את כל הקומבינציות
+            const allCombos = [];
+            for (const cat of catNames) {
+                for (const loc of allLocations) {
+                    allCombos.push({ category: cat, city: loc });
+                }
             }
 
-            const pages = await base44.asServiceRole.entities.CategoryCityPage.filter(
-                { category: cat.name },
-                'city',
-                2000
-            );
-            const list = Array.isArray(pages) ? pages : [];
+            const start = page * PAGE_SIZE;
+            const chunk = allCombos.slice(start, start + PAGE_SIZE);
 
             let xml = urlsetOpen();
-            list.forEach(p => {
-                if (!p.slug) return;
-                const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(p.slug)}`;
-                const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date(p.created_date).toISOString();
-                const priority = (p.business_count || 0) > 0 ? 0.8 : 0.5;
-                xml += urlEntry(loc, lastMod, 'weekly', priority);
+            chunk.forEach(({ category, city }) => {
+                const slug = makeSlug(category, city);
+                const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(slug)}`;
+                xml += urlEntry(loc, null, 'weekly', 0.6);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
