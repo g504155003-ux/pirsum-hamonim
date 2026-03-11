@@ -149,22 +149,28 @@ export default function CategoryCityLinks() {
         return `${createPageUrl("CategoryCity")}?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`;
     };
 
-    // All cities: combine City entity + cities from businesses for this category
+    // Only main cities for column 2
     const citiesForCategory = useMemo(() => {
         if (!activeCategory) return [];
-        const fromBiz = Object.keys(grouped[activeCategory] || {});
-        const fromEntity = allCities.map(c => c.name);
-        const all = [...new Set([...fromEntity, ...fromBiz])].filter(Boolean);
-        return all.sort((a, b) => {
-            if (a === 'ארצי') return -1;
-            if (b === 'ארצי') return 1;
+        // Show all main cities
+        return MAIN_CITIES.filter(c => c !== 'ארצי').concat(['ארצי']).sort((a, b) => {
+            if (a === 'ארצי') return 1;
+            if (b === 'ארצי') return -1;
             return a.localeCompare(b, 'he');
         });
-    }, [activeCategory, grouped, allCities]);
+    }, [activeCategory]);
 
-    const businessesForCityAndCategory = activeCategory && activeCity
-        ? (grouped[activeCategory]?.[activeCity] || [])
-        : [];
+    // Neighborhoods for active city in column 3
+    const neighborhoodsForCity = useMemo(() => {
+        if (!activeCity) return [];
+        return CITY_NEIGHBORHOODS[activeCity] || [];
+    }, [activeCity]);
+
+    // Businesses for city or neighborhood
+    const businessesForCityAndCategory = useMemo(() => {
+        if (!activeCategory || !activeCity) return [];
+        return grouped[activeCategory]?.[activeCity] || [];
+    }, [activeCategory, activeCity, grouped]);
 
     if (sortedCategories.length === 0 && allCities.length === 0) return null;
 
