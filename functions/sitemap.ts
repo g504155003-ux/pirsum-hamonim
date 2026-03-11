@@ -90,7 +90,12 @@ Deno.serve(async (req) => {
         // ── TAXONOMY PAGES (CategoryCityPage) ─────────────────────────
         if (type === 'taxonomy') {
             const PAGE_SIZE = 500;
-            const rawPages = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', PAGE_SIZE);
+            // Use filter with sort and limit — returns array directly
+            const rawPages = await base44.asServiceRole.entities.CategoryCityPage.filter(
+                { slug: { $exists: true } },
+                '-created_date',
+                PAGE_SIZE
+            );
             const chunk = Array.isArray(rawPages) ? rawPages : [];
 
             let xml = urlsetOpen();
