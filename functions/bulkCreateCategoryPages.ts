@@ -111,14 +111,19 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו כבר קיימים - טען בדפים של 5000
+        // בדוק אילו slugs מה-batch הנוכחי כבר קיימים
+        const batchSlugs = batch.map(({ category, city }) => makeSlug(category, city));
+        // filter על כל הקיימים בטווח הרלוונטי
         const existingSlugs = new Set();
-        let existingOffset = 0;
-        while (true) {
-            const page = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', 5000);
-            page.forEach(p => existingSlugs.add(p.slug));
-            if (page.length < 5000) break;
-            existingOffset += 5000;
+        for (let i = 0; i < batchSlugs.length; i += 50) {
+            const chunk = batchSlugs.slice(i, i + 50);
+            // בדוק כל slug בנפרד - נשתמש ב-filter
+            for (const slug of chunk) {
+                try {
+                    const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, undefined, 1);
+                    if (found && found.length > 0) existingSlugs.add(slug);
+                } catch (_) {}
+            }
         }
 
         let created = 0;
