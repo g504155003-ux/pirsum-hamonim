@@ -319,22 +319,12 @@ export default function CategoryCity() {
                                     ))}
                                 </ul>
                             )}
-                            <div className="flex flex-wrap gap-3">
-                                <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
-                                    <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
-                                        <Plus className="w-5 h-5 ml-1" />
-                                        הצטרף ב{pageData.city}
-                                    </Button>
-                                </Link>
-                                {parentCity && (
-                                    <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(parentCity)}`}>
-                                        <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 font-bold px-6 h-12 text-base">
-                                            <Plus className="w-5 h-5 ml-1" />
-                                            הצטרף ב{parentCity}
-                                        </Button>
-                                    </Link>
-                                )}
-                            </div>
+                            <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(pageData.city)}`}>
+                                <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
+                                    <Plus className="w-5 h-5 ml-1" />
+                                    הצטרף עכשיו - חינם לחודשיים
+                                </Button>
+                            </Link>
                         </div>
                         <div className="hidden md:flex flex-col items-center gap-4 bg-white/5 border border-white/10 rounded-xl p-6 min-w-48 text-center">
                             <div className="text-4xl font-black text-white">₪19</div>
