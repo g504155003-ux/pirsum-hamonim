@@ -86,11 +86,18 @@ export default function CategoryCityLinks() {
         return `${createPageUrl("CategoryCity")}?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`;
     };
 
-    const citiesForCategory = activeCategory ? Object.keys(grouped[activeCategory] || {}).sort((a, b) => {
-        if (a === 'ארצי') return -1;
-        if (b === 'ארצי') return 1;
-        return a.localeCompare(b, 'he');
-    }) : [];
+    // All cities: combine City entity + cities from businesses for this category
+    const citiesForCategory = useMemo(() => {
+        if (!activeCategory) return [];
+        const fromBiz = Object.keys(grouped[activeCategory] || {});
+        const fromEntity = allCities.map(c => c.name);
+        const all = [...new Set([...fromEntity, ...fromBiz])].filter(Boolean);
+        return all.sort((a, b) => {
+            if (a === 'ארצי') return -1;
+            if (b === 'ארצי') return 1;
+            return a.localeCompare(b, 'he');
+        });
+    }, [activeCategory, grouped, allCities]);
 
     const businessesForCityAndCategory = activeCategory && activeCity
         ? (grouped[activeCategory]?.[activeCity] || [])
