@@ -167,11 +167,17 @@ export default function CategoryCityLinks() {
         return CITY_NEIGHBORHOODS[activeCity] || [];
     }, [activeCity]);
 
-    // Businesses for city or neighborhood
+    // Businesses for city
     const businessesForCityAndCategory = useMemo(() => {
         if (!activeCategory || !activeCity) return [];
         return grouped[activeCategory]?.[activeCity] || [];
     }, [activeCategory, activeCity, grouped]);
+
+    // Businesses for neighborhood
+    const businessesForNeighborhood = useMemo(() => {
+        if (!activeCategory || !activeNeighborhood) return [];
+        return grouped[activeCategory]?.[activeNeighborhood] || [];
+    }, [activeCategory, activeNeighborhood, grouped]);
 
     if (sortedCategories.length === 0 && allCities.length === 0) return null;
 
