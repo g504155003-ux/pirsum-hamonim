@@ -7,6 +7,8 @@ import { ChevronLeft, Building2, Plus } from 'lucide-react';
 export default function CategoryCityLinks() {
     const [pages, setPages] = useState([]);
     const [businesses, setBusinesses] = useState([]);
+    const [allCities, setAllCities] = useState([]);
+    const [allCategories, setAllCategories] = useState([]);
     const [activeCategory, setActiveCategory] = useState(null);
     const [activeCity, setActiveCity] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -17,9 +19,13 @@ export default function CategoryCityLinks() {
         Promise.all([
             base44.entities.CategoryCityPage.list(undefined, 500),
             base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        ]).then(([pagesData, bizData]) => {
+            base44.entities.City.list(undefined, 500),
+            base44.entities.Category.list(undefined, 500),
+        ]).then(([pagesData, bizData, citiesData, catsData]) => {
             setPages(pagesData || []);
             setBusinesses(bizData || []);
+            setAllCities(citiesData || []);
+            setAllCategories(catsData || []);
         }).catch(console.error);
     }, []);
 
