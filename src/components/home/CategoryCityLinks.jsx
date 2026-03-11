@@ -74,6 +74,7 @@ export default function CategoryCityLinks() {
     const [allCategories, setAllCategories] = useState([]);
     const [activeCategory, setActiveCategory] = useState(null);
     const [activeCity, setActiveCity] = useState(null);
+    const [activeNeighborhood, setActiveNeighborhood] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
 
     const menuRef = useRef(null);
