@@ -346,6 +346,16 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             }));
 
             const remaining = MINIMUM_RECIPIENTS - allEmails.length;
+
+            // שמירת המיילים התקינים ל-pending_recipients_to_send + עדכון current_month_recipients_count
+            await updateBusinessRecipients({
+                businessId: business.id,
+                updateData: {
+                    pending_recipients_to_send: allEmails,
+                    current_month_recipients_count: allEmails.length,
+                    invalid_emails_history: allInvalidEmails
+                }
+            });
             
             // הצגת דיאלוג התקדמות - מיד לאחר חישוב הנתונים
             setProgressDialogData({
