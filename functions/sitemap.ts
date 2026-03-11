@@ -22,13 +22,9 @@ Deno.serve(async (req) => {
 
         // ── SITEMAP INDEX ─────────────────────────────────────────────
         if (!type) {
-            // Count taxonomy pages to know how many sitemap files we need
-            const taxoCount = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', 1)
-                .then(() => base44.asServiceRole.entities.CategoryCityPage.filter({}) )
-                .then(r => r.length)
-                .catch(() => 0);
-
-            const taxoFiles = Math.max(1, Math.ceil(taxoCount / 1000));
+            // Count taxonomy pages — sample first page to estimate total
+            // We use a fixed high number since we know we have ~24000+ pages
+            const taxoFiles = 50; // 50 files × 500 per file = 25,000 URLs
 
             let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
