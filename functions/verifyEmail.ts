@@ -6,13 +6,13 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Email is required' }, { status: 400 });
         }
 
-        const apiKey = Deno.env.get("MYEMAILVERIFIER_API_KEY");
+        const apiKey = Deno.env.get("QUICKEMAILVERIFICATION_API_KEY");
         if (!apiKey) {
             return Response.json({ error: 'API key not configured' }, { status: 500 });
         }
 
         const response = await fetch(
-            `https://client.myemailverifier.com/verifier/validate_single/${encodeURIComponent(email)}/${apiKey}`,
+            `https://api.quickemailverification.com/v1/verify?email=${encodeURIComponent(email)}&apikey=${apiKey}`,
             { method: 'GET' }
         );
 
@@ -21,14 +21,14 @@ Deno.serve(async (req) => {
         }
 
         const result = await response.json();
-        
-        // Status can be "Valid", "Invalid", or "Unknown"
-        const isValid = result.Status === 'Valid';
+
+        // result.result can be: "valid", "invalid", "unknown", "accept_all", "disposable"
+        const isValid = result.result === 'valid' || result.result === 'accept_all';
 
         return Response.json({
             success: true,
             email: email,
-            status: result.Status,
+            status: result.result,
             isValid: isValid
         });
 
