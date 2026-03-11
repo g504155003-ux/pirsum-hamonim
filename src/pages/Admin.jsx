@@ -431,6 +431,21 @@ function AdminBusinessList({
                                             )}
                                         </div>
                                         
+                                        {business.invalid_emails_history && business.invalid_emails_history.length > 0 && (
+                                            <div className="mt-3">
+                                                <h4 className="font-semibold text-red-700 mb-2">
+                                                    ❌ כתובות מייל שנכשלו ({business.invalid_emails_history.length})
+                                                </h4>
+                                                <div className="space-y-1">
+                                                    {business.invalid_emails_history.map((email, idx) => (
+                                                        <div key={idx} className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-sm text-red-700 font-mono" style={{ direction: 'ltr', textAlign: 'left' }}>
+                                                            {email}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+
                                         {business.has_pending_changes && business.pending_changes && (
                                             <div className="mt-3">
                                                 <Button 
