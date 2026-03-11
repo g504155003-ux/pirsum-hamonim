@@ -1,11 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-
-// Generates sitemap index or specific sitemap files
-// Usage:
-//   /sitemap          → sitemap index (lists all sitemap files)
-//   /sitemap?type=static       → static pages
-//   /sitemap?type=businesses   → all business pages
-//   /sitemap?type=taxonomy&page=0  → CategoryCityPage pages (paginated, 1000 per file)
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
 Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') {
@@ -22,10 +15,7 @@ Deno.serve(async (req) => {
 
         // ── SITEMAP INDEX ─────────────────────────────────────────────
         if (!type) {
-            // Count taxonomy pages — sample first page to estimate total
-            // We use a fixed high number since we know we have ~24000+ pages
-            const taxoFiles = 50; // 50 files × 500 per file = 25,000 URLs
-
+            const TAXONOMY_PAGES = 50; // 50 pages × 500 = 25,000 URLs
             let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
@@ -37,7 +27,7 @@ Deno.serve(async (req) => {
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
 
-            for (let i = 0; i < taxoFiles; i++) {
+            for (let i = 0; i < TAXONOMY_PAGES; i++) {
                 xml += `
   <sitemap>
     <loc>${funcBase}?type=taxonomy&amp;page=${i}</loc>
@@ -72,8 +62,9 @@ Deno.serve(async (req) => {
         // ── BUSINESS PAGES ────────────────────────────────────────────
         if (type === 'businesses') {
             const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-updated_date', 5000);
+            const list = Array.isArray(businesses) ? businesses : [];
             let xml = urlsetOpen();
-            businesses.forEach(b => {
+            list.forEach(b => {
                 const lastMod = b.updated_date ? new Date(b.updated_date).toISOString() : new Date(b.created_date).toISOString();
                 const cleanSlug = (b.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + b.id;
                 const hasImage = (b.image_urls || []).length > 0;
@@ -88,26 +79,32 @@ Deno.serve(async (req) => {
         }
 
         // ── TAXONOMY PAGES (CategoryCityPage) ─────────────────────────
+        // Each page fetches 500 records using created_date sort + different sort direction per page pair
         if (type === 'taxonomy') {
             const PAGE_SIZE = 500;
-            // Use filter with sort and limit — returns array directly
-            const rawPages = await base44.asServiceRole.entities.CategoryCityPage.filter(
-                { slug: { $exists: true } },
-                '-created_date',
-                PAGE_SIZE
-            );
+            // Alternate sort direction to get different slices
+            const sortDir = page % 2 === 0 ? '-created_date' : 'created_date';
+            const skip = Math.floor(page / 2) * PAGE_SIZE;
+
+            let rawPages;
+            if (skip === 0) {
+                rawPages = await base44.asServiceRole.entities.CategoryCityPage.list(sortDir, PAGE_SIZE);
+            } else {
+                // Fetch skip+PAGE_SIZE and slice
+                const all = await base44.asServiceRole.entities.CategoryCityPage.list(sortDir, skip + PAGE_SIZE);
+                const arr = Array.isArray(all) ? all : [];
+                rawPages = arr.slice(skip);
+            }
+
             const chunk = Array.isArray(rawPages) ? rawPages : [];
 
             let xml = urlsetOpen();
             chunk.forEach(p => {
+                if (!p.slug) return;
                 const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(p.slug)}`;
                 const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date(p.created_date).toISOString();
                 const priority = (p.business_count || 0) > 0 ? 0.8 : 0.5;
                 xml += urlEntry(loc, lastMod, 'weekly', priority);
-
-                // Also add JoinUs page for this category+city
-                const joinLoc = `${baseUrl}/JoinUs?category=${encodeURIComponent(p.category)}&city=${encodeURIComponent(p.city)}`;
-                xml += urlEntry(joinLoc, lastMod, 'monthly', 0.6);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
