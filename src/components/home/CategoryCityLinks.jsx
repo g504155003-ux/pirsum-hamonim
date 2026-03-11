@@ -199,7 +199,7 @@ export default function CategoryCityLinks() {
                     <div
                         className="absolute top-full mt-2 right-0 flex shadow-2xl rounded-2xl border border-slate-100 bg-white overflow-hidden z-50"
                         style={{ minWidth: '180px' }}
-                        onMouseLeave={() => { setIsOpen(false); setActiveCategory(null); setActiveCity(null); }}
+                        onMouseLeave={() => { setIsOpen(false); setActiveCategory(null); setActiveCity(null); setActiveNeighborhood(null); }}
                     >
                         {/* Column 1: Categories */}
                         <div className="w-48 border-l border-slate-100 overflow-y-auto max-h-80 py-2">
