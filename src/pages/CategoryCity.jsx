@@ -287,7 +287,7 @@ export default function CategoryCity() {
                     <section className="bg-white rounded-2xl p-8 text-center border border-slate-100">
                         <Building2 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
                         <h2 className="text-xl font-bold text-slate-800 mb-2">עדיין אין עסקים בתחום זה</h2>
-                        <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{pageData.city}</p>
+                        <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{parentCity || pageData.city}{parentCity ? ` – שכונת ${pageData.city}` : ''}</p>
                     </section>
                 )}
 
