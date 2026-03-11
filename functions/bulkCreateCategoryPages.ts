@@ -119,15 +119,14 @@ Deno.serve(async (req) => {
         let skipped = 0;
         const errors = [];
 
+        // בנה רשימה של מה צריך ליצור
+        const toCreate = [];
         for (const { category, city } of batch) {
             const slug = makeSlug(category, city);
             if (existingSlugs.has(slug)) {
                 skipped++;
-                continue;
-            }
-
-            try {
-                await base44.asServiceRole.entities.CategoryCityPage.create({
+            } else {
+                toCreate.push({
                     category,
                     city,
                     slug,
@@ -145,14 +144,21 @@ Deno.serve(async (req) => {
                     business_count: 0,
                     is_generated: false
                 });
-                created++;
-                existingSlugs.add(slug); // prevent duplicates within batch
-            } catch (err) {
-                errors.push(`${category}-${city}: ${err.message}`);
+                existingSlugs.add(slug);
             }
+        }
 
-            // קצת עיכוב בין יצירות
-            await new Promise(r => setTimeout(r, 100));
+        // שלח ב-bulkCreate בחתיכות של 50
+        const CHUNK = 50;
+        for (let i = 0; i < toCreate.length; i += CHUNK) {
+            const chunk = toCreate.slice(i, i + CHUNK);
+            try {
+                await base44.asServiceRole.entities.CategoryCityPage.bulkCreate(chunk);
+                created += chunk.length;
+            } catch (err) {
+                errors.push(`chunk ${i}: ${err.message}`);
+            }
+            await new Promise(r => setTimeout(r, 500));
         }
 
         const nextOffset = offset + batchSize;
