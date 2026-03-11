@@ -310,7 +310,7 @@ export default function CategoryCity() {
                                 {pageData.business_join_headline || (businesses.length === 0 ? `היה הראשון ב${pageData.category} ב${pageData.city}!` : pageData.join_cta_text)}
                             </h2>
                             <p className="text-slate-300 mb-6 leading-relaxed">
-                                {pageData.business_join_subtext || `הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${pageData.city}`}
+                                {pageData.business_join_subtext || `הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך ב${parentCity || pageData.city}${parentCity ? ` – שכונת ${pageData.city}` : ''}`}
                             </p>
                             {pageData.business_join_benefits && pageData.business_join_benefits.length > 0 && (
                                 <ul className="space-y-2 mb-6 text-right">
