@@ -12,7 +12,63 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
 
             <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
 
-                {/* מסלול 1 - פרמיום */}
+                {/* מסלול קהילתי - ימין */}
+                <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                            ✨ מומלץ
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 mb-4">
+                        <div className="bg-teal-100 p-2 rounded-lg">
+                            <Mail className="w-5 h-5 text-teal-600" />
+                        </div>
+                        <h3 className="text-lg font-black text-teal-900">מסלול קהילתי</h3>
+                    </div>
+
+                    <p className="text-sm text-slate-600 mb-3 leading-relaxed">
+                        הרעיון פשוט: אתה מכניס כתובות מייל של אנשים שאתה מכיר — חברים, משפחה, קולגות — ומערכת האתר שולחת בשמך מייל מקצועי ומעוצב לכל אחד מהם. בשלב הבא תוכל לראות תצוגה מקדימה של המייל לפני שישלח. כל חודש נדרשת לשלוח לפחות 7 מיילים כדי שהעסק ימשיך להופיע.
+                    </p>
+
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
+                        <p className="text-xs font-bold text-amber-800 mb-1">🎁 200 העסקים הראשונים</p>
+                        <p className="text-xs text-amber-700">
+                            ההצטרפות חינם למשך <strong>2 חודשים</strong> — ללא התחייבות להמשיך!
+                        </p>
+                    </div>
+
+                    <div className="space-y-2 mb-5">
+                        {['שליחת לפחות 7 מיילים בחודש', 'המיילים נשלחים דרך מערכת האתר', 'תצוגה מקדימה לפני שליחה'].map(f => (
+                            <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
+                                <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                                <span>{f}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="border-t border-teal-100 pt-4 mb-5">
+                        <div className="flex items-baseline gap-1 mb-1">
+                            <span className="text-2xl font-black text-teal-700">חינם</span>
+                            <span className="text-teal-600 text-sm">לחודשיים הראשונים</span>
+                        </div>
+                        <div className="text-sm text-slate-500">
+                            לאחר מכן: <strong className="text-slate-700">19 ₪/חודש</strong> או{' '}
+                            <strong className="text-slate-700">228 ₪ לשנה</strong>
+                            <span className="line-through text-slate-300 mr-1">במקום 558 ₪</span>
+                        </div>
+                    </div>
+
+                    <Button
+                        onClick={() => onSelectPlan('community')}
+                        className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl h-11 font-bold text-base"
+                    >
+                        בחר מסלול זה
+                        <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
+                    </Button>
+                </div>
+
+                {/* מסלול פרמיום - שמאל */}
                 <div className="relative border-2 border-slate-200 rounded-2xl p-6 bg-white opacity-70 select-none">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="bg-slate-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
