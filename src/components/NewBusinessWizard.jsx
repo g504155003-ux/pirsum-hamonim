@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail } from 'lucide-react';
+import PlanSelectionStep from './PlanSelectionStep';
 import { Textarea } from '@/components/ui/textarea';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import {
