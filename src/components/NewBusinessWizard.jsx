@@ -431,6 +431,20 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             />
                         )}
                         {step === 2 && (
+                            <PlanSelectionStep
+                                onSelectPlan={(plan) => {
+                                    if (plan === 'community') {
+                                        setStep(3);
+                                        window.scrollTo(0, 0);
+                                    }
+                                }}
+                                onBack={() => {
+                                    setStep(1);
+                                    window.scrollTo(0, 0);
+                                }}
+                            />
+                        )}
+                        {step === 3 && (
                             <div>
                                 <div className="bg-gradient-to-br from-indigo-50 to-white border border-indigo-100 rounded-2xl p-6 md:p-8 mb-8 shadow-sm">
                                     <h3 className="text-xl font-bold text-indigo-900 mb-4 flex items-center gap-3">
