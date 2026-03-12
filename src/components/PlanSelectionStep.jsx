@@ -113,61 +113,6 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
                     </Button>
                 </div>
 
-                {/* מסלול 2 - קהילתי */}
-                <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg">
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                            ✨ מומלץ
-                        </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-4">
-                        <div className="bg-teal-100 p-2 rounded-lg">
-                            <Mail className="w-5 h-5 text-teal-600" />
-                        </div>
-                        <h3 className="text-lg font-black text-teal-900">מסלול קהילתי</h3>
-                    </div>
-
-                    <p className="text-sm text-slate-600 mb-3 leading-relaxed">
-                        הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — ומבקש מהם להעביר את המייל הלאה. כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. כל חודש נדרשת לשלוח לפחות 7 מיילים כדי שהעסק ימשיך להופיע.
-                    </p>
-
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-                        <p className="text-xs font-bold text-amber-800 mb-1">🎁 200 העסקים הראשונים</p>
-                        <p className="text-xs text-amber-700">
-                            ההצטרפות חינם למשך <strong>2 חודשים</strong> — ללא התחייבות להמשיך!
-                        </p>
-                    </div>
-
-                    <div className="space-y-2 mb-5">
-                        {['שליחת לפחות 7 מיילים בחודש', 'פרסום בכוח הקהילה', 'אמינות גבוהה דרך המלצות אישיות'].map(f => (
-                            <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
-                                <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
-                                <span>{f}</span>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="border-t border-teal-100 pt-4 mb-5">
-                        <div className="flex items-baseline gap-1 mb-1">
-                            <span className="text-2xl font-black text-teal-700">חינם</span>
-                            <span className="text-teal-600 text-sm">לחודשיים הראשונים</span>
-                        </div>
-                        <div className="text-sm text-slate-500">
-                            לאחר מכן: <strong className="text-slate-700">19 ₪/חודש</strong> או{' '}
-                            <strong className="text-slate-700">228 ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 558 ₪</span>
-                        </div>
-                    </div>
-
-                    <Button
-                        onClick={() => onSelectPlan('community')}
-                        className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl h-11 font-bold text-base"
-                    >
-                        בחר מסלול זה
-                        <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
-                    </Button>
-                </div>
             </div>
 
             <div className="text-center mt-6">
