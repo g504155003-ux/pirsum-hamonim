@@ -78,7 +78,7 @@ export default function AgentSearchPage() {
             </div>
 
             <Card className="flex flex-col overflow-hidden shadow-lg border-slate-200 bg-white/50 backdrop-blur-sm">
-                <ScrollArea className="p-4 md:p-6" style={{ minHeight: '300px', height: `${Math.min(75, 30 + messages.length * 8)}vh` }} dir="rtl">
+                <div className="p-4 md:p-6 overflow-y-auto" style={{ minHeight: '300px', maxHeight: '70vh' }} dir="rtl">
                     <div className="space-y-6">
                         {messages.map((msg, idx) => (
                             <motion.div 
@@ -96,7 +96,7 @@ export default function AgentSearchPage() {
                                 </Avatar>
                                 
                                 <div className="flex flex-col gap-2 max-w-[85%] min-w-0 items-start">
-                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed break-words w-fit ${
+                                    <div className={`p-4 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed break-words w-full ${
                                         msg.role === 'user' 
                                             ? 'bg-slate-800 text-white rounded-tr-sm' 
                                             : 'bg-white border border-slate-100 text-slate-800 rounded-tr-sm'
