@@ -98,12 +98,12 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
 
                     <div className="border-t border-slate-100 pt-4 mb-5">
                         <div className="flex items-baseline gap-1 mb-1">
-                            <span className="text-3xl font-black text-slate-700">34</span>
+                            <span className="text-3xl font-black text-slate-700">29</span>
                             <span className="text-slate-500">₪/חודש</span>
                         </div>
                         <div className="text-sm text-slate-400">
-                            או <strong className="text-slate-600">340 ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 739 ₪</span>
+                            או <strong className="text-slate-600">290 ₪ לשנה</strong>
+                            <span className="line-through text-slate-300 mr-1">במקום 438 ₪</span>
                         </div>
                     </div>
 
