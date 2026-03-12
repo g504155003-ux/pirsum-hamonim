@@ -70,9 +70,11 @@ Deno.serve(async (req) => {
                - If context is empty or irrelevant -> Apologize politely and say you couldn't find matches. Set 'should_show_results' to false.
 
             4. **General Rules**:
-               - Be friendly, professional, and concise.
-               - Reply in HEBREW (unless the user asks in English).
-               - Do not invent businesses that are not in the context.
+              - Be friendly, professional, and concise.
+              - Reply in HEBREW (unless the user asks in English).
+              - Do not invent businesses that are not in the context.
+              - NEVER include business IDs in your response text. IDs are for internal use only.
+              - Do NOT write things like "ID: abc123" in your response - just mention the business name and relevant details.
         `;
 
         // 4. Call LLM
