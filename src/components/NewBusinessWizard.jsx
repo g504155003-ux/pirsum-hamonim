@@ -377,18 +377,18 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             </Dialog>
 
             <Card className="rounded-3xl shadow-sm border-slate-100 bg-white overflow-hidden mb-12">
-                {step === 2 && (
+                {step === 3 && (
                     <div className="p-6 pb-0">
                         <Button 
                             variant="link" 
                             onClick={() => {
-                                setStep(1);
+                                setStep(2);
                                 window.scrollTo(0, 0);
                             }} 
                             className="text-teal-600 hover:text-teal-700 p-0 font-medium"
                         >
                             <ArrowRight className="w-4 h-4 ml-2" />
-                            חזור לעריכת פרטי העסק
+                            חזור לבחירת מסלול
                         </Button>
                     </div>
                 )}
