@@ -85,7 +85,8 @@ Deno.serve(async (req) => {
                 properties: {
                     content: { type: "string", description: "The response message to the user" },
                     should_show_results: { type: "boolean", description: "True if you are recommending specific businesses, False if you are asking a clarifying question" },
-                    recommended_business_ids: { type: "array", items: { type: "string" }, description: "List of ALL business IDs from the context that are relevant - include ALL matches, not just a few" }
+                    recommended_business_ids: { type: "array", items: { type: "string" }, description: "List of ALL business IDs from the context that are relevant - include ALL matches, not just a few" },
+                    follow_up_suggestions: { type: "array", items: { type: "string" }, description: "2-3 short follow-up questions the user might want to ask next, in Hebrew. E.g. ['מה השעות שלהם?', 'יש כאלה גם בחיפה?']" }
                 },
                 required: ["content", "should_show_results"]
             }
