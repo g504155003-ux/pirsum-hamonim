@@ -23,8 +23,8 @@ Deno.serve(async (req) => {
         // 2. Format context from search results
         let businessesContext = "";
         if (searchResults.length > 0) {
-            businessesContext = "Found the following relevant businesses (showing top 15 out of " + searchResults.length + "):\n\n";
-            searchResults.slice(0, 15).forEach((b, i) => { // Increased to 15 for context
+            businessesContext = "Found the following relevant businesses (showing top 30 out of " + searchResults.length + "):\n\n";
+            searchResults.slice(0, 30).forEach((b, i) => {
                 businessesContext += `${i + 1}. **${b.name}**\n`;
                 businessesContext += `   Description: ${b.description || 'N/A'}\n`;
                 businessesContext += `   Categories: ${b.categories?.join(', ') || 'N/A'}\n`;
