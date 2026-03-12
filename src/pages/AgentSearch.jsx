@@ -77,7 +77,7 @@ export default function AgentSearchPage() {
             </div>
 
             <Card className="flex flex-col overflow-hidden shadow-lg border-slate-200 bg-white/50 backdrop-blur-sm">
-                <div className="p-4 md:p-6 overflow-y-auto" style={{ minHeight: '300px', maxHeight: '70vh' }} dir="rtl">
+                <div className="p-4 md:p-6 overflow-y-auto" style={{ minHeight: '200px', maxHeight: '70vh' }} dir="rtl">
                     <div className="space-y-6">
                         {messages.map((msg, idx) => (
                             <motion.div 
