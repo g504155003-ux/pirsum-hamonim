@@ -115,7 +115,8 @@ Deno.serve(async (req) => {
         return Response.json({ 
             role: "assistant", 
             content: llmRes.content,
-            related_businesses: relatedBusinesses
+            related_businesses: relatedBusinesses,
+            follow_up_suggestions: llmRes.follow_up_suggestions || []
         });
 
     } catch (error) {
