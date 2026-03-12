@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
         return Response.json({ 
             role: "assistant", 
             content: llmRes.content,
-            related_businesses: llmRes.should_show_results ? searchResults : []
+            related_businesses: llmRes.should_show_results ? searchResults.slice(0, 30) : []
         });
 
     } catch (error) {
