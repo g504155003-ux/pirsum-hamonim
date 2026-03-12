@@ -139,7 +139,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
-            setStep(2);
+            setStep(2);  // → plan selection
             window.scrollTo(0, 0);
         } catch (err) {
             setError('שגיאה בשמירת פרטי העסק. אנא נסה שוב.');
