@@ -82,17 +82,37 @@ Deno.serve(async (req) => {
                 type: "object",
                 properties: {
                     content: { type: "string", description: "The response message to the user" },
-                    should_show_results: { type: "boolean", description: "True if you are recommending specific businesses, False if you are asking a clarifying question" }
+                    should_show_results: { type: "boolean", description: "True if you are recommending specific businesses, False if you are asking a clarifying question" },
+                    recommended_business_ids: { type: "array", items: { type: "string" }, description: "List of ALL business IDs from the context that are relevant - include ALL matches, not just a few" }
                 },
                 required: ["content", "should_show_results"]
             }
         });
 
+        // 5. Filter businesses based on LLM's chosen IDs (or return all results if no IDs provided)
+        let relatedBusinesses = [];
+        if (llmRes.should_show_results) {
+            if (llmRes.recommended_business_ids && llmRes.recommended_business_ids.length > 0) {
+                const businessMap = new Map(searchResults.map(b => [b.id, b]));
+                relatedBusinesses = llmRes.recommended_business_ids
+                    .map(id => businessMap.get(id))
+                    .filter(Boolean);
+                // If LLM returned less than what's in search results, supplement with all results
+                if (relatedBusinesses.length < searchResults.length) {
+                    const chosenIds = new Set(relatedBusinesses.map(b => b.id));
+                    const remaining = searchResults.filter(b => !chosenIds.has(b.id));
+                    relatedBusinesses = [...relatedBusinesses, ...remaining];
+                }
+            } else {
+                relatedBusinesses = searchResults;
+            }
+        }
+
         // 5. Return response
         return Response.json({ 
             role: "assistant", 
             content: llmRes.content,
-            related_businesses: llmRes.should_show_results ? searchResults.slice(0, 30) : []
+            related_businesses: relatedBusinesses
         });
 
     } catch (error) {
