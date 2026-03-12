@@ -37,37 +37,42 @@ Deno.serve(async (req) => {
         }
 
         // 3. Construct Prompt
-        // We'll include the conversation history in a simplified format
-        const historyText = messages.slice(-6, -1).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
+        // Include full conversation history so the LLM has full context
+        const historyText = messages.slice(-8, -1).map(m => `${m.role === 'user' ? 'משתמש' : 'עוזר'}: ${m.content}`).join('\n');
 
         const prompt = `
             You are a helpful and knowledgeable AI assistant for "Pirsum Hamonim" - a business directory in the Orthodox Jewish community in Israel.
             
-            Current User Question: "${lastUserMessage}"
-            
-            CONTEXT FROM DATABASE (Search Results):
-            ${businessesContext}
-            
-            PREVIOUS CONVERSATION:
+            PREVIOUS CONVERSATION HISTORY:
             ${historyText}
+            
+            Current User Message: "${lastUserMessage}"
+            
+            CONTEXT FROM DATABASE (Search Results based on full conversation):
+            ${businessesContext}
             
             INSTRUCTIONS (Follow these steps in order):
             
-            1. **CRITICAL FIRST STEP - AMBIGUITY CHECK**: 
-               - Does the user's request lack a LOCATION or SPECIFIC SERVICE details? (e.g., User says just "plumber", "food", "lawyer", "I need a job").
-               - OR is the request too broad to give a good recommendation?
-               - IF YES: You **MUST** ask a clarifying question (e.g., "In which city?", "What kind of food?", "For what type of case?"). 
-               - **IN THIS CASE, YOU MUST SET 'should_show_results' TO FALSE.** Do NOT show the context results even if they exist.
+            1. **READ THE FULL CONVERSATION HISTORY FIRST** - Always consider what was said in previous messages.
+               - If the user previously mentioned a service/category and now gives a location, combine them.
+               - If the user previously mentioned a location and now gives a service, combine them.
+               - NEVER forget previous context from the conversation.
+            
+            2. **AMBIGUITY CHECK**: 
+               - After reading the full conversation, do you have BOTH a service/category AND a location?
+               - If BOTH are known (from any point in the conversation) -> proceed to show results.
+               - If STILL missing a key detail -> ask ONE specific clarifying question about what's missing.
+               - **SET 'should_show_results' TO FALSE only if still missing essential info.**
 
-            2. **ONLY** if the request is specific (contains Category AND Location/Detail), proceed to use the "CONTEXT FROM DATABASE":
-               - If the context contains relevant businesses -> Recommend them explicitly. Mention their names and why they fit. Set 'should_show_results' to true.
-               - If the context is empty or irrelevant -> Apologize politely and say you couldn't find matches for that specific request. Set 'should_show_results' to false.
+            3. **Show Results**:
+               - If you have enough context -> Use the "CONTEXT FROM DATABASE" to recommend specific businesses.
+               - Mention their names and why they fit. Set 'should_show_results' to true.
+               - If context is empty or irrelevant -> Apologize politely and say you couldn't find matches. Set 'should_show_results' to false.
 
-            3. **General Rules**:
+            4. **General Rules**:
                - Be friendly, professional, and concise.
                - Reply in HEBREW (unless the user asks in English).
                - Do not invent businesses that are not in the context.
-               - If the user asks for a specific service (e.g. "ad design"), prioritize businesses that offer exactly that service.
         `;
 
         // 4. Call LLM
