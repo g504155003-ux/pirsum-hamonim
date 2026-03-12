@@ -154,7 +154,7 @@ export default function AgentSearchPage() {
                         )}
                         <div ref={scrollRef} />
                     </div>
-                </ScrollArea>
+                </div>
 
                 <div className="p-4 bg-slate-50 border-t border-slate-200">
                     <div className="flex gap-2 relative">
