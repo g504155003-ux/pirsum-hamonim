@@ -11,9 +11,13 @@ Deno.serve(async (req) => {
 
         const lastUserMessage = messages[messages.length - 1].content;
 
-        // 1. Search for relevant businesses using smartSearch
-        // We invoke the existing function internally
-        const searchResponse = await base44.functions.invoke('smartSearch', { query: lastUserMessage });
+        // Build a combined search query from the last few messages to preserve context
+        const recentMessages = messages.slice(-6);
+        const userMessages = recentMessages.filter(m => m.role === 'user').map(m => m.content);
+        const combinedQuery = userMessages.join(' ');
+
+        // 1. Search for relevant businesses using smartSearch (using combined context)
+        const searchResponse = await base44.functions.invoke('smartSearch', { query: combinedQuery });
         const searchResults = searchResponse.data?.results || [];
 
         // 2. Format context from search results
