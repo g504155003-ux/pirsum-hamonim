@@ -529,13 +529,13 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 <Button 
                                     variant="ghost" 
                                     onClick={() => {
-                                        setStep(1);
+                                        setStep(2);
                                         window.scrollTo(0, 0);
                                     }} 
                                     className="mt-6 text-slate-500 hover:text-slate-700 w-full"
                                 >
                                     <ArrowRight className="w-4 h-4 ml-2" />
-                                    חזור לעריכת פרטי העסק
+                                    חזור לבחירת מסלול
                                 </Button>
                             </div>
                         )}
