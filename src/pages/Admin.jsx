@@ -917,8 +917,23 @@ export default function AdminPage() {
                 type: 'gift'
             }));
 
+            // בדיקה אם החודש הנוכחי פג — אם כן, מאפסים את תאריך תחילת החודש
+            const existingStartDate = business.current_month_start_date;
+            let newStartDate = existingStartDate;
+            if (!existingStartDate) {
+                newStartDate = today;
+            } else {
+                const existingHistory = business.recipients_history || [];
+                const monthsEarned = Math.floor(existingHistory.length / 7);
+                const existingMonthEnd = addDays(new Date(existingStartDate), monthsEarned * 30);
+                if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
+                    newStartDate = today;
+                }
+            }
+
             await base44.entities.Business.update(business.id, {
                 is_active: true,
+                current_month_start_date: newStartDate,
                 recipients_history: [...currentHistory, ...giftEntries],
                 last_warning_sent_date: null,
                 last_warning_type: null
