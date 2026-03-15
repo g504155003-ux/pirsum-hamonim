@@ -926,9 +926,11 @@ export default function AdminPage() {
             if (!existingStartDate) {
                 newStartDate = today;
             } else {
-                const existingHistory = business.recipients_history || [];
-                const monthsEarned = Math.floor(existingHistory.length / 7);
-                const existingMonthEnd = addDays(new Date(existingStartDate), monthsEarned * 30);
+                const monthStartDate = new Date(existingStartDate);
+                // סופרים רק רשומות מאז תאריך תחילת החודש הנוכחי (עקבי עם getBusinessStatus)
+                const historyFromStart = (business.recipients_history || []).filter(r => r.sent_date && new Date(r.sent_date) >= monthStartDate);
+                const monthsEarned = Math.floor(historyFromStart.length / 7);
+                const existingMonthEnd = addDays(monthStartDate, monthsEarned * 30);
                 if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
                     newStartDate = today;
                 }
