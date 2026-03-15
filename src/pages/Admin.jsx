@@ -162,10 +162,13 @@ function AdminBusinessList({
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
         const monthStart = new Date(business.current_month_start_date);
-        // כל 7 מיילים = חודש פרסום. אם יש recipients_history - נשתמש בו, אחרת נשתמש ב-total_recipients_sent
-        const historyCount = business.recipients_history?.length || 0;
-        const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-        const monthsEarned = Math.floor(totalSentValid / 7);
+        // סופרים רק רשומות שנוצרו מאז תאריך תחילת החודש הנוכחי
+        const historyFromStart = (business.recipients_history || []).filter(r => {
+            if (!r.sent_date) return false;
+            return new Date(r.sent_date) >= monthStart;
+        });
+        const countFromStart = historyFromStart.length;
+        const monthsEarned = Math.floor(countFromStart / 7);
         const totalDays = (monthsEarned * 30) + 1;
         const monthEnd = addDays(monthStart, totalDays);
         const daysRemaining = differenceInDays(monthEnd, new Date());
