@@ -1037,24 +1037,23 @@ export default function AdminPage() {
                 updateData.current_month_start_date = new Date().toISOString().split('T')[0];
             }
             
-            if (newCount >= 7 && !business.is_active) {
-                updateData.is_active = true;
-                updateData.current_month_start_date = new Date().toISOString().split('T')[0];
-                updateData.last_warning_sent_date = null;
-                updateData.last_warning_type = null;
-            }
-            
-            if (business.is_active && newCount >= 7 && business.current_month_start_date) {
-                const monthStart = new Date(business.current_month_start_date);
-                const savedRecipients = business.saved_recipients_for_next_month || 0;
-                const earnedExtraDays = newCount >= 7 ? 30 : 0;
-                const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-                const monthEnd = addDays(monthStart, 30 + extraDays);
-                const daysRemaining = differenceInDays(monthEnd, new Date());
-                if (daysRemaining <= 0) {
-                    updateData.current_month_start_date = new Date().toISOString().split('T')[0];
+            if (newCount >= 7) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const shouldResetDate = !business.is_active || (() => {
+                    // בדיקה אם החודש הנוכחי פג
+                    if (!business.current_month_start_date) return true;
+                    const monthsEarned = Math.floor((business.recipients_history?.length || 0) / 7);
+                    const monthEnd = addDays(new Date(business.current_month_start_date), monthsEarned * 30);
+                    return differenceInDays(monthEnd, new Date()) <= 0;
+                })();
+
+                if (shouldResetDate) {
+                    updateData.current_month_start_date = todayStr;
                     updateData.last_warning_sent_date = null;
                     updateData.last_warning_type = null;
+                }
+                if (!business.is_active) {
+                    updateData.is_active = true;
                 }
             }
             
