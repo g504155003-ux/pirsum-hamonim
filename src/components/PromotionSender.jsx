@@ -649,9 +649,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const getMonthEndDate = () => {
         if (!business?.current_month_start_date) return null;
         const startDate = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
-        return addDays(startDate, 30 + extraDays);
+        // סופרים רק רשומות מאז תאריך תחילת החודש הנוכחי - עקבי עם לוח הניהול
+        const historyFromStart = (business.recipients_history || []).filter(r => 
+            r.sent_date && new Date(r.sent_date) >= startDate
+        );
+        const monthsEarned = Math.floor(historyFromStart.length / 7);
+        return addDays(startDate, (monthsEarned * 30) + 1);
     };
 
     const getDaysRemaining = () => {
