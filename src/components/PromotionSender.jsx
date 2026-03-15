@@ -589,8 +589,18 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 updateData.promotion_choice_locked = true;
             }
 
-            if (!businessToUpdate.current_month_start_date) {
+            // אם תאריך תחילת החודש לא קיים, או אם פג תוקפו (חודש חדש) — נאפס לתאריך היום
+            const existingStartDate = businessToUpdate.current_month_start_date;
+            if (!existingStartDate) {
                 updateData.current_month_start_date = today;
+            } else {
+                // בדיקה אם החודש הקיים כבר פג — אם כן, זה חודש חדש ויש לאפס
+                const existingHistory = businessToUpdate.recipients_history || [];
+                const monthsEarned = Math.floor(existingHistory.length / 7);
+                const existingMonthEnd = addDays(new Date(existingStartDate), monthsEarned * 30);
+                if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
+                    updateData.current_month_start_date = today;
+                }
             }
 
             const result = await updateBusinessRecipients({
