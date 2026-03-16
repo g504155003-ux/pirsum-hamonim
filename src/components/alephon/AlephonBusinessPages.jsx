@@ -1,6 +1,6 @@
 import React from 'react';
 import AlephonPageHeader from './AlephonPageHeader';
-import AlephonBusinessHalf from './AlephonBusinessHalf';
+import AlephonBusinessCard from './AlephonBusinessCard';
 
 export default function AlephonBusinessPages({ businessPages }) {
     return (
@@ -35,18 +35,11 @@ export default function AlephonBusinessPages({ businessPages }) {
                             categoryLabel={categoryLabel}
                         />
 
-                        {/* Top half */}
-                        <div className="flex-1 flex flex-col relative z-10">
-                            <div className="flex-1 border-b-2 border-dashed border-slate-300">
-                                {page.top && <AlephonBusinessHalf business={page.top} />}
-                            </div>
-                            {/* Bottom half */}
-                            <div className="flex-1">
-                                {page.bottom
-                                    ? <AlephonBusinessHalf business={page.bottom} />
-                                    : <div className="h-full flex items-center justify-center text-slate-200 text-sm italic">—</div>
-                                }
-                            </div>
+                        {/* 3 business cards */}
+                        <div className="flex-1 flex flex-col gap-4 px-8 py-5 relative z-10">
+                            {page.top && <AlephonBusinessCard business={page.top} />}
+                            {page.middle && <AlephonBusinessCard business={page.middle} />}
+                            {page.bottom && <AlephonBusinessCard business={page.bottom} />}
                         </div>
 
                         {/* Footer */}
