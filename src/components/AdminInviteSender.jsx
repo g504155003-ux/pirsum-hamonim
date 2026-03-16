@@ -220,7 +220,7 @@ export default function AdminInviteSender() {
                                     
                                     <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
                                         <p style="color: #92400e; font-size: 16px; margin: 0; font-weight: bold; text-align: center;">
-                                            🎁 100 העסקים הראשונים מקבלים 3 חודשים חינם!
+                                            🎁 200 העסקים הראשונים מקבלים 2 חודשים חינם!
                                         </p>
                                     </div>
                                     
