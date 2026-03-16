@@ -44,15 +44,16 @@ export default function Alephon() {
             });
     }, [activeBusinesses]);
 
-    // Build pages structure: each business gets half a page → 2 businesses per page
+    // Build pages structure: 3 businesses per page
     // Pages: 1=cover, 2=letter index, 3=category index, 4+ = businesses
     const businessPages = useMemo(() => {
         const pages = [];
-        for (let i = 0; i < validBusinesses.length; i += 2) {
+        for (let i = 0; i < validBusinesses.length; i += 3) {
             pages.push({
-                pageNumber: i / 2 + 4, // starts at page 4
+                pageNumber: Math.floor(i / 3) + 4, // starts at page 4
                 top: validBusinesses[i],
-                bottom: validBusinesses[i + 1] || null,
+                middle: validBusinesses[i + 1] || null,
+                bottom: validBusinesses[i + 2] || null,
                 category: validBusinesses[i].main_category || (validBusinesses[i].categories && validBusinesses[i].categories[0]) || ''
             });
         }
