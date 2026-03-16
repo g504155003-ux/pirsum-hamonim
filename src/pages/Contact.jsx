@@ -36,23 +36,23 @@ export default function ContactPage() {
                 </div>
             `;
 
-            // שליחה במקביל ל-2 המיילים
+            // שליחה במקביל ל-2 המיילים דרך Resend
             await Promise.all([
-                // שליחה דרך base44 למנהל
-                SendEmail({
+                sendEmailViaResend({
                     to: 'g504155003@gmail.com',
                     subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                    body: emailContent,
-                    from_name: 'טופס צור קשר (פרסום המונים)'
-                }).catch(err => console.error("Failed to send to manager via SendEmail:", err)),
+                    html: emailContent,
+                    from_name: 'טופס צור קשר (פרסום המונים)',
+                    raw_html: true
+                }).catch(err => console.error("Failed to send to gmail:", err)),
 
-                // שליחה דרך base44 למנהל (Info)
-                SendEmail({
+                sendEmailViaResend({
                     to: 'info@pirsum-hamonim.com',
                     subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                    body: emailContent,
-                    from_name: 'טופס צור קשר (פרסום המונים)'
-                }).catch(err => console.error("Failed to send to info via SendEmail:", err))
+                    html: emailContent,
+                    from_name: 'טופס צור קשר (פרסום המונים)',
+                    raw_html: true
+                }).catch(err => console.error("Failed to send to info:", err))
             ]);
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
