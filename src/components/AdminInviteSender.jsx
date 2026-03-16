@@ -260,8 +260,15 @@ export default function AdminInviteSender() {
                                         </p>
                                     </div>
                                     
+                                    <!-- הצטרף לעסקים -->
+                                    <div style="text-align: center; margin: 30px 0 10px 0;">
+                                        <p style="color: #0f766e; font-size: 18px; font-weight: bold; margin: 0;">
+                                            🤝 הצטרפו ל-${activeBusinessCount}+ עסקים שכבר מפרסמים בפרסום המונים!
+                                        </p>
+                                    </div>
+                                    
                                     <!-- כפתור הצטרפות -->
-                                    <div style="text-align: center; margin: 35px 0;">
+                                    <div style="text-align: center; margin: 20px 0 35px 0;">
                                         <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: 800; font-size: 20px; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4); transition: all 0.3s;">
                                             הצטרפו עכשיו בחינם! 🎉
                                         </a>
