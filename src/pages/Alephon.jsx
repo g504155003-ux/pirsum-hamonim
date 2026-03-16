@@ -12,11 +12,27 @@ export default function Alephon() {
         document.title = "האלפון של פרסום המונים";
     }, []);
 
-    const { data: activeBusinesses = [], isLoading } = useQuery({
+    const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinessesAlephon'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
         staleTime: 1000 * 60 * 5,
     });
+
+    const { data: allRecommendations = [], isLoading: isRecsLoading } = useQuery({
+        queryKey: ['approvedRecommendationsAlephon'],
+        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }),
+        staleTime: 1000 * 60 * 5,
+    });
+
+    const isLoading = isBusinessesLoading || isRecsLoading;
+
+    const recommendationCounts = useMemo(() => {
+        const counts = {};
+        (Array.isArray(allRecommendations) ? allRecommendations : []).forEach(rec => {
+            if (rec?.business_id) counts[rec.business_id] = (counts[rec.business_id] || 0) + 1;
+        });
+        return counts;
+    }, [allRecommendations]);
 
     const isBusinessActiveSubscription = (business) => {
         if (!business.is_active) return false;
