@@ -25,9 +25,9 @@ export default function AlephonBusinessHalf({ business, recommendationCount = 0 
         <div className="flex gap-0 p-0 h-full" style={{ minHeight: '130mm' }}>
 
             {/* Left: Large Image Block */}
-            <div className="flex-shrink-0 flex flex-col" style={{ width: '175px', padding: '10px 8px 10px 4px' }}>
+            <div className="flex-shrink-0 flex flex-col" style={{ width: '160px', padding: '12px 0 12px 12px' }}>
                 {mainImage ? (
-                    <div className="relative rounded-xl overflow-hidden border-2 border-slate-200 shadow-md" style={{ width: '163px', height: '163px' }}>
+                    <div className="relative rounded-xl overflow-hidden border-2 border-slate-200 shadow-md" style={{ width: '148px', height: '148px' }}>
                         <img
                             src={mainImage}
                             alt={business.name}
@@ -43,7 +43,7 @@ export default function AlephonBusinessHalf({ business, recommendationCount = 0 
                         )}
                     </div>
                 ) : (
-                    <div className="rounded-xl border-2 border-teal-200 bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center" style={{ width: '163px', height: '163px' }}>
+                    <div className="rounded-xl border-2 border-teal-200 bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center" style={{ width: '148px', height: '148px' }}>
                         <span style={{ fontSize: '48px' }}>🏢</span>
                     </div>
                 )}
@@ -61,7 +61,7 @@ export default function AlephonBusinessHalf({ business, recommendationCount = 0 
             <div className="flex-1 flex flex-col text-right pr-4 pl-3 py-3 border-r border-slate-100">
 
                 {/* Categories */}
-                <div className="flex flex-wrap gap-1 justify-start flex-row-reverse mb-1">
+                <div className="flex flex-wrap gap-1 justify-end mb-1">
                     {mainCategory && (
                         <span className="bg-teal-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
                             {mainCategory}
