@@ -2,7 +2,7 @@ import React from 'react';
 import AlephonPageHeader from './AlephonPageHeader';
 import AlephonBusinessHalf from './AlephonBusinessHalf';
 
-export default function AlephonBusinessPages({ businessPages, recommendationCounts = {} }) {
+export default function AlephonBusinessPages({ businessPages }) {
     return (
         <>
             {businessPages.map((page) => {
@@ -38,12 +38,12 @@ export default function AlephonBusinessPages({ businessPages, recommendationCoun
                         {/* Top half */}
                         <div className="flex-1 flex flex-col relative z-10">
                             <div className="flex-1 border-b-2 border-dashed border-slate-300">
-                                {page.top && <AlephonBusinessHalf business={page.top} recommendationCount={recommendationCounts[page.top.id] || 0} />}
+                                {page.top && <AlephonBusinessHalf business={page.top} />}
                             </div>
                             {/* Bottom half */}
                             <div className="flex-1">
                                 {page.bottom
-                                    ? <AlephonBusinessHalf business={page.bottom} recommendationCount={recommendationCounts[page.bottom.id] || 0} />
+                                    ? <AlephonBusinessHalf business={page.bottom} />
                                     : <div className="h-full flex items-center justify-center text-slate-200 text-sm italic">—</div>
                                 }
                             </div>
