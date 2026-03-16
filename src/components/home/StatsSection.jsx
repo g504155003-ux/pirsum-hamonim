@@ -1,8 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Users, Star, Building2, TrendingUp } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
+import { Link } from 'react-router-dom';
 
 const StatCard = ({ icon: Icon, value, label, delay }) => (
      <motion.div 
