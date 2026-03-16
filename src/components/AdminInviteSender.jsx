@@ -246,7 +246,7 @@ export default function AdminInviteSender() {
                                             </div>
                                             <div style="display: flex; align-items: start; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
                                                 <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🔍</span>
-                                                <span><strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי (יהיה זמין בתקופה הקרובה)</span>
+                                                <span><strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי </span>
                                             </div>
                                         </div>
                                     </div>
