@@ -5,7 +5,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Loader2, Mail, Send, CheckCircle2, ArrowRight, MapPin, Phone } from 'lucide-react';
-import { SendEmail } from '@/integrations/Core';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { motion } from 'framer-motion';
 
