@@ -260,32 +260,6 @@ export default function AdminInviteSender() {
                                         </p>
                                     </div>
                                     
-                                    <!-- איך זה עובד -->
-                                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(15, 23, 42, 0.2); border-bottom: 4px solid #14b8a6;">
-                                        <h3 style="color: white; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">💡 איך זה עובד?</h3>
-                                        <div style="background: white; border-radius: 12px; padding: 20px;">
-                                            <ul style="color: #334155; padding-right: 20px; margin: 0; font-size: 16px; line-height: 2; list-style: none;">
-                                                <li style="margin-bottom: 15px; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
-                                                    <span>אתם מפרסמים את העסק שלכם באתר „פרסום המונים".</span>
-                                                </li>
-                                                <li style="margin-bottom: 15px; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
-                                                    <span>דרך מערכת האתר אתם שולחים פעם בחודש מייל פרסומי על העסק שלכם ועל המיזם ל־7 אנשי קשר.</span>
-                                                </li>
-                                                <li style="margin-bottom: 0; display: flex; align-items: start; gap: 12px;">
-                                                    <span style="color: #0d9488; font-size: 20px; flex-shrink: 0; font-weight: bold;">●</span>
-                                                    <span>כך נוצר מעגל מתמשך של בעלי עסקים שמפרסמים יחד זה את זה.</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 18px; margin-top: 20px;">
-                                            <p style="color: white; font-size: 15px; font-weight: bold; line-height: 1.8; margin: 0; text-align: center;">
-                                                השיטה הזו מאפשרת להגיע לקהלים חדשים, בלי תקציבי פרסום גבוהים, ומחזקת את הקהילה העסקית ונותני השירות לציבור החרדי.
-                                            </p>
-                                        </div>
-                                    </div>
-                                    
                                     <!-- כפתור הצטרפות -->
                                     <div style="text-align: center; margin: 35px 0;">
                                         <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: 800; font-size: 20px; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4); transition: all 0.3s;">
