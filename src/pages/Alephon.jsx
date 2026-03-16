@@ -138,7 +138,7 @@ export default function Alephon() {
                 <AlephonCategoryIndex categoryAllPagesMap={categoryAllPagesMap} />
 
                 {/* Business Pages */}
-                <AlephonBusinessPages businessPages={businessPages} />
+                <AlephonBusinessPages businessPages={businessPages} recommendationCounts={recommendationCounts} />
             </div>
         </div>
     );
