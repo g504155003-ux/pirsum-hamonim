@@ -18,10 +18,17 @@ export default function AdminInviteSender() {
     const [sentInvites, setSentInvites] = useState([]);
     const [showHistory, setShowHistory] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [activeBusinessCount, setActiveBusinessCount] = useState(130);
 
     useEffect(() => {
         loadSentInvites();
+        loadActiveBusinessCount();
     }, []);
+
+    const loadActiveBusinessCount = async () => {
+        const businesses = await base44.entities.Business.filter({ is_active: true });
+        if (businesses?.length) setActiveBusinessCount(businesses.length);
+    };
 
     const loadSentInvites = async () => {
         const invitesList = await base44.entities.BusinessInvite.list('-sent_date');
