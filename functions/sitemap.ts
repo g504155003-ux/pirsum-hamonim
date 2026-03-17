@@ -66,11 +66,14 @@ function makeSlug(category, city) {
     return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
-function buildAllLocations() {
+function buildAllLocations(extraCities = [], extraNeighborhoods = []) {
+    const allCities = [...new Set([...MAIN_CITIES, ...extraCities])];
     const locs = [];
-    for (const city of MAIN_CITIES) {
+    for (const city of allCities) {
         locs.push(city);
-        for (const hood of (CITY_NEIGHBORHOODS[city] || [])) {
+        const hardHoods = CITY_NEIGHBORHOODS[city] || [];
+        const extraHoods = extraNeighborhoods.filter(n => n.parent_city === city).map(n => n.name);
+        for (const hood of [...new Set([...hardHoods, ...extraHoods])]) {
             locs.push(hood);
         }
     }
