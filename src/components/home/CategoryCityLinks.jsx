@@ -137,13 +137,14 @@ export default function CategoryCityLinks() {
         return map;
     }, [businesses]);
 
-    // All categories from Category entity + any from businesses
+    // All categories from Category entity + businesses + MenuConfig
     const sortedCategories = useMemo(() => {
         const fromCats = allCategories.map(c => c.name);
         const fromBiz = Object.keys(grouped);
-        const all = [...new Set([...fromCats, ...fromBiz])].filter(Boolean);
+        const fromConfig = menuConfig.filter(i => i.type === 'category').map(i => i.name);
+        const all = [...new Set([...fromCats, ...fromBiz, ...fromConfig])].filter(Boolean);
         return all.sort((a, b) => a.localeCompare(b, 'he'));
-    }, [grouped, allCategories]);
+    }, [grouped, allCategories, menuConfig]);
 
     const getSlug = (category, city) =>
         `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
