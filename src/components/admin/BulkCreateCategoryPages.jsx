@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { bulkCreateCategoryPages } from '@/functions/bulkCreateCategoryPages';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { base44 } from '@/api/base44Client';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 
 export default function BulkCreateCategoryPages() {
     const [running, setRunning] = useState(false);
