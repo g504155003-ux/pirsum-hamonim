@@ -129,18 +129,20 @@ Deno.serve(async (req) => {
 
         // בנה רשימה של מה צריך ליצור
         const toCreate = [];
-        for (const { category, city } of batch) {
-            const slug = makeSlug(category, city);
+        for (const { category, city, neighborhood } of batch) {
+            const slug = makeSlug(category, city, neighborhood);
             if (existingSlugs.has(slug)) {
                 skipped++;
             } else {
+                const displayLocation = neighborhood ? `${city} / ${neighborhood}` : city;
                 toCreate.push({
                     category,
                     city,
+                    ...(neighborhood ? { neighborhood } : {}),
                     slug,
-                    h1_title: `${category} ב${city}`,
-                    meta_title: `${category} ב${city} | פרסום המונים`,
-                    meta_description: `מצא את הטוב ביותר ב${category} ב${city}. רשימת עסקים מומלצים מהקהילה החרדית.`,
+                    h1_title: `${category} ב${neighborhood || city}`,
+                    meta_title: `${category} ב${neighborhood || city} | פרסום המונים`,
+                    meta_description: `מצא את הטוב ביותר ב${category} ב${neighborhood || city}. רשימת עסקים מומלצים מהקהילה החרדית.`,
                     intro_paragraph: '',
                     why_section_title: '',
                     why_section_text: '',
