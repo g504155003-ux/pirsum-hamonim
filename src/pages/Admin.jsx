@@ -16,7 +16,6 @@ import AdminPendingRecommendations from '@/components/AdminPendingRecommendation
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
 import BulkCreateCategoryPages from '@/components/admin/BulkCreateCategoryPages';
-import AdminCategoryCity from '@/components/admin/AdminCategoryCity';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import AdminSidebar from '@/components/admin/AdminSidebar';
@@ -1377,19 +1376,6 @@ export default function AdminPage() {
             <div id="featured-banners"><AdminFeaturedBanners /></div>
             <div id="restricted-dates"><AdminRestrictedDates /></div>
             <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
-            <div id="category-city-manager">
-                <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
-                    <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
-                        <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-                            <div className="bg-teal-50 p-2 rounded-lg"><Shield className="w-5 h-5 text-teal-600" /></div>
-                            ניהול קטגוריות, ערים ושכונות
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-8">
-                        <AdminCategoryCity />
-                    </CardContent>
-                </Card>
-            </div>
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">

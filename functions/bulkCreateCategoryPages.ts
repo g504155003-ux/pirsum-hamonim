@@ -62,9 +62,8 @@ const CITY_NEIGHBORHOODS = {
 
 const MAIN_CITIES = ['ירושלים','בני ברק','בית שמש','מודיעין עילית','ביתר עילית','אלעד','רכסים','עמנואל','קריית יערים','תפרח','אשדוד','פתח תקווה','נתניה','חיפה','צפת','טבריה','נתיבות','אופקים','אשקלון','קריית גת','רחובות','רמלה','לוד','בית שאן','ערד','יבנאל','חריש','גבעת זאב','קריית מלאכי','קריית שמונה','חדרה','רעננה','כפר סבא','הרצליה','תל אביב - יפו','בת ים','חולון','ראשון לציון','רמת גן','גבעתיים','פרדס חנה','זכרון יעקב','טירת כרמל','נהריה','עפולה','נצרת עילית','דימונה','שדרות','אילת','גני מודיעין','כוכב יעקב','כפר חב"ד','יד בנימין','מירון','עמוקה','יסוד המעלה'];
 
-function makeSlug(category, city, neighborhood = null) {
-    const location = neighborhood ? `${city}-${neighborhood}` : city;
-    return `${category}-${location}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+function makeSlug(category, city) {
+    return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
 Deno.serve(async (req) => {
@@ -91,17 +90,21 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'No categories found in DB' }, { status: 400 });
         }
 
-        // בנה את כל הקומבינציות: עיר ראשית + שכונות תחתיה
+        // בנה את כל הקומבינציות (עיר + שכונות)
+        const allLocations = [];
+        for (const city of MAIN_CITIES) {
+            allLocations.push(city);
+            const hoods = CITY_NEIGHBORHOODS[city] || [];
+            for (const hood of hoods) {
+                allLocations.push(hood);
+            }
+        }
+
+        // כל הקומבינציות
         const allCombos = [];
         for (const cat of categoryNames) {
-            for (const city of MAIN_CITIES) {
-                // עמוד לעיר עצמה
-                allCombos.push({ category: cat, city, neighborhood: null });
-                // עמוד לכל שכונה תחת אותה עיר
-                const hoods = CITY_NEIGHBORHOODS[city] || [];
-                for (const hood of hoods) {
-                    allCombos.push({ category: cat, city, neighborhood: hood });
-                }
+            for (const loc of allLocations) {
+                allCombos.push({ category: cat, city: loc });
             }
         }
 
@@ -129,20 +132,18 @@ Deno.serve(async (req) => {
 
         // בנה רשימה של מה צריך ליצור
         const toCreate = [];
-        for (const { category, city, neighborhood } of batch) {
-            const slug = makeSlug(category, city, neighborhood);
+        for (const { category, city } of batch) {
+            const slug = makeSlug(category, city);
             if (existingSlugs.has(slug)) {
                 skipped++;
             } else {
-                const displayLocation = neighborhood ? `${city} / ${neighborhood}` : city;
                 toCreate.push({
                     category,
                     city,
-                    ...(neighborhood ? { neighborhood } : {}),
                     slug,
-                    h1_title: `${category} ב${neighborhood || city}`,
-                    meta_title: `${category} ב${neighborhood || city} | פרסום המונים`,
-                    meta_description: `מצא את הטוב ביותר ב${category} ב${neighborhood || city}. רשימת עסקים מומלצים מהקהילה החרדית.`,
+                    h1_title: `${category} ב${city}`,
+                    meta_title: `${category} ב${city} | פרסום המונים`,
+                    meta_description: `מצא את הטוב ביותר ב${category} ב${city}. רשימת עסקים מומלצים מהקהילה החרדית.`,
                     intro_paragraph: '',
                     why_section_title: '',
                     why_section_text: '',

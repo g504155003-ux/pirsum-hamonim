@@ -76,7 +76,6 @@ export default function CategoryCityLinks() {
     const [activeCity, setActiveCity] = useState(null);
     const [activeNeighborhood, setActiveNeighborhood] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
-    const [dynamicNeighborhoods, setDynamicNeighborhoods] = useState({});
 
     const menuRef = useRef(null);
 
@@ -86,15 +85,11 @@ export default function CategoryCityLinks() {
             base44.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.entities.City.list(undefined, 500),
             base44.entities.Category.list(undefined, 500),
-            base44.entities.SystemSetting.filter({ key: 'city_neighborhoods' }).catch(() => []),
-        ]).then(([pagesData, bizData, citiesData, catsData, hoodSettings]) => {
+        ]).then(([pagesData, bizData, citiesData, catsData]) => {
             setPages(pagesData || []);
             setBusinesses(bizData || []);
             setAllCities(citiesData || []);
             setAllCategories(catsData || []);
-            if (hoodSettings && hoodSettings.length > 0) {
-                try { setDynamicNeighborhoods(JSON.parse(hoodSettings[0].value || '{}')); } catch {}
-            }
         }).catch(console.error);
     }, []);
 
@@ -155,42 +150,22 @@ export default function CategoryCityLinks() {
         return `${createPageUrl("CategoryCity")}?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`;
     };
 
-    // Merge static + dynamic cities
-    const allCityNames = useMemo(() => {
-        const dynamicCityNames = allCities.map(c => c.name);
-        return [...new Set([...MAIN_CITIES, ...dynamicCityNames])];
-    }, [allCities]);
-
-    // Merge static + dynamic neighborhoods
-    const mergedNeighborhoods = useMemo(() => {
-        const merged = {};
-        Object.keys(CITY_NEIGHBORHOODS).forEach(city => {
-            merged[city] = [...CITY_NEIGHBORHOODS[city]];
-        });
-        Object.keys(dynamicNeighborhoods).forEach(city => {
-            if (!merged[city]) merged[city] = [];
-            dynamicNeighborhoods[city].forEach(h => {
-                if (!merged[city].includes(h)) merged[city].push(h);
-            });
-        });
-        return merged;
-    }, [dynamicNeighborhoods]);
-
     // Only main cities for column 2
     const citiesForCategory = useMemo(() => {
         if (!activeCategory) return [];
-        return allCityNames.filter(c => c !== 'ארצי').concat(['ארצי']).sort((a, b) => {
+        // Show all main cities
+        return MAIN_CITIES.filter(c => c !== 'ארצי').concat(['ארצי']).sort((a, b) => {
             if (a === 'ארצי') return 1;
             if (b === 'ארצי') return -1;
             return a.localeCompare(b, 'he');
         });
-    }, [activeCategory, allCityNames]);
+    }, [activeCategory]);
 
     // Neighborhoods for active city in column 3
     const neighborhoodsForCity = useMemo(() => {
         if (!activeCity) return [];
-        return mergedNeighborhoods[activeCity] || [];
-    }, [activeCity, mergedNeighborhoods]);
+        return CITY_NEIGHBORHOODS[activeCity] || [];
+    }, [activeCity]);
 
     // Businesses for city
     const businessesForCityAndCategory = useMemo(() => {
