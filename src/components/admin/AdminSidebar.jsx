@@ -29,6 +29,7 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
         { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit, countKey: 'pendingChanges' },
         { id: 'active-businesses', label: 'עסקים פעילים', icon: CheckCircle },
+        { id: 'category-city-manager', label: 'קטגוריות וערים', icon: LayoutGrid },
     ];
 
     const scrollToSection = (id) => {
