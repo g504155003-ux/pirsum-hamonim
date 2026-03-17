@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
-    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2
+    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,7 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
         { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit, countKey: 'pendingChanges' },
         { id: 'active-businesses', label: 'עסקים פעילים', icon: CheckCircle },
+        { id: 'menu-config', label: 'ניהול תפריט ניווט', icon: Building2 },
     ];
 
     const scrollToSection = (id) => {
