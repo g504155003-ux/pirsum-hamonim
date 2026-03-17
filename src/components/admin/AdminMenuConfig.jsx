@@ -110,7 +110,8 @@ export default function AdminMenuConfig() {
         await load();
     };
 
-    const existingCities = items.filter(i => i.type === 'city').map(i => i.name);
+    // כל הערים: מובנות + שנוספו דרך התפריט
+    const existingCities = [...new Set([...HARDCODED_CITIES, ...items.filter(i => i.type === 'city').map(i => i.name)])];
 
     const filtered = filter === 'all' ? items : items.filter(i => i.type === filter);
 
