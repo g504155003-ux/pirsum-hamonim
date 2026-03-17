@@ -149,6 +149,61 @@ export default function BulkCreateCategoryPages() {
                     {done && <p className="text-xs text-slate-500 mt-2">עכשיו הגש את ה-Sitemap ל-Google Search Console.</p>}
                 </div>
             )}
+
+            {/* פאנל סיכום דפים */}
+            <div className="border border-slate-100 rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h3 className="font-semibold text-slate-800">דפים שנוצרו במסד הנתונים</h3>
+                        {pagesTotal !== null && <p className="text-xs text-slate-500">סה"כ {pagesTotal} דפים</p>}
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => loadCreatedPages()}
+                        disabled={loadingPages}
+                        className="flex items-center gap-1"
+                    >
+                        <RefreshCw className={`w-4 h-4 ${loadingPages ? 'animate-spin' : ''}`} />
+                        {showPages ? 'רענן' : 'הצג דפים'}
+                    </Button>
+                </div>
+
+                {showPages && (
+                    <div className="max-h-80 overflow-y-auto space-y-1">
+                        {createdPages.length === 0 && (
+                            <p className="text-sm text-slate-400 text-center py-4">אין דפים עדיין</p>
+                        )}
+                        {createdPages.map(page => (
+                            <div key={page.id} className="flex items-center justify-between text-sm py-1.5 border-b border-slate-50 last:border-0">
+                                <div className="flex-1 min-w-0">
+                                    <span className="font-medium text-slate-700">{page.category}</span>
+                                    <span className="text-slate-400 mx-1">—</span>
+                                    <span className="text-slate-600">{page.city}</span>
+                                    {page.neighborhood && <span className="text-slate-400 text-xs mr-1">({page.neighborhood})</span>}
+                                </div>
+                                <a
+                                    href={`/CategoryCity?slug=${page.slug}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-1 text-teal-600 hover:text-teal-700 text-xs font-mono flex-shrink-0 mr-2"
+                                >
+                                    /{page.slug}
+                                    <ExternalLink className="w-3 h-3" />
+                                </a>
+                            </div>
+                        ))}
+                        {createdPages.length === 50 && (
+                            <button
+                                onClick={() => loadCreatedPages(200)}
+                                className="text-xs text-teal-600 hover:underline w-full text-center py-2"
+                            >
+                                טען עוד (מציג 50 אחרונים)
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
