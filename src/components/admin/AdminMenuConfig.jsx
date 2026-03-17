@@ -147,6 +147,38 @@ export default function AdminMenuConfig() {
                 </p>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
+
+                {/* סקשן: מה כבר מוצג בכפתור (hardcoded) */}
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-blue-700 font-semibold text-sm">
+                        <Info className="w-4 h-4" />
+                        מה כבר מוצג בכפתור הניווט (מובנה במערכת)
+                    </div>
+                    <div>
+                        <p className="text-xs text-blue-600 font-medium mb-1.5 flex items-center gap-1"><MapPin className="w-3 h-3" /> ערים ({HARDCODED_CITIES.length})</p>
+                        <div className="flex flex-wrap gap-1.5">
+                            {HARDCODED_CITIES.map(city => (
+                                <span key={city} className={`px-2 py-0.5 rounded-full text-xs border ${configCities.includes(city) ? 'bg-green-100 text-green-700 border-green-200' : 'bg-white text-blue-700 border-blue-200'}`}>
+                                    {city}
+                                    {configCities.includes(city) && <span className="mr-1 text-green-500">✓ גם בתפריט</span>}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                    <div>
+                        <p className="text-xs text-blue-600 font-medium mb-1.5 flex items-center gap-1"><Home className="w-3 h-3" /> שכונות מובנות (לפי עיר ראשית)</p>
+                        <div className="space-y-1">
+                            {Object.entries(HARDCODED_NEIGHBORHOODS).map(([city, hoods]) => (
+                                <div key={city} className="text-xs text-blue-700">
+                                    <span className="font-semibold">{city}:</span>{' '}
+                                    <span className="text-blue-500">{hoods.join('، ')}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <p className="text-xs text-blue-400 mt-1">קטגוריות מגיעות אוטומטית מהעסקים הפעילים ומישות "Category"</p>
+                </div>
+
                 <AddForm onAdd={handleAdd} existingCities={existingCities} />
 
                 {/* Filter tabs */}
