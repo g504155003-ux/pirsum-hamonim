@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { bulkCreateCategoryPages } from '@/functions/bulkCreateCategoryPages';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
