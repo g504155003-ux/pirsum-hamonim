@@ -16,6 +16,7 @@ import AdminPendingRecommendations from '@/components/AdminPendingRecommendation
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
 import BulkCreateCategoryPages from '@/components/admin/BulkCreateCategoryPages';
+import AdminCategoryCity from '@/components/admin/AdminCategoryCity';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import AdminSidebar from '@/components/admin/AdminSidebar';
