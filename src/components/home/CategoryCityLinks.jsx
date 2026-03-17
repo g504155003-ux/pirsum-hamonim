@@ -79,17 +79,21 @@ export default function CategoryCityLinks() {
 
     const menuRef = useRef(null);
 
+    const [menuConfig, setMenuConfig] = useState([]);
+
     useEffect(() => {
         Promise.all([
             base44.entities.CategoryCityPage.list(undefined, 500),
             base44.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.entities.City.list(undefined, 500),
             base44.entities.Category.list(undefined, 500),
-        ]).then(([pagesData, bizData, citiesData, catsData]) => {
+            base44.entities.MenuConfig.filter({ is_active: true }, undefined, 500),
+        ]).then(([pagesData, bizData, citiesData, catsData, configData]) => {
             setPages(pagesData || []);
             setBusinesses(bizData || []);
             setAllCities(citiesData || []);
             setAllCategories(catsData || []);
+            setMenuConfig(configData || []);
         }).catch(console.error);
     }, []);
 
