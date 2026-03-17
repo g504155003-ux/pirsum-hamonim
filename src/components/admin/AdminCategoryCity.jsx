@@ -289,15 +289,20 @@ export default function AdminCategoryCity() {
                                                 </Button>
                                             </div>
                                             <div className="flex flex-wrap gap-1.5">
-                                                {hoods.map(hood => (
-                                                    <div key={hood} className="flex items-center gap-1 bg-purple-50 border border-purple-100 rounded-full px-2.5 py-1 text-xs">
-                                                        <Home className="w-3 h-3 text-purple-400" />
-                                                        <span>{hood}</span>
-                                                        <button onClick={() => handleDeleteNeighborhood(city.name, hood)} className="text-purple-300 hover:text-red-500 transition-colors mr-0.5">
-                                                            <Trash2 className="w-2.5 h-2.5" />
-                                                        </button>
-                                                    </div>
-                                                ))}
+                                                {hoods.map(hood => {
+                                                    const isStatic = (STATIC_NEIGHBORHOODS[city.name] || []).includes(hood);
+                                                    return (
+                                                        <div key={hood} className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs border ${isStatic ? 'bg-slate-50 border-slate-200 text-slate-500' : 'bg-purple-50 border-purple-100 text-purple-700'}`}>
+                                                            <Home className={`w-3 h-3 ${isStatic ? 'text-slate-400' : 'text-purple-400'}`} />
+                                                            <span>{hood}</span>
+                                                            {!isStatic && (
+                                                                <button onClick={() => handleDeleteNeighborhood(city.name, hood)} className="text-purple-300 hover:text-red-500 transition-colors mr-0.5">
+                                                                    <Trash2 className="w-2.5 h-2.5" />
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
                                                 {hoods.length === 0 && <span className="text-xs text-slate-400">אין שכונות עדיין</span>}
                                             </div>
                                         </div>
