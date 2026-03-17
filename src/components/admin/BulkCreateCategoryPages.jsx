@@ -13,6 +13,26 @@ export default function BulkCreateCategoryPages() {
     const [log, setLog] = useState([]);
     const [stopped, setStopped] = useState(false);
     const stopRef = React.useRef(false);
+    const [createdPages, setCreatedPages] = useState([]);
+    const [loadingPages, setLoadingPages] = useState(false);
+    const [showPages, setShowPages] = useState(false);
+    const [pagesTotal, setPagesTotal] = useState(null);
+
+    const loadCreatedPages = async (limit = 50) => {
+        setLoadingPages(true);
+        try {
+            const pages = await base44.entities.CategoryCityPage.list('-created_date', limit);
+            setCreatedPages(pages);
+            const all = await base44.entities.CategoryCityPage.list('-created_date', 1);
+            // get total count by listing with large limit
+            const countPages = await base44.entities.CategoryCityPage.list('-created_date', 9999);
+            setPagesTotal(countPages.length);
+        } catch(e) {
+            console.error(e);
+        }
+        setLoadingPages(false);
+        setShowPages(true);
+    };
 
     const BATCH_SIZE = 50;
 
