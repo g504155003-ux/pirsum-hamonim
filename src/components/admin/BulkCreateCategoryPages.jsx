@@ -80,14 +80,31 @@ export default function BulkCreateCategoryPages() {
 
             {running && (
                 <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 bg-teal-500 rounded-full animate-pulse" />
-                        <span className="text-sm font-medium text-slate-700">יוצר עמודים... {progress}%</span>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-3 h-3 bg-teal-500 rounded-full animate-pulse" />
+                            <span className="text-sm font-medium text-slate-700">יוצר עמודים... {progress}%</span>
+                        </div>
+                        <Button onClick={stop} variant="destructive" size="sm">
+                            ⛔ עצור
+                        </Button>
                     </div>
                     <Progress value={progress} className="h-2" />
                     <div className="max-h-48 overflow-y-auto text-xs text-slate-500 space-y-1 font-mono bg-slate-50 p-3 rounded-xl">
                         {log.map((l, i) => <div key={i}>{l}</div>)}
                     </div>
+                    {newPages.length > 0 && (
+                        <div>
+                            <p className="text-xs font-semibold text-slate-600 mb-1">עמודים חדשים שנוצרו ({newPages.length}):</p>
+                            <div className="max-h-40 overflow-y-auto space-y-1 bg-green-50 p-3 rounded-xl border border-green-100">
+                                {newPages.map((page, i) => (
+                                    <div key={i} className="text-xs text-green-700 font-mono">
+                                        ✅ /category-city/{page.slug || `${page.category}-${page.city}`}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
