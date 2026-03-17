@@ -10,14 +10,20 @@ export default function BulkCreateCategoryPages() {
     const [stats, setStats] = useState(null);
     const [progress, setProgress] = useState(0);
     const [log, setLog] = useState([]);
+    const [newPages, setNewPages] = useState([]);
+    const stopRef = useRef(false);
 
     const BATCH_SIZE = 50;
+
+    const stop = () => { stopRef.current = true; };
 
     const run = async () => {
         setRunning(true);
         setDone(false);
         setLog([]);
         setStats(null);
+        setNewPages([]);
+        stopRef.current = false;
 
         let offset = 0;
         let totalCreated = 0;
@@ -25,6 +31,11 @@ export default function BulkCreateCategoryPages() {
         let totalCombos = 0;
 
         while (true) {
+            if (stopRef.current) {
+                setLog(prev => [...prev, '⛔ התהליך נעצר על ידי המשתמש']);
+                break;
+            }
+
             const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset });
             const data = res.data;
 
@@ -36,10 +47,14 @@ export default function BulkCreateCategoryPages() {
             setProgress(Math.min(pct, 100));
             setLog(prev => [...prev, `offset ${offset}: נוצרו ${data.created}, דולגו ${data.skipped}`]);
 
+            // אסוף עמודים חדשים שנוצרו
+            if (data.new_pages && data.new_pages.length > 0) {
+                setNewPages(prev => [...prev, ...data.new_pages]);
+            }
+
             if (data.done || !data.next_offset) break;
             offset = data.next_offset;
 
-            // קצת המתנה בין batches
             await new Promise(r => setTimeout(r, 300));
         }
 
