@@ -28,8 +28,8 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'required-alerts', label: 'התראות נדרשות', icon: AlertCircle, countKey: 'requiredAlerts' },
         { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
         { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit, countKey: 'pendingChanges' },
-        { id: 'menu-config', label: 'ניהול תפריט עסקים', icon: Building2 },
         { id: 'active-businesses', label: 'עסקים פעילים', icon: CheckCircle },
+        { id: 'menu-config', label: 'ניהול תפריט ניווט', icon: Building2 },
     ];
 
     const scrollToSection = (id) => {
