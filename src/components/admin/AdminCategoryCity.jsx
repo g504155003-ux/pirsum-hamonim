@@ -252,7 +252,10 @@ export default function AdminCategoryCity() {
                     </div>
                     <div className="space-y-2 max-h-96 overflow-y-auto">
                         {cities.sort((a, b) => a.name.localeCompare(b.name, 'he')).map(city => {
-                            const hoods = cityNeighborhoods[city.name] || [];
+                            // מיזוג שכונות סטטיות + דינמיות (ללא כפילויות)
+                            const staticHoods = STATIC_NEIGHBORHOODS[city.name] || [];
+                            const dynamicHoods = cityNeighborhoods[city.name] || [];
+                            const hoods = [...new Set([...staticHoods, ...dynamicHoods])];
                             const isExpanded = expandedCity === city.id;
                             return (
                                 <div key={city.id} className="border border-slate-100 rounded-xl overflow-hidden">
