@@ -90,21 +90,17 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'No categories found in DB' }, { status: 400 });
         }
 
-        // בנה את כל הקומבינציות (עיר + שכונות)
-        const allLocations = [];
-        for (const city of MAIN_CITIES) {
-            allLocations.push(city);
-            const hoods = CITY_NEIGHBORHOODS[city] || [];
-            for (const hood of hoods) {
-                allLocations.push(hood);
-            }
-        }
-
-        // כל הקומבינציות
+        // בנה את כל הקומבינציות: עיר ראשית + שכונות תחתיה
         const allCombos = [];
         for (const cat of categoryNames) {
-            for (const loc of allLocations) {
-                allCombos.push({ category: cat, city: loc });
+            for (const city of MAIN_CITIES) {
+                // עמוד לעיר עצמה
+                allCombos.push({ category: cat, city, neighborhood: null });
+                // עמוד לכל שכונה תחת אותה עיר
+                const hoods = CITY_NEIGHBORHOODS[city] || [];
+                for (const hood of hoods) {
+                    allCombos.push({ category: cat, city, neighborhood: hood });
+                }
             }
         }
 
