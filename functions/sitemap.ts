@@ -172,15 +172,19 @@ Deno.serve(async (req) => {
         }
 
         // ── TAXONOMY PAGES ─────────────────────────────────────────────
-        // מייצרים URLs מהלוגיקה בלי לשלוף מה-DB (מהיר, ללא timeout)
         if (type === 'taxonomy') {
             const PAGE_SIZE = 500;
 
-            // שלוף קטגוריות בלבד (מהיר — עשרות רשומות)
-            const categories = await base44.asServiceRole.entities.Category.list();
-            const catNames = (Array.isArray(categories) ? categories : []).map(c => c.name).filter(Boolean);
+            const [categories, menuConfigData] = await Promise.all([
+                base44.asServiceRole.entities.Category.list(),
+                base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => [])
+            ]);
+            const extraCats = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'category').map(i => i.name);
+            const extraCities = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'city').map(i => i.name);
+            const extraNeighborhoods = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'neighborhood');
+            const catNames = [...new Set([...(Array.isArray(categories) ? categories : []).map(c => c.name), ...extraCats])].filter(Boolean);
 
-            const allLocations = buildAllLocations();
+            const allLocations = buildAllLocations(extraCities, extraNeighborhoods);
 
             // בנה את כל הקומבינציות
             const allCombos = [];
