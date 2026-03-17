@@ -120,6 +120,16 @@ export default function AdminMenuConfig() {
         neighborhood: filtered.filter(i => i.type === 'neighborhood'),
     };
 
+    // מה שמוצג בכפתור כבר (hardcoded)
+    const hardcodedCitiesSet = new Set(HARDCODED_CITIES);
+    const configCities = items.filter(i => i.type === 'city').map(i => i.name);
+    const configCategories = items.filter(i => i.type === 'category').map(i => i.name);
+    const configNeighborhoodsByCity = {};
+    items.filter(i => i.type === 'neighborhood').forEach(i => {
+        if (!configNeighborhoodsByCity[i.parent_city]) configNeighborhoodsByCity[i.parent_city] = [];
+        configNeighborhoodsByCity[i.parent_city].push(i.name);
+    });
+
     return (
         <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
             <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
