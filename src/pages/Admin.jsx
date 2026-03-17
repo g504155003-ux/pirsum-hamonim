@@ -1521,6 +1521,10 @@ export default function AdminPage() {
                         onExtendMonth={handleExtendMonthWithoutEmails}
                     />
                 </div>
+
+                <div id="menu-config">
+                    <AdminMenuConfig />
+                </div>
             </div>
             </div>
             </div>
