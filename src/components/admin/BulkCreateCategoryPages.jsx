@@ -9,21 +9,39 @@ export default function BulkCreateCategoryPages() {
     const [stats, setStats] = useState(null);
     const [progress, setProgress] = useState(0);
     const [log, setLog] = useState([]);
+    const [stopped, setStopped] = useState(false);
+    const stopRef = React.useRef(false);
 
     const BATCH_SIZE = 50;
 
-    const run = async () => {
+    const stop = () => {
+        stopRef.current = true;
+        setStopped(true);
+    };
+
+    const run = async (resumeOffset = 0) => {
         setRunning(true);
         setDone(false);
-        setLog([]);
-        setStats(null);
+        setStopped(false);
+        stopRef.current = false;
+        if (resumeOffset === 0) {
+            setLog([]);
+            setStats(null);
+            setProgress(0);
+        }
 
-        let offset = 0;
-        let totalCreated = 0;
-        let totalSkipped = 0;
-        let totalCombos = 0;
+        let offset = resumeOffset;
+        let totalCreated = stats?.totalCreated || 0;
+        let totalSkipped = stats?.totalSkipped || 0;
+        let totalCombos = stats?.totalCombos || 0;
 
         while (true) {
+            if (stopRef.current) {
+                setStats({ totalCreated, totalSkipped, totalCombos, pausedAt: offset });
+                setRunning(false);
+                return;
+            }
+
             const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset });
             const data = res.data;
 
@@ -34,15 +52,15 @@ export default function BulkCreateCategoryPages() {
             const pct = totalCombos > 0 ? Math.round(((offset + BATCH_SIZE) / totalCombos) * 100) : 0;
             setProgress(Math.min(pct, 100));
             setLog(prev => [...prev, `offset ${offset}: נוצרו ${data.created}, דולגו ${data.skipped}`]);
+            setStats({ totalCreated, totalSkipped, totalCombos, pausedAt: null });
 
             if (data.done || !data.next_offset) break;
             offset = data.next_offset;
 
-            // קצת המתנה בין batches
             await new Promise(r => setTimeout(r, 300));
         }
 
-        setStats({ totalCreated, totalSkipped, totalCombos });
+        setStats({ totalCreated, totalSkipped, totalCombos, pausedAt: null });
         setRunning(false);
         setDone(true);
     };
