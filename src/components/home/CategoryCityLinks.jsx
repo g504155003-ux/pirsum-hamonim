@@ -76,6 +76,7 @@ export default function CategoryCityLinks() {
     const [activeCity, setActiveCity] = useState(null);
     const [activeNeighborhood, setActiveNeighborhood] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
+    const [dynamicNeighborhoods, setDynamicNeighborhoods] = useState({});
 
     const menuRef = useRef(null);
 
@@ -85,11 +86,15 @@ export default function CategoryCityLinks() {
             base44.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.entities.City.list(undefined, 500),
             base44.entities.Category.list(undefined, 500),
-        ]).then(([pagesData, bizData, citiesData, catsData]) => {
+            base44.entities.SystemSetting.filter({ key: 'city_neighborhoods' }).catch(() => []),
+        ]).then(([pagesData, bizData, citiesData, catsData, hoodSettings]) => {
             setPages(pagesData || []);
             setBusinesses(bizData || []);
             setAllCities(citiesData || []);
             setAllCategories(catsData || []);
+            if (hoodSettings && hoodSettings.length > 0) {
+                try { setDynamicNeighborhoods(JSON.parse(hoodSettings[0].value || '{}')); } catch {}
+            }
         }).catch(console.error);
     }, []);
 
