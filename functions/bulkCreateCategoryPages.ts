@@ -183,7 +183,8 @@ Deno.serve(async (req) => {
             batch_processed: batch.length,
             created,
             skipped,
-            errors: errors.slice(0, 10)
+            errors: errors.slice(0, 10),
+            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
         });
 
     } catch (error) {
