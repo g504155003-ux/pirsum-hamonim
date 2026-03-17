@@ -167,11 +167,13 @@ export default function CategoryCityLinks() {
         });
     }, [activeCategory, menuConfig]);
 
-    // Neighborhoods for active city in column 3
+    // Neighborhoods for active city in column 3 — hard-coded + from MenuConfig
     const neighborhoodsForCity = useMemo(() => {
         if (!activeCity) return [];
-        return CITY_NEIGHBORHOODS[activeCity] || [];
-    }, [activeCity]);
+        const hardCoded = CITY_NEIGHBORHOODS[activeCity] || [];
+        const fromConfig = menuConfig.filter(i => i.type === 'neighborhood' && i.parent_city === activeCity).map(i => i.name);
+        return [...new Set([...hardCoded, ...fromConfig])];
+    }, [activeCity, menuConfig]);
 
     // Businesses for city
     const businessesForCityAndCategory = useMemo(() => {
