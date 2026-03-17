@@ -109,12 +109,35 @@ export default function BulkCreateCategoryPages() {
             )}
 
             {done && stats && (
-                <div className="bg-teal-50 border border-teal-100 rounded-xl p-4 space-y-2">
-                    <p className="text-teal-700 font-bold">✅ הושלם!</p>
-                    <p className="text-sm text-teal-600">נוצרו: <b>{stats.totalCreated}</b> עמודים חדשים</p>
-                    <p className="text-sm text-teal-600">דולגו (קיימים): <b>{stats.totalSkipped}</b></p>
-                    <p className="text-sm text-teal-600">סה"כ קומבינציות: <b>{stats.totalCombos}</b></p>
-                    <p className="text-xs text-slate-500 mt-2">עכשיו הגש את ה-Sitemap ל-Google Search Console כדי שגוגל יאנדקס את כל העמודים.</p>
+                <div className="space-y-4">
+                    <div className="bg-teal-50 border border-teal-100 rounded-xl p-4 space-y-2">
+                        <p className="text-teal-700 font-bold">✅ הושלם!</p>
+                        <p className="text-sm text-teal-600">נוצרו: <b>{stats.totalCreated}</b> עמודים חדשים</p>
+                        <p className="text-sm text-teal-600">דולגו (קיימים): <b>{stats.totalSkipped}</b></p>
+                        <p className="text-sm text-teal-600">סה"כ קומבינציות: <b>{stats.totalCombos}</b></p>
+                        <p className="text-xs text-slate-500 mt-2">עכשיו הגש את ה-Sitemap ל-Google Search Console כדי שגוגל יאנדקס את כל העמודים.</p>
+                        <Button onClick={run} variant="outline" size="sm" className="mt-2">הרץ שוב</Button>
+                    </div>
+                    {newPages.length > 0 && (
+                        <div>
+                            <p className="text-sm font-semibold text-slate-700 mb-2">עמודים חדשים שנוצרו ({newPages.length}):</p>
+                            <div className="max-h-64 overflow-y-auto space-y-1 bg-green-50 p-3 rounded-xl border border-green-100">
+                                {newPages.map((page, i) => (
+                                    <div key={i} className="text-xs text-green-700 font-mono flex items-center gap-2">
+                                        <span className="text-green-500">✅</span>
+                                        <a
+                                            href={`/category-city/${page.slug || `${page.category}-${page.city}`}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="hover:underline"
+                                        >
+                                            /category-city/{page.slug || `${page.category}-${page.city}`}
+                                        </a>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
