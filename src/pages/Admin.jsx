@@ -1377,6 +1377,7 @@ export default function AdminPage() {
             <div id="featured-banners"><AdminFeaturedBanners /></div>
             <div id="restricted-dates"><AdminRestrictedDates /></div>
             <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
+            <div id="menu-config"><AdminMenuConfig /></div>
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
