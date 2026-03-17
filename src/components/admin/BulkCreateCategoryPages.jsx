@@ -74,17 +74,41 @@ export default function BulkCreateCategoryPages() {
                 </p>
             </div>
 
-            {!running && !done && (
-                <Button onClick={run} className="bg-teal-600 hover:bg-teal-700 text-white">
-                    התחל יצירת עמודים
-                </Button>
-            )}
+            <div className="flex gap-2 flex-wrap">
+                {!running && !done && !stopped && (
+                    <Button onClick={() => run(0)} className="bg-teal-600 hover:bg-teal-700 text-white">
+                        התחל יצירת עמודים
+                    </Button>
+                )}
+                {!running && stopped && stats?.pausedAt != null && (
+                    <>
+                        <Button onClick={() => run(stats.pausedAt)} className="bg-teal-600 hover:bg-teal-700 text-white">
+                            ▶ המשך מ-offset {stats.pausedAt}
+                        </Button>
+                        <Button onClick={() => run(0)} variant="outline">
+                            התחל מחדש
+                        </Button>
+                    </>
+                )}
+                {running && (
+                    <Button onClick={stop} variant="destructive">
+                        ⏹ עצור
+                    </Button>
+                )}
+                {done && (
+                    <Button onClick={() => { setDone(false); setStats(null); setLog([]); setProgress(0); }} variant="outline">
+                        הרץ שוב
+                    </Button>
+                )}
+            </div>
 
-            {running && (
+            {(running || stopped) && (
                 <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 bg-teal-500 rounded-full animate-pulse" />
-                        <span className="text-sm font-medium text-slate-700">יוצר עמודים... {progress}%</span>
+                        {running ? <div className="w-3 h-3 bg-teal-500 rounded-full animate-pulse" /> : <span>⏸</span>}
+                        <span className="text-sm font-medium text-slate-700">
+                            {running ? `יוצר עמודים... ${progress}%` : `מושהה — offset ${stats?.pausedAt}`}
+                        </span>
                     </div>
                     <Progress value={progress} className="h-2" />
                     <div className="max-h-48 overflow-y-auto text-xs text-slate-500 space-y-1 font-mono bg-slate-50 p-3 rounded-xl">
@@ -93,13 +117,14 @@ export default function BulkCreateCategoryPages() {
                 </div>
             )}
 
-            {done && stats && (
-                <div className="bg-teal-50 border border-teal-100 rounded-xl p-4 space-y-2">
-                    <p className="text-teal-700 font-bold">✅ הושלם!</p>
-                    <p className="text-sm text-teal-600">נוצרו: <b>{stats.totalCreated}</b> עמודים חדשים</p>
-                    <p className="text-sm text-teal-600">דולגו (קיימים): <b>{stats.totalSkipped}</b></p>
-                    <p className="text-sm text-teal-600">סה"כ קומבינציות: <b>{stats.totalCombos}</b></p>
-                    <p className="text-xs text-slate-500 mt-2">עכשיו הגש את ה-Sitemap ל-Google Search Console כדי שגוגל יאנדקס את כל העמודים.</p>
+            {stats && (
+                <div className={`border rounded-xl p-4 space-y-2 ${done ? 'bg-teal-50 border-teal-100' : 'bg-amber-50 border-amber-100'}`}>
+                    {done && <p className="font-bold text-teal-700">✅ הושלם!</p>}
+                    {stopped && <p className="font-bold text-amber-700">⏸ הופסק — ניתן להמשיך</p>}
+                    <p className="text-sm">נוצרו עד כה: <b>{stats.totalCreated}</b> עמודים חדשים</p>
+                    <p className="text-sm">דולגו (קיימים): <b>{stats.totalSkipped}</b></p>
+                    {stats.totalCombos > 0 && <p className="text-sm">סה"כ קומבינציות: <b>{stats.totalCombos}</b></p>}
+                    {done && <p className="text-xs text-slate-500 mt-2">עכשיו הגש את ה-Sitemap ל-Google Search Console.</p>}
                 </div>
             )}
         </div>
