@@ -81,9 +81,6 @@ Deno.serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const batchSize = body.batch_size || 20;
         const offset = body.offset || 0;
-        // ב-offset=0 (ריצה חדשה) - טען את כל ה-slugs הקיימים מה-DB פעם אחת
-        // בשאר ה-batches קבל אותם מה-frontend
-        const knownSlugsFromClient = body.known_slugs || null;
 
         // קח קטגוריות מה-DB
         const categories = await base44.asServiceRole.entities.Category.list();
@@ -114,23 +111,11 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // טען slugs קיימים - פעם אחת בתחילה או קבל מה-client
-        let existingSlugs;
-        if (knownSlugsFromClient !== null) {
-            existingSlugs = new Set(knownSlugsFromClient);
-        } else {
-            // offset=0: טען את כל ה-slugs הקיימים מה-DB
-            existingSlugs = new Set();
-            let page = 0;
-            const PAGE_SIZE = 500;
-            while (true) {
-                const chunk = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', PAGE_SIZE, page * PAGE_SIZE);
-                if (!chunk || chunk.length === 0) break;
-                chunk.forEach(p => p.slug && existingSlugs.add(p.slug));
-                if (chunk.length < PAGE_SIZE) break;
-                page++;
-                await new Promise(r => setTimeout(r, 200));
-            }
+        // בדוק אילו slugs מה-batch כבר קיימים - בדוק כל אחד בנפרד אבל סדרתי ומהיר
+        const existingSlugs = new Set();
+        for (const { category, city } of batch) {
+            const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug: makeSlug(category, city) }, null, 1).catch(() => []);
+            if (found.length > 0) existingSlugs.add(makeSlug(category, city));
         }
 
         let created = 0;
@@ -191,9 +176,7 @@ Deno.serve(async (req) => {
             created,
             skipped,
             errors: errors.slice(0, 10),
-            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city })),
-            // החזר רק את ה-slugs שנשלחו בתחילה (כבר קיימים) + חדשים שנוצרו
-            known_slugs: [...existingSlugs]
+            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
         });
 
     } catch (error) {
