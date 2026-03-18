@@ -80,8 +80,6 @@ Deno.serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const batchSize = body.batch_size || 20;
         const offset = body.offset || 0;
-        // ה-frontend שולח את ה-slugs שכבר נוצרו בריצה הנוכחית
-        const createdThisRun = new Set(body.created_this_run || []);
 
         // קח קטגוריות מה-DB
         const categories = await base44.asServiceRole.entities.Category.list();
@@ -129,8 +127,7 @@ Deno.serve(async (req) => {
 
         for (const { category, city } of batch) {
             const slug = makeSlug(category, city);
-            // דלג אם קיים ב-DB או נוצר בריצה הנוכחית
-            if (existingInDb.has(slug) || createdThisRun.has(slug)) {
+            if (existingInDb.has(slug)) {
                 skipped++;
             } else {
                 toCreate.push({
@@ -157,7 +154,6 @@ Deno.serve(async (req) => {
             try {
                 await base44.asServiceRole.entities.CategoryCityPage.bulkCreate(toCreate);
                 created = toCreate.length;
-                toCreate.forEach(p => createdThisRun.add(p.slug));
             } catch (err) {
                 errors.push(err.message);
             }
@@ -175,8 +171,7 @@ Deno.serve(async (req) => {
             created,
             skipped,
             errors: errors.slice(0, 5),
-            new_pages: toCreate.slice(0, created).map(p => ({ slug: p.slug, category: p.category, city: p.city })),
-            created_this_run: [...createdThisRun]
+            new_pages: toCreate.slice(0, created).map(p => ({ slug: p.slug, category: p.category, city: p.city }))
         });
 
     } catch (error) {
