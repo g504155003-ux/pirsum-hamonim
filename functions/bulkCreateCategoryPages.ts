@@ -111,16 +111,13 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // ספור כמה כבר קיימים - אם offset > total_existing אז הכל חדש
-        // בדוק אילו עמודים כבר קיימים ב-batch הנוכחי לפי category+city
-        const existingInBatch = await Promise.all(
-            batch.map(({ category, city }) =>
-                base44.asServiceRole.entities.CategoryCityPage.filter({ category, city }, null, 1)
-                    .then(r => r.length > 0 ? makeSlug(category, city) : null)
-                    .catch(() => null)
-            )
-        );
-        const existingSlugs = new Set(existingInBatch.filter(Boolean));
+        // בדוק אילו עמודים כבר קיימים ב-batch הנוכחי - סדרתי כדי להימנע מ-rate limit
+        const existingSlugs = new Set();
+        for (const { category, city } of batch) {
+            const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ category, city }, null, 1).catch(() => []);
+            if (found.length > 0) existingSlugs.add(makeSlug(category, city));
+            await new Promise(r => setTimeout(r, 80)); // המתן קצת בין קריאות
+        }
 
         let created = 0;
         let skipped = 0;
