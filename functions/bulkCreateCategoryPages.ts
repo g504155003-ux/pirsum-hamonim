@@ -182,6 +182,9 @@ Deno.serve(async (req) => {
         const nextOffset = offset + batchSize;
         const hasMore = nextOffset < total;
 
+        // הוסף את ה-slugs החדשים שנוצרו לרשימה כדי לשלוח לבאץ' הבא
+        const allKnownSlugs = [...existingSlugs];
+
         return Response.json({
             done: !hasMore,
             total_combos: total,
@@ -191,7 +194,8 @@ Deno.serve(async (req) => {
             created,
             skipped,
             errors: errors.slice(0, 10),
-            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
+            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city })),
+            known_slugs: allKnownSlugs
         });
 
     } catch (error) {
