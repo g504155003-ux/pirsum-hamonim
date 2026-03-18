@@ -114,18 +114,13 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // שאב את כל ה-slugs הקיימים — מקסימום 3 שאילתות מקביליות כדי לא לעבור rate limit
+        // שאב את כל ה-slugs הקיימים — שאילתה אחת בכל פעם עם delay כדי לא לעבור rate limit
         const existingInDb = new Set();
         const categoriesInBatch = [...new Set(batch.map(b => b.category))];
-        const CONCURRENCY = 3;
-        for (let i = 0; i < categoriesInBatch.length; i += CONCURRENCY) {
-            const chunk = categoriesInBatch.slice(i, i + CONCURRENCY);
-            const results = await Promise.all(
-                chunk.map(cat =>
-                    base44.asServiceRole.entities.CategoryCityPage.filter({ category: cat }, null, 1000).catch(() => [])
-                )
-            );
-            results.flat().forEach(p => p.slug && existingInDb.add(p.slug));
+        for (const cat of categoriesInBatch) {
+            const results = await base44.asServiceRole.entities.CategoryCityPage.filter({ category: cat }, null, 1000).catch(() => []);
+            results.forEach(p => p.slug && existingInDb.add(p.slug));
+            await new Promise(r => setTimeout(r, 300));
         }
 
         let created = 0;
