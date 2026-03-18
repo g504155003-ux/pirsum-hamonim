@@ -81,9 +81,15 @@ Deno.serve(async (req) => {
         const batchSize = body.batch_size || 20;
         const offset = body.offset || 0;
 
-        // קח קטגוריות מה-DB
-        const categories = await base44.asServiceRole.entities.Category.list();
-        const categoryNames = categories.map(c => c.name).filter(Boolean);
+        // קח קטגוריות מה-DB (Category + MenuConfig)
+        const [categories, menuConfigs] = await Promise.all([
+            base44.asServiceRole.entities.Category.list(),
+            base44.asServiceRole.entities.MenuConfig.filter({ type: 'category' })
+        ]);
+        const categoryNames = [...new Set([
+            ...categories.map(c => c.name).filter(Boolean),
+            ...menuConfigs.map(c => c.name).filter(Boolean)
+        ])];
 
         if (categoryNames.length === 0) {
             return Response.json({ error: 'No categories found in DB' }, { status: 400 });
