@@ -31,6 +31,7 @@ export default function BulkCreateCategoryPages() {
         let totalCreated = 0;
         let totalSkipped = 0;
         let totalCombos = 0;
+        let createdThisRun = []; // מעקב אחר slugs שנוצרו בריצה הנוכחית
 
         while (true) {
             if (stopRef.current) {
@@ -38,8 +39,13 @@ export default function BulkCreateCategoryPages() {
                 break;
             }
 
-            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset });
+            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset, created_this_run: createdThisRun });
             const data = res.data;
+
+            // עדכן את רשימת ה-slugs שנוצרו בריצה הנוכחית
+            if (data.created_this_run) {
+                createdThisRun = data.created_this_run;
+            }
 
             totalCreated += data.created || 0;
             totalSkipped += data.skipped || 0;
