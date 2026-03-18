@@ -111,17 +111,12 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו עמודים מה-batch כבר קיימים על ידי שאילתות לפי category בלבד
-        // מקבץ לפי קטגוריה כדי להפחית מספר קריאות
+        // בדוק אילו slugs מה-batch הנוכחי כבר קיימים - שליפה לפי category+city
         const existingSlugs = new Set();
-        const categoriesInBatch = [...new Set(batch.map(b => b.category))];
-        for (const cat of categoriesInBatch) {
-            const citiesInBatch = batch.filter(b => b.category === cat).map(b => b.city);
-            // שלוף עד 100 עמודים לקטגוריה זו
-            const existing = await base44.asServiceRole.entities.CategoryCityPage.filter({ category: cat }, null, 200).catch(() => []);
-            existing.forEach(p => {
-                if (citiesInBatch.includes(p.city)) existingSlugs.add(makeSlug(p.category, p.city));
-            });
+        for (const { category, city } of batch) {
+            const slug = makeSlug(category, city);
+            const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, null, 1).catch(() => []);
+            if (found && found.length > 0) existingSlugs.add(slug);
         }
 
         let created = 0;
