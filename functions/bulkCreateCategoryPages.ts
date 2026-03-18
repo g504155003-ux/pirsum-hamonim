@@ -81,9 +81,6 @@ Deno.serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const batchSize = body.batch_size || 20;
         const offset = body.offset || 0;
-        // ב-offset=0 (ריצה חדשה) - טען את כל ה-slugs הקיימים מה-DB פעם אחת
-        // בשאר ה-batches קבל אותם מה-frontend
-        const knownSlugsFromClient = body.known_slugs || null;
 
         // קח קטגוריות מה-DB
         const categories = await base44.asServiceRole.entities.Category.list();
@@ -114,24 +111,11 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // טען slugs קיימים - פעם אחת בתחילה או קבל מה-client
-        let existingSlugs;
-        if (knownSlugsFromClient !== null) {
-            existingSlugs = new Set(knownSlugsFromClient);
-        } else {
-            // offset=0: טען את כל ה-slugs הקיימים מה-DB
-            existingSlugs = new Set();
-            let page = 0;
-            const PAGE_SIZE = 500;
-            while (true) {
-                const chunk = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', PAGE_SIZE, page * PAGE_SIZE);
-                if (!chunk || chunk.length === 0) break;
-                chunk.forEach(p => p.slug && existingSlugs.add(p.slug));
-                if (chunk.length < PAGE_SIZE) break;
-                page++;
-                await new Promise(r => setTimeout(r, 200));
-            }
-        }
+        // בדוק אילו slugs מה-batch כבר קיימים - שליפה אחת לפי slug
+        const batchSlugs = batch.map(({ category, city }) => makeSlug(category, city));
+        // שלוף את כל הרשומות עם ה-slugs האלה בשאילתה אחת
+        const existingPages = await base44.asServiceRole.entities.CategoryCityPage.list('-created_date', batchSize * 2);
+        const existingSlugs = new Set(existingPages.filter(p => batchSlugs.includes(p.slug)).map(p => p.slug));
 
         let created = 0;
         let skipped = 0;
@@ -182,9 +166,6 @@ Deno.serve(async (req) => {
         const nextOffset = offset + batchSize;
         const hasMore = nextOffset < total;
 
-        // הוסף את ה-slugs החדשים שנוצרו לרשימה כדי לשלוח לבאץ' הבא
-        const allKnownSlugs = [...existingSlugs];
-
         return Response.json({
             done: !hasMore,
             total_combos: total,
@@ -194,8 +175,7 @@ Deno.serve(async (req) => {
             created,
             skipped,
             errors: errors.slice(0, 10),
-            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city })),
-            known_slugs: allKnownSlugs
+            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
         });
 
     } catch (error) {
