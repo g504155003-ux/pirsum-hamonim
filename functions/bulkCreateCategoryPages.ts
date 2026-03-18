@@ -112,19 +112,15 @@ Deno.serve(async (req) => {
         const batch = allCombos.slice(offset, offset + batchSize);
 
         // ספור כמה כבר קיימים - אם offset > total_existing אז הכל חדש
-        // טען רק את ה-slugs של ה-batch הנוכחי כדי לבדוק אם קיימים
-        const batchSlugs = batch.map(({ category, city }) => makeSlug(category, city));
-        
-        // בדוק אילו slugs כבר קיימים ב-DB על ידי שליפה לפי slug
-        const existingSlugs = new Set();
-        // בדוק ב-chunks של 20 כדי לא לעמוס
-        for (let i = 0; i < batchSlugs.length; i += 20) {
-            const slugChunk = batchSlugs.slice(i, i + 20);
-            for (const slug of slugChunk) {
-                const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, null, 1).catch(() => []);
-                if (found.length > 0) existingSlugs.add(slug);
-            }
-        }
+        // בדוק אילו עמודים כבר קיימים ב-batch הנוכחי לפי category+city
+        const existingInBatch = await Promise.all(
+            batch.map(({ category, city }) =>
+                base44.asServiceRole.entities.CategoryCityPage.filter({ category, city }, null, 1)
+                    .then(r => r.length > 0 ? makeSlug(category, city) : null)
+                    .catch(() => null)
+            )
+        );
+        const existingSlugs = new Set(existingInBatch.filter(Boolean));
 
         let created = 0;
         let skipped = 0;
