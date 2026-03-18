@@ -114,17 +114,15 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // עבור כל category ב-batch, בדוק אילו עמודים כבר קיימים ב-DB
-        // (שאילתה אחת לקטגוריה — הרבה יותר יעיל מ-N שאילתות)
+        // שאב את כל ה-slugs הקיימים עבור ה-batch בשאילתות מקביליות
         const existingInDb = new Set();
         const categoriesInBatch = [...new Set(batch.map(b => b.category))];
-        for (const cat of categoriesInBatch) {
-            const existing = await base44.asServiceRole.entities.CategoryCityPage.filter(
-                { category: cat }, null, 500
-            ).catch(() => []);
-            existing.forEach(p => p.slug && existingInDb.add(p.slug));
-            await new Promise(r => setTimeout(r, 100));
-        }
+        const existingResults = await Promise.all(
+            categoriesInBatch.map(cat =>
+                base44.asServiceRole.entities.CategoryCityPage.filter({ category: cat }, null, 1000).catch(() => [])
+            )
+        );
+        existingResults.flat().forEach(p => p.slug && existingInDb.add(p.slug));
 
         let created = 0;
         let skipped = 0;
