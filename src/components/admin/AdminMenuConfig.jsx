@@ -26,6 +26,9 @@ function AddForm({ onAdd, existingCities }) {
     const [type, setType] = useState('category');
     const [name, setName] = useState('');
     const [parentCity, setParentCity] = useState('');
+    const [bulkMode, setBulkMode] = useState(false);
+    const [bulkText, setBulkText] = useState('');
+    const [importing, setImporting] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -35,53 +38,126 @@ function AddForm({ onAdd, existingCities }) {
         setParentCity('');
     };
 
+    const handleBulkImport = async (e) => {
+        e.preventDefault();
+        const names = bulkText.split(/[\n,،]/).map(s => s.trim()).filter(Boolean);
+        if (names.length === 0) return;
+        setImporting(true);
+        for (const n of names) {
+            await onAdd({ type, name: n, parent_city: type === 'neighborhood' ? parentCity.trim() : undefined, is_active: true });
+        }
+        setBulkText('');
+        setImporting(false);
+    };
+
     return (
-        <form onSubmit={handleSubmit} className="flex flex-wrap gap-3 items-end p-4 bg-slate-50 rounded-xl border border-slate-100">
-            <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-slate-600">סוג</label>
-                <select
-                    value={type}
-                    onChange={e => setType(e.target.value)}
-                    className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                    <option value="category">קטגוריה</option>
-                    <option value="city">עיר</option>
-                    <option value="neighborhood">שכונה</option>
-                </select>
-            </div>
-            <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
-                <label className="text-xs font-medium text-slate-600">שם</label>
-                <input
-                    type="text"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    placeholder={type === 'category' ? 'שם הקטגוריה...' : type === 'city' ? 'שם העיר...' : 'שם השכונה...'}
-                    className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    dir="rtl"
-                />
-            </div>
-            {type === 'neighborhood' && (
-                <div className="flex flex-col gap-1 min-w-[140px]">
-                    <label className="text-xs font-medium text-slate-600">עיר אם</label>
-                    <input
-                        type="text"
-                        value={parentCity}
-                        onChange={e => setParentCity(e.target.value)}
-                        placeholder="שם העיר..."
-                        list="cities-list"
+        <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-3">
+            {/* שורה עליונה: סוג + toggle */}
+            <div className="flex flex-wrap gap-3 items-center">
+                <div className="flex flex-col gap-1">
+                    <label className="text-xs font-medium text-slate-600">סוג</label>
+                    <select
+                        value={type}
+                        onChange={e => setType(e.target.value)}
                         className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                        dir="rtl"
-                    />
-                    <datalist id="cities-list">
-                        {existingCities.map(c => <option key={c} value={c} />)}
-                    </datalist>
+                    >
+                        <option value="category">קטגוריה</option>
+                        <option value="city">עיר</option>
+                        <option value="neighborhood">שכונה</option>
+                    </select>
                 </div>
+                <div className="flex gap-2 mt-4">
+                    <button
+                        type="button"
+                        onClick={() => setBulkMode(false)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${!bulkMode ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}`}
+                    >
+                        יחיד
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setBulkMode(true)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${bulkMode ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'}`}
+                    >
+                        ייבוא מרובה
+                    </button>
+                </div>
+            </div>
+
+            {!bulkMode ? (
+                <form onSubmit={handleSubmit} className="flex flex-wrap gap-3 items-end">
+                    <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
+                        <label className="text-xs font-medium text-slate-600">שם</label>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            placeholder={type === 'category' ? 'שם הקטגוריה...' : type === 'city' ? 'שם העיר...' : 'שם השכונה...'}
+                            className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            dir="rtl"
+                        />
+                    </div>
+                    {type === 'neighborhood' && (
+                        <div className="flex flex-col gap-1 min-w-[140px]">
+                            <label className="text-xs font-medium text-slate-600">עיר אם</label>
+                            <input
+                                type="text"
+                                value={parentCity}
+                                onChange={e => setParentCity(e.target.value)}
+                                placeholder="שם העיר..."
+                                list="cities-list"
+                                className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                dir="rtl"
+                            />
+                            <datalist id="cities-list">
+                                {existingCities.map(c => <option key={c} value={c} />)}
+                            </datalist>
+                        </div>
+                    )}
+                    <Button type="submit" size="sm" className="bg-teal-600 hover:bg-teal-700 text-white">
+                        <Plus className="w-4 h-4 ml-1" />
+                        הוסף
+                    </Button>
+                </form>
+            ) : (
+                <form onSubmit={handleBulkImport} className="space-y-3">
+                    <div className="flex flex-col gap-1">
+                        <label className="text-xs font-medium text-slate-600">
+                            הכנס שמות — כל שם בשורה חדשה, או מופרדים בפסיק
+                        </label>
+                        <textarea
+                            value={bulkText}
+                            onChange={e => setBulkText(e.target.value)}
+                            placeholder={`לדוגמה:\nצלמים\nמאפיות\nמוסדות חינוך`}
+                            rows={5}
+                            className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"
+                            dir="rtl"
+                        />
+                        <p className="text-xs text-slate-400">
+                            {bulkText.split(/[\n,،]/).map(s => s.trim()).filter(Boolean).length} פריטים לייבוא
+                        </p>
+                    </div>
+                    {type === 'neighborhood' && (
+                        <div className="flex flex-col gap-1 min-w-[140px]">
+                            <label className="text-xs font-medium text-slate-600">עיר אם (לכולן)</label>
+                            <input
+                                type="text"
+                                value={parentCity}
+                                onChange={e => setParentCity(e.target.value)}
+                                placeholder="שם העיר..."
+                                list="cities-list"
+                                className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                dir="rtl"
+                            />
+                        </div>
+                    )}
+                    <Button type="submit" disabled={importing} size="sm" className="bg-teal-600 hover:bg-teal-700 text-white">
+                        <Plus className="w-4 h-4 ml-1" />
+                        {importing ? 'מייבא...' : 'ייבא הכל'}
+                    </Button>
+                </form>
             )}
-            <Button type="submit" size="sm" className="bg-teal-600 hover:bg-teal-700 text-white">
-                <Plus className="w-4 h-4 ml-1" />
-                הוסף
-            </Button>
-        </form>
+        </div>
     );
 }
 
