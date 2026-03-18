@@ -18,11 +18,13 @@ export default function BulkCreateCategoryPages() {
     const stop = () => { stopRef.current = true; };
 
     const run = async () => {
-        setRunning(true);
-        setDone(false);
+        // אפס הכל לפני תחילת ריצה חדשה
+        setNewPages([]);
         setLog([]);
         setStats(null);
-        setNewPages([]);
+        setProgress(0);
+        setDone(false);
+        setRunning(true);
         stopRef.current = false;
 
         let offset = 0;
