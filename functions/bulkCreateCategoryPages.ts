@@ -111,12 +111,17 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו slugs מה-batch הנוכחי כבר קיימים - שליפה לפי category+city
+        // בדוק אילו עמודים מה-batch כבר קיימים על ידי שאילתות לפי category בלבד
+        // מקבץ לפי קטגוריה כדי להפחית מספר קריאות
         const existingSlugs = new Set();
-        for (const { category, city } of batch) {
-            const slug = makeSlug(category, city);
-            const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, null, 1).catch(() => []);
-            if (found && found.length > 0) existingSlugs.add(slug);
+        const categoriesInBatch = [...new Set(batch.map(b => b.category))];
+        for (const cat of categoriesInBatch) {
+            const citiesInBatch = batch.filter(b => b.category === cat).map(b => b.city);
+            // שלוף עד 100 עמודים לקטגוריה זו
+            const existing = await base44.asServiceRole.entities.CategoryCityPage.filter({ category: cat }, null, 200).catch(() => []);
+            existing.forEach(p => {
+                if (citiesInBatch.includes(p.city)) existingSlugs.add(makeSlug(p.category, p.city));
+            });
         }
 
         let created = 0;
@@ -177,9 +182,7 @@ Deno.serve(async (req) => {
             created,
             skipped,
             errors: errors.slice(0, 10),
-            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city })),
-            // החזר רק את ה-slugs שנשלחו בתחילה (כבר קיימים) + חדשים שנוצרו
-            known_slugs: [...existingSlugs]
+            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
         });
 
     } catch (error) {
