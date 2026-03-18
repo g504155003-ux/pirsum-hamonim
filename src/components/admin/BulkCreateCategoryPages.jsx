@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { bulkCreateCategoryPages } from '@/functions/bulkCreateCategoryPages';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { base44 } from '@/api/base44Client';
 
 export default function BulkCreateCategoryPages() {
     const [running, setRunning] = useState(false);
@@ -18,7 +17,6 @@ export default function BulkCreateCategoryPages() {
     const stop = () => { stopRef.current = true; };
 
     const run = async () => {
-        // אפס הכל לפני תחילת ריצה חדשה
         setNewPages([]);
         setLog([]);
         setStats(null);
@@ -31,7 +29,6 @@ export default function BulkCreateCategoryPages() {
         let totalCreated = 0;
         let totalSkipped = 0;
         let totalCombos = 0;
-        let createdThisRun = []; // מעקב אחר slugs שנוצרו בריצה הנוכחית
 
         while (true) {
             if (stopRef.current) {
@@ -39,13 +36,8 @@ export default function BulkCreateCategoryPages() {
                 break;
             }
 
-            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset, created_this_run: createdThisRun });
+            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset });
             const data = res.data;
-
-            // עדכן את רשימת ה-slugs שנוצרו בריצה הנוכחית
-            if (data.created_this_run) {
-                createdThisRun = data.created_this_run;
-            }
 
             totalCreated += data.created || 0;
             totalSkipped += data.skipped || 0;
@@ -55,7 +47,6 @@ export default function BulkCreateCategoryPages() {
             setProgress(Math.min(pct, 100));
             setLog(prev => [...prev, `offset ${offset}: נוצרו ${data.created}, דולגו ${data.skipped}`]);
 
-            // אסוף עמודים חדשים שנוצרו
             if (data.new_pages && data.new_pages.length > 0) {
                 setNewPages(prev => [...prev, ...data.new_pages]);
             }
@@ -107,7 +98,7 @@ export default function BulkCreateCategoryPages() {
                             <div className="max-h-40 overflow-y-auto space-y-1 bg-green-50 p-3 rounded-xl border border-green-100">
                                 {newPages.map((page, i) => (
                                     <div key={i} className="text-xs text-green-700 font-mono">
-                                        ✅ /category-city/{page.slug || `${page.category}-${page.city}`}
+                                        ✅ /category-city/{page.slug}
                                     </div>
                                 ))}
                             </div>
@@ -134,12 +125,12 @@ export default function BulkCreateCategoryPages() {
                                     <div key={i} className="text-xs text-green-700 font-mono flex items-center gap-2">
                                         <span className="text-green-500">✅</span>
                                         <a
-                                            href={`/category-city/${page.slug || `${page.category}-${page.city}`}`}
+                                            href={`/category-city/${page.slug}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="hover:underline"
                                         >
-                                            /category-city/{page.slug || `${page.category}-${page.city}`}
+                                            /category-city/{page.slug}
                                         </a>
                                     </div>
                                 ))}
