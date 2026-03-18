@@ -31,6 +31,7 @@ export default function BulkCreateCategoryPages() {
         let totalCreated = 0;
         let totalSkipped = 0;
         let totalCombos = 0;
+        let knownSlugs = null; // null = תטען מה-DB בפעם הראשונה
 
         while (true) {
             if (stopRef.current) {
@@ -38,12 +39,15 @@ export default function BulkCreateCategoryPages() {
                 break;
             }
 
-            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset });
+            const res = await bulkCreateCategoryPages({ batch_size: BATCH_SIZE, offset, known_slugs: knownSlugs });
             const data = res.data;
 
             totalCreated += data.created || 0;
             totalSkipped += data.skipped || 0;
             totalCombos = data.total_combos || totalCombos;
+
+            // שמור את ה-slugs הידועים לbatch הבא
+            if (data.known_slugs) knownSlugs = data.known_slugs;
 
             const pct = totalCombos > 0 ? Math.round(((offset + BATCH_SIZE) / totalCombos) * 100) : 0;
             setProgress(Math.min(pct, 100));
