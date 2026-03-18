@@ -1,6 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
 
-// כל הערים והשכונות מהתפריט
 const CITY_NEIGHBORHOODS = {
     'ירושלים': ['מאה שערים','גאולה','בית ישראל','הבוכרים','מקור ברוך','סנהדריה','סנהדריה מורחבת','רוממה','הר נוף','רמת שלמה','שמואל הנביא','בית וגן','נווה יעקב','קריית בעלז','קריית צאנז ירושלים','גבעת שאול','רמת אשכול','מעלות דפנה','גבעת המבתר','רמות','קריית משה ירושלים','קריית מטרסדורף'],
     'בני ברק': ['רמת אלחנן','קריית הרצוג','פרדס כץ','שיכון ו','שיכון ג',"קריית ויז'ניץ",'קריית נדבורנה'],
@@ -81,6 +80,8 @@ Deno.serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const batchSize = body.batch_size || 20;
         const offset = body.offset || 0;
+        // ה-frontend שולח את ה-slugs שכבר נוצרו בריצה הנוכחית
+        const createdThisRun = new Set(body.created_this_run || []);
 
         // קח קטגוריות מה-DB
         const categories = await base44.asServiceRole.entities.Category.list();
@@ -90,17 +91,15 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'No categories found in DB' }, { status: 400 });
         }
 
-        // בנה את כל הקומבינציות (עיר + שכונות)
+        // בנה את כל הקומבינציות
         const allLocations = [];
         for (const city of MAIN_CITIES) {
             allLocations.push(city);
-            const hoods = CITY_NEIGHBORHOODS[city] || [];
-            for (const hood of hoods) {
+            for (const hood of (CITY_NEIGHBORHOODS[city] || [])) {
                 allLocations.push(hood);
             }
         }
 
-        // כל הקומבינציות
         const allCombos = [];
         for (const cat of categoryNames) {
             for (const loc of allLocations) {
@@ -111,29 +110,31 @@ Deno.serve(async (req) => {
         const total = allCombos.length;
         const batch = allCombos.slice(offset, offset + batchSize);
 
-        // בדוק אילו slugs מה-batch הנוכחי כבר קיימים - שליפה לפי category+city
-        const existingSlugs = new Set();
-        for (const { category, city } of batch) {
-            const slug = makeSlug(category, city);
-            const found = await base44.asServiceRole.entities.CategoryCityPage.filter({ slug }, null, 1).catch(() => []);
-            if (found && found.length > 0) existingSlugs.add(slug);
+        // עבור כל category ב-batch, בדוק אילו עמודים כבר קיימים ב-DB
+        // (שאילתה אחת לקטגוריה — הרבה יותר יעיל מ-N שאילתות)
+        const existingInDb = new Set();
+        const categoriesInBatch = [...new Set(batch.map(b => b.category))];
+        for (const cat of categoriesInBatch) {
+            const existing = await base44.asServiceRole.entities.CategoryCityPage.filter(
+                { category: cat }, null, 500
+            ).catch(() => []);
+            existing.forEach(p => p.slug && existingInDb.add(p.slug));
+            await new Promise(r => setTimeout(r, 100));
         }
 
         let created = 0;
         let skipped = 0;
         const errors = [];
-
-        // בנה רשימה של מה צריך ליצור
         const toCreate = [];
+
         for (const { category, city } of batch) {
             const slug = makeSlug(category, city);
-            if (existingSlugs.has(slug)) {
+            // דלג אם קיים ב-DB או נוצר בריצה הנוכחית
+            if (existingInDb.has(slug) || createdThisRun.has(slug)) {
                 skipped++;
             } else {
                 toCreate.push({
-                    category,
-                    city,
-                    slug,
+                    category, city, slug,
                     h1_title: `${category} ב${city}`,
                     meta_title: `${category} ב${city} | פרסום המונים`,
                     meta_description: `מצא את הטוב ביותר ב${category} ב${city}. רשימת עסקים מומלצים מהקהילה החרדית.`,
@@ -148,21 +149,18 @@ Deno.serve(async (req) => {
                     business_count: 0,
                     is_generated: false
                 });
-                existingSlugs.add(slug);
             }
         }
 
-        // שלח ב-bulkCreate בחתיכות של 50
-        const CHUNK = 50;
-        for (let i = 0; i < toCreate.length; i += CHUNK) {
-            const chunk = toCreate.slice(i, i + CHUNK);
+        // צור ב-bulkCreate
+        if (toCreate.length > 0) {
             try {
-                await base44.asServiceRole.entities.CategoryCityPage.bulkCreate(chunk);
-                created += chunk.length;
+                await base44.asServiceRole.entities.CategoryCityPage.bulkCreate(toCreate);
+                created = toCreate.length;
+                toCreate.forEach(p => createdThisRun.add(p.slug));
             } catch (err) {
-                errors.push(`chunk ${i}: ${err.message}`);
+                errors.push(err.message);
             }
-            await new Promise(r => setTimeout(r, 500));
         }
 
         const nextOffset = offset + batchSize;
@@ -176,8 +174,9 @@ Deno.serve(async (req) => {
             batch_processed: batch.length,
             created,
             skipped,
-            errors: errors.slice(0, 10),
-            new_pages: toCreate.map(p => ({ slug: p.slug, category: p.category, city: p.city }))
+            errors: errors.slice(0, 5),
+            new_pages: toCreate.slice(0, created).map(p => ({ slug: p.slug, category: p.category, city: p.city })),
+            created_this_run: [...createdThisRun]
         });
 
     } catch (error) {
