@@ -116,19 +116,32 @@ export default function CategoryCityLinks() {
         return map;
     }, [pages]);
 
-    // Group businesses by category -> city
+    // Group businesses by category -> city (with city<->neighborhood expansion)
     const grouped = useMemo(() => {
         const map = {}; // category -> city -> businesses[]
         businesses.forEach(b => {
             const cats = b.categories?.length ? b.categories : (b.main_category ? [b.main_category] : []);
-            const cities = new Set();
-            (b.locations || []).forEach(l => { if (l?.trim()) cities.add(l.trim()); });
-            (b.addresses || []).forEach(a => { if (a.city?.trim()) cities.add(a.city.trim()); });
-            if (cities.size === 0) cities.add('ארצי');
+            const rawLocations = new Set();
+            (b.locations || []).forEach(l => { if (l?.trim()) rawLocations.add(l.trim()); });
+            (b.addresses || []).forEach(a => { if (a.city?.trim()) rawLocations.add(a.city.trim()); });
+            if (rawLocations.size === 0) rawLocations.add('ארצי');
+
+            // Expand: if business is in a main city → add its neighborhoods too
+            // If business is in a neighborhood → add its parent city too
+            const expanded = new Set(rawLocations);
+            rawLocations.forEach(loc => {
+                // Add neighborhoods of a main city
+                if (CITY_NEIGHBORHOODS[loc]) {
+                    CITY_NEIGHBORHOODS[loc].forEach(n => expanded.add(n));
+                }
+                // Add parent city of a neighborhood
+                const parent = Object.entries(CITY_NEIGHBORHOODS).find(([, hoods]) => hoods.includes(loc))?.[0];
+                if (parent) expanded.add(parent);
+            });
 
             cats.forEach(cat => {
                 if (!map[cat]) map[cat] = {};
-                cities.forEach(city => {
+                expanded.forEach(city => {
                     if (!map[cat][city]) map[cat][city] = [];
                     map[cat][city].push(b);
                 });

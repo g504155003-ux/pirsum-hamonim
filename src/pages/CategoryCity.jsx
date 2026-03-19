@@ -191,11 +191,83 @@ export default function CategoryCity() {
 
                 // Fetch businesses
                 const allBusinesses = await base44.entities.Business.filter({ is_active: true });
+
+                // Build expanded location set for the requested city/neighborhood
+                // If city is a neighborhood → also match its parent city
+                // If city is a main city → also match all its neighborhoods
+                const CITY_NEIGHBORHOODS = {
+                    'ירושלים': ['מאה שערים','גאולה','בית ישראל','הבוכרים','מקור ברוך','סנהדריה','סנהדריה מורחבת','רוממה','הר נוף','רמת שלמה','שמואל הנביא','בית וגן','נווה יעקב','קריית בעלז','קריית צאנז ירושלים','גבעת שאול','רמת אשכול','מעלות דפנה','גבעת המבתר','רמות','קריית משה ירושלים','קריית מטרסדורף'],
+                    'בני ברק': ['רמת אלחנן','קריית הרצוג','פרדס כץ','שיכון ו','שיכון ג',"קריית ויז'ניץ",'קריית נדבורנה'],
+                    'בית שמש': ['רמת בית שמש א','רמת בית שמש ב','רמת בית שמש ג','רמת בית שמש ד','רמת בית שמש ה','חפציבה','הקריה החרדית'],
+                    'מודיעין עילית': ['קריית ספר','ברכפלד','אחוזת ברכפלד'],
+                    'ביתר עילית': ['גבעה A','גבעה B','גבעה C','גבעה D'],
+                    'אלעד': ['מרכז העיר אלעד','נוף איילון','שער העיר'],
+                    'רכסים': ['רכסים מרכז','שכונת הפרחים'],
+                    'עמנואל': ['עמנואל מרכז','נווה אורנים'],
+                    'קריית יערים': ['טלז סטון מרכז'],
+                    'תפרח': ['תפרח מרכז'],
+                    'אשדוד': ['רובע ג','רובע ז','רובע ח','רובע יג'],
+                    'פתח תקווה': ['הדר גנים','עמישב'],
+                    'נתניה': ['קריית צאנז נתניה','רמת אפרים','קריית נורדאו'],
+                    'חיפה': ['הדר חיפה','נווה שאנן חיפה'],
+                    'צפת': ['קריית חב"ד צפת','כנען'],
+                    'טבריה': ['קריית שמואל טבריה'],
+                    'נתיבות': ['נווה שרון','נווה נוי'],
+                    'אופקים': ['שפירא','מישור הגפן'],
+                    'אשקלון': ['ברנע'],
+                    'קריית גת': ['כרמי גת'],
+                    'רחובות': ['קריית משה רחובות'],
+                    'רמלה': ['קריית האמנים','שכונת גני דן'],
+                    'לוד': ['רמת אשכול לוד','גני איילון'],
+                    'בית שאן': ['קריית רבין'],
+                    'ערד': ['רננים','חלמיש'],
+                    'חריש': ['הפרחים חריש','אבני חן'],
+                    'גבעת זאב': ['גבעת זאב מרכז','אגוז'],
+                    'קריית מלאכי': ['קריית שמואל קריית מלאכי'],
+                    'קריית שמונה': ['קריית יוסף'],
+                    'חדרה': ['גבעת אולגה'],
+                    'רעננה': ['קריית שרת רעננה'],
+                    'כפר סבא': ['שכונת עליה'],
+                    'הרצליה': ['נווה ישראל'],
+                    'תל אביב - יפו': ['נווה שאנן תל אביב','יד אליהו'],
+                    'בת ים': ['רמת הנשיא'],
+                    'חולון': ['קריית שרת חולון'],
+                    'ראשון לציון': ['רמת אליהו'],
+                    'רמת גן': ['שכונת הבילויים'],
+                    'גבעתיים': ['גבעת רמב"ם'],
+                    'פרדס חנה': ['נווה אשר'],
+                    'זכרון יעקב': ['שכונת מול היקב'],
+                    'טירת כרמל': ['גלי כרמל'],
+                    'נהריה': ['עין שרה'],
+                    'עפולה': ['עפולה עילית'],
+                    'נצרת עילית': ['הר יונה'],
+                    'דימונה': ['שכונת השחר'],
+                    'שדרות': ['שכונת האחוזה'],
+                    'אילת': ['שחמון'],
+                    'כפר חב"ד': ['כפר חב"ד א','כפר חב"ד ב'],
+                    'יבנאל': ['יבנאל המושבה'],
+                };
+
+                // Build the set of all matching locations for this page city
+                const matchingLocations = new Set([page.city]);
+                // If city is a main city, add its neighborhoods
+                if (CITY_NEIGHBORHOODS[page.city]) {
+                    CITY_NEIGHBORHOODS[page.city].forEach(n => matchingLocations.add(n));
+                }
+                // If city is a neighborhood, add its parent city
+                const parentOfCity = CITY_NEIGHBORHOODS_REVERSE[page.city];
+                if (parentOfCity) {
+                    matchingLocations.add(parentOfCity);
+                }
+
                 const filtered = allBusinesses.filter(b => {
                     const hasCategory = (b.categories || []).includes(page.category) || b.main_category === page.category;
                     const trimmedLocations = (b.locations || []).map(l => l?.trim());
                     const trimmedAddressCities = (b.addresses || []).map(a => a.city?.trim()).filter(Boolean);
-                    const hasCity = trimmedLocations.includes(page.city) || trimmedAddressCities.includes(page.city) || page.city === 'ארצי';
+                    const allBizLocations = [...trimmedLocations, ...trimmedAddressCities];
+                    const hasCity = page.city === 'ארצי'
+                        ? true
+                        : allBizLocations.some(l => matchingLocations.has(l));
                     return hasCategory && hasCity;
                 });
                 setBusinesses(filtered);
