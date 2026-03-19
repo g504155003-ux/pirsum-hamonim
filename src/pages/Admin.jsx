@@ -585,7 +585,7 @@ function AdminBusinessList({
                                             </Button>
                                         )}
 
-                                        {onSendInquiry && business.last_push_email_sent_date && (
+                                        {onSendInquiry && (
                                             <Button 
                                                 size="sm" 
                                                 variant="outline"
@@ -1190,13 +1190,40 @@ export default function AdminPage() {
         try {
             await sendEmailViaResend({
                 to: business.created_by,
-                subject: `🤔 הכל בסדר עם הרישום של "${business.name}"?`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2 style="color: #0d9488;">שלום,</h2>
-                    <p>שמנו לב שהתחלת את תהליך הרישום של העסק <strong>"${business.name}"</strong> אך הוא טרם הושלם.</p>
-                    <p>אנחנו כאן כדי לעזור! ניתן לענות ישירות למייל זה.</p>
-                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0f172a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">חזרה ללוח הבקרה</a></div>
-                    <p style="color: #64748b; font-size: 14px;">בברכה,<br>צוות פרסום המונים</p>
+                subject: `💬 רצינו לשמוע ממך - "${business.name}"`,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                    <h2 style="color: #0d9488; border-bottom: 2px solid #ccfbf1; padding-bottom: 10px;">שלום,</h2>
+                    
+                    <p style="font-size: 16px;">ראינו שנרשמת לפרסום המונים עם העסק <strong>"${business.name}"</strong> — ואנחנו שמחים על כך!</p>
+
+                    <p style="font-size: 16px;">עם זאת, שמנו לב שתהליך האישור טרם הושלם, ואנחנו ממתינים לך 🙂</p>
+
+                    <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 20px; margin: 24px 0;">
+                        <p style="margin: 0; font-size: 15px; color: #115e59;">
+                            רצינו לשאול — האם נתקלת בקושי כלשהו בתהליך? 
+                            האם משהו לא היה ברור? האם יש משהו שמונע ממך להשלים את הרישום?
+                        </p>
+                        <p style="margin: 12px 0 0 0; font-size: 15px; color: #115e59;">
+                            <strong>נשמח מאוד לעזור בכל שאלה, ספק, או חסם — פשוט ענה על מייל זה וניצור קשר בהקדם.</strong>
+                        </p>
+                    </div>
+
+                    <p style="font-size: 16px;">אם הכל בסדר ואתה רק צריך לחזור ולסיים — הנה הקישור ישירות ללוח הבקרה:</p>
+
+                    <div style="text-align: center; margin: 28px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(13,148,136,0.25);">
+                            להשלמת הרישום ›
+                        </a>
+                    </div>
+
+                    <p style="font-size: 14px; color: #64748b; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        💡 <strong>תזכורת קצרה:</strong> כדי שהעסק יופיע באתר, יש להזין 7 כתובות מייל של אנשים שייהנו לקבל פרסום שלך. לאחר שתאשר — תוך זמן קצר ניצור קשר ונפעיל את הפרסום!
+                    </p>
+
+                    <p style="margin-top: 28px; color: #475569; font-size: 15px;">
+                        בברכה ובציפייה לשמוע ממך,<br>
+                        <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                    </p>
                 </div>`,
                 from_name: 'צוות פרסום המונים - שירות לקוחות',
                 reply_to: 'info@pirsum-hamonim.com'
