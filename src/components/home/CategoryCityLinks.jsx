@@ -274,8 +274,8 @@ export default function CategoryCityLinks() {
                                     </div>
                                 )}
 
-                                {/* Businesses in city (if no neighborhoods) */}
-                                {neighborhoodsForCity.length === 0 && businessesForCityAndCategory.length > 0 && (
+                                {/* Businesses in city */}
+                                {businessesForCityAndCategory.length > 0 && (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים</p>
                                         {businessesForCityAndCategory.slice(0, 5).map(b => (
