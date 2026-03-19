@@ -11,15 +11,30 @@ Deno.serve(async (req) => {
         const payload = await req.json();
 
         const business = payload.data;
+        const entityId = payload.event?.entity_id;
+
         if (!business || !business.is_active) {
             return Response.json({ success: true, message: 'Business not active, skipping' });
+        }
+
+        // Trim whitespace from locations and address cities
+        const cleanedLocations = (business.locations || []).map(l => l?.trim()).filter(Boolean);
+        const cleanedAddresses = (business.addresses || []).map(a => ({ ...a, city: a.city?.trim() || a.city }));
+        const needsClean = 
+            cleanedLocations.some((l, i) => l !== (business.locations || [])[i]) ||
+            cleanedAddresses.some((a, i) => a.city !== (business.addresses || [])[i]?.city);
+        if (needsClean && entityId) {
+            await base44.asServiceRole.entities.Business.update(entityId, {
+                locations: cleanedLocations,
+                addresses: cleanedAddresses
+            });
         }
 
         const categories = business.categories || [];
         if (business.main_category && !categories.includes(business.main_category)) {
             categories.push(business.main_category);
         }
-        const cities = (business.locations || []);
+        const cities = cleanedLocations;
 
         if (categories.length === 0 || cities.length === 0) {
             return Response.json({ success: true, message: 'No categories or cities, skipping' });
