@@ -122,8 +122,8 @@ export default function CategoryCityLinks() {
         businesses.forEach(b => {
             const cats = b.categories?.length ? b.categories : (b.main_category ? [b.main_category] : []);
             const cities = new Set();
-            (b.locations || []).forEach(l => cities.add(l));
-            (b.addresses || []).forEach(a => { if (a.city) cities.add(a.city); });
+            (b.locations || []).forEach(l => { if (l?.trim()) cities.add(l.trim()); });
+            (b.addresses || []).forEach(a => { if (a.city?.trim()) cities.add(a.city.trim()); });
             if (cities.size === 0) cities.add('ארצי');
 
             cats.forEach(cat => {
