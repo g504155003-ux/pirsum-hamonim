@@ -1196,7 +1196,7 @@ export default function AdminPage() {
                     
                     <p style="font-size: 16px;">ראינו שנרשמת לפרסום המונים עם העסק <strong>"${business.name}"</strong> — ואנחנו שמחים על כך!</p>
 
-                    <p style="font-size: 16px;">עם זאת, שמנו לב שתהליך האישור טרם הושלם, ואנחנו ממתינים לך 🙂</p>
+                    <p style="font-size: 16px;">עם זאת, שמנו לב שתהליך האישור טרם הושלם, ואנחנו ממתינים לך </p>
 
                     <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 20px; margin: 24px 0;">
                         <p style="margin: 0; font-size: 15px; color: #115e59;">
