@@ -193,7 +193,9 @@ export default function CategoryCity() {
                 const allBusinesses = await base44.entities.Business.filter({ is_active: true });
                 const filtered = allBusinesses.filter(b => {
                     const hasCategory = (b.categories || []).includes(page.category) || b.main_category === page.category;
-                    const hasCity = (b.locations || []).includes(page.city) || page.city === 'ארצי';
+                    const trimmedLocations = (b.locations || []).map(l => l?.trim());
+                    const trimmedAddressCities = (b.addresses || []).map(a => a.city?.trim()).filter(Boolean);
+                    const hasCity = trimmedLocations.includes(page.city) || trimmedAddressCities.includes(page.city) || page.city === 'ארצי';
                     return hasCategory && hasCity;
                 });
                 setBusinesses(filtered);
