@@ -265,9 +265,11 @@ export default function CategoryCity() {
                     const trimmedLocations = (b.locations || []).map(l => l?.trim());
                     const trimmedAddressCities = (b.addresses || []).map(a => a.city?.trim()).filter(Boolean);
                     const allBizLocations = [...trimmedLocations, ...trimmedAddressCities];
+                    // Business is "ארצי" if: has no locations, or has explicit "ארצי" in locations
+                    const isNationwide = allBizLocations.length === 0 || allBizLocations.includes('ארצי');
                     const hasCity = page.city === 'ארצי'
                         ? true
-                        : allBizLocations.some(l => matchingLocations.has(l));
+                        : isNationwide || allBizLocations.some(l => matchingLocations.has(l));
                     return hasCategory && hasCity;
                 });
                 setBusinesses(filtered);
