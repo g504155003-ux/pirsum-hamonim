@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { NEIGHBORHOOD_TO_CITY, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
 
 function BusinessCard({ business }) {
     const mainImage = (business.image_urls || [])[0];
