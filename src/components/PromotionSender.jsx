@@ -61,6 +61,37 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const minRecipients = isNewBusiness ? 1 : 1;
 
+    // שמירת כתובות המייל ב-localStorage לפי מזהה עסק
+    const getLocalStorageKey = () => business?.id ? `recipients_draft_${business.id}` : null;
+
+    // טעינת טיוטה מ-localStorage בעת טעינת הקומפוננט
+    useEffect(() => {
+        if (!business?.id) return;
+        const key = getLocalStorageKey();
+        const saved = localStorage.getItem(key);
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    // מלא את התיבות עם הכתובות השמורות, ודא לפחות 7 תיבות
+                    const filled = [...parsed];
+                    while (filled.length < 7) filled.push('');
+                    setRecipients(filled);
+                }
+            } catch (e) { /* ignore */ }
+        }
+    }, [business?.id]);
+
+    // שמירה ב-localStorage בכל שינוי בנמענים
+    useEffect(() => {
+        if (!business?.id) return;
+        const key = getLocalStorageKey();
+        const nonEmpty = recipients.filter(r => r.trim().length > 0);
+        if (nonEmpty.length > 0) {
+            localStorage.setItem(key, JSON.stringify(recipients));
+        }
+    }, [recipients, business?.id]);
+
     // Auto-save draft every time recipients change (only for new business flow)
     useEffect(() => {
         if (!isNewBusiness || !business?.id) return;
@@ -81,10 +112,35 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             } catch (e) {
                 console.error('Auto-save draft failed', e);
             }
-        }, 8000); // שמירה אחרי 8 שניות של שקט
+        }, 8000);
 
         return () => { if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current); };
     }, [recipients, isNewBusiness, business?.id]);
+
+    const clearLocalStorageDraft = () => {
+        const key = getLocalStorageKey();
+        if (key) localStorage.removeItem(key);
+    };
+
+    const notifyAdminOnError = async (errorMsg, emailsList) => {
+        try {
+            await base44.integrations.Core.SendEmail({
+                to: 'admin@pirsum-hamonim.com',
+                subject: `⚠️ שגיאה בשליחת פרסום - עסק: ${business?.name}`,
+                body: `
+                    <h2>שגיאה בשליחת פרסום</h2>
+                    <p><strong>עסק:</strong> ${business?.name} (ID: ${business?.id})</p>
+                    <p><strong>בעל עסק:</strong> ${user?.email}</p>
+                    <p><strong>סוג מייל:</strong> ${emailType === 'recommendation' ? 'בקשת המלצה' : 'פרסומי'}</p>
+                    <p><strong>כתובות שנסו לשלוח:</strong> ${emailsList?.join(', ')}</p>
+                    <p><strong>פרטי השגיאה:</strong> ${errorMsg}</p>
+                    <p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p>
+                `
+            });
+        } catch (e) {
+            console.error('Failed to notify admin:', e);
+        }
+    };
 
     const getRecipientsHistory = () => {
         return business?.recipients_history || [];
