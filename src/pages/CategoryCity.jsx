@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Building2, MapPin, Tag, ChevronLeft, Star, Phone, Globe, Plus, ChevronDown, ChevronUp } from 'lucide-react';
+import { Building2, MapPin, Tag, ChevronLeft, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { createBusinessUrl } from '@/components/business/businessSlug';
 import { NEIGHBORHOOD_TO_CITY, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import BusinessCard from '@/components/BusinessCard';
 
