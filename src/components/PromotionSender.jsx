@@ -934,6 +934,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             <Input
                                                type="text"
                                                placeholder="example@email.com"
+                                               autoComplete="off"
                                                 value={recipient}
                                                 onChange={(e) => handleRecipientChange(index, e.target.value)}
                                                 onPaste={(e) => handlePaste(index, e)}
