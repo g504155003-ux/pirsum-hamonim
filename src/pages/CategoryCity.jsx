@@ -149,7 +149,7 @@ export default function CategoryCity() {
         load();
     }, [slug, categoryParam, cityParam]);
 
-    const parentCity = pageData ? CITY_NEIGHBORHOODS_REVERSE[pageData.city] : null;
+    const parentCity = pageData ? NEIGHBORHOOD_TO_CITY[pageData.city] : null;
 
     if (isLoading) {
         return (
