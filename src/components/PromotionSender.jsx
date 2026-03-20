@@ -412,8 +412,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 isComplete: remaining <= 0
             });
             
-            // נקה את תיבות המילוי
+            // נקה את תיבות המילוי ואת הטיוטה
             setRecipients(['', '', '', '', '', '', '']);
+            clearLocalStorageDraft();
             
             // עדכון ה-parent עם הנתונים החדשים - זה יעדכן את ה-business prop
             if (onPromotionSuccess) {
