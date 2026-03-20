@@ -132,11 +132,12 @@ export default function CategoryCityLinks() {
             // 3. Neighborhood → add its parent city
             const expanded = new Set(rawLocations);
             if (rawLocations.has('ארצי')) {
-                // Add all main cities and all neighborhoods
+                // "ארצי" (either explicit or fallback) → expand to ALL cities and neighborhoods
                 Object.keys(CITY_NEIGHBORHOODS).forEach(city => expanded.add(city));
                 Object.values(CITY_NEIGHBORHOODS).forEach(hoods => hoods.forEach(h => expanded.add(h)));
                 MAIN_CITIES.forEach(c => expanded.add(c));
             } else {
+                // For each specific location: add neighborhoods of main cities, and parent city of neighborhoods
                 rawLocations.forEach(loc => {
                     if (CITY_NEIGHBORHOODS[loc]) {
                         CITY_NEIGHBORHOODS[loc].forEach(n => expanded.add(n));
@@ -298,7 +299,7 @@ export default function CategoryCityLinks() {
                                 {businessesForCityAndCategory.length > 0 && (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים</p>
-                                        {businessesForCityAndCategory.slice(0, 10).map(b => (
+                                        {businessesForCityAndCategory.map(b => (
                                             <Link
                                                 key={b.id}
                                                 to={`${createPageUrl("Business")}?id=${b.id}`}
@@ -333,7 +334,7 @@ export default function CategoryCityLinks() {
                                 {businessesForNeighborhood.length > 0 ? (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים בשכונה</p>
-                                        {businessesForNeighborhood.slice(0, 10).map(b => (
+                                        {businessesForNeighborhood.map(b => (
                                             <Link
                                                 key={b.id}
                                                 to={`${createPageUrl("Business")}?id=${b.id}`}
