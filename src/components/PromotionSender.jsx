@@ -424,7 +424,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             // הצג את הדיאלוג בסוף - אחרי כל העדכונים
             setShowProgressDialog(true);
         } catch (err) {
-            setError('שגיאה בשמירת הכתובות. אנא נסה שוב.');
+            const errMsg = err?.message || String(err);
+            setError('⚠️ הייתה בעיה בשמירת הכתובות — הכתובות שהזנת נשמרו ותוכל לנסות שוב. אם הבעיה חוזרת, פנה לתמיכה.');
+            await notifyAdminOnError(errMsg, validEmails);
             console.error(err);
         } finally {
             setIsLoading(false);
