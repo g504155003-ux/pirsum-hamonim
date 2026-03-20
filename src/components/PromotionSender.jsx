@@ -934,8 +934,6 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             <Input
                                                type="text"
                                                placeholder="example@email.com"
-                                               autoComplete="new-password"
-                                               name={`recipient-${index}-${Math.random()}`}
                                                 value={recipient}
                                                 onChange={(e) => handleRecipientChange(index, e.target.value)}
                                                 onPaste={(e) => handlePaste(index, e)}
@@ -1029,7 +1027,6 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             <Input
                                                 type="text"
                                                 placeholder="הזן קוד קופון"
-                                                autoComplete="off"
                                                 value={couponCode}
                                                 onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
                                                 className={`text-center tracking-widest font-bold uppercase text-xs md:text-base ${couponError ? 'border-red-400 bg-red-50' : 'border-amber-200'}`}
