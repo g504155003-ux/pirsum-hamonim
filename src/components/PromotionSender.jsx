@@ -687,13 +687,16 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             setSuccessMessage(successMsg);
             setRecipients(['', '', '', '', '', '', '']);
+            clearLocalStorageDraft();
             
             if (onPromotionSent) {
                 onPromotionSent(updatedBusiness);
             }
 
         } catch (err) {
-            setError('שגיאה בשליחת הפרסום. אנא נסה שוב.');
+            const errMsg = err?.message || String(err);
+            setError('⚠️ הייתה בעיה בשליחת הפרסום — הכתובות שהזנת נשמרו ותוכל לנסות שוב. אם הבעיה ממשיכה, פנה לתמיכה.');
+            await notifyAdminOnError(errMsg, validEmails);
             console.error(err);
         } finally {
             setIsLoading(false);
