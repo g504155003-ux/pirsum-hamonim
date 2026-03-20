@@ -932,12 +932,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     <div className="flex items-center gap-2">
                                         <div className="flex-1 relative">
                                             <Input
-                                               type="text"
-                                               placeholder="example@email.com"
-                                                value={recipient}
-                                                onChange={(e) => handleRecipientChange(index, e.target.value)}
-                                                onPaste={(e) => handlePaste(index, e)}
-                                                className={`pr-10 ${
+                                              type="text"
+                                              placeholder="example@email.com"
+                                              autoComplete="off"
+                                               value={recipient}
+                                               onChange={(e) => handleRecipientChange(index, e.target.value)}
+                                               onPaste={(e) => handlePaste(index, e)}
+                                               className={`pr-10 ${
                                                     isDuplicate || isInvalid ? 'border-red-500 bg-red-50' :
                                                     emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
                                                     emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
