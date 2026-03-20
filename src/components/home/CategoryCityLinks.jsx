@@ -298,7 +298,7 @@ export default function CategoryCityLinks() {
                                 {businessesForCityAndCategory.length > 0 && (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים</p>
-                                        {businessesForCityAndCategory.slice(0, 5).map(b => (
+                                        {businessesForCityAndCategory.slice(0, 10).map(b => (
                                             <Link
                                                 key={b.id}
                                                 to={`${createPageUrl("Business")}?id=${b.id}`}
@@ -333,7 +333,7 @@ export default function CategoryCityLinks() {
                                 {businessesForNeighborhood.length > 0 ? (
                                     <div className="border-t border-slate-100 mt-1">
                                         <p className="px-4 py-1 text-xs text-slate-400 font-medium">עסקים בשכונה</p>
-                                        {businessesForNeighborhood.slice(0, 6).map(b => (
+                                        {businessesForNeighborhood.slice(0, 10).map(b => (
                                             <Link
                                                 key={b.id}
                                                 to={`${createPageUrl("Business")}?id=${b.id}`}
