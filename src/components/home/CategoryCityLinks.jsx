@@ -126,18 +126,25 @@ export default function CategoryCityLinks() {
             (b.addresses || []).forEach(a => { if (a.city?.trim()) rawLocations.add(a.city.trim()); });
             if (rawLocations.size === 0) rawLocations.add('ארצי');
 
-            // Expand: if business is in a main city → add its neighborhoods too
-            // If business is in a neighborhood → add its parent city too
+            // Expand locations:
+            // 1. "ארצי" → expand to ALL cities and neighborhoods
+            // 2. Main city → add its neighborhoods
+            // 3. Neighborhood → add its parent city
             const expanded = new Set(rawLocations);
-            rawLocations.forEach(loc => {
-                // Add neighborhoods of a main city
-                if (CITY_NEIGHBORHOODS[loc]) {
-                    CITY_NEIGHBORHOODS[loc].forEach(n => expanded.add(n));
-                }
-                // Add parent city of a neighborhood
-                const parent = Object.entries(CITY_NEIGHBORHOODS).find(([, hoods]) => hoods.includes(loc))?.[0];
-                if (parent) expanded.add(parent);
-            });
+            if (rawLocations.has('ארצי')) {
+                // Add all main cities and all neighborhoods
+                Object.keys(CITY_NEIGHBORHOODS).forEach(city => expanded.add(city));
+                Object.values(CITY_NEIGHBORHOODS).forEach(hoods => hoods.forEach(h => expanded.add(h)));
+                MAIN_CITIES.forEach(c => expanded.add(c));
+            } else {
+                rawLocations.forEach(loc => {
+                    if (CITY_NEIGHBORHOODS[loc]) {
+                        CITY_NEIGHBORHOODS[loc].forEach(n => expanded.add(n));
+                    }
+                    const parent = Object.entries(CITY_NEIGHBORHOODS).find(([, hoods]) => hoods.includes(loc))?.[0];
+                    if (parent) expanded.add(parent);
+                });
+            }
 
             cats.forEach(cat => {
                 if (!map[cat]) map[cat] = {};
