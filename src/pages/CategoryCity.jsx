@@ -205,7 +205,7 @@ export default function CategoryCity() {
                         <h2 className="text-2xl font-bold text-slate-900 mb-6">
                             {pageData.category} ב{parentCity || pageData.city}{parentCity ? ` – שכונת ${pageData.city}` : ''}
                         </h2>
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                             {businesses.map(b => <BusinessCard key={b.id} business={b} />)}
                         </div>
                     </section>
