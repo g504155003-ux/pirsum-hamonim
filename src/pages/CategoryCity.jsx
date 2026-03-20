@@ -8,42 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { NEIGHBORHOOD_TO_CITY, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
-
-function BusinessCard({ business }) {
-    const mainImage = (business.image_urls || [])[0];
-    const phone = (business.phone_numbers || [])[0]?.number;
-    return (
-        <Link to={createBusinessUrl(business.id, business.name)} className="block group">
-            <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
-                <div className="h-32 bg-slate-50 overflow-hidden">
-                    {mainImage ? (
-                        <img src={mainImage} alt={business.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                            <Building2 className="w-8 h-8 text-slate-300" />
-                        </div>
-                    )}
-                </div>
-                <div className="p-4">
-                    <h3 className="font-bold text-slate-900 text-sm mb-1 line-clamp-1">{business.name}</h3>
-                    {business.description && (
-                        <p className="text-xs text-slate-500 line-clamp-2 mb-2">{business.description}</p>
-                    )}
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {business.main_category && (
-                            <Badge variant="secondary" className="text-xs">{business.main_category}</Badge>
-                        )}
-                        {phone && (
-                            <span className="text-xs text-teal-600 flex items-center gap-1">
-                                <Phone className="w-3 h-3" />{phone}
-                            </span>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </Link>
-    );
-}
+import BusinessCard from '@/components/BusinessCard';
 
 function FaqItem({ question, answer }) {
     const [open, setOpen] = useState(false);
