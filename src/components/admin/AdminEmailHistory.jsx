@@ -50,19 +50,12 @@ function StatusText({ email }) {
     return <span className="text-slate-400 text-xs">נשלח</span>;
 }
 
-export default function AdminEmailHistory({ businessId }) {
-    const [emails, setEmails] = useState([]);
-    const [loading, setLoading] = useState(true);
+export default function AdminEmailHistory({ businessId, allEmails }) {
+    const emails = allEmails
+        ? allEmails.filter(e => e.business_id === businessId).slice(0, 20)
+        : [];
 
-    useEffect(() => {
-        if (!businessId) return;
-        base44.entities.AdminEmail.filter({ business_id: businessId }, '-sent_at', 20)
-            .then(setEmails)
-            .catch(() => setEmails([]))
-            .finally(() => setLoading(false));
-    }, [businessId]);
-
-    if (loading) return <p className="text-xs text-slate-400 mt-2">טוען...</p>;
+    if (!allEmails) return null;
     if (emails.length === 0) return (
         <p className="text-xs text-slate-400 mt-2 text-right">אין מיילים שנשלחו מהניהול</p>
     );
