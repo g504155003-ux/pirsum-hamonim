@@ -20,6 +20,7 @@ import AdminMenuConfig from '@/components/admin/AdminMenuConfig';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import AdminEmailHistory from '@/components/admin/AdminEmailHistory';
 import {
   AlertDialog,
   AlertDialogAction,
