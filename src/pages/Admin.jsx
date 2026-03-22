@@ -1621,6 +1621,7 @@ export default function AdminPage() {
                         onUpdateRecipients={handleUpdateRecipients}
                         showApproveChangesButton={true}
                         processingBusinesses={processingBusinesses}
+                        allAdminEmails={allAdminEmails}
                     />
                 </div>
                 
