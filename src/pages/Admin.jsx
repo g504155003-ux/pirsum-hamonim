@@ -1167,7 +1167,7 @@ export default function AdminPage() {
         try {
             const viewCount = business.view_count || 0;
 
-            await sendEmailViaResend({
+            const w2Res = await sendEmailViaResend({
                 to: business.created_by,
                 subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
