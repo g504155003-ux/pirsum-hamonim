@@ -164,7 +164,8 @@ function AdminBusinessList({
     onExtendMonth,
     showApproveButton = false,
     showApproveChangesButton = false,
-    processingBusinesses = new Set()
+    processingBusinesses = new Set(),
+    allAdminEmails = []
 }) {
     const [expandedChanges, setExpandedChanges] = useState({});
     const [updatingRecipients, setUpdatingRecipients] = useState({});
