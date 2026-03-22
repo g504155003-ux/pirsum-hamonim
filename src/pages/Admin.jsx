@@ -1154,7 +1154,7 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: '3_days_left' });
-            await saveAdminEmail(business, 'warning1', `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`, null);
+            await saveAdminEmail(business, 'warning1', `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`, w1Res?.data?.messageId || null);
             await loadBusinesses();
             alert('✅ התראה 1 נשלחה בהצלחה!');
         } catch (error) {
