@@ -1306,7 +1306,7 @@ export default function AdminPage() {
             </div>`;
 
         try {
-            await sendEmailViaResend({
+            const inquiryRes = await sendEmailViaResend({
                 to: business.created_by,
                 subject,
                 html,
@@ -1315,7 +1315,7 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_inquiry_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, null);
+            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, inquiryRes?.data?.messageId || null);
             await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
