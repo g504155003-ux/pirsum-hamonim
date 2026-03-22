@@ -166,24 +166,29 @@ export default function AdminMenuConfig() {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
 
+    const loadRef = React.useRef(false);
+
     const load = async () => {
+        if (loadRef.current) return;
+        loadRef.current = true;
         setLoading(true);
         const data = await base44.entities.MenuConfig.list();
         setItems(data || []);
         setLoading(false);
+        loadRef.current = false;
     };
 
     useEffect(() => { load(); }, []);
 
     const handleAdd = async (data) => {
-        await base44.entities.MenuConfig.create(data);
-        await load();
+        const created = await base44.entities.MenuConfig.create(data);
+        setItems(prev => [...prev, created]);
     };
 
     const handleDelete = async (id) => {
         if (!confirm('האם למחוק?')) return;
         await base44.entities.MenuConfig.delete(id);
-        await load();
+        setItems(prev => prev.filter(i => i.id !== id));
     };
 
     // כל הערים: מובנות + שנוספו דרך התפריט
