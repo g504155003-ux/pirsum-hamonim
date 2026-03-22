@@ -183,6 +183,11 @@ export default function AdminMenuConfig() {
         setItems(prev => [...prev, created]);
     };
 
+    const handleBulkAdd = async (dataArray) => {
+        const created = await base44.entities.MenuConfig.bulkCreate(dataArray);
+        setItems(prev => [...prev, ...(created || [])]);
+    };
+
     const handleDelete = async (id) => {
         if (!confirm('האם למחוק?')) return;
         await base44.entities.MenuConfig.delete(id);
