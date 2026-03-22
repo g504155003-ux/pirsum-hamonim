@@ -43,9 +43,7 @@ function AddForm({ onAdd, existingCities }) {
         const names = bulkText.split(/[\n,،]/).map(s => s.trim()).filter(Boolean);
         if (names.length === 0) return;
         setImporting(true);
-        for (const n of names) {
-            await onAdd({ type, name: n, parent_city: type === 'neighborhood' ? parentCity.trim() : undefined, is_active: true });
-        }
+        await onBulkAdd(names.map(n => ({ type, name: n, parent_city: type === 'neighborhood' ? parentCity.trim() : undefined, is_active: true })));
         setBulkText('');
         setImporting(false);
     };
