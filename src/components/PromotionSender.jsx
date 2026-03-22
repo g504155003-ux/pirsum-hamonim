@@ -1051,7 +1051,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                         return (
                                             <p className="text-orange-600 text-xs flex items-center gap-1 font-semibold">
                                                 <Clock className="w-3 h-3" />
-                                                שלחת למייל זה לאחרונה — לא ניתן לשלוח שוב לפני {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
+                                                כתובת זו כבר קיבלה פרסום — המערכת מגבילה שליחה חוזרת לאותו נמען בתוך 3 חודשים. נותרו עוד {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
                                             </p>
                                         );
                                     })()}
