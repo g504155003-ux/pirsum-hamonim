@@ -264,7 +264,7 @@ export default function AdminMenuConfig() {
                     <p className="text-xs text-blue-400 mt-1">קטגוריות מגיעות אוטומטית מהעסקים הפעילים ומישות "Category"</p>
                 </div>
 
-                <AddForm onAdd={handleAdd} existingCities={existingCities} />
+                <AddForm onAdd={handleAdd} onBulkAdd={handleBulkAdd} existingCities={existingCities} />
 
                 {/* Filter tabs */}
                 <div className="flex gap-2">
