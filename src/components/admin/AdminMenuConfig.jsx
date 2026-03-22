@@ -22,7 +22,7 @@ const TYPE_LABELS = {
     neighborhood: { label: 'שכונה', icon: Home, color: 'bg-purple-50 text-purple-700 border-purple-200' },
 };
 
-function AddForm({ onAdd, existingCities }) {
+function AddForm({ onAdd, onBulkAdd, existingCities }) {
     const [type, setType] = useState('category');
     const [name, setName] = useState('');
     const [parentCity, setParentCity] = useState('');
