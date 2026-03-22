@@ -915,46 +915,47 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                             </div>
                         </div>
                         
-                        {/* היסטוריית מיילים שכבר נשמרו */}
-                        {getPendingRecipients().length > 0 && (
-                            <div className="bg-white border-2 border-gray-200 rounded-xl p-4">
-                                <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2 justify-end">
-                                    מיילים שכבר נשמרו ({getPendingRecipients().length})
-                                    <CheckCircle className="w-5 h-5 text-green-600" />
-                                </h4>
-                                <div className="max-h-40 overflow-y-auto space-y-1">
+                        {/* ריבוע מיילים שמורים - מאוחד */}
+                        {(getPendingRecipients().length > 0 || getInvalidEmails().length > 0) && currentCredits < MINIMUM_RECIPIENTS && (
+                            <div className="border-2 border-slate-200 rounded-xl overflow-hidden">
+                                <div className="bg-slate-50 px-4 py-3 flex items-center justify-between border-b border-slate-200">
+                                    <div className="flex items-center gap-2">
+                                        {currentCredits >= MINIMUM_RECIPIENTS ? (
+                                            <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">הושלם!</span>
+                                        ) : (
+                                            <span className="text-xs font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">
+                                                עוד {MINIMUM_RECIPIENTS - currentCredits} לסיום
+                                            </span>
+                                        )}
+                                    </div>
+                                    <h4 className="font-bold text-slate-700 text-sm flex items-center gap-2">
+                                        מיילים שנשמרו עד כה ({getPendingRecipients().length + getInvalidEmails().length})
+                                        <Users className="w-4 h-4 text-slate-500" />
+                                    </h4>
+                                </div>
+                                <div className="max-h-48 overflow-y-auto divide-y divide-slate-100">
                                     {getPendingRecipients().map((email, index) => (
-                                        <div key={index} className="flex items-center justify-between text-sm bg-green-50 p-2 rounded border border-green-200">
-                                            <Badge variant="outline" className="bg-green-100 text-green-700 text-xs">
-                                                ✓ נשמר
-                                            </Badge>
-                                            <span className="text-gray-700 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                        <div key={`valid-${index}`} className="flex items-center justify-between px-4 py-2 bg-green-50 text-sm">
+                                            <span className="text-green-700 text-xs font-semibold flex items-center gap-1">
+                                                <CheckCircle className="w-3 h-3" /> תקין
+                                            </span>
+                                            <span className="text-slate-700 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
                                         </div>
                                     ))}
-                                </div>
-                            </div>
-                        )}
-                        
-                        {/* היסטוריית מיילים לא תקינים */}
-                        {getInvalidEmails().length > 0 && (
-                            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
-                                <h4 className="font-semibold text-red-700 mb-3 flex items-center gap-2 justify-end">
-                                    מיילים לא תקינים ({getInvalidEmails().length})
-                                    <XCircle className="w-5 h-5 text-red-600" />
-                                </h4>
-                                <div className="max-h-40 overflow-y-auto space-y-1">
                                     {getInvalidEmails().map((email, index) => (
-                                        <div key={index} className="flex items-center justify-between text-sm bg-red-100 p-2 rounded border border-red-300">
-                                            <Badge variant="outline" className="bg-red-200 text-red-800 text-xs">
-                                                ✗ לא תקין
-                                            </Badge>
-                                            <span className="text-gray-700 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
+                                        <div key={`invalid-${index}`} className="flex items-center justify-between px-4 py-2 bg-red-50 text-sm">
+                                            <span className="text-red-600 text-xs font-semibold flex items-center gap-1">
+                                                <XCircle className="w-3 h-3" /> לא חוקי
+                                            </span>
+                                            <span className="text-slate-500 font-medium" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
                                         </div>
                                     ))}
                                 </div>
-                                <p className="text-xs text-red-600 mt-2 text-right">
-                                    💡 מיילים אלו נמצאו כלא תקינים באימות ולא ניתן לשלוח אליהם
-                                </p>
+                                {getInvalidEmails().length > 0 && (
+                                    <div className="bg-red-50 px-4 py-2 border-t border-red-100">
+                                        <p className="text-xs text-red-600 text-right">💡 מיילים לא חוקיים לא נספרים — יש להזין כתובות תקינות אחרות במקומם</p>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </>
