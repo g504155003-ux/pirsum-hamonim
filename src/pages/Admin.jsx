@@ -1209,6 +1209,7 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
+            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, w2Res?.data?.messageId || null);
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
