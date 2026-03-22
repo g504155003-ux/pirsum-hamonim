@@ -316,7 +316,7 @@ function AdminBusinessList({
                                             {status.text}
                                         </div>
                                         
-                                        <AdminEmailHistory businessId={business.id} allEmails={allAdminEmails} />
+                                        <AdminEmailHistory businessId={business.id} />
 
                                         {(business.last_warning_sent_date || business.last_push_email_sent_date || business.last_inquiry_sent_date) && (
                                             <div className="mt-3 p-3 rounded-lg bg-blue-50 border border-blue-200">
