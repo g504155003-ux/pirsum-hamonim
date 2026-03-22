@@ -170,13 +170,19 @@ export default function AdminMenuConfig() {
         if (loadRef.current) return;
         loadRef.current = true;
         setLoading(true);
-        const data = await base44.entities.MenuConfig.list();
-        setItems(data || []);
-        setLoading(false);
-        loadRef.current = false;
+        try {
+            const data = await base44.entities.MenuConfig.list();
+            setItems(data || []);
+        } finally {
+            setLoading(false);
+            loadRef.current = false;
+        }
     };
 
-    useEffect(() => { load(); }, []);
+    useEffect(() => {
+        load();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleAdd = async (data) => {
         const created = await base44.entities.MenuConfig.create(data);
