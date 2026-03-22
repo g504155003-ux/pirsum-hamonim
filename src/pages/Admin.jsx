@@ -1112,7 +1112,7 @@ export default function AdminPage() {
             const monthEnd = addDays(monthStart, monthsEarned * 30);
             const daysRemaining = differenceInDays(monthEnd, new Date());
             const viewCount = business.view_count || 0;
-            await sendEmailViaResend({
+            const w1Res = await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
@@ -1209,7 +1209,6 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
-            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, null);
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
