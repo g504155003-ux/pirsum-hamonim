@@ -725,13 +725,15 @@ export default function AdminPage() {
 
     const loadBusinesses = useCallback(async () => {
         try {
-            const [allBusinesses, allInvites, settings, contactMsgs, recs] = await Promise.all([
+            const [allBusinesses, allInvites, settings, contactMsgs, recs, adminEmails] = await Promise.all([
                 base44.entities.Business.list(),
                 base44.entities.BusinessInvite.list().catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' }).catch(() => []),
                 base44.entities.ContactMessage.filter({ status: 'pending' }).catch(() => []),
-                base44.entities.Recommendation.filter({ admin_approved: false, business_owner_approved: true }).catch(() => [])
+                base44.entities.Recommendation.filter({ admin_approved: false, business_owner_approved: true }).catch(() => []),
+                base44.entities.AdminEmail.list('-sent_at', 500).catch(() => [])
             ]);
+            setAllAdminEmails(adminEmails || []);
             setPendingContactMessages(contactMsgs.length);
             setPendingRecommendations(recs.length);
             
