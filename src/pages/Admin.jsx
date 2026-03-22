@@ -1209,7 +1209,6 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
-            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, null);
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
@@ -1315,6 +1314,7 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_inquiry_sent_date: new Date().toISOString() });
+            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, null);
             await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
