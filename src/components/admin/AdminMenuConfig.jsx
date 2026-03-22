@@ -166,7 +166,7 @@ export default function AdminMenuConfig() {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
 
-    const loadRef = React.useRef(false);
+    const loadRef = useRef(false);
 
     const load = async () => {
         if (loadRef.current) return;
