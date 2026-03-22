@@ -1041,6 +1041,20 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             מייל זה נמצא כלא תקין באימות קודם
                                         </p>
                                     )}
+                                    {!isDuplicate && !isInvalid && recipient.trim() && isEmailBlocked(recipient.trim()) && (() => {
+                                        const blockedUntil = getBlockedUntilDate(recipient.trim());
+                                        const daysLeft = differenceInDays(blockedUntil, new Date());
+                                        const weeksLeft = Math.ceil(daysLeft / 7);
+                                        const timeText = daysLeft <= 14
+                                            ? `${daysLeft} ימים`
+                                            : `כ-${weeksLeft} שבועות`;
+                                        return (
+                                            <p className="text-orange-600 text-xs flex items-center gap-1 font-semibold">
+                                                <Clock className="w-3 h-3" />
+                                                שלחת למייל זה לאחרונה — לא ניתן לשלוח שוב לפני {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
+                                            </p>
+                                        );
+                                    })()}
                                 </div>
                             );
                         })}
