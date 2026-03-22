@@ -82,18 +82,18 @@ export default function AdminMessageForm({ business, onSent }) {
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
-            // שמור רשומת AdminEmail
-            if (result?.data?.messageId) {
+            // שמירת רשומת AdminEmail לצורך מעקב פתיחות
+            try {
                 await base44.entities.AdminEmail.create({
                     business_id: business.id,
                     business_name: business.name,
                     to_email: recipientEmail,
                     subject: `הודעה ממנהל האתר: ${subject}`,
                     email_type: 'message',
-                    resend_email_id: result.data.messageId,
+                    resend_email_id: result?.data?.messageId || null,
                     sent_at: new Date().toISOString(),
                 });
-            }
+            } catch (e) { /* נכשל בשמירה - לא עוצר את הזרימה */ }
 
             console.log('✅ המייל נשלח בהצלחה! תוצאה:', result);
             setStatus({ type: 'success', message: `ההודעה נשלחה בהצלחה ל-${recipientEmail}` });
