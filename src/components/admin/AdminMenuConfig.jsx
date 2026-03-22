@@ -164,24 +164,33 @@ export default function AdminMenuConfig() {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
 
-    const loadRef = useRef(false);
+    const loadingRef = useRef(false);
 
     const load = async () => {
-        if (loadRef.current) return;
-        loadRef.current = true;
+        if (loadingRef.current) return;
+        loadingRef.current = true;
         setLoading(true);
         try {
             const data = await base44.entities.MenuConfig.list();
             setItems(data || []);
         } finally {
             setLoading(false);
-            loadRef.current = false;
+            loadingRef.current = false;
         }
     };
 
     useEffect(() => {
-        load();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        let cancelled = false;
+        if (loadingRef.current) return;
+        loadingRef.current = true;
+        setLoading(true);
+        base44.entities.MenuConfig.list().then(data => {
+            if (!cancelled) setItems(data || []);
+        }).finally(() => {
+            if (!cancelled) setLoading(false);
+            loadingRef.current = false;
+        });
+        return () => { cancelled = true; };
     }, []);
 
     const handleAdd = async (data) => {
