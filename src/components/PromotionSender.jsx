@@ -1033,7 +1033,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     {isDuplicate && recipient.trim() && (
                                         <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
                                             <AlertCircle className="w-3 h-3" />
-                                            מייל זה כבר נשמר בעבר - לא ניתן לשמור שוב
+                                            {isEmailMarkedInvalid(recipient.trim())
+                                                ? 'כתובת זו כבר קיימת ברשימת הכתובות הפסולות — לא ניתן לשלוח אליה'
+                                                : 'נמען זה כבר נמצא ברשימה השמורה — לא ניתן להוסיף אותו שוב'
+                                            }
                                         </p>
                                     )}
                                     {isInvalid && recipient.trim() && !isDuplicate && (
