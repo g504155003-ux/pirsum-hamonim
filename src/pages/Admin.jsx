@@ -721,6 +721,7 @@ export default function AdminPage() {
     const [aiOnboardingEnabled, setAiOnboardingEnabled] = useState(true);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
+    const [allAdminEmails, setAllAdminEmails] = useState([]);
 
     const loadBusinesses = useCallback(async () => {
         try {
