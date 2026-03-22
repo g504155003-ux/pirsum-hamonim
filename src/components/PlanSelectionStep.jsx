@@ -5,6 +5,13 @@ import { Check, Lock, Mail, Zap, ArrowRight } from 'lucide-react';
 export default function PlanSelectionStep({ onSelectPlan, onBack }) {
     return (
         <div className="py-6" dir="rtl">
+            <div className="mb-4">
+                <Button variant="ghost" onClick={onBack} className="text-slate-400 hover:text-slate-600 text-sm">
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                    חזור לעריכת פרטי העסק
+                </Button>
+            </div>
+
             <div className="text-center mb-8">
                 <h2 className="text-2xl font-black text-slate-900 mb-2">בחר את מסלול הפרסום שלך</h2>
                 <p className="text-slate-500">שני מסלולים שונים - בחר את המתאים לך ביותר</p>
