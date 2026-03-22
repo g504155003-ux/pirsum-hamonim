@@ -44,6 +44,23 @@ import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { createPageUrl } from '@/utils';
 
+// שומר רשומת AdminEmail לאחר שליחה מוצלחת
+async function saveAdminEmail(business, emailType, subject, resendEmailId) {
+    try {
+        await base44.entities.AdminEmail.create({
+            business_id: business.id,
+            business_name: business.name,
+            to_email: business.created_by,
+            subject,
+            email_type: emailType,
+            resend_email_id: resendEmailId || null,
+            sent_at: new Date().toISOString(),
+        });
+    } catch (e) {
+        console.error('Failed to save AdminEmail record:', e);
+    }
+}
+
 function PendingChangesDisplay({ originalData, pendingChanges }) {
     const changedFields = [];
     
