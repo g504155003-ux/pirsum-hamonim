@@ -1209,7 +1209,6 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
-            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, null);
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
@@ -1365,6 +1364,7 @@ export default function AdminPage() {
                 reply_to: 'info@pirsum-hamonim.com'
             });
             await base44.entities.Business.update(business.id, { last_push_email_sent_date: new Date().toISOString() });
+            await saveAdminEmail(business, 'push', subject, null);
             await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {
