@@ -316,7 +316,7 @@ function AdminBusinessList({
                                             {status.text}
                                         </div>
                                         
-                                        <AdminEmailHistory businessId={business.id} />
+                                        <AdminEmailHistory businessId={business.id} allEmails={allAdminEmails} />
 
                                         {(business.last_warning_sent_date || business.last_push_email_sent_date || business.last_inquiry_sent_date) && (
                                             <div className="mt-3 p-3 rounded-lg bg-blue-50 border border-blue-200">
@@ -1603,6 +1603,7 @@ export default function AdminPage() {
                         onUpdateRecipients={handleUpdateRecipients}
                         showApproveButton={true}
                         processingBusinesses={processingBusinesses}
+                        allAdminEmails={allAdminEmails}
                     />
                 </div>
 
