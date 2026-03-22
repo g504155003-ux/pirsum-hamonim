@@ -585,15 +585,27 @@ function AdminBusinessList({
                                             </Button>
                                         )}
 
-                                        {onSendInquiry && (
+                                        {onSendInquiry && !['expired'].includes(status.type) && (
                                             <Button 
                                                 size="sm" 
                                                 variant="outline"
-                                                onClick={() => onSendInquiry(business)}
+                                                onClick={() => onSendInquiry(business, false)}
                                                 className="border-purple-400 text-purple-700 hover:bg-purple-50"
                                             >
                                                 <MessageSquare className="w-4 h-4 ml-2" />
                                                 בירור
+                                            </Button>
+                                        )}
+
+                                        {onSendInquiry && status.type === 'expired' && (
+                                            <Button 
+                                                size="sm" 
+                                                variant="outline"
+                                                onClick={() => onSendInquiry(business, true)}
+                                                className="border-amber-500 text-amber-700 hover:bg-amber-50 font-semibold"
+                                            >
+                                                <MessageSquare className="w-4 h-4 ml-2" />
+                                                בירור חידוש
                                             </Button>
                                         )}
                                         
