@@ -5,8 +5,7 @@ Deno.serve(async (req) => {
         // Resend webhooks don't carry user auth — use service role
         const base44 = createClientFromRequest(req);
 
-        // Optional: verify Resend webhook signature
-        // const RESEND_WEBHOOK_SECRET = Deno.env.get('RESEND_WEBHOOK_SECRET');
+        // Optional: verify Resend webhook signature (add RESEND_WEBHOOK_SECRET to secrets if needed)
 
         const payload = await req.json();
         const { type, data } = payload;
