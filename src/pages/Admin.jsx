@@ -1639,7 +1639,6 @@ export default function AdminPage() {
                         onSendInquiry={handleSendInquiry}
                         onUpdateRecipients={handleUpdateRecipients}
                         onExtendMonth={handleExtendMonthWithoutEmails}
-                        allAdminEmails={allAdminEmails}
                     />
                 </div>
 
