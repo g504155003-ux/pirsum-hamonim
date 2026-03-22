@@ -1039,7 +1039,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                     {isInvalid && recipient.trim() && !isDuplicate && (
                                         <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
                                             <XCircle className="w-3 h-3" />
-                                            מייל זה נמצא כלא תקין באימות קודם
+                                            כתובת מייל זו אינה חוקית ונמצאת ברשימת הכתובות הפסולות — לא ניתן לשלוח אליה
                                         </p>
                                     )}
                                     {!isDuplicate && !isInvalid && recipient.trim() && isEmailBlocked(recipient.trim()) && (() => {
