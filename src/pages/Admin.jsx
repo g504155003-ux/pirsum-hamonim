@@ -1606,6 +1606,7 @@ export default function AdminPage() {
                         onSendPushEmail={handleSendPushEmail}
                         onSendWarning1={handleSendWarning1}
                         onSendWarning2={handleSendWarning2}
+                        onSendInquiry={handleSendInquiry}
                         onUpdateRecipients={handleUpdateRecipients}
                         onExtendMonth={handleExtendMonthWithoutEmails}
                     />
