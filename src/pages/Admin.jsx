@@ -1359,13 +1359,13 @@ export default function AdminPage() {
         }
         
         try {
-            await sendEmailViaResend({
+            const pushRes = await sendEmailViaResend({
                 to: business.created_by, subject, html: body,
                 from_name: 'צוות פרסום המונים - דחוף',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             await base44.entities.Business.update(business.id, { last_push_email_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, 'push', subject, null);
+            await saveAdminEmail(business, 'push', subject, pushRes?.data?.messageId || null);
             await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {
