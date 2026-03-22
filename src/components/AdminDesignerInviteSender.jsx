@@ -25,8 +25,12 @@ export default function AdminDesignerInviteSender() {
     }, []);
 
     const loadSentInvites = async () => {
-        const invitesList = await base44.entities.DesignerInvite.list('-sent_date');
-        setSentInvites(invitesList || []);
+        try {
+            const invitesList = await base44.entities.DesignerInvite.list('-sent_date', 500);
+            setSentInvites(invitesList || []);
+        } catch (err) {
+            console.warn('Failed to load designer invites:', err);
+        }
     };
 
     const checkIfAlreadySent = (email) => {
