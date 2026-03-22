@@ -5,9 +5,36 @@ Deno.serve(async (req) => {
         // Resend webhooks don't carry user auth — use service role
         const base44 = createClientFromRequest(req);
 
-        // Optional: verify Resend webhook signature (add RESEND_WEBHOOK_SECRET to secrets if needed)
+        // Verify Resend webhook signature
+        const webhookSecret = Deno.env.get('RESEND_WEBHOOK_SECRET');
+        if (webhookSecret) {
+            const svixId = req.headers.get('svix-id');
+            const svixTimestamp = req.headers.get('svix-timestamp');
+            const svixSignature = req.headers.get('svix-signature');
 
-        const payload = await req.json();
+            if (!svixId || !svixTimestamp || !svixSignature) {
+                return Response.json({ error: 'Missing svix headers' }, { status: 400 });
+            }
+
+            const body = await req.text();
+            const signedContent = `${svixId}.${svixTimestamp}.${body}`;
+
+            // Decode the secret (remove whsec_ prefix and base64 decode)
+            const secretBytes = Uint8Array.from(atob(webhookSecret.replace('whsec_', '')), c => c.charCodeAt(0));
+            const key = await crypto.subtle.importKey('raw', secretBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+            const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signedContent));
+            const computedSig = 'v1,' + btoa(String.fromCharCode(...new Uint8Array(signature)));
+
+            const expectedSigs = svixSignature.split(' ');
+            const isValid = expectedSigs.some(s => s === computedSig);
+            if (!isValid) {
+                return Response.json({ error: 'Invalid signature' }, { status: 401 });
+            }
+
+            var payload = JSON.parse(body);
+        } else {
+            var payload = await req.json();
+        }
         const { type, data } = payload;
 
         // data.email_id is the Resend email ID
