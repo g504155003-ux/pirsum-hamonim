@@ -1603,7 +1603,6 @@ export default function AdminPage() {
                         onUpdateRecipients={handleUpdateRecipients}
                         showApproveButton={true}
                         processingBusinesses={processingBusinesses}
-                        allAdminEmails={allAdminEmails}
                     />
                 </div>
 
