@@ -1468,12 +1468,28 @@ export default function AdminPage() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="p-8">
-                        <div className="flex items-center justify-between max-w-xl p-4 bg-slate-50 rounded-xl border border-slate-100">
-                            <div>
-                                <h3 className="font-bold text-slate-900">אפשר הוספת עסק ע"י נציג AI</h3>
-                                <p className="text-sm text-slate-500">כאשר כבוי, האפשרות תוסר מלוח הבקרה ותישאר רק הוספה ידנית.</p>
+                        <div className="space-y-4 max-w-xl">
+                            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div>
+                                    <h3 className="font-bold text-slate-900">אפשר הוספת עסק ע"י נציג AI</h3>
+                                    <p className="text-sm text-slate-500">כאשר כבוי, האפשרות תוסר מלוח הבקרה ותישאר רק הוספה ידנית.</p>
+                                </div>
+                                <Switch checked={aiOnboardingEnabled} onCheckedChange={handleToggleAiOnboarding} />
                             </div>
-                            <Switch checked={aiOnboardingEnabled} onCheckedChange={handleToggleAiOnboarding} />
+                            <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl border border-purple-200">
+                                <div>
+                                    <h3 className="font-bold text-purple-900 flex items-center gap-2">
+                                        💳 הפעל מסלול פרסום בתשלום
+                                    </h3>
+                                    <p className="text-sm text-purple-700">כאשר מופעל, יופיע מסלול פרמיום (29₪/חודש) לצד המסלול הקהילתי בשלב הרישום.</p>
+                                    <p className="text-xs text-purple-500 mt-1">מסלול זה אינו דורש שליחת מיילים — תשלום מחליף את הדרישה.</p>
+                                </div>
+                                <Switch 
+                                    checked={paymentPlanEnabled} 
+                                    onCheckedChange={handleTogglePaymentPlan}
+                                    className="data-[state=checked]:bg-purple-600"
+                                />
+                            </div>
                         </div>
                     </CardContent>
                 </Card>
