@@ -1031,6 +1031,21 @@ export default function AdminPage() {
         }
     };
 
+    const handleTogglePaymentPlan = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'enable_payment_plan', is_enabled: checked });
+            }
+            setPaymentPlanEnabled(checked);
+        } catch (error) {
+            console.error("Failed to update payment plan setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
+    };
+
     const handleExportToHTML = () => {
         const htmlContent = `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><title>טופס רישום עסק</title></head><body><h1>פרסום המונים - טופס רישום</h1></body></html>`;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
