@@ -720,6 +720,7 @@ export default function AdminPage() {
     const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
     const [showPrintForm, setShowPrintForm] = useState(false);
     const [aiOnboardingEnabled, setAiOnboardingEnabled] = useState(true);
+    const [paymentPlanEnabled, setPaymentPlanEnabled] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);

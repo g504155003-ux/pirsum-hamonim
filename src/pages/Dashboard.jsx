@@ -436,6 +436,7 @@ export default function Dashboard() {
                             businesses={businesses}
                             onSave={handleBusinessSaved} 
                             onCancel={() => setShowNewBusinessWizard(false)}
+                            paymentEnabled={paymentEnabled}
                         />
                     </Suspense>
                 )}
