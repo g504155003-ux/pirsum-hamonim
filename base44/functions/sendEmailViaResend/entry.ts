@@ -102,12 +102,19 @@ Deno.serve(async (req) => {
         // אם raw_html=true - שלח את ה-HTML כמות שהוא (ללא תבנית)
         const styledHtml = raw_html ? html : generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);
 
+        // אם יש מייל של בעל העסק - הצג אותו בשם השולח ועדכן את Reply-To
+        const displayName = business_email
+            ? `${from_name} (${business_email}) דרך פרסום המונים`
+            : from_name;
+
+        const replyToAddress = reply_to || business_email || 'info@pirsum-hamonim.com';
+
         const emailData = {
-            from: `${from_name} <info@pirsum-hamonim.com>`,
+            from: `${displayName} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
             html: styledHtml, 
-            reply_to: [reply_to || 'info@pirsum-hamonim.com']
+            reply_to: [replyToAddress]
         };
 
         const response = await fetch('https://api.resend.com/emails', {
