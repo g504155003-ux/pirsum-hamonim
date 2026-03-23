@@ -1,8 +1,8 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, Lock, Mail, Zap, ArrowRight } from 'lucide-react';
+import { Check, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
 
-export default function PlanSelectionStep({ onSelectPlan, onBack }) {
+export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false }) {
     return (
         <div className="py-6" dir="rtl">
             <div className="mb-4">
@@ -19,7 +19,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
 
             <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
 
-                {/* מסלול קהילתי - ימין */}
+                {/* מסלול קהילתי */}
                 <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
@@ -35,7 +35,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
                     </div>
 
                     <p className="text-sm text-slate-600 mb-3 leading-relaxed">
-                        הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. המיילים נשלחים ישירות דרך מערכת האתר, ובשלב הבא תוכל לצפות בתצוגה מקדימה של המייל לפני שישלח. כל חודש נדרשת לשלוח לפחות 7 מיילים כדי שהעסק ימשיך להופיע.
+                        הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. כל חודש נדרשת לשלוח לפחות 7 מיילים.
                     </p>
 
                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
@@ -75,29 +75,39 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
                     </Button>
                 </div>
 
-                {/* מסלול פרמיום - שמאל */}
-                <div className="relative border-2 border-slate-200 rounded-2xl p-6 bg-white opacity-70 select-none">
+                {/* מסלול פרמיום */}
+                <div className={`relative border-2 rounded-2xl p-6 transition-all ${
+                    paymentEnabled
+                        ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-white shadow-lg'
+                        : 'border-slate-200 bg-white opacity-70 select-none'
+                }`}>
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span className="bg-slate-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                            <Lock className="w-3 h-3" /> בקרוב
-                        </span>
+                        {paymentEnabled ? (
+                            <span className="bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                                <CreditCard className="w-3 h-3" /> תשלום מאובטח
+                            </span>
+                        ) : (
+                            <span className="bg-slate-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                                <Lock className="w-3 h-3" /> בקרוב
+                            </span>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-2 mb-4">
-                        <div className="bg-slate-100 p-2 rounded-lg">
-                            <Zap className="w-5 h-5 text-slate-600" />
+                        <div className={`p-2 rounded-lg ${paymentEnabled ? 'bg-purple-100' : 'bg-slate-100'}`}>
+                            <Zap className={`w-5 h-5 ${paymentEnabled ? 'text-purple-600' : 'text-slate-600'}`} />
                         </div>
-                        <h3 className="text-lg font-black text-slate-700">מסלול פרמיום</h3>
+                        <h3 className={`text-lg font-black ${paymentEnabled ? 'text-purple-900' : 'text-slate-700'}`}>מסלול פרמיום</h3>
                     </div>
 
-                    <p className="text-sm text-slate-500 mb-5">
-                        פרסום עסק ישיר ומהיר — ללא צורך בשליחת מיילים. העסק שלך יופיע באתר מיד לאחר אישור.
+                    <p className={`text-sm mb-5 ${paymentEnabled ? 'text-slate-600' : 'text-slate-500'}`}>
+                        פרסום עסק ישיר ומהיר — ללא צורך בשליחת מיילים. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
                     </p>
 
                     <div className="space-y-2 mb-6">
-                        {['ללא צורך בשליחת מיילים', 'אישור מהיר', 'פרסום ישיר ופשוט'].map(f => (
-                            <div key={f} className="flex items-center gap-2 text-sm text-slate-500">
-                                <Check className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                        {['ללא צורך בשליחת מיילים', 'תשלום חד-פעמי לתקופה', 'פרסום ישיר ופשוט'].map(f => (
+                            <div key={f} className={`flex items-center gap-2 text-sm ${paymentEnabled ? 'text-purple-800' : 'text-slate-500'}`}>
+                                <Check className={`w-4 h-4 flex-shrink-0 ${paymentEnabled ? 'text-purple-500' : 'text-slate-400'}`} />
                                 <span>{f}</span>
                             </div>
                         ))}
@@ -105,19 +115,29 @@ export default function PlanSelectionStep({ onSelectPlan, onBack }) {
 
                     <div className="border-t border-slate-100 pt-4 mb-5">
                         <div className="flex items-baseline gap-1 mb-1">
-                            <span className="text-3xl font-black text-slate-700">29</span>
-                            <span className="text-slate-500">₪/חודש</span>
+                            <span className={`text-3xl font-black ${paymentEnabled ? 'text-purple-700' : 'text-slate-700'}`}>29</span>
+                            <span className={paymentEnabled ? 'text-purple-500' : 'text-slate-500'}>₪/חודש</span>
                         </div>
                         <div className="text-sm text-slate-400">
                             או <strong className="text-slate-600">290 ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 438 ₪</span>
+                            <span className="line-through text-slate-300 mr-1">במקום 348 ₪</span>
                         </div>
                     </div>
 
-                    <Button disabled className="w-full bg-slate-200 text-slate-400 cursor-not-allowed rounded-xl h-11">
-                        <Lock className="w-4 h-4 ml-2" />
-                        בקרוב...
-                    </Button>
+                    {paymentEnabled ? (
+                        <Button
+                            onClick={() => onSelectPlan('premium')}
+                            className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-11 font-bold text-base"
+                        >
+                            בחר מסלול זה
+                            <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
+                        </Button>
+                    ) : (
+                        <Button disabled className="w-full bg-slate-200 text-slate-400 cursor-not-allowed rounded-xl h-11">
+                            <Lock className="w-4 h-4 ml-2" />
+                            בקרוב...
+                        </Button>
+                    )}
                 </div>
 
             </div>
