@@ -141,11 +141,20 @@ export default function Dashboard() {
             const settings = await base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' });
             return settings && settings.length > 0 ? settings[0] : { is_enabled: true };
         },
-        // Remove initialData to force fetch on mount and avoid stale default
+        refetchOnWindowFocus: true
+    });
+
+    const { data: paymentSettings } = useQuery({
+        queryKey: ['systemSettings', 'enable_payment_plan'],
+        queryFn: async () => {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
+            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
+        },
         refetchOnWindowFocus: true
     });
     
     const aiOnboardingEnabled = aiSettings?.is_enabled !== false;
+    const paymentEnabled = paymentSettings?.is_enabled === true;
 
     const isLoading = isUserLoading || (!!user && isBusinessesLoading);
     const error = userError ? 'authentication_required' : '';

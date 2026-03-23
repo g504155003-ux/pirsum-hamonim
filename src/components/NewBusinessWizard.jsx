@@ -407,9 +407,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             : "מלא את פרטי העסק שלך. ההתקדמות תישמר אוטומטית."
                         : step === 2
                             ? "בחר את מסלול הפרסום המתאים לך."
-                            : currentCredits >= MINIMUM_RECIPIENTS 
-                                ? "מצוין! יש לך מספיק נקודות זיכוי. העסק יישלח לאישור והמיילים יישלחו לאחר האישור."
-                                : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל להגשת העסק לאישור. נקודות זיכוי נוכחיות: ${currentCredits}`
+                            : step === 4
+                                ? "השלם את התשלום כדי להגיש את העסק לאישור."
+                                : currentCredits >= MINIMUM_RECIPIENTS 
+                                    ? "מצוין! יש לך מספיק נקודות זיכוי. העסק יישלח לאישור והמיילים יישלחו לאחר האישור."
+                                    : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל להגשת העסק לאישור. נקודות זיכוי נוכחיות: ${currentCredits}`
                     }
                 </CardDescription>
             </CardHeader>
