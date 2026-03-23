@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to, subject, html, from_name = 'פרסום המונים', reply_to, hide_automated_message, raw_html } = await req.json();
+        const { to, subject, html, from_name = 'פרסום המונים', business_email, reply_to, hide_automated_message, raw_html } = await req.json();
         
         if (!to || !subject || !html) {
             return Response.json(
