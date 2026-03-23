@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail } from 'lucide-react';
 import PlanSelectionStep from './PlanSelectionStep';
+import TranzilaPayment from './TranzilaPayment';
 import { Textarea } from '@/components/ui/textarea';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import {
@@ -22,7 +23,7 @@ import {
 
 const MINIMUM_RECIPIENTS = 7;
 
-export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [] }) {
+export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false }) {
     const [step, setStep] = useState(existingDraft ? 3 : 1);
     const [businessData, setBusinessData] = useState(existingDraft || null);
     const [isLoading, setIsLoading] = useState(false);
@@ -432,17 +433,60 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         )}
                         {step === 2 && (
                             <PlanSelectionStep
+                                paymentEnabled={paymentEnabled}
                                 onSelectPlan={(plan) => {
                                     if (plan === 'community') {
                                         setStep(3);
-                                        window.scrollTo(0, 0);
+                                    } else if (plan === 'premium') {
+                                        setStep(4);
                                     }
+                                    window.scrollTo(0, 0);
                                 }}
                                 onBack={() => {
                                     setStep(1);
                                     window.scrollTo(0, 0);
                                 }}
                             />
+                        )}
+                        {step === 4 && businessData && (
+                            <div>
+                                <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-2xl p-6 mb-6">
+                                    <h3 className="text-xl font-bold text-purple-900 mb-2 flex items-center gap-2">
+                                        <div className="bg-purple-100 p-2 rounded-lg">
+                                            💳
+                                        </div>
+                                        תשלום — מסלול פרמיום
+                                    </h3>
+                                    <p className="text-slate-600 text-sm">
+                                        לאחר השלמת התשלום, העסק שלך יישלח לאישור המנהל. לאחר האישור יוצג לתקופה ששולמה.
+                                    </p>
+                                </div>
+                                <TranzilaPayment
+                                    business={businessData}
+                                    user={user}
+                                    onPaymentComplete={async ({ months, price }) => {
+                                        // שמירת פרטי תשלום על העסק
+                                        const today = new Date().toISOString().split('T')[0];
+                                        await base44.entities.Business.update(businessData.id, {
+                                            payment_plan: 'premium',
+                                            payment_months: months,
+                                            payment_amount: price,
+                                            payment_date: new Date().toISOString(),
+                                            payment_status: 'paid',
+                                            current_month_recipients_count: months * 7,
+                                            current_month_start_date: today,
+                                        });
+                                        setShowSuccessDialog(true);
+                                        await base44.integrations.Core.SendEmail({
+                                            to: 'g504155003@gmail.com',
+                                            subject: `💳 תשלום חדש - עסק ממתין לאישור: ${businessData.name}`,
+                                            body: `<div dir="rtl"><h3>עסק שילם ומחכה לאישור</h3><p><strong>עסק:</strong> ${businessData.name}</p><p><strong>מסלול:</strong> פרמיום - ${months} חודשים</p><p><strong>סכום:</strong> ${price} ₪</p><p><strong>בעל עסק:</strong> ${user.email}</p><p style="color: orange; font-weight: bold;">אנא אשר את העסק בלוח הניהול!</p></div>`
+                                        }).catch(() => {});
+                                        onSave(businessData);
+                                    }}
+                                    onCancel={() => { setStep(2); window.scrollTo(0, 0); }}
+                                />
+                            </div>
                         )}
                         {step === 3 && (
                             <div>
