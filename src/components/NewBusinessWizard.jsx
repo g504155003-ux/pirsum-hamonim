@@ -210,6 +210,19 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 invalid_emails_history: invalidEmails,
                 recipients_history: history,
             };
+
+            // אם הוזן קופון - שמור ימי בונוס ב-DB
+            if (couponApplied) {
+                await updateBusinessRecipients({
+                    businessId: businessData.id,
+                    updateData: {
+                        saved_recipients_for_next_month: (businessData.saved_recipients_for_next_month || 0) + 14,
+                        coupon_code_used: 'WELCOME2'
+                    }
+                });
+                updatedBusiness.saved_recipients_for_next_month = (businessData.saved_recipients_for_next_month || 0) + 14;
+            }
+
             setBusinessData(updatedBusiness);
             setCurrentCredits(credits);
 
