@@ -1062,7 +1062,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             כתובת מייל זו אינה חוקית ונמצאת ברשימת הכתובות הפסולות — לא ניתן לשלוח אליה
                                         </p>
                                     )}
-                                    {!isDuplicate && !isInvalid && recipient.trim() && isEmailBlocked(recipient.trim()) && (() => {
+                                    {!isDuplicate && !isInvalid && recipient.trim() && (isEmailBlocked(recipient.trim()) || (isNewBusiness && isEmailAlreadySaved(recipient.trim()))) && (() => {
                                         const blockedUntil = getBlockedUntilDate(recipient.trim());
                                         const daysLeft = differenceInDays(blockedUntil, new Date());
                                         const weeksLeft = Math.ceil(daysLeft / 7);
