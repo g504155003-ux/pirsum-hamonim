@@ -199,8 +199,9 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     };
 
     const isEmailDuplicate = (email) => {
-        if (!email || !isNewBusiness) return false;
-        return isEmailAlreadySaved(email);
+        if (!email) return false;
+        if (isNewBusiness) return isEmailAlreadySaved(email);
+        return false;
     };
 
     const isEmailMarkedInvalid = (email) => {
