@@ -421,7 +421,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 <CardHeader className="pb-6 border-b border-slate-100 bg-slate-50/30">
                     <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
                         <div className="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">
-                            {step === 3 ? 3 : step}
+                            {step === 1.5 ? 1 : step === 3 ? 3 : Math.floor(step)}
                         </div>
                         {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
                     </CardTitle>
