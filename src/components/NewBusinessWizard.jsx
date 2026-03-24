@@ -493,24 +493,13 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         </p>
                                     </div>
 
-                                    <div className="space-y-3">
-                                        <Button
-                                            onClick={async () => {
-                                                if (!businessData) return;
-                                                const updated = await base44.entities.Business.filter({ id: businessData.id });
-                                                if (updated?.[0]?.email_verified) {
-                                                    setStep(2);
-                                                    window.scrollTo(0, 0);
-                                                } else {
-                                                    alert('המייל עדיין לא אומת. אנא לחץ על הקישור שנשלח למייל שלך ולאחר מכן לחץ כאן שוב.');
-                                                }
-                                            }}
-                                            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-xl text-lg"
-                                        >
-                                            <CheckCircle className="w-5 h-5 ml-2" />
-                                            אימתי את המייל — המשך →
-                                        </Button>
+                                    {/* אינדיקטור המתנה אוטומטי */}
+                                    <div className="flex items-center justify-center gap-3 bg-slate-50 border border-slate-200 rounded-xl py-4 px-5 mb-2">
+                                        <Loader2 className="w-5 h-5 animate-spin text-teal-500 flex-shrink-0" />
+                                        <span className="text-slate-600 text-sm font-medium">ממתין לאימות... הדף יתקדם אוטומטית לאחר שתלחץ על הקישור במייל</span>
+                                    </div>
 
+                                    <div className="space-y-3">
                                         <Button
                                             variant="outline"
                                             onClick={async () => {
