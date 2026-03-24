@@ -428,6 +428,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 updateData: {
                     pending_recipients_to_send: allEmails,
                     recipients_history: updatedHistory,
+                    current_month_recipients_count: allEmails.length,
                     ...(allInvalidEmails.length > 0 ? { invalid_emails_history: allInvalidEmails } : {})
                 }
             });
