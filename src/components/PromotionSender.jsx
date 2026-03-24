@@ -391,16 +391,17 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             }
 
             const existingEmails = business?.pending_recipients_to_send || [];
-            const allEmailsSet = new Set([...existingEmails, ...verifiedEmails]);
+            const allEmailsSet = new Set([...existingEmails.map(e => e.toLowerCase()), ...verifiedEmails.map(e => e.toLowerCase())]);
             const allEmails = Array.from(allEmailsSet);
 
             // מיילים חדשים שנוספו עכשיו (לא היו קודם)
-            const newlyAdded = verifiedEmails.filter(e => !existingEmails.includes(e));
+            const existingLower = existingEmails.map(e => e.toLowerCase());
+            const newlyAdded = verifiedEmails.filter(e => !existingLower.includes(e.toLowerCase()));
 
             // שמירת כל המיילים החדשים גם להיסטוריה - לחסימת 3 חודשים
             const existingHistory = business?.recipients_history || [];
             const newHistoryEntries = newlyAdded.map(email => ({
-                email: email,
+                email: email.toLowerCase(),
                 sent_date: today,
                 month: currentMonth,
                 type: 'promotion'
