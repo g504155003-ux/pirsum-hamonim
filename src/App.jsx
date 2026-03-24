@@ -65,6 +65,7 @@ const AuthenticatedApp = () => {
       ))}
       <Route path="/AllReviews" element={<LayoutWrapper currentPageName="AllReviews"><AllReviews /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
