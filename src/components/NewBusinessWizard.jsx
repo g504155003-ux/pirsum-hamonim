@@ -450,6 +450,78 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     </div>
                 ) : (
                     <>
+                        {step === 1.5 && (
+                            <div className="py-8 px-4 text-center space-y-6" dir="rtl">
+                                <div className="bg-teal-50 border-2 border-teal-200 rounded-2xl p-8 max-w-lg mx-auto">
+                                    <div className="bg-teal-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-5">
+                                        <ShieldCheck className="w-10 h-10 text-teal-600" />
+                                    </div>
+                                    <h3 className="text-2xl font-black text-slate-900 mb-3">
+                                        רגע אחד — נאמת את המייל שלך 🔐
+                                    </h3>
+                                    <p className="text-slate-600 text-base leading-relaxed mb-6">
+                                        שלחנו לך מייל לכתובת <strong className="text-teal-700">{verificationSentTo}</strong>.
+                                        <br />
+                                        לחץ על הכפתור שבמייל כדי לאשר שזו אכן כתובת המייל שלך — זה בטיחותי לחלוטין ומבטיח שהמיילים שישלחו בשמך אכן מגיעים אליך.
+                                    </p>
+                                    
+                                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-right mb-6">
+                                        <p className="text-amber-800 text-sm font-semibold mb-1">📬 לא רואה את המייל בדואר נכנס?</p>
+                                        <p className="text-amber-700 text-sm leading-relaxed">
+                                            לפעמים דברים חשובים מגיעים בטעות לתיקיית הספאם. 
+                                            כדאי לבדוק שם — ולסמן אותנו כ"לא ספאם" כדי שנמשיך להגיע אליך ישירות.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <Button
+                                            onClick={async () => {
+                                                if (!businessData) return;
+                                                const updated = await base44.entities.Business.filter({ id: businessData.id });
+                                                if (updated?.[0]?.email_verified) {
+                                                    setStep(2);
+                                                    window.scrollTo(0, 0);
+                                                } else {
+                                                    alert('המייל עדיין לא אומת. אנא לחץ על הקישור שנשלח למייל שלך ולאחר מכן לחץ כאן שוב.');
+                                                }
+                                            }}
+                                            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-xl text-lg"
+                                        >
+                                            <CheckCircle className="w-5 h-5 ml-2" />
+                                            אימתי את המייל — המשך →
+                                        </Button>
+
+                                        <Button
+                                            variant="outline"
+                                            onClick={async () => {
+                                                setIsSendingVerification(true);
+                                                try {
+                                                    await sendVerificationEmail({
+                                                        businessId: businessData.id,
+                                                        businessName: businessData.name,
+                                                        email: user.email
+                                                    });
+                                                    alert('מייל אימות חדש נשלח!');
+                                                } catch (e) {
+                                                    alert('שגיאה בשליחה, נסה שוב.');
+                                                } finally {
+                                                    setIsSendingVerification(false);
+                                                }
+                                            }}
+                                            disabled={isSendingVerification}
+                                            className="w-full border-slate-300 text-slate-600"
+                                        >
+                                            {isSendingVerification ? (
+                                                <Loader2 className="w-4 h-4 animate-spin ml-2" />
+                                            ) : (
+                                                <RefreshCw className="w-4 h-4 ml-2" />
+                                            )}
+                                            שלח לי מייל אימות מחדש
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         {step === 1 && (
                             <BusinessForm 
                                 business={existingDraft}
