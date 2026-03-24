@@ -395,12 +395,18 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             const allEmailsSet = new Set([...existingEmails, ...verifiedEmails]);
             const allEmails = Array.from(allEmailsSet);
 
-            const newHistory = allEmails.map(email => ({
+            // מיילים חדשים שנוספו עכשיו (לא היו קודם)
+            const newlyAdded = verifiedEmails.filter(e => !existingEmails.includes(e));
+
+            // שמירת כל המיילים החדשים גם להיסטוריה - לחסימת 3 חודשים
+            const existingHistory = business?.recipients_history || [];
+            const newHistoryEntries = newlyAdded.map(email => ({
                 email: email,
                 sent_date: today,
                 month: currentMonth,
-                type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
+                type: 'promotion'
             }));
+            const updatedHistory = [...existingHistory, ...newHistoryEntries];
 
             const remaining = MINIMUM_RECIPIENTS - allEmails.length;
             
@@ -419,7 +425,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             
             // עדכון ה-parent עם הנתונים החדשים - זה יעדכן את ה-business prop
             if (onPromotionSuccess) {
-                onPromotionSuccess(allEmails, newHistory, allEmails.length, allInvalidEmails);
+                onPromotionSuccess(allEmails, updatedHistory, allEmails.length, allInvalidEmails);
             }
             
             // הצג את הדיאלוג בסוף - אחרי כל העדכונים
