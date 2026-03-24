@@ -35,6 +35,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [couponApplied, setCouponApplied] = useState(false);
     const [isSendingVerification, setIsSendingVerification] = useState(false);
     const [verificationSentTo, setVerificationSentTo] = useState('');
+    const pollingIntervalRef = React.useRef(null);
 
     // Phone help request state
     const [showHelpRequest, setShowHelpRequest] = useState(false);
