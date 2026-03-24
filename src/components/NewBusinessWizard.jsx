@@ -143,7 +143,29 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
-            setStep(2);  // → plan selection
+
+            // אם המייל כבר אומת בעבר - דלג ישירות לשלב 2
+            if (savedBusiness.email_verified) {
+                setStep(2);
+            } else {
+                // שלח מייל אימות והצג מסך המתנה
+                setIsSendingVerification(true);
+                try {
+                    await sendVerificationEmail({
+                        businessId: savedBusiness.id,
+                        businessName: savedBusiness.name,
+                        email: user.email
+                    });
+                    setVerificationSentTo(user.email);
+                    setStep(1.5); // מסך המתנה לאימות
+                } catch (verErr) {
+                    console.error('Failed to send verification email:', verErr);
+                    // אם שליחה נכשלה - המשך בכל זאת לשלב 2
+                    setStep(2);
+                } finally {
+                    setIsSendingVerification(false);
+                }
+            }
             window.scrollTo(0, 0);
         } catch (err) {
             setError('שגיאה בשמירת פרטי העסק. אנא נסה שוב.');
