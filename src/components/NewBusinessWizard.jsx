@@ -199,34 +199,17 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             return;
         }
 
-        setIsLoading(true);
         setError('');
 
         try {
-            // עדכון העסק עם הנמענים שנשמרו והמיילים הלא תקינים
-            const updateData = {
+            // עדכון ה-state המקומי מיד עם הנתונים החדשים (PromotionSender כבר שמר ב-DB)
+            const updatedBusiness = {
+                ...businessData,
                 current_month_recipients_count: credits,
                 pending_recipients_to_send: recipients,
-                invalid_emails_history: invalidEmails
+                invalid_emails_history: invalidEmails,
+                recipients_history: history,
             };
-            
-            if (!businessData.current_month_start_date) {
-                updateData.current_month_start_date = new Date().toISOString().split('T')[0];
-            }
-
-            // אם הוזן קופון - שמור ימי בונוס (14 ימים = 2 שבועות * 1 נמען ליום ≈ 14 נמענים שמורים)
-            if (couponApplied) {
-                updateData.saved_recipients_for_next_month = (businessData.saved_recipients_for_next_month || 0) + 14;
-                updateData.coupon_code_used = 'WELCOME2';
-            }
-
-            const result = await updateBusinessRecipients({
-                businessId: businessData.id,
-                updateData: updateData
-            });
-            const updatedBusiness = result.data.business;
-
-            // עדכון ה-state המקומי מיד עם הנתונים החדשים
             setBusinessData(updatedBusiness);
             setCurrentCredits(credits);
 
