@@ -1062,19 +1062,30 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                             כתובת מייל זו אינה חוקית ונמצאת ברשימת הכתובות הפסולות — לא ניתן לשלוח אליה
                                         </p>
                                     )}
-                                    {!isDuplicate && !isInvalid && recipient.trim() && (isEmailBlocked(recipient.trim()) || (isNewBusiness && isEmailAlreadySaved(recipient.trim()))) && (() => {
-                                        const blockedUntil = getBlockedUntilDate(recipient.trim());
-                                        const daysLeft = differenceInDays(blockedUntil, new Date());
-                                        const weeksLeft = Math.ceil(daysLeft / 7);
-                                        const timeText = daysLeft <= 14
-                                            ? `${daysLeft} ימים`
-                                            : `כ-${weeksLeft} שבועות`;
-                                        return (
-                                            <p className="text-orange-600 text-xs flex items-center gap-1 font-semibold">
-                                                <Clock className="w-3 h-3" />
-                                                כתובת זו כבר קיבלה פרסום — המערכת מגבילה שליחה חוזרת לאותו נמען בתוך 3 חודשים. נותרו עוד {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
-                                            </p>
-                                        );
+                                    {!isDuplicate && !isInvalid && recipient.trim() && (() => {
+                                        const alreadySaved = isNewBusiness && isEmailAlreadySaved(recipient.trim());
+                                        const blocked = isEmailBlocked(recipient.trim());
+                                        if (alreadySaved) {
+                                            return (
+                                                <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
+                                                    <XCircle className="w-3 h-3" />
+                                                    כתובת מייל זו כבר נשמרה ברשימה — לא ניתן להוסיפה שוב
+                                                </p>
+                                            );
+                                        }
+                                        if (blocked) {
+                                            const blockedUntil = getBlockedUntilDate(recipient.trim());
+                                            const daysLeft = differenceInDays(blockedUntil, new Date());
+                                            const weeksLeft = Math.ceil(daysLeft / 7);
+                                            const timeText = daysLeft <= 14 ? `${daysLeft} ימים` : `כ-${weeksLeft} שבועות`;
+                                            return (
+                                                <p className="text-orange-600 text-xs flex items-center gap-1 font-semibold">
+                                                    <Clock className="w-3 h-3" />
+                                                    כתובת זו כבר קיבלה פרסום — חסומה ל-3 חודשים. נותרו {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
+                                                </p>
+                                            );
+                                        }
+                                        return null;
                                     })()}
                                 </div>
                             );
