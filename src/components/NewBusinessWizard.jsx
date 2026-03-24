@@ -268,8 +268,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         } catch (err) {
             setError('שגיאה בשמירת הנמענים. אנא נסה שוב.');
             console.error(err);
-        } finally {
-            setIsLoading(false);
         }
     };
     
