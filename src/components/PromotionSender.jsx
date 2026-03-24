@@ -370,11 +370,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
             // שמירה של המיילים הלא תקינים בכל מקרה
             if (invalidEmails.length > 0) {
+                const invalidUpdateData = { invalid_emails_history: allInvalidEmails };
                 await updateBusinessRecipients({
                     businessId: business.id,
-                    updateData: {
-                        invalid_emails_history: allInvalidEmails
-                    }
+                    updateData: invalidUpdateData
                 });
                 
                 // עדכון ה-parent עם המיילים הלא תקינים
