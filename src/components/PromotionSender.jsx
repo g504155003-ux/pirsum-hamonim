@@ -1019,11 +1019,11 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                                                onChange={(e) => handleRecipientChange(index, e.target.value)}
                                                onPaste={(e) => handlePaste(index, e)}
                                                className={`pr-10 ${
-                                                    isDuplicate || isInvalid ? 'border-red-500 bg-red-50' :
-                                                    emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
-                                                    emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
-                                                    emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
-                                                }`}
+                                                     isDuplicate || isInvalid || (isNewBusiness && isEmailAlreadySaved(recipient.trim())) ? 'border-red-500 bg-red-50' :
+                                                     emailStatus === 'delivered' ? 'border-green-500 bg-green-50' :
+                                                     emailStatus === 'bounced' ? 'border-red-500 bg-red-50' :
+                                                     emailStatus === 'checking' ? 'border-yellow-500 bg-yellow-50' : ''
+                                                 }`}
                                                 style={{ direction: 'ltr', textAlign: 'left' }}
                                                 disabled={isLoading}
                                             />
