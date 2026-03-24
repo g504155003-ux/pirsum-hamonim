@@ -35,7 +35,24 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [couponApplied, setCouponApplied] = useState(false);
     const [isSendingVerification, setIsSendingVerification] = useState(false);
     const [verificationSentTo, setVerificationSentTo] = useState('');
-    const pollingIntervalRef = React.useRef(null);
+    const pollingIntervalRef = useRef(null);
+
+    // Polling אוטומטי — בודק כל 3 שניות אם המייל אומת
+    useEffect(() => {
+        if (step === 1.5 && businessData?.id) {
+            pollingIntervalRef.current = setInterval(async () => {
+                const results = await base44.entities.Business.filter({ id: businessData.id });
+                if (results?.[0]?.email_verified) {
+                    clearInterval(pollingIntervalRef.current);
+                    setStep(2);
+                    window.scrollTo(0, 0);
+                }
+            }, 3000);
+        } else {
+            clearInterval(pollingIntervalRef.current);
+        }
+        return () => clearInterval(pollingIntervalRef.current);
+    }, [step, businessData?.id]);
 
     // Phone help request state
     const [showHelpRequest, setShowHelpRequest] = useState(false);
