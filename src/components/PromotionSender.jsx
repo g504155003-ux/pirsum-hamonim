@@ -722,7 +722,10 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         }
     };
 
-    const currentCredits = business?.current_month_recipients_count || 0;
+    // בעסק חדש - הספירה האמיתית היא מספר ה-pending emails שנשמרו
+    const currentCredits = isNewBusiness 
+        ? (business?.pending_recipients_to_send?.length || 0)
+        : (business?.current_month_recipients_count || 0);
     const savedCredits = business?.saved_recipients_for_next_month || 0;
     const remainingForMonth = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
 
