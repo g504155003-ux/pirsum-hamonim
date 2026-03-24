@@ -276,7 +276,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 }).catch(err => console.error('Failed to send partial progress notification:', err));
             }
 
-            onSave(updatedBusiness);
+            // רק אם הושלמו מספיק זיכויים - עבור ללוח הבקרה
+            if (credits >= MINIMUM_RECIPIENTS) {
+                onSave(updatedBusiness);
+            }
+            // אחרת - נשאר בדף, המשתמש רואה את המיילים השמורים ויכול להמשיך
 
         } catch (err) {
             setError('שגיאה בשמירת הנמענים. אנא נסה שוב.');
