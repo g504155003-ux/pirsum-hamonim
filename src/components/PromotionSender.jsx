@@ -422,6 +422,16 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             setRecipients(['', '', '', '', '', '', '']);
             clearLocalStorageDraft();
             
+            // שמירת pending + history בבסיס הנתונים
+            await updateBusinessRecipients({
+                businessId: business.id,
+                updateData: {
+                    pending_recipients_to_send: allEmails,
+                    recipients_history: updatedHistory,
+                    ...(allInvalidEmails.length > 0 ? { invalid_emails_history: allInvalidEmails } : {})
+                }
+            });
+
             // עדכון ה-parent עם הנתונים החדשים - זה יעדכן את ה-business prop
             if (onPromotionSuccess) {
                 onPromotionSuccess(allEmails, updatedHistory, allEmails.length, allInvalidEmails);
