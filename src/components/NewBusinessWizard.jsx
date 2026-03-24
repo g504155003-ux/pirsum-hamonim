@@ -426,7 +426,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
                     </CardTitle>
                 <CardDescription className="text-base text-slate-500 pt-2 font-medium">
-                    {step === 1 
+                    {step === 1.5
+                        ? "שלחנו לך מייל אימות — לחץ על הקישור שבמייל כדי להמשיך."
+                        : step === 1 
                         ? existingDraft 
                             ? "עדכן את פרטי העסק שלך והמשך לשלב הפרסום."
                             : "מלא את פרטי העסק שלך. ההתקדמות תישמר אוטומטית."
