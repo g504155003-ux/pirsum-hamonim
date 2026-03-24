@@ -33,6 +33,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     
     const [couponApplied, setCouponApplied] = useState(false);
+    const [isSendingVerification, setIsSendingVerification] = useState(false);
+    const [verificationSentTo, setVerificationSentTo] = useState('');
 
     // Phone help request state
     const [showHelpRequest, setShowHelpRequest] = useState(false);
