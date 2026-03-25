@@ -853,7 +853,8 @@ export default function AdminPage() {
                 return;
             }
             
-            const pendingRecipients = businessToApprove?.pending_recipients_to_send || [];
+            const isPremium = businessToApprove?.payment_plan === 'premium' && businessToApprove?.payment_status === 'paid';
+            const pendingRecipients = isPremium ? [] : (businessToApprove?.pending_recipients_to_send || []);
             const pendingRecipientsCount = pendingRecipients.length;
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
@@ -862,29 +863,51 @@ export default function AdminPage() {
                 email, sent_date: today, month: currentMonth, type: 'promotion'
             }));
             const existingHistory = businessToApprove?.recipients_history || [];
-            const combinedHistory = [...existingHistory, ...newHistory];
+            const combinedHistory = isPremium ? existingHistory : [...existingHistory, ...newHistory];
             
-            await base44.entities.Business.update(businessId, { 
+            const approveData = { 
                 is_active: true,
                 current_month_start_date: today,
-                current_month_recipients_count: pendingRecipientsCount,
-                total_recipients_sent: pendingRecipientsCount,
-                recipients_history: combinedHistory,
                 pending_recipients_to_send: []
-            });
+            };
+            if (!isPremium) {
+                approveData.current_month_recipients_count = pendingRecipientsCount;
+                approveData.total_recipients_sent = pendingRecipientsCount;
+                approveData.recipients_history = combinedHistory;
+            }
             
-            if (pendingRecipientsCount > 0) {
+            await base44.entities.Business.update(businessId, approveData);
+            
+            if (!isPremium && pendingRecipientsCount > 0) {
                 try { await sendPendingEmails(businessToApprove, pendingRecipients); } catch (e) {}
             }
             
             if (businessToApprove) {
+                const months = businessToApprove.payment_months || 1;
+                const expiryDate = new Date();
+                expiryDate.setMonth(expiryDate.getMonth() + months);
+                const expiryStr = expiryDate.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
+
                 await sendEmailViaResend({
                     to: businessToApprove.created_by,
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
                     html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
                         <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
-                        ${pendingRecipientsCount > 0 ? `<div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;"><h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו בהצלחה!</h3><p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת.</p></div>` : ''}
+                        ${isPremium ? `
+                        <div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-radius: 12px; padding: 20px; margin: 20px 0; color: white;">
+                            <h3 style="margin-top: 0; color: white;">✨ מסלול פרמיום — פעיל!</h3>
+                            <p style="opacity: 0.9; margin: 0;">העסק שלך מפורסם למשך <strong>${months} ${months === 1 ? 'חודש' : 'חודשים'}</strong> עד <strong>${expiryStr}</strong>.</p>
+                        </div>
+                        <div style="background-color: #f0fdf4; border: 2px solid #10b981; border-radius: 12px; padding: 18px; margin: 20px 0;">
+                            <h3 style="color: #065f46; margin-top: 0; font-size: 15px;">💡 הגדל את החשיפה שלך עוד יותר!</h3>
+                            <ul style="color: #047857; font-size: 14px; line-height: 2; margin: 0; padding-right: 20px;">
+                                <li>שלח <strong>מיילים לבקשת המלצות</strong> — מגביר אמינות ומקדם בדירוג</li>
+                                <li>שלח <strong>מיילים פרסומיים</strong> — כל שליחה מקדמת אותך למעלה</li>
+                                <li>כל 7 מיילים = חודש פרסום נוסף שנחסך!</li>
+                            </ul>
+                        </div>
+                        ` : `${pendingRecipientsCount > 0 ? `<div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;"><h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו!</h3><p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת.</p></div>` : ''}`}
                         <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
                         <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
                     </div>`,
