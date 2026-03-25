@@ -335,6 +335,11 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     <p className="text-green-700 text-xs mb-4">לאחר שראית את הודעת ההצלחה בתוך המסגרת למעלה — לחץ כאן להמשך</p>
                     <Button
                         onClick={async () => {
+                            if (paymentConfirmedRef.current) return;
+                            paymentConfirmedRef.current = true;
+                            clearInterval(pollingRef.current);
+                            // עדכן DB תחילה (כמו שה-wizard עושה)
+                            await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
                             setPaymentSuccess(true);
                             await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
                         }}
