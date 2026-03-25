@@ -18,6 +18,7 @@ export default function AdminSidebar({ counts = {} }) {
     const [activeSection, setActiveSection] = useState('');
 
     const menuItems = [
+        { id: 'system-settings', label: 'הגדרות מערכת', icon: Settings },
         { id: 'quick-actions', label: 'פעולות מהירות', icon: Zap },
         { id: 'invite-sender', label: 'שליחת הזמנות', icon: Mail },
         { id: 'designer-invites', label: 'הזמנות לגרפיקאים', icon: Palette },
