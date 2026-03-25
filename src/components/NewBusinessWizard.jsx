@@ -571,24 +571,30 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     business={businessData}
                                     user={user}
                                     onPaymentComplete={async ({ months, price }) => {
-                                        // שמירת פרטי תשלום על העסק
+                                        // שמירת פרטי תשלום — עסק פרמיום ממתין לאישור מנהל
+                                        // מקבל 14 נמענים וירטואליים לצורך דירוג (= 2 חודשים * 7)
                                         const today = new Date().toISOString().split('T')[0];
-                                        await base44.entities.Business.update(businessData.id, {
+                                        const currentMonth = today.substring(0, 7);
+                                        const virtualRecipients = Array.from({ length: 14 }, (_, i) => ({
+                                            email: `premium-virtual-${Date.now()}-${i}@system`,
+                                            sent_date: today,
+                                            month: currentMonth,
+                                            type: 'promotion'
+                                        }));
+                                        const updatedB = await base44.entities.Business.update(businessData.id, {
                                             payment_plan: 'premium',
                                             payment_months: months,
                                             payment_amount: price,
                                             payment_date: new Date().toISOString(),
                                             payment_status: 'paid',
-                                            current_month_recipients_count: months * 7,
+                                            is_active: false, // ממתין לאישור מנהל
+                                            current_month_recipients_count: 14,
                                             current_month_start_date: today,
+                                            recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
+                                            total_recipients_sent: 14,
                                         });
+                                        setBusinessData(updatedB);
                                         setShowSuccessDialog(true);
-                                        await base44.integrations.Core.SendEmail({
-                                            to: 'g504155003@gmail.com',
-                                            subject: `💳 תשלום חדש - עסק ממתין לאישור: ${businessData.name}`,
-                                            body: `<div dir="rtl"><h3>עסק שילם ומחכה לאישור</h3><p><strong>עסק:</strong> ${businessData.name}</p><p><strong>מסלול:</strong> פרמיום - ${months} חודשים</p><p><strong>סכום:</strong> ${price} ₪</p><p><strong>בעל עסק:</strong> ${user.email}</p><p style="color: orange; font-weight: bold;">אנא אשר את העסק בלוח הניהול!</p></div>`
-                                        }).catch(() => {});
-                                        onSave(businessData);
                                     }}
                                     onCancel={() => { setStep(2); window.scrollTo(0, 0); }}
                                 />
