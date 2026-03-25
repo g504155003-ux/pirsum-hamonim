@@ -328,29 +328,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 </div>
             )}
 
-            {/* כפתור אישור ידני — מוצג רק לאחר 45 שניות מפתיחת הטופס */}
-            {handshakeData && !paymentSuccess && showManualConfirm && (
-                <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 text-center" dir="rtl">
-                    <p className="text-green-800 font-bold text-sm mb-1">✅ הושלם התשלום בטרנזילה?</p>
-                    <p className="text-green-700 text-xs mb-4">לאחר שראית את הודעת ההצלחה בתוך המסגרת למעלה — לחץ כאן להמשך</p>
-                    <Button
-                        onClick={async () => {
-                            if (paymentConfirmedRef.current) return;
-                            // עדכן DB (ה-polling יזהה ויפעיל אוטומטית, אבל גם נפעיל ישירות)
-                            await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
-                            // ה-polling יזהה את השינוי תוך 4 שניות — אבל נפעיל מיידית כדי לא לחכות
-                            if (!paymentConfirmedRef.current) {
-                                paymentConfirmedRef.current = true;
-                                clearInterval(pollingRef.current);
-                                setPaymentSuccess(true);
-                                await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
-                            }
-                        }}
-                        className="bg-green-600 hover:bg-green-700 text-white font-bold px-8 h-11 rounded-xl"
-                    >
-                        <CheckCircle className="w-5 h-5 ml-2" />
-                        התשלום בוצע — המשך
-                    </Button>
+            {/* כאשר ה-iframe פתוח — הצג הודעה שהמערכת ממתינה לאישור אוטומטי */}
+            {handshakeData && !paymentSuccess && (
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center" dir="rtl">
+                    <div className="flex items-center justify-center gap-2 text-blue-700">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span className="text-sm font-medium">לאחר השלמת התשלום, המערכת תעבור אוטומטית לשלב הבא</span>
+                    </div>
                 </div>
             )}
 
