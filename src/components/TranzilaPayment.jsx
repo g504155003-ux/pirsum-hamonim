@@ -30,6 +30,27 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const [paymentSuccess, setPaymentSuccess] = useState(false);
     const formRef = useRef(null);
     const paymentConfirmedRef = useRef(false);
+    const pollingRef = useRef(null);
+
+    // polling — כל 4 שניות בדוק אם ה-DB מוצג paid (עדכן ע"י ה-wizard לאחר לחיצת כפתור, או ע"י postMessage)
+    useEffect(() => {
+        if (!handshakeData || paymentSuccess || !business?.id) return;
+
+        pollingRef.current = setInterval(async () => {
+            if (paymentConfirmedRef.current) return;
+            try {
+                const updated = await base44.entities.Business.get(business.id);
+                if (updated?.payment_status === 'paid') {
+                    paymentConfirmedRef.current = true;
+                    clearInterval(pollingRef.current);
+                    setPaymentSuccess(true);
+                    await handlePaymentConfirmed(updated.payment_months, updated.payment_amount);
+                }
+            } catch (e) { /* שקט */ }
+        }, 4000);
+
+        return () => clearInterval(pollingRef.current);
+    }, [handshakeData, paymentSuccess, business?.id]);
 
     // טוען מחיר דינמי מהמערכת
     useEffect(() => {
