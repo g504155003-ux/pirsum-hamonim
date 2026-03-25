@@ -169,12 +169,52 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const userEmail = user?.email || '';
     const userPhone = business?.phone_numbers?.[0]?.number || '';
 
+    if (isLoadingPrice) {
+        return <div className="flex justify-center items-center py-16"><Loader2 className="animate-spin w-8 h-8 text-purple-500" /></div>;
+    }
+
+    // הצגת מסך הצלחה
+    if (paymentSuccess) {
+        return (
+            <div className="text-center py-8 space-y-6" dir="rtl">
+                <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto">
+                    <CheckCircle className="w-12 h-12 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-black text-slate-900">התשלום עבר בהצלחה! 🎉</h2>
+                <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl p-6 max-w-sm mx-auto text-right">
+                    <h3 className="font-bold text-purple-900 mb-3 text-lg">פרטי הרכישה</h3>
+                    <div className="space-y-2 text-sm">
+                        <div className="flex justify-between"><span className="text-slate-500">מסלול:</span><span className="font-bold">{selectedPlan.label}</span></div>
+                        <div className="flex justify-between"><span className="text-slate-500">סכום:</span><span className="font-bold text-purple-700 text-lg">{selectedPlan.price} ₪</span></div>
+                        <div className="flex justify-between"><span className="text-slate-500">תקופת פרסום:</span><span className="font-bold">{selectedPlan.months} {selectedPlan.months === 1 ? 'חודש' : 'חודשים'}</span></div>
+                    </div>
+                </div>
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-right max-w-sm mx-auto">
+                    <p className="text-yellow-800 font-semibold text-sm">⏳ העסק שלך ממתין לאישור המנהל</p>
+                    <p className="text-yellow-700 text-xs mt-1">לאחר האישור העסק יופיע באתר אוטומטית. נשלח לך מייל אישור.</p>
+                </div>
+                <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-right max-w-sm mx-auto">
+                    <div className="flex items-center gap-2 mb-2">
+                        <Mail className="w-4 h-4 text-green-600" />
+                        <span className="font-bold text-green-900 text-sm">הגדל את החשיפה שלך!</span>
+                    </div>
+                    <ul className="text-green-800 text-xs space-y-1">
+                        <li>• שלח מיילים לבקשת המלצות מלקוחות</li>
+                        <li>• שלח מיילים פרסומיים לחברים ומכרים</li>
+                        <li>• כל 7 מיילים = חודש פרסום נוסף!</li>
+                    </ul>
+                </div>
+                <p className="text-sm text-slate-500">מייל אישור נשלח אליך לכתובת <strong>{userEmail}</strong></p>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6" dir="rtl">
             <div>
                 <h3 className="text-lg font-bold text-slate-900 mb-4">בחר תקופת פרסום:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {PLANS.map(plan => (
+                    {plans.map(plan => (
                         <button
                             key={plan.months}
                             onClick={() => setSelectedPlan(plan)}
