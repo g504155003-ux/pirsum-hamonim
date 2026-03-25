@@ -183,9 +183,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
     useEffect(() => {
         if (handshakeData && formRef.current) {
+            setShowManualConfirm(false);
             setTimeout(() => {
                 if (formRef.current) formRef.current.submit();
             }, 100);
+            // הצג את הכפתור הידני רק לאחר 45 שניות — זמן מינימלי לביצוע תשלום
+            const timer = setTimeout(() => setShowManualConfirm(true), 45000);
+            return () => clearTimeout(timer);
         }
     }, [handshakeData]);
 
