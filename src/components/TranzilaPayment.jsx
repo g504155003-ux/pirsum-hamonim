@@ -326,6 +326,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                         allow="payment"
                         style={{ width: '100%', height: '520px', border: 'none' }}
                         title="טופס תשלום מאובטח"
+                        onLoad={() => setIframeLoaded(true)}
                     />
                 </div>
             )}
