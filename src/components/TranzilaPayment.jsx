@@ -158,7 +158,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             });
         } catch (e) { console.error('Failed to send admin email:', e); }
 
-        onPaymentComplete({ months, price });
+        // DB כבר עודכן ע"י ה-wizard לפני קריאה לפונקציה זו
     };
 
     const initPayment = async (plan) => {
