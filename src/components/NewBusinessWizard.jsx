@@ -571,8 +571,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     business={businessData}
                                     user={user}
                                     onPaymentComplete={async ({ months, price }) => {
-                                        // שמירת פרטי תשלום — עסק פרמיום ממתין לאישור מנהל
-                                        // מקבל 14 נמענים וירטואליים לצורך דירוג (= 2 חודשים * 7)
+                                        // עדכון DB בלבד — מסך ההצלחה מוצג ע"י TranzilaPayment
                                         const today = new Date().toISOString().split('T')[0];
                                         const currentMonth = today.substring(0, 7);
                                         const virtualRecipients = Array.from({ length: 14 }, (_, i) => ({
@@ -587,14 +586,14 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                             payment_amount: price,
                                             payment_date: new Date().toISOString(),
                                             payment_status: 'paid',
-                                            is_active: false, // ממתין לאישור מנהל
+                                            is_active: false,
                                             current_month_recipients_count: 14,
                                             current_month_start_date: today,
                                             recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
                                             total_recipients_sent: 14,
                                         });
                                         setBusinessData(updatedB);
-                                        setShowSuccessDialog(true);
+                                        // TranzilaPayment יזהה את השינוי ב-DB דרך polling ויציג מסך הצלחה
                                     }}
                                     onCancel={() => { setStep(2); window.scrollTo(0, 0); }}
                                 />
