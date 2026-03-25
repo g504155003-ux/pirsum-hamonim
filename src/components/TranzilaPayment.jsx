@@ -217,7 +217,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     {plans.map(plan => (
                         <button
                             key={plan.months}
-                            onClick={() => setSelectedPlan(plan)}
+                            onClick={() => { setSelectedPlan(plan); setHandshakeData(null); }}
                             className={`relative p-4 rounded-xl border-2 text-center transition-all ${
                                 selectedPlan.months === plan.months
                                     ? 'border-purple-500 bg-purple-50 shadow-md'
