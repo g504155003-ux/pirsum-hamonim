@@ -468,7 +468,19 @@ export default function Dashboard() {
                                                  </div>
                                                  
                                                  <div className="flex-1">
-                                                      <h3 className="text-xl font-medium text-slate-900 group-hover:text-teal-600 transition-colors">{business.name}</h3>
+                                                      <div className="flex items-center gap-2 flex-wrap">
+                                                          <h3 className="text-xl font-medium text-slate-900 group-hover:text-teal-600 transition-colors">{business.name}</h3>
+                                                          {business.payment_plan === 'premium' && (
+                                                              <span className="inline-flex items-center gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                                                                  ✨ פרמיום
+                                                              </span>
+                                                          )}
+                                                          {business.payment_plan === 'premium' && !business.is_active && (
+                                                              <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                                                                  ⏳ ממתין לאישור
+                                                              </span>
+                                                          )}
+                                                      </div>
                                                       <p className="text-slate-500 text-sm mt-1">{(business.locations || []).join(', ')}</p>
                                                  </div>
 

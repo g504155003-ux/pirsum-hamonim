@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
@@ -100,8 +100,14 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         </TooltipProvider>
                     )}
                 </div>
-                <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
+                <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
+                    {business.payment_plan === 'premium' && (
+                        <div className="flex items-center gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[10px] font-black px-2 py-1 rounded-full shadow-md">
+                            <Crown className="w-2.5 h-2.5" />
+                            פרמיום
+                        </div>
+                    )}
                 </div>
                 {recommendationCount > 0 && (
                     <TooltipProvider>
