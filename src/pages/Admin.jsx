@@ -753,6 +753,10 @@ export default function AdminPage() {
             } else {
                 setPaymentPlanEnabled(false);
             }
+
+            const priceSettings = await base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' }).catch(() => []);
+            if (priceSettings?.[0]?.value) setPremiumMonthlyPrice(parseInt(priceSettings[0].value));
+            else setPremiumMonthlyPrice(29);
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
