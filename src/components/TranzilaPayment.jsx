@@ -200,7 +200,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
     useEffect(() => {
         if (handshakeData && formRef.current) {
-            setIframeLoaded(false);
+            setShowConfirmButton(false);
             setTimeout(() => {
                 if (formRef.current) formRef.current.submit();
             }, 100);
