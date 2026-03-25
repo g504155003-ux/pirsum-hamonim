@@ -28,7 +28,6 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const [error, setError] = useState('');
     const [handshakeData, setHandshakeData] = useState(null);
     const [paymentSuccess, setPaymentSuccess] = useState(false);
-    const [showManualConfirm, setShowManualConfirm] = useState(false);
     const formRef = useRef(null);
     const paymentConfirmedRef = useRef(false);
     const pollingRef = useRef(null);
