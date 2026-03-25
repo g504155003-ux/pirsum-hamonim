@@ -29,6 +29,29 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const [handshakeData, setHandshakeData] = useState(null);
     const [paymentSuccess, setPaymentSuccess] = useState(false);
     const formRef = useRef(null);
+    const paymentConfirmedRef = useRef(false);
+    const pollingRef = useRef(null);
+
+    // polling — בדוק כל 4 שניות אם התשלום עבר ב-DB
+    useEffect(() => {
+        if (!handshakeData || paymentSuccess) {
+            if (pollingRef.current) clearInterval(pollingRef.current);
+            return;
+        }
+        pollingRef.current = setInterval(async () => {
+            if (paymentConfirmedRef.current) return;
+            try {
+                const updated = await base44.entities.Business.get(business.id);
+                if (updated?.payment_status === 'paid') {
+                    paymentConfirmedRef.current = true;
+                    clearInterval(pollingRef.current);
+                    setPaymentSuccess(true);
+                    await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                }
+            } catch (e) { /* שקט */ }
+        }, 4000);
+        return () => clearInterval(pollingRef.current);
+    }, [handshakeData, paymentSuccess]);
 
     // טוען מחיר דינמי מהמערכת
     useEffect(() => {
