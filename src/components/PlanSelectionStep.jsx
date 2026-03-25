@@ -1,8 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Check, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false }) {
+    const [monthlyPrice, setMonthlyPrice] = useState(29);
+
+    useEffect(() => {
+        base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' })
+            .then(settings => {
+                if (settings?.[0]?.value) setMonthlyPrice(parseInt(settings[0].value));
+            })
+            .catch(() => {});
+    }, []);
+
+    const yearlyPrice = Math.round(monthlyPrice * 12 * 0.83);
+
     return (
         <div className="py-6" dir="rtl">
             <div className="mb-4">
