@@ -1505,7 +1505,7 @@ export default function AdminPage() {
                                     <h3 className="font-bold text-purple-900 flex items-center gap-2">
                                         💳 הפעל מסלול פרסום בתשלום
                                     </h3>
-                                    <p className="text-sm text-purple-700">כאשר מופעל, יופיע מסלול פרמיום (29₪/חודש) לצד המסלול הקהילתי בשלב הרישום.</p>
+                                    <p className="text-sm text-purple-700">כאשר מופעל, יופיע מסלול פרמיום לצד המסלול הקהילתי בשלב הרישום.</p>
                                     <p className="text-xs text-purple-500 mt-1">מסלול זה אינו דורש שליחת מיילים — תשלום מחליף את הדרישה.</p>
                                 </div>
                                 <Switch 
@@ -1513,6 +1513,40 @@ export default function AdminPage() {
                                     onCheckedChange={handleTogglePaymentPlan}
                                     className="data-[state=checked]:bg-purple-600"
                                 />
+                            </div>
+
+                            {/* הגדרת מחיר פרמיום */}
+                            <div className="p-4 bg-purple-50 rounded-xl border border-purple-200">
+                                <h3 className="font-bold text-purple-900 flex items-center gap-2 mb-3">
+                                    <DollarSign className="w-4 h-4" />
+                                    מחיר מסלול פרמיום (לחודש)
+                                </h3>
+                                <p className="text-xs text-purple-600 mb-3">המחיר לחודש אחד. מחירי 3/6/12 חודשים יחושבו אוטומטית עם הנחות.</p>
+                                <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2 flex-1 max-w-xs">
+                                        <Input
+                                            type="number"
+                                            min="1"
+                                            value={premiumMonthlyPrice}
+                                            onChange={e => setPremiumMonthlyPrice(Math.max(1, parseInt(e.target.value) || 29))}
+                                            className="w-24 text-center font-bold text-lg"
+                                        />
+                                        <span className="text-purple-700 font-semibold">₪/חודש</span>
+                                    </div>
+                                    <div className="text-xs text-slate-500 flex-1">
+                                        <div>3 חודשים: <strong>{Math.round(premiumMonthlyPrice * 3 * 0.95)} ₪</strong> (5% הנחה)</div>
+                                        <div>6 חודשים: <strong>{Math.round(premiumMonthlyPrice * 6 * 0.88)} ₪</strong> (12% הנחה)</div>
+                                        <div>שנה: <strong>{Math.round(premiumMonthlyPrice * 12 * 0.83)} ₪</strong> (17% הנחה)</div>
+                                    </div>
+                                    <Button
+                                        onClick={handleSavePremiumPrice}
+                                        disabled={isSavingPrice}
+                                        className="bg-purple-600 hover:bg-purple-700 text-white"
+                                        size="sm"
+                                    >
+                                        {isSavingPrice ? <Loader2 className="w-4 h-4 animate-spin" /> : 'שמור'}
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     </CardContent>
