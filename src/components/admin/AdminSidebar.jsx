@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
-    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2
+    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
