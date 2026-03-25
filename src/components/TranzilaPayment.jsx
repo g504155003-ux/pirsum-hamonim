@@ -1,21 +1,52 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { tranzilaCreateHandshake } from '@/functions/tranzilaCreateHandshake';
-import { Loader2, CreditCard, AlertCircle } from 'lucide-react';
+import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
-const PLANS = [
-    { months: 1, price: 29, label: 'חודש אחד', badge: null },
-    { months: 3, price: 87, label: '3 חודשים', badge: null },
-    { months: 6, price: 174, label: '6 חודשים', badge: 'חיסכון 14%' },
-    { months: 12, price: 290, label: 'שנה שלמה', badge: 'חיסכון 17%' },
-];
+function buildPlans(monthlyPrice) {
+    const p1 = monthlyPrice;
+    const p3 = Math.round(p1 * 3 * 0.95);
+    const p6 = Math.round(p1 * 6 * 0.88);
+    const p12 = Math.round(p1 * 12 * 0.83);
+    return [
+        { months: 1, price: p1, label: 'חודש אחד', badge: null },
+        { months: 3, price: p3, label: '3 חודשים', badge: `חיסכון ${Math.round((1 - p3/(p1*3))*100)}%` },
+        { months: 6, price: p6, label: '6 חודשים', badge: `חיסכון ${Math.round((1 - p6/(p1*6))*100)}%` },
+        { months: 12, price: p12, label: 'שנה שלמה', badge: `חיסכון ${Math.round((1 - p12/(p1*12))*100)}%` },
+    ];
+}
 
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
-    const [selectedPlan, setSelectedPlan] = useState(PLANS[0]);
+    const [monthlyPrice, setMonthlyPrice] = useState(29);
+    const [plans, setPlans] = useState(buildPlans(29));
+    const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[0]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isLoadingPrice, setIsLoadingPrice] = useState(true);
     const [error, setError] = useState('');
     const [handshakeData, setHandshakeData] = useState(null);
+    const [paymentSuccess, setPaymentSuccess] = useState(false);
     const formRef = useRef(null);
+
+    // טוען מחיר דינמי מהמערכת
+    useEffect(() => {
+        const loadPrice = async () => {
+            try {
+                const settings = await base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' });
+                const price = settings?.[0]?.value ? parseInt(settings[0].value) : 29;
+                const newPlans = buildPlans(price);
+                setMonthlyPrice(price);
+                setPlans(newPlans);
+                setSelectedPlan(newPlans[0]);
+            } catch (e) {
+                console.error('Failed to load price:', e);
+            } finally {
+                setIsLoadingPrice(false);
+            }
+        };
+        loadPrice();
+    }, []);
 
     const initPayment = async (plan) => {
         setIsLoading(true);
