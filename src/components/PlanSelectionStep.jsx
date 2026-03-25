@@ -128,12 +128,12 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
 
                     <div className="border-t border-slate-100 pt-4 mb-5">
                         <div className="flex items-baseline gap-1 mb-1">
-                            <span className={`text-3xl font-black ${paymentEnabled ? 'text-purple-700' : 'text-slate-700'}`}>29</span>
+                            <span className={`text-3xl font-black ${paymentEnabled ? 'text-purple-700' : 'text-slate-700'}`}>{monthlyPrice}</span>
                             <span className={paymentEnabled ? 'text-purple-500' : 'text-slate-500'}>₪/חודש</span>
                         </div>
                         <div className="text-sm text-slate-400">
-                            או <strong className="text-slate-600">290 ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 348 ₪</span>
+                            או <strong className="text-slate-600">{yearlyPrice} ₪ לשנה</strong>
+                            <span className="line-through text-slate-300 mr-1">במקום {monthlyPrice * 12} ₪</span>
                         </div>
                     </div>
 
