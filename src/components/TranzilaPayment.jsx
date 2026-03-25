@@ -336,12 +336,15 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     <Button
                         onClick={async () => {
                             if (paymentConfirmedRef.current) return;
-                            paymentConfirmedRef.current = true;
-                            clearInterval(pollingRef.current);
-                            // עדכן DB תחילה (כמו שה-wizard עושה)
+                            // עדכן DB (ה-polling יזהה ויפעיל אוטומטית, אבל גם נפעיל ישירות)
                             await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
-                            setPaymentSuccess(true);
-                            await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                            // ה-polling יזהה את השינוי תוך 4 שניות — אבל נפעיל מיידית כדי לא לחכות
+                            if (!paymentConfirmedRef.current) {
+                                paymentConfirmedRef.current = true;
+                                clearInterval(pollingRef.current);
+                                setPaymentSuccess(true);
+                                await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                            }
                         }}
                         className="bg-green-600 hover:bg-green-700 text-white font-bold px-8 h-11 rounded-xl"
                     >
