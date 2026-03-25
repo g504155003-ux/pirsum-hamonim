@@ -75,14 +75,31 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     // האזנה לאירועי תשלום מ-iframe של טרנזילה
     useEffect(() => {
         const handleMessage = async (event) => {
-            if (!event.data || typeof event.data !== 'object') return;
-            if (event.data.Response === '000' || event.data.success === true || event.data.tranmode === 'A') {
+            // לוג לכל הודעה לצורך דיבאג
+            console.log('[Tranzila postMessage]', event.origin, event.data);
+            if (!event.data) return;
+
+            const data = typeof event.data === 'string' ? (() => { try { return JSON.parse(event.data); } catch { return {}; } })() : event.data;
+
+            // בדיקת הצלחה — Response=000 הוא הפורמט הרשמי של טרנזילה
+            const isSuccess = data.Response === '000' || data.Response === 0 ||
+                data.success === true || data.tranmode === 'A' ||
+                data.status === 'success' || data.approved === true;
+
+            if (isSuccess) {
+                // תשלום הצליח — עדכן DB אוטומטית
                 if (paymentConfirmedRef.current || !handshakeData) return;
                 paymentConfirmedRef.current = true;
                 clearInterval(pollingRef.current);
                 await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
                 setPaymentSuccess(true);
                 await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                return;
+            }
+
+            // כל הודעה אחרת מטרנזילה (שינוי גודל, שינוי מסך וכו') — הצג כפתור אישור
+            if (event.origin && (event.origin.includes('tranzila') || event.origin.includes('direct.tranzila'))) {
+                setShowConfirmButton(true);
             }
         };
         window.addEventListener('message', handleMessage);
