@@ -1037,6 +1037,23 @@ export default function AdminPage() {
         }
     };
 
+    const handleSavePremiumPrice = async () => {
+        setIsSavingPrice(true);
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { value: String(premiumMonthlyPrice) });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'premium_monthly_price', value: String(premiumMonthlyPrice) });
+            }
+            alert(`✅ המחיר עודכן ל-${premiumMonthlyPrice} ₪/חודש`);
+        } catch (error) {
+            alert("שגיאה בעדכון המחיר.");
+        } finally {
+            setIsSavingPrice(false);
+        }
+    };
+
     const handleTogglePaymentPlan = async (checked) => {
         try {
             const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
