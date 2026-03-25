@@ -305,6 +305,24 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 </div>
             )}
 
+            {/* כפתור אישור ידני לאחר שטרנזילה מציגה מסך הצלחה ב-iframe */}
+            {handshakeData && !paymentSuccess && (
+                <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 text-center" dir="rtl">
+                    <p className="text-green-800 font-bold text-sm mb-1">✅ הושלם התשלום בטרנזילה?</p>
+                    <p className="text-green-700 text-xs mb-4">לאחר שראית את הודעת ההצלחה בתוך המסגרת למעלה — לחץ כאן להמשך</p>
+                    <Button
+                        onClick={async () => {
+                            setPaymentSuccess(true);
+                            await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white font-bold px-8 h-11 rounded-xl"
+                    >
+                        <CheckCircle className="w-5 h-5 ml-2" />
+                        התשלום בוצע — המשך
+                    </Button>
+                </div>
+            )}
+
             <div className="flex gap-3">
                 {!handshakeData ? (
                     <Button
