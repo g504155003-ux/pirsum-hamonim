@@ -333,8 +333,8 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 </div>
             )}
 
-            {/* כפתור אישור ידני לאחר שטרנזילה מציגה מסך הצלחה ב-iframe */}
-            {handshakeData && !paymentSuccess && (
+            {/* כפתור אישור ידני — מוצג רק לאחר 45 שניות מפתיחת הטופס */}
+            {handshakeData && !paymentSuccess && showManualConfirm && (
                 <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 text-center" dir="rtl">
                     <p className="text-green-800 font-bold text-sm mb-1">✅ הושלם התשלום בטרנזילה?</p>
                     <p className="text-green-700 text-xs mb-4">לאחר שראית את הודעת ההצלחה בתוך המסגרת למעלה — לחץ כאן להמשך</p>
