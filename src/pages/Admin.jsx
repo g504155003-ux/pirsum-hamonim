@@ -248,12 +248,16 @@ function AdminBusinessList({
                             <div id={`business-${business.id}`} key={business.id} className="p-6 hover:bg-slate-50/50 transition-colors">
                                 <div className="flex flex-col md:flex-row justify-between items-start gap-6">
                                     <div className="flex-1">
-                                        <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
-                                            {business.name}
-                                            {business.payment_plan === 'premium' && business.payment_status === 'paid' && (
-                                                <span className="bg-purple-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">⭐ פרמיום</span>
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h3 className="font-bold text-lg text-gray-800">{business.name}</h3>
+                                            {business.payment_plan === 'premium' && (
+                                                <span className="inline-flex items-center gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                                                    ✨ פרמיום
+                                                    {business.payment_months && <span className="opacity-80 font-normal">· {business.payment_months} חודשים</span>}
+                                                    {business.payment_amount && <span className="opacity-80 font-normal">· {business.payment_amount}₪</span>}
+                                                </span>
                                             )}
-                                        </h3>
+                                        </div>
                                         <p className="text-sm text-gray-600 mt-1">{business.description?.substring(0, 100)}...</p>
                                         <div className="flex flex-wrap gap-2 mt-2">
                                             {business.locations?.map((loc, idx) => (
