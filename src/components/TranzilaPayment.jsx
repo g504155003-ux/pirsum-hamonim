@@ -4,7 +4,7 @@ import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, Star } from 'lucid
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { useRef, useState, useEffect } from 'react';
+
 
 function buildPlans(monthlyPrice) {
     const p1 = monthlyPrice;
