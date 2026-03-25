@@ -348,11 +348,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 </div>
             )}
 
-            {/* כפתור אישור ידני — מוצג רק לאחר טעינת ה-iframe */}
-            {handshakeData && !paymentSuccess && iframeLoaded && (
-                <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center" dir="rtl">
-                    <p className="text-amber-900 font-bold text-sm mb-1">👆 לאחר שראית הודעת הצלחה בחלון התשלום למעלה</p>
-                    <p className="text-amber-700 text-xs mb-4">לחץ על הכפתור הירוק כדי להמשיך לשלב הבא</p>
+            {/* כפתור אישור ידני — מוצג רק לאחר קבלת postMessage מטרנזילה (הצלחה/שינוי מסך) */}
+            {handshakeData && !paymentSuccess && showConfirmButton && (
+                <div className="bg-green-50 border-2 border-green-400 rounded-2xl p-5 text-center" dir="rtl">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <p className="text-green-900 font-bold text-sm">התשלום הושלם! לחץ להמשך</p>
+                    </div>
                     <Button
                         onClick={async () => {
                             if (paymentConfirmedRef.current) return;
@@ -365,7 +367,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                         className="bg-green-600 hover:bg-green-700 text-white font-bold px-8 h-11 rounded-xl"
                     >
                         <CheckCircle className="w-5 h-5 ml-2" />
-                        התשלום בוצע — המשך
+                        המשך לשלב הבא
                     </Button>
                 </div>
             )}
