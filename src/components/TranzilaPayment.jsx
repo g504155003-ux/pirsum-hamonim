@@ -75,13 +75,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     useEffect(() => {
         const handleMessage = async (event) => {
             if (!event.data || typeof event.data !== 'object') return;
-            // טרנזילה שולחת הודעה עם Response Code 000 בהצלחה
             if (event.data.Response === '000' || event.data.success === true || event.data.tranmode === 'A') {
+                if (paymentConfirmedRef.current || !handshakeData) return;
+                paymentConfirmedRef.current = true;
+                clearInterval(pollingRef.current);
+                await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
                 setPaymentSuccess(true);
-                if (handshakeData) {
-                    // שלח מיילים ועדכן DB
-                    await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
-                }
+                await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
             }
         };
         window.addEventListener('message', handleMessage);
