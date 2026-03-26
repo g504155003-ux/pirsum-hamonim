@@ -1,7 +1,26 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
+const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+const ADMIN_EMAIL = 'g504155003@gmail.com';
+
+async function sendEmail(to, subject, html) {
+    if (!RESEND_API_KEY) return;
+    await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${RESEND_API_KEY}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            from: 'פרסום המונים <info@pirsum-hamonim.com>',
+            to: [to],
+            subject,
+            html
+        })
+    });
+}
+
 Deno.serve(async (req) => {
-    // טרנזילה שולחת POST בלבד
     if (req.method !== 'POST') {
         return new Response('Method Not Allowed', { status: 405 });
     }
@@ -14,16 +33,11 @@ Deno.serve(async (req) => {
         if (contentType.includes('application/x-www-form-urlencoded')) {
             const text = await req.text();
             const params = new URLSearchParams(text);
-            for (const [key, value] of params.entries()) {
-                notify[key] = value;
-            }
+            for (const [key, value] of params.entries()) notify[key] = value;
         } else if (contentType.includes('multipart/form-data')) {
             const formData = await req.formData();
-            for (const [key, value] of formData.entries()) {
-                notify[key] = value;
-            }
+            for (const [key, value] of formData.entries()) notify[key] = value;
         } else {
-            // נסיון לפרסר כ-JSON או טקסט
             const text = await req.text();
             try { notify = JSON.parse(text); } catch { notify = Object.fromEntries(new URLSearchParams(text)); }
         }
@@ -35,41 +49,136 @@ Deno.serve(async (req) => {
         const amount = parseFloat(notify['sum'] || notify['amount'] || 0);
         const tranzilaToken = notify['TranzilaTK'] || notify['tranzilaTK'] || null;
         const confirmationCode = notify['ConfirmationCode'] || notify['confirmationcode'] || null;
+        const last4 = notify['cardnum'] || notify['last4'] || null;
+        const cardBrand = notify['brand'] || notify['card_brand'] || null;
 
         if (amount > 0) {
             const base44 = createClientFromRequest(req);
 
-            // חיפוש עסק עם payment_status=pending שהסכום תואם + נוצר לאחרונה (30 דקות)
-            const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+            // חיפוש עסק עם payment_status=pending + סכום תואם (תוך שעה)
+            const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
             const businesses = await base44.asServiceRole.entities.Business.filter({
                 payment_status: 'pending',
                 payment_amount: Math.round(amount)
-            }, '-created_date', 5);
+            }, '-created_date', 10);
 
-            // סנן לפי תאריך
-            const recentBusiness = businesses.find(b => {
-                const created = new Date(b.created_date || b.updated_date);
-                return created > new Date(since);
-            }) || businesses[0]; // fallback לאחרון אם אין תוך 30 דק
+            const business = businesses.find(b => {
+                const updated = new Date(b.updated_date || b.created_date);
+                return updated > new Date(since);
+            }) || businesses[0];
 
-            if (recentBusiness) {
-                await base44.asServiceRole.entities.Business.update(recentBusiness.id, {
+            if (business) {
+                const paymentMonths = business.payment_months || 1;
+                const ownerEmail = business.owner_email || business.created_by || '';
+                const businessName = business.name || '';
+
+                // חישוב תאריך תפוגה
+                const expiryDate = new Date();
+                expiryDate.setMonth(expiryDate.getMonth() + paymentMonths);
+                const expiryStr = expiryDate.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
+                const paymentDateStr = new Date().toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                // עדכון העסק — paid + ממתין לאישור מנהל (is_active נשאר false)
+                await base44.asServiceRole.entities.Business.update(business.id, {
                     payment_status: isSuccess ? 'paid' : 'failed',
+                    payment_plan: isSuccess ? 'premium' : business.payment_plan,
+                    payment_date: isSuccess ? new Date().toISOString() : business.payment_date,
                     tranzila_confirmation_code: confirmationCode,
                     tranzila_token: tranzilaToken,
+                    is_active: false, // ממתין לאישור מנהל
                 });
-                console.log(`[tranzilaNotify] updated business ${recentBusiness.id} → ${isSuccess ? 'paid' : 'failed'}`);
+
+                console.log(`[tranzilaNotify] updated business ${business.id} → ${isSuccess ? 'paid, pending admin approval' : 'failed'}`);
+
+                if (isSuccess) {
+                    const dashboardUrl = 'https://pirsum-hamonim.com/Dashboard';
+
+                    // ─── מייל לבעל העסק ───
+                    const ownerHtml = `
+<div dir="rtl" style="font-family: 'Heebo', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+  <div style="background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); padding: 36px 24px; text-align: center;">
+    <div style="color: white; font-size: 26px; font-weight: 800;">פרסום המונים</div>
+    <div style="color: #ddd6fe; font-size: 14px; margin-top: 6px;">אתר לפרסום עסקים למגזר החרדי</div>
+  </div>
+
+  <div style="padding: 32px 28px; text-align: right; direction: rtl; color: #1e293b; font-size: 15px; line-height: 1.7;">
+    <h2 style="color: #7c3aed; margin-top: 0; font-size: 22px;">✅ התשלום התקבל בהצלחה!</h2>
+    <p>שלום,<br>תשלומך עבור פרסום העסק <strong>${businessName}</strong> התקבל ואושר.</p>
+
+    <div style="background: #f5f3ff; border: 2px solid #7c3aed; border-radius: 12px; padding: 20px; margin: 20px 0;">
+      <h3 style="color: #5b21b6; margin-top: 0; font-size: 16px;">📋 פרטי העסקה</h3>
+      <table style="width: 100%; font-size: 14px; line-height: 2.2; border-collapse: collapse;">
+        <tr><td style="color: #64748b; width: 45%;">שם העסק:</td><td><strong>${businessName}</strong></td></tr>
+        <tr><td style="color: #64748b;">מסלול:</td><td><strong>פרמיום — ${paymentMonths} ${paymentMonths === 1 ? 'חודש' : 'חודשים'}</strong></td></tr>
+        <tr><td style="color: #64748b;">סכום ששולם:</td><td><strong style="color: #7c3aed; font-size: 18px;">${amount} ₪</strong></td></tr>
+        <tr><td style="color: #64748b;">תאריך תשלום:</td><td><strong>${paymentDateStr}</strong></td></tr>
+        ${confirmationCode ? `<tr><td style="color: #64748b;">מספר אישור:</td><td><strong>${confirmationCode}</strong></td></tr>` : ''}
+        ${last4 ? `<tr><td style="color: #64748b;">כרטיס אשראי:</td><td><strong>****${last4}</strong></td></tr>` : ''}
+        <tr><td style="color: #64748b;">תוקף הפרסום:</td><td><strong>עד ${expiryStr}</strong></td></tr>
+      </table>
+    </div>
+
+    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 20px 0;">
+      <p style="color: #92400e; margin: 0; font-size: 14px;"><strong>⏳ הצעד הבא:</strong> העסק שלך ממתין לאישור צוות פרסום המונים. לאחר האישור (בד"כ תוך מספר שעות), העסק יופיע באתר אוטומטית.</p>
+    </div>
+
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${dashboardUrl}" style="background: #7c3aed; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">כנס ללוח הבקרה שלך ›</a>
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; padding: 16px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
+    © ${new Date().getFullYear()} פרסום המונים | <a href="https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #7c3aed;">הסרה מרשימת התפוצה</a>
+  </div>
+</div>`;
+
+                    // ─── מייל למנהל ───
+                    const adminHtml = `
+<div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 2px solid #7c3aed;">
+  <div style="background: #7c3aed; padding: 20px 24px; color: white;">
+    <h2 style="margin: 0; font-size: 20px;">💳 תשלום חדש — עסק ממתין לאישורך</h2>
+  </div>
+  <div style="padding: 24px; direction: rtl; text-align: right; color: #1e293b; font-size: 14px; line-height: 2;">
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b; width: 40%;">שם העסק:</td><td style="padding: 8px 12px;"><strong>${businessName}</strong></td></tr>
+      <tr><td style="padding: 8px 12px; color: #64748b;">מזהה עסק:</td><td style="padding: 8px 12px;"><code>${business.id}</code></td></tr>
+      <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">בעל עסק:</td><td style="padding: 8px 12px;">${ownerEmail}</td></tr>
+      <tr><td style="padding: 8px 12px; color: #64748b;">מסלול:</td><td style="padding: 8px 12px;"><strong>פרמיום — ${paymentMonths} ${paymentMonths === 1 ? 'חודש' : 'חודשים'}</strong></td></tr>
+      <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">סכום:</td><td style="padding: 8px 12px;"><strong style="color: #7c3aed; font-size: 18px;">${amount} ₪</strong></td></tr>
+      <tr><td style="padding: 8px 12px; color: #64748b;">תאריך תשלום:</td><td style="padding: 8px 12px;">${paymentDateStr}</td></tr>
+      ${confirmationCode ? `<tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">קוד אישור טרנזילה:</td><td style="padding: 8px 12px;"><strong>${confirmationCode}</strong></td></tr>` : ''}
+      ${tranzilaToken ? `<tr><td style="padding: 8px 12px; color: #64748b;">טוקן טרנזילה:</td><td style="padding: 8px 12px;">${tranzilaToken}</td></tr>` : ''}
+      ${last4 ? `<tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">כרטיס:</td><td style="padding: 8px 12px;">****${last4} ${cardBrand ? `(${cardBrand})` : ''}</td></tr>` : ''}
+      <tr><td style="padding: 8px 12px; color: #64748b;">תוקף פרסום:</td><td style="padding: 8px 12px;">עד ${expiryStr}</td></tr>
+    </table>
+
+    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 14px; margin-top: 20px; text-align: center;">
+      <strong style="color: #92400e;">⚠️ העסק ממתין לאישורך לפרסום!</strong>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="https://pirsum-hamonim.com/Admin" style="background: #7c3aed; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 14px; display: inline-block;">עבור ללוח הניהול לאישור ›</a>
+    </div>
+  </div>
+</div>`;
+
+                    // שלח שני המיילים במקביל
+                    await Promise.all([
+                        ownerEmail ? sendEmail(ownerEmail, `✅ התשלום התקבל! העסק "${businessName}" ממתין לאישור`, ownerHtml) : Promise.resolve(),
+                        sendEmail(ADMIN_EMAIL, `💳 תשלום חדש — ${businessName} ממתין לאישורך`, adminHtml)
+                    ]);
+
+                    console.log(`[tranzilaNotify] emails sent for business ${business.id}`);
+                }
             } else {
                 console.warn('[tranzilaNotify] no matching business found for amount:', amount);
             }
         }
 
-        // חובה להחזיר "OK" כדי שטרנזילה לא תשלח שוב
         return new Response('OK', { status: 200 });
 
     } catch (error) {
         console.error('[tranzilaNotify] error:', error.message);
-        // גם בשגיאה — מחזירים 200 כדי למנוע retry אגרסיבי של טרנזילה
         return new Response('OK', { status: 200 });
     }
 });

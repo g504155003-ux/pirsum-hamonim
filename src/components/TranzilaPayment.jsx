@@ -3,7 +3,6 @@ import { tranzilaCreateHandshake } from '@/functions/tranzilaCreateHandshake';
 import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
-import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 
 function buildPlans(monthlyPrice) {
@@ -107,76 +106,8 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     }, [handshakeData]);
 
     const handlePaymentConfirmed = async (months, price) => {
-        const dashboardUrl = `${window.location.origin}/Dashboard`;
-        const businessName = business?.name || '';
-        const ownerEmail = user?.email || business?.owner_email || business?.created_by || '';
-        const expiryDate = new Date();
-        expiryDate.setMonth(expiryDate.getMonth() + months);
-        const expiryStr = expiryDate.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
-
-        // מייל לבעל העסק
-        try {
-            await sendEmailViaResend({
-                to: ownerEmail,
-                subject: `✅ התשלום התקבל! העסק "${businessName}" ממתין לאישור`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; max-width: 600px; margin: 0 auto; color: #1e293b;">
-                    <div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-radius: 16px; padding: 32px; color: white; margin-bottom: 28px; text-align: center;">
-                        <h1 style="margin: 0 0 8px 0; font-size: 28px;">✅ התשלום התקבל בהצלחה!</h1>
-                        <p style="margin: 0; opacity: 0.85; font-size: 16px;">ברוכים הבאים למסלול הפרמיום של פרסום המונים</p>
-                    </div>
-
-                    <div style="background: #f5f3ff; border: 2px solid #7c3aed; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-                        <h2 style="color: #5b21b6; margin-top: 0; font-size: 18px;">📋 פרטי הרכישה שלך</h2>
-                        <table style="width: 100%; font-size: 15px; line-height: 2;">
-                            <tr><td style="color: #64748b; width: 45%;">שם העסק:</td><td><strong>${businessName}</strong></td></tr>
-                            <tr><td style="color: #64748b;">מסלול:</td><td><strong>פרמיום — ${months} ${months === 1 ? 'חודש' : 'חודשים'}</strong></td></tr>
-                            <tr><td style="color: #64748b;">סכום ששולם:</td><td><strong style="color: #7c3aed; font-size: 18px;">${price} ₪</strong></td></tr>
-                            <tr><td style="color: #64748b;">תוקף הפרסום:</td><td><strong>עד ${expiryStr}</strong></td></tr>
-                        </table>
-                    </div>
-
-                    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
-                        <h3 style="color: #92400e; margin-top: 0; font-size: 16px;">⏳ הצעד הבא — אישור מנהל</h3>
-                        <p style="color: #78350f; margin: 0; font-size: 14px;">העסק שלך ממתין לאישור צוות פרסום המונים. לאחר האישור (בד"כ תוך מספר שעות), העסק יופיע באתר אוטומטית.</p>
-                    </div>
-
-                    <div style="background: #f0fdf4; border: 2px solid #10b981; border-radius: 12px; padding: 18px; margin-bottom: 24px;">
-                        <h3 style="color: #065f46; margin-top: 0; font-size: 16px;">💡 כיצד להגדיל עוד יותר את החשיפה שלך?</h3>
-                        <ul style="color: #047857; font-size: 14px; line-height: 2.2; margin: 0; padding-right: 20px;">
-                            <li><strong>שלח מיילים לבקשת המלצות</strong> — המלצות מלקוחות מגדילות את האמינות ומקדמות את הדירוג שלך</li>
-                            <li><strong>שלח מיילים פרסומיים</strong> — כל שליחה מקדמת את העסק למקום גבוה יותר בתוצאות</li>
-                            <li>כל 7 מיילים שתשלח = חודש פרסום נוסף שנחסך לך!</li>
-                        </ul>
-                    </div>
-
-                    <div style="text-align: center; margin: 28px 0;">
-                        <a href="${dashboardUrl}" style="background: #7c3aed; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 16px; display: inline-block;">
-                            כנס ללוח הבקרה שלך ›
-                        </a>
-                    </div>
-                    <p style="font-size: 13px; color: #94a3b8; text-align: center;">תודה שבחרת פרסום המונים — אנחנו כאן בשבילך!<br>לשאלות: <a href="mailto:info@pirsum-hamonim.com" style="color: #7c3aed;">info@pirsum-hamonim.com</a></p>
-                </div>`,
-                from_name: 'צוות פרסום המונים'
-            });
-        } catch (e) { console.error('Failed to send confirmation email:', e); }
-
-        // מייל למנהל
-        try {
-            await base44.integrations.Core.SendEmail({
-                to: 'g504155003@gmail.com',
-                subject: `💳 תשלום חדש — עסק ממתין לאישור: ${businessName}`,
-                body: `<div dir="rtl">
-                    <h3>💳 עסק שילם ומחכה לאישורך</h3>
-                    <p><strong>עסק:</strong> ${businessName}</p>
-                    <p><strong>מסלול:</strong> פרמיום — ${months} חודשים</p>
-                    <p><strong>סכום:</strong> ${price} ₪</p>
-                    <p><strong>בעל עסק:</strong> ${ownerEmail}</p>
-                    <p style="color: #f59e0b; font-weight: bold;">⚠️ אנא אשר את העסק בלוח הניהול!</p>
-                </div>`
-            });
-        } catch (e) { console.error('Failed to send admin email:', e); }
-
-        // DB כבר עודכן ע"י ה-wizard לפני קריאה לפונקציה זו
+        // המיילים נשלחים ע"י backend (tranzilaNotify webhook) — אין צורך לשלוח מכאן
+        console.log('[TranzilaPayment] payment confirmed, emails handled by backend webhook');
     };
 
     const initPayment = async (plan) => {
