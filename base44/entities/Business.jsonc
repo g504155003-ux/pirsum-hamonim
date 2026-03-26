@@ -1,0 +1,414 @@
+{
+  "name": "Business",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7"
+    },
+    "description": {
+      "type": "string",
+      "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 \u05d4\u05e2\u05e1\u05e7"
+    },
+    "detailed_description": {
+      "type": "string",
+      "description": "\u05de\u05d9\u05d3\u05e2 \u05d5\u05ea\u05d9\u05d0\u05d5\u05e8 \u05de\u05e4\u05d5\u05e8\u05d8 \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7 (HTML \u05e2\u05e9\u05d9\u05e8)"
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05de\u05d9\u05e7\u05d5\u05de\u05d9\u05dd \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7 (\u05e2\u05e8\u05d9\u05dd \u05d0\u05d5 '\u05d0\u05e8\u05e6\u05d9')"
+    },
+    "addresses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "\u05db\u05ea\u05d5\u05d1\u05d5\u05ea \u05e4\u05d9\u05d6\u05d9\u05d5\u05ea \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d5\u05ea \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7"
+    },
+    "main_category": {
+      "type": "string",
+      "description": "\u05d4\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4 \u05d4\u05e8\u05d0\u05e9\u05d9\u05ea \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7"
+    },
+    "image_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05db\u05ea\u05d5\u05d1\u05d5\u05ea URL \u05e9\u05dc \u05ea\u05de\u05d5\u05e0\u05d5\u05ea \u05d4\u05e2\u05e1\u05e7"
+    },
+    "temporary_image_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05ea\u05de\u05d5\u05e0\u05d4 \u05d6\u05de\u05e0\u05d9\u05ea \u05dc\u05de\u05d1\u05e6\u05e2/\u05d4\u05d5\u05d3\u05e2\u05d4 \u05de\u05d9\u05d5\u05d7\u05d3\u05ea"
+    },
+    "temporary_image_expiry_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05ea\u05e4\u05d5\u05d2\u05ea \u05d4\u05ea\u05de\u05d5\u05e0\u05d4 \u05d4\u05d6\u05de\u05e0\u05d9\u05ea"
+    },
+    "temporary_image_last_notification_sent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05e9\u05dc\u05d9\u05d7\u05ea \u05d4\u05ea\u05e8\u05d0\u05d4 \u05d0\u05d7\u05e8\u05d5\u05e0\u05d4 \u05e2\u05dc \u05ea\u05e4\u05d5\u05d2\u05ea \u05d4\u05ea\u05de\u05d5\u05e0\u05d4 \u05d4\u05d6\u05de\u05e0\u05d9\u05ea"
+    },
+    "pdf_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "original_filename": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05e7\u05d1\u05e6\u05d9 PDF"
+    },
+    "website_url": {
+      "type": "string",
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05d0\u05ea\u05e8 \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7"
+    },
+    "phone_numbers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "has_whatsapp": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05de\u05e1\u05e4\u05e8\u05d9 \u05d8\u05dc\u05e4\u05d5\u05df"
+    },
+    "accept_contact_from_website": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05dc\u05e7\u05d1\u05dc \u05e4\u05e0\u05d9\u05d5\u05ea \u05de\u05d4\u05d0\u05ea\u05e8"
+    },
+    "total_recipients_sent": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e1\u05da \u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05e9\u05e0\u05e9\u05dc\u05d7\u05d5"
+    },
+    "view_count": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05e6\u05e4\u05d9\u05d5\u05ea"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d4\u05e2\u05e1\u05e7 \u05e4\u05e2\u05d9\u05dc \u05d5\u05de\u05d0\u05d5\u05e9\u05e8"
+    },
+    "current_month_start_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05ea\u05d7\u05d9\u05dc\u05ea \u05d7\u05d5\u05d3\u05e9 \u05e4\u05e8\u05e1\u05d5\u05dd \u05e0\u05d5\u05db\u05d7\u05d9"
+    },
+    "current_month_recipients_count": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05d1\u05d7\u05d5\u05d3\u05e9 \u05d4\u05e0\u05d5\u05db\u05d7\u05d9"
+    },
+    "promotion_recipients_count": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05dc\u05e7\u05d9\u05d3\u05d5\u05dd"
+    },
+    "saved_recipients_for_next_month": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05e9\u05de\u05d5\u05e8\u05d9\u05dd \u05dc\u05d7\u05d5\u05d3\u05e9 \u05d4\u05d1\u05d0"
+    },
+    "pending_promotion_recipients": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05d1\u05d4\u05de\u05ea\u05e0\u05d4 \u05dc\u05d4\u05d7\u05dc\u05d8\u05d4"
+    },
+    "promotion_choice_locked": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d1\u05d7\u05d9\u05e8\u05ea \u05d4\u05e7\u05d9\u05d3\u05d5\u05dd \u05e0\u05e2\u05d5\u05dc\u05d4"
+    },
+    "recipients_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "sent_date": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "promotion",
+              "recommendation"
+            ]
+          }
+        }
+      },
+      "default": [],
+      "description": "\u05d4\u05d9\u05e1\u05d8\u05d5\u05e8\u05d9\u05d9\u05ea \u05e0\u05de\u05e2\u05e0\u05d9\u05dd"
+    },
+    "pending_recipients_to_send": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05e0\u05de\u05e2\u05e0\u05d9\u05dd \u05d1\u05d4\u05de\u05ea\u05e0\u05d4 \u05dc\u05e9\u05dc\u05d9\u05d7\u05d4 (\u05dc\u05e2\u05e1\u05e7 \u05d7\u05d3\u05e9)"
+    },
+    "invalid_emails_history": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05d0\u05d9\u05de\u05d9\u05d9\u05dc\u05d9\u05dd \u05dc\u05d0 \u05ea\u05e7\u05d9\u05e0\u05d9\u05dd"
+    },
+    "last_warning_sent_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05d4\u05ea\u05e8\u05d0\u05d4 \u05d0\u05d7\u05e8\u05d5\u05e0\u05d4"
+    },
+    "last_warning_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "3_days_left",
+        "expired"
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05ea\u05e8\u05d0\u05d4 \u05d0\u05d7\u05e8\u05d5\u05e0\u05d4"
+    },
+    "last_push_email_sent_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05d9\u05d9\u05dc \u05d3\u05d7\u05d9\u05e4\u05d4 \u05d0\u05d7\u05e8\u05d5\u05df"
+    },
+    "last_inquiry_sent_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05d9\u05d9\u05dc \u05d1\u05d9\u05e8\u05d5\u05e8 \u05d0\u05d7\u05e8\u05d5\u05df"
+    },
+    "has_pending_changes": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d9\u05e9 \u05e9\u05d9\u05e0\u05d5\u05d9\u05d9\u05dd \u05de\u05de\u05ea\u05d9\u05e0\u05d9\u05dd"
+    },
+    "pending_changes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e9\u05d9\u05e0\u05d5\u05d9\u05d9\u05dd \u05de\u05de\u05ea\u05d9\u05e0\u05d9\u05dd (JSON)"
+    },
+    "referral_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05d2\u05e2\u05d4"
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "\u05de\u05d9\u05d9\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7 (\u05dc\u05e0\u05d9\u05d4\u05d5\u05dc)"
+    },
+    "opening_hours": {
+      "type": "object",
+      "description": "\u05e9\u05e2\u05d5\u05ea \u05e4\u05ea\u05d9\u05d7\u05d4 \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7",
+      "properties": {
+        "sunday": {
+          "type": "string"
+        },
+        "monday": {
+          "type": "string"
+        },
+        "tuesday": {
+          "type": "string"
+        },
+        "wednesday": {
+          "type": "string"
+        },
+        "thursday": {
+          "type": "string"
+        },
+        "friday": {
+          "type": "string"
+        },
+        "saturday": {
+          "type": "string"
+        }
+      }
+    },
+    "seo_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea SEO \u05de\u05d5\u05ea\u05d0\u05de\u05ea \u05d0\u05d9\u05e9\u05d9\u05ea"
+    },
+    "seo_description": {
+      "type": "string",
+      "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 SEO \u05de\u05d5\u05ea\u05d0\u05dd \u05d0\u05d9\u05e9\u05d9\u05ea"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05de\u05d9\u05dc\u05d5\u05ea \u05de\u05e4\u05ea\u05d7 \u05dc\u05e7\u05d9\u05d3\u05d5\u05dd"
+    },
+    "payment_plan": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "community",
+        "premium",
+        null
+      ],
+      "description": "\u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05e4\u05e8\u05e1\u05d5\u05dd \u05e9\u05e0\u05d1\u05d7\u05e8: community (\u05de\u05d9\u05d9\u05dc\u05d9\u05dd) \u05d0\u05d5 premium (\u05ea\u05e9\u05dc\u05d5\u05dd)"
+    },
+    "payment_months": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05d7\u05d5\u05d3\u05e9\u05d9 \u05e4\u05e8\u05e1\u05d5\u05dd \u05e9\u05e9\u05d5\u05dc\u05de\u05d5"
+    },
+    "payment_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "\u05e1\u05db\u05d5\u05dd \u05e9\u05e9\u05d5\u05dc\u05dd \u05d1\u05e9\u05e7\u05dc\u05d9\u05dd"
+    },
+    "payment_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05d4\u05ea\u05e9\u05dc\u05d5\u05dd"
+    },
+    "payment_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        null
+      ],
+      "description": "\u05e1\u05d8\u05d8\u05d5\u05e1 \u05d4\u05ea\u05e9\u05dc\u05d5\u05dd"
+    },
+    "tranzila_confirmation_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e7\u05d5\u05d3 \u05d0\u05d9\u05e9\u05d5\u05e8 \u05e2\u05e1\u05e7\u05d4 \u05de\u05d8\u05e8\u05e0\u05d6\u05d9\u05dc\u05d4"
+    },
+    "tranzila_token": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "TranzilaTK \u2014 \u05d8\u05d5\u05e7\u05df \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9 \u05e9\u05dc \u05d4\u05e2\u05e1\u05e7\u05d4"
+    },
+    "email_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7 \u05d0\u05d5\u05de\u05ea\u05d4"
+    },
+    "email_verification_token": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05d8\u05d5\u05e7\u05df \u05d0\u05d9\u05de\u05d5\u05ea \u05de\u05d9\u05d9\u05dc"
+    },
+    "email_verification_expires": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05ea\u05e4\u05d5\u05d2\u05ea \u05d8\u05d5\u05e7\u05df \u05d4\u05d0\u05d9\u05de\u05d5\u05ea"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
