@@ -254,7 +254,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     <input type="hidden" name="trButtonColor" value="7c3aed" />
                     <input type="hidden" name="bit_pay" value="1" />
                     <input type="hidden" name="accessibility" value="2" />
-                    <input type="hidden" name="notify_url" value={`${window.location.origin}/api/functions/tranzilaNotify`} />
+                    <input type="hidden" name="notify_url" value={`${window.location.origin}/api/functions/tranzilaNotify?business_id=${business?.id}&months=${selectedPlan.months}&owner_email=${encodeURIComponent(business?.owner_email || user?.email || '')}`} />
                 </form>
             )}
 
