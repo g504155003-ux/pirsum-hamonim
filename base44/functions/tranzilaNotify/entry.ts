@@ -29,11 +29,11 @@ Deno.serve(async (req) => {
     let notify = {};
 
     try {
-        // קרא פרמטרים מ-URL (business_id, months, owner_email)
         const url = new URL(req.url);
-        const businessIdFromUrl = url.searchParams.get('business_id');
-        const monthsFromUrl = parseInt(url.searchParams.get('months') || '1');
-        const ownerEmailFromUrl = url.searchParams.get('owner_email') || '';
+        // נסה קודם מ-URL, אחר כך מ-cfields (טרנזילה לפעמים מוחק query params)
+        let businessIdFromUrl = url.searchParams.get('business_id');
+        let monthsFromUrl = parseInt(url.searchParams.get('months') || '0');
+        let ownerEmailFromUrl = url.searchParams.get('owner_email') || '';
 
         const contentType = req.headers.get('content-type') || '';
         if (contentType.includes('application/x-www-form-urlencoded')) {
@@ -48,7 +48,12 @@ Deno.serve(async (req) => {
             try { notify = JSON.parse(text); } catch { notify = Object.fromEntries(new URLSearchParams(text)); }
         }
 
-        console.log('[tranzilaNotify] received, business_id:', businessIdFromUrl, 'months:', monthsFromUrl);
+        // אם לא הגיע מ-URL — קרא מ-cfields שטרנזילה שולח ב-body
+        if (!businessIdFromUrl) businessIdFromUrl = notify['cfield1'] || null;
+        if (!monthsFromUrl) monthsFromUrl = parseInt(notify['cfield2'] || '1');
+        if (!ownerEmailFromUrl) ownerEmailFromUrl = notify['cfield3'] || '';
+
+        console.log('[tranzilaNotify] received, business_id:', businessIdFromUrl, 'months:', monthsFromUrl, 'owner:', ownerEmailFromUrl);
         console.log('[tranzilaNotify] payload:', JSON.stringify(notify));
 
         const responseCode = notify['Response'];
