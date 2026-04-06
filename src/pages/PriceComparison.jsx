@@ -31,60 +31,85 @@ const SUB_CHAIN_COLORS = {
   "שופרסל": "bg-red-50 text-red-600 border-red-100",
 };
 
+function PromoTag({ promo }) {
+  return (
+    <div className="flex items-start gap-1.5 bg-orange-50 border border-orange-200 rounded-lg px-2 py-1 mt-1">
+      <Tag className="w-3 h-3 text-orange-500 mt-0.5 shrink-0" />
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-orange-700 leading-tight">{promo.description}</p>
+        <div className="flex gap-2 mt-0.5 flex-wrap">
+          {promo.min_qty > 1 && (
+            <span className="text-xs text-orange-500">כמות מינ׳: {promo.min_qty}</span>
+          )}
+          {promo.promo_price > 0 && (
+            <span className="text-xs text-orange-600 font-bold">{promo.promo_price.toFixed(2)} ₪</span>
+          )}
+          {promo.end_date && (
+            <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PriceCard({ priceEntry, isMin, rank }) {
-  const effectivePrice = priceEntry.is_on_sale && priceEntry.sale_price ? priceEntry.sale_price : priceEntry.price;
+  const hasPromos = priceEntry.promos && priceEntry.promos.length > 0;
 
   return (
-    <div className={`relative flex items-center justify-between p-3 rounded-xl border transition-all ${
+    <div className={`relative p-3 rounded-xl border transition-all ${
       isMin
         ? "bg-green-50 border-green-200 shadow-sm"
-        : "bg-white border-slate-100 hover:border-slate-200"
+        : hasPromos
+          ? "bg-orange-50/30 border-orange-100"
+          : "bg-white border-slate-100 hover:border-slate-200"
     }`}>
       {isMin && (
         <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
           הכי זול
         </div>
       )}
-      <div className="flex items-start gap-2 flex-1 min-w-0">
-        <span className="text-xs text-slate-400 mt-0.5 w-5 shrink-0">#{rank}</span>
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-800 truncate">{priceEntry.branch_name}</p>
-          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-            {priceEntry.city && (
-              <span className="text-xs text-slate-400">{priceEntry.city}</span>
-            )}
-            <Badge
-              variant="outline"
-              className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[priceEntry.sub_chain] || "bg-slate-100 text-slate-600"}`}
-            >
-              {priceEntry.sub_chain}
-            </Badge>
-            {priceEntry.is_on_sale && (
-              <Badge className="text-xs px-1.5 py-0 bg-red-500 text-white border-0">
-                מבצע!
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2 flex-1 min-w-0">
+          <span className="text-xs text-slate-400 mt-0.5 w-5 shrink-0">#{rank}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-slate-800 truncate">{priceEntry.branch_name}</p>
+            <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+              {priceEntry.city && (
+                <span className="text-xs text-slate-400">{priceEntry.city}</span>
+              )}
+              <Badge
+                variant="outline"
+                className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[priceEntry.sub_chain] || "bg-slate-100 text-slate-600"}`}
+              >
+                {priceEntry.sub_chain}
               </Badge>
-            )}
+              {hasPromos && (
+                <Badge className="text-xs px-1.5 py-0 bg-orange-500 text-white border-0">
+                  🏷️ {priceEntry.promos.length > 1 ? `${priceEntry.promos.length} מבצעים` : 'מבצע'}
+                </Badge>
+              )}
+            </div>
           </div>
-          {priceEntry.is_on_sale && priceEntry.sale_description && (
-            <p className="text-xs text-red-600 mt-0.5 truncate">{priceEntry.sale_description}</p>
-          )}
         </div>
-      </div>
-      <div className="text-right shrink-0 mr-2">
-        {priceEntry.is_on_sale && priceEntry.sale_price ? (
-          <div>
-            <span className="text-lg font-bold text-green-600">{priceEntry.sale_price.toFixed(2)} ₪</span>
-            <span className="text-xs text-slate-400 line-through block">{priceEntry.price.toFixed(2)} ₪</span>
-          </div>
-        ) : (
+        <div className="text-right shrink-0">
           <span className={`text-lg font-bold ${isMin ? "text-green-600" : "text-slate-800"}`}>
             {priceEntry.price.toFixed(2)} ₪
           </span>
-        )}
-        {priceEntry.unit_price > 0 && (
-          <span className="text-xs text-slate-400">ל-100 גר': {priceEntry.unit_price.toFixed(2)} ₪</span>
-        )}
+          {priceEntry.unit_price > 0 && (
+            <span className="text-xs text-slate-400 block">ל-100 גר': {priceEntry.unit_price.toFixed(2)} ₪</span>
+          )}
+        </div>
       </div>
+
+      {/* מבצעים */}
+      {hasPromos && (
+        <div className="mt-1 space-y-1 mr-7">
+          {priceEntry.promos.map((promo, i) => (
+            <PromoTag key={i} promo={promo} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

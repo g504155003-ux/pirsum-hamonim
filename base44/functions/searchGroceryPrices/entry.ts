@@ -88,11 +88,42 @@ Deno.serve(async (req) => {
       });
     }
 
+    // שליפת מבצעים פעילים לברקודים שנמצאו
+    const barcodes = Object.keys(grouped);
+    const promoMap = {}; // barcode+branch_id -> promo[]
+
+    const today = new Date().toISOString().split('T')[0];
+    for (let i = 0; i < barcodes.length; i += 20) {
+      const batch = barcodes.slice(i, i + 20);
+      const batchPromos = await Promise.all(
+        batch.map(bc =>
+          base44.asServiceRole.entities.GroceryPromo.filter(
+            { barcode: bc, is_active: true }, 'end_date', 100
+          ).catch(() => [])
+        )
+      );
+      batchPromos.flat().forEach(promo => {
+        // בדוק שהמבצע עוד בתוקף
+        if (promo.end_date && promo.end_date < today) return;
+        const key = `${promo.barcode}_${promo.branch_id}`;
+        if (!promoMap[key]) promoMap[key] = [];
+        promoMap[key].push(promo);
+      });
+    }
+
+    // הוסף מבצעים לכל רשומת מחיר
+    for (const product of Object.values(grouped)) {
+      for (const price of product.prices) {
+        const key = `${product.barcode}_${price.branch_id}`;
+        price.promos = promoMap[key] || [];
+      }
+    }
+
     // מיון מחירים בכל מוצר מהזול ליקר
     const groupedList = Object.values(grouped).map(product => ({
       ...product,
-      prices: product.prices.sort((a, b) => (a.is_on_sale ? a.sale_price || a.price : a.price) - (b.is_on_sale ? b.sale_price || b.price : b.price)),
-      min_price: Math.min(...product.prices.map(p => p.is_on_sale && p.sale_price ? p.sale_price : p.price)),
+      prices: product.prices.sort((a, b) => a.price - b.price),
+      min_price: Math.min(...product.prices.map(p => p.price)),
       max_price: Math.max(...product.prices.map(p => p.price))
     }));
 
