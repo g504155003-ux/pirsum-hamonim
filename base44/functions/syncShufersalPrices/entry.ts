@@ -1,297 +1,222 @@
 /**
- * syncShufersalPrices - מוריד ומעבד קבצי מחירים של סניף מסוים בשופרסל
- * payload: { branch_id, sync_type: 'delta'|'full' }
+ * syncShufersalPrices
+ * payload: { branch_id: string, sync_type?: 'price'|'pricefull' }
+ *
+ * מסנכרן מחירי סניף שופרסל.
+ * מבצע upsert: מוצא קבצים לפי storeId מהאתר, מוריד, מפרסר ושומר.
+ * בריצה ראשונה — רק bulkCreate.
+ * בריצות עתידיות — רק שורות שהמחיר שלהן השתנה.
  */
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
-const SHUFERSAL_URL = 'https://prices.shufersal.co.il/';
+const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const BATCH_SIZE = 50;
-const SLEEP_MS = 800;
+const BATCH_SIZE = 500;   // bulkCreate תומך ב-500
+const SLEEP_MS = 1500;    // בין batches
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-function parseShufersalDate(dateStr) {
-  if (!dateStr) return null;
-  try { return new Date(dateStr).toISOString(); } catch { return null; }
-}
-
-async function fetchBranchFiles(branchId) {
-  // catID=2=Prices, catID=3=Promos — נשלוף שניהם
-  const files = { price: null, pricefull: null, promo: null, promofull: null };
-
-  for (const catID of [2, 3]) {
-    const url = `${SHUFERSAL_URL}FileObject/UpdateCategory?catID=${catID}&storeId=${branchId}&sort=Time&sortdir=DESC`;
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceChecker/1.0)' } });
-    if (!res.ok) { console.log(`HTTP ${res.status} for catID=${catID}`); continue; }
-    const html = await res.text();
-
-    // כל שורת טבלה
-    const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-    let rowMatch;
-    while ((rowMatch = rowRegex.exec(html)) !== null) {
-      const row = rowMatch[1];
-      // הקישור להורדה הוא ל-blob.core.windows.net
-      const linkMatch = row.match(/href="(https?:\/\/[^"]+\.gz[^"]*)"/i);
-      if (!linkMatch) continue;
-
-      const downloadUrl = linkMatch[1].replace(/&amp;/g, '&');
-      const timeMatch = row.match(/(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*[AP]M)/i);
-      const updateTime = timeMatch ? timeMatch[1] : null;
-
-      const urlLower = downloadUrl.toLowerCase();
-      let fileType = null;
-      if (urlLower.includes('promofull')) fileType = 'promofull';
-      else if (urlLower.includes('pricefull')) fileType = 'pricefull';
-      else if (urlLower.includes('promo')) fileType = 'promo';
-      else if (urlLower.includes('price')) fileType = 'price';
-
-      if (fileType && !files[fileType]) {
-        files[fileType] = { url: downloadUrl, updateTime };
-      }
+async function withRetry(fn, retries = 4, baseDelay = 3000) {
+  for (let i = 0; i < retries; i++) {
+    try { return await fn(); } catch (err) {
+      const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
+      if (isRL && i < retries - 1) {
+        const d = baseDelay * Math.pow(2, i);
+        console.log(`Rate limit — retry ${i + 1} in ${d}ms`);
+        await sleep(d);
+      } else throw err;
     }
   }
-
-  return files;
 }
 
-async function downloadAndParseGz(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceChecker/1.0)' } });
-  if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+async function fetchLatestFilesForBranch(branchId) {
+  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching file list`);
 
+  const html = await res.text();
+  const results = { price: null, pricefull: null };
+  const linkRegex = /href="(https?:\/\/[^"]+\.gz[^"]*)"/gi;
+  let m;
+  while ((m = linkRegex.exec(html)) !== null) {
+    const url2 = m[1].replace(/&amp;/g, '&');
+    const fnMatch = url2.match(/\/([^/?]+\.gz)/i);
+    if (!fnMatch) continue;
+    const fn = fnMatch[1];
+    const fnl = fn.toLowerCase();
+    if (fnl.includes('pricefull') && !results.pricefull) results.pricefull = { url: url2, fileName: fn };
+    else if (fnl.startsWith('price') && !fnl.includes('pricefull') && !results.price) results.price = { url: url2, fileName: fn };
+    if (results.price && results.pricefull) break;
+  }
+  return results;
+}
+
+async function downloadAndDecompress(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' } });
+  if (!res.ok) throw new Error(`Download failed: ${res.status}`);
   const buffer = await res.arrayBuffer();
   const ds = new DecompressionStream('gzip');
   const writer = ds.writable.getWriter();
   const reader = ds.readable.getReader();
-
   writer.write(new Uint8Array(buffer));
   writer.close();
-
   const chunks = [];
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-  }
-
+  while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); }
   const combined = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
-  let offset = 0;
-  for (const chunk of chunks) { combined.set(chunk, offset); offset += chunk.length; }
-
+  let off = 0; for (const c of chunks) { combined.set(c, off); off += c.length; }
   return new TextDecoder('utf-8').decode(combined);
 }
 
-function parsePriceXml(xmlText) {
+function parsePriceXml(xml) {
   const items = [];
-  const itemRegex = /<Item>([\s\S]*?)<\/Item>/gi;
-  let match;
-
-  while ((match = itemRegex.exec(xmlText)) !== null) {
-    const item = match[1];
-    const get = (tag) => {
-      const m = item.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-      return m ? m[1].trim() : null;
-    };
-
+  const re = /<Item>([\s\S]*?)<\/Item>/gi;
+  let m;
+  while ((m = re.exec(xml)) !== null) {
+    const b = m[1];
+    const get = (tag) => { const x = b.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')); return x ? x[1].trim() : null; };
     const barcode = get('ItemCode') || get('Barcode');
     const price = parseFloat(get('ItemPrice') || '0');
     if (!barcode || !price) continue;
-
     items.push({
-      barcode,
-      price,
-      product_name: get('ItemName'),
+      barcode, price,
+      name: get('ItemName'),
       manufacturer: get('ManufacturerName'),
       unit_qty: get('Quantity') || get('UnitQty'),
       unit_of_measure: get('UnitOfMeasure'),
       unit_price: parseFloat(get('UnitOfMeasurePrice') || '0') || null,
     });
   }
-
   return items;
 }
 
-function parsePromoXml(xmlText) {
-  const promos = [];
-  const promoRegex = /<Promotion>([\s\S]*?)<\/Promotion>/gi;
-  let match;
-
-  while ((match = promoRegex.exec(xmlText)) !== null) {
-    const promo = match[1];
-    const get = (tag) => {
-      const m = promo.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-      return m ? m[1].trim() : null;
-    };
-
-    const items = [];
-    const itemsRegex = /<Item>([\s\S]*?)<\/Item>/gi;
-    let itemMatch;
-    while ((itemMatch = itemsRegex.exec(promo)) !== null) {
-      const ic = itemMatch[1];
-      const getI = (tag) => { const m = ic.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')); return m ? m[1].trim() : null; };
-      const barcode = getI('ItemCode') || getI('Barcode');
-      if (barcode) items.push(barcode);
-    }
-
-    promos.push({
-      description: get('PromotionDescription'),
-      end_date: get('PromotionEndDate'),
-      discounted_price: parseFloat(get('DiscountedPrice') || '0') || null,
-      items
-    });
-  }
-
-  return promos;
-}
-
 Deno.serve(async (req) => {
-  let logId = null;
   const base44 = createClientFromRequest(req);
+  let logId = null;
 
   try {
     try {
       const user = await base44.auth.me();
-      if (user?.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
-    } catch { /* אוטומציה */ }
+      // מאפשר: אדמין, אוטומציה (no user), וקריאה פנימית מ-service role
+      if (user && user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    } catch {
+      // no user = automation or internal call — allowed
+    }
 
-    const payload = await req.json().catch(() => ({}));
-    const { branch_id, sync_type = 'delta' } = payload;
-
+    const { branch_id, sync_type = 'pricefull' } = await req.json().catch(() => ({}));
     if (!branch_id) return Response.json({ error: 'branch_id is required' }, { status: 400 });
 
-    // שליפת סניף
-    const branches = await base44.asServiceRole.entities.GroceryBranch.filter({ branch_id: String(branch_id), chain_id: CHAIN_ID });
-    if (branches.length === 0) return Response.json({ error: `Branch ${branch_id} not found` }, { status: 404 });
-
+    const branches = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryBranch.filter({ branch_id: String(branch_id), chain_id: CHAIN_ID })
+    );
+    if (!branches.length) return Response.json({ error: `Branch ${branch_id} not found` }, { status: 404 });
     const branch = branches[0];
-    const subChain = branch.sub_chain || 'שופרסל';
 
-    // לוג
-    const logRecord = await base44.asServiceRole.entities.GrocerySyncLog.create({
-      chain_id: CHAIN_ID,
-      branch_id: String(branch_id),
-      sync_type,
-      file_type: sync_type === 'full' ? 'pricefull' : 'price',
-      status: 'in_progress',
-      started_at: new Date().toISOString()
-    });
-    logId = logRecord.id;
+    const log = await withRetry(() => base44.asServiceRole.entities.GrocerySyncLog.create({
+      chain_id: CHAIN_ID, branch_id: String(branch_id),
+      sync_type, file_type: sync_type,
+      status: 'in_progress', started_at: new Date().toISOString()
+    }));
+    logId = log.id;
 
-    const files = await fetchBranchFiles(branch_id);
-    const priceFileKey = sync_type === 'full' ? 'pricefull' : 'price';
-    let totalProcessed = 0;
+    const files = await fetchLatestFilesForBranch(branch_id);
+    const fileInfo = files[sync_type] || files.pricefull || files.price;
 
-    // --- עיבוד מחירים ---
-    console.log('Files found:', JSON.stringify({ price: files.price?.url, pricefull: files.pricefull?.url }));
-    console.log('priceFileKey:', priceFileKey);
-
-    if (files[priceFileKey]?.url) {
-      const fileInfo = files[priceFileKey];
-      const newUpdateTime = parseShufersalDate(fileInfo.updateTime);
-
-      console.log(`Downloading price file for branch ${branch_id}... URL: ${fileInfo.url}`);
-      const xmlText = await downloadAndParseGz(fileInfo.url);
-      console.log(`XML length: ${xmlText.length} chars, first 300: ${xmlText.substring(0, 300)}`);
-      const priceItems = parsePriceXml(xmlText);
-      console.log(`Parsed ${priceItems.length} price items`);
-
-      // טוען את כל המחירים הקיימים לסניף זה בבקשה אחת
-      const existingPrices = await base44.asServiceRole.entities.GroceryPrice.filter(
-        { branch_id: String(branch_id) }, null, 5000
-      );
-      const priceMap = {};
-      for (const p of existingPrices) priceMap[p.barcode] = p;
-
-      // טוען את כל המוצרים הקיימים בבקשה אחת
-      const existingProducts = await base44.asServiceRole.entities.GroceryProduct.list(null, 5000);
-      const productSet = new Set(existingProducts.map(p => p.barcode));
-
-      // מפריד בין חדשים לעדכונים
-      const newPrices = [];
-      const updatePrices = [];
-      const newProducts = [];
-
-      for (const item of priceItems) {
-        const priceData = {
-          barcode: item.barcode,
-          branch_id: String(branch_id),
-          chain_id: CHAIN_ID,
-          sub_chain: subChain,
-          product_name: item.product_name,
-          price: item.price,
-          unit_price: item.unit_price,
-          price_update_date: newUpdateTime || new Date().toISOString()
-        };
-
-        if (priceMap[item.barcode]) {
-          updatePrices.push({ id: priceMap[item.barcode].id, data: priceData });
-        } else {
-          newPrices.push(priceData);
-        }
-
-        if (!productSet.has(item.barcode)) {
-          newProducts.push({
-            barcode: item.barcode,
-            name: item.product_name || 'לא ידוע',
-            manufacturer: item.manufacturer,
-            unit_qty: item.unit_qty,
-            unit_of_measure: item.unit_of_measure
-          });
-          productSet.add(item.barcode);
-        }
-      }
-
-      // יצירת מוצרים חדשים במנות
-      for (let i = 0; i < newProducts.length; i += BATCH_SIZE) {
-        await base44.asServiceRole.entities.GroceryProduct.bulkCreate(newProducts.slice(i, i + BATCH_SIZE));
-        if (i + BATCH_SIZE < newProducts.length) await sleep(SLEEP_MS);
-      }
-
-      // יצירת מחירים חדשים במנות
-      for (let i = 0; i < newPrices.length; i += BATCH_SIZE) {
-        await base44.asServiceRole.entities.GroceryPrice.bulkCreate(newPrices.slice(i, i + BATCH_SIZE));
-        totalProcessed += Math.min(BATCH_SIZE, newPrices.length - i);
-        if (i + BATCH_SIZE < newPrices.length) await sleep(SLEEP_MS);
-      }
-
-      // עדכון מחירים קיימים במנות (parallel בתוך כל מנה)
-      for (let i = 0; i < updatePrices.length; i += BATCH_SIZE) {
-        const batch = updatePrices.slice(i, i + BATCH_SIZE);
-        await Promise.all(batch.map(({ id, data }) =>
-          base44.asServiceRole.entities.GroceryPrice.update(id, data)
-        ));
-        totalProcessed += batch.length;
-        if (i + BATCH_SIZE < updatePrices.length) await sleep(SLEEP_MS);
-      }
-
-      await base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-        last_price_update: newUpdateTime || new Date().toISOString(),
-        ...(sync_type === 'full' ? { last_full_sync: new Date().toISOString() } : {})
-      });
-
-      console.log(`Done: ${newPrices.length} created, ${updatePrices.length} updated`);
-    }
-
-    // עדכון לוג
-    if (logId) {
-      await base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
-        status: 'success',
-        records_processed: totalProcessed,
+    if (!fileInfo) {
+      await withRetry(() => base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
+        status: 'skipped', error_message: `No file found for branch ${branch_id}`,
         completed_at: new Date().toISOString()
-      });
+      }));
+      return Response.json({ success: false, reason: 'no_file', branch_id });
     }
 
-    return Response.json({ success: true, branch_id, sync_type, records_processed: totalProcessed });
+    // בדיקה אם הקובץ כבר עובד
+    const lastFile = sync_type === 'pricefull' ? branch.last_full_sync_file : branch.last_price_file;
+    if (lastFile && lastFile === fileInfo.fileName) {
+      await withRetry(() => base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
+        status: 'skipped', error_message: 'File already synced', completed_at: new Date().toISOString()
+      }));
+      return Response.json({ success: true, reason: 'already_synced', branch_id, file: fileInfo.fileName });
+    }
+
+    console.log(`Branch ${branch_id}: downloading ${fileInfo.fileName}`);
+    const xmlText = await downloadAndDecompress(fileInfo.url);
+    const items = parsePriceXml(xmlText);
+    console.log(`Parsed ${items.length} items`);
+    if (!items.length) throw new Error('No items parsed');
+
+    // שליפת מחירים קיימים לסניף (לzיהוי מה לעדכן)
+    const existing = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryPrice.filter(
+        { branch_id: String(branch_id), chain_id: CHAIN_ID }, null, 10000
+      )
+    );
+    console.log(`Existing prices: ${existing.length}`);
+
+    const existingMap = {}; // barcode → { id, price }
+    for (const p of existing) existingMap[p.barcode] = { id: p.id, price: p.price };
+
+    const now = new Date().toISOString();
+    const subChain = branch.sub_chain || 'שופרסל';
+    const toCreate = [];
+    const toUpdate = []; // רק אם המחיר השתנה
+
+    for (const item of items) {
+      const ex = existingMap[item.barcode];
+      const record = {
+        barcode: item.barcode,
+        branch_id: String(branch_id),
+        chain_id: CHAIN_ID,
+        sub_chain: subChain,
+        product_name: item.name,
+        price: item.price,
+        unit_price: item.unit_price,
+        price_update_date: now,
+      };
+      if (!ex) {
+        toCreate.push(record);
+      } else if (ex.price !== item.price) {
+        toUpdate.push({ id: ex.id, data: record });
+      }
+    }
+
+    console.log(`To create: ${toCreate.length}, to update (price changed): ${toUpdate.length}`);
+
+    // bulkCreate לחדשים
+    for (let i = 0; i < toCreate.length; i += BATCH_SIZE) {
+      await withRetry(() =>
+        base44.asServiceRole.entities.GroceryPrice.bulkCreate(toCreate.slice(i, i + BATCH_SIZE))
+      );
+      console.log(`Created batch ${Math.ceil((i + 1) / BATCH_SIZE)}/${Math.ceil(toCreate.length / BATCH_SIZE)}`);
+      if (i + BATCH_SIZE < toCreate.length) await sleep(SLEEP_MS);
+    }
+
+    // עדכון של רשומות ששינו מחיר
+    for (let i = 0; i < toUpdate.length; i += BATCH_SIZE) {
+      await withRetry(() =>
+        Promise.all(toUpdate.slice(i, i + BATCH_SIZE).map(({ id, data }) =>
+          base44.asServiceRole.entities.GroceryPrice.update(id, data)
+        ))
+      );
+      if (i + BATCH_SIZE < toUpdate.length) await sleep(SLEEP_MS);
+    }
+
+    // עדכון הסניף
+    const branchUpdate = { last_price_update: now, last_price_file: fileInfo.fileName };
+    if (sync_type === 'pricefull') { branchUpdate.last_full_sync = now; branchUpdate.last_full_sync_file = fileInfo.fileName; }
+    await withRetry(() => base44.asServiceRole.entities.GroceryBranch.update(branch.id, branchUpdate));
+
+    const total = toCreate.length + toUpdate.length;
+    await withRetry(() => base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
+      status: 'success', records_processed: total, completed_at: new Date().toISOString()
+    }));
+
+    return Response.json({ success: true, branch_id, file: fileInfo.fileName, created: toCreate.length, updated: toUpdate.length });
 
   } catch (error) {
-    console.error('syncShufersalPrices error:', error.message);
-    if (logId) {
-      await base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
-        status: 'error',
-        error_message: error.message,
-        completed_at: new Date().toISOString()
-      }).catch(() => {});
-    }
+    console.error('Error:', error.message);
+    if (logId) await withRetry(() => base44.asServiceRole.entities.GrocerySyncLog.update(logId, {
+      status: 'error', error_message: error.message, completed_at: new Date().toISOString()
+    })).catch(() => {});
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
