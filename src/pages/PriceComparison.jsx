@@ -157,7 +157,7 @@ export default function PriceComparison() {
 
   useEffect(() => {
     // טעינת סטטיסטיקות
-    base44.asServiceRole?.entities?.GroceryPrice?.list('-price_update_date', 1)
+    base44.entities.GroceryPrice.list('-price_update_date', 1)
       .then(prices => {
         if (prices?.length > 0) {
           setDbStats({ hasData: true, lastUpdate: prices[0].price_update_date });
