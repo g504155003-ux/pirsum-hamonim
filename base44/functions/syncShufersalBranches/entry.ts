@@ -22,11 +22,9 @@ function detectSubChain(name) {
 }
 
 function extractCityAndAddress(fullName) {
-  // שם הסניף בפורמט: "שלי ת"א- בן יהודה" -> עיר: ת"א, כתובת: בן יהודה
   const dashIdx = fullName.indexOf('-');
   if (dashIdx === -1) return { city: fullName, address: '' };
 
-  // מוציאים את התת-רשת
   let withoutChain = fullName;
   const subChains = ['יש חסד ', 'יש ', 'דיל ', 'שלי ', 'אקספרס ', 'BE ', 'Be ', 'יוניברס ', 'גוד מרקט ', 'המפיץ ', 'שערי רווחה '];
   for (const sc of subChains) {
@@ -43,12 +41,13 @@ function extractCityAndAddress(fullName) {
   };
 }
 
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
     // מאפשר קריאה מאוטומציה (ללא משתמש) או מאדמין
-    let isAutomation = false;
     try {
       const user = await base44.auth.me();
       if (user?.role !== 'admin') {
@@ -56,7 +55,6 @@ Deno.serve(async (req) => {
       }
     } catch {
       // ייתכן שנקרא מאוטומציה ללא משתמש
-      isAutomation = true;
     }
 
     // וידוא שיש רשומת רשת
@@ -107,29 +105,54 @@ Deno.serve(async (req) => {
       });
     }
 
-    // שמירה/עדכון במסד הנתונים
+    if (branchesToUpsert.length === 0) {
+      return Response.json({ error: 'No branches found in HTML' }, { status: 500 });
+    }
+
+    // טוען את כל הסניפים הקיימים בבקשה אחת בלבד
+    const existingBranches = await base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID }, null, 500);
+    const existingMap = {};
+    for (const b of existingBranches) {
+      existingMap[b.branch_id] = b;
+    }
+
+    const toCreate = [];
+    const toUpdate = [];
+
+    for (const branch of branchesToUpsert) {
+      if (existingMap[branch.branch_id]) {
+        toUpdate.push({ id: existingMap[branch.branch_id].id, data: branch });
+      } else {
+        toCreate.push(branch);
+      }
+    }
+
     let created = 0;
     let updated = 0;
 
-    for (const branch of branchesToUpsert) {
-      const existing = await base44.asServiceRole.entities.GroceryBranch.filter({
-        branch_id: branch.branch_id,
-        chain_id: CHAIN_ID
-      });
+    // יצירת סניפים חדשים במנות של 20
+    const BATCH_SIZE = 20;
+    for (let i = 0; i < toCreate.length; i += BATCH_SIZE) {
+      const batch = toCreate.slice(i, i + BATCH_SIZE);
+      await base44.asServiceRole.entities.GroceryBranch.bulkCreate(batch);
+      created += batch.length;
+      if (i + BATCH_SIZE < toCreate.length) await sleep(500);
+    }
 
-      if (existing.length === 0) {
-        await base44.asServiceRole.entities.GroceryBranch.create(branch);
-        created++;
-      } else {
-        await base44.asServiceRole.entities.GroceryBranch.update(existing[0].id, {
-          sub_chain: branch.sub_chain,
-          name: branch.name,
-          city: branch.city,
-          address: branch.address,
+    // עדכון סניפים קיימים במנות של 10 (עם השהייה)
+    for (let i = 0; i < toUpdate.length; i += 10) {
+      const batch = toUpdate.slice(i, i + 10);
+      await Promise.all(batch.map(({ id, data }) =>
+        base44.asServiceRole.entities.GroceryBranch.update(id, {
+          sub_chain: data.sub_chain,
+          name: data.name,
+          city: data.city,
+          address: data.address,
           is_active: true
-        });
-        updated++;
-      }
+        })
+      ));
+      updated += batch.length;
+      if (i + 10 < toUpdate.length) await sleep(500);
     }
 
     // עדכון זמן גרידה
