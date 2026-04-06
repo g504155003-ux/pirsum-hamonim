@@ -330,43 +330,108 @@ export default function PriceComparison() {
               <p className="text-slate-400 text-center py-8">לא נמצאו מבצעים פעילים</p>
             ) : (
               <div className="space-y-3">
-                {promos.map(product => (
-                  <div key={product.barcode} className="bg-white rounded-xl border border-orange-100 shadow-sm overflow-hidden">
-                    <div className="px-4 py-3 border-b border-orange-50 flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-bold text-slate-800">{product.product_name || product.barcode}</p>
-                        <p className="text-xs text-slate-400">ברקוד: {product.barcode}</p>
-                      </div>
-                      <Badge className="bg-orange-500 text-white border-0 shrink-0">
-                        🏷️ {product.promos.length > 1 ? `${product.promos.length} מבצעים` : 'מבצע'}
-                      </Badge>
-                    </div>
-                    <div className="p-3 space-y-2">
-                      {product.promos.map((promo, i) => (
-                        <div key={i} className="flex items-start gap-3 bg-orange-50 rounded-lg px-3 py-2">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-orange-800">{promo.description}</p>
-                            <div className="flex flex-wrap gap-2 mt-1">
-                              <span className="text-xs text-slate-500">{promo.branch_name}</span>
-                              {promo.city && <span className="text-xs text-slate-400">• {promo.city}</span>}
-                              {promo.sub_chain_name && (
-                                <Badge variant="outline" className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[promo.sub_chain_name] || "bg-slate-100 text-slate-600"}`}>
-                                  {promo.sub_chain_name}
-                                </Badge>
-                              )}
-                              {promo.end_date && (
-                                <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
-                              )}
-                            </div>
-                          </div>
-                          {promo.promo_price > 0 && (
-                            <span className="text-base font-black text-orange-600 shrink-0">{promo.promo_price.toFixed(2)} ₪</span>
+                {promos.map(product => {
+                  // סה"כ חיסכון ממוצע על כל המבצעים של המוצר
+                  const promosWithSavings = product.promos.filter(p => p.savings != null);
+                  const totalSavings = promosWithSavings.reduce((s, p) => s + p.savings, 0);
+                  const avgSavings = promosWithSavings.length > 0 ? totalSavings / promosWithSavings.length : null;
+                  const bestSavings = promosWithSavings.length > 0 ? Math.max(...promosWithSavings.map(p => p.savings)) : null;
+                  const bestPct = promosWithSavings.length > 0 ? Math.max(...promosWithSavings.map(p => p.savings_pct || 0)) : null;
+                  const bestSavingsPerUnit = promosWithSavings.filter(p => p.savings_per_unit).length > 0
+                    ? Math.max(...promosWithSavings.filter(p => p.savings_per_unit).map(p => p.savings_per_unit))
+                    : null;
+
+                  return (
+                    <div key={product.barcode} className="bg-white rounded-xl border border-orange-100 shadow-sm overflow-hidden">
+                      {/* כותרת מוצר */}
+                      <div className="px-4 py-3 border-b border-orange-50 flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-slate-800">{product.product_name || product.barcode}</p>
+                          <p className="text-xs text-slate-400">ברקוד: {product.barcode}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <Badge className="bg-orange-500 text-white border-0 shrink-0">
+                            🏷️ {product.promos.length > 1 ? `${product.promos.length} מבצעים` : 'מבצע'}
+                          </Badge>
+                          {bestPct != null && (
+                            <span className="text-xs font-bold text-green-600">חיסכון עד {bestPct}%</span>
                           )}
                         </div>
-                      ))}
+                      </div>
+
+                      {/* סיכום חיסכון */}
+                      {(bestSavings != null || bestSavingsPerUnit != null) && (
+                        <div className="px-4 py-2 bg-green-50 border-b border-green-100 flex flex-wrap gap-4 text-sm">
+                          {bestSavings != null && (
+                            <span className="text-green-700 font-semibold">
+                              💰 חיסכון מקסימלי: <strong>{bestSavings.toFixed(2)} ₪</strong>
+                            </span>
+                          )}
+                          {bestSavingsPerUnit != null && (
+                            <span className="text-green-600">
+                              ⚖️ חיסכון לגרם: <strong>{bestSavingsPerUnit.toFixed(3)} ₪/100גר'</strong>
+                            </span>
+                          )}
+                          {promosWithSavings.length > 1 && avgSavings != null && (
+                            <span className="text-slate-500 text-xs">
+                              (ממוצע: {avgSavings.toFixed(2)} ₪)
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* רשימת מבצעים */}
+                      <div className="p-3 space-y-2">
+                        {product.promos.map((promo, i) => (
+                          <div key={i} className="bg-orange-50 rounded-lg px-3 py-2">
+                            <div className="flex items-start gap-3">
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-semibold text-orange-800">{promo.description}</p>
+                                <div className="flex flex-wrap gap-2 mt-1">
+                                  <span className="text-xs text-slate-500">{promo.branch_name}</span>
+                                  {promo.city && <span className="text-xs text-slate-400">• {promo.city}</span>}
+                                  {promo.sub_chain_name && (
+                                    <Badge variant="outline" className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[promo.sub_chain_name] || "bg-slate-100 text-slate-600"}`}>
+                                      {promo.sub_chain_name}
+                                    </Badge>
+                                  )}
+                                  {promo.end_date && (
+                                    <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
+                                  )}
+                                </div>
+                              </div>
+                              {/* מחירים */}
+                              <div className="flex flex-col items-end shrink-0 gap-0.5">
+                                {promo.promo_price > 0 && (
+                                  <span className="text-base font-black text-orange-600">{promo.promo_price.toFixed(2)} ₪</span>
+                                )}
+                                {promo.regular_price != null && (
+                                  <span className="text-xs text-slate-400 line-through">{promo.regular_price.toFixed(2)} ₪</span>
+                                )}
+                                {promo.savings_pct != null && (
+                                  <span className="text-xs font-bold text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full">
+                                    -{promo.savings_pct}%
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {/* חיסכון לגרם */}
+                            {promo.savings_per_unit != null && (
+                              <div className="mt-1.5 flex gap-3 text-xs text-slate-500">
+                                {promo.unit_price != null && (
+                                  <span>מחיר רגיל ל-100גר': {promo.unit_price.toFixed(2)} ₪</span>
+                                )}
+                                <span className="text-green-600 font-medium">
+                                  חיסכון: {promo.savings_per_unit.toFixed(3)} ₪/100גר'
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
