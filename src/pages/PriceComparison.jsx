@@ -18,6 +18,7 @@ const SUB_CHAINS = [
   { value: "BE", label: "BE" },
   { value: "יוניברס", label: "יוניברס" },
   { value: "גוד מרקט", label: "גוד מרקט" },
+  { value: "שערי רווחה", label: "שערי רווחה" },
 ];
 
 const SUB_CHAIN_COLORS = {
@@ -29,6 +30,7 @@ const SUB_CHAIN_COLORS = {
   "BE": "bg-slate-100 text-slate-700 border-slate-200",
   "יוניברס": "bg-teal-100 text-teal-700 border-teal-200",
   "גוד מרקט": "bg-amber-100 text-amber-700 border-amber-200",
+  "שערי רווחה": "bg-cyan-100 text-cyan-700 border-cyan-200",
   "שופרסל": "bg-red-50 text-red-600 border-red-100",
 };
 
