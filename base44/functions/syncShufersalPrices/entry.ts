@@ -21,6 +21,7 @@ async function fetchBranchFiles(branchId) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceChecker/1.0)' } });
   if (!res.ok) throw new Error(`HTTP ${res.status} for branch ${branchId}`);
   const html = await res.text();
+  console.log(`HTML length: ${html.length}, first 500 chars: ${html.substring(0, 500)}`);
 
   const files = { price: null, pricefull: null, promo: null, promofull: null };
   const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
