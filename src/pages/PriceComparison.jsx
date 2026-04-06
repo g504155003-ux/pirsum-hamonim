@@ -8,18 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
 import { getActivePromos } from "@/functions/getActivePromos";
 
-const SUB_CHAINS = [
-  { value: "all", label: "כל תתי-הרשתות" },
-  { value: "יש חסד", label: "יש חסד" },
-  { value: "יש", label: "יש" },
-  { value: "דיל", label: "דיל" },
-  { value: "שלי", label: "שלי" },
-  { value: "אקספרס", label: "אקספרס" },
-  { value: "BE", label: "BE" },
-  { value: "יוניברס", label: "יוניברס" },
-  { value: "גוד מרקט", label: "גוד מרקט" },
-  { value: "שערי רווחה", label: "שערי רווחה" },
-];
+const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
 
 const SUB_CHAIN_COLORS = {
   "יש חסד": "bg-purple-100 text-purple-700 border-purple-200",
@@ -185,6 +174,7 @@ export default function PriceComparison() {
   const [showPromos, setShowPromos] = useState(false);
   const [promos, setPromos] = useState([]);
   const [promosLoading, setPromosLoading] = useState(false);
+  const [subChains, setSubChains] = useState([DEFAULT_SUB_CHAIN_OPTION]);
 
   useEffect(() => {
     // טעינת סטטיסטיקות
@@ -197,6 +187,17 @@ export default function PriceComparison() {
         }
       })
       .catch(() => setDbStats({ hasData: false }));
+
+    // טעינת תתי-רשתות דינמית מהישות
+    base44.entities.GroceryBranch.filter({ chain_id: 'shufersal', is_active: true }, 'sub_chain', 5000)
+      .then(branches => {
+        const unique = [...new Set(branches.map(b => b.sub_chain).filter(Boolean))].sort();
+        setSubChains([
+          DEFAULT_SUB_CHAIN_OPTION,
+          ...unique.map(sc => ({ value: sc, label: sc }))
+        ]);
+      })
+      .catch(() => {});
   }, []);
 
   const handleShowPromos = async () => {
@@ -264,7 +265,7 @@ export default function PriceComparison() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {SUB_CHAINS.map(sc => (
+                {subChains.map(sc => (
                   <SelectItem key={sc.value} value={sc.value}>{sc.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -280,7 +281,7 @@ export default function PriceComparison() {
 
           {/* Sub-chain badges */}
           <div className="mt-4 flex flex-wrap gap-2">
-            {SUB_CHAINS.slice(1).map(sc => (
+            {subChains.slice(1).map(sc => (
               <button
                 key={sc.value}
                 onClick={() => setSubChain(subChain === sc.value ? "all" : sc.value)}
