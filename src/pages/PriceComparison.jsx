@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
+import { getActivePromos } from "@/functions/getActivePromos";
 
 const SUB_CHAINS = [
   { value: "all", label: "כל תתי-הרשתות" },
@@ -179,6 +180,9 @@ export default function PriceComparison() {
   const [error, setError] = useState(null);
   const [searched, setSearched] = useState(false);
   const [dbStats, setDbStats] = useState(null);
+  const [showPromos, setShowPromos] = useState(false);
+  const [promos, setPromos] = useState([]);
+  const [promosLoading, setPromosLoading] = useState(false);
 
   useEffect(() => {
     // טעינת סטטיסטיקות
@@ -192,6 +196,15 @@ export default function PriceComparison() {
       })
       .catch(() => setDbStats({ hasData: false }));
   }, []);
+
+  const handleShowPromos = async () => {
+    if (showPromos) { setShowPromos(false); return; }
+    setShowPromos(true);
+    setPromosLoading(true);
+    const res = await getActivePromos({ sub_chain: subChain, limit: 300 });
+    setPromos(res.data?.promos || []);
+    setPromosLoading(false);
+  };
 
   const handleSearch = async (e) => {
     e?.preventDefault();
@@ -279,11 +292,85 @@ export default function PriceComparison() {
               </button>
             ))}
           </div>
+
+          {/* כפתור מבצעים */}
+          <div className="mt-4">
+            <button
+              onClick={handleShowPromos}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
+                showPromos
+                  ? "bg-orange-500 text-white"
+                  : "bg-white/90 text-orange-600 hover:bg-white"
+              }`}
+            >
+              <Tag className="w-4 h-4" />
+              {showPromos ? "הסתר מבצעים" : "מוצרים במבצע"}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 py-6">
+
+        {/* תצוגת מוצרים במבצע */}
+        {showPromos && (
+          <div className="mb-6">
+            <h2 className="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+              <Tag className="w-5 h-5 text-orange-500" />
+              מוצרים במבצע
+              {!promosLoading && <span className="text-sm font-normal text-slate-400">({promos.length} מוצרים)</span>}
+            </h2>
+            {promosLoading ? (
+              <div className="text-center py-10">
+                <Loader2 className="w-8 h-8 animate-spin text-orange-500 mx-auto mb-2" />
+                <p className="text-slate-400 text-sm">טוען מבצעים...</p>
+              </div>
+            ) : promos.length === 0 ? (
+              <p className="text-slate-400 text-center py-8">לא נמצאו מבצעים פעילים</p>
+            ) : (
+              <div className="space-y-3">
+                {promos.map(product => (
+                  <div key={product.barcode} className="bg-white rounded-xl border border-orange-100 shadow-sm overflow-hidden">
+                    <div className="px-4 py-3 border-b border-orange-50 flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-slate-800">{product.product_name || product.barcode}</p>
+                        <p className="text-xs text-slate-400">ברקוד: {product.barcode}</p>
+                      </div>
+                      <Badge className="bg-orange-500 text-white border-0 shrink-0">
+                        🏷️ {product.promos.length > 1 ? `${product.promos.length} מבצעים` : 'מבצע'}
+                      </Badge>
+                    </div>
+                    <div className="p-3 space-y-2">
+                      {product.promos.map((promo, i) => (
+                        <div key={i} className="flex items-start gap-3 bg-orange-50 rounded-lg px-3 py-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-orange-800">{promo.description}</p>
+                            <div className="flex flex-wrap gap-2 mt-1">
+                              <span className="text-xs text-slate-500">{promo.branch_name}</span>
+                              {promo.city && <span className="text-xs text-slate-400">• {promo.city}</span>}
+                              {promo.sub_chain_name && (
+                                <Badge variant="outline" className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[promo.sub_chain_name] || "bg-slate-100 text-slate-600"}`}>
+                                  {promo.sub_chain_name}
+                                </Badge>
+                              )}
+                              {promo.end_date && (
+                                <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
+                              )}
+                            </div>
+                          </div>
+                          {promo.promo_price > 0 && (
+                            <span className="text-base font-black text-orange-600 shrink-0">{promo.promo_price.toFixed(2)} ₪</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* No data yet */}
         {dbStats?.hasData === false && (
