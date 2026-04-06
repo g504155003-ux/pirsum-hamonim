@@ -1,6 +1,6 @@
 /**
  * searchGroceryPrices - חיפוש מוצרים והשוואת מחירים בין סניפים
- * payload: { query, barcode, sub_chain, branch_ids, limit }
+ * payload: { query, barcode, sub_chain, limit }
  */
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const payload = await req.json().catch(() => ({}));
-    const { query, barcode, sub_chain, branch_ids, limit = 50 } = payload;
+    const { query, barcode, sub_chain } = payload;
 
     if (!query && !barcode) {
       return Response.json({ error: 'query or barcode is required' }, { status: 400 });
@@ -22,46 +22,43 @@ Deno.serve(async (req) => {
       if (sub_chain) filter.sub_chain = sub_chain;
       results = await base44.asServiceRole.entities.GroceryPrice.filter(filter, 'price', 5000);
     } else {
-      // חיפוש לפי שם מוצר עם pagination מלא
-      const lowerQuery = query.toLowerCase();
+      // חיפוש לפי שם — 3 דפים מקבילים
       const PAGE_SIZE = 5000;
-      const MAX_PAGES = 10; // עד 50,000 רשומות
-      let skip = 0;
+      const MAX_PAGES = 3;
       const baseFilter = sub_chain ? { sub_chain } : {};
+      const lowerQuery = query.toLowerCase();
 
-      for (let page = 0; page < MAX_PAGES; page++) {
-        const batch = await base44.asServiceRole.entities.GroceryPrice.filter(
-          baseFilter, 'product_name', PAGE_SIZE, skip
-        );
+      const pagePromises = Array.from({ length: MAX_PAGES }, (_, i) =>
+        base44.asServiceRole.entities.GroceryPrice.filter(
+          baseFilter, 'product_name', PAGE_SIZE, i * PAGE_SIZE
+        ).catch(() => [])
+      );
 
-        const matched = batch.filter(p =>
-          p.product_name?.toLowerCase().includes(lowerQuery) ||
-          p.barcode?.includes(query)
-        );
-        results.push(...matched);
+      const pages = await Promise.all(pagePromises);
+      const allRecords = pages.flat();
 
-        if (batch.length < PAGE_SIZE) break; // אין עוד דפים
-        skip += PAGE_SIZE;
-      }
+      results = allRecords.filter(p =>
+        p.product_name?.toLowerCase().includes(lowerQuery) ||
+        p.barcode?.includes(query)
+      );
     }
 
     if (results.length === 0) {
       return Response.json({ results: [], message: 'לא נמצאו תוצאות' });
     }
 
-    // קבלת פרטי הסניפים
+    // קבלת פרטי כל הסניפים במכה אחת
     const branchIds = [...new Set(results.map(r => r.branch_id))];
+    const branchBatches = await Promise.all(
+      branchIds.map(bid =>
+        base44.asServiceRole.entities.GroceryBranch.filter({ branch_id: bid, chain_id: 'shufersal' }, 'name', 1)
+          .catch(() => [])
+      )
+    );
     const branchMap = {};
-
-    for (const bid of branchIds) {
-      const branches = await base44.asServiceRole.entities.GroceryBranch.filter({
-        branch_id: bid,
-        chain_id: 'shufersal'
-      });
-      if (branches.length > 0) {
-        branchMap[bid] = branches[0];
-      }
-    }
+    branchBatches.forEach(batch => {
+      if (batch.length > 0) branchMap[batch[0].branch_id] = batch[0];
+    });
 
     // קיבוץ לפי ברקוד
     const grouped = {};
@@ -80,30 +77,31 @@ Deno.serve(async (req) => {
         sub_chain: price.sub_chain,
         price: price.price,
         unit_price: price.unit_price,
-        is_on_sale: price.is_on_sale,
-        sale_price: price.sale_price,
-        sale_description: price.sale_description,
-        sale_end_date: price.sale_end_date,
         price_update_date: price.price_update_date
       });
     }
 
-    // שליפת מבצעים פעילים לברקודים שנמצאו
+    // שליפת מבצעים פעילים לברקודים — במקביל
     const barcodes = Object.keys(grouped);
-    const promoMap = {}; // barcode+branch_id -> promo[]
-
     const today = new Date().toISOString().split('T')[0];
-    for (let i = 0; i < barcodes.length; i += 20) {
-      const batch = barcodes.slice(i, i + 20);
-      const batchPromos = await Promise.all(
+    const PROMO_BATCH = 20;
+
+    const promoBatches = [];
+    for (let i = 0; i < barcodes.length; i += PROMO_BATCH) {
+      const batch = barcodes.slice(i, i + PROMO_BATCH);
+      promoBatches.push(batch);
+    }
+
+    const promoMap = {};
+    for (const batch of promoBatches) {
+      const batchResults = await Promise.all(
         batch.map(bc =>
           base44.asServiceRole.entities.GroceryPromo.filter(
             { barcode: bc, is_active: true }, 'end_date', 100
           ).catch(() => [])
         )
       );
-      batchPromos.flat().forEach(promo => {
-        // בדוק שהמבצע עוד בתוקף
+      batchResults.flat().forEach(promo => {
         if (promo.end_date && promo.end_date < today) return;
         const key = `${promo.barcode}_${promo.branch_id}`;
         if (!promoMap[key]) promoMap[key] = [];
@@ -111,21 +109,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    // הוסף מבצעים לכל רשומת מחיר
-    for (const product of Object.values(grouped)) {
-      for (const price of product.prices) {
-        const key = `${product.barcode}_${price.branch_id}`;
-        price.promos = promoMap[key] || [];
-      }
-    }
+    // הוסף מבצעים + מיון
+    const groupedList = Object.values(grouped).map(product => {
+      const prices = product.prices
+        .map(price => ({
+          ...price,
+          promos: promoMap[`${product.barcode}_${price.branch_id}`] || []
+        }))
+        .sort((a, b) => a.price - b.price);
 
-    // מיון מחירים בכל מוצר מהזול ליקר
-    const groupedList = Object.values(grouped).map(product => ({
-      ...product,
-      prices: product.prices.sort((a, b) => a.price - b.price),
-      min_price: Math.min(...product.prices.map(p => p.price)),
-      max_price: Math.max(...product.prices.map(p => p.price))
-    }));
+      return {
+        ...product,
+        prices,
+        min_price: prices[0]?.price ?? 0,
+        max_price: prices[prices.length - 1]?.price ?? 0
+      };
+    });
 
     return Response.json({ results: groupedList, total: groupedList.length });
 
