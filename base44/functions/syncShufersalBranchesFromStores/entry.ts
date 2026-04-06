@@ -8,7 +8,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 const SHUFERSAL_URL = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const BATCH_SIZE = 50;
-const SLEEP_MS = 500;
+const SLEEP_MS = 1200;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -69,25 +69,30 @@ async function downloadAndParseGz(url) {
 
 function parseStoresXml(xmlText) {
   const branches = [];
-  const branchRegex = /<Branch>([\s\S]*?)<\/Branch>/gi;
+  const storeRegex = /<STORE>([\s\S]*?)<\/STORE>/gi;
   let match;
 
-  while ((match = branchRegex.exec(xmlText)) !== null) {
+  while ((match = storeRegex.exec(xmlText)) !== null) {
     const block = match[1];
     const get = (tag) => {
-      const m = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+      const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'));
       return m ? m[1].trim() : null;
     };
 
-    const branchId = get('StoreId') || get('BranchId');
-    const name = get('StoreName') || get('BranchName') || get('StoreNameHe');
+    const branchId = get('STOREID');
+    const name = get('STORENAME');
     if (!branchId || !name) continue;
 
     branches.push({
-      branch_id: String(branchId),
+      branch_id: String(parseInt(branchId, 10)), // נרמול למספר ללא אפסים מובילים
       name,
-      city: get('City') || get('CityHe') || null,
-      address: [get('Address') || get('AddressHe'), get('AddressStreetNum')].filter(Boolean).join(' ') || null,
+      city: get('CITY') || null,
+      address: get('ADDRESS') || null,
+      zipcode: get('ZIPCODE') || null,
+      sub_chain: get('SUBCHAINNAME') || null,
+      sub_chain_id: get('SUBCHAINID') || null,
+      store_type: get('STORETYPE') || null,
+      bikoret_no: get('BIKORETNO') || null,
     });
   }
 
@@ -141,10 +146,14 @@ Deno.serve(async (req) => {
       const data = {
         branch_id: b.branch_id,
         chain_id: CHAIN_ID,
-        sub_chain: subChain,
+        sub_chain_id: b.sub_chain_id,
+        sub_chain: b.sub_chain,
         name: b.name,
         city: b.city,
         address: b.address,
+        zipcode: b.zipcode,
+        store_type: b.store_type,
+        bikoret_no: b.bikoret_no,
         is_active: true,
       };
 
