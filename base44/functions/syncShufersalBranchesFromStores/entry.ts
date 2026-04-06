@@ -7,8 +7,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_URL = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const BATCH_SIZE = 50;
-const SLEEP_MS = 1200;
+const BATCH_SIZE = 5;
+const SLEEP_MS = 3500;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -133,50 +133,61 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'No branches parsed from XML' }, { status: 500 });
     }
 
-    // שליפת כל הסניפים הקיימים
-    const existing = await base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID }, null, 2000);
-    const existingMap = {};
-    for (const b of existing) existingMap[b.branch_id] = b;
+    // בניית רשימה לכתיבה
+    const allRecords = parsed.map(b => ({
+      branch_id: b.branch_id,
+      chain_id: CHAIN_ID,
+      sub_chain_id: b.sub_chain_id,
+      sub_chain: b.sub_chain,
+      name: b.name,
+      city: b.city,
+      address: b.address,
+      zipcode: b.zipcode,
+      store_type: b.store_type,
+      bikoret_no: b.bikoret_no,
+      is_active: true,
+    }));
 
-    const toCreate = [];
-    const toUpdate = [];
-
-    for (const b of parsed) {
-      const subChain = detectSubChain(b.name);
-      const data = {
-        branch_id: b.branch_id,
-        chain_id: CHAIN_ID,
-        sub_chain_id: b.sub_chain_id,
-        sub_chain: b.sub_chain,
-        name: b.name,
-        city: b.city,
-        address: b.address,
-        zipcode: b.zipcode,
-        store_type: b.store_type,
-        bikoret_no: b.bikoret_no,
-        is_active: true,
+    // שליפת סניפים קיימים — לשמור last_price_update, last_promo_update, last_full_sync
+    const existingList = await base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID }, null, 2000);
+    const syncFieldsMap = {}; // branch_id -> { last_price_update, last_promo_update, last_full_sync, id }
+    for (const b of existingList) {
+      syncFieldsMap[b.branch_id] = {
+        id: b.id,
+        last_price_update: b.last_price_update,
+        last_promo_update: b.last_promo_update,
+        last_full_sync: b.last_full_sync,
       };
-
-      if (existingMap[b.branch_id]) {
-        toUpdate.push({ id: existingMap[b.branch_id].id, data });
-      } else {
-        toCreate.push(data);
-      }
     }
 
-    // יצירת סניפים חדשים
-    for (let i = 0; i < toCreate.length; i += BATCH_SIZE) {
-      await base44.asServiceRole.entities.GroceryBranch.bulkCreate(toCreate.slice(i, i + BATCH_SIZE));
-      if (i + BATCH_SIZE < toCreate.length) await sleep(SLEEP_MS);
-    }
+    // מיזוג עם שדות ה-sync הקיימים
+    const mergedRecords = allRecords.map(r => {
+      const sync = syncFieldsMap[r.branch_id];
+      return {
+        ...r,
+        ...(sync ? {
+          last_price_update: sync.last_price_update,
+          last_promo_update: sync.last_promo_update,
+          last_full_sync: sync.last_full_sync,
+        } : {})
+      };
+    });
 
-    // עדכון סניפים קיימים
-    for (let i = 0; i < toUpdate.length; i += BATCH_SIZE) {
-      const batch = toUpdate.slice(i, i + BATCH_SIZE);
-      await Promise.all(batch.map(({ id, data }) =>
-        base44.asServiceRole.entities.GroceryBranch.update(id, data)
+    // מחיקת כל הסניפים הקיימים
+    const idsToDelete = Object.values(syncFieldsMap).map(s => s.id);
+    console.log(`Deleting ${idsToDelete.length} existing branches...`);
+    for (let i = 0; i < idsToDelete.length; i += BATCH_SIZE) {
+      await Promise.all(idsToDelete.slice(i, i + BATCH_SIZE).map(id =>
+        base44.asServiceRole.entities.GroceryBranch.delete(id)
       ));
-      if (i + BATCH_SIZE < toUpdate.length) await sleep(SLEEP_MS);
+      if (i + BATCH_SIZE < idsToDelete.length) await sleep(500);
+    }
+
+    // bulkCreate של כולם מחדש
+    console.log(`Creating ${mergedRecords.length} branches...`);
+    for (let i = 0; i < mergedRecords.length; i += 100) {
+      await base44.asServiceRole.entities.GroceryBranch.bulkCreate(mergedRecords.slice(i, i + 100));
+      if (i + 100 < mergedRecords.length) await sleep(SLEEP_MS);
     }
 
     // שמירת שם הקובץ האחרון
@@ -186,12 +197,11 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.entities.SystemSetting.create({ key: 'shufersal_stores_last_file', value: fileName });
     }
 
-    console.log(`Sync done: ${toCreate.length} created, ${toUpdate.length} updated`);
+    console.log(`Sync done: ${mergedRecords.length} branches written`);
     return Response.json({
       success: true,
       file: fileName,
-      created: toCreate.length,
-      updated: toUpdate.length,
+      total: mergedRecords.length,
     });
 
   } catch (error) {
