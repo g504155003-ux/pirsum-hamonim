@@ -20,21 +20,29 @@ Deno.serve(async (req) => {
       // חיפוש לפי ברקוד מדויק
       const filter = { barcode };
       if (sub_chain) filter.sub_chain = sub_chain;
-      results = await base44.asServiceRole.entities.GroceryPrice.filter(filter, '-price_update_date', limit);
+      results = await base44.asServiceRole.entities.GroceryPrice.filter(filter, 'price', 5000);
     } else {
-      // חיפוש לפי שם מוצר (partial match דרך LLM אינדוקס)
-      // כרגע חיפוש על כל הנתונים ופילטור בצד השרת
-      const allPrices = await base44.asServiceRole.entities.GroceryPrice.filter(
-        sub_chain ? { sub_chain } : {},
-        '-price_update_date',
-        500
-      );
-
+      // חיפוש לפי שם מוצר עם pagination מלא
       const lowerQuery = query.toLowerCase();
-      results = allPrices.filter(p =>
-        p.product_name?.toLowerCase().includes(lowerQuery) ||
-        p.barcode?.includes(query)
-      ).slice(0, limit);
+      const PAGE_SIZE = 5000;
+      const MAX_PAGES = 10; // עד 50,000 רשומות
+      let skip = 0;
+      const baseFilter = sub_chain ? { sub_chain } : {};
+
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const batch = await base44.asServiceRole.entities.GroceryPrice.filter(
+          baseFilter, 'product_name', PAGE_SIZE, skip
+        );
+
+        const matched = batch.filter(p =>
+          p.product_name?.toLowerCase().includes(lowerQuery) ||
+          p.barcode?.includes(query)
+        );
+        results.push(...matched);
+
+        if (batch.length < PAGE_SIZE) break; // אין עוד דפים
+        skip += PAGE_SIZE;
+      }
     }
 
     if (results.length === 0) {
