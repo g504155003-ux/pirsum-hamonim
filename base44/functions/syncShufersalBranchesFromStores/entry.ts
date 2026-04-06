@@ -148,46 +148,52 @@ Deno.serve(async (req) => {
       is_active: true,
     }));
 
-    // שליפת סניפים קיימים — לשמור last_price_update, last_promo_update, last_full_sync
+    // שליפת סניפים קיימים
     const existingList = await base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID }, null, 2000);
-    const syncFieldsMap = {}; // branch_id -> { last_price_update, last_promo_update, last_full_sync, id }
-    for (const b of existingList) {
-      syncFieldsMap[b.branch_id] = {
-        id: b.id,
-        last_price_update: b.last_price_update,
-        last_promo_update: b.last_promo_update,
-        last_full_sync: b.last_full_sync,
-      };
+    const existingMap = {}; // branch_id -> existing record
+    for (const b of existingList) existingMap[b.branch_id] = b;
+
+    const toCreate = [];
+    const toUpdate = []; // רק אם השתנה שם/עיר/כתובת
+
+    for (const r of allRecords) {
+      const ex = existingMap[r.branch_id];
+      if (!ex) {
+        toCreate.push(r);
+      } else {
+        // עדכן רק אם יש שינוי בשדות המפתח
+        const changed = ex.name !== r.name || ex.city !== r.city || ex.address !== r.address
+          || ex.sub_chain !== r.sub_chain || ex.zipcode !== r.zipcode;
+        if (changed) {
+          toUpdate.push({
+            id: ex.id,
+            data: {
+              ...r,
+              last_price_update: ex.last_price_update,
+              last_promo_update: ex.last_promo_update,
+              last_full_sync: ex.last_full_sync,
+            }
+          });
+        }
+      }
     }
 
-    // מיזוג עם שדות ה-sync הקיימים
-    const mergedRecords = allRecords.map(r => {
-      const sync = syncFieldsMap[r.branch_id];
-      return {
-        ...r,
-        ...(sync ? {
-          last_price_update: sync.last_price_update,
-          last_promo_update: sync.last_promo_update,
-          last_full_sync: sync.last_full_sync,
-        } : {})
-      };
-    });
+    console.log(`To create: ${toCreate.length}, to update: ${toUpdate.length}`);
 
-    // מחיקת כל הסניפים הקיימים
-    const idsToDelete = Object.values(syncFieldsMap).map(s => s.id);
-    console.log(`Deleting ${idsToDelete.length} existing branches...`);
-    for (let i = 0; i < idsToDelete.length; i += BATCH_SIZE) {
-      await Promise.all(idsToDelete.slice(i, i + BATCH_SIZE).map(id =>
-        base44.asServiceRole.entities.GroceryBranch.delete(id)
+    // bulkCreate לחדשים — בbatch של 100
+    for (let i = 0; i < toCreate.length; i += 100) {
+      await base44.asServiceRole.entities.GroceryBranch.bulkCreate(toCreate.slice(i, i + 100));
+      if (i + 100 < toCreate.length) await sleep(SLEEP_MS);
+    }
+
+    // עדכון רק של שינויים — BATCH_SIZE=5 עם sleep
+    for (let i = 0; i < toUpdate.length; i += BATCH_SIZE) {
+      const batch = toUpdate.slice(i, i + BATCH_SIZE);
+      await Promise.all(batch.map(({ id, data }) =>
+        base44.asServiceRole.entities.GroceryBranch.update(id, data)
       ));
-      if (i + BATCH_SIZE < idsToDelete.length) await sleep(500);
-    }
-
-    // bulkCreate של כולם מחדש
-    console.log(`Creating ${mergedRecords.length} branches...`);
-    for (let i = 0; i < mergedRecords.length; i += 100) {
-      await base44.asServiceRole.entities.GroceryBranch.bulkCreate(mergedRecords.slice(i, i + 100));
-      if (i + 100 < mergedRecords.length) await sleep(SLEEP_MS);
+      console.log(`Updated batch ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(toUpdate.length / BATCH_SIZE)}`);
+      if (i + BATCH_SIZE < toUpdate.length) await sleep(SLEEP_MS);
     }
 
     // שמירת שם הקובץ האחרון
@@ -197,11 +203,12 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.entities.SystemSetting.create({ key: 'shufersal_stores_last_file', value: fileName });
     }
 
-    console.log(`Sync done: ${mergedRecords.length} branches written`);
+    console.log(`Sync done: ${toCreate.length} created, ${toUpdate.length} updated`);
     return Response.json({
       success: true,
       file: fileName,
-      total: mergedRecords.length,
+      created: toCreate.length,
+      updated: toUpdate.length,
     });
 
   } catch (error) {
