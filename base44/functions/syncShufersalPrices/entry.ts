@@ -181,12 +181,16 @@ Deno.serve(async (req) => {
     let totalProcessed = 0;
 
     // --- עיבוד מחירים ---
+    console.log('Files found:', JSON.stringify({ price: files.price?.url, pricefull: files.pricefull?.url }));
+    console.log('priceFileKey:', priceFileKey);
+
     if (files[priceFileKey]?.url) {
       const fileInfo = files[priceFileKey];
       const newUpdateTime = parseShufersalDate(fileInfo.updateTime);
 
-      console.log(`Downloading price file for branch ${branch_id}...`);
+      console.log(`Downloading price file for branch ${branch_id}... URL: ${fileInfo.url}`);
       const xmlText = await downloadAndParseGz(fileInfo.url);
+      console.log(`XML length: ${xmlText.length} chars, first 300: ${xmlText.substring(0, 300)}`);
       const priceItems = parsePriceXml(xmlText);
       console.log(`Parsed ${priceItems.length} price items`);
 
