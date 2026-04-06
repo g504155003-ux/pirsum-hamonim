@@ -1,0 +1,347 @@
+import { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { Search, ShoppingCart, Tag, TrendingDown, Store, RefreshCw, ChevronDown, ChevronUp, Loader2, AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
+
+const SUB_CHAINS = [
+  { value: "all", label: "כל תתי-הרשתות" },
+  { value: "יש חסד", label: "יש חסד" },
+  { value: "יש", label: "יש" },
+  { value: "דיל", label: "דיל" },
+  { value: "שלי", label: "שלי" },
+  { value: "אקספרס", label: "אקספרס" },
+  { value: "BE", label: "BE" },
+  { value: "יוניברס", label: "יוניברס" },
+  { value: "גוד מרקט", label: "גוד מרקט" },
+];
+
+const SUB_CHAIN_COLORS = {
+  "יש חסד": "bg-purple-100 text-purple-700 border-purple-200",
+  "יש": "bg-blue-100 text-blue-700 border-blue-200",
+  "דיל": "bg-orange-100 text-orange-700 border-orange-200",
+  "שלי": "bg-green-100 text-green-700 border-green-200",
+  "אקספרס": "bg-red-100 text-red-700 border-red-200",
+  "BE": "bg-slate-100 text-slate-700 border-slate-200",
+  "יוניברס": "bg-teal-100 text-teal-700 border-teal-200",
+  "גוד מרקט": "bg-amber-100 text-amber-700 border-amber-200",
+  "שופרסל": "bg-red-50 text-red-600 border-red-100",
+};
+
+function PriceCard({ priceEntry, isMin, rank }) {
+  const effectivePrice = priceEntry.is_on_sale && priceEntry.sale_price ? priceEntry.sale_price : priceEntry.price;
+
+  return (
+    <div className={`relative flex items-center justify-between p-3 rounded-xl border transition-all ${
+      isMin
+        ? "bg-green-50 border-green-200 shadow-sm"
+        : "bg-white border-slate-100 hover:border-slate-200"
+    }`}>
+      {isMin && (
+        <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+          הכי זול
+        </div>
+      )}
+      <div className="flex items-start gap-2 flex-1 min-w-0">
+        <span className="text-xs text-slate-400 mt-0.5 w-5 shrink-0">#{rank}</span>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-slate-800 truncate">{priceEntry.branch_name}</p>
+          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+            {priceEntry.city && (
+              <span className="text-xs text-slate-400">{priceEntry.city}</span>
+            )}
+            <Badge
+              variant="outline"
+              className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[priceEntry.sub_chain] || "bg-slate-100 text-slate-600"}`}
+            >
+              {priceEntry.sub_chain}
+            </Badge>
+            {priceEntry.is_on_sale && (
+              <Badge className="text-xs px-1.5 py-0 bg-red-500 text-white border-0">
+                מבצע!
+              </Badge>
+            )}
+          </div>
+          {priceEntry.is_on_sale && priceEntry.sale_description && (
+            <p className="text-xs text-red-600 mt-0.5 truncate">{priceEntry.sale_description}</p>
+          )}
+        </div>
+      </div>
+      <div className="text-right shrink-0 mr-2">
+        {priceEntry.is_on_sale && priceEntry.sale_price ? (
+          <div>
+            <span className="text-lg font-bold text-green-600">{priceEntry.sale_price.toFixed(2)} ₪</span>
+            <span className="text-xs text-slate-400 line-through block">{priceEntry.price.toFixed(2)} ₪</span>
+          </div>
+        ) : (
+          <span className={`text-lg font-bold ${isMin ? "text-green-600" : "text-slate-800"}`}>
+            {priceEntry.price.toFixed(2)} ₪
+          </span>
+        )}
+        {priceEntry.unit_price > 0 && (
+          <span className="text-xs text-slate-400">ל-100 גר': {priceEntry.unit_price.toFixed(2)} ₪</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProductResult({ product }) {
+  const [expanded, setExpanded] = useState(false);
+  const displayedPrices = expanded ? product.prices : product.prices.slice(0, 3);
+  const savings = product.max_price - product.min_price;
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      {/* Product Header */}
+      <div className="p-4 border-b border-slate-50">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-bold text-slate-900">{product.product_name}</h3>
+            </div>
+            <p className="text-xs text-slate-400 mt-1">ברקוד: {product.barcode}</p>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-xl font-black text-green-600">{product.min_price.toFixed(2)} ₪</div>
+            <div className="text-xs text-slate-500">מינימום</div>
+            {savings > 0.1 && (
+              <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
+                <TrendingDown className="w-3 h-3" />
+                <span>חסכון עד {savings.toFixed(2)} ₪</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Prices List */}
+      <div className="p-4 space-y-2">
+        {displayedPrices.map((price, idx) => (
+          <PriceCard
+            key={`${price.branch_id}-${idx}`}
+            priceEntry={price}
+            isMin={idx === 0}
+            rank={idx + 1}
+          />
+        ))}
+
+        {product.prices.length > 3 && (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="w-full flex items-center justify-center gap-1 text-sm text-teal-600 hover:text-teal-700 py-2 font-medium"
+          >
+            {expanded ? (
+              <><ChevronUp className="w-4 h-4" /> הסתר</>
+            ) : (
+              <><ChevronDown className="w-4 h-4" /> עוד {product.prices.length - 3} סניפים</>
+            )}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function PriceComparison() {
+  const [query, setQuery] = useState("");
+  const [subChain, setSubChain] = useState("all");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [searched, setSearched] = useState(false);
+  const [dbStats, setDbStats] = useState(null);
+
+  useEffect(() => {
+    // טעינת סטטיסטיקות
+    base44.asServiceRole?.entities?.GroceryPrice?.list('-price_update_date', 1)
+      .then(prices => {
+        if (prices?.length > 0) {
+          setDbStats({ hasData: true, lastUpdate: prices[0].price_update_date });
+        } else {
+          setDbStats({ hasData: false });
+        }
+      })
+      .catch(() => setDbStats({ hasData: false }));
+  }, []);
+
+  const handleSearch = async (e) => {
+    e?.preventDefault();
+    if (!query.trim()) return;
+
+    setLoading(true);
+    setError(null);
+    setSearched(true);
+
+    const payload = {
+      query: query.trim(),
+      ...(subChain !== "all" && { sub_chain: subChain })
+    };
+
+    const res = await searchGroceryPrices(payload);
+    if (res.data?.results) {
+      setResults(res.data.results);
+    } else {
+      setError(res.data?.error || "שגיאה בחיפוש");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+      {/* Header */}
+      <div className="bg-gradient-to-l from-red-700 to-red-600 text-white">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="flex items-center gap-3 mb-2">
+            <img
+              src="https://res.cloudinary.com/shufersal/image/upload/f_auto,q_auto/prod/site_resources/general_images/shufersal_red_logo.gif"
+              alt="שופרסל"
+              className="h-10 bg-white px-2 py-1 rounded-lg"
+            />
+            <div>
+              <h1 className="text-2xl font-black">השוואת מחירים</h1>
+              <p className="text-red-100 text-sm">שופרסל — כל תתי-הרשתות</p>
+            </div>
+          </div>
+
+          {/* Search Form */}
+          <form onSubmit={handleSearch} className="mt-5 flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Input
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                placeholder="חפש מוצר... (לחם, חלב, ביצים)"
+                className="pr-10 h-12 text-base bg-white text-slate-900 border-0 rounded-xl shadow-md"
+                dir="rtl"
+              />
+            </div>
+            <Select value={subChain} onValueChange={setSubChain}>
+              <SelectTrigger className="h-12 bg-white text-slate-900 border-0 rounded-xl shadow-md w-full sm:w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SUB_CHAINS.map(sc => (
+                  <SelectItem key={sc.value} value={sc.value}>{sc.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="submit"
+              disabled={loading || !query.trim()}
+              className="h-12 px-6 bg-white text-red-600 hover:bg-red-50 font-bold rounded-xl shadow-md border-0"
+            >
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+            </Button>
+          </form>
+
+          {/* Sub-chain badges */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {SUB_CHAINS.slice(1).map(sc => (
+              <button
+                key={sc.value}
+                onClick={() => setSubChain(subChain === sc.value ? "all" : sc.value)}
+                className={`text-xs px-3 py-1 rounded-full border transition-all ${
+                  subChain === sc.value
+                    ? "bg-white text-red-600 border-white font-bold"
+                    : "bg-red-600 text-white border-red-400 hover:bg-red-500"
+                }`}
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-4xl mx-auto px-4 py-6">
+
+        {/* No data yet */}
+        {dbStats?.hasData === false && (
+          <div className="text-center py-16">
+            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <ShoppingCart className="w-8 h-8 text-slate-400" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-700 mb-2">מסד הנתונים ריק</h2>
+            <p className="text-slate-500 mb-4 max-w-sm mx-auto">
+              יש לבצע סנכרון ראשוני של המחירים מהאתר. גש ללוח הניהול כדי להתחיל.
+            </p>
+          </div>
+        )}
+
+        {/* Loading */}
+        {loading && (
+          <div className="text-center py-16">
+            <Loader2 className="w-10 h-10 animate-spin text-red-500 mx-auto mb-3" />
+            <p className="text-slate-500">מחפש מחירים...</p>
+          </div>
+        )}
+
+        {/* Error */}
+        {error && !loading && (
+          <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <p>{error}</p>
+          </div>
+        )}
+
+        {/* Results */}
+        {!loading && searched && results.length === 0 && !error && (
+          <div className="text-center py-16">
+            <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <h3 className="text-lg font-bold text-slate-600 mb-1">לא נמצאו תוצאות</h3>
+            <p className="text-slate-400">נסה מילת חיפוש אחרת</p>
+          </div>
+        )}
+
+        {!loading && results.length > 0 && (
+          <>
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-slate-600 font-medium">
+                נמצאו <span className="text-red-600 font-bold">{results.length}</span> מוצרים
+              </p>
+              {dbStats?.lastUpdate && (
+                <p className="text-xs text-slate-400">
+                  עדכון אחרון: {new Date(dbStats.lastUpdate).toLocaleDateString('he-IL')}
+                </p>
+              )}
+            </div>
+            <div className="space-y-4">
+              {results.map(product => (
+                <ProductResult key={product.barcode} product={product} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* Empty state - before search */}
+        {!searched && !loading && dbStats?.hasData !== false && (
+          <div className="text-center py-16">
+            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-5">
+              <Tag className="w-10 h-10 text-red-400" />
+            </div>
+            <h2 className="text-2xl font-black text-slate-800 mb-2">חסוך בקניות!</h2>
+            <p className="text-slate-500 max-w-sm mx-auto">
+              חפש מוצר וגלה את המחיר הכי זול בכל סניפי שופרסל — יש, דיל, שלי, BE ועוד
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {["לחם אחיד", "חלב 3%", "ביצים", "שמן זית", "קוטג'"].map(term => (
+                <button
+                  key={term}
+                  onClick={() => { setQuery(term); }}
+                  className="px-4 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-full text-sm transition-colors"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

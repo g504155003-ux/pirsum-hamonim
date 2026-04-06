@@ -6,6 +6,7 @@ import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import AllReviews from './pages/AllReviews';
+import PriceComparison from './pages/PriceComparison';
 import Alephon from './pages/Alephon';
 import VerifyEmail from './pages/VerifyEmail';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -66,6 +67,7 @@ const AuthenticatedApp = () => {
       <Route path="/AllReviews" element={<LayoutWrapper currentPageName="AllReviews"><AllReviews /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

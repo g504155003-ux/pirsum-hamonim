@@ -1,0 +1,65 @@
+{
+  "name": "GrocerySyncLog",
+  "type": "object",
+  "properties": {
+    "chain_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e8\u05e9\u05ea"
+    },
+    "branch_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e1\u05e0\u05d9\u05e3 (null = \u05db\u05dc \u05d4\u05e1\u05e0\u05d9\u05e4\u05d9\u05dd)"
+    },
+    "sync_type": {
+      "type": "string",
+      "enum": [
+        "full",
+        "delta",
+        "branches"
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df: \u05de\u05dc\u05d0, \u05e9\u05d9\u05e0\u05d5\u05d9\u05d9\u05dd, \u05d0\u05d5 \u05e8\u05e2\u05e0\u05d5\u05df \u05e1\u05e0\u05d9\u05e4\u05d9\u05dd"
+    },
+    "file_type": {
+      "type": "string",
+      "enum": [
+        "price",
+        "pricefull",
+        "promo",
+        "promofull"
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05e7\u05d5\u05d1\u05e5 \u05e9\u05e2\u05d5\u05d1\u05d3"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "error",
+        "in_progress"
+      ],
+      "default": "in_progress"
+    },
+    "records_processed": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05db\u05de\u05d4 \u05e8\u05e9\u05d5\u05de\u05d5\u05ea \u05e2\u05d5\u05d1\u05d3\u05d5"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "\u05d4\u05d5\u05d3\u05e2\u05ea \u05e9\u05d2\u05d9\u05d0\u05d4 \u05d0\u05dd \u05e0\u05db\u05e9\u05dc"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "chain_id",
+    "sync_type",
+    "status",
+    "started_at"
+  ]
+}
