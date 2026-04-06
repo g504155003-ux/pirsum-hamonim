@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
       if (user && user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     } catch { /* אוטומציה */ }
 
-    const { sync_type = 'pricefull', limit = 500, start_from = null } = await req.json().catch(() => ({}));
+    const { limit = 500, start_from = null, force_full = false } = await req.json().catch(() => ({}));
 
     const branches = await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.filter(
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     const startIdx = start_from ? branches.findIndex(b => b.branch_id === String(start_from)) : 0;
     const toProcess = startIdx > 0 ? branches.slice(startIdx) : branches;
 
-    console.log(`Syncing ${toProcess.length} branches (sync_type=${sync_type})`);
+    console.log(`Syncing ${toProcess.length} branches (auto mode: full for new, price for existing)`);
 
     const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [] };
 
@@ -162,7 +162,10 @@ Deno.serve(async (req) => {
       const branch = toProcess[i];
       console.log(`[${i + 1}/${toProcess.length}] Branch ${branch.branch_id} - ${branch.name}`);
       try {
-        const result = await syncBranch(base44, branch, sync_type);
+        // אוטו-מוד: סניף חדש (אין last_full_sync) → pricefull, אחרת → price
+        const syncType = (force_full || !branch.last_full_sync) ? 'pricefull' : 'price';
+        console.log(`  mode=${syncType}`);
+        const result = await syncBranch(base44, branch, syncType);
         if (result.status === 'ok') { summary.success++; console.log(`  ✓ created=${result.created}, updated=${result.updated}`); }
         else if (result.status === 'skipped') { summary.skipped++; console.log(`  → already synced`); }
         else { summary.no_file++; console.log(`  → ${result.status}`); }
