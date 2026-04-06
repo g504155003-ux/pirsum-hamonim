@@ -17,38 +17,38 @@ function parseShufersalDate(dateStr) {
 }
 
 async function fetchBranchFiles(branchId) {
-  const url = `${SHUFERSAL_URL}?StoreId=${branchId}&sortdir=DESC&sort=Time`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceChecker/1.0)' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for branch ${branchId}`);
-  const html = await res.text();
-  console.log(`HTML length: ${html.length}, first 500 chars: ${html.substring(0, 500)}`);
-
+  // catID=2=Prices, catID=3=Promos — נשלוף שניהם
   const files = { price: null, pricefull: null, promo: null, promofull: null };
-  const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-  let rowMatch;
 
-  while ((rowMatch = rowRegex.exec(html)) !== null) {
-    const row = rowMatch[1];
-    const linkMatch = row.match(/href="([^"]*FileObject[^"]*)"/i);
-    if (!linkMatch) continue;
+  for (const catID of [2, 3]) {
+    const url = `${SHUFERSAL_URL}FileObject/UpdateCategory?catID=${catID}&storeId=${branchId}&sort=Time&sortdir=DESC`;
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceChecker/1.0)' } });
+    if (!res.ok) { console.log(`HTTP ${res.status} for catID=${catID}`); continue; }
+    const html = await res.text();
 
-    let downloadUrl = linkMatch[1];
-    if (!downloadUrl.startsWith('http')) {
-      downloadUrl = `${SHUFERSAL_URL}${downloadUrl.replace(/^\//, '')}`;
-    }
+    // כל שורת טבלה
+    const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+    let rowMatch;
+    while ((rowMatch = rowRegex.exec(html)) !== null) {
+      const row = rowMatch[1];
+      // הקישור להורדה הוא ל-blob.core.windows.net
+      const linkMatch = row.match(/href="(https?:\/\/[^"]+\.gz[^"]*)"/i);
+      if (!linkMatch) continue;
 
-    const timeMatch = row.match(/(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*[AP]M)/i);
-    const updateTime = timeMatch ? timeMatch[1] : null;
+      const downloadUrl = linkMatch[1];
+      const timeMatch = row.match(/(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}:\d{2}\s*[AP]M)/i);
+      const updateTime = timeMatch ? timeMatch[1] : null;
 
-    const urlLower = downloadUrl.toLowerCase();
-    let fileType = null;
-    if (urlLower.includes('promofull')) fileType = 'promofull';
-    else if (urlLower.includes('pricefull')) fileType = 'pricefull';
-    else if (urlLower.includes('promo')) fileType = 'promo';
-    else if (urlLower.includes('price')) fileType = 'price';
+      const urlLower = downloadUrl.toLowerCase();
+      let fileType = null;
+      if (urlLower.includes('promofull')) fileType = 'promofull';
+      else if (urlLower.includes('pricefull')) fileType = 'pricefull';
+      else if (urlLower.includes('promo')) fileType = 'promo';
+      else if (urlLower.includes('price')) fileType = 'price';
 
-    if (fileType && !files[fileType]) {
-      files[fileType] = { url: downloadUrl, updateTime };
+      if (fileType && !files[fileType]) {
+        files[fileType] = { url: downloadUrl, updateTime };
+      }
     }
   }
 
