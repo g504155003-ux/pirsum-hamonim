@@ -403,10 +403,21 @@ export default function PriceComparison() {
                               {/* מחירים */}
                               <div className="flex flex-col items-end shrink-0 gap-0.5">
                                 {promo.promo_price > 0 && (
-                                  <span className="text-base font-black text-orange-600">{promo.promo_price.toFixed(2)} ₪</span>
+                                  <div className="text-right">
+                                    <span className="text-base font-black text-orange-600">{promo.promo_price.toFixed(2)} ₪</span>
+                                    {promo.min_qty > 1 && (
+                                      <span className="text-xs text-orange-500 block">ל-{promo.min_qty} יחידות</span>
+                                    )}
+                                    {(!promo.min_qty || promo.min_qty <= 1) && (
+                                      <span className="text-xs text-orange-400 block">ל-1 יחידה</span>
+                                    )}
+                                  </div>
                                 )}
                                 {promo.regular_price != null && (
-                                  <span className="text-xs text-slate-400 line-through">{promo.regular_price.toFixed(2)} ₪</span>
+                                  <div className="text-right">
+                                    <span className="text-xs text-slate-400 line-through">{promo.regular_price.toFixed(2)} ₪</span>
+                                    <span className="text-xs text-slate-300 block">מחיר רגיל ליחידה</span>
+                                  </div>
                                 )}
                                 {promo.savings_pct != null && (
                                   <span className="text-xs font-bold text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full">
