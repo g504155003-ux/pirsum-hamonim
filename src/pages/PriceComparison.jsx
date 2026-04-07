@@ -149,13 +149,6 @@ function ProductResult({ product }) {
         )}
       </div>
 
-      {/* מודל מוצרי סניף */}
-      {selectedBranch && (
-        <BranchProductsModal
-          branch={selectedBranch}
-          onClose={() => setSelectedBranch(null)}
-        />
-      )}
     </div>
   );
 }
