@@ -7,21 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
 import { getActivePromos } from "@/functions/getActivePromos";
+import BranchProductsModal from "@/components/pricecomparison/BranchProductsModal";
+import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
 
 const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
-
-const SUB_CHAIN_COLORS = {
-  "יש חסד": "bg-purple-100 text-purple-700 border-purple-200",
-  "יש": "bg-blue-100 text-blue-700 border-blue-200",
-  "דיל": "bg-orange-100 text-orange-700 border-orange-200",
-  "שלי": "bg-green-100 text-green-700 border-green-200",
-  "אקספרס": "bg-red-100 text-red-700 border-red-200",
-  "BE": "bg-slate-100 text-slate-700 border-slate-200",
-  "יוניברס": "bg-teal-100 text-teal-700 border-teal-200",
-  "גוד מרקט": "bg-amber-100 text-amber-700 border-amber-200",
-  "שערי רווחה": "bg-cyan-100 text-cyan-700 border-cyan-200",
-  "שופרסל": "bg-red-50 text-red-600 border-red-100",
-};
 
 function PromoTag({ promo }) {
   return (
@@ -159,6 +148,14 @@ function ProductResult({ product }) {
           </button>
         )}
       </div>
+
+      {/* מודל מוצרי סניף */}
+      {selectedBranch && (
+        <BranchProductsModal
+          branch={selectedBranch}
+          onClose={() => setSelectedBranch(null)}
+        />
+      )}
     </div>
   );
 }
@@ -175,6 +172,8 @@ export default function PriceComparison() {
   const [promos, setPromos] = useState([]);
   const [promosLoading, setPromosLoading] = useState(false);
   const [subChains, setSubChains] = useState([DEFAULT_SUB_CHAIN_OPTION]);
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState(null);
 
   useEffect(() => {
     // טעינת סטטיסטיקות
@@ -188,10 +187,11 @@ export default function PriceComparison() {
       })
       .catch(() => setDbStats({ hasData: false }));
 
-    // טעינת תתי-רשתות דינמית מהישות
-    base44.entities.GroceryBranch.filter({ chain_id: 'shufersal', is_active: true }, 'sub_chain', 5000)
-      .then(branches => {
-        const unique = [...new Set(branches.map(b => b.sub_chain).filter(Boolean))].sort();
+    // טעינת סניפים + תתי-רשתות דינמית מהישות
+    base44.entities.GroceryBranch.filter({ chain_id: 'shufersal', is_active: true }, 'name', 5000)
+      .then(branchList => {
+        setBranches(branchList);
+        const unique = [...new Set(branchList.map(b => b.sub_chain).filter(Boolean))].sort();
         setSubChains([
           DEFAULT_SUB_CHAIN_OPTION,
           ...unique.map(sc => ({ value: sc, label: sc }))
@@ -295,6 +295,28 @@ export default function PriceComparison() {
               </button>
             ))}
           </div>
+
+          {/* רשימת סניפים לחיצה */}
+          {branches.length > 0 && (
+            <div className="mt-4">
+              <p className="text-red-100 text-xs mb-2 flex items-center gap-1">
+                <Store className="w-3 h-3" />
+                לחץ על סניף לצפייה בכל מוצריו:
+              </p>
+              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                {(subChain === 'all' ? branches : branches.filter(b => b.sub_chain === subChain)).map(branch => (
+                  <button
+                    key={branch.branch_id}
+                    onClick={() => setSelectedBranch(branch)}
+                    className="text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/20 hover:border-white/40 transition-all whitespace-nowrap"
+                  >
+                    {branch.name}
+                    {branch.city ? ` · ${branch.city}` : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* כפתור מבצעים */}
           <div className="mt-4">
