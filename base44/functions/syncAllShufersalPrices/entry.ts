@@ -1,9 +1,10 @@
 /**
  * syncAllShufersalPrices
  * רץ על כל סניפי שופרסל בתורם ומסנכרן מחירים.
- * מיועד לאוטומציה מתוזמנת.
- * payload: { sync_type?: 'price'|'pricefull', limit?: number, start_from?: string }
- *   start_from — branch_id להתחיל ממנו (לצורך המשך ריצה חלקית)
+ * מיועד לאוטומציה מתוזמנת — מעבד BATCH_SIZE סניפים בכל ריצה
+ * ושומר cursor ב-SystemSetting כדי להמשיך מאיפה שעצר.
+ *
+ * payload: { limit?: number, force_full?: boolean, reset_cursor?: boolean }
  */
 import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
@@ -11,7 +12,9 @@ const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const PRICE_BATCH = 500;
 const SLEEP_BETWEEN_BATCHES = 1500;
-const SLEEP_BETWEEN_BRANCHES = 2000;
+const SLEEP_BETWEEN_BRANCHES = 1500;
+const BATCH_SIZE = 15; // סניפים לעיבוד בכל ריצה
+const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -88,7 +91,6 @@ async function syncBranch(base44, branch, syncType) {
   const items = parsePriceXml(xml);
   if (!items.length) return { status: 'empty' };
 
-  // שליפת מחירים קיימים לסניף
   const existing = await withRetry(() =>
     base44.asServiceRole.entities.GroceryPrice.filter(
       { branch_id: String(branchId), chain_id: CHAIN_ID }, null, 10000
@@ -133,31 +135,70 @@ async function syncBranch(base44, branch, syncType) {
   return { status: 'ok', file: fileInfo.fileName, created: toCreate.length, updated: toUpdate.length };
 }
 
+// --- Cursor helpers ---
+async function getCursor(base44) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: CURSOR_KEY });
+  if (rows?.length > 0) return rows[0].value || null;
+  return null;
+}
+
+async function setCursor(base44, value) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: CURSOR_KEY });
+  if (rows?.length > 0) {
+    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value });
+  } else {
+    await base44.asServiceRole.entities.SystemSetting.create({ key: CURSOR_KEY, value });
+  }
+}
+
+async function clearCursor(base44) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: CURSOR_KEY });
+  if (rows?.length > 0) {
+    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: null });
+  }
+}
+
+// ---------------------
+
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
 
   try {
-    const { limit = 500, start_from = null, force_full = false } = await req.json().catch(() => ({}));
+    const { force_full = false, reset_cursor = false, batch_size = BATCH_SIZE } = await req.json().catch(() => ({}));
 
-    const branches = await withRetry(() =>
+    if (reset_cursor) {
+      await clearCursor(base44);
+      console.log('Cursor reset.');
+    }
+
+    // שליפת כל הסניפים
+    const allBranches = await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.filter(
-        { chain_id: CHAIN_ID, is_active: true }, 'branch_id', limit
+        { chain_id: CHAIN_ID, is_active: true }, 'branch_id', 1000
       )
     );
 
-    // סינון start_from
-    const startIdx = start_from ? branches.findIndex(b => b.branch_id === String(start_from)) : 0;
-    const toProcess = startIdx > 0 ? branches.slice(startIdx) : branches;
+    // קריאת cursor (branch_id שממנו להמשיך)
+    const cursor = reset_cursor ? null : await getCursor(base44);
 
-    console.log(`Syncing ${toProcess.length} branches (auto mode: full for new, price for existing)`);
+    // מצא את נקודת ההתחלה
+    let startIdx = 0;
+    if (cursor) {
+      const idx = allBranches.findIndex(b => b.branch_id === cursor);
+      startIdx = idx >= 0 ? idx : 0;
+    }
 
-    const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [] };
+    const toProcess = allBranches.slice(startIdx, startIdx + batch_size);
+    const isLastBatch = startIdx + batch_size >= allBranches.length;
+
+    console.log(`Batch: branches ${startIdx + 1}–${startIdx + toProcess.length} of ${allBranches.length} (cursor=${cursor || 'start'})`);
+
+    const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [], batch_start: startIdx + 1, batch_end: startIdx + toProcess.length, total_branches: allBranches.length };
 
     for (let i = 0; i < toProcess.length; i++) {
       const branch = toProcess[i];
-      console.log(`[${i + 1}/${toProcess.length}] Branch ${branch.branch_id} - ${branch.name}`);
+      console.log(`[${startIdx + i + 1}/${allBranches.length}] Branch ${branch.branch_id} - ${branch.name}`);
       try {
-        // אוטו-מוד: סניף חדש (אין last_full_sync) → pricefull, אחרת → price
         const syncType = (force_full || !branch.last_full_sync) ? 'pricefull' : 'price';
         console.log(`  mode=${syncType}`);
         const result = await syncBranch(base44, branch, syncType);
@@ -172,8 +213,20 @@ Deno.serve(async (req) => {
       if (i < toProcess.length - 1) await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
+    // עדכן cursor: אם זה הבאץ' האחרון — אפס. אחרת — שמור את הסניף הבא
+    if (isLastBatch || toProcess.length === 0) {
+      await clearCursor(base44);
+      summary.cycle_complete = true;
+      console.log('Full cycle complete — cursor reset.');
+    } else {
+      const nextBranch = allBranches[startIdx + batch_size];
+      await setCursor(base44, nextBranch.branch_id);
+      summary.next_cursor = nextBranch.branch_id;
+      console.log(`Next batch starts from branch_id=${nextBranch.branch_id}`);
+    }
+
     console.log(`Done: ${JSON.stringify(summary)}`);
-    return Response.json({ success: true, total: toProcess.length, ...summary });
+    return Response.json({ success: true, ...summary });
 
   } catch (error) {
     console.error('Error:', error.message);
