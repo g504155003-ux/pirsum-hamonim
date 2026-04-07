@@ -7,7 +7,7 @@
  * בריצה ראשונה — רק bulkCreate.
  * בריצות עתידיות — רק שורות שהמחיר שלהן השתנה.
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';

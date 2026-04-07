@@ -2,7 +2,7 @@
  * getActivePromos - מחזיר מוצרים במבצע פעיל + מחיר רגיל להשוואה
  * payload: { sub_chain, limit, skip }
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
 Deno.serve(async (req) => {
   try {

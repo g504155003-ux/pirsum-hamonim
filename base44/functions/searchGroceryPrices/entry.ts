@@ -2,7 +2,7 @@
  * searchGroceryPrices - חיפוש מוצרים והשוואת מחירים בין סניפים
  * payload: { query, barcode, sub_chain, limit }
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
 Deno.serve(async (req) => {
   try {

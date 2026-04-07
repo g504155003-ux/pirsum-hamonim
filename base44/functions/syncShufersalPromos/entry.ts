@@ -3,7 +3,7 @@
  * מסנכרן מבצעים (PromoFull) עבור סניפים שכבר סונכרנו (יש להם last_full_sync).
  * payload: { limit?: number, branch_id?: string }
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
