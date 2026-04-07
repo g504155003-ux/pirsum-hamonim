@@ -174,6 +174,7 @@ export default function PriceComparison() {
   const [subChains, setSubChains] = useState([DEFAULT_SUB_CHAIN_OPTION]);
   const [branches, setBranches] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState(null);
+  const [expandedSubChain, setExpandedSubChain] = useState(null);
 
   useEffect(() => {
     // טעינת סטטיסטיקות
@@ -279,44 +280,51 @@ export default function PriceComparison() {
             </Button>
           </form>
 
-          {/* Sub-chain badges */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {subChains.slice(1).map(sc => (
-              <button
-                key={sc.value}
-                onClick={() => setSubChain(subChain === sc.value ? "all" : sc.value)}
-                className={`text-xs px-3 py-1 rounded-full border transition-all ${
-                  subChain === sc.value
-                    ? "bg-white text-red-600 border-white font-bold"
-                    : "bg-red-600 text-white border-red-400 hover:bg-red-500"
-                }`}
-              >
-                {sc.label}
-              </button>
-            ))}
-          </div>
-
-          {/* רשימת סניפים לחיצה */}
-          {branches.length > 0 && (
-            <div className="mt-4">
-              <p className="text-red-100 text-xs mb-2 flex items-center gap-1">
-                <Store className="w-3 h-3" />
-                לחץ על סניף לצפייה בכל מוצריו:
-              </p>
-              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-                {(subChain === 'all' ? branches : branches.filter(b => b.sub_chain === subChain)).map(branch => (
+          {/* Sub-chain badges + הסבר */}
+          <div className="mt-4">
+            <p className="text-red-100 text-xs mb-2 flex items-center gap-1">
+              <Store className="w-3 h-3" />
+              לחץ על שם רשת כדי לפתוח את רשימת הסניפים שלה — ומשם תוכל לצפות בכל המוצרים והמחירים של אותו סניף ספציפי
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {subChains.slice(1).map(sc => (
+                <div key={sc.value} className="relative">
                   <button
-                    key={branch.branch_id}
-                    onClick={() => setSelectedBranch(branch)}
-                    className="text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/20 hover:border-white/40 transition-all whitespace-nowrap"
+                    onClick={() => setExpandedSubChain(expandedSubChain === sc.value ? null : sc.value)}
+                    className={`text-xs px-3 py-1 rounded-full border transition-all flex items-center gap-1 ${
+                      expandedSubChain === sc.value
+                        ? "bg-white text-red-600 border-white font-bold"
+                        : "bg-red-600 text-white border-red-400 hover:bg-red-500"
+                    }`}
                   >
-                    {branch.name}
-                    {branch.city ? ` · ${branch.city}` : ''}
+                    {sc.label}
+                    <span className="opacity-70 text-[10px]">{expandedSubChain === sc.value ? '▲' : '▼'}</span>
                   </button>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
-          )}
+
+            {/* רשימת סניפים של הרשת הנבחרת */}
+            {expandedSubChain && (
+              <div className="mt-3 p-3 bg-white/10 rounded-xl border border-white/20">
+                <p className="text-white text-xs font-bold mb-2">
+                  סניפי {expandedSubChain} ({branches.filter(b => b.sub_chain === expandedSubChain).length}):
+                </p>
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+                  {branches.filter(b => b.sub_chain === expandedSubChain).map(branch => (
+                    <button
+                      key={branch.branch_id}
+                      onClick={() => { setSelectedBranch(branch); setExpandedSubChain(null); }}
+                      className="text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/25 hover:border-white/50 transition-all whitespace-nowrap"
+                    >
+                      {branch.name}
+                      {branch.city ? ` · ${branch.city}` : ''}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* כפתור מבצעים */}
           <div className="mt-4">
