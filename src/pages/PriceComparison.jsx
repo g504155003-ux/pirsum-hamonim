@@ -30,6 +30,14 @@ function PromoTag({ promo }) {
           )}
         </div>
       </div>
+
+      {/* מודל מוצרי סניף */}
+      {selectedBranch && (
+        <BranchProductsModal
+          branch={selectedBranch}
+          onClose={() => setSelectedBranch(null)}
+        />
+      )}
     </div>
   );
 }
