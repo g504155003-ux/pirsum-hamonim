@@ -6,7 +6,7 @@
  *
  * payload: { limit?: number, force_full?: boolean, reset_cursor?: boolean }
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.24';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
