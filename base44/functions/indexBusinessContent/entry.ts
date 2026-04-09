@@ -15,8 +15,8 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'business_id is required' }, { status: 400 });
         }
 
-        // 1. Fetch Business Data
-        const businesses = await base44.entities.Business.filter({ id: business_id });
+        // 1. Fetch Business Data (use asServiceRole since this runs from entity automation without user context)
+        const businesses = await base44.asServiceRole.entities.Business.filter({ id: business_id });
         if (!businesses || businesses.length === 0) {
             return Response.json({ error: 'Business not found' }, { status: 404 });
         }
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
         // 5.5 Generate Keywords using LLM
         let keywords = [];
         try {
-            const llmRes = await base44.integrations.Core.InvokeLLM({
+            const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     Analyze the following business content and generate 30-40 Hebrew keywords for a search engine.
                     Include:
@@ -117,16 +117,16 @@ Deno.serve(async (req) => {
         }
 
         // 6. Update/Create Index
-        const existingIndex = await base44.entities.BusinessSearchIndex.filter({ business_id });
+        const existingIndex = await base44.asServiceRole.entities.BusinessSearchIndex.filter({ business_id });
         
         if (existingIndex && existingIndex.length > 0) {
-            await base44.entities.BusinessSearchIndex.update(existingIndex[0].id, {
+            await base44.asServiceRole.entities.BusinessSearchIndex.update(existingIndex[0].id, {
                 content: fullContent,
                 keywords: keywords,
                 last_indexed: new Date().toISOString()
             });
         } else {
-            await base44.entities.BusinessSearchIndex.create({
+            await base44.asServiceRole.entities.BusinessSearchIndex.create({
                 business_id: business_id,
                 content: fullContent,
                 keywords: keywords,
