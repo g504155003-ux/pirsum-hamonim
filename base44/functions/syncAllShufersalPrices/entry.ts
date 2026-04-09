@@ -6,7 +6,7 @@
  *
  * payload: { limit?: number, force_full?: boolean, reset_cursor?: boolean }
  */
-import { createClient } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -164,7 +164,7 @@ async function clearCursor(base44) {
 // ---------------------
 
 Deno.serve(async (req) => {
-  const base44 = createClient({ appId: Deno.env.get('BASE44_APP_ID') });
+  const base44 = createClientFromRequest(req);
 
   try {
     const { force_full = false, reset_cursor = false, batch_size = BATCH_SIZE } = await req.json().catch(() => ({}));
