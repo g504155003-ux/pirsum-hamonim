@@ -30,14 +30,6 @@ function PromoTag({ promo }) {
           )}
         </div>
       </div>
-
-      {/* מודל מוצרי סניף */}
-      {selectedBranch && (
-        <BranchProductsModal
-          branch={selectedBranch}
-          onClose={() => setSelectedBranch(null)}
-        />
-      )}
     </div>
   );
 }
@@ -326,6 +318,14 @@ export default function PriceComparison() {
               </div>
             )}
           </div>
+
+          {/* מודל מוצרי סניף */}
+          {selectedBranch && (
+            <BranchProductsModal
+              branch={selectedBranch}
+              onClose={() => setSelectedBranch(null)}
+            />
+          )}
 
           {/* כפתור מבצעים */}
           <div className="mt-4">
