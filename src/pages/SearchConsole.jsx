@@ -125,25 +125,23 @@ export default function SearchConsole() {
               <>
                 {summary && (
                   <>
-                    {/* Alert אם יש פער גדול */}
-                    {summary.coverageGap > 50 && (
-                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4 flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-amber-800">בעיית אינדוקס חמורה</p>
-                          <p className="text-sm text-amber-700 mt-1">
-                            הוגשו <strong>{summary.sitemapSubmitted.toLocaleString()}</strong> דפים ל-Sitemap, אך גוגל אינדקס רק <strong>{summary.sitemapIndexed.toLocaleString()}</strong> ({100 - summary.coverageGap}%).
-                            כ-<strong>{summary.sitemapNotIndexed.toLocaleString()}</strong> דפים לא באינדקס ({summary.coverageGap}%).
-                          </p>
-                        </div>
+                    {/* הסבר על מגבלת API */}
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-semibold text-blue-800">מידע חלקי — מגבלת Google API</p>
+                        <p className="text-sm text-blue-700 mt-1">
+                          ה-Coverage report המלא (כולל 42.9K / 5.35K) לא חשוף דרך ה-API הציבורי של Google Search Console.
+                          המידע כאן מבוסס על <strong>Search Analytics</strong> — דפים שהופיעו בתוצאות חיפוש ב-12 החודשים האחרונים.
+                          לנתונים המלאים, <a href="https://search.google.com/search-console/index?resource_id=sc-domain%3Apirsum-hamonim.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">פתח ישירות ב-GSC</a>.
+                        </p>
                       </div>
-                    )}
+                    </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                      <StatCard title="נמצאו ע״י גוגל" value={summary.totalFoundByGoogle.toLocaleString()} icon={<CheckCircle2 className="w-5 h-5 text-green-600" />} color="green" />
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                      <StatCard title="דפים שקיבלו חשיפות" value={summary.totalFoundByGoogle.toLocaleString()} icon={<CheckCircle2 className="w-5 h-5 text-green-600" />} color="green" />
+                      <StatCard title="עם קליקים" value={summary.totalPagesWithTraffic.toLocaleString()} icon={<TrendingUp className="w-5 h-5 text-teal-600" />} color="teal" />
                       <StatCard title="הוגשו בסיטמאפ" value={summary.sitemapSubmitted.toLocaleString()} icon={<FileText className="w-5 h-5 text-blue-600" />} color="blue" />
-                      <StatCard title="אונדקסו מסיטמאפ" value={summary.sitemapIndexed.toLocaleString()} icon={<CheckCircle2 className="w-5 h-5 text-teal-600" />} color="teal" />
-                      <StatCard title="לא אונדקסו" value={summary.sitemapNotIndexed.toLocaleString()} icon={<XCircle className="w-5 h-5 text-red-600" />} color="red" />
                     </div>
                   </>
                 )}
