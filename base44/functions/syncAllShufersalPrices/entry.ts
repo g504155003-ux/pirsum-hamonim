@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
   // an invalid internal hostname. We override it with the correct app domain.
   const appId = Deno.env.get('BASE44_APP_ID') || '';
   const fixedHeaders = new Headers(req.headers);
-  fixedHeaders.set('host', 'app--68bc9c6dd094981d49282e0d.base44.app');
+  fixedHeaders.set('host', `${appId}.base44.app`);
   const fixedReq = new Request(req.url, {
     method: req.method,
     headers: fixedHeaders,
