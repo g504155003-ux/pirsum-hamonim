@@ -10,16 +10,16 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const PRICE_BATCH = 50;
-const UPDATE_BATCH = 10;
-const SLEEP_BETWEEN_BATCHES = 500;
+const PRICE_BATCH = 20;
+const UPDATE_BATCH = 5;
+const SLEEP_BETWEEN_BATCHES = 2000;
 const SLEEP_BETWEEN_BRANCHES = 500;
 const BATCH_SIZE = 1; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout ולא לפגוע ב-rate limit
 const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 4, base = 3000) {
+async function withRetry(fn, retries = 6, base = 5000) {
   for (let i = 0; i < retries; i++) {
     try { return await fn(); } catch (err) {
       const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
