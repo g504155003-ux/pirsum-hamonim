@@ -164,12 +164,15 @@ async function clearCursor(base44) {
 // ---------------------
 
 Deno.serve(async (req) => {
-  // Fix: When running as a scheduled automation, the Host header may contain
-  // an invalid internal hostname. We override it with the correct app domain.
-  const appId = Deno.env.get('BASE44_APP_ID') || '';
+  // Fix: When running as a scheduled automation, the URL and Host header may
+  // contain an invalid internal hostname. We rebuild the request with the correct domain.
+  const correctHost = 'app--68bc9c6dd094981d49282e0d.base44.app';
   const fixedHeaders = new Headers(req.headers);
-  fixedHeaders.set('host', 'app--68bc9c6dd094981d49282e0d.base44.app');
-  const fixedReq = new Request(req.url, {
+  fixedHeaders.set('host', correctHost);
+  const originalUrl = new URL(req.url);
+  originalUrl.host = correctHost;
+  originalUrl.protocol = 'https:';
+  const fixedReq = new Request(originalUrl.toString(), {
     method: req.method,
     headers: fixedHeaders,
     body: req.body,
