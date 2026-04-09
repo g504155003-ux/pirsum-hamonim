@@ -12,9 +12,9 @@ const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const PRICE_BATCH = 50;
 const UPDATE_BATCH = 10;
-const SLEEP_BETWEEN_BATCHES = 1500;
-const SLEEP_BETWEEN_BRANCHES = 2000;
-const BATCH_SIZE = 2; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout ולא לפגוע ב-rate limit
+const SLEEP_BETWEEN_BATCHES = 500;
+const SLEEP_BETWEEN_BRANCHES = 500;
+const BATCH_SIZE = 1; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout ולא לפגוע ב-rate limit
 const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
