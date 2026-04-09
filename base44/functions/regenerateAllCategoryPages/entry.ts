@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const categoryInstructions = {
     'אינסטלציה': {
@@ -182,8 +182,9 @@ async function generatePage(base44, page) {
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
+        // Allow scheduled automations (no user) or admin users
         const user = await base44.auth.me();
-        if (user?.role !== 'admin') {
+        if (user !== null && user?.role !== 'admin') {
             return Response.json({ error: 'Forbidden' }, { status: 403 });
         }
 

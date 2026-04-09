@@ -3,7 +3,7 @@
  * מוריד את קובץ ה-Stores (catID=5) מאתר שופרסל ומעדכן את GroceryBranch
  * בודק לפי שם הקובץ אם יש שינוי — אם לא, לא מעדכן
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@latest';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_URL = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';

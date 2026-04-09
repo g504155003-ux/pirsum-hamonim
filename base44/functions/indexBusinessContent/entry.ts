@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 import * as cheerio from 'npm:cheerio@1.0.0-rc.12';
 import pdf from 'npm:pdf-parse@1.1.1';
 import { Buffer } from "node:buffer";
