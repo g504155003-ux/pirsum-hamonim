@@ -10,20 +10,24 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23'; // pinned
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const PRICE_BATCH = 500;
-const SLEEP_BETWEEN_BATCHES = 500;
-const SLEEP_BETWEEN_BRANCHES = 500;
-const BATCH_SIZE = 3; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout של 3 דקות
+const PRICE_BATCH = 50;
+const UPDATE_BATCH = 10;
+const SLEEP_BETWEEN_BATCHES = 1500;
+const SLEEP_BETWEEN_BRANCHES = 2000;
+const BATCH_SIZE = 2; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout ולא לפגוע ב-rate limit
 const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 3, base = 1000) {
+async function withRetry(fn, retries = 4, base = 3000) {
   for (let i = 0; i < retries; i++) {
     try { return await fn(); } catch (err) {
       const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
-      if (isRL && i < retries - 1) { await sleep(base * Math.pow(2, i)); }
-      else throw err;
+      if (isRL && i < retries - 1) {
+        const wait = base * Math.pow(2, i);
+        console.log(`  ⏳ Rate limited, waiting ${wait / 1000}s (retry ${i + 1}/${retries - 1})`);
+        await sleep(wait);
+      } else throw err;
     }
   }
 }
@@ -116,16 +120,15 @@ async function syncBranch(base44, branch, syncType) {
 
   for (let i = 0; i < toCreate.length; i += PRICE_BATCH) {
     await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(toCreate.slice(i, i + PRICE_BATCH)));
-    if (i + PRICE_BATCH < toCreate.length) await sleep(SLEEP_BETWEEN_BATCHES);
+    await sleep(SLEEP_BETWEEN_BATCHES);
   }
 
-  for (let i = 0; i < toUpdate.length; i += PRICE_BATCH) {
-    await withRetry(() => Promise.all(
-      toUpdate.slice(i, i + PRICE_BATCH).map(({ id, data }) =>
-        base44.asServiceRole.entities.GroceryPrice.update(id, data)
-      )
-    ));
-    if (i + PRICE_BATCH < toUpdate.length) await sleep(SLEEP_BETWEEN_BATCHES);
+  for (let i = 0; i < toUpdate.length; i += UPDATE_BATCH) {
+    const batch = toUpdate.slice(i, i + UPDATE_BATCH);
+    for (const { id, data } of batch) {
+      await withRetry(() => base44.asServiceRole.entities.GroceryPrice.update(id, data));
+    }
+    await sleep(SLEEP_BETWEEN_BATCHES);
   }
 
   const branchUpdate = { last_price_update: now, last_price_file: fileInfo.fileName };
