@@ -51,6 +51,7 @@ export default function BranchProductsModal({ branch, onClose }) {
   const [hasMore, setHasMore] = useState(false);
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  const [showPromoOnly, setShowPromoOnly] = useState(false);
 
   const fetchProducts = useCallback(async (branchId, currentPage, currentSearch, reset = false) => {
     if (reset) setLoading(true); else setLoadingMore(true);
@@ -153,6 +154,25 @@ export default function BranchProductsModal({ branch, onClose }) {
 
         {/* Products List */}
         <div className="flex-1 overflow-y-auto">
+          {/* כפתור מבצעים */}
+          <div className="px-4 py-2 border-b border-slate-100 bg-white flex items-center gap-2">
+            <button
+              onClick={() => setShowPromoOnly(v => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold transition-all ${
+                showPromoOnly
+                  ? "bg-orange-500 text-white"
+                  : "bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100"
+              }`}
+            >
+              <Tag className="w-3.5 h-3.5" />
+              מוצרים במבצע
+            </button>
+            {showPromoOnly && (
+              <span className="text-xs text-slate-400">
+                מציג מוצרים עם מבצע בלבד
+              </span>
+            )}
+          </div>
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-red-500" />
@@ -170,7 +190,7 @@ export default function BranchProductsModal({ branch, onClose }) {
                 <span>שם מוצר</span>
                 <span>מחיר</span>
               </div>
-              {products.map((product, i) => (
+              {(showPromoOnly ? products.filter(p => p.promos && p.promos.length > 0) : products).map((product, i) => (
                 <ProductRow key={`${product.barcode}-${i}`} product={product} />
               ))}
               {hasMore && (
