@@ -168,7 +168,21 @@ Deno.serve(async (req) => {
   let body = {};
   try { body = JSON.parse(bodyText || '{}'); } catch (_) {}
 
-  const base44 = createClientFromRequest(req);
+  // Fix truncated host header that occurs in scheduled automations
+  // Automation sends host like "-49282e0d.base44.app" instead of "app--68bc9c6dd094981d49282e0d.base44.app"
+  // We use the base44-app-id header (always present and correct) to build the proper host.
+  const appId = req.headers.get('base44-app-id') || Deno.env.get('BASE44_APP_ID');
+  const correctHost = `app--${appId}.base44.app`;
+  const fixedHeaders = new Headers(req.headers);
+  fixedHeaders.set('host', correctHost);
+  fixedHeaders.set('x-forwarded-host', correctHost);
+  const fixedReq = new Request(`https://${correctHost}/`, {
+    method: 'POST',
+    headers: fixedHeaders,
+    body: bodyText,
+  });
+  const base44 = createClientFromRequest(fixedReq);
+  console.log(`host fixed: ${correctHost}`);
 
   try {
     const { force_full = false, reset_cursor = false, batch_size = body.batch_size ?? BATCH_SIZE } = body;
