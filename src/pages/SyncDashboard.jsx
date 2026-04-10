@@ -63,9 +63,14 @@ export default function SyncDashboard() {
 
   const handleRunNow = async () => {
     setSyncing(true);
-    await syncAllShufersalPrices({ batch_size: 2 });
+    try {
+      await syncAllShufersalPrices({ batch_size: 1 });
+    } catch (e) {
+      // הפונקציה עשויה לרוץ בשרת גם אם החיבור נסגר
+      console.warn('Sync may still be running server-side:', e.message);
+    }
     setSyncing(false);
-    load();
+    setTimeout(() => load(), 3000);
   };
 
   if (loading) return (
