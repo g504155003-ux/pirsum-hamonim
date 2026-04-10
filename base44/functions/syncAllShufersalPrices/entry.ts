@@ -14,8 +14,8 @@ const PRICE_BATCH = 20;
 const UPDATE_BATCH = 5;
 const SLEEP_BETWEEN_BATCHES = 2000;
 const SLEEP_BETWEEN_BRANCHES = 500;
-const BATCH_SIZE = 1; // סניפים לעיבוד בכל ריצה — נמוך כדי לא לחצות timeout ולא לפגוע ב-rate limit
-const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
+const BATCH_SIZE = 1;
+const CURSOR_KEY = 'shufersal_sync_cursor';
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -164,31 +164,11 @@ async function clearCursor(base44) {
 // ---------------------
 
 Deno.serve(async (req) => {
-  // קוראים את ה-body ראשון, לפני שיוצרים בקשה חדשה
   const bodyText = await req.text().catch(() => '{}');
   let body = {};
   try { body = JSON.parse(bodyText || '{}'); } catch (_) {}
 
-  // בונים headers חדשים לגמרי — מעבירים רק headers של auth/token
-  // ומגדירים host קשיח כדי למנוע ENOTFOUND
-  const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
-  const cleanHeaders = new Headers();
-  for (const [key, val] of req.headers.entries()) {
-    const k = key.toLowerCase();
-    if (k.includes('token') || k.includes('auth') || k.includes('service') || k.includes('base44')) {
-      cleanHeaders.set(key, val);
-    }
-  }
-  cleanHeaders.set('host', APP_HOST);
-  cleanHeaders.set('x-forwarded-host', APP_HOST);
-  cleanHeaders.set('content-type', 'application/json');
-
-  const fixedReq = new Request(`https://${APP_HOST}/`, {
-    method: req.method,
-    headers: cleanHeaders,
-    body: bodyText || null,
-  });
-  const base44 = createClientFromRequest(fixedReq);
+  const base44 = createClientFromRequest(req);
 
   try {
     const { force_full = false, reset_cursor = false, batch_size = body.batch_size ?? BATCH_SIZE } = body;
@@ -196,6 +176,7 @@ Deno.serve(async (req) => {
     if (reset_cursor) {
       await clearCursor(base44);
       console.log('Cursor reset.');
+      if (batch_size === 0) return Response.json({ success: true, message: 'Cursor reset' });
     }
 
     // שליפת כל הסניפים
@@ -205,7 +186,7 @@ Deno.serve(async (req) => {
       )
     );
 
-    // קריאת cursor (branch_id שממנו להמשיך)
+    // קריאת cursor
     const cursor = reset_cursor ? null : await getCursor(base44);
 
     // מצא את נקודת ההתחלה
@@ -240,7 +221,7 @@ Deno.serve(async (req) => {
       if (i < toProcess.length - 1) await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    // עדכן cursor: אם זה הבאץ' האחרון — אפס. אחרת — שמור את הסניף הבא
+    // עדכן cursor
     if (isLastBatch || toProcess.length === 0) {
       await clearCursor(base44);
       summary.cycle_complete = true;
