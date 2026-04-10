@@ -1,6 +1,5 @@
 /**
- * shufersalPriceSync — fresh deploy, no isolate cache
- * Uses createClient with hardcoded apiUrl to bypass truncated host header from EventBridge
+ * shufersalPriceSync — with lock + file size guard
  */
 import { createClient } from 'npm:@base44/sdk@0.8.23';
 
@@ -12,6 +11,9 @@ const SLEEP_BETWEEN_BATCHES = 2000;
 const SLEEP_BETWEEN_BRANCHES = 500;
 const DEFAULT_BATCH_SIZE = 1;
 const CURSOR_KEY = 'shufersal_sync_cursor';
+const LOCK_KEY = 'shufersal_sync_lock';
+const LOCK_TTL_MS = 4 * 60 * 1000; // 4 minutes
+const MAX_COMPRESSED_BYTES = 4 * 1024 * 1024; // 4MB max compressed file
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -39,6 +41,32 @@ async function withRetry(fn, retries = 3, base = 3000) {
   }
 }
 
+// --- Lock helpers ---
+async function acquireLock(base44) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: LOCK_KEY });
+  if (rows?.length > 0) {
+    const lockTime = rows[0].value ? new Date(rows[0].value).getTime() : 0;
+    const age = Date.now() - lockTime;
+    if (age < LOCK_TTL_MS) {
+      console.log(`🔒 Lock active (age=${Math.round(age / 1000)}s) — skipping run`);
+      return false; // locked
+    }
+    // stale lock — overwrite
+    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: new Date().toISOString() });
+  } else {
+    await base44.asServiceRole.entities.SystemSetting.create({ key: LOCK_KEY, value: new Date().toISOString() });
+  }
+  return true;
+}
+
+async function releaseLock(base44) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: LOCK_KEY });
+  if (rows?.length > 0) {
+    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: null });
+  }
+}
+// --------------------
+
 async function fetchLatestFilesForBranch(branchId) {
   const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
@@ -62,14 +90,34 @@ async function fetchLatestFilesForBranch(branchId) {
 async function downloadAndDecompress(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+
+  // Check content-length before buffering
+  const contentLength = parseInt(res.headers.get('content-length') || '0', 10);
+  if (contentLength > MAX_COMPRESSED_BYTES) {
+    throw new Error(`FILE_TOO_LARGE: ${Math.round(contentLength / 1024)}KB compressed — skipping`);
+  }
+
   const buf = await res.arrayBuffer();
+
+  // Double-check actual size
+  if (buf.byteLength > MAX_COMPRESSED_BYTES) {
+    throw new Error(`FILE_TOO_LARGE: ${Math.round(buf.byteLength / 1024)}KB — skipping`);
+  }
+
   const ds = new DecompressionStream('gzip');
-  const w = ds.writable.getWriter(); const r = ds.readable.getReader();
-  w.write(new Uint8Array(buf)); w.close();
+  const w = ds.writable.getWriter();
+  const r = ds.readable.getReader();
+  w.write(new Uint8Array(buf));
+  w.close();
   const chunks = [];
-  while (true) { const { done, value } = await r.read(); if (done) break; chunks.push(value); }
+  while (true) {
+    const { done, value } = await r.read();
+    if (done) break;
+    chunks.push(value);
+  }
   const out = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
-  let off = 0; for (const c of chunks) { out.set(c, off); off += c.length; }
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
   return new TextDecoder('utf-8').decode(out);
 }
 
@@ -91,13 +139,28 @@ function parsePriceXml(xml) {
 async function syncBranch(base44, branch, syncType) {
   const branchId = branch.branch_id;
   const files = await fetchLatestFilesForBranch(branchId);
-  const fileInfo = files[syncType] || files.pricefull || files.price;
+
+  // For incremental sync, prefer Price file; fallback to PriceFull only if no Price file
+  const fileInfo = syncType === 'pricefull'
+    ? (files.pricefull || files.price)
+    : (files.price || files.pricefull);
+
   if (!fileInfo) return { status: 'no_file' };
 
-  const lastFile = syncType === 'pricefull' ? branch.last_full_sync_file : branch.last_price_file;
+  const lastFile = (fileInfo === files.pricefull) ? branch.last_full_sync_file : branch.last_price_file;
   if (lastFile && lastFile === fileInfo.fileName) return { status: 'skipped' };
 
-  const xml = await downloadAndDecompress(fileInfo.url);
+  let xml;
+  try {
+    xml = await downloadAndDecompress(fileInfo.url);
+  } catch (err) {
+    if (err.message.startsWith('FILE_TOO_LARGE')) {
+      console.log(`  ⚠️ ${err.message}`);
+      return { status: 'too_large', file: fileInfo.fileName };
+    }
+    throw err;
+  }
+
   const items = parsePriceXml(xml);
   if (!items.length) return { status: 'empty' };
 
@@ -126,13 +189,15 @@ async function syncBranch(base44, branch, syncType) {
     await sleep(SLEEP_BETWEEN_BATCHES);
   }
 
+  const isFull = fileInfo === files.pricefull;
   const branchUpdate = { last_price_update: now, last_price_file: fileInfo.fileName, product_count: items.length };
-  if (syncType === 'pricefull') { branchUpdate.last_full_sync = now; branchUpdate.last_full_sync_file = fileInfo.fileName; }
+  if (isFull) { branchUpdate.last_full_sync = now; branchUpdate.last_full_sync_file = fileInfo.fileName; }
   await withRetry(() => base44.asServiceRole.entities.GroceryBranch.update(branch.id, branchUpdate));
 
   return { status: 'ok', file: fileInfo.fileName, created: toCreate.length, updated: toUpdate.length };
 }
 
+// --- Cursor helpers ---
 async function getCursor(base44) {
   const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: CURSOR_KEY });
   return rows?.length > 0 ? (rows[0].value || null) : null;
@@ -148,6 +213,7 @@ async function clearCursor(base44) {
   const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: CURSOR_KEY });
   if (rows?.length > 0) await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: null });
 }
+// ---------------------
 
 Deno.serve(async (req) => {
   const bodyText = await req.text().catch(() => '{}');
@@ -161,59 +227,76 @@ Deno.serve(async (req) => {
 
     if (reset_cursor) {
       await clearCursor(base44);
-      console.log('Cursor reset.');
+      await releaseLock(base44);
+      console.log('Cursor + lock reset.');
       if (batch_size === 0) return Response.json({ success: true, message: 'Cursor reset' });
     }
 
-    const allBranches = await withRetry(() =>
-      base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID, is_active: true }, 'branch_id', 1000)
-    );
-
-    const cursor = reset_cursor ? null : await getCursor(base44);
-    let startIdx = 0;
-    if (cursor) {
-      const idx = allBranches.findIndex(b => b.branch_id === cursor);
-      startIdx = idx >= 0 ? idx : 0;
+    // Acquire lock — skip if another instance is already running
+    const locked = await acquireLock(base44);
+    if (!locked) {
+      return Response.json({ success: true, skipped_reason: 'locked', message: 'Another run is in progress' });
     }
 
-    const toProcess = allBranches.slice(startIdx, startIdx + batch_size);
-    const isLastBatch = startIdx + batch_size >= allBranches.length;
+    try {
+      const allBranches = await withRetry(() =>
+        base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID, is_active: true }, 'branch_id', 1000)
+      );
 
-    console.log(`Batch: ${startIdx + 1}–${startIdx + toProcess.length} of ${allBranches.length} (cursor=${cursor || 'start'})`);
-
-    const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [], batch_start: startIdx + 1, batch_end: startIdx + toProcess.length, total_branches: allBranches.length };
-
-    for (let i = 0; i < toProcess.length; i++) {
-      const branch = toProcess[i];
-      console.log(`[${startIdx + i + 1}/${allBranches.length}] Branch ${branch.branch_id} - ${branch.name}`);
-      try {
-        const syncType = (force_full || !branch.last_full_sync) ? 'pricefull' : 'price';
-        const result = await syncBranch(base44, branch, syncType);
-        if (result.status === 'ok') { summary.success++; console.log(`  ✓ created=${result.created}, updated=${result.updated}`); }
-        else if (result.status === 'skipped') { summary.skipped++; console.log(`  → skipped`); }
-        else { summary.no_file++; console.log(`  → ${result.status}`); }
-      } catch (err) {
-        summary.failed++;
-        summary.errors.push({ branch_id: branch.branch_id, error: err.message });
-        console.error(`  ✗ ${err.message}`);
+      const cursor = reset_cursor ? null : await getCursor(base44);
+      let startIdx = 0;
+      if (cursor) {
+        const idx = allBranches.findIndex(b => b.branch_id === cursor);
+        startIdx = idx >= 0 ? idx : 0;
       }
-      if (i < toProcess.length - 1) await sleep(SLEEP_BETWEEN_BRANCHES);
-    }
 
-    if (isLastBatch || toProcess.length === 0) {
-      await clearCursor(base44);
-      summary.cycle_complete = true;
-    } else {
-      const nextBranch = allBranches[startIdx + batch_size];
-      await setCursor(base44, nextBranch.branch_id);
-      summary.next_cursor = nextBranch.branch_id;
-    }
+      const toProcess = allBranches.slice(startIdx, startIdx + batch_size);
+      const isLastBatch = startIdx + batch_size >= allBranches.length;
 
-    console.log(`Done: ${JSON.stringify(summary)}`);
-    return Response.json({ success: true, ...summary });
+      console.log(`Batch: ${startIdx + 1}–${startIdx + toProcess.length} of ${allBranches.length} (cursor=${cursor || 'start'})`);
+
+      const summary = { success: 0, skipped: 0, no_file: 0, too_large: 0, failed: 0, errors: [], batch_start: startIdx + 1, batch_end: startIdx + toProcess.length, total_branches: allBranches.length };
+
+      for (let i = 0; i < toProcess.length; i++) {
+        const branch = toProcess[i];
+        console.log(`[${startIdx + i + 1}/${allBranches.length}] Branch ${branch.branch_id} - ${branch.name}`);
+        try {
+          const syncType = (force_full || !branch.last_full_sync) ? 'pricefull' : 'price';
+          const result = await syncBranch(base44, branch, syncType);
+          if (result.status === 'ok') { summary.success++; console.log(`  ✓ created=${result.created}, updated=${result.updated}`); }
+          else if (result.status === 'skipped') { summary.skipped++; console.log(`  → skipped`); }
+          else if (result.status === 'too_large') { summary.too_large++; console.log(`  → too_large`); }
+          else { summary.no_file++; console.log(`  → ${result.status}`); }
+        } catch (err) {
+          summary.failed++;
+          summary.errors.push({ branch_id: branch.branch_id, error: err.message });
+          console.error(`  ✗ ${err.message}`);
+        }
+        if (i < toProcess.length - 1) await sleep(SLEEP_BETWEEN_BRANCHES);
+      }
+
+      if (isLastBatch || toProcess.length === 0) {
+        await clearCursor(base44);
+        summary.cycle_complete = true;
+        console.log('Full cycle complete — cursor reset.');
+      } else {
+        const nextBranch = allBranches[startIdx + batch_size];
+        await setCursor(base44, nextBranch.branch_id);
+        summary.next_cursor = nextBranch.branch_id;
+      }
+
+      console.log(`Done: ${JSON.stringify(summary)}`);
+      return Response.json({ success: true, ...summary });
+
+    } finally {
+      // Always release lock when done
+      await releaseLock(base44);
+    }
 
   } catch (error) {
     console.error('Error:', error.message);
+    // Try to release lock on unexpected error
+    try { await releaseLock(base44); } catch (_) {}
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
