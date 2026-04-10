@@ -19,7 +19,7 @@ const CURSOR_KEY = 'shufersal_sync_cursor'; // נשמר ב-SystemSetting
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 6, base = 5000) {
+async function withRetry(fn, retries = 3, base = 3000) {
   for (let i = 0; i < retries; i++) {
     try { return await fn(); } catch (err) {
       const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
@@ -164,19 +164,33 @@ async function clearCursor(base44) {
 // ---------------------
 
 Deno.serve(async (req) => {
-  const FIXED_URL = 'https://app--68bc9c6dd094981d49282e0d.base44.app/';
-  const fixedHeaders = new Headers(req.headers);
-  fixedHeaders.set('host', 'app--68bc9c6dd094981d49282e0d.base44.app');
-  fixedHeaders.set('x-forwarded-host', 'app--68bc9c6dd094981d49282e0d.base44.app');
-  const fixedReq = new Request(FIXED_URL, {
+  // קוראים את ה-body ראשון, לפני שיוצרים בקשה חדשה
+  const bodyText = await req.text().catch(() => '{}');
+  let body = {};
+  try { body = JSON.parse(bodyText || '{}'); } catch (_) {}
+
+  // בונים headers חדשים לגמרי — מעבירים רק headers של auth/token
+  // ומגדירים host קשיח כדי למנוע ENOTFOUND
+  const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
+  const cleanHeaders = new Headers();
+  for (const [key, val] of req.headers.entries()) {
+    const k = key.toLowerCase();
+    if (k.includes('token') || k.includes('auth') || k.includes('service') || k.includes('base44')) {
+      cleanHeaders.set(key, val);
+    }
+  }
+  cleanHeaders.set('host', APP_HOST);
+  cleanHeaders.set('x-forwarded-host', APP_HOST);
+  cleanHeaders.set('content-type', 'application/json');
+
+  const fixedReq = new Request(`https://${APP_HOST}/`, {
     method: req.method,
-    headers: fixedHeaders,
-    body: req.body,
+    headers: cleanHeaders,
+    body: bodyText || null,
   });
   const base44 = createClientFromRequest(fixedReq);
 
   try {
-    const body = await req.json().catch(() => ({}));
     const { force_full = false, reset_cursor = false, batch_size = body.batch_size ?? BATCH_SIZE } = body;
 
     if (reset_cursor) {
