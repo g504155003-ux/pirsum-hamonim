@@ -6,7 +6,7 @@
  *
  * payload: { limit?: number, force_full?: boolean, reset_cursor?: boolean }
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClient } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -168,23 +168,17 @@ Deno.serve(async (req) => {
   let body = {};
   try { body = JSON.parse(bodyText || '{}'); } catch (_) {}
 
-  // Fix truncated host header + api-url that occur in scheduled automations
-  // Automation sends host like "-49282e0d.base44.app" and base44-api-url pointing there
-  // We override both using base44-app-id (always correct) and hardcoded app.base44.com
-  const appId = req.headers.get('base44-app-id') || Deno.env.get('BASE44_APP_ID');
-  const correctHost = `app--${appId}.base44.app`;
-  const fixedHeaders = new Headers(req.headers);
-  fixedHeaders.set('host', correctHost);
-  fixedHeaders.set('x-forwarded-host', correctHost);
-  fixedHeaders.set('base44-api-url', 'https://app.base44.com');
-  const fixedReq = new Request(`https://${correctHost}/`, {
-    method: 'POST',
-    headers: fixedHeaders,
-    body: bodyText,
+  // Build client manually — avoids createClientFromRequest parsing the truncated
+  // host header sent by EventBridge automations ("-49282e0d.base44.app")
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceAuthHeader = req.headers.get('base44-service-authorization') || '';
+  const serviceToken = serviceAuthHeader.replace('Bearer ', '').trim();
+  console.log(`appId=${appId}, hasServiceToken=${!!serviceToken}`);
+  const base44 = createClient({
+    appId,
+    apiUrl: 'https://app.base44.com',
+    ...(serviceToken ? { serviceToken } : {}),
   });
-  const base44 = createClientFromRequest(fixedReq);
-  console.log(`host fixed: ${correctHost}`);
-  console.log(`base44-api-url forced: https://app.base44.com`);
 
   try {
     const { force_full = false, reset_cursor = false, batch_size = body.batch_size ?? BATCH_SIZE } = body;
