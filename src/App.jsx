@@ -6,6 +6,7 @@ import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import AllReviews from './pages/AllReviews';
+import SyncDashboard from './pages/SyncDashboard';
 import SearchConsole from './pages/SearchConsole';
 import PriceComparison from './pages/PriceComparison';
 import Alephon from './pages/Alephon';
@@ -70,6 +71,7 @@ const AuthenticatedApp = () => {
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
+      <Route path="/SyncDashboard" element={<SyncDashboard />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

@@ -131,7 +131,7 @@ async function syncBranch(base44, branch, syncType) {
     await sleep(SLEEP_BETWEEN_BATCHES);
   }
 
-  const branchUpdate = { last_price_update: now, last_price_file: fileInfo.fileName };
+  const branchUpdate = { last_price_update: now, last_price_file: fileInfo.fileName, product_count: items.length };
   if (syncType === 'pricefull') { branchUpdate.last_full_sync = now; branchUpdate.last_full_sync_file = fileInfo.fileName; }
   await withRetry(() => base44.asServiceRole.entities.GroceryBranch.update(branch.id, branchUpdate));
 

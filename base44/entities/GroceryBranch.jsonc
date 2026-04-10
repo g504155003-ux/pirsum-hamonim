@@ -46,6 +46,11 @@
       "type": "boolean",
       "default": true
     },
+    "product_count": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd \u05e9\u05e1\u05d5\u05e0\u05db\u05e8\u05e0\u05d5 \u05dc\u05e1\u05e0\u05d9\u05e3"
+    },
     "last_price_update": {
       "type": "string",
       "format": "date-time",
