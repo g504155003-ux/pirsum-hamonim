@@ -13,7 +13,7 @@ const DEFAULT_BATCH_SIZE = 1;
 const CURSOR_KEY = 'shufersal_sync_cursor';
 const LOCK_KEY = 'shufersal_sync_lock';
 const LOCK_TTL_MS = 4 * 60 * 1000; // 4 minutes
-const MAX_COMPRESSED_BYTES = 4 * 1024 * 1024; // 4MB max compressed file
+// Removed MAX_COMPRESSED_BYTES limit — we now stream-parse instead
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -87,54 +87,62 @@ async function fetchLatestFilesForBranch(branchId) {
   return out;
 }
 
-async function downloadAndDecompress(url) {
+// Stream-parse XML items from a gzipped URL — never loads full file into memory
+async function streamParseItems(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`Download failed: ${res.status}`);
 
-  // Check content-length before buffering
-  const contentLength = parseInt(res.headers.get('content-length') || '0', 10);
-  if (contentLength > MAX_COMPRESSED_BYTES) {
-    throw new Error(`FILE_TOO_LARGE: ${Math.round(contentLength / 1024)}KB compressed — skipping`);
-  }
-
-  const buf = await res.arrayBuffer();
-
-  // Double-check actual size
-  if (buf.byteLength > MAX_COMPRESSED_BYTES) {
-    throw new Error(`FILE_TOO_LARGE: ${Math.round(buf.byteLength / 1024)}KB — skipping`);
-  }
-
   const ds = new DecompressionStream('gzip');
-  const w = ds.writable.getWriter();
-  const r = ds.readable.getReader();
-  w.write(new Uint8Array(buf));
-  w.close();
-  const chunks = [];
-  while (true) {
-    const { done, value } = await r.read();
-    if (done) break;
-    chunks.push(value);
-  }
-  const out = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
-  let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.length; }
-  return new TextDecoder('utf-8').decode(out);
-}
+  res.body.pipeTo(ds.writable).catch(() => {}); // pipe, ignore close errors
+  const reader = ds.readable.getReader();
+  const decoder = new TextDecoder('utf-8');
 
-function parsePriceXml(xml) {
   const items = [];
-  const re = /<Item>([\s\S]*?)<\/Item>/gi;
-  let m;
-  while ((m = re.exec(xml)) !== null) {
-    const b = m[1];
-    const get = (t) => { const x = b.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i')); return x ? x[1].trim() : null; };
-    const barcode = get('ItemCode') || get('Barcode');
-    const price = parseFloat(get('ItemPrice') || '0');
-    if (!barcode || !price) continue;
-    items.push({ barcode, price, name: get('ItemName'), unit_price: parseFloat(get('UnitOfMeasurePrice') || '0') || null });
+  let buffer = '';
+  const getTag = (block, t) => { const x = block.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i')); return x ? x[1].trim() : null; };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    // Extract complete <Item>...</Item> blocks from buffer
+    let start;
+    while ((start = buffer.indexOf('<Item>')) !== -1) {
+      const end = buffer.indexOf('</Item>', start);
+      if (end === -1) break; // incomplete — wait for more data
+      const block = buffer.slice(start + 6, end);
+      buffer = buffer.slice(end + 7);
+
+      const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
+      const price = parseFloat(getTag(block, 'ItemPrice') || '0');
+      if (!barcode || !price) continue;
+      items.push({ barcode, price, name: getTag(block, 'ItemName'), unit_price: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null });
+    }
+
+    // Keep buffer small — only retain the last partial item
+    if (buffer.length > 200000 && buffer.indexOf('<Item>') === -1) buffer = '';
   }
+  // Flush decoder
+  buffer += decoder.decode();
+  // Final pass on remaining buffer
+  let start;
+  while ((start = buffer.indexOf('<Item>')) !== -1) {
+    const end = buffer.indexOf('</Item>', start);
+    if (end === -1) break;
+    const block = buffer.slice(start + 6, end);
+    buffer = buffer.slice(end + 7);
+    const getT = (b, t) => { const x = b.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i')); return x ? x[1].trim() : null; };
+    const barcode = getT(block, 'ItemCode') || getT(block, 'Barcode');
+    const price = parseFloat(getT(block, 'ItemPrice') || '0');
+    if (barcode && price) items.push({ barcode, price, name: getT(block, 'ItemName'), unit_price: parseFloat(getT(block, 'UnitOfMeasurePrice') || '0') || null });
+  }
+
   return items;
 }
+
+// Kept for reference — no longer used (replaced by streamParseItems)
+// function parsePriceXml(xml) { ... }
 
 async function syncBranch(base44, branch, syncType) {
   const branchId = branch.branch_id;
@@ -150,18 +158,7 @@ async function syncBranch(base44, branch, syncType) {
   const lastFile = (fileInfo === files.pricefull) ? branch.last_full_sync_file : branch.last_price_file;
   if (lastFile && lastFile === fileInfo.fileName) return { status: 'skipped' };
 
-  let xml;
-  try {
-    xml = await downloadAndDecompress(fileInfo.url);
-  } catch (err) {
-    if (err.message.startsWith('FILE_TOO_LARGE')) {
-      console.log(`  ⚠️ ${err.message}`);
-      return { status: 'too_large', file: fileInfo.fileName };
-    }
-    throw err;
-  }
-
-  const items = parsePriceXml(xml);
+  const items = await streamParseItems(fileInfo.url);
   if (!items.length) return { status: 'empty' };
 
   const existing = await withRetry(() =>
@@ -255,7 +252,7 @@ Deno.serve(async (req) => {
 
       console.log(`Batch: ${startIdx + 1}–${startIdx + toProcess.length} of ${allBranches.length} (cursor=${cursor || 'start'})`);
 
-      const summary = { success: 0, skipped: 0, no_file: 0, too_large: 0, failed: 0, errors: [], batch_start: startIdx + 1, batch_end: startIdx + toProcess.length, total_branches: allBranches.length };
+      const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [], batch_start: startIdx + 1, batch_end: startIdx + toProcess.length, total_branches: allBranches.length };
 
       for (let i = 0; i < toProcess.length; i++) {
         const branch = toProcess[i];
@@ -265,7 +262,7 @@ Deno.serve(async (req) => {
           const result = await syncBranch(base44, branch, syncType);
           if (result.status === 'ok') { summary.success++; console.log(`  ✓ created=${result.created}, updated=${result.updated}`); }
           else if (result.status === 'skipped') { summary.skipped++; console.log(`  → skipped`); }
-          else if (result.status === 'too_large') { summary.too_large++; console.log(`  → too_large`); }
+
           else { summary.no_file++; console.log(`  → ${result.status}`); }
         } catch (err) {
           summary.failed++;
