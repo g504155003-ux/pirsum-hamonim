@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getSyncDashboardData } from "@/functions/getSyncDashboardData";
+import { recalcProductCounts } from "@/functions/recalcProductCounts";
 import { syncAllShufersalPrices } from "@/functions/syncAllShufersalPrices";
 import { base44 } from "@/api/base44Client";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,7 @@ export default function SyncDashboard() {
   const [sortBy, setSortBy] = useState("branch_id");
   const [syncing, setSyncing] = useState(false);
   const [resetMsg, setResetMsg] = useState(null);
+  const [recalcMsg, setRecalcMsg] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -46,6 +48,16 @@ export default function SyncDashboard() {
     setResetMsg("Cursor אופס בהצלחה");
     setSyncing(false);
     setTimeout(() => setResetMsg(null), 3000);
+    load();
+  };
+
+  const handleRecalc = async () => {
+    setSyncing(true);
+    setRecalcMsg("מחשב מחדש... זה עשוי לקחת כמה דקות");
+    const res = await recalcProductCounts({});
+    setRecalcMsg(`עודכנו ${res?.data?.updated || 0} סניפים מתוך ${res?.data?.total_branches || 0}`);
+    setSyncing(false);
+    setTimeout(() => setRecalcMsg(null), 6000);
     load();
   };
 
@@ -99,6 +111,9 @@ export default function SyncDashboard() {
               <RefreshCw className={`w-4 h-4 ml-1 ${loading ? "animate-spin" : ""}`} />
               רענן
             </Button>
+            <Button variant="outline" size="sm" onClick={handleRecalc} disabled={syncing}>
+              חשב מחדש מוצרים
+            </Button>
             <Button variant="outline" size="sm" onClick={handleResetCursor} disabled={syncing}>
               אפס Cursor
             </Button>
@@ -110,6 +125,7 @@ export default function SyncDashboard() {
         </div>
 
         {resetMsg && <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm">{resetMsg}</div>}
+        {recalcMsg && <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm">{recalcMsg}</div>}
 
         {/* KPIs */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
