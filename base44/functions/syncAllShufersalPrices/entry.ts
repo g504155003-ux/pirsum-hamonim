@@ -164,12 +164,11 @@ async function clearCursor(base44) {
 // ---------------------
 
 Deno.serve(async (req) => {
-  // Fix: When running as a scheduled automation, the URL may contain an invalid
-  // internal hostname. Always use a fixed correct URL for the SDK client.
-  const correctUrl = 'https://app--68bc9c6dd094981d49282e0d.base44.app/';
+  const FIXED_URL = 'https://app--68bc9c6dd094981d49282e0d.base44.app/';
   const fixedHeaders = new Headers(req.headers);
   fixedHeaders.set('host', 'app--68bc9c6dd094981d49282e0d.base44.app');
-  const fixedReq = new Request(correctUrl, {
+  fixedHeaders.set('x-forwarded-host', 'app--68bc9c6dd094981d49282e0d.base44.app');
+  const fixedReq = new Request(FIXED_URL, {
     method: req.method,
     headers: fixedHeaders,
     body: req.body,
@@ -177,7 +176,8 @@ Deno.serve(async (req) => {
   const base44 = createClientFromRequest(fixedReq);
 
   try {
-    const { force_full = false, reset_cursor = false, batch_size = BATCH_SIZE } = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({}));
+    const { force_full = false, reset_cursor = false, batch_size = body.batch_size ?? BATCH_SIZE } = body;
 
     if (reset_cursor) {
       await clearCursor(base44);
