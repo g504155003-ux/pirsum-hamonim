@@ -21,7 +21,7 @@ function buildPlans(monthlyPrice) {
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
-    const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[0]);
+    const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingPrice, setIsLoadingPrice] = useState(true);
     const [error, setError] = useState('');
@@ -61,7 +61,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 const newPlans = buildPlans(price);
                 setMonthlyPrice(price);
                 setPlans(newPlans);
-                setSelectedPlan(newPlans[0]);
+                setSelectedPlan(newPlans[3]);
             } catch (e) {
                 console.error('Failed to load price:', e);
             } finally {
