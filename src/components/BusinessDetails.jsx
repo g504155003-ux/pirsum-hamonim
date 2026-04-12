@@ -485,19 +485,23 @@ export default function BusinessDetails({ business, onBack }) {
                     {/* Stats Icons - Center */}
                     <TooltipProvider>
                         <div className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
-                            {business.total_recipients_sent > 0 && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-teal-400 text-sm font-bold border border-slate-700 cursor-help">
-                                            <Send className="w-3.5 h-3.5 fill-teal-400" />
-                                            <span>{business.total_recipients_sent}</span>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>סך מיילים פרסומיים והמלצות שנשלחו</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            )}
+                            {(() => {
+                                const premiumBonus = (business.payment_plan === 'premium' && business.payment_status === 'paid') ? (business.payment_months || 0) * 14 : 0;
+                                const totalScore = premiumBonus + (business.total_recipients_sent || 0);
+                                return totalScore > 0 ? (
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-teal-400 text-sm font-bold border border-slate-700 cursor-help">
+                                                <Send className="w-3.5 h-3.5 fill-teal-400" />
+                                                <span>{totalScore}</span>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>ציון פרסום כולל{premiumBonus > 0 ? ` (כולל ${premiumBonus} נקודות פרמיום)` : ''}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                ) : null;
+                            })()}
                             {business.view_count > 0 && (
                                 <Tooltip>
                                     <TooltipTrigger asChild>
