@@ -1,32 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
-
-const CONNECTOR_ID = '69db99c0c85742b338b6e259';
-
-function buildMimeMessage({ from, to, subject, htmlBody, replyTo }) {
-    const boundary = `boundary_${Date.now()}`;
-    const lines = [
-        `From: ${from}`,
-        `To: ${to}`,
-        `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
-        `MIME-Version: 1.0`,
-        `Content-Type: multipart/alternative; boundary="${boundary}"`,
-        replyTo ? `Reply-To: ${replyTo}` : null,
-        '',
-        `--${boundary}`,
-        `Content-Type: text/html; charset=UTF-8`,
-        `Content-Transfer-Encoding: base64`,
-        '',
-        btoa(unescape(encodeURIComponent(htmlBody))),
-        '',
-        `--${boundary}--`
-    ].filter(l => l !== null);
-
-    const raw = lines.join('\r\n');
-    return btoa(unescape(encodeURIComponent(raw)))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-}
+import { createMimeMessage } from 'npm:mimetext@3.0.19';
 
 Deno.serve(async (req) => {
     try {
@@ -46,17 +19,20 @@ Deno.serve(async (req) => {
             return Response.json({ success: false, status: 'unsubscribed', messageId: null, to });
         }
 
-        const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
+        const { accessToken } = await base44.asServiceRole.connectors.getConnection('gmail');
 
-        const fromAddress = from_name ? `${from_name} <${user.email}>` : user.email;
+        // Build MIME message using mimetext (handles RFC 2047 encoding for Hebrew/emoji subjects)
+        const msg = createMimeMessage();
+        msg.setSender({ name: from_name || 'פרסום המונים', addr: user.email });
+        msg.setRecipient(to);
+        msg.setSubject(subject);
+        msg.setHeader('Reply-To', reply_to || user.email);
+        msg.addMessage({ contentType: 'text/html', data: html });
 
-        const rawMessage = buildMimeMessage({
-            from: fromAddress,
-            to,
-            subject,
-            htmlBody: html,
-            replyTo: reply_to || user.email
-        });
+        const rawMessage = btoa(msg.asRaw())
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, '');
 
         const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
             method: 'POST',
