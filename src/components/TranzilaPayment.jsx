@@ -19,8 +19,7 @@ function buildPlans(monthlyPrice) {
 }
 
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
-    // שמור סטטוס ראשוני בref יציב — לא לבלבל עם תשלום קודם שכבר שולם
-    const initialPaymentStatusRef = React.useRef(business?.payment_status);
+    const paymentSessionStartRef = React.useRef(null); // נקבע בעת initPayment — לזיהוי תשלום חדש
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
     const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
@@ -34,7 +33,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const paymentConfirmedRef = useRef(false);
     const pollingRef = useRef(null);
 
-    // polling — כל 4 שניות בדוק אם ה-DB מוצג paid (עדכן ע"י ה-wizard לאחר לחיצת כפתור, או ע"י postMessage)
+    // polling — כל 4 שניות בדוק אם הגיע תשלום חדש מאז תחילת הסשן
     useEffect(() => {
         if (!handshakeData || paymentSuccess || !business?.id) return;
 
@@ -42,11 +41,14 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             if (paymentConfirmedRef.current) return;
             try {
                 const updated = await base44.entities.Business.get(business.id);
-                if (updated?.payment_status === 'paid' && initialPaymentStatusRef.current !== 'paid') {
+                const isNewPayment = updated?.payment_status === 'paid' &&
+                    updated?.payment_date &&
+                    paymentSessionStartRef.current &&
+                    new Date(updated.payment_date) > paymentSessionStartRef.current;
+                if (isNewPayment) {
                     paymentConfirmedRef.current = true;
                     clearInterval(pollingRef.current);
                     setPaymentSuccess(true);
-                    await handlePaymentConfirmed(updated.payment_months, updated.payment_amount);
                 }
             } catch (e) { /* שקט */ }
         }, 4000);
@@ -87,25 +89,20 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
             const data = typeof event.data === 'string' ? (() => { try { return JSON.parse(event.data); } catch { return {}; } })() : event.data;
 
-            const isSuccess = data.Response === '000' || data.Response === 0 ||
-                data.success === true || data.tranmode === 'A' ||
-                data.status === 'success' || data.approved === true;
+            // זיהוי תשלום מוצלח — חייב להכיל Response=000 וגם ConfirmationCode (או TranzilaTK)
+            const hasConfirmation = data.ConfirmationCode || data.confirmationcode || data.TranzilaTK || data.tranzilaTK;
+            const isSuccess = (data.Response === '000' || data.Response === '0' || data.Response === 0) && hasConfirmation;
 
             if (isSuccess) {
-                // תשלום הצליח — עדכן DB אוטומטית
                 if (paymentConfirmedRef.current || !handshakeData) return;
                 paymentConfirmedRef.current = true;
                 clearInterval(pollingRef.current);
                 await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
                 setPaymentSuccess(true);
-                await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
                 return;
             }
 
-            // כל הודעה אחרת מטרנזילה (שינוי גודל, שינוי מסך וכו') — הצג כפתור אישור
-            if (event.origin && (event.origin.includes('tranzila') || event.origin.includes('direct.tranzila'))) {
-                setShowConfirmButton(true);
-            }
+            // הודעת Tranzila שאינה אישור תשלום — לא עושים כלום, הפולינג ידאג לזה
         };
         window.addEventListener('message', handleMessage);
         return () => window.removeEventListener('message', handleMessage);
@@ -120,6 +117,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
         setIsLoading(true);
         setError('');
         setHandshakeData(null);
+        paymentSessionStartRef.current = new Date(); // שמור זמן תחילת הסשן
 
         try {
             const result = await tranzilaCreateHandshake({ sum: plan.price });
