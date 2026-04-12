@@ -1212,7 +1212,7 @@ export default function AdminPage() {
                     </div>
 
                     <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
-                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (רק ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
+                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (רק ב -  ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                         <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
                     </div>
 
