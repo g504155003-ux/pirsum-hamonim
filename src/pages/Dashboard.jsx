@@ -40,9 +40,9 @@ const StatusBadge = ({ business }) => {
         
         if (currentCredits >= 7) {
             return (
-                <div className="flex items-center gap-2 text-blue-600 border border-blue-200 px-3 py-1 rounded-full text-sm">
-                    <span className="w-2 h-2 bg-blue-600 rounded-full animate-pulse"></span>
-                    ממתין לאישור מנהל
+                <div className="flex items-center gap-2 bg-blue-600 text-white border border-blue-700 px-4 py-1.5 rounded-full text-sm font-bold shadow-md shadow-blue-300">
+                    <span className="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+                    ⏳ ממתין לאישור מנהל
                 </div>
             );
         }
