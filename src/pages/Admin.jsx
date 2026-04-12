@@ -1198,39 +1198,27 @@ export default function AdminPage() {
             const w1Res = await sendEmailViaResend({
                 to: business.created_by,
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #f59e0b;">⏰ תזכורת חשובה - הפרסום שלך מסתיים בקרוב</h2>
-                    <p>שלום,</p>
-                    <p>חודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב ב"פרסום המונים".</p>
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                    <h2 style="color: #f59e0b;">⏰ תזכורת: נשארו ${daysRemaining} ימים בלבד!</h2>
+                    <p>שלום,<br>חודש הפרסום של <strong>"${business.name}"</strong> עומד להסתיים בקרוב.</p>
 
-                    <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #92400e; margin-top: 0; font-size: 22px;">נשארו רק ${daysRemaining} ימים!</h3>
-                        <p style="color: #78350f; margin: 0;">אם לא תפעל עד אז - העסק שלך יוסר מהאתר ולא יהיה גלוי ללקוחות.</p>
+                    ${viewCount > 0 ? `<div style="background:#e0e7ff;border:2px solid #6366f1;border-radius:12px;padding:16px;margin:20px 0;text-align:center;"><strong style="color:#312e81;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</strong><p style="color:#4338ca;margin:4px 0 0;">חבל לאבד את החשיפה הזו.</p></div>` : ''}
+
+                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">יש לך 2 דרכים להמשיך:</p>
+
+                    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:18px;margin-bottom:14px;">
+                        <h3 style="color:#15803d;margin:0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
+                        <p style="margin:0;font-size:14px;color:#166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — וחודש פרסום נוסף מתווסף אוטומטית.</p>
                     </div>
 
-                    ${viewCount > 0 ? `
-                    <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</h3>
-                        <p style="color: #4338ca; margin: 0;">חבל לאבד את החשיפה הזו - לקוחות פוטנציאליים עוברים כל יום דרך האתר.</p>
-                    </div>
-                    ` : ''}
-
-                    <h3 style="color: #0d9488;">מה צריך לעשות?</h3>
-                    <p>כדי לשמור על הפרסום שלך פעיל לחודש נוסף:</p>
-                    <ol style="font-size: 16px; line-height: 2.2; color: #334155;">
-                        <li>היכנס ללוח הבקרה שלך</li>
-                        <li>שלח מייל פרסומי ל-7 אנשי קשר (חברים, משפחה, קולגות - כל אחד שיכול להיות מעוניין בשירותים שלך)</li>
-                        <li>זהו! העסק שלך יישאר פעיל ל-30 יום נוספים 🎉</li>
-                    </ol>
-
-                    <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(13,148,136,0.3);">
-                            שלח פרסום עכשיו ›
-                        </a>
+                    <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
+                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumMonthlyPrice} ₪/חודש)</h3>
+                        <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
                     </div>
 
-                    <p style="font-size: 14px; color: #64748b;">💡 <strong>טיפ:</strong> תוכל לשלוח גם יותר מ-7 נמענים - כל 7 נוספים שומרים לך עוד חודש קדימה.</p>
-
+                    <div style="text-align:center;margin:28px 0;">
+                        <a href="${window.location.origin}${createPageUrl('Dashboard')}" style="background:#f59e0b;color:white;padding:14px 36px;text-decoration:none;border-radius:12px;display:inline-block;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(245,158,11,0.3);">לבחירת אפשרות המשך ←</a>
+                    </div>
                     <p>תודה שאתה חלק מקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
                 </div>`,
                 from_name: 'פרסום המונים - התראה אוטומטית'
@@ -1249,43 +1237,30 @@ export default function AdminPage() {
     const handleSendWarning2 = async (business) => {
         try {
             const viewCount = business.view_count || 0;
-
             const w2Res = await sendEmailViaResend({
                 to: business.created_by,
                 subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #dc2626;">🚨 העסק שלך כבר לא מופיע באתר</h2>
-                    <p>שלום,</p>
-                    <p>חודש הפרסום של העסק שלך <strong>"${business.name}"</strong> הסתיים, והעסק הוסר זמנית מהאתר "פרסום המונים".</p>
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                    <h2 style="color: #dc2626;">🛑 הפרסום של "${business.name}" הסתיים</h2>
+                    <p>שלום,<br>לצערנו, תקופת הפרסום של העסק שלך פגה — ולקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
 
-                    <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #991b1b; margin-top: 0; font-size: 20px;">העסק אינו גלוי כעת ללקוחות</h3>
-                        <p style="color: #7f1d1d; margin: 0;">לקוחות שמחפשים את השירותים שלך לא יוכלו למצוא אותך.</p>
+                    ${viewCount > 0 ? `<div style="background:#e0e7ff;border:2px solid #6366f1;border-radius:12px;padding:16px;margin:20px 0;text-align:center;"><strong style="color:#312e81;">👀 העסק שלך צבר ${viewCount} צפיות!</strong><p style="color:#4338ca;margin:4px 0 0;">השקעת את הזמן לבנות נוכחות — חבל לאבד את כל החשיפה הזו.</p></div>` : ''}
+
+                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">הטמינה בפני — 2 דרכים לחזור לאוויר:</p>
+
+                    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:18px;margin-bottom:14px;">
+                        <h3 style="color:#15803d;margin:0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
+                        <p style="margin:0;font-size:14px;color:#166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — ו-30 ימי פרסום יתווספו אוטומטית מיד לאחר אישור.</p>
                     </div>
 
-                    ${viewCount > 0 ? `
-                    <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                        <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך צבר ${viewCount} צפיות!</h3>
-                        <p style="color: #4338ca; margin: 0;">השקעת את הזמן לבנות נוכחות - חבל לאבד את כל החשיפה הזו.</p>
-                    </div>
-                    ` : ''}
-
-                    <h3 style="color: #0d9488;">איך מחזירים את העסק לאתר?</h3>
-                    <p>הפתרון פשוט ומהיר - רק 3 צעדים:</p>
-                    <ol style="font-size: 16px; line-height: 2.4; color: #334155;">
-                        <li>היכנס ללוח הבקרה שלך</li>
-                        <li>שלח מייל פרסומי ל-7 אנשי קשר (חברים, משפחה, קולגות - כל אחד שיכול להתעניין בשירותים שלך)</li>
-                        <li>העסק יחזור להיות פעיל ומוצג באתר ל-30 יום נוספים! 🎉</li>
-                    </ol>
-
-                    <div style="text-align: center; margin: 30px 0;">
-                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 16px 36px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 12px rgba(220,38,38,0.3);">
-                            החזר את העסק לאתר ›
-                        </a>
+                    <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
+                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumMonthlyPrice} ₪/חודש)</h3>
+                        <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
                     </div>
 
-                    <p style="font-size: 14px; color: #64748b;">💡 <strong>טיפ:</strong> תוכל לשלוח יותר מ-7 נמענים - כל 7 נוספים שומרים לך עוד חודש קדימה מראש.</p>
-
+                    <div style="text-align:center;margin:28px 0;">
+                        <a href="${window.location.origin}${createPageUrl('Dashboard')}" style="background:#dc2626;color:white;padding:14px 36px;text-decoration:none;border-radius:12px;display:inline-block;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(220,38,38,0.3);">החזר את העסק לאוויר עכשיו ←</a>
+                    </div>
                     <p>נשמח לראות אותך חוזר!<br>צוות פרסום המונים</p>
                 </div>`,
                 from_name: 'פרסום המונים - התראה חשובה'
