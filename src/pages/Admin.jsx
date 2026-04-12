@@ -1246,7 +1246,7 @@ export default function AdminPage() {
 
                     ${viewCount > 0 ? `<div style="background:#e0e7ff;border:2px solid #6366f1;border-radius:12px;padding:16px;margin:20px 0;text-align:center;"><strong style="color:#312e81;">👀 העסק שלך צבר ${viewCount} צפיות!</strong><p style="color:#4338ca;margin:4px 0 0;">השקעת את הזמן לבנות נוכחות — חבל לאבד את כל החשיפה הזו.</p></div>` : ''}
 
-                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">הטמינה בפני — 2 דרכים לחזור לאוויר:</p>
+                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">יש לעסק — 2 דרכים לחזור לאוויר:</p>
 
                     <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:18px;margin-bottom:14px;">
                         <h3 style="color:#15803d;margin:0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
@@ -1254,7 +1254,7 @@ export default function AdminPage() {
                     </div>
 
                     <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
-                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
+                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (רק ב -  ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                         <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
                     </div>
 
