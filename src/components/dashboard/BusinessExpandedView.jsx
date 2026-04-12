@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2 } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import PlanSelectionStep from '@/components/PlanSelectionStep';
+import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
@@ -19,6 +22,24 @@ import {
 
 export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote }) {
     const queryClient = useQueryClient();
+    const [showPlanDialog, setShowPlanDialog] = useState(false);
+    const [showPayment, setShowPayment] = useState(false);
+
+    const { data: currentUser } = useQuery({
+        queryKey: ['currentUser'],
+        queryFn: () => base44.auth.me(),
+        staleTime: 60000,
+    });
+
+    const { data: paymentSettings } = useQuery({
+        queryKey: ['systemSettings', 'enable_payment_plan'],
+        queryFn: async () => {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
+            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
+        },
+        staleTime: 60000,
+    });
+    const paymentEnabled = paymentSettings?.is_enabled === true;
 
     const { data: business, isLoading } = useQuery({
         queryKey: ['business', businessId],
@@ -62,6 +83,17 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
         <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                 <Button
+                    onClick={() => { setShowPayment(false); setShowPlanDialog(true); }}
+                    className="h-auto py-6 px-6 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2"
+                >
+                    <CreditCard className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">בחירת מסלול פרסום</div>
+                        <div className="text-xs text-violet-200 font-normal">עבור למסלול פרמיום או קהילתי</div>
+                    </div>
+                </Button>
+
+                <Button
                     onClick={() => onPromote(business)}
                     className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
                 >
@@ -84,6 +116,49 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     </div>
                 </Button>
             </div>
+
+            <Dialog open={showPlanDialog} onOpenChange={(open) => { setShowPlanDialog(open); if (!open) setShowPayment(false); }}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+                    <DialogHeader>
+                        <DialogTitle>בחירת מסלול פרסום — {business?.name}</DialogTitle>
+                    </DialogHeader>
+                    {!showPayment ? (
+                        <PlanSelectionStep
+                            paymentEnabled={paymentEnabled}
+                            onSelectPlan={(plan) => {
+                                if (plan === 'premium') {
+                                    setShowPayment(true);
+                                } else {
+                                    // community — reset payment plan
+                                    base44.entities.Business.update(businessId, { payment_plan: 'community', payment_status: null });
+                                    queryClient.invalidateQueries(['userBusinesses']);
+                                    queryClient.invalidateQueries(['business', businessId]);
+                                    setShowPlanDialog(false);
+                                }
+                            }}
+                            onBack={() => setShowPlanDialog(false)}
+                        />
+                    ) : (
+                        <TranzilaPayment
+                            business={business}
+                            user={currentUser}
+                            onPaymentComplete={async ({ months, price }) => {
+                                await base44.entities.Business.update(businessId, {
+                                    payment_plan: 'premium',
+                                    payment_months: months,
+                                    payment_amount: price,
+                                    payment_date: new Date().toISOString(),
+                                    payment_status: 'paid',
+                                    is_active: false,
+                                });
+                                queryClient.invalidateQueries(['userBusinesses']);
+                                queryClient.invalidateQueries(['business', businessId]);
+                            }}
+                            onCancel={() => setShowPayment(false)}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
 
             <div className="bg-white border border-slate-100 rounded-xl p-6 mb-8">
                 <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
