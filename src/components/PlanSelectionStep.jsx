@@ -73,9 +73,9 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                             <span className="text-teal-600 text-sm">לחודשיים הראשונים</span>
                         </div>
                         <div className="text-sm text-slate-500">
-                            לאחר מכן: <strong className="text-slate-700">19 ₪/חודש</strong> או{' '}
-                            <strong className="text-slate-700">228 ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 558 ₪</span>
+                            לאחר מכן: <strong className="text-slate-700">9.90 ₪/חודש</strong>{' '}
+                            <strong className="text-slate-700">בתשלום שנתי</strong>
+                            <span className="line-through text-slate-300 mr-1">במקום 385 ₪</span>
                         </div>
                     </div>
 
