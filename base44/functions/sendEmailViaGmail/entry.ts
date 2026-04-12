@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 
-const CONNECTOR_ID = '69db99c0c85742b338b6e259';
+const CONNECTOR_ID = '69dba29beaf889e2fca44c19';
 
 Deno.serve(async (req) => {
     try {

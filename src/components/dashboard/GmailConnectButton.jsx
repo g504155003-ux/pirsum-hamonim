@@ -2,14 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
 import { Button } from '@/components/ui/button';
-import { Mail, CheckCircle, Loader2, X } from 'lucide-react';
+import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle } from 'lucide-react';
 
-const CONNECTOR_ID = '69db99c0c85742b338b6e259';
+const CONNECTOR_ID = '69dba29beaf889e2fca44c19';
 
-export default function GmailConnectButton() {
+export default function GmailConnectButton({ showInfoText = true }) {
     const [connected, setConnected] = useState(false);
     const [connectedEmail, setConnectedEmail] = useState('');
     const [loading, setLoading] = useState(true);
+    const [connecting, setConnecting] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
 
     const checkConnection = async () => {
         try {
@@ -28,15 +30,22 @@ export default function GmailConnectButton() {
     }, []);
 
     const handleConnect = async () => {
-        const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
-        const popup = window.open(url, '_blank');
-        const timer = setInterval(() => {
-            if (!popup || popup.closed) {
-                clearInterval(timer);
-                setLoading(true);
-                checkConnection();
-            }
-        }, 500);
+        setShowConfirm(false);
+        setConnecting(true);
+        try {
+            const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
+            const popup = window.open(url, '_blank', 'width=600,height=700,scrollbars=yes');
+            const timer = setInterval(() => {
+                if (!popup || popup.closed) {
+                    clearInterval(timer);
+                    setConnecting(false);
+                    setLoading(true);
+                    checkConnection();
+                }
+            }, 500);
+        } catch (e) {
+            setConnecting(false);
+        }
     };
 
     const handleDisconnect = async () => {
@@ -49,7 +58,7 @@ export default function GmailConnectButton() {
         return (
             <div className="flex items-center gap-2 text-slate-400 text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                בודק חיבור...
+                <span>בודק חיבור Gmail...</span>
             </div>
         );
     }
@@ -59,25 +68,76 @@ export default function GmailConnectButton() {
             <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
                 <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                 <div className="flex-1 text-right">
-                    <p className="text-sm font-bold text-green-800">Gmail מחובר ✓</p>
-                    <p className="text-xs text-green-600" style={{ direction: 'ltr', textAlign: 'left' }}>{connectedEmail}</p>
-                    <p className="text-xs text-green-500">מיילים פרסומיים יישלחו מכתובת זו</p>
+                    <p className="text-sm font-bold text-green-800">Gmail מחובר בהצלחה ✓</p>
+                    <p className="text-xs text-green-600 mt-0.5" style={{ direction: 'ltr', textAlign: 'right' }}>{connectedEmail}</p>
+                    {showInfoText && <p className="text-xs text-green-500 mt-0.5">מיילים פרסומיים ובקשות המלצה יישלחו מכתובת זו</p>}
                 </div>
-                <button onClick={handleDisconnect} className="text-slate-400 hover:text-red-500 transition-colors" title="נתק Gmail">
+                <button
+                    onClick={handleDisconnect}
+                    className="text-slate-300 hover:text-red-500 transition-colors p-1 rounded"
+                    title="נתק Gmail"
+                >
                     <X className="w-4 h-4" />
                 </button>
             </div>
         );
     }
 
+    // Confirmation step
+    if (showConfirm) {
+        return (
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                        <p className="text-sm font-bold text-blue-900">אישור חיבור Gmail</p>
+                        <p className="text-xs text-blue-700 mt-1 leading-relaxed">
+                            תועבר לדף אישור של Google. יש לבחור את חשבון ה-Gmail שממנו תרצה שהמיילים הפרסומיים יישלחו ולאשר הרשאת שליחת מיילים בלבד.
+                        </p>
+                        <p className="text-xs text-blue-500 mt-1">⚡ האישור נפתח בחלון קופץ</p>
+                    </div>
+                </div>
+                <div className="flex gap-2">
+                    <Button
+                        onClick={handleConnect}
+                        disabled={connecting}
+                        size="sm"
+                        className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
+                    >
+                        {connecting ? (
+                            <><Loader2 className="w-3 h-3 animate-spin" /> מחבר...</>
+                        ) : (
+                            <><ExternalLink className="w-3 h-3" /> המשך לאישור Google</>
+                        )}
+                    </Button>
+                    <Button
+                        onClick={() => setShowConfirm(false)}
+                        variant="ghost"
+                        size="sm"
+                        className="text-slate-500"
+                    >
+                        ביטול
+                    </Button>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <Button
-            onClick={handleConnect}
-            className="bg-white border-2 border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400 font-semibold shadow-sm"
-            variant="outline"
-        >
-            <Mail className="w-4 h-4 ml-2" />
-            חבר את ה-Gmail שלך לשליחת פרסומים
-        </Button>
+        <div className="space-y-2">
+            <Button
+                onClick={() => setShowConfirm(true)}
+                variant="outline"
+                className="border-2 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 font-semibold gap-2 w-full justify-center"
+            >
+                <Mail className="w-4 h-4" />
+                חבר את ה-Gmail שלך לשליחת פרסומים
+            </Button>
+            {showInfoText && (
+                <p className="text-xs text-slate-400 text-center">
+                    נדרש כדי לשלוח מיילים פרסומיים מחשבונך האישי
+                </p>
+            )}
+        </div>
     );
 }
