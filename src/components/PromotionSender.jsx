@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,13 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
     const [couponCode, setCouponCode] = useState('');
     const [couponApplied, setCouponApplied] = useState(false);
     const [couponError, setCouponError] = useState('');
+    const [useGmail, setUseGmail] = useState(false);
+
+    useEffect(() => {
+        base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' })
+            .then(settings => setUseGmail(settings?.[0]?.is_enabled === true))
+            .catch(() => {});
+    }, []);
     
     // סטטוס אימות מיילים
     const [emailStatuses, setEmailStatuses] = useState({}); // { email: 'pending' | 'checking' | 'delivered' | 'bounced' }
@@ -574,7 +582,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                         `;
                     }
                     
-                    const result = await sendEmailViaResend({
+                    const sendFn = useGmail ? sendEmailViaGmail : sendEmailViaResend;
+                    const result = await sendFn({
                         to: email,
                         subject: emailSubject,
                         html: emailBody,

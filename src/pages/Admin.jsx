@@ -731,6 +731,7 @@ export default function AdminPage() {
     const [showPrintForm, setShowPrintForm] = useState(false);
     const [aiOnboardingEnabled, setAiOnboardingEnabled] = useState(true);
     const [paymentPlanEnabled, setPaymentPlanEnabled] = useState(false);
+    const [useGmailForPromotion, setUseGmailForPromotion] = useState(false);
     const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(29);
     const [isSavingPrice, setIsSavingPrice] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
@@ -767,6 +768,9 @@ export default function AdminPage() {
             const priceSettings = await base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' }).catch(() => []);
             if (priceSettings?.[0]?.value) setPremiumMonthlyPrice(parseInt(priceSettings[0].value));
             else setPremiumMonthlyPrice(29);
+
+            const gmailSettings = await base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' }).catch(() => []);
+            setUseGmailForPromotion(gmailSettings?.[0]?.is_enabled === true);
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
@@ -1098,6 +1102,21 @@ export default function AdminPage() {
             setPaymentPlanEnabled(checked);
         } catch (error) {
             console.error("Failed to update payment plan setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
+    };
+
+    const handleToggleGmailForPromotion = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'use_gmail_for_promotion', is_enabled: checked });
+            }
+            setUseGmailForPromotion(checked);
+        } catch (error) {
+            console.error("Failed to update Gmail promotion setting:", error);
             alert("שגיאה בעדכון הגדרות מערכת.");
         }
     };
@@ -1519,6 +1538,21 @@ export default function AdminPage() {
                                     checked={paymentPlanEnabled} 
                                     onCheckedChange={handleTogglePaymentPlan}
                                     className="data-[state=checked]:bg-purple-600"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-200">
+                                <div>
+                                    <h3 className="font-bold text-blue-900 flex items-center gap-2">
+                                        📧 שלח מיילים פרסומיים דרך Gmail של בעל העסק
+                                    </h3>
+                                    <p className="text-sm text-blue-700">כאשר מופעל, מיילים פרסומיים ובקשות המלצה יישלחו דרך חשבון Gmail האישי של כל בעל עסק (נדרש חיבור Gmail בלוח הבקרה שלו).</p>
+                                    <p className="text-xs text-blue-500 mt-1">⚠️ אם בעל עסק לא חיבר Gmail — המייל לא יישלח.</p>
+                                </div>
+                                <Switch
+                                    checked={useGmailForPromotion}
+                                    onCheckedChange={handleToggleGmailForPromotion}
+                                    className="data-[state=checked]:bg-blue-600"
                                 />
                             </div>
 
