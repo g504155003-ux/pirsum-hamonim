@@ -1,6 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 
+const CONNECTOR_ID = '69db99c0c85742b338b6e259';
+
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
@@ -19,14 +21,17 @@ Deno.serve(async (req) => {
             return Response.json({ success: false, status: 'unsubscribed', messageId: null, to });
         }
 
-        const { accessToken } = await base44.asServiceRole.connectors.getConnection('gmail');
+        // Get the business owner's own Gmail connection
+        const { accessToken, connectionConfig } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
+
+        const senderEmail = connectionConfig?.email || user.email;
 
         // Build MIME message using mimetext (handles RFC 2047 encoding for Hebrew/emoji subjects)
         const msg = createMimeMessage();
-        msg.setSender({ name: from_name || 'פרסום המונים', addr: user.email });
+        msg.setSender({ name: from_name || 'פרסום המונים', addr: senderEmail });
         msg.setRecipient(to);
         msg.setSubject(subject);
-        msg.setHeader('Reply-To', reply_to || user.email);
+        msg.setHeader('Reply-To', reply_to || senderEmail);
         msg.addMessage({ contentType: 'text/html', data: html });
 
         const rawMessage = btoa(msg.asRaw())
@@ -53,6 +58,10 @@ Deno.serve(async (req) => {
 
     } catch (error) {
         console.error('sendEmailViaGmail error:', error);
+        // If no connection found, return a specific error
+        if (error.message?.includes('connection') || error.message?.includes('connector')) {
+            return Response.json({ success: false, status: 'not_connected', error: 'Gmail not connected' }, { status: 400 });
+        }
         return Response.json({ success: false, status: 'error', error: error.message }, { status: 500 });
     }
 });
