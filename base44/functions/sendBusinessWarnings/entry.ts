@@ -68,9 +68,8 @@ Deno.serve(async (req) => {
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumPrice} ₪/חודש)</h3>
+                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
-                                </div>
 
                                 <div style="text-align: center;">
                                     <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
@@ -120,9 +119,8 @@ Deno.serve(async (req) => {
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumPrice} ₪/חודש)</h3>
+                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
-                                </div>
 
                                 <div style="text-align: center;">
                                     <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
