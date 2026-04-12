@@ -334,9 +334,9 @@ export default function Layout({ children }) {
                            <Link to={createPageUrl("Favorites")} className="text-slate-600 hover:text-slate-900 font-medium">
                              מועדפים
                            </Link>
-                           <Link to={createPageUrl("Dashboard")} className="text-slate-600 hover:text-slate-900 font-medium">
+                           <button onClick={() => { window.location.href = createPageUrl('Dashboard'); }} className="text-slate-600 hover:text-slate-900 font-medium">
                              לוח בקרה
-                           </Link>
+                           </button>
                            <Link to={createPageUrl("Dashboard")}>
                              <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
                                פרסם עסק
