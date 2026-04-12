@@ -205,7 +205,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                             <div className="font-bold text-slate-900 text-sm">{plan.label}</div>
                             <div className="text-2xl font-black text-purple-700 mt-1">{plan.price}₪</div>
                             {plan.months > 1 && (
-                                <div className={`mt-0.5 ${plan.months === 12 ? 'font-bold text-green-600 text-sm' : 'text-xs text-slate-400'}`}>{plan.months === 12 ? 'רק ב' : ''}{Math.round(plan.price / plan.months)}₪/חודש</div>
+                                <div className={`mt-0.5 ${plan.months === 12 ? 'font-bold text-green-600 text-sm' : 'text-xs text-slate-400'}`}>{plan.months === 12 ? 'רק ב ' : ''}{Math.round(plan.price / plan.months)}₪/חודש</div>
                             )}
                         </button>
                     ))}
