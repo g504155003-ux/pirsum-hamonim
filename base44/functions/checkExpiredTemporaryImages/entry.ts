@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { createClient } from 'npm:@base44/sdk@0.8.23';
 
 // --- עיצוב וצבעים (מותאם לאתר) ---
 const COLORS = {
@@ -52,7 +52,16 @@ function generateEmailTemplate(content, unsubscribeUrl, subject) {
 
 Deno.serve(async (req) => {
     try {
-        const base44 = createClientFromRequest(req);
+        // Build client manually — avoids createClientFromRequest parsing the truncated
+        // host header sent by EventBridge automations ("-49282e0d.base44.app")
+        const appId = Deno.env.get('BASE44_APP_ID');
+        const serviceAuthHeader = req.headers.get('base44-service-authorization') || '';
+        const serviceToken = serviceAuthHeader.replace('Bearer ', '').trim();
+        const base44 = createClient({
+            appId,
+            apiUrl: 'https://app.base44.com',
+            ...(serviceToken ? { serviceToken } : {}),
+        });
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
         
         const now = new Date();
