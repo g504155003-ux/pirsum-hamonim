@@ -19,6 +19,7 @@ function buildPlans(monthlyPrice) {
 }
 
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
+    const initialPaymentStatus = business?.payment_status; // שמור סטטוס ראשוני — לא לבלבל עם תשלום חדש
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
     const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
@@ -40,7 +41,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             if (paymentConfirmedRef.current) return;
             try {
                 const updated = await base44.entities.Business.get(business.id);
-                if (updated?.payment_status === 'paid') {
+                if (updated?.payment_status === 'paid' && initialPaymentStatus !== 'paid') {
                     paymentConfirmedRef.current = true;
                     clearInterval(pollingRef.current);
                     setPaymentSuccess(true);
