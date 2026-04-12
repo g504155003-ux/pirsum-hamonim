@@ -19,7 +19,8 @@ function buildPlans(monthlyPrice) {
 }
 
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
-    const initialPaymentStatus = business?.payment_status; // שמור סטטוס ראשוני — לא לבלבל עם תשלום חדש
+    // שמור סטטוס ראשוני בref יציב — לא לבלבל עם תשלום קודם שכבר שולם
+    const initialPaymentStatusRef = React.useRef(business?.payment_status);
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
     const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
@@ -41,7 +42,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             if (paymentConfirmedRef.current) return;
             try {
                 const updated = await base44.entities.Business.get(business.id);
-                if (updated?.payment_status === 'paid' && initialPaymentStatus !== 'paid') {
+                if (updated?.payment_status === 'paid' && initialPaymentStatusRef.current !== 'paid') {
                     paymentConfirmedRef.current = true;
                     clearInterval(pollingRef.current);
                     setPaymentSuccess(true);
@@ -75,13 +76,17 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     // האזנה לאירועי תשלום מ-iframe של טרנזילה
     useEffect(() => {
         const handleMessage = async (event) => {
-            // לוג לכל הודעה לצורך דיבאג
-            console.log('[Tranzila postMessage]', event.origin, event.data);
             if (!event.data) return;
+
+            // התעלם מכל הודעה שלא מטרנזילה
+            const origin = event.origin || '';
+            const isTranzilaOrigin = origin.includes('tranzila');
+            if (!isTranzilaOrigin) return;
+
+            console.log('[Tranzila postMessage]', event.origin, event.data);
 
             const data = typeof event.data === 'string' ? (() => { try { return JSON.parse(event.data); } catch { return {}; } })() : event.data;
 
-            // בדיקת הצלחה — Response=000 הוא הפורמט הרשמי של טרנזילה
             const isSuccess = data.Response === '000' || data.Response === 0 ||
                 data.success === true || data.tranmode === 'A' ||
                 data.status === 'success' || data.approved === true;
