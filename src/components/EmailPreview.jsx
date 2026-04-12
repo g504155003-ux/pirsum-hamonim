@@ -85,13 +85,14 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
     const [selectedTheme, setSelectedTheme] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
 
-    if (!business || !user) return null;
-
     useEffect(() => {
+        if (!business) return;
         if (business.email_theme_index !== undefined && business.email_theme_index !== null) {
             setSelectedTheme(business.email_theme_index);
         }
     }, [business]);
+
+    if (!business || !user) return null;
 
     const createBusinessSlug = (name) => {
         if (!name) return 'business';

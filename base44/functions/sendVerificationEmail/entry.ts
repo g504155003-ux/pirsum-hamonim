@@ -37,7 +37,7 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
             <p style="color: #475569; margin: 0 0 24px 0;">
                 קיבלנו בקשה לרשום את העסק <strong style="color: #0f172a;">"${businessName}"</strong> בפלטפורמה שלנו.
                 <br><br>
-                כדי להבטיח שאתה אכן בעל כתובת המייל הזו, ושהמיילים שיישלחו בשמך אכן מגיעים אליך, אנא לחץ על הכפתור למטה:
+                כדי להבטיח שאתה אכן בעל כתובת המייל הזו, ושהמיילים אכן מגיעים אליך, אנא לחץ על הכפתור למטה:
             </p>
             
             <!-- CTA Button -->

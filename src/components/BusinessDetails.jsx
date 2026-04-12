@@ -281,15 +281,13 @@ export default function BusinessDetails({ business, onBack }) {
         window.scrollTo(0, 0);
     }, []);
 
-    if (!business) return null;
-
-    const effectiveBusiness = {
+    const effectiveBusiness = business ? {
         ...business,
         ...(business.has_pending_changes && business.pending_changes ? business.pending_changes : {})
-    };
+    } : {};
 
     const mainImage = effectiveBusiness.image_urls?.[0];
-    const galleryImages = useMemo(() => effectiveBusiness.image_urls || [], [effectiveBusiness.image_urls]);
+    const galleryImages = effectiveBusiness.image_urls || [];
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
@@ -334,7 +332,7 @@ export default function BusinessDetails({ business, onBack }) {
 
     // SEO & Schema Markup Injection
     useEffect(() => {
-        if (!effectiveBusiness) return;
+        if (!business) return;
 
         // 1. Update Document Title
         const title = effectiveBusiness.seo_title || `${effectiveBusiness.name} - פרסום המונים`;
@@ -460,6 +458,8 @@ export default function BusinessDetails({ business, onBack }) {
             // But good practice to clean up if unmounting but remaining in SPA
         };
     }, [effectiveBusiness]);
+
+    if (!business) return null;
 
     return (
         <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-12">
