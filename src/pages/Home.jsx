@@ -155,6 +155,14 @@ export default function HomePage() {
         // Logic to check if business is currently promoted/active based on subscription
         const isBusinessActiveSubscription = (business) => {
             if (!business.is_active) return false;
+            // פרמיום: בדיקה לפי תאריך תשלום
+            if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
+                const paymentDate = new Date(business.payment_date);
+                const expiry = new Date(paymentDate);
+                expiry.setMonth(expiry.getMonth() + parseInt(business.payment_months));
+                return differenceInDays(expiry, new Date()) >= 0;
+            }
+            // קהילתי: בדיקה לפי היסטוריית מיילים
             if (!business.current_month_start_date) {
                 return (business.total_recipients_sent || 0) > 0;
             }
@@ -261,7 +269,11 @@ export default function HomePage() {
                 break;
             case 'recommended':
             default:
-                result = [...result].sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+                result = [...result].sort((a, b) => {
+                    const scoreA = ((a.payment_plan === 'premium' && a.payment_status === 'paid') ? (a.payment_months || 0) * 14 : 0) + (a.total_recipients_sent || 0);
+                    const scoreB = ((b.payment_plan === 'premium' && b.payment_status === 'paid') ? (b.payment_months || 0) * 14 : 0) + (b.total_recipients_sent || 0);
+                    return scoreB - scoreA;
+                });
                 break;
         }
 
