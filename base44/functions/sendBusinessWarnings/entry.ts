@@ -19,6 +19,10 @@ Deno.serve(async (req) => {
             });
         }
         
+        // טען את מחיר הפרימיום
+        const priceSettings = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'premium_monthly_price' });
+        const premiumPrice = priceSettings?.[0]?.value ? parseInt(priceSettings[0].value) : 29;
+
         // טען את כל העסקים הפעילים
         const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true });
         let sentWarnings = 0;
@@ -48,26 +52,32 @@ Deno.serve(async (req) => {
                         to: business.created_by,
                         subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                         html: `
-                            <h1 style="color: #f59e0b; font-size: 28px; font-weight: 800; margin: 0 0 16px 0; line-height: 1.2;">תזכורת: הזמן אוזל...</h1>
-                            <p>חודש הפרסום של <strong>"${business.name}"</strong> עומד להסתיים.</p>
-                            
-                            <div style="text-align: center; margin: 30px 0;">
-                                <div style="display: inline-block; border: 2px solid #f59e0b; color: #f59e0b; font-size: 24px; font-weight: 800; padding: 10px 20px; border-radius: 8px;">
-                                    נותרו ${daysRemaining} ימים בלבד ⏳
+                            <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+                                <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏰ תזכורת: נשארו ${daysRemaining} ימים בלבד!</h1>
+                                <p style="font-size: 16px;">שלום,<br>חודש הפרסום של <strong>"${business.name}"</strong> עומד להסתיים בקרוב.</p>
+
+                                <div style="background: #fffbeb; border-right: 4px solid #f59e0b; border-radius: 8px; padding: 16px; margin: 20px 0;">
+                                    <strong>📊 סיכום החודש:</strong> העסק שלך צבר <strong>${business.view_count || 0}</strong> צפיות החודש — חבל לאבד את הנוכחות!
                                 </div>
-                            </div>
 
-                            <div style="padding: 20px; border-radius: 12px; margin: 24px 0; border-right: 4px solid #f59e0b; background-color: #fffbeb;">
-                                <strong>למה כדאי להמשיך?</strong><br>
-                                העסק שלך צבר החודש <span style="background: #f59e0b; color: white; padding: 0 4px; border-radius: 4px;">${business.view_count || 0}</span> צפיות! חבל לאבד את המומנטום.
-                            </div>
-                            
-                            <p>כדי להמשיך לפרסם, עליך לשלוח את העסק ל-7 נמענים נוספים.</p>
+                                <p style="font-size: 16px; font-weight: 700; margin: 24px 0 12px;">יש לך 2 דרכים להמשיך:</p>
 
-                            <div style="text-align: center;">
-                                <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="display: inline-block; background-color: #f59e0b; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; margin-top: 24px; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); transition: all 0.3s ease;">
-                                    הארך את הפרסום עכשיו
-                                </a>
+                                <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 18px; margin-bottom: 14px;">
+                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — וחודש פרסום נוסף מתווסף אוטומטית.</p>
+                                </div>
+
+                                <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
+                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumPrice} ₪/חודש)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
+                                </div>
+
+                                <div style="text-align: center;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
+                                       style="display: inline-block; background: #f59e0b; color: white; padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 17px; box-shadow: 0 4px 10px rgba(245,158,11,0.3);">
+                                        לבחירת אפשרות המשך ←
+                                    </a>
+                                </div>
                             </div>
                         `,
                         from_name: 'פרסום המונים - התראה אוטומטית'
@@ -94,21 +104,32 @@ Deno.serve(async (req) => {
                         to: business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
                         html: `
-                            <h1 style="color: #ef4444; font-size: 28px; font-weight: 800; margin: 0 0 16px 0; line-height: 1.2;">הפרסום ירד מהאוויר 🛑</h1>
-                            <p>לצערנו, חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
-                            
-                            <div style="padding: 20px; border-radius: 12px; margin: 24px 0; border-right: 4px solid #ef4444; background-color: #fef2f2; color: #991b1b;">
-                                <h3 style="margin: 0 0 5px 0; font-size: 20px;">המשמעות:</h3>
-                                לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע במאגר העסקים שלנו.
-                            </div>
-                            
-                            <p style="font-weight: bold;">אבל אפשר לתקן את זה ברגע!</p>
-                            <p>שלח פרסום ל-7 נמענים חדשים והעסק יחזור לאוויר מיידית ל-30 יום נוספים.</p>
-                            
-                            <div style="text-align: center;">
-                                <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard" style="display: inline-block; background-color: #ef4444; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; margin-top: 24px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3); transition: all 0.3s ease;">
-                                    החזר את העסק לאוויר 🚀
-                                </a>
+                            <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
+                                <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">🛑 הפרסום של "${business.name}" הסתיים</h1>
+                                <p style="font-size: 16px;">שלום,<br>לצערנו, תקופת הפרסום של העסק שלך פגה — ולקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
+
+                                <div style="background: #fef2f2; border-right: 4px solid #ef4444; border-radius: 8px; padding: 16px; margin: 20px 0; color: #991b1b;">
+                                    <strong>⚠️ מה זה אומר?</strong> העסק אינו מוצג כעת במאגר ובתוצאות החיפוש שלנו.
+                                </div>
+
+                                <p style="font-size: 16px; font-weight: 700; margin: 24px 0 12px;">הטמינה בפני — 2 דרכים לחזור לאוויר:</p>
+
+                                <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 18px; margin-bottom: 14px;">
+                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — ו-30 ימי פרסום יתווספו אוטומטית מיד לאחר אישור.</p>
+                                </div>
+
+                                <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
+                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (${premiumPrice} ₪/חודש)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
+                                </div>
+
+                                <div style="text-align: center;">
+                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
+                                       style="display: inline-block; background: #ef4444; color: white; padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 17px; box-shadow: 0 4px 10px rgba(239,68,68,0.3);">
+                                        החזר את העסק לאוויר עכשיו ←
+                                    </a>
+                                </div>
                             </div>
                         `,
                         from_name: 'פרסום המונים - התראה חשובה'
