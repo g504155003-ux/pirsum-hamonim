@@ -182,18 +182,27 @@ function AdminBusinessList({
         if (!business.is_active) return { type: 'pending', text: 'ממתין לאישור' };
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
-        const monthStart = new Date(business.current_month_start_date);
-        // סופרים רק רשומות שנוצרו מאז תאריך תחילת החודש הנוכחי
-        const historyFromStart = (business.recipients_history || []).filter(r => {
-            if (!r.sent_date) return false;
-            return new Date(r.sent_date) >= monthStart;
-        });
-        const countFromStart = historyFromStart.length;
-        const monthsEarned = Math.floor(countFromStart / 7);
-        const totalDays = (monthsEarned * 30) + 1;
-        const monthEnd = addDays(monthStart, totalDays);
+        let monthEnd;
+
+        // עסק פרמיום ששילם: תאריך סיום לפי תשלום
+        if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
+            const paymentDate = new Date(business.payment_date);
+            monthEnd = new Date(paymentDate);
+            monthEnd.setMonth(monthEnd.getMonth() + parseInt(business.payment_months));
+        } else {
+            // עסק קהילתי: תאריך סיום לפי היסטוריית מיילים
+            const monthStart = new Date(business.current_month_start_date);
+            const historyFromStart = (business.recipients_history || []).filter(r => {
+                if (!r.sent_date) return false;
+                return new Date(r.sent_date) >= monthStart;
+            });
+            const monthsEarned = Math.floor(historyFromStart.length / 7);
+            const totalDays = (monthsEarned * 30) + 1;
+            monthEnd = addDays(monthStart, totalDays);
+        }
+
         const daysRemaining = differenceInDays(monthEnd, new Date());
-        
+
         if (daysRemaining <= 0) {
             return { 
                 type: 'expired', 
@@ -1498,6 +1507,11 @@ export default function AdminPage() {
                         pendingChanges: businessesWithPendingChanges.length,
                         requiredAlerts: (() => {
                             const calcMonthEnd = (b) => {
+                                if (b.payment_plan === 'premium' && b.payment_status === 'paid' && b.payment_date && b.payment_months) {
+                                    const d = new Date(b.payment_date);
+                                    d.setMonth(d.getMonth() + parseInt(b.payment_months));
+                                    return d;
+                                }
                                 const monthStart = new Date(b.current_month_start_date);
                                 const historyCount = b.recipients_history?.length || 0;
                                 const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
@@ -1646,6 +1660,11 @@ export default function AdminPage() {
                     <p className="text-slate-500 mb-6 text-sm">רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).</p>
                     {(() => {
                         const calcMonthEnd = (b) => {
+                            if (b.payment_plan === 'premium' && b.payment_status === 'paid' && b.payment_date && b.payment_months) {
+                                const d = new Date(b.payment_date);
+                                d.setMonth(d.getMonth() + parseInt(b.payment_months));
+                                return d;
+                            }
                             const monthStart = new Date(b.current_month_start_date);
                             const historyCount = b.recipients_history?.length || 0;
                             const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
