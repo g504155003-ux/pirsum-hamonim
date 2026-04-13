@@ -13,8 +13,8 @@ import { createClient } from 'npm:@base44/sdk@0.8.23';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const BATCH_SIZE = 60;          // סניפים לסריקת metadata בכל ריצה
-const PARALLEL_CHECK = 20;     // כמה בדיקות metadata מקביל (מהיר)
-const PARALLEL_DOWNLOAD = 5;  // כמה הורדות XML מקביל (כבד)
+const PARALLEL_CHECK = 5;      // כמה בדיקות metadata מקביל
+const PARALLEL_DOWNLOAD = 2;  // כמה הורדות XML מקביל (כבד)
 const CREATE_BATCH = 200;
 const UPDATE_BATCH = 50;
 const SLEEP_MS = 100;
@@ -77,7 +77,7 @@ async function clearCursor(base44) {
 
 // --- שליפת קובץ price לסניף (metadata בלבד) ---
 async function fetchPriceFileForBranch(branchId) {
-  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=1&storeId=${branchId}&sort=Time&sortdir=DESC`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) return null;
   const html = await res.text();
