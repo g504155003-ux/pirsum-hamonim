@@ -12,12 +12,12 @@ import { createClient } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const BATCH_SIZE = 60;          // סניפים לסריקת metadata בכל ריצה
-const PARALLEL_CHECK = 5;      // כמה בדיקות metadata מקביל
-const PARALLEL_DOWNLOAD = 2;  // כמה הורדות XML מקביל (כבד)
+const BATCH_SIZE = 30;          // סניפים לסריקת metadata בכל ריצה
+const PARALLEL_CHECK = 3;      // כמה בדיקות metadata מקביל
+const PARALLEL_DOWNLOAD = 1;  // כמה הורדות XML מקביל (כבד)
 const CREATE_BATCH = 200;
 const UPDATE_BATCH = 50;
-const SLEEP_MS = 100;
+const SLEEP_MS = 300;
 const CURSOR_KEY = 'daily_price_sync_cursor';
 const LOCK_KEY = 'daily_price_sync_lock';
 const LOCK_TTL_MS = 4 * 60 * 1000;
