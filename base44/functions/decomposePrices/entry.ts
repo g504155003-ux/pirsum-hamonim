@@ -5,7 +5,7 @@
  * - מטפל ב-BRANCHES_PER_RUN סניפים בכל ריצה (לא לחרוג מ-3 דקות)
  * - מזהה סניפים שצריך לפרק לפי prices_data_updated_at > prices_decomposed_at
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.23';
 
 const CHAIN_ID = 'shufersal';
 const BRANCHES_PER_RUN = 5;    // כמה סניפים לטפל בכל ריצה
@@ -85,7 +85,13 @@ async function decomposeBranch(base44, branch) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+  const base44 = createClient({
+    appId,
+    apiUrl: 'https://app.base44.com',
+    ...(serviceToken ? { serviceToken } : {}),
+  });
   const startTime = Date.now();
 
   try {
