@@ -234,7 +234,8 @@ export default function SyncDashboard() {
                 <th className="text-right px-4 py-3 text-slate-600 font-medium">תת-רשת</th>
                 <th className="text-right px-4 py-3 text-slate-600 font-medium">עדכניות</th>
                 <th className="text-right px-4 py-3 text-slate-600 font-medium">עדכון אחרון</th>
-                <th className="text-right px-4 py-3 text-slate-600 font-medium">מוצרים</th>
+                <th className="text-right px-4 py-3 text-slate-600 font-medium">סה"כ מוצרים (PriceFull)</th>
+                <th className="text-right px-4 py-3 text-slate-600 font-medium">עודכנו (Price יומי)</th>
                 <th className="text-right px-4 py-3 text-slate-600 font-medium">קובץ</th>
               </tr>
             </thead>
@@ -251,6 +252,7 @@ export default function SyncDashboard() {
                   <td className="px-4 py-3">{ageBadge(branch.last_price_update)}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">{fmt(branch.last_price_update) || "—"}</td>
                   <td className="px-4 py-3 text-slate-700 font-medium">{branch.product_count ? branch.product_count.toLocaleString() : "—"}</td>
+                  <td className="px-4 py-3 text-teal-600 text-xs font-medium">{branch.price_file_count ? branch.price_file_count.toLocaleString() : "—"}</td>
                   <td className="px-4 py-3">
                     {branch.last_price_file ? (
                       <span className="text-xs text-slate-400 font-mono truncate max-w-[120px] block">{branch.last_price_file}</span>

@@ -169,7 +169,7 @@ async function syncBranchIncremental(base44, branch, fileInfo) {
   await withRetry(() => base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
     last_price_update: now,
     last_price_file: fileInfo.fileName,
-    product_count: items.length
+    price_file_count: items.length
   }));
 
   return { status: 'ok', file: fileInfo.fileName, created: toCreate.length, updated: toUpdate.length, items: items.length };
