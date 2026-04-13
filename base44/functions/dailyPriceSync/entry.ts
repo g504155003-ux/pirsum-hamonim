@@ -12,8 +12,9 @@ import { createClient } from 'npm:@base44/sdk@0.8.23';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const BATCH_SIZE = 10;         // סניפים לעיבוד בכל ריצה
-const PARALLEL_BRANCHES = 5;  // כמה סניפים מקבילים בו-זמנית
+const BATCH_SIZE = 60;          // סניפים לסריקת metadata בכל ריצה
+const PARALLEL_CHECK = 20;     // כמה בדיקות metadata מקביל (מהיר)
+const PARALLEL_DOWNLOAD = 5;  // כמה הורדות XML מקביל (כבד)
 const CREATE_BATCH = 200;
 const UPDATE_BATCH = 50;
 const SLEEP_MS = 100;
@@ -72,26 +73,7 @@ async function clearCursor(base44) {
   if (rows?.length > 0) await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: null });
 }
 
-// --- שליפת קובץ price לסניף ---
-async function fetchPriceFileForBranch(branchId) {
-  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const html = await res.text();
-  const re = /href="(https?:\/\/[^"]+\.gz[^"]*)"/gi;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    const u = m[1].replace(/&amp;/g, '&');
-    const fn = (u.match(/\/([^/?]+\.gz)/i) || [])[1];
-    if (!fn) continue;
-    const fl = fn.toLowerCase();
-    // רק price — לא pricefull
-    if (fl.startsWith('price') && !fl.includes('pricefull')) {
-      return { url: u, fileName: fn };
-    }
-  }
-  return null;
-}
+// --- שליפת קובץ price לסניף (metadata בלבד) ---
 
 // --- Stream-parse XML ---
 async function streamParseItems(url) {
@@ -132,17 +114,10 @@ async function streamParseItems(url) {
   return items;
 }
 
-// --- סנכרון סניף בודד (incremental) ---
-async function syncBranchIncremental(base44, branch) {
+// --- סנכרון סניף בודד (incremental) — מקבל fileInfo מוכן, לא שולף שוב ---
+async function syncBranchIncremental(base44, branch, fileInfo) {
   const branchId = branch.branch_id;
-
-  const fileInfo = await fetchPriceFileForBranch(branchId);
   if (!fileInfo) return { status: 'no_file' };
-
-  // דלג אם אותו קובץ כבר עובד
-  if (branch.last_price_file && branch.last_price_file === fileInfo.fileName) {
-    return { status: 'skipped' };
-  }
 
   const items = await streamParseItems(fileInfo.url);
   if (!items.length) return { status: 'empty' };
@@ -219,27 +194,47 @@ Deno.serve(async (req) => {
       const toProcess = allBranches.slice(startIdx, startIdx + BATCH_SIZE);
       const isLastBatch = startIdx + BATCH_SIZE >= allBranches.length;
 
-      console.log(`📦 Daily Price Sync: סניפים ${startIdx + 1}–${startIdx + toProcess.length} מתוך ${allBranches.length} (${PARALLEL_BRANCHES} מקביל)`);
+      console.log(`📦 Daily Price Sync: סריקת ${toProcess.length} סניפים (${startIdx + 1}–${startIdx + toProcess.length} מתוך ${allBranches.length})`);
 
       const summary = { success: 0, skipped: 0, no_file: 0, failed: 0, errors: [] };
       let deadlineHit = false;
 
-      // עיבוד מקבילי — PARALLEL_BRANCHES בכל פעם
-      for (let i = 0; i < toProcess.length; i += PARALLEL_BRANCHES) {
+      // === שלב 1: סריקת metadata מהירה (PARALLEL_CHECK מקביל) ===
+      const toDownload = []; // סניפים שבאמת שינו קובץ
+
+      for (let i = 0; i < toProcess.length; i += PARALLEL_CHECK) {
         if (Date.now() > deadline) { deadlineHit = true; break; }
-
-        const chunk = toProcess.slice(i, i + PARALLEL_BRANCHES);
-        const results = await Promise.allSettled(
-          chunk.map(branch => syncBranchIncremental(base44, branch))
+        const chunk = toProcess.slice(i, i + PARALLEL_CHECK);
+        const metaResults = await Promise.allSettled(
+          chunk.map(async (branch) => {
+            const fileInfo = await fetchPriceFileForBranch(branch.branch_id);
+            return { branch, fileInfo };
+          })
         );
+        for (const r of metaResults) {
+          if (r.status !== 'fulfilled' || !r.value.fileInfo) { summary.no_file++; continue; }
+          const { branch, fileInfo } = r.value;
+          if (branch.last_price_file === fileInfo.fileName) { summary.skipped++; continue; }
+          toDownload.push({ branch, fileInfo }); // צריך הורדה
+        }
+        await sleep(50);
+      }
 
+      console.log(`🔍 metadata סורק: ${toProcess.length} סניפים → ${toDownload.length} שינו קובץ, ${summary.skipped} ללא שינוי`);
+
+      // === שלב 2: הורדה+parse+DB רק לאלה שהשתנו (PARALLEL_DOWNLOAD מקביל) ===
+      for (let i = 0; i < toDownload.length; i += PARALLEL_DOWNLOAD) {
+        if (Date.now() > deadline) { deadlineHit = true; break; }
+        const chunk = toDownload.slice(i, i + PARALLEL_DOWNLOAD);
+        const results = await Promise.allSettled(
+          chunk.map(({ branch, fileInfo }) => syncBranchIncremental(base44, branch, fileInfo))
+        );
         for (let j = 0; j < results.length; j++) {
           const r = results[j];
-          const branch = chunk[j];
+          const { branch } = chunk[j];
           if (r.status === 'fulfilled') {
             const res = r.value;
             if (res.status === 'ok') { summary.success++; console.log(`✓ [${branch.branch_id}] ${res.created}c ${res.updated}u`); }
-            else if (res.status === 'skipped') { summary.skipped++; }
             else { summary.no_file++; }
           } else {
             summary.failed++;
