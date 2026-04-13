@@ -1634,6 +1634,10 @@ export default function AdminPage() {
                             <div className="bg-slate-100 p-2 rounded-lg ml-3"><Mail className="w-5 h-5 text-slate-600" /></div>
                             <div className="text-right"><div className="font-bold">שלח טמפלטים</div><div className="text-xs text-slate-500">בדיקת כל המיילים</div></div>
                         </Button>
+                        <Button onClick={() => window.open('/PriceComparison', '_blank')} variant="outline" className="h-auto py-4 border-teal-200 text-teal-700 hover:border-teal-300 hover:bg-teal-50 font-medium rounded-xl justify-start px-6">
+                            <div className="bg-teal-50 p-2 rounded-lg ml-3"><Search className="w-5 h-5 text-teal-600" /></div>
+                            <div className="text-right"><div className="font-bold">השוואת מחירים</div><div className="text-xs text-teal-500">מחירי שופרסל לפי סניף</div></div>
+                        </Button>
                     </div>
                 </CardContent>
             </Card>
