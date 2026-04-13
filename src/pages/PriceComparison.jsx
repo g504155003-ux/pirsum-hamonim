@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
 import { getActivePromos } from "@/functions/getActivePromos";
+import { getShufersalBranches } from "@/functions/getShufersalBranches";
 import BranchProductsModal from "@/components/pricecomparison/BranchProductsModal";
 import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
 
@@ -173,17 +174,16 @@ export default function PriceComparison() {
     // הנח שיש נתונים — הבדיקה הישירה לישות לא עובדת לאנונימים
     setDbStats({ hasData: true });
 
-    // טעינת סניפים + תתי-רשתות — גם זה דרך backend function לאחר auth
-    base44.entities.GroceryBranch.filter({ chain_id: 'shufersal', is_active: true }, 'name', 5000)
-      .then(branchList => {
-        setBranches(branchList);
-        const unique = [...new Set(branchList.map(b => b.sub_chain).filter(Boolean))].sort();
-        setSubChains([
-          DEFAULT_SUB_CHAIN_OPTION,
-          ...unique.map(sc => ({ value: sc, label: sc }))
-        ]);
-      })
-      .catch(() => {});
+    // טעינת סניפים דרך backend — עובד גם לאנונימיים
+    getShufersalBranches({}).then(res => {
+      const branchList = res.data?.branches || [];
+      setBranches(branchList);
+      const unique = [...new Set(branchList.map(b => b.sub_chain).filter(Boolean))].sort();
+      setSubChains([
+        DEFAULT_SUB_CHAIN_OPTION,
+        ...unique.map(sc => ({ value: sc, label: sc }))
+      ]);
+    }).catch(() => {});
   }, []);
 
   const handleShowPromos = async () => {
