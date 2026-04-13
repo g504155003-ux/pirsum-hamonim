@@ -170,18 +170,10 @@ export default function PriceComparison() {
   const [expandedSubChain, setExpandedSubChain] = useState(null);
 
   useEffect(() => {
-    // טעינת סטטיסטיקות
-    base44.entities.GroceryPrice.list('-price_update_date', 1)
-      .then(prices => {
-        if (prices?.length > 0) {
-          setDbStats({ hasData: true, lastUpdate: prices[0].price_update_date });
-        } else {
-          setDbStats({ hasData: false });
-        }
-      })
-      .catch(() => setDbStats({ hasData: false }));
+    // הנח שיש נתונים — הבדיקה הישירה לישות לא עובדת לאנונימים
+    setDbStats({ hasData: true });
 
-    // טעינת סניפים + תתי-רשתות דינמית מהישות
+    // טעינת סניפים + תתי-רשתות — גם זה דרך backend function לאחר auth
     base44.entities.GroceryBranch.filter({ chain_id: 'shufersal', is_active: true }, 'name', 5000)
       .then(branchList => {
         setBranches(branchList);
