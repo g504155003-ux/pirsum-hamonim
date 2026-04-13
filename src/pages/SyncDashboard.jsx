@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getSyncDashboardData } from "@/functions/getSyncDashboardData";
 import { recalcProductCounts } from "@/functions/recalcProductCounts";
 import { syncAllShufersalPrices } from "@/functions/syncAllShufersalPrices";
@@ -6,7 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { RefreshCw, ExternalLink, CheckCircle, AlertTriangle, XCircle, Clock } from "lucide-react";
+import { RefreshCw, CheckCircle, XCircle, Clock, Zap } from "lucide-react";
 
 const fmt = (iso) => {
   if (!iso) return null;
@@ -32,6 +32,8 @@ export default function SyncDashboard() {
   const [syncing, setSyncing] = useState(false);
   const [resetMsg, setResetMsg] = useState(null);
   const [recalcMsg, setRecalcMsg] = useState(null);
+  const [liveUpdates, setLiveUpdates] = useState([]); // עדכונים חיים
+  const liveRef = useRef([]);
 
   const load = async () => {
     setLoading(true);
@@ -41,6 +43,37 @@ export default function SyncDashboard() {
   };
 
   useEffect(() => { load(); }, []);
+
+  // Real-time subscription — מאזין לעדכוני סניפים מהאוטומציה
+  useEffect(() => {
+    const unsubscribe = base44.entities.GroceryBranch.subscribe((event) => {
+      if (event.type === 'update' && event.data?.last_price_file) {
+        const entry = {
+          id: Date.now(),
+          branch_id: event.data.branch_id,
+          name: event.data.name,
+          city: event.data.city,
+          sub_chain: event.data.sub_chain,
+          product_count: event.data.product_count,
+          file: event.data.last_price_file,
+          time: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        };
+        liveRef.current = [entry, ...liveRef.current].slice(0, 30);
+        setLiveUpdates([...liveRef.current]);
+        // עדכון הנתונים ברקע (ל-KPIs)
+        setData(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            branches: prev.branches.map(b =>
+              b.branch_id === event.data.branch_id ? { ...b, ...event.data } : b
+            )
+          };
+        });
+      }
+    });
+    return unsubscribe;
+  }, []);
 
   const handleResetCursor = async () => {
     setSyncing(true);
@@ -227,6 +260,33 @@ export default function SyncDashboard() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Live Activity Feed */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Zap className="w-4 h-4 text-teal-500" />
+            <h2 className="font-semibold text-slate-800">עדכונים חיים מהאוטומציה</h2>
+            {liveUpdates.length > 0 && (
+              <Badge className="bg-teal-100 text-teal-700 border-teal-200 mr-auto">{liveUpdates.length} עדכונים</Badge>
+            )}
+          </div>
+          {liveUpdates.length === 0 ? (
+            <p className="text-slate-400 text-sm">ממתין לעדכונים... (האוטומציה רצה כל 5 דקות)</p>
+          ) : (
+            <div className="space-y-1 max-h-64 overflow-y-auto">
+              {liveUpdates.map(u => (
+                <div key={u.id} className="flex items-center gap-3 text-sm bg-teal-50 border border-teal-100 rounded-lg px-3 py-2 animate-pulse-once">
+                  <CheckCircle className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                  <span className="text-slate-400 text-xs font-mono whitespace-nowrap">{u.time}</span>
+                  <span className="font-medium text-slate-800">{u.name}</span>
+                  <span className="text-slate-500 text-xs">{u.city}</span>
+                  <span className="text-slate-400 text-xs">{u.sub_chain}</span>
+                  <span className="mr-auto text-teal-600 text-xs font-medium">{u.product_count?.toLocaleString()} מוצרים</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Recent logs */}
