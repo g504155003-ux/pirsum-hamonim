@@ -185,6 +185,7 @@ Deno.serve(async (req) => {
   const startTime = Date.now();
   const deadline = startTime + DEADLINE_MS;
 
+  let lockReleased = false;
   try {
     const { reset_cursor = false } = body;
 
@@ -282,10 +283,22 @@ Deno.serve(async (req) => {
 
       const elapsed = Math.round((Date.now() - startTime) / 1000);
       console.log(`⏱ ${elapsed}s | ${JSON.stringify(summary)}`);
+
+      // אם יש עוד סניפים — מפעיל את עצמנו אוטומטית (ללא עלות automation)
+      if (!summary.cycle_complete) {
+        await releaseLock(base44);
+        lockReleased = true;
+        // מנוחה קצרה לפני ה-batch הבא
+        await sleep(2000);
+        console.log('🔁 מפעיל את עצמנו לbatch הבא...');
+        base44.asServiceRole.functions.invoke('dailyPriceSync', {}).catch(e => console.error('Self-invoke error:', e.message));
+        return Response.json({ success: true, elapsed_s: elapsed, self_invoked: true, ...summary });
+      }
+
       return Response.json({ success: true, elapsed_s: elapsed, ...summary });
 
     } finally {
-      await releaseLock(base44);
+      if (!lockReleased) await releaseLock(base44);
     }
 
   } catch (error) {
