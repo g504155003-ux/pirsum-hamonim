@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Search, ShoppingCart, Tag, TrendingDown, Store, RefreshCw, ChevronDown, ChevronUp, Loader2, AlertCircle } from "lucide-react";
+import { Search, ShoppingCart, Tag, TrendingDown, Store, RefreshCw, ChevronDown, ChevronUp, Loader2, AlertCircle, Plus, Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { addToShoppingList, getShoppingList } from "./ShoppingList";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -96,7 +98,7 @@ function PriceCard({ priceEntry, isMin, rank }) {
   );
 }
 
-function ProductResult({ product }) {
+function ProductResult({ product, onAddToCart, inCart }) {
   const [expanded, setExpanded] = useState(false);
   const displayedPrices = expanded ? product.prices : product.prices.slice(0, 3);
   const savings = product.max_price - product.min_price;
@@ -105,24 +107,35 @@ function ProductResult({ product }) {
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       {/* Product Header */}
       <div className="p-4 border-b border-slate-50">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-bold text-slate-900">{product.product_name}</h3>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">ברקוד: {product.barcode}</p>
-          </div>
-          <div className="text-right shrink-0">
-            <div className="text-xl font-black text-green-600">{product.min_price.toFixed(2)} ₪</div>
-            <div className="text-xs text-slate-500">מינימום</div>
-            {savings > 0.1 && (
-              <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">
-                <TrendingDown className="w-3 h-3" />
-                <span>חסכון עד {savings.toFixed(2)} ₪</span>
-              </div>
-            )}
-          </div>
+      <div className="flex items-start justify-between gap-3">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <h3 className="font-bold text-slate-900">{product.product_name}</h3>
         </div>
+        <p className="text-xs text-slate-400 mt-1">ברקוד: {product.barcode}</p>
+      </div>
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        <button
+          onClick={() => onAddToCart(product)}
+          disabled={inCart}
+          className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-full font-bold transition-all border ${
+            inCart
+              ? 'bg-green-50 text-green-600 border-green-200 cursor-default'
+              : 'bg-white text-red-600 border-red-200 hover:bg-red-50'
+          }`}
+        >
+          {inCart ? <><Check className="w-3 h-3" /> ברשימה</> : <><Plus className="w-3 h-3" /> הוסף לרשימה</>}
+        </button>
+        <div className="text-xl font-black text-green-600">{product.min_price.toFixed(2)} ₪</div>
+        <div className="text-xs text-slate-500">מינימום</div>
+        {savings > 0.1 && (
+          <div className="flex items-center gap-1 text-xs text-amber-600">
+            <TrendingDown className="w-3 h-3" />
+            <span>חסכון עד {savings.toFixed(2)} ₪</span>
+          </div>
+        )}
+      </div>
+      </div>
       </div>
 
       {/* Prices List */}
@@ -157,6 +170,7 @@ function ProductResult({ product }) {
 export default function PriceComparison() {
   const [query, setQuery] = useState("");
   const [subChain, setSubChain] = useState("all");
+  const [cartItems, setCartItems] = useState(() => getShoppingList().map(i => i.barcode));
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -193,6 +207,11 @@ export default function PriceComparison() {
     const res = await getActivePromos({ sub_chain: subChain, limit: 300 });
     setPromos(res.data?.promos || []);
     setPromosLoading(false);
+  };
+
+  const addToCart = (product) => {
+    addToShoppingList({ barcode: product.barcode, product_name: product.product_name });
+    setCartItems(getShoppingList().map(i => i.barcode));
   };
 
   const handleSearch = async (e) => {
@@ -319,8 +338,19 @@ export default function PriceComparison() {
             />
           )}
 
-          {/* כפתור מבצעים */}
-          <div className="mt-4">
+          {/* כפתורי פעולה */}
+          <div className="mt-4 flex items-center gap-3">
+            <Link to="/ShoppingList">
+              <button className="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm bg-white/90 text-slate-700 hover:bg-white transition-all">
+                <ShoppingCart className="w-4 h-4" />
+                רשימת קניות
+                {cartItems.length > 0 && (
+                  <span className="bg-red-500 text-white text-xs font-black rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartItems.length}
+                  </span>
+                )}
+              </button>
+            </Link>
             <button
               onClick={handleShowPromos}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
@@ -526,7 +556,7 @@ export default function PriceComparison() {
             </div>
             <div className="space-y-4">
               {results.map(product => (
-                <ProductResult key={product.barcode} product={product} />
+                <ProductResult key={product.barcode} product={product} onAddToCart={addToCart} inCart={cartItems.includes(product.barcode)} />
               ))}
             </div>
           </>

@@ -9,6 +9,7 @@ import AllReviews from './pages/AllReviews';
 import SyncDashboard from './pages/SyncDashboard';
 import SearchConsole from './pages/SearchConsole';
 import PriceComparison from './pages/PriceComparison';
+import ShoppingList from './pages/ShoppingList';
 import Alephon from './pages/Alephon';
 import VerifyEmail from './pages/VerifyEmail';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -70,6 +71,7 @@ const AuthenticatedApp = () => {
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
+      <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
       <Route path="/SyncDashboard" element={<SyncDashboard />} />
       <Route path="*" element={<PageNotFound />} />
