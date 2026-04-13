@@ -75,6 +75,24 @@ async function clearCursor(base44) {
 
 // --- שליפת קובץ price לסניף (metadata בלבד) ---
 
+// --- שליפת קובץ price לסניף (metadata בלבד) ---
+async function fetchPriceFileForBranch(branchId) {
+  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) return null;
+  const html = await res.text();
+  const re = /href="(https?:\/\/[^"]+\.gz[^"]*)"/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const u = m[1].replace(/&amp;/g, '&');
+    const fn = (u.match(/\/([^/?]+\.gz)/i) || [])[1];
+    if (!fn) continue;
+    const fl = fn.toLowerCase();
+    if (fl.startsWith('price') && !fl.includes('pricefull')) return { url: u, fileName: fn };
+  }
+  return null;
+}
+
 // --- Stream-parse XML ---
 async function streamParseItems(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
