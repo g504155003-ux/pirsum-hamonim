@@ -1,27 +1,20 @@
 /**
- * dailyPriceSync — סריקה מלאה בריצה אחת
+ * dailyPriceSync — שלב 1: הורדה מהירה + שמירת JSON
  *
- * הפתרון: DELETE + BULK CREATE במקום קרא+השווה
- * - אין קריאת רשומות קיימות (חוסך 90% מהזמן)
- * - מקביליות של 15 סניפים בו-זמנית
- * - metadata של כל הסניפים בבת אחת (50 מקביל)
+ * הפתרון לבעיית timeout:
+ * - במקום לכתוב אלפי רשומות GroceryPrice, שומר JSON אחד בשדה prices_data של GroceryBranch
+ * - מהיר מאוד — עמיד בפני timeout של 3 דקות
+ * - שלב 2 (פירוק ל-GroceryPrice) מבוצע על ידי decomposePrices שרץ ברקע
  */
-import { createClient } from 'npm:@base44/sdk@0.8.23';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const PARALLEL_META = 50;   // metadata check — קל, אפשר הרבה מקביל
-const PARALLEL_SYNC = 10;   // הורדה + DB — כבד, 10 מקביל
-const CREATE_BATCH = 500;   // יצירה בבאצ'ים גדולים
-const SLEEP_BETWEEN_BATCHES = 200; // ms בין כל קבוצת סניפים
+const PARALLEL_META = 50;
+const PARALLEL_SYNC = 15;
+const SLEEP_BETWEEN_BATCHES = 150;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-function buildClient(req) {
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
-  return createClient({ appId, apiUrl: 'https://app.base44.com', ...(serviceToken ? { serviceToken } : {}) });
-}
 
 async function withRetry(fn, retries = 4, baseDelay = 1500) {
   for (let i = 0; i < retries; i++) {
@@ -33,7 +26,6 @@ async function withRetry(fn, retries = 4, baseDelay = 1500) {
   }
 }
 
-// metadata check — רק שם הקובץ
 async function fetchPriceFile(branchId) {
   const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=1&storeId=${branchId}&sort=Time&sortdir=DESC`;
   const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'Mozilla/5.0' } });
@@ -51,7 +43,6 @@ async function fetchPriceFile(branchId) {
   return null;
 }
 
-// stream-parse XML גדול
 async function parseGzippedXml(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -72,10 +63,10 @@ async function parseGzippedXml(url) {
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
       if (barcode && price) items.push({
-        barcode,
-        price,
-        product_name: getTag(block, 'ItemName'),
-        unit_price: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null
+        b: barcode,
+        p: price,
+        n: getTag(block, 'ItemName'),
+        u: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null
       });
     }
     return buf;
@@ -91,60 +82,17 @@ async function parseGzippedXml(url) {
   return items;
 }
 
-// סנכרון סניף: DELETE + CREATE (הרבה יותר מהיר מקרא+השווה)
+// שמור JSON ישירות בסניף — מהיר מאוד
 async function syncBranch(base44, branch, fileInfo) {
-  const branchId = String(branch.branch_id);
-  const subChain = branch.sub_chain || 'שופרסל';
-
-  // הורד + parse
   const items = await parseGzippedXml(fileInfo.url);
   if (!items.length) return { status: 'empty' };
 
   const now = new Date().toISOString();
 
-  // מחק את כל המחירים הישנים של הסניף
-  await withRetry(() =>
-    base44.asServiceRole.entities.GroceryPrice.filter({ branch_id: branchId, chain_id: CHAIN_ID }, null, 1)
-      .then(async () => {
-        // מחיקה מרוחקת: שלח filter+delete
-        // base44 SDK: deleteWhere אינו קיים, ניצור רשומות חדשות ב-upsert-like pattern
-        // במקום זאת: קרא IDs בלבד (לא נתונים), ומחק
-        const existing = await base44.asServiceRole.entities.GroceryPrice.filter(
-          { branch_id: branchId, chain_id: CHAIN_ID }, 'id', 10000
-        );
-        if (existing.length > 0) {
-          // מחק ב-chunks של 100 במקביל
-          const ids = existing.map(r => r.id);
-          for (let i = 0; i < ids.length; i += 100) {
-            await Promise.all(ids.slice(i, i + 100).map(id =>
-              base44.asServiceRole.entities.GroceryPrice.delete(id)
-            ));
-          }
-        }
-      })
-  );
-
-  // צור את כל הפריטים החדשים
-  const records = items.map(item => ({
-    barcode: item.barcode,
-    branch_id: branchId,
-    chain_id: CHAIN_ID,
-    sub_chain: subChain,
-    product_name: item.product_name,
-    price: item.price,
-    unit_price: item.unit_price,
-    price_update_date: now
-  }));
-
-  for (let i = 0; i < records.length; i += CREATE_BATCH) {
-    await withRetry(() =>
-      base44.asServiceRole.entities.GroceryPrice.bulkCreate(records.slice(i, i + CREATE_BATCH))
-    );
-  }
-
-  // עדכן branch
   await withRetry(() =>
     base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
+      prices_data: JSON.stringify(items),
+      prices_data_updated_at: now,
       last_price_update: now,
       last_price_file: fileInfo.fileName,
       price_file_count: items.length
@@ -154,18 +102,22 @@ async function syncBranch(base44, branch, fileInfo) {
   return { status: 'ok', items: items.length };
 }
 
-// ===================== MAIN =====================
 Deno.serve(async (req) => {
-  const base44 = buildClient(req);
+  const base44 = createClientFromRequest(req);
   const startTime = Date.now();
 
   try {
+    const user = await base44.auth.me();
+    if (user?.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const allBranches = await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.filter({ chain_id: CHAIN_ID, is_active: true }, 'branch_id', 1000)
     );
-    console.log(`🚀 dailyPriceSync — ${allBranches.length} סניפים, ${PARALLEL_SYNC} מקביל`);
+    console.log(`🚀 dailyPriceSync (JSON mode) — ${allBranches.length} סניפים`);
 
-    // שלב 1: metadata של כל הסניפים בבת אחת (PARALLEL_META מקביל)
+    // שלב 1: metadata של כל הסניפים
     const toSync = [];
     const noFile = [];
 
@@ -183,7 +135,7 @@ Deno.serve(async (req) => {
 
     console.log(`📋 metadata: ${toSync.length} קבצים נמצאו, ${noFile.length} ללא קובץ`);
 
-    // שלב 2: הורדה + DB של כולם במקביל
+    // שלב 2: הורדה + שמירת JSON
     const summary = { success: 0, failed: 0, total_items: 0, errors: [] };
 
     for (let i = 0; i < toSync.length; i += PARALLEL_SYNC) {
@@ -197,7 +149,6 @@ Deno.serve(async (req) => {
         if (r.status === 'fulfilled' && r.value.status === 'ok') {
           summary.success++;
           summary.total_items += r.value.items;
-          console.log(`✓ [${branch.branch_id}] ${r.value.items} פריטים`);
         } else {
           summary.failed++;
           const err = r.reason?.message || r.value?.status || 'unknown';
