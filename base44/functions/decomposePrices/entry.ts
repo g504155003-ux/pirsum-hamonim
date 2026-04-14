@@ -8,7 +8,7 @@
  *
  * למה ללא מחיקה? כי מחיקת 3000-5000 רשומות אחת-אחת = timeout תוך שניות.
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const CHAIN_ID = 'shufersal';
 const BRANCHES_PER_RUN = 1;
@@ -87,7 +87,13 @@ async function decomposeBranch(base44, branch) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+  const base44 = createClient({
+    appId,
+    apiUrl: 'https://app.base44.com',
+    ...(serviceToken ? { serviceToken } : {}),
+  });
   const startTime = Date.now();
 
   try {
