@@ -1,77 +1,65 @@
 /**
- * dailyPriceSync — גרסה משודרגת (מהירה + מקבילית + בטוחה)
+ * dailyPriceSync — סנכרון מחירי PriceFull → JSON ב-GroceryBranch
  */
 
 import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-
-// 🔥 ניהול זמן חכם
-const MAX_RUNTIME_MS = 2.3 * 60 * 1000; // 2.3 דקות
-const SAFETY_BUFFER_MS = 15000; // 15 שניות ביטחון
-
-// 🚀 מקביליות (שחק עם זה לפי ביצועים)
-const CONCURRENCY = 5;
-
-// 💤 הפסקה קטנה בין batches
-const SLEEP_BETWEEN_BATCH = 200;
+const MAX_RUNTIME_MS = 2.8 * 60 * 1000;
+const SLEEP_BETWEEN_BRANCHES = 300;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-// 🔁 retry חכם
-async function withRetry(fn, retries = 3, baseDelay = 1500) {
+async function withRetry(fn, retries = 4, baseDelay = 2000) {
   for (let i = 0; i < retries; i++) {
-    try { return await fn(); }
-    catch (err) {
-      const isRetryable =
-        String(err).includes('429') ||
-        String(err).includes('timeout');
-
-      if (isRetryable && i < retries - 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
+      if (isRL && i < retries - 1) {
         await sleep(baseDelay * Math.pow(2, i));
-      } else throw err;
+      } else {
+        throw err;
+      }
     }
   }
 }
 
-// 📄 מביא metadata
 async function fetchPriceFullMeta(branchId) {
   const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
 
   const res = await fetch(url, {
-    signal: AbortSignal.timeout(10000),
-    headers: { 'User-Agent': 'Mozilla/5.0' }
+    signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
 
   if (!res.ok) return null;
 
   const html = await res.text();
-  if (html.includes('Just a moment')) return null;
 
-  const match = html.match(/href="(https?:\/\/[^"]+PriceFull[^"]+\.gz)"/i);
-  if (!match) return null;
+  if (html.includes('Just a moment') || html.includes('Enable JavaScript and cookies')) return null;
 
-  const urlFile = match[1].replace(/&amp;/g, '&');
-  const fileName = urlFile.split('/').pop();
+  const re = /href="(https?:\/\/[^"]+)"/gi;
+  let m;
 
-  return { url: urlFile, fileName };
+  while ((m = re.exec(html)) !== null) {
+    const u = m[1].replace(/&amp;/g, '&');
+    const pathPart = u.split('?')[0];
+    const fn = (pathPart.match(/\/([^/]+\.gz)$/i) || [])[1];
+
+    if (fn && fn.toLowerCase().startsWith('pricefull')) {
+      return { url: u, fileName: fn };
+    }
+  }
+
+  return null;
 }
 
-// 📦 הורדה + parsing עם timeout
-async function downloadAndParseSafe(url) {
-  return Promise.race([
-    downloadAndParse(url),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('parse_timeout')), 40000)
-    )
-  ]);
-}
-
-// 📦 parsing (שלך כמעט ללא שינוי)
 async function downloadAndParse(fileUrl) {
   const res = await fetch(fileUrl, {
-    signal: AbortSignal.timeout(40000)
+    signal: AbortSignal.timeout(50000),
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
 
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -92,6 +80,7 @@ async function downloadAndParse(fileUrl) {
 
   const parseBuffer = (buf) => {
     let start;
+
     while ((start = buf.indexOf('<Item>')) !== -1) {
       const end = buf.indexOf('</Item>', start);
       if (end === -1) break;
@@ -106,10 +95,12 @@ async function downloadAndParse(fileUrl) {
         items.push({
           b: barcode,
           p: price,
+          n: getTag(block, 'ItemName'),
           u: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null
         });
       }
     }
+
     return buf;
   };
 
@@ -120,17 +111,17 @@ async function downloadAndParse(fileUrl) {
     buffer += decoder.decode(value, { stream: true });
     buffer = parseBuffer(buffer);
 
-    if (buffer.length > 300000 && buffer.indexOf('<Item>') === -1) buffer = '';
+    if (buffer.length > 400000 && buffer.indexOf('<Item>') === -1) buffer = '';
   }
 
   parseBuffer(buffer + decoder.decode());
   return items;
 }
 
-// 📍 cursor
 async function getCursor(base44) {
   const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
-  return rows.length ? parseInt(rows[0].value || '0', 10) : 0;
+  if (!rows.length) return 0;
+  return parseInt(rows[0].value || '0', 10) || 0;
 }
 
 async function saveCursor(base44, index) {
@@ -143,41 +134,6 @@ async function saveCursor(base44, index) {
   }
 }
 
-// 🔥 עיבוד סניף בודד
-async function processBranch(base44, branch, startTime) {
-  const branchId = String(branch.branch_id);
-
-  // ⛔ עצירה חכמה
-  if (Date.now() - startTime > MAX_RUNTIME_MS - SAFETY_BUFFER_MS) {
-    throw new Error('TIMEOUT_STOP');
-  }
-
-  const fileInfo = await fetchPriceFullMeta(branchId);
-  if (!fileInfo) return { type: 'no_file' };
-
-  if (branch.last_full_sync_file === fileInfo.fileName) {
-    return { type: 'skipped' };
-  }
-
-  const items = await downloadAndParseSafe(fileInfo.url);
-  if (!items.length) return { type: 'failed' };
-
-  const now = new Date().toISOString();
-
-  await withRetry(() =>
-    base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-      prices_data: JSON.stringify(items),
-      prices_data_updated_at: now,
-      last_full_sync: now,
-      last_full_sync_file: fileInfo.fileName,
-      product_count: items.length,
-    })
-  );
-
-  return { type: 'success', count: items.length };
-}
-
-// 🌐 MAIN
 Deno.serve(async (req) => {
   const appId = Deno.env.get('BASE44_APP_ID');
   const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
@@ -185,56 +141,79 @@ Deno.serve(async (req) => {
   const base44 = createClient({
     appId,
     apiUrl: 'https://app.base44.com',
-    ...(serviceToken ? { serviceToken } : {}),
+    ...(serviceToken ? { serviceToken } : {})
   });
 
   const startTime = Date.now();
 
   try {
-    const branches = await base44.asServiceRole.entities.GroceryBranch.filter(
-      { chain_id: CHAIN_ID, is_active: true },
-      'branch_id',
-      1000
+    const allBranches = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryBranch.filter(
+        { chain_id: CHAIN_ID, is_active: true },
+        'branch_id',
+        1000
+      )
     );
 
-    const total = branches.length;
-    let i = await getCursor(base44);
+    const total = allBranches.length;
 
-    console.log(`🚀 מתחיל מ-${i}/${total}`);
+    let cursor = await getCursor(base44);
+    if (cursor >= total) cursor = 0;
 
-    let success = 0;
+    console.log(`🚀 dailyPriceSync | ${total} סניפים | מתחיל מ-${cursor}`);
+
+    let i = cursor;
 
     while (i < total) {
-      if (Date.now() - startTime > MAX_RUNTIME_MS - SAFETY_BUFFER_MS) break;
+      if (Date.now() - startTime > MAX_RUNTIME_MS) {
+        console.log(`⏰ עצרנו ב-${i}/${total}`);
+        break;
+      }
 
-      const batch = branches.slice(i, i + CONCURRENCY);
+      const branch = allBranches[i];
+      const branchId = String(branch.branch_id);
 
-      const results = await Promise.allSettled(
-        batch.map(b => processBranch(base44, b, startTime))
-      );
+      try {
+        const fileInfo = await fetchPriceFullMeta(branchId);
 
-      results.forEach(r => {
-        if (r.status === 'fulfilled' && r.value.type === 'success') {
-          success++;
+        if (!fileInfo) {
+          i++;
+          continue;
         }
-      });
 
-      i += CONCURRENCY;
+        if (branch.last_full_sync_file === fileInfo.fileName) {
+          i++;
+          continue;
+        }
 
+        const items = await downloadAndParse(fileInfo.url);
+
+        const now = new Date().toISOString();
+
+        await withRetry(() =>
+          base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
+            prices_data: JSON.stringify(items),
+            last_full_sync: now,
+            last_full_sync_file: fileInfo.fileName,
+            product_count: items.length
+          })
+        );
+
+        console.log(`✅ ${branchId} | ${items.length}`);
+
+      } catch (err) {
+        console.log(`❌ ${branchId} | ${err.message}`);
+      }
+
+      i++;
       await saveCursor(base44, i);
-
-      await sleep(SLEEP_BETWEEN_BATCH);
+      await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    const done = i >= total;
-    await saveCursor(base44, done ? 0 : i);
+    return Response.json({ done: true, cursor: i });
 
-    console.log(`🏁 עצר ב-${i}/${total} | הצלחות: ${success}`);
-
-    return Response.json({ success, cursor: i, done });
-
-  } catch (err) {
-    console.error(err);
-    return Response.json({ error: err.message }, { status: 500 });
+  } catch (error) {
+    console.error('Fatal:', error.message);
+    return Response.json({ error: error.message }, { status: 500 });
   }
 });
