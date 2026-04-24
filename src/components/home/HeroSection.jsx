@@ -70,8 +70,8 @@ function FeaturedBannerCard({ business }) {
 
             {/* Text content - on the left */}
             <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
-                {/* Mobile: toggle name/description with fixed height */}
-                <div className="md:hidden flex-1 flex items-center overflow-hidden min-h-0">
+                {/* Single block for both mobile and desktop — avoids duplicate text in DOM */}
+                <div className="flex-1 flex items-center overflow-hidden min-h-0">
                     <AnimatePresence mode="wait">
                         {!showDescription ? (
                             <motion.h3
@@ -80,7 +80,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white text-xs font-black leading-tight line-clamp-2"
+                                className="text-white text-xs md:text-lg font-black leading-tight line-clamp-2"
                             >
                                 {business.name}
                             </motion.h3>
@@ -91,36 +91,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white/80 text-[10px] line-clamp-2 leading-tight"
-                            >
-                                {business.description}
-                            </motion.p>
-                        )}
-                    </AnimatePresence>
-                </div>
-
-                {/* Desktop: toggle name/description */}
-                <div className="hidden md:block overflow-hidden flex-1 flex items-center">
-                    <AnimatePresence mode="wait">
-                        {!showDescription ? (
-                            <motion.h3
-                                key="name-desktop"
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -6 }}
-                                transition={{ duration: 0.3 }}
-                                className="text-white text-lg font-black leading-tight"
-                            >
-                                {business.name}
-                            </motion.h3>
-                        ) : (
-                            <motion.p
-                                key="desc-desktop"
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -6 }}
-                                transition={{ duration: 0.3 }}
-                                className="text-white/70 text-sm line-clamp-3 leading-relaxed"
+                                className="text-white/80 text-[10px] md:text-sm line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed"
                             >
                                 {business.description}
                             </motion.p>
