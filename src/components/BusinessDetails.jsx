@@ -339,7 +339,13 @@ export default function BusinessDetails({ business, onBack }) {
         document.title = title;
 
         // 2. Update Meta Description
-        const description = effectiveBusiness.seo_description || effectiveBusiness.description || `כל הפרטים על ${effectiveBusiness.name} בפרסום המונים.`;
+        const stripHtml = (html) => html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+        const shortDesc = effectiveBusiness.description || '';
+        const longDesc = stripHtml(effectiveBusiness.detailed_description || '');
+        const combinedDesc = shortDesc && longDesc
+            ? `${shortDesc} ${longDesc}`.substring(0, 160).trim()
+            : shortDesc || longDesc || `כל הפרטים על ${effectiveBusiness.name} בפרסום המונים.`;
+        const description = effectiveBusiness.seo_description || combinedDesc;
         let metaDescription = document.querySelector('meta[name="description"]');
         if (!metaDescription) {
             metaDescription = document.createElement('meta');
