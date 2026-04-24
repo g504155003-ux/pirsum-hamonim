@@ -1,8 +1,11 @@
 /**
  * dailyPriceSync — סנכרון מחירי PriceFull → JSON ב-GroceryBranch
+ * כשמסיים את כל הסניפים ליום הנוכחי — מכבה את האוטומציה של עצמו.
  */
 
 import { createClient } from 'npm:@base44/sdk@0.8.25';
+
+const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -118,19 +121,47 @@ async function downloadAndParse(fileUrl) {
   return items;
 }
 
+async function getSetting(base44, key) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key });
+  return rows.length ? rows[0] : null;
+}
+
+async function setSetting(base44, key, value) {
+  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key });
+  if (rows.length) {
+    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(value) });
+  } else {
+    await base44.asServiceRole.entities.SystemSetting.create({ key, value: String(value) });
+  }
+}
+
 async function getCursor(base44) {
-  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
-  if (!rows.length) return 0;
-  return parseInt(rows[0].value || '0', 10) || 0;
+  const row = await getSetting(base44, 'dailyPriceSync_cursor');
+  return parseInt(row?.value || '0', 10) || 0;
 }
 
 async function saveCursor(base44, index) {
-  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
+  await setSetting(base44, 'dailyPriceSync_cursor', index);
+}
 
-  if (rows.length) {
-    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(index) });
-  } else {
-    await base44.asServiceRole.entities.SystemSetting.create({ key: 'dailyPriceSync_cursor', value: String(index) });
+async function isTodayDone(base44) {
+  const row = await getSetting(base44, 'dailyPriceSync_done_date');
+  if (!row || !row.value) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return row.value === today;
+}
+
+async function markTodayDone(base44) {
+  const today = new Date().toISOString().slice(0, 10);
+  await setSetting(base44, 'dailyPriceSync_done_date', today);
+}
+
+async function disableSelfAutomation(base44) {
+  try {
+    await base44.asServiceRole.automations.update(DAILY_SYNC_AUTOMATION_ID, { is_active: false });
+    console.log('🔴 האוטומציה כובתה — סיום לכל הסניפים להיום');
+  } catch (err) {
+    console.log('⚠️ לא הצלחתי לכבות את האוטומציה:', err.message);
   }
 }
 
@@ -147,6 +178,13 @@ Deno.serve(async (req) => {
   const startTime = Date.now();
 
   try {
+    // בדיקה אם כבר סיימנו לסנכרן את כל הסניפים להיום
+    if (await isTodayDone(base44)) {
+      console.log('✅ כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
+      await disableSelfAutomation(base44);
+      return Response.json({ done: true, message: 'Already completed today' });
+    }
+
     const allBranches = await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.filter(
         { chain_id: CHAIN_ID, is_active: true },
@@ -210,7 +248,14 @@ Deno.serve(async (req) => {
       await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    return Response.json({ done: true, cursor: i });
+    // אם הגענו לסוף כל הסניפים — מסמנים שסיימנו ומכבים את האוטומציה
+    if (i >= total) {
+      console.log(`🎉 סיימנו את כל ${total} הסניפים להיום!`);
+      await markTodayDone(base44);
+      await disableSelfAutomation(base44);
+    }
+
+    return Response.json({ done: true, cursor: i, allDone: i >= total });
 
   } catch (error) {
     console.error('Fatal:', error.message);
