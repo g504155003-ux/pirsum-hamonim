@@ -393,18 +393,30 @@ export default function BusinessDetails({ business, onBack }) {
         }
 
         // 4. JSON-LD Structured Data
+        const allCities = [
+            ...addresses.map(a => a.city).filter(Boolean),
+            ...locations
+        ].filter((v, i, arr) => arr.indexOf(v) === i); // unique
+
         const schemaData = {
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
             "name": effectiveBusiness.name,
             "image": effectiveBusiness.image_urls || [],
             "description": description,
-            "address": {
+            "address": addresses.length > 0 ? addresses.map(a => ({
                 "@type": "PostalAddress",
-                "streetAddress": addresses[0]?.address || "",
-                "addressLocality": addresses[0]?.city || locations[0] || "",
+                "streetAddress": a.address || "",
+                "addressLocality": a.city || "",
+                "addressCountry": "IL"
+            })) : {
+                "@type": "PostalAddress",
+                "streetAddress": "",
+                "addressLocality": locations[0] || "",
                 "addressCountry": "IL"
             },
+            "areaServed": allCities.map(city => ({ "@type": "City", "name": city })),
+            "keywords": categories.join(', '),
             "telephone": phoneNumbers[0]?.number || "",
             "url": canonicalUrl,
             "openingHours": effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
@@ -607,6 +619,14 @@ export default function BusinessDetails({ business, onBack }) {
                             {(addresses[0]?.city || locations[0]) && (
                                 <span className="text-slate-500 font-bold">
                                     {' | '}{addresses[0]?.city || locations[0]}
+                                </span>
+                            )}
+                            {/* Hidden from view but visible to search engines — additional categories & locations */}
+                            {(categories.length > 1 || addresses.length > 1 || locations.length > 1) && (
+                                <span className="sr-only">
+                                    {categories.slice(1).join(', ')}
+                                    {addresses.slice(1).map(a => a.city).filter(Boolean).join(', ')}
+                                    {locations.slice(1).join(', ')}
                                 </span>
                             )}
                         </h1>
