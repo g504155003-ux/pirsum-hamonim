@@ -270,6 +270,7 @@ export default function BusinessDetails({ business, onBack }) {
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const [activeTab, setActiveTab] = useState('about'); // 'about', 'reviews'
     const [isScrolled, setIsScrolled] = useState(false);
+    const [approvedReviews, setApprovedReviews] = useState([]);
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 100);
@@ -280,6 +281,15 @@ export default function BusinessDetails({ business, onBack }) {
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
+
+    // Fetch approved reviews for schema
+    useEffect(() => {
+        if (!business?.id) return;
+        base44.entities.Recommendation.filter({
+            business_id: business.id,
+            admin_approved: true
+        }).then(setApprovedReviews).catch(() => {});
+    }, [business?.id]);
 
     const effectiveBusiness = business ? {
         ...business,
@@ -430,7 +440,28 @@ export default function BusinessDetails({ business, onBack }) {
                     sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
                 };
                 return hours ? `${dayMap[day]} ${hours}` : null;
-            }).filter(Boolean) : []
+            }).filter(Boolean) : [],
+            ...(approvedReviews.length > 0 ? {
+                "review": approvedReviews.map(r => ({
+                    "@type": "Review",
+                    "author": { "@type": "Person", "name": r.display_name },
+                    "reviewRating": {
+                        "@type": "Rating",
+                        "ratingValue": r.rating,
+                        "bestRating": 5,
+                        "worstRating": 1
+                    },
+                    "reviewBody": r.comment,
+                    "datePublished": r.admin_approved_date ? r.admin_approved_date.split('T')[0] : r.created_date?.split('T')[0]
+                })),
+                "aggregateRating": {
+                    "@type": "AggregateRating",
+                    "ratingValue": (approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length).toFixed(1),
+                    "reviewCount": approvedReviews.length,
+                    "bestRating": 5,
+                    "worstRating": 1
+                }
+            } : {})
         };
 
         // Breadcrumbs Schema
@@ -477,7 +508,7 @@ export default function BusinessDetails({ business, onBack }) {
             // Cleanup: Reset title? Maybe not necessary as we move to another page.
             // But good practice to clean up if unmounting but remaining in SPA
         };
-    }, [effectiveBusiness]);
+    }, [effectiveBusiness, approvedReviews]);
 
     if (!business) return null;
 
