@@ -40,19 +40,30 @@ export default function AppBreadcrumbs() {
     const category = searchParams.get('category');
     const city = searchParams.get('city');
 
+    const isBusinessSlugPage = currentPage === "b" && pathSegments[1];
+    const slug = isBusinessSlugPage ? pathSegments[1] : null;
+
     useEffect(() => {
         if (currentPage === "Business" && businessId) {
             base44.entities.Business.filter({ id: businessId })
                 .then(res => {
-                    if (res && res.length > 0) {
-                        setBusinessName(res[0].name);
-                    }
+                    if (res && res.length > 0) setBusinessName(res[0].name);
                 })
                 .catch(console.error);
+        } else if (isBusinessSlugPage && slug) {
+            // Extract business name from slug (format: שם-עסק-XXXXXX)
+            // Remove the last 6-char short ID and reconstruct the name
+            const parts = slug.split('-');
+            if (parts.length > 1) {
+                const nameFromSlug = parts.slice(0, -1).join(' ');
+                setBusinessName(decodeURIComponent(nameFromSlug));
+            } else {
+                setBusinessName(decodeURIComponent(slug));
+            }
         } else {
             setBusinessName("");
         }
-    }, [currentPage, businessId]);
+    }, [currentPage, businessId, slug]);
 
     // Don't show on home page
     if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home")) {
@@ -67,6 +78,12 @@ export default function AppBreadcrumbs() {
     if (currentPage === "Business") {
         if (businessName) {
             crumbs.push({ name: businessName, isPage: true });
+        }
+    } else if (currentPage === "b") {
+        if (businessName) {
+            crumbs.push({ name: businessName, isPage: true });
+        } else {
+            crumbs.push({ name: "דף עסק", isPage: true });
         }
     } else if (currentPage === "Search") {
         let label = "חיפוש";
