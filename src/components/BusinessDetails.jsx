@@ -359,9 +359,11 @@ export default function BusinessDetails({ business, onBack }) {
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        // Canonical URL - clean slug format
-        const cleanSlug = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + effectiveBusiness.id;
-        const canonicalUrl = `https://pirsum-hamonim.com/Business?slug=${encodeURIComponent(cleanSlug)}`;
+        // Canonical URL - clean new format /b/שם-XXXXXX
+        const shortId = (effectiveBusiness.id || '').slice(0, 6);
+        const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+        const canonicalSlug = `${cleanName}-${shortId}`;
+        const canonicalUrl = `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;
         let linkCanonical = document.querySelector('link[rel="canonical"]');
         if (!linkCanonical) {
             linkCanonical = document.createElement('link');

@@ -1,29 +1,58 @@
 /**
- * Generates a clean SEO-friendly slug from a business name.
- * Hebrew characters are kept as-is (they are valid in URLs).
+ * businessSlug.js
+ *
+ * URL format: /b/שם-עסק-XXXXXX
+ * where XXXXXX = first 6 chars of the business ID (unique enough, clean-looking)
+ *
+ * Example: /b/יופי-של-שיפוץ-69e229
+ */
+
+/**
+ * Creates a clean SEO-friendly slug: name-shortId
  */
 export function createBusinessSlug(id, name) {
     if (!id) return '';
-    if (!name) return id;
-    const slug = name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-    return `${slug}-${id}`;
+    const shortId = id.slice(0, 6);
+    if (!name) return shortId;
+    const cleanName = name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+    return `${cleanName}-${shortId}`;
 }
 
 /**
- * Extracts the business ID from a slug (last segment after final dash-id).
- * slug format: "שם-עסק-<id>"
+ * Extracts the business short-id from the slug (last hyphen segment, 6 chars).
+ * Then looks up the full ID from DB.
  */
-export function extractIdFromSlug(slug) {
+export function extractShortIdFromSlug(slug) {
     if (!slug) return null;
-    // The id is the last hyphen-separated segment (Base44 IDs are alphanumeric)
-    const parts = slug.split('-');
-    return parts[parts.length - 1] || null;
+    const decoded = decodeURIComponent(slug);
+    const parts = decoded.split('-');
+    const last = parts[parts.length - 1];
+    // short ID is 6 lowercase hex chars
+    if (last && /^[a-f0-9]{6}$/i.test(last)) return last;
+    return null;
 }
 
 /**
- * Returns the full URL path for a business page.
+ * Legacy: extracts a full 24-char Base44 ID from old slug formats.
+ * Old format 1: "name-FULLID24chars"  (last segment)
+ * Old format 2: used as query param ?id=FULLID  or ?slug=name-FULLID
+ */
+export function extractLegacyId(slugOrId) {
+    if (!slugOrId) return null;
+    // Direct full ID
+    if (/^[a-f0-9]{24}$/i.test(slugOrId)) return slugOrId;
+    // Slug ending in full ID
+    const parts = slugOrId.split('-');
+    const last = parts[parts.length - 1];
+    if (/^[a-f0-9]{24}$/i.test(last)) return last;
+    return null;
+}
+
+/**
+ * Returns the full clean URL path for a business page.
+ * Format: /b/שם-עסק-XXXXXX
  */
 export function createBusinessUrl(id, name) {
     const slug = createBusinessSlug(id, name);
-    return `/Business?slug=${encodeURIComponent(slug)}`;
+    return `/b/${encodeURIComponent(slug)}`;
 }

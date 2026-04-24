@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import { MapPin, Phone, ExternalLink } from 'lucide-react';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 export default function BusinessCard({ biz }) {
     const phone = biz.phone_numbers?.[0];
@@ -28,7 +28,7 @@ export default function BusinessCard({ biz }) {
             </div>
             <div className="px-3 pb-3 flex gap-2">
                 <Link 
-                    to={createPageUrl('Business') + `?id=${biz.id}`}
+                    to={createBusinessUrl(biz.id, biz.name)}
                     className="flex-1 text-center text-xs bg-teal-600 hover:bg-teal-700 text-white py-1.5 rounded-lg font-medium flex items-center justify-center gap-1 transition-colors"
                 >
                     <ExternalLink className="w-3 h-3" />
