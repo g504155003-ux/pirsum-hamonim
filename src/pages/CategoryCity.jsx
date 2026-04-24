@@ -32,8 +32,11 @@ function FaqItem({ question, answer }) {
 
 
 export default function CategoryCity() {
+    // Support both new clean URL /c/:slug and legacy ?category=&city= params
+    const pathParts = window.location.pathname.split('/');
+    const slugFromPath = pathParts[1] === 'c' ? decodeURIComponent(pathParts[2] || '') : null;
     const params = new URLSearchParams(window.location.search);
-    const slug = params.get('slug');
+    const slug = slugFromPath || params.get('slug');
     const categoryParam = params.get('category');
     const cityParam = params.get('city');
 
@@ -67,7 +70,8 @@ export default function CategoryCity() {
                 }
 
                 // Try to find a customized page in DB
-                let pages = await base44.entities.CategoryCityPage.filter({ slug });
+                const slugToSearch = slug || (category && city ? `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') : null);
+                let pages = slugToSearch ? await base44.entities.CategoryCityPage.filter({ slug: slugToSearch }) : [];
                 let page = pages && pages.length > 0 ? pages[0] : null;
 
                 // If not found, create a dynamic page object
@@ -75,7 +79,7 @@ export default function CategoryCity() {
                     page = {
                         category,
                         city,
-                        slug: slug || `${category}-${city}`,
+                        slug: slugToSearch || `${category}-${city}`,
                         h1_title: `${category} ב${city}`,
                         meta_title: `${category} ב${city} | פרסום המונים`,
                         meta_description: `עסקים בתחום ${category} ב${city}. מצאו שירותים וביקורות של עסקים חרדיים בקהילה.`,
@@ -154,7 +158,7 @@ export default function CategoryCity() {
                             <>
                                 <ChevronLeft className="w-4 h-4" />
                                 <Link
-                                    to={`${createPageUrl("CategoryCity")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(parentCity)}`}
+                                    to={`/c/${encodeURIComponent(`${pageData.category}-${parentCity}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, ''))}`}
                                     className="text-slate-300 hover:text-white transition-colors"
                                 >
                                     {parentCity}

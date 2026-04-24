@@ -85,8 +85,7 @@ export default function CategoryCityLinks() {
 
     const getCategoryPageUrl = (category, city) => {
         const slug = getSlug(category, city);
-        if (pagesBySlug[slug]) return `${createPageUrl("CategoryCity")}?slug=${encodeURIComponent(slug)}`;
-        return `${createPageUrl("CategoryCity")}?category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`;
+        return `/c/${encodeURIComponent(slug)}`;
     };
 
     // Only main cities for column 2 — hard-coded + from MenuConfig + from active businesses
