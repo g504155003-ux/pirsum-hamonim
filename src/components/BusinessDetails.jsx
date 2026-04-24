@@ -599,6 +599,16 @@ export default function BusinessDetails({ business, onBack }) {
                         </div>
                         <h1 className="text-3xl md:text-5xl font-black text-slate-900 mb-2">
                             {effectiveBusiness.name}
+                            {(effectiveBusiness.main_category || categories[0]) && (
+                                <span className="text-teal-600">
+                                    {' | '}{effectiveBusiness.main_category || categories[0]}
+                                </span>
+                            )}
+                            {(addresses[0]?.city || locations[0]) && (
+                                <span className="text-slate-500 font-bold">
+                                    {' | '}{addresses[0]?.city || locations[0]}
+                                </span>
+                            )}
                         </h1>
                         <div className="flex items-center gap-2 text-slate-500 text-lg">
                             <MapPin className="w-5 h-5" />
