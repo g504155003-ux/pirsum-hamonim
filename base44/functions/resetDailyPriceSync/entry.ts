@@ -1,27 +1,23 @@
 /**
- * resetDailyPriceSync — מאפס את מצב הסנכרון היומי ומפעיל מחדש את האוטומציה
+ * resetDailyPriceSync — מאפס את מצב הסנכרון היומי
  * רץ כל יום ב-04:00 AM (Asia/Jerusalem)
+ * 
+ * הפעלת האוטומציה מחדש נעשית ידנית (ה-SDK אינו תומך בניהול אוטומציות).
+ * הפונקציה מאפסת cursor ו-done_date בלבד — מספיק לסנכרון הבא להתחיל מחדש.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
-
-const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 Deno.serve(async (req) => {
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
-
-  const base44 = createClient({
-    appId,
-    apiUrl: 'https://app.base44.com',
-    ...(serviceToken ? { serviceToken } : {})
-  });
+  const base44 = createClientFromRequest(req);
 
   try {
     // 1. מאפס את הסמן (cursor) לאפס
     const cursorRows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
     if (cursorRows.length) {
       await base44.asServiceRole.entities.SystemSetting.update(cursorRows[0].id, { value: '0' });
+    } else {
+      await base44.asServiceRole.entities.SystemSetting.create({ key: 'dailyPriceSync_cursor', value: '0' });
     }
 
     // 2. מסיר את דגל "סיימתי להיום"
@@ -30,11 +26,8 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.entities.SystemSetting.update(doneRows[0].id, { value: '' });
     }
 
-    // 3. מפעיל מחדש את האוטומציה של dailyPriceSync
-    await base44.asServiceRole.automations.update(DAILY_SYNC_AUTOMATION_ID, { is_active: true });
-
-    console.log('✅ resetDailyPriceSync: cursor אופס, האוטומציה הופעלה מחדש');
-    return Response.json({ success: true, message: 'Daily price sync reset and automation re-enabled' });
+    console.log('✅ resetDailyPriceSync: cursor אופס, done_date נוקה — הסנכרון מוכן להתחיל מחדש');
+    return Response.json({ success: true, message: 'Daily price sync state reset successfully' });
 
   } catch (error) {
     console.error('Fatal:', error.message);

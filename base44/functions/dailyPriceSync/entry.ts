@@ -161,13 +161,10 @@ async function markTodayDone(base44) {
   await setSetting(base44, 'dailyPriceSync_done_date', today);
 }
 
-async function disableSelfAutomation(base44) {
-  try {
-    await base44.asServiceRole.automations.update(DAILY_SYNC_AUTOMATION_ID, { is_active: false });
-    console.log('🔴 האוטומציה כובתה — סיום לכל הסניפים להיום');
-  } catch (err) {
-    console.log('⚠️ לא הצלחתי לכבות את האוטומציה:', err.message);
-  }
+// כיבוי עצמי של האוטומציה אינו אפשרי דרך SDK/API.
+// הסנכרון מסתיים דרך isTodayDone שנבדק בתחילת כל ריצה.
+async function disableSelfAutomation() {
+  console.log('✅ סיום כל הסניפים — ריצות הבאות יצאו מיד דרך isTodayDone');
 }
 
 Deno.serve(async (req) => {
@@ -178,7 +175,7 @@ Deno.serve(async (req) => {
     // בדיקה אם כבר סיימנו לסנכרן את כל הסניפים להיום
     if (await isTodayDone(base44)) {
       console.log('✅ כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
-      await disableSelfAutomation(base44);
+      await disableSelfAutomation(req);
       return Response.json({ done: true, message: 'Already completed today' });
     }
 
@@ -251,7 +248,7 @@ Deno.serve(async (req) => {
     if (i >= total) {
       console.log(`🎉 סיימנו את כל ${total} הסניפים להיום!`);
       await markTodayDone(base44);
-      await disableSelfAutomation(base44);
+      await disableSelfAutomation(req);
     }
 
     return Response.json({
