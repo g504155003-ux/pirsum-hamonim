@@ -4,7 +4,7 @@
  * כשמסיים את כל הסניפים ליום הנוכחי — מכבה את האוטומציה של עצמו.
  */
 
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@latest';
 
 const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
 const CHAIN_ID = 'shufersal';
