@@ -1,0 +1,43 @@
+{
+  "name": "RecommendationMessage",
+  "type": "object",
+  "properties": {
+    "recommendation_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05d4\u05de\u05dc\u05e6\u05d4"
+    },
+    "recipient_email": {
+      "type": "string",
+      "description": "\u05de\u05d9\u05d9\u05dc \u05de\u05e7\u05d1\u05dc \u05d4\u05d4\u05d5\u05d3\u05e2\u05d4 (\u05d4\u05de\u05de\u05dc\u05d9\u05e5)"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e9\u05d5\u05dc\u05d7"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "\u05de\u05d9\u05d9\u05dc \u05d4\u05e9\u05d5\u05dc\u05d7"
+    },
+    "message": {
+      "type": "string",
+      "description": "\u05ea\u05d5\u05db\u05df \u05d4\u05d4\u05d5\u05d3\u05e2\u05d4"
+    },
+    "sent_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05e9\u05dc\u05d9\u05d7\u05d4"
+    },
+    "description": {
+      "type": "string",
+      "description": "\u05d4\u05e2\u05e8\u05d5\u05ea \u05e0\u05d5\u05e1\u05e4\u05d5\u05ea \u05e2\u05dc \u05d4\u05d4\u05d5\u05d3\u05e2\u05d4 (\u05e2\u05d3 1000 \u05ea\u05d5\u05d5\u05d9\u05dd)"
+    }
+  },
+  "required": [
+    "recommendation_id",
+    "recipient_email",
+    "sender_name",
+    "sender_email",
+    "message",
+    "sent_date"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "SystemSetting",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Unique key for the setting"
+    },
+    "value": {
+      "type": "string",
+      "description": "Value of the setting (can be JSON string)"
+    },
+    "is_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Boolean flag for simple toggles"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of what this setting controls (up to 1000 characters)"
+    }
+  },
+  "required": [
+    "key"
+  ]
+}

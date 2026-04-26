@@ -1,0 +1,33 @@
+{
+  "name": "UserPreference",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "The email of the user"
+    },
+    "recent_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of recently viewed categories"
+    },
+    "recent_searches": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of recent search terms"
+    },
+    "description": {
+      "type": "string",
+      "description": "Additional notes about user preferences (up to 1000 characters)"
+    }
+  },
+  "required": [
+    "user_email"
+  ]
+}

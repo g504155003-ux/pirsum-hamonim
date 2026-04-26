@@ -1,0 +1,74 @@
+{
+  "name": "AdminEmail",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e2\u05e1\u05e7"
+    },
+    "business_name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7"
+    },
+    "to_email": {
+      "type": "string",
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05e0\u05de\u05e2\u05df"
+    },
+    "subject": {
+      "type": "string",
+      "description": "\u05e0\u05d5\u05e9\u05d0 \u05d4\u05de\u05d9\u05d9\u05dc"
+    },
+    "email_type": {
+      "type": "string",
+      "enum": [
+        "message",
+        "push",
+        "warning1",
+        "warning2",
+        "inquiry",
+        "inquiry_renewal",
+        "approval"
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05e0\u05e9\u05dc\u05d7"
+    },
+    "resend_email_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d9\u05d9\u05dc \u05d1-Resend"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05e0\u05e9\u05dc\u05d7"
+    },
+    "opened_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05e0\u05e4\u05ea\u05d7 (null \u05d0\u05dd \u05dc\u05d0 \u05e0\u05e4\u05ea\u05d7)"
+    },
+    "clicked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05e0\u05dc\u05d7\u05e5 \u05e2\u05dc \u05e7\u05d9\u05e9\u05d5\u05e8"
+    },
+    "delivered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05d4\u05d2\u05d9\u05e2 \u05dc\u05d9\u05e2\u05d3"
+    },
+    "bounced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05d0\u05dd \u05d7\u05d6\u05e8 (bounce)"
+    },
+    "description": {
+      "type": "string",
+      "description": "\u05d4\u05e2\u05e8\u05d5\u05ea \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05e2\u05dc \u05d4\u05de\u05d9\u05d9\u05dc (\u05e2\u05d3 1000 \u05ea\u05d5\u05d5\u05d9\u05dd)"
+    }
+  },
+  "required": [
+    "business_id",
+    "to_email",
+    "email_type",
+    "sent_at"
+  ]
+}
