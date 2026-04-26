@@ -1,21 +1,20 @@
 /**
  * dailyPriceSync — סנכרון מחירי PriceFull → JSON ב-GroceryBranch
- * מעבד סניף אחד בכל ריצה כדי להימנע מחריגת זיכרון (MEMORY_LIMIT).
  * כשמסיים את כל הסניפים ליום הנוכחי — מכבה את האוטומציה של עצמו.
  */
 
-import { createClientFromRequest } from 'npm:@base44/sdk@latest';
+import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
-const CHAIN_ID = 'shufersal';
-const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 
-// מספר סניפים מקסימלי לעיבוד בריצה אחת — נמוך כדי לא לחרוג מזיכרון
-const BRANCHES_PER_RUN = 3;
+const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
+const CHAIN_ID = 'shufersal';
+const MAX_RUNTIME_MS = 2.8 * 60 * 1000;
+const SLEEP_BETWEEN_BRANCHES = 300;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 3, baseDelay = 2000) {
+async function withRetry(fn, retries = 4, baseDelay = 2000) {
   for (let i = 0; i < retries; i++) {
     try {
       return await fn();
@@ -32,39 +31,40 @@ async function withRetry(fn, retries = 3, baseDelay = 2000) {
 
 async function fetchPriceFullMeta(branchId) {
   const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+
   const res = await fetch(url, {
     signal: AbortSignal.timeout(12000),
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
+
   if (!res.ok) return null;
 
   const html = await res.text();
+
   if (html.includes('Just a moment') || html.includes('Enable JavaScript and cookies')) return null;
 
   const re = /href="(https?:\/\/[^"]+)"/gi;
   let m;
+
   while ((m = re.exec(html)) !== null) {
     const u = m[1].replace(/&amp;/g, '&');
     const pathPart = u.split('?')[0];
     const fn = (pathPart.match(/\/([^/]+\.gz)$/i) || [])[1];
+
     if (fn && fn.toLowerCase().startsWith('pricefull')) {
       return { url: u, fileName: fn };
     }
   }
+
   return null;
 }
 
-/**
- * מוריד ומפרסר את קובץ הגיזיפ — מחזיר מערך קומפקטי של פריטים.
- * מגביל ל-MAX_ITEMS פריטים כדי לא לחרוג מזיכרון.
- */
 async function downloadAndParse(fileUrl) {
-  const MAX_ITEMS = 20000; // תקרת בטיחות למניעת OOM
-
   const res = await fetch(fileUrl, {
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(50000),
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
+
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const ds = new DecompressionStream('gzip');
@@ -75,7 +75,6 @@ async function downloadAndParse(fileUrl) {
 
   const items = [];
   let buffer = '';
-  let done = false;
 
   const getTag = (block, tag) => {
     const x = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
@@ -84,14 +83,13 @@ async function downloadAndParse(fileUrl) {
 
   const parseBuffer = (buf) => {
     let start;
+
     while ((start = buf.indexOf('<Item>')) !== -1) {
       const end = buf.indexOf('</Item>', start);
       if (end === -1) break;
 
       const block = buf.slice(start + 6, end);
       buf = buf.slice(end + 7);
-
-      if (items.length >= MAX_ITEMS) continue; // דלג אחרי הגעה לתקרה
 
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
@@ -105,23 +103,20 @@ async function downloadAndParse(fileUrl) {
         });
       }
     }
+
     return buf;
   };
 
-  while (!done) {
-    const chunk = await reader.read();
-    done = chunk.done;
-    if (chunk.value) {
-      buffer += decoder.decode(chunk.value, { stream: true });
-      buffer = parseBuffer(buffer);
-      // נקה buffer אם הוא גדל יותר מדי ואין בו פריטים פתוחים
-      if (buffer.length > 500000 && buffer.indexOf('<Item>') === -1) {
-        buffer = '';
-      }
-    }
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    buffer = parseBuffer(buffer);
+
+    if (buffer.length > 400000 && buffer.indexOf('<Item>') === -1) buffer = '';
   }
 
-  // עבד שאריות
   parseBuffer(buffer + decoder.decode());
   return items;
 }
@@ -161,25 +156,35 @@ async function markTodayDone(base44) {
   await setSetting(base44, 'dailyPriceSync_done_date', today);
 }
 
-// כיבוי עצמי של האוטומציה אינו אפשרי דרך SDK/API.
-// הסנכרון מסתיים דרך isTodayDone שנבדק בתחילת כל ריצה.
-async function disableSelfAutomation() {
-  console.log('✅ סיום כל הסניפים — ריצות הבאות יצאו מיד דרך isTodayDone');
+async function disableSelfAutomation(base44) {
+  try {
+    await base44.asServiceRole.automations.update(DAILY_SYNC_AUTOMATION_ID, { is_active: false });
+    console.log('🔴 האוטומציה כובתה — סיום לכל הסניפים להיום');
+  } catch (err) {
+    console.log('⚠️ לא הצלחתי לכבות את האוטומציה:', err.message);
+  }
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+
+  const base44 = createClient({
+    appId,
+    apiUrl: 'https://app.base44.com',
+    ...(serviceToken ? { serviceToken } : {})
+  });
+
   const startTime = Date.now();
 
   try {
     // בדיקה אם כבר סיימנו לסנכרן את כל הסניפים להיום
     if (await isTodayDone(base44)) {
       console.log('✅ כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
-      await disableSelfAutomation(req);
+      await disableSelfAutomation(base44);
       return Response.json({ done: true, message: 'Already completed today' });
     }
 
-    // טען רק IDs וזמן עדכון — לא prices_data כדי לחסוך זיכרון
     const allBranches = await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.filter(
         { chain_id: CHAIN_ID, is_active: true },
@@ -189,16 +194,20 @@ Deno.serve(async (req) => {
     );
 
     const total = allBranches.length;
+
     let cursor = await getCursor(base44);
     if (cursor >= total) cursor = 0;
 
-    console.log(`🚀 dailyPriceSync | ${total} סניפים | מתחיל מ-${cursor} | עד ${Math.min(cursor + BRANCHES_PER_RUN, total)}`);
+    console.log(`🚀 dailyPriceSync | ${total} סניפים | מתחיל מ-${cursor}`);
 
     let i = cursor;
-    let processed = 0;
 
-    // עבד רק BRANCHES_PER_RUN סניפים בריצה אחת
-    while (i < total && processed < BRANCHES_PER_RUN) {
+    while (i < total) {
+      if (Date.now() - startTime > MAX_RUNTIME_MS) {
+        console.log(`⏰ עצרנו ב-${i}/${total}`);
+        break;
+      }
+
       const branch = allBranches[i];
       const branchId = String(branch.branch_id);
 
@@ -206,59 +215,47 @@ Deno.serve(async (req) => {
         const fileInfo = await fetchPriceFullMeta(branchId);
 
         if (!fileInfo) {
-          console.log(`⏭️ ${branchId} — אין קובץ`);
           i++;
-          processed++;
           continue;
         }
 
         if (branch.last_full_sync_file === fileInfo.fileName) {
-          console.log(`⏭️ ${branchId} — עדכני`);
           i++;
-          processed++;
           continue;
         }
 
-        console.log(`📥 ${branchId} — מוריד ${fileInfo.fileName}`);
         const items = await downloadAndParse(fileInfo.url);
+
+        const now = new Date().toISOString();
 
         await withRetry(() =>
           base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
             prices_data: JSON.stringify(items),
-            last_full_sync: new Date().toISOString(),
+            last_full_sync: now,
             last_full_sync_file: fileInfo.fileName,
             product_count: items.length
           })
         );
 
-        console.log(`✅ ${branchId} | ${items.length} פריטים | ${Math.round((Date.now() - startTime) / 1000)}s`);
+        console.log(`✅ ${branchId} | ${items.length}`);
 
       } catch (err) {
         console.log(`❌ ${branchId} | ${err.message}`);
       }
 
       i++;
-      processed++;
-      await sleep(200);
+      await saveCursor(base44, i);
+      await sleep(SLEEP_BETWEEN_BRANCHES);
     }
-
-    await saveCursor(base44, i);
 
     // אם הגענו לסוף כל הסניפים — מסמנים שסיימנו ומכבים את האוטומציה
     if (i >= total) {
       console.log(`🎉 סיימנו את כל ${total} הסניפים להיום!`);
       await markTodayDone(base44);
-      await disableSelfAutomation(req);
+      await disableSelfAutomation(base44);
     }
 
-    return Response.json({
-      done: true,
-      cursor: i,
-      total,
-      processed,
-      allDone: i >= total,
-      runtimeMs: Date.now() - startTime
-    });
+    return Response.json({ done: true, cursor: i, allDone: i >= total });
 
   } catch (error) {
     console.error('Fatal:', error.message);
