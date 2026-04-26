@@ -10,6 +10,7 @@ const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2.8 * 60 * 1000;
+const MAX_BRANCHES_PER_RUN = 50;
 const SLEEP_BETWEEN_BRANCHES = 300;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -202,8 +203,10 @@ Deno.serve(async (req) => {
 
     let i = cursor;
 
+    const runLimit = cursor + MAX_BRANCHES_PER_RUN;
+
     while (i < total) {
-      if (Date.now() - startTime > MAX_RUNTIME_MS) {
+      if (i >= runLimit || Date.now() - startTime > MAX_RUNTIME_MS) {
         console.log(`⏰ עצרנו ב-${i}/${total}`);
         break;
       }
