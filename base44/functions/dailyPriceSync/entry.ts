@@ -4,7 +4,7 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
