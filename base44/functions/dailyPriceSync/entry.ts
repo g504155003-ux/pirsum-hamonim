@@ -151,10 +151,17 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  // שליפת service token מה-request לשימוש עם createClient
-  // (createClientFromRequest נכשל כי ה-URL/Host של automation scheduler פגום)
+  // לוג כל ה-headers לאבחון הבעיה עם automation scheduler
+  const headersObj = {};
+  for (const [k, v] of req.headers.entries()) headersObj[k] = v;
+  console.log('[dailyPriceSync] incoming headers:', JSON.stringify(headersObj));
+  console.log('[dailyPriceSync] req.url:', req.url);
+
   const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = req.headers.get('x-base44-service-token') || req.headers.get('authorization')?.replace('Bearer ', '');
+  const serviceToken = req.headers.get('x-base44-service-token') 
+    || req.headers.get('x-service-token')
+    || req.headers.get('authorization')?.replace('Bearer ', '');
+  console.log('[dailyPriceSync] appId:', appId, '| serviceToken found:', !!serviceToken);
   const base44 = createClient({ appId, serviceToken });
   const startTime = Date.now();
   let currentIndex = 0;
