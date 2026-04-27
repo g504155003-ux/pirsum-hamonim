@@ -10,7 +10,7 @@ const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — מוודא שאנחנו יוצאים לפני timeout
 const MAX_BRANCHES_PER_RUN = 50;
-const SLEEP_BETWEEN_BRANCHES = 300;
+const SLEEP_BETWEEN_BRANCHES = 800;
 
 const log = (level, msg, data) => {
   const prefix = `[dailyPriceSync]`;
