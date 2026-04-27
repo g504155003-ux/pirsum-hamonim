@@ -151,22 +151,15 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  // createClientFromRequest עלול לבנות URL שגוי מה-Host header של automation scheduler.
-  // לכן: ננסה את createClientFromRequest, ואם ה-host נראה שגוי — נחזור ל-createClient עם APP_ID.
   let base44;
   const appId = Deno.env.get('BASE44_APP_ID');
-  try {
-    const host = new URL(req.url).hostname;
-    // host תקין נראה כמו: preview-sandbox--XXXX.base44.app או functions--XXXX.base44.app
-    // host שגוי נראה כמו: -XXXX.base44.app (מתחיל במקף)
-    if (host.startsWith('-') && appId) {
-      base44 = createClient({ appId });
-      console.warn('[dailyPriceSync] Host שגוי בrequest, משתמש ב-createClient עם APP_ID');
-    } else {
-      base44 = createClientFromRequest(req);
-    }
-  } catch (_) {
-    base44 = appId ? createClient({ appId }) : createClientFromRequest(req);
+
+  if (appId) {
+    // אתחול יציב לאוטומציות המבוסס על מזהה האפליקציה
+    base44 = createClient({ appId });
+  } else {
+    // חלופה למקרה של הרצה ידנית ללא הגדרות סביבה
+    base44 = createClientFromRequest(req);
   }
   const startTime = Date.now();
   let currentIndex = 0;
