@@ -4,7 +4,7 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClientFromRequest, createClient } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -151,17 +151,11 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  // תיקון Host header פגום שמגיע מ-automation scheduler (מתחיל במקף)
-  const host = req.headers.get('host') || '';
-  let fixedReq = req;
-  if (host.startsWith('-')) {
-    const appId = Deno.env.get('BASE44_APP_ID') || '';
-    const fixedHost = appId ? `${appId}.base44.app` : 'api.base44.app';
-    const newHeaders = new Headers(req.headers);
-    newHeaders.set('host', fixedHost);
-    fixedReq = new Request(req.url, { method: req.method, headers: newHeaders, body: req.body });
-  }
-  const base44 = createClientFromRequest(fixedReq);
+  // שליפת service token מה-request לשימוש עם createClient
+  // (createClientFromRequest נכשל כי ה-URL/Host של automation scheduler פגום)
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = req.headers.get('x-base44-service-token') || req.headers.get('authorization')?.replace('Bearer ', '');
+  const base44 = createClient({ appId, serviceToken });
   const startTime = Date.now();
   let currentIndex = 0;
 
