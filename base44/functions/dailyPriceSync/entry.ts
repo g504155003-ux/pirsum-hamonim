@@ -8,7 +8,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2.8 * 60 * 1000;
+const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — מוודא שאנחנו יוצאים לפני timeout
 const MAX_BRANCHES_PER_RUN = 50;
 const SLEEP_BETWEEN_BRANCHES = 300;
 
@@ -21,15 +21,17 @@ const log = (level, msg, data) => {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 4, baseDelay = 2000) {
+async function withRetry(fn, retries = 3, baseDelay = 2000) {
   for (let i = 0; i < retries; i++) {
     try {
       return await fn();
     } catch (err) {
-      const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
-      if (isRL && i < retries - 1) {
+      const msg = err?.message || String(err);
+      const isRL = msg.includes('Rate limit') || msg.includes('429');
+      const isDNS = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
+      if ((isRL || isDNS) && i < retries - 1) {
         const delay = baseDelay * Math.pow(2, i);
-        log('warn', `Rate limit — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
+        log('warn', `שגיאה זמנית (${isRL ? 'rate limit' : 'DNS'}) — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
         await sleep(delay);
       } else {
         throw err;
@@ -40,31 +42,23 @@ async function withRetry(fn, retries = 4, baseDelay = 2000) {
 
 async function fetchPriceFullMeta(branchId) {
   const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
-
   const res = await fetch(url, {
     signal: AbortSignal.timeout(12000),
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
-
   if (!res.ok) return null;
-
   const html = await res.text();
-
   if (html.includes('Just a moment') || html.includes('Enable JavaScript and cookies')) return null;
-
   const re = /href="(https?:\/\/[^"]+)"/gi;
   let m;
-
   while ((m = re.exec(html)) !== null) {
     const u = m[1].replace(/&amp;/g, '&');
     const pathPart = u.split('?')[0];
     const fn = (pathPart.match(/\/([^/]+\.gz)$/i) || [])[1];
-
     if (fn && fn.toLowerCase().startsWith('pricefull')) {
       return { url: u, fileName: fn };
     }
   }
-
   return null;
 }
 
@@ -73,7 +67,6 @@ async function downloadAndParse(fileUrl) {
     signal: AbortSignal.timeout(50000),
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
   });
-
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const ds = new DecompressionStream('gzip');
@@ -81,7 +74,6 @@ async function downloadAndParse(fileUrl) {
 
   const reader = ds.readable.getReader();
   const decoder = new TextDecoder('utf-8');
-
   const items = [];
   let buffer = '';
 
@@ -95,13 +87,10 @@ async function downloadAndParse(fileUrl) {
     while ((start = buf.indexOf('<Item>')) !== -1) {
       const end = buf.indexOf('</Item>', start);
       if (end === -1) break;
-
       const block = buf.slice(start + 6, end);
       buf = buf.slice(end + 7);
-
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
-
       if (barcode && price > 0) {
         items.push({
           b: barcode,
@@ -117,28 +106,30 @@ async function downloadAndParse(fileUrl) {
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-
     buffer += decoder.decode(value, { stream: true });
     buffer = parseBuffer(buffer);
-
     if (buffer.length > 400000 && buffer.indexOf('<Item>') === -1) buffer = '';
   }
-
   parseBuffer(buffer + decoder.decode());
   return items;
 }
 
 async function getSetting(base44, key) {
-  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key });
+  const rows = await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key }));
   return rows.length ? rows[0] : null;
 }
 
 async function setSetting(base44, key, value) {
-  const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key });
-  if (rows.length) {
-    await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(value) });
-  } else {
-    await base44.asServiceRole.entities.SystemSetting.create({ key, value: String(value) });
+  try {
+    const rows = await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key }));
+    if (rows.length) {
+      await withRetry(() => base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(value) }));
+    } else {
+      await withRetry(() => base44.asServiceRole.entities.SystemSetting.create({ key, value: String(value) }));
+    }
+  } catch (err) {
+    log('error', `שגיאה בשמירת setting "${key}"`, { error: err.message });
+    // לא זורקים — שמירת cursor לא קריטית מספיק לעצור את הריצה
   }
 }
 
@@ -162,6 +153,7 @@ async function markTodayDone(base44) {
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   const startTime = Date.now();
+  let currentIndex = 0;
 
   try {
     // אם כבר סיימנו להיום — לא עושים כלום
@@ -181,43 +173,47 @@ Deno.serve(async (req) => {
     const total = allBranches.length;
     let cursor = await getCursor(base44);
     if (cursor >= total) cursor = 0;
+    currentIndex = cursor;
 
     log('info', `התחלת ריצה`, { total, cursor, maxPerRun: MAX_BRANCHES_PER_RUN });
 
-    let i = cursor;
     const runLimit = cursor + MAX_BRANCHES_PER_RUN;
     let synced = 0;
     let skipped = 0;
     let failed = 0;
 
-    while (i < total) {
-      if (i >= runLimit || Date.now() - startTime > MAX_RUNTIME_MS) {
-        log('info', `עצרנו בגלל מגבלת זמן/כמות`, { stoppedAt: i, total, runLimit });
+    while (currentIndex < total) {
+      // בדיקת מגבלת זמן/כמות — שמירת cursor לפני יציאה
+      if (currentIndex >= runLimit || Date.now() - startTime > MAX_RUNTIME_MS) {
+        log('info', `עצרנו בגלל מגבלת זמן/כמות`, { stoppedAt: currentIndex, total, runLimit });
+        await setSetting(base44, 'dailyPriceSync_cursor', String(currentIndex));
         break;
       }
 
-      const branch = allBranches[i];
+      const branch = allBranches[currentIndex];
       const branchId = String(branch.branch_id);
 
       try {
+        // שליפת מטאדטה של הקובץ
         const fileInfo = await fetchPriceFullMeta(branchId);
 
         if (!fileInfo) {
-          log('info', `סניף ${branchId} — לא נמצא קובץ PriceFull, דילוג`);
           skipped++;
-          i++;
+          currentIndex++;
           continue;
         }
 
         if (branch.last_full_sync_file === fileInfo.fileName) {
           skipped++;
-          i++;
+          currentIndex++;
           continue;
         }
 
+        // הורדה ופירוס
         const items = await downloadAndParse(fileInfo.url);
         const now = new Date().toISOString();
 
+        // עדכון DB — עם retry על DNS/rate-limit
         await withRetry(() =>
           base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
             prices_data: JSON.stringify(items),
@@ -231,29 +227,41 @@ Deno.serve(async (req) => {
         synced++;
 
       } catch (err) {
-        log('error', `סניף ${branchId} — שגיאה`, { error: err.message });
+        // שגיאה בסניף בודד — רושמים ומשך הלאה (לא עוצרים את כל הריצה)
+        log('error', `סניף ${branchId} — שגיאה, ממשיך לסניף הבא`, { error: err.message });
         failed++;
       }
 
-      i++;
+      currentIndex++;
       await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    // שמירת cursor פעם אחת בסוף הריצה
-    await setSetting(base44, 'dailyPriceSync_cursor', String(i));
+    // שמירת cursor אחת בסוף הריצה (אם לא נשמר כבר בגלל break)
+    await setSetting(base44, 'dailyPriceSync_cursor', String(currentIndex));
 
-    // אם הגענו לסוף — מסמנים שסיימנו להיום
-    if (i >= total) {
+    // אם הגענו לסוף כל הסניפים — מסמנים שסיימנו להיום
+    if (currentIndex >= total) {
       log('info', `סיימנו את כל הסניפים להיום!`, { total, synced, skipped, failed });
       await markTodayDone(base44);
     } else {
-      log('info', `ריצה הסתיימה`, { processed: i - cursor, cursor: i, total, synced, skipped, failed });
+      log('info', `ריצה הסתיימה`, { processed: currentIndex - cursor, cursor: currentIndex, total, synced, skipped, failed });
     }
 
-    return Response.json({ done: true, cursor: i, total, allDone: i >= total, synced, skipped, failed });
+    return Response.json({ done: true, cursor: currentIndex, total, allDone: currentIndex >= total, synced, skipped, failed });
 
   } catch (error) {
-    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message });
-    return Response.json({ error: error.message }, { status: 500 });
+    // שגיאה קריטית — מנסים לשמור cursor לפני יציאה
+    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message, savedCursor: currentIndex });
+    try {
+      const base44Fallback = createClientFromRequest(req);
+      await base44Fallback.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' })
+        .then(rows => {
+          if (rows.length) {
+            return base44Fallback.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
+          }
+        });
+    } catch (_) { /* לא נוכל לשמור — עוברים הלאה */ }
+
+    return Response.json({ error: error.message, savedCursor: currentIndex }, { status: 500 });
   }
 });
