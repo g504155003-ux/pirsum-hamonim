@@ -31,7 +31,7 @@ async function withRetry(fn, retries = 3, baseDelay = 2000) {
       const isDNS = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
       if ((isRL || isDNS) && i < retries - 1) {
         const delay = baseDelay * Math.pow(2, i);
-        log('warn', `שגיאה זמנית (${isRL ? 'rate limit' : 'DNS'}) — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
+        console.warn(`[dailyPriceSync] שגיאה זמנית (${isRL ? 'rate limit' : 'DNS'}) — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
         await sleep(delay);
       } else {
         throw err;
