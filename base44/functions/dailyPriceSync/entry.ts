@@ -151,16 +151,17 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  let base44;
-  const appId = Deno.env.get('BASE44_APP_ID');
-
-  if (appId) {
-    // אתחול יציב לאוטומציות המבוסס על מזהה האפליקציה
-    base44 = createClient({ appId });
-  } else {
-    // חלופה למקרה של הרצה ידנית ללא הגדרות סביבה
-    base44 = createClientFromRequest(req);
+  // תיקון Host header פגום שמגיע מ-automation scheduler (מתחיל במקף)
+  const host = req.headers.get('host') || '';
+  let fixedReq = req;
+  if (host.startsWith('-')) {
+    const appId = Deno.env.get('BASE44_APP_ID') || '';
+    const fixedHost = appId ? `${appId}.base44.app` : 'api.base44.app';
+    const newHeaders = new Headers(req.headers);
+    newHeaders.set('host', fixedHost);
+    fixedReq = new Request(req.url, { method: req.method, headers: newHeaders, body: req.body });
   }
+  const base44 = createClientFromRequest(fixedReq);
   const startTime = Date.now();
   let currentIndex = 0;
 
