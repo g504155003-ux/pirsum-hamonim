@@ -4,7 +4,7 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClientFromRequest } from 'npm:@base44/sdk';
+import { createClientFromRequest, createClient } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -151,7 +151,23 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  // createClientFromRequest עלול לבנות URL שגוי מה-Host header של automation scheduler.
+  // לכן: ננסה את createClientFromRequest, ואם ה-host נראה שגוי — נחזור ל-createClient עם APP_ID.
+  let base44;
+  const appId = Deno.env.get('BASE44_APP_ID');
+  try {
+    const host = new URL(req.url).hostname;
+    // host תקין נראה כמו: preview-sandbox--XXXX.base44.app או functions--XXXX.base44.app
+    // host שגוי נראה כמו: -XXXX.base44.app (מתחיל במקף)
+    if (host.startsWith('-') && appId) {
+      base44 = createClient({ appId });
+      console.warn('[dailyPriceSync] Host שגוי בrequest, משתמש ב-createClient עם APP_ID');
+    } else {
+      base44 = createClientFromRequest(req);
+    }
+  } catch (_) {
+    base44 = appId ? createClient({ appId }) : createClientFromRequest(req);
+  }
   const startTime = Date.now();
   let currentIndex = 0;
 
@@ -253,11 +269,11 @@ Deno.serve(async (req) => {
     // שגיאה קריטית — מנסים לשמור cursor לפני יציאה
     log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message, savedCursor: currentIndex });
     try {
-      const base44Fallback = createClientFromRequest(req);
-      await base44Fallback.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' })
+      // משתמשים ב-base44 הקיים (כבר תוקן למעלה)
+      await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' })
         .then(rows => {
           if (rows.length) {
-            return base44Fallback.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
+            return base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
           }
         });
     } catch (_) { /* לא נוכל לשמור — עוברים הלאה */ }
