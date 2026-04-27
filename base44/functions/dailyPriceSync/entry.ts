@@ -1,17 +1,23 @@
 /**
  * dailyPriceSync — סנכרון מחירי PriceFull → JSON ב-GroceryBranch
- * כשמסיים את כל הסניפים ליום הנוכחי — מכבה את האוטומציה של עצמו.
+ * רץ כל X דקות. בכל ריצה מעבד עד 50 סניפים ושומר cursor.
+ * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
-
-const DAILY_SYNC_AUTOMATION_ID = '69dc9ebc7cdaab718aa3c574';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2.8 * 60 * 1000;
 const MAX_BRANCHES_PER_RUN = 50;
 const SLEEP_BETWEEN_BRANCHES = 300;
+
+const log = (level, msg, data) => {
+  const prefix = `[dailyPriceSync]`;
+  const line = data ? `${prefix} ${msg} | ${JSON.stringify(data)}` : `${prefix} ${msg}`;
+  if (level === 'error') console.error(line);
+  else console.log(line);
+};
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -22,7 +28,9 @@ async function withRetry(fn, retries = 4, baseDelay = 2000) {
     } catch (err) {
       const isRL = err?.message?.includes('Rate limit') || String(err).includes('429');
       if (isRL && i < retries - 1) {
-        await sleep(baseDelay * Math.pow(2, i));
+        const delay = baseDelay * Math.pow(2, i);
+        log('warn', `Rate limit — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
+        await sleep(delay);
       } else {
         throw err;
       }
@@ -84,7 +92,6 @@ async function downloadAndParse(fileUrl) {
 
   const parseBuffer = (buf) => {
     let start;
-
     while ((start = buf.indexOf('<Item>')) !== -1) {
       const end = buf.indexOf('</Item>', start);
       if (end === -1) break;
@@ -104,7 +111,6 @@ async function downloadAndParse(fileUrl) {
         });
       }
     }
-
     return buf;
   };
 
@@ -141,10 +147,6 @@ async function getCursor(base44) {
   return parseInt(row?.value || '0', 10) || 0;
 }
 
-async function saveCursor(base44, index) {
-  await setSetting(base44, 'dailyPriceSync_cursor', index);
-}
-
 async function isTodayDone(base44) {
   const row = await getSetting(base44, 'dailyPriceSync_done_date');
   if (!row || !row.value) return false;
@@ -157,32 +159,14 @@ async function markTodayDone(base44) {
   await setSetting(base44, 'dailyPriceSync_done_date', today);
 }
 
-async function disableSelfAutomation(base44) {
-  try {
-    await base44.asServiceRole.automations.update(DAILY_SYNC_AUTOMATION_ID, { is_active: false });
-    console.log('🔴 האוטומציה כובתה — סיום לכל הסניפים להיום');
-  } catch (err) {
-    console.log('⚠️ לא הצלחתי לכבות את האוטומציה:', err.message);
-  }
-}
-
 Deno.serve(async (req) => {
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
-
-  const base44 = createClient({
-    appId,
-    apiUrl: 'https://app.base44.com',
-    ...(serviceToken ? { serviceToken } : {})
-  });
-
+  const base44 = createClientFromRequest(req);
   const startTime = Date.now();
 
   try {
-    // בדיקה אם כבר סיימנו לסנכרן את כל הסניפים להיום
+    // אם כבר סיימנו להיום — לא עושים כלום
     if (await isTodayDone(base44)) {
-      console.log('✅ כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
-      await disableSelfAutomation(base44);
+      log('info', 'כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
       return Response.json({ done: true, message: 'Already completed today' });
     }
 
@@ -195,19 +179,20 @@ Deno.serve(async (req) => {
     );
 
     const total = allBranches.length;
-
     let cursor = await getCursor(base44);
     if (cursor >= total) cursor = 0;
 
-    console.log(`🚀 dailyPriceSync | ${total} סניפים | מתחיל מ-${cursor}`);
+    log('info', `התחלת ריצה`, { total, cursor, maxPerRun: MAX_BRANCHES_PER_RUN });
 
     let i = cursor;
-
     const runLimit = cursor + MAX_BRANCHES_PER_RUN;
+    let synced = 0;
+    let skipped = 0;
+    let failed = 0;
 
     while (i < total) {
       if (i >= runLimit || Date.now() - startTime > MAX_RUNTIME_MS) {
-        console.log(`⏰ עצרנו ב-${i}/${total}`);
+        log('info', `עצרנו בגלל מגבלת זמן/כמות`, { stoppedAt: i, total, runLimit });
         break;
       }
 
@@ -218,17 +203,19 @@ Deno.serve(async (req) => {
         const fileInfo = await fetchPriceFullMeta(branchId);
 
         if (!fileInfo) {
+          log('info', `סניף ${branchId} — לא נמצא קובץ PriceFull, דילוג`);
+          skipped++;
           i++;
           continue;
         }
 
         if (branch.last_full_sync_file === fileInfo.fileName) {
+          skipped++;
           i++;
           continue;
         }
 
         const items = await downloadAndParse(fileInfo.url);
-
         const now = new Date().toISOString();
 
         await withRetry(() =>
@@ -240,28 +227,33 @@ Deno.serve(async (req) => {
           })
         );
 
-        console.log(`✅ ${branchId} | ${items.length}`);
+        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: items.length, file: fileInfo.fileName });
+        synced++;
 
       } catch (err) {
-        console.log(`❌ ${branchId} | ${err.message}`);
+        log('error', `סניף ${branchId} — שגיאה`, { error: err.message });
+        failed++;
       }
 
       i++;
-      await saveCursor(base44, i);
       await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    // אם הגענו לסוף כל הסניפים — מסמנים שסיימנו ומכבים את האוטומציה
+    // שמירת cursor פעם אחת בסוף הריצה
+    await setSetting(base44, 'dailyPriceSync_cursor', String(i));
+
+    // אם הגענו לסוף — מסמנים שסיימנו להיום
     if (i >= total) {
-      console.log(`🎉 סיימנו את כל ${total} הסניפים להיום!`);
+      log('info', `סיימנו את כל הסניפים להיום!`, { total, synced, skipped, failed });
       await markTodayDone(base44);
-      await disableSelfAutomation(base44);
+    } else {
+      log('info', `ריצה הסתיימה`, { processed: i - cursor, cursor: i, total, synced, skipped, failed });
     }
 
-    return Response.json({ done: true, cursor: i, allDone: i >= total });
+    return Response.json({ done: true, cursor: i, total, allDone: i >= total, synced, skipped, failed });
 
   } catch (error) {
-    console.error('Fatal:', error.message);
+    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message });
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
