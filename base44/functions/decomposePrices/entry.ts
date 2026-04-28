@@ -162,11 +162,11 @@ async function decomposeBranch(base44, branch) {
 
 Deno.serve(async (req) => {
   const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+  const serviceToken = req.headers.get('base44-service-authorization');
   const base44 = createClient({
     appId,
-    apiUrl: 'https://app.base44.com',
-    ...(serviceToken ? { serviceToken } : {}),
+    serverUrl: 'https://base44.app',
+    serviceToken,
   });
   const startTime = Date.now();
 
