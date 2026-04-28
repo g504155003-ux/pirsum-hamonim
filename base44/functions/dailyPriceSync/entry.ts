@@ -158,11 +158,13 @@ Deno.serve(async (req) => {
   console.log('[dailyPriceSync] req.url:', req.url);
 
   const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = req.headers.get('x-base44-service-token') 
-    || req.headers.get('x-service-token')
-    || req.headers.get('authorization')?.replace('Bearer ', '');
+  const serviceToken = req.headers.get('base44-service-authorization');
   console.log('[dailyPriceSync] appId:', appId, '| serviceToken found:', !!serviceToken);
-  const base44 = createClient({ appId, serviceToken });
+  const base44 = createClient({
+    appId,
+    serverUrl: 'https://base44.app',
+    serviceToken,
+  });
   const startTime = Date.now();
   let currentIndex = 0;
 
