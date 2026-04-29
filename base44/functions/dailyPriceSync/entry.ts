@@ -111,6 +111,7 @@ async function downloadAndParse(fileUrl) {
     if (buffer.length > 400000 && buffer.indexOf('<Item>') === -1) buffer = '';
   }
   parseBuffer(buffer + decoder.decode());
+  if (items.length > 3000) items.length = 3000;
   return items;
 }
 
