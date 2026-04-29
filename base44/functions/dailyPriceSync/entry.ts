@@ -8,9 +8,9 @@ import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — מוודא שאנחנו יוצאים לפני timeout
-const MAX_BRANCHES_PER_RUN = 50;
-const SLEEP_BETWEEN_BRANCHES = 800;
+const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מוודא שאנחנו יוצאים לפני timeout
+const MAX_BRANCHES_PER_RUN = 3; // מעט סניפים לריצה — קבצי PriceFull גדולים מאוד
+const SLEEP_BETWEEN_BRANCHES = 1000;
 
 const log = (level, msg, data) => {
   const prefix = `[dailyPriceSync]`;
@@ -108,7 +108,8 @@ async function downloadAndParse(fileUrl) {
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     buffer = parseBuffer(buffer);
-    if (buffer.length > 400000 && buffer.indexOf('<Item>') === -1) buffer = '';
+    // אגרסיבי יותר: חותכים buffer גדול גם אם לא מצאנו <Item> פתוח
+    if (buffer.length > 200000) buffer = buffer.slice(-5000);
   }
   parseBuffer(buffer + decoder.decode());
   return items;
