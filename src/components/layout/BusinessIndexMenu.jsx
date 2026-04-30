@@ -177,7 +177,8 @@ export default function BusinessIndexMenu() {
                                     const bizSlug = makeSlugPart(activeBiz?.name || '');
                                     const catSlug = makeSlugPart(hoveredCat);
                                     const citySlug = makeSlugPart(city);
-                                    const url = `/${encodeURIComponent(bizSlug)}/${encodeURIComponent(catSlug)}/${encodeURIComponent(citySlug)}`;
+                                    // לא encodeURIComponent — React Router מטפל בזה נכון
+                                    const url = `/${bizSlug}/${catSlug}/${citySlug}`;
                                     return (
                                         <Link
                                             key={city}

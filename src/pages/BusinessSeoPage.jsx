@@ -1,6 +1,7 @@
 /**
  * BusinessSeoPage — דף עסק SEO עם URL היררכי
  * נתיב: /:businessSlug/:categorySlug/:citySlug
+ * עובד גם ללא רשומת BusinessSeoPage ב-DB — מחפש עסק לפי שם
  */
 import React, { useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
@@ -9,36 +10,61 @@ import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
+function decodeSlugPart(slug) {
+    return (slug || '').replace(/-/g, ' ').trim();
+}
+
 export default function BusinessSeoPage() {
     const { businessSlug, categorySlug, citySlug } = useParams();
     const navigate = useNavigate();
 
-    const fullSlug = `${businessSlug}/${categorySlug}/${citySlug}`;
+    const businessNameRaw = decodeSlugPart(businessSlug);
+    const categoryNameRaw = decodeSlugPart(categorySlug);
+    const cityNameRaw = decodeSlugPart(citySlug);
 
-    const { data: pageData, isLoading: isLoadingPage } = useQuery({
-        queryKey: ['business-seo-page', fullSlug],
+    const { data: business, isLoading, error } = useQuery({
+        queryKey: ['business-seo', businessSlug, categorySlug, citySlug],
         queryFn: async () => {
-            const pages = await base44.entities.BusinessSeoPage.filter({ slug: fullSlug }, undefined, 1);
-            if (!pages || !pages[0]) throw new Error('דף לא נמצא');
-            return pages[0];
+            // נחפש קודם ב-BusinessSeoPage לפי slug מדויק
+            const fullSlug = `${businessSlug}/${categorySlug}/${citySlug}`;
+            const pages = await base44.entities.BusinessSeoPage.filter({ slug: fullSlug }, undefined, 1).catch(() => []);
+            
+            if (pages && pages[0]) {
+                // נמצאה רשומה - טען עסק לפי business_id
+                const results = await base44.entities.Business.filter({ id: pages[0].business_id }, undefined, 1);
+                if (results && results[0]) return { business: results[0], pageData: pages[0] };
+            }
+
+            // Fallback: חפש עסק לפי שם
+            const all = await base44.entities.Business.filter({ is_active: true }, 'name', 500);
+            const match = all.find(b => {
+                // השווה slug שנוצר מהשם לפרמטר מה-URL
+                const bSlug = (b.name || '').trim().replace(/\s+/g, '-');
+                return bSlug === businessSlug || b.name.trim() === businessNameRaw;
+            });
+
+            if (!match) throw new Error('העסק לא נמצא');
+
+            const h1 = `${match.name} - ${categoryNameRaw} - ${cityNameRaw}`;
+            const metaTitle = `${match.name} | ${categoryNameRaw} ב${cityNameRaw} | פרסום המונים`;
+            const metaDesc = `מחפשים ${categoryNameRaw} ב${cityNameRaw}? הכירו את ${match.name}. ${match.description ? match.description.substring(0, 100) : ''}`;
+
+            return {
+                business: match,
+                pageData: {
+                    h1_title: h1,
+                    meta_title: metaTitle,
+                    meta_description: metaDesc,
+                }
+            };
         },
         staleTime: 1000 * 60 * 5,
+        retry: false,
     });
 
-    const { data: business, isLoading: isLoadingBusiness } = useQuery({
-        queryKey: ['business', pageData?.business_id],
-        queryFn: async () => {
-            const results = await base44.entities.Business.filter({ id: pageData.business_id }, undefined, 1);
-            if (!results || !results[0]) throw new Error('העסק לא נמצא');
-            return results[0];
-        },
-        enabled: !!pageData?.business_id,
-        staleTime: 1000 * 60 * 5,
-    });
-
-    // SEO meta tags override
     useEffect(() => {
-        if (!pageData) return;
+        if (!business?.pageData) return;
+        const { pageData } = business;
         document.title = pageData.meta_title || pageData.h1_title;
 
         const setMeta = (name, content) => {
@@ -60,10 +86,8 @@ export default function BusinessSeoPage() {
         if (pageData.meta_description) setMeta('description', pageData.meta_description);
         setOg('og:title', pageData.meta_title || pageData.h1_title);
         if (pageData.meta_description) setOg('og:description', pageData.meta_description);
-        setLink('canonical', `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`);
-    }, [pageData]);
-
-    const isLoading = isLoadingPage || isLoadingBusiness;
+        setLink('canonical', `https://pirsum-hamonim.com/${businessSlug}/${categorySlug}/${citySlug}`);
+    }, [business]);
 
     if (isLoading) {
         return (
@@ -73,11 +97,12 @@ export default function BusinessSeoPage() {
         );
     }
 
-    if (!pageData || !business) {
+    if (error || !business?.business) {
         return (
             <div className="flex flex-col justify-center items-center h-screen">
                 <div className="text-6xl mb-4">😕</div>
                 <h2 className="text-2xl font-bold text-gray-700 mb-2">הדף לא נמצא</h2>
+                <p className="text-slate-500 mb-4">{businessNameRaw} | {categoryNameRaw} | {cityNameRaw}</p>
                 <button onClick={() => navigate('/')}
                     className="mt-4 bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
                     חזרה לדף הבית
@@ -86,11 +111,11 @@ export default function BusinessSeoPage() {
         );
     }
 
-    // Override h1 with the SEO-specific title
-    const businessWithSeoH1 = {
-        ...business,
-        _seoH1: pageData.h1_title
-    };
-
-    return <BusinessDetails business={businessWithSeoH1} seoH1={pageData.h1_title} onBack={() => navigate(-1)} />;
+    return (
+        <BusinessDetails
+            business={business.business}
+            seoH1={business.pageData.h1_title}
+            onBack={() => navigate(-1)}
+        />
+    );
 }
