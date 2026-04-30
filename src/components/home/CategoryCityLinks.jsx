@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { ChevronLeft, Building2, Plus } from 'lucide-react';
 import { CITY_NEIGHBORHOODS, MAIN_CITIES, getExpandedLocations } from '@/lib/businessLocationUtils';
+import BusinessIndexMenu from '@/components/layout/BusinessIndexMenu';
 
 export default function CategoryCityLinks() {
     const [pages, setPages] = useState([]);
@@ -131,7 +132,9 @@ export default function CategoryCityLinks() {
     if (sortedCategories.length === 0 && allCities.length === 0) return null;
 
     return (
-        <div className="flex justify-center py-6 bg-white border-t border-slate-100" dir="rtl" ref={menuRef}>
+        <div className="flex justify-center items-center gap-3 py-6 bg-white border-t border-slate-100" dir="rtl" ref={menuRef}>
+            {/* Business Index Menu */}
+            <BusinessIndexMenu />
             {/* Trigger Button */}
             <div className="relative">
                 <button
