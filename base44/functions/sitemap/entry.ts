@@ -129,6 +129,24 @@ Deno.serve(async (req) => {
   </sitemap>`;
             }
 
+            // דפי SEO של עסקים (BusinessSeoPage)
+            const seoCount = await base44.asServiceRole.entities.BusinessSeoPage.list('-created_date', 1).then(r => r.length > 0 ? 1 : 0).catch(() => 0);
+            if (seoCount > 0) {
+                const SEO_PAGE_SIZE = 500;
+                const totalSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 1).then(() => null).catch(() => null);
+                // נחשב את מספר הדפים מהסה"כ
+                const allSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 9999);
+                const totalSeo = Array.isArray(allSeoPages) ? allSeoPages.length : 0;
+                const seoPageCount = Math.ceil(totalSeo / SEO_PAGE_SIZE);
+                for (let i = 0; i < seoPageCount; i++) {
+                    xml += `
+  <sitemap>
+    <loc>${funcBase}?type=business_seo&amp;page=${i}</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>`;
+                }
+            }
+
             xml += `\n</sitemapindex>`;
             return new Response(xml, { headers: xmlHeaders() });
         }
@@ -202,6 +220,28 @@ Deno.serve(async (req) => {
                 const slug = makeSlug(category, city);
                 const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(slug)}`;
                 xml += urlEntry(loc, null, 'weekly', 0.6);
+            });
+            xml += `\n</urlset>`;
+            return new Response(xml, { headers: xmlHeaders() });
+        }
+
+        // ── BUSINESS SEO PAGES ─────────────────────────────────────────
+        if (type === 'business_seo') {
+            const SEO_PAGE_SIZE = 500;
+            const allSeoPages = await base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, 'slug', 9999);
+            const list = Array.isArray(allSeoPages) ? allSeoPages : [];
+            const start = page * SEO_PAGE_SIZE;
+            const chunk = list.slice(start, start + SEO_PAGE_SIZE);
+
+            let xml = urlsetOpen();
+            chunk.forEach(p => {
+                if (!p.business_slug || !p.category || !p.city) return;
+                const bizSlug = (p.business_slug || '').trim();
+                const catSlug = (p.category || '').trim().replace(/\s+/g, '-');
+                const citySlug = (p.city || '').trim().replace(/\s+/g, '-');
+                const loc = `${baseUrl}/${bizSlug}/${catSlug}/${citySlug}`;
+                const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date().toISOString();
+                xml += urlEntry(loc, lastMod, 'weekly', 0.8);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
