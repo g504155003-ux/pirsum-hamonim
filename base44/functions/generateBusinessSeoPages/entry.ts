@@ -3,7 +3,7 @@
  * יוצר/מעדכן רשומות BusinessSeoPage לכל שילוב אפשרי של עסק × קטגוריה × עיר
  * מופעל אוטומטית בעת יצירת/עדכון עסק, או ידנית עם business_id
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 function makeSlugPart(text) {
   if (!text) return '';
@@ -12,7 +12,9 @@ function makeSlugPart(text) {
 
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const appId = Deno.env.get('BASE44_APP_ID');
+    const serviceToken = req.headers.get('base44-service-authorization');
+    const base44 = createClient({ appId, serverUrl: 'https://base44.app', serviceToken });
     const body = await req.json().catch(() => ({}));
 
     const { business_id, event } = body;
