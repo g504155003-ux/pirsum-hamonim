@@ -6,6 +6,7 @@ import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import AllReviews from './pages/AllReviews';
+import BusinessSeoPage from './pages/BusinessSeoPage';
 import BusinessClean from './pages/BusinessClean';
 import CategoryCity from './pages/CategoryCity';
 import SyncDashboard from './pages/SyncDashboard';
@@ -79,6 +80,7 @@ const AuthenticatedApp = () => {
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
       <Route path="/SyncDashboard" element={<SyncDashboard />} />
+      <Route path="/:businessSlug/:categorySlug/:citySlug" element={<LayoutWrapper currentPageName="BusinessSeoPage"><BusinessSeoPage /></LayoutWrapper>} />
       <Route path="/Home" element={<Navigate to="/" replace />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>

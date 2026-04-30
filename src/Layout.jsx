@@ -6,6 +6,7 @@ import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X,
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
+import BusinessIndexMenu from "@/components/layout/BusinessIndexMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
 import TourSpotlight from "@/components/onboarding/TourSpotlight";
@@ -309,6 +310,7 @@ export default function Layout({ children }) {
                   העוזר החכם
                 </div>
               </Link>
+              <BusinessIndexMenu />
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {navItems.map((item) => (

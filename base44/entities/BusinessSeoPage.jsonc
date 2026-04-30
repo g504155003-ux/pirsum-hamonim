@@ -1,0 +1,54 @@
+{
+  "name": "BusinessSeoPage",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e2\u05e1\u05e7"
+    },
+    "business_name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7"
+    },
+    "category": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4"
+    },
+    "city": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05d9\u05e8"
+    },
+    "slug": {
+      "type": "string",
+      "description": "slug \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9 \u05dcURL: \u05e9\u05dd-\u05e2\u05e1\u05e7/\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4/\u05e2\u05d9\u05e8"
+    },
+    "business_slug": {
+      "type": "string",
+      "description": "\u05d7\u05dc\u05e7 \u05d4-slug \u05e9\u05dc \u05e9\u05dd \u05d4\u05e2\u05e1\u05e7 \u05d1-URL"
+    },
+    "h1_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea H1 \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05ea \u05dc\u05d3\u05e3"
+    },
+    "meta_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea SEO meta"
+    },
+    "meta_description": {
+      "type": "string",
+      "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 SEO meta"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "\u05d4\u05d0\u05dd \u05d4\u05d3\u05e3 \u05e4\u05e2\u05d9\u05dc (\u05d4\u05e2\u05e1\u05e7 \u05e4\u05e2\u05d9\u05dc)"
+    }
+  },
+  "required": [
+    "business_id",
+    "business_name",
+    "category",
+    "city",
+    "slug"
+  ]
+}

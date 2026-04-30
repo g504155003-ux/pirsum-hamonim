@@ -265,7 +265,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
 // --- Main Component ---
 
-export default function BusinessDetails({ business, onBack }) {
+export default function BusinessDetails({ business, onBack, seoH1 }) {
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const [activeTab, setActiveTab] = useState('about'); // 'about', 'reviews'
@@ -647,16 +647,20 @@ export default function BusinessDetails({ business, onBack }) {
                             ))}
                         </div>
                         <h1 className="text-3xl md:text-5xl font-black text-slate-900 mb-2">
-                            {effectiveBusiness.name}
-                            {(effectiveBusiness.main_category || categories[0]) && (
-                                <span className="text-teal-600">
-                                    {' | '}{effectiveBusiness.main_category || categories[0]}
-                                </span>
-                            )}
-                            {(addresses[0]?.city || locations[0]) && (
-                                <span className="text-slate-500 font-bold">
-                                    {' | '}{addresses[0]?.city || locations[0]}
-                                </span>
+                            {seoH1 ? seoH1 : (
+                                <>
+                                    {effectiveBusiness.name}
+                                    {(effectiveBusiness.main_category || categories[0]) && (
+                                        <span className="text-teal-600">
+                                            {' | '}{effectiveBusiness.main_category || categories[0]}
+                                        </span>
+                                    )}
+                                    {(addresses[0]?.city || locations[0]) && (
+                                        <span className="text-slate-500 font-bold">
+                                            {' | '}{addresses[0]?.city || locations[0]}
+                                        </span>
+                                    )}
+                                </>
                             )}
                             {/* Hidden from view but visible to search engines — additional categories & locations */}
                             {(categories.length > 1 || addresses.length > 1 || locations.length > 1) && (
