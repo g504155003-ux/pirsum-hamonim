@@ -15,6 +15,7 @@ function makeSlugPart(text) {
 
 export default function BusinessIndexMenu() {
     const [businesses, setBusinesses] = useState([]);
+    const [validBusinesses, setValidBusinesses] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const [hoveredBiz, setHoveredBiz] = useState(null);
     const [hoveredCat, setHoveredCat] = useState(null);
@@ -38,14 +39,15 @@ export default function BusinessIndexMenu() {
         const fetch = async () => {
             try {
                 const all = await base44.entities.Business.filter(
-                    { is_active: true }, 'name', 300
+                    { is_active: true }, 'name', 500
                 );
-                // רק עסקים עם קטגוריות + ערים
+                setBusinesses(all);
+                // רק עסקים עם קטגוריות + ערים לתצוגת התפריט
                 const valid = all.filter(b =>
                     (b.categories || []).length > 0 &&
                     ((b.locations || []).length > 0 || (b.addresses || []).some(a => a.city))
                 );
-                setBusinesses(valid);
+                setValidBusinesses(valid);
                 if (valid.length > 0) {
                     setHoveredBiz(valid[0].id);
                     const firstBiz = valid[0];
@@ -59,7 +61,7 @@ export default function BusinessIndexMenu() {
         fetch();
     }, []);
 
-    const activeBiz = businesses.find(b => b.id === hoveredBiz);
+    const activeBiz = validBusinesses.find(b => b.id === hoveredBiz);
     const activeCats = activeBiz ? (activeBiz.categories || []) : [];
     const activeCities = activeBiz
         ? [
@@ -126,7 +128,7 @@ export default function BusinessIndexMenu() {
                             {/* Column 1: Businesses */}
                             <div className="w-48 flex-shrink-0 border-l border-slate-100 overflow-y-auto">
                                 <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-3 py-2 sticky top-0 bg-white border-b border-slate-50">עסקים</p>
-                                {businesses.map(biz => (
+                                {validBusinesses.map(biz => (
                                     <button
                                         key={biz.id}
                                         onMouseEnter={() => {
