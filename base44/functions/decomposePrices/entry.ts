@@ -9,7 +9,7 @@
 import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 const CHAIN_ID = 'shufersal';
-const BRANCHES_PER_RUN = 1;
+const BRANCHES_PER_RUN = 20;
 const FETCH_BATCH = 1000; // כמה רשומות קיימות לשלוף בכל פעם
 const SLEEP_MS = 600;
 
