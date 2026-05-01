@@ -1,16 +1,15 @@
 /**
  * searchGroceryPrices - חיפוש מוצרים והשוואת מחירים בין סניפים
  * payload: { query, barcode, sub_chain }
- *
- * אסטרטגיית חיפוש:
- * 1. מחפשים ב-GroceryProduct (רשימת מוצרים ייחודית) עד שנגמרים הנתונים
- * 2. שולפים מחירים לכל הברקודים שנמצאו
  */
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.25';
 
 Deno.serve(async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const appId = Deno.env.get('BASE44_APP_ID');
+    const serviceToken = req.headers.get('base44-service-authorization');
+    const base44 = createClient({ appId, serverUrl: 'https://api.base44.app', serviceToken });
+
     const payload = await req.json().catch(() => ({}));
     const { query, barcode, sub_chain } = payload;
 
@@ -21,16 +20,14 @@ Deno.serve(async (req) => {
     let results = [];
 
     if (barcode) {
-      // חיפוש לפי ברקוד מדויק
       const filter = { barcode };
       if (sub_chain) filter.sub_chain = sub_chain;
       results = await base44.asServiceRole.entities.GroceryPrice.filter(filter, 'price', 5000);
     } else {
-      // שלב 1: סריקת GroceryProduct עמוד-עמוד עד שנגמרים התוצאות
       const lowerQuery = query.toLowerCase();
       const queryTerms = lowerQuery.split(/\s+/).filter(Boolean);
       const PAGE_SIZE = 5000;
-      const PARALLEL = 2; // כמה עמודים במקביל (מוגבל למניעת rate limit)
+      const PARALLEL = 2;
       let page = 0;
       let matchingBarcodes = [];
       let keepFetching = true;
@@ -54,15 +51,9 @@ Deno.serve(async (req) => {
           matchingBarcodes.push(...found);
         }
 
-        // אם כל העמודים האחרון חזר עם פחות מ-PAGE_SIZE רשומות — הגענו לסוף
         const lastPage = batch[PARALLEL - 1];
-        if (!lastPage || lastPage.length < PAGE_SIZE) {
-          keepFetching = false;
-        }
-
+        if (!lastPage || lastPage.length < PAGE_SIZE) keepFetching = false;
         page += PARALLEL;
-
-        // הגבלת בטיחות: עד 500,000 רשומות (100 עמודים × 5000)
         if (page >= 100) keepFetching = false;
       }
 
@@ -70,11 +61,10 @@ Deno.serve(async (req) => {
         return Response.json({ results: [], message: 'לא נמצאו תוצאות' });
       }
 
-      // שלב 2: שלוף מחירים לברקודים שנמצאו (עד 60 ייחודיים, ב-batches)
       const uniqueBarcodes = [...new Set(matchingBarcodes)].slice(0, 60);
       const PRICE_BATCH = 10;
       const allPriceResults = [];
-      for (let i = 0; i < uniqueBarcodes.slice(0, 60).length; i += PRICE_BATCH) {
+      for (let i = 0; i < uniqueBarcodes.length; i += PRICE_BATCH) {
         const batchBarcodes = uniqueBarcodes.slice(i, i + PRICE_BATCH);
         const batchResults = await Promise.all(batchBarcodes.map(bc => {
           const filter = { barcode: bc };
@@ -90,7 +80,6 @@ Deno.serve(async (req) => {
       return Response.json({ results: [], message: 'לא נמצאו תוצאות' });
     }
 
-    // שלוף פרטי סניפים
     const branchIds = [...new Set(results.map(r => r.branch_id))];
     const branchBatches = await Promise.all(
       branchIds.map(bid =>
@@ -104,15 +93,10 @@ Deno.serve(async (req) => {
       if (batch.length > 0) branchMap[batch[0].branch_id] = batch[0];
     });
 
-    // קיבוץ לפי ברקוד
     const grouped = {};
     for (const price of results) {
       if (!grouped[price.barcode]) {
-        grouped[price.barcode] = {
-          barcode: price.barcode,
-          product_name: price.product_name,
-          prices: []
-        };
+        grouped[price.barcode] = { barcode: price.barcode, product_name: price.product_name, prices: [] };
       }
       grouped[price.barcode].prices.push({
         branch_id: price.branch_id,
@@ -125,7 +109,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // שלוף מבצעים פעילים
     const barcodes = Object.keys(grouped);
     const today = new Date().toISOString().split('T')[0];
     const PROMO_BATCH = 20;
@@ -148,21 +131,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // הוסף מבצעים + מיון
     const groupedList = Object.values(grouped).map(product => {
       const prices = product.prices
-        .map(price => ({
-          ...price,
-          promos: promoMap[`${product.barcode}_${price.branch_id}`] || []
-        }))
+        .map(price => ({ ...price, promos: promoMap[`${product.barcode}_${price.branch_id}`] || [] }))
         .sort((a, b) => a.price - b.price);
-
-      return {
-        ...product,
-        prices,
-        min_price: prices[0]?.price ?? 0,
-        max_price: prices[prices.length - 1]?.price ?? 0
-      };
+      return { ...product, prices, min_price: prices[0]?.price ?? 0, max_price: prices[prices.length - 1]?.price ?? 0 };
     });
 
     return Response.json({ results: groupedList, total: groupedList.length });
