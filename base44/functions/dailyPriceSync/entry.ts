@@ -4,7 +4,7 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -152,20 +152,7 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  // לוג כל ה-headers לאבחון הבעיה עם automation scheduler
-  const headersObj = {};
-  for (const [k, v] of req.headers.entries()) headersObj[k] = v;
-  console.log('[dailyPriceSync] incoming headers:', JSON.stringify(headersObj));
-  console.log('[dailyPriceSync] req.url:', req.url);
-
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = req.headers.get('base44-service-authorization');
-  console.log('[dailyPriceSync] appId:', appId, '| serviceToken found:', !!serviceToken);
-  const base44 = createClient({
-    appId,
-    serverUrl: 'https://base44.app',
-    serviceToken,
-  });
+  const base44 = createClientFromRequest(req);
   const startTime = Date.now();
   let currentIndex = 0;
 
