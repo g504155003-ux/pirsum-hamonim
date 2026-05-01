@@ -9,7 +9,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מוודא שאנחנו יוצאים לפני timeout
-const MAX_BRANCHES_PER_RUN = 20; // מעט סניפים לריצה — קבצי PriceFull גדולים מאוד
+const MAX_BRANCHES_PER_RUN = 30; // מעט סניפים לריצה — קבצי PriceFull גדולים מאוד
 const SLEEP_BETWEEN_BRANCHES = 1000;
 
 const log = (level, msg, data) => {
