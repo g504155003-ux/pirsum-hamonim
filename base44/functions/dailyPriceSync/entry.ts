@@ -4,12 +4,13 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
+const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מוודא שאנחנו יוצאים לפני timeout
-const MAX_BRANCHES_PER_RUN = 30; // מעט סניפים לריצה — קבצי PriceFull גדולים מאוד
+const MAX_BRANCHES_PER_RUN = 3; // מעט סניפים — קבצי PriceFull גדולים (5-20MB) צורכים הרבה זיכרון
 const SLEEP_BETWEEN_BRANCHES = 1000;
 
 const log = (level, msg, data) => {
@@ -152,13 +153,25 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = req.headers.get('base44-service-authorization');
-  const base44 = createClient({
-    appId,
-    serverUrl: 'https://api.base44.app',
-    serviceToken,
+  // אתחול Base44 SDK בצורה שעובדת עם automations ו-isolates
+  const bodyText = await req.text().catch(() => '{}');
+  const cleanHeaders = new Headers();
+  for (const [key, val] of req.headers.entries()) {
+    const k = key.toLowerCase();
+    if (k.includes('token') || k.includes('auth') || k.includes('service') || k.includes('base44')) {
+      cleanHeaders.set(key, val);
+    }
+  }
+  cleanHeaders.set('host', APP_HOST);
+  cleanHeaders.set('x-forwarded-host', APP_HOST);
+  cleanHeaders.set('content-type', 'application/json');
+  const fixedReq = new Request(`https://${APP_HOST}/`, {
+    method: req.method,
+    headers: cleanHeaders,
+    body: bodyText || null
   });
+  const base44 = createClientFromRequest(fixedReq);
+
   const startTime = Date.now();
   let currentIndex = 0;
 
@@ -217,20 +230,23 @@ Deno.serve(async (req) => {
         }
 
         // הורדה ופירוס
-        const items = await downloadAndParse(fileInfo.url);
+        let items = await downloadAndParse(fileInfo.url);
         const now = new Date().toISOString();
+        const productCount = items.length;
+        const pricesJson = JSON.stringify(items);
+        items = null; // משחרר זיכרון לפני שליחת הבקשה
 
         // עדכון DB — עם retry על DNS/rate-limit
         await withRetry(() =>
           base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-            prices_data: JSON.stringify(items),
+            prices_data: pricesJson,
             last_full_sync: now,
             last_full_sync_file: fileInfo.fileName,
-            product_count: items.length
+            product_count: productCount
           })
         );
 
-        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: items.length, file: fileInfo.fileName });
+        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: productCount, file: fileInfo.fileName });
         synced++;
 
       } catch (err) {
