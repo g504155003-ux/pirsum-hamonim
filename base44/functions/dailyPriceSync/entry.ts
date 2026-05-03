@@ -9,9 +9,9 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מוודא שאנחנו יוצאים לפני timeout
-const MAX_BRANCHES_PER_RUN = 3; // מעט סניפים — קבצי PriceFull גדולים (5-20MB) צורכים הרבה זיכרון
-const SLEEP_BETWEEN_BRANCHES = 1000;
+const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מ-3 דקות timeout
+const MAX_BRANCHES_PER_RUN = 30; // הרבה יותר סניפים — שומרים JSON רזה (barcode+price בלבד)
+const SLEEP_BETWEEN_BRANCHES = 500;
 
 const log = (level, msg, data) => {
   const prefix = `[dailyPriceSync]`;
@@ -93,12 +93,8 @@ async function downloadAndParse(fileUrl) {
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
       if (barcode && price > 0) {
-        items.push({
-          b: barcode,
-          p: price,
-          n: getTag(block, 'ItemName'),
-          u: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null
-        });
+        // JSON רזה — רק barcode+price. שם המוצר נשמר ב-GroceryProduct
+        items.push({ b: barcode, p: price });
       }
     }
     return buf;
