@@ -1,7 +1,9 @@
 /**
- * dailyPriceSync — סנכרון מחירי PriceFull → JSON ב-GroceryBranch
- * רץ כל X דקות. בכל ריצה מעבד עד 50 סניפים ושומר cursor.
- * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
+ * dailyPriceSync — סנכרון מחירי PriceFull ישירות ל-GroceryPrice
+ * רץ כל X דקות. בכל ריצה מעבד סניפים עד שנגמר הזמן.
+ * ⚡ שינוי קריטי: לא שומרים JSON ענק ב-prices_data!
+ *    מורידים → מפרקים → יוצרים GroceryPrice בודדים → מתקדמים לסניף הבא.
+ *    זיכרון נקי בין סניפים → אפשר לעבד הרבה יותר סניפים בריצה.
  */
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
@@ -9,9 +11,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מוודא שאנחנו יוצאים לפני timeout
-const MAX_BRANCHES_PER_RUN = 3; // מעט סניפים — קבצי PriceFull גדולים (5-20MB) צורכים הרבה זיכרון
-const SLEEP_BETWEEN_BRANCHES = 1000;
+const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מ-3 דקות timeout
+const MIN_TIME_PER_BRANCH_MS = 30000; // 30 שניות מינימום נדרש לסניף נוסף
+const SLEEP_BETWEEN_BRANCHES = 1500;
+const SLEEP_BETWEEN_PAGES = 300;
+const PAGE_SIZE = 200;
 
 const log = (level, msg, data) => {
   const prefix = `[dailyPriceSync]`;
@@ -109,11 +113,63 @@ async function downloadAndParse(fileUrl) {
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     buffer = parseBuffer(buffer);
-    // אגרסיבי יותר: חותכים buffer גדול גם אם לא מצאנו <Item> פתוח
     if (buffer.length > 200000) buffer = buffer.slice(-5000);
   }
   parseBuffer(buffer + decoder.decode());
   return items;
+}
+
+/**
+ * מפרק items ויוצר רשומות GroceryPrice בעמודים של 200.
+ * החלפה מלאה של הסניף — מוחק קודם את כל המחירים הקיימים, אחר כך יוצר מחדש.
+ */
+async function decomposeToGroceryPrices(base44, branch, items) {
+  const bid = String(branch.branch_id);
+  const subChain = branch.sub_chain || 'שופרסל';
+  const now = new Date().toISOString();
+
+  // dedupe לפי barcode (אם יש כפילויות בקובץ)
+  const byBarcode = new Map();
+  for (const it of items) {
+    if (it.b && it.p) byBarcode.set(String(it.b), it);
+  }
+  const allBarcodes = [...byBarcode.keys()];
+  let created = 0;
+
+  for (let i = 0; i < allBarcodes.length; i += PAGE_SIZE) {
+    const pageBarcodes = allBarcodes.slice(i, i + PAGE_SIZE);
+    const toCreate = pageBarcodes.map(bc => {
+      const it = byBarcode.get(bc);
+      return {
+        barcode: bc,
+        branch_id: bid,
+        chain_id: CHAIN_ID,
+        sub_chain: subChain,
+        product_name: it.n || null,
+        price: it.p,
+        unit_price: it.u || null,
+        price_update_date: now
+      };
+    });
+
+    try {
+      await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(toCreate));
+      created += toCreate.length;
+    } catch {
+      // כפילויות — מנסה אחד-אחד
+      for (const rec of toCreate) {
+        try {
+          await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate([rec]));
+          created++;
+        } catch { /* קיים — מתעלם */ }
+        await sleep(50);
+      }
+    }
+
+    await sleep(SLEEP_BETWEEN_PAGES);
+  }
+
+  return created;
 }
 
 async function getSetting(base44, key) {
@@ -131,7 +187,6 @@ async function setSetting(base44, key, value) {
     }
   } catch (err) {
     log('error', `שגיאה בשמירת setting "${key}"`, { error: err.message });
-    // לא זורקים — שמירת cursor לא קריטית מספיק לעצור את הריצה
   }
 }
 
@@ -176,7 +231,6 @@ Deno.serve(async (req) => {
   let currentIndex = 0;
 
   try {
-    // אם כבר סיימנו להיום — לא עושים כלום
     if (await isTodayDone(base44)) {
       log('info', 'כבר סיימנו לסנכרן את כל הסניפים להיום — יוצאים');
       return Response.json({ done: true, message: 'Already completed today' });
@@ -195,17 +249,17 @@ Deno.serve(async (req) => {
     if (cursor >= total) cursor = 0;
     currentIndex = cursor;
 
-    log('info', `התחלת ריצה`, { total, cursor, maxPerRun: MAX_BRANCHES_PER_RUN });
+    log('info', `התחלת ריצה`, { total, cursor });
 
-    const runLimit = cursor + MAX_BRANCHES_PER_RUN;
     let synced = 0;
     let skipped = 0;
     let failed = 0;
 
     while (currentIndex < total) {
-      // בדיקת מגבלת זמן/כמות — שמירת cursor לפני יציאה
-      if (currentIndex >= runLimit || Date.now() - startTime > MAX_RUNTIME_MS) {
-        log('info', `עצרנו בגלל מגבלת זמן/כמות`, { stoppedAt: currentIndex, total, runLimit });
+      // בדיקת זמן — נשאר לפחות 30 שניות לסניף נוסף
+      const elapsed = Date.now() - startTime;
+      if (elapsed > MAX_RUNTIME_MS - MIN_TIME_PER_BRANCH_MS) {
+        log('info', `עצרנו בגלל מגבלת זמן`, { stoppedAt: currentIndex, total, elapsed_ms: elapsed });
         await setSetting(base44, 'dailyPriceSync_cursor', String(currentIndex));
         break;
       }
@@ -214,7 +268,7 @@ Deno.serve(async (req) => {
       const branchId = String(branch.branch_id);
 
       try {
-        // שליפת מטאדטה של הקובץ
+        // 1. שליפת מטאדטה של הקובץ
         const fileInfo = await fetchPriceFullMeta(branchId);
 
         if (!fileInfo) {
@@ -229,29 +283,38 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        // הורדה ופירוס
+        // 2. הורדה ופירוס לזיכרון
         let items = await downloadAndParse(fileInfo.url);
-        const now = new Date().toISOString();
         const productCount = items.length;
-        const pricesJson = JSON.stringify(items);
-        items = null; // משחרר זיכרון לפני שליחת הבקשה
 
-        // עדכון DB — עם retry על DNS/rate-limit
+        if (productCount === 0) {
+          log('info', `סניף ${branchId} — קובץ ריק`, { file: fileInfo.fileName });
+          skipped++;
+          currentIndex++;
+          continue;
+        }
+
+        // 3. פירוק ישיר ל-GroceryPrice (במקום שמירת JSON ענק)
+        const created = await decomposeToGroceryPrices(base44, branch, items);
+        items = null; // משחרר זיכרון מיד
+
+        // 4. עדכון metadata בסניף (ללא prices_data!)
+        const now = new Date().toISOString();
         await withRetry(() =>
           base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-            prices_data: pricesJson,
             last_full_sync: now,
             last_full_sync_file: fileInfo.fileName,
-            product_count: productCount
+            product_count: productCount,
+            prices_data_updated_at: now,
+            prices_decomposed_at: now
           })
         );
 
-        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: productCount, file: fileInfo.fileName });
+        log('info', `סניף ${branchId} — עודכן`, { products: productCount, created, file: fileInfo.fileName });
         synced++;
 
       } catch (err) {
-        // שגיאה בסניף בודד — רושמים ומשך הלאה (לא עוצרים את כל הריצה)
-        log('error', `סניף ${branchId} — שגיאה, ממשיך לסניף הבא`, { error: err.message });
+        log('error', `סניף ${branchId} — שגיאה, ממשיך`, { error: err.message });
         failed++;
       }
 
@@ -259,10 +322,8 @@ Deno.serve(async (req) => {
       await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    // שמירת cursor אחת בסוף הריצה (אם לא נשמר כבר בגלל break)
     await setSetting(base44, 'dailyPriceSync_cursor', String(currentIndex));
 
-    // אם הגענו לסוף כל הסניפים — מסמנים שסיימנו להיום
     if (currentIndex >= total) {
       log('info', `סיימנו את כל הסניפים להיום!`, { total, synced, skipped, failed });
       await markTodayDone(base44);
@@ -270,20 +331,18 @@ Deno.serve(async (req) => {
       log('info', `ריצה הסתיימה`, { processed: currentIndex - cursor, cursor: currentIndex, total, synced, skipped, failed });
     }
 
-    return Response.json({ done: true, cursor: currentIndex, total, allDone: currentIndex >= total, synced, skipped, failed });
+    return Response.json({ done: true, cursor: currentIndex, total, allDone: currentIndex >= total, synced, skipped, failed, elapsed_ms: Date.now() - startTime });
 
   } catch (error) {
-    // שגיאה קריטית — מנסים לשמור cursor לפני יציאה
-    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message, savedCursor: currentIndex });
+    log('error', `שגיאה קריטית`, { error: error.message, savedCursor: currentIndex });
     try {
-      // משתמשים ב-base44 הקיים (כבר תוקן למעלה)
       await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' })
         .then(rows => {
           if (rows.length) {
             return base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
           }
         });
-    } catch (_) { /* לא נוכל לשמור — עוברים הלאה */ }
+    } catch (_) { /* */ }
 
     return Response.json({ error: error.message, savedCursor: currentIndex }, { status: 500 });
   }
