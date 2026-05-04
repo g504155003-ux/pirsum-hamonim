@@ -50,7 +50,7 @@ function FeaturedBannerCard({ business }) {
     const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
-        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 md:h-full cursor-pointer">
+        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-20 sm:h-24 md:h-full cursor-pointer">
             {/* Image - fixed width on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
                 {images.length === 0 && (
@@ -129,8 +129,8 @@ function InlineFeaturedBanners() {
     if (!businesses.length) return null;
 
     return (
-        <div className="px-4 md:px-24">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-16 mt-2 md:mt-6 mb-2 md:mb-0">
+        <div className="px-3 sm:px-6 md:px-12 lg:px-24">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 md:gap-10 lg:gap-16 mt-2 md:mt-6 mb-2 md:mb-0">
                 {businesses.map(b => <FeaturedBannerCard key={b.id} business={b} />)}
             </div>
         </div>
@@ -230,34 +230,34 @@ export default function HeroSection() {
     };
 
     return (
-        <section className="relative bg-white pt-2 md:pt-4 pb-8 md:pb-10 px-0 text-center border-b border-slate-100 overflow-hidden">
+        <section className="relative bg-white pt-2 md:pt-4 pb-6 sm:pb-8 md:pb-10 px-0 text-center border-b border-slate-100 overflow-hidden">
             {/* Background Decoration */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
                 <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-teal-50/50 rounded-full blur-3xl opacity-60" />
                 <div className="absolute top-[40%] -left-[10%] w-[40%] h-[40%] bg-slate-50 rounded-full blur-3xl opacity-80" />
             </div>
 
-            <div className="w-full px-0 relative z-10 mb-2 md:mb-6">
+            <div className="w-full px-0 relative z-10 mb-3 sm:mb-4 md:mb-6">
                 <InlineFeaturedBanners />
             </div>
 
-            <div className="max-w-4xl mx-auto space-y-8 relative z-10">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7 md:space-y-8 relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: "easeOut" }}
                 >
-                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] tracking-tight relative inline-block">
+                    <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.15] md:leading-[1.1] tracking-tight relative inline-block">
                         כל העסקים ובעלי המקצוע של הקהילה <br className="hidden md:block"/>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-teal-500">
                             במקום אחד
                         </span>
-                        <span className="text-teal-600 text-6xl md:text-7xl">.</span>
+                        <span className="text-teal-600 text-4xl sm:text-5xl md:text-7xl">.</span>
                         <motion.div 
                             initial={{ width: 0 }}
                             animate={{ width: "100%" }}
                             transition={{ delay: 0.5, duration: 0.8 }}
-                            className="absolute -bottom-4 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
+                            className="absolute -bottom-3 md:-bottom-4 right-0 h-1.5 md:h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full"
                         />
                     </h1>
                 </motion.div>
@@ -266,7 +266,7 @@ export default function HeroSection() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    className="text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed"
+                    className="text-base sm:text-lg md:text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed"
                 >
                     חיפוש מהיר, אמין ויעיל של עסקים ובעלי מקצוע איכותיים מהמגזר,
                     <br className="hidden sm:block" />
@@ -277,7 +277,7 @@ export default function HeroSection() {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
-                    className="max-w-2xl mx-auto mt-12 relative z-20"
+                    className="max-w-2xl mx-auto mt-8 sm:mt-10 md:mt-12 relative z-20"
                     ref={wrapperRef}
                 >
                     <form onSubmit={handleSearch} className="relative group">
@@ -292,11 +292,11 @@ export default function HeroSection() {
                                 if (searchTerm.length >= 2) setShowSuggestions(true);
                             }}
                             placeholder={placeholder}
-                            className="w-full h-14 md:h-16 pl-20 md:pl-32 pr-10 md:pr-14 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
+                            className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
                         />
                         <button 
                             type="submit"
-                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-5 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
+                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-4 sm:px-6 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
                         >
                             חפש
                         </button>
@@ -359,31 +359,31 @@ export default function HeroSection() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.4 }}
-                    className="max-w-3xl mx-auto mt-10"
+                    className="max-w-3xl mx-auto mt-8 sm:mt-10"
                 >
                     <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-2xl transition-transform hover:scale-[1.01]">
                         <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 animate-gradient-xy" />
 
-                        <div className="relative flex flex-col sm:flex-row items-center gap-6 bg-slate-900/95 backdrop-blur-sm p-6 rounded-2xl h-full">
+                        <div className="relative flex flex-col sm:flex-row items-center gap-4 sm:gap-6 bg-slate-900/95 backdrop-blur-sm p-4 sm:p-6 rounded-2xl h-full">
                             <div className="flex-shrink-0 relative">
                                 <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                <div className="relative w-16 h-16 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-3xl group-hover:scale-110 transition-transform duration-300">
+                                <div className="relative w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-2xl sm:text-3xl group-hover:scale-110 transition-transform duration-300">
                                     🎁
                                 </div>
                             </div>
 
-                            <div className="text-center sm:text-right flex-grow space-y-2">
-                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                                    <h3 className="text-xl md:text-2xl font-bold text-white">
+                            <div className="text-center sm:text-right flex-grow space-y-1.5 sm:space-y-2 min-w-0">
+                                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+                                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white">
                                         בעל עסק? הצטרף אלינו!
                                     </h3>
-                                    <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
+                                    <span className="bg-amber-400 text-amber-950 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
                                         מבצע השקה
                                     </span>
                                 </div>
 
-                                <p className="text-slate-300">
-                                    <span className="text-amber-300 font-bold text-lg">200 העסקים הראשונים - 2 חודשים חינם!</span>
+                                <p className="text-sm sm:text-base text-slate-300">
+                                    <span className="text-amber-300 font-bold text-base sm:text-lg">200 העסקים הראשונים - 2 חודשים חינם!</span>
                                     <br />
                                     <span className="opacity-90">ללא התחייבות להמשיך! </span>
                                     <span className="inline-flex items-center gap-1 text-teal-400 font-bold hover:text-teal-300 underline decoration-teal-400/30 underline-offset-4 transition-colors">
@@ -392,7 +392,7 @@ export default function HeroSection() {
                                 </p>
                             </div>
 
-                            <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all">
+                            <div className="hidden sm:flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
                                 <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
                             </div>
                         </div>
