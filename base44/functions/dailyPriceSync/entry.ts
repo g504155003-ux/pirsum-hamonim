@@ -6,7 +6,6 @@
 
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
-const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מ-3 דקות timeout
@@ -149,24 +148,7 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  // אתחול Base44 SDK בצורה שעובדת עם automations ו-isolates
-  const bodyText = await req.text().catch(() => '{}');
-  const cleanHeaders = new Headers();
-  for (const [key, val] of req.headers.entries()) {
-    const k = key.toLowerCase();
-    if (k.includes('token') || k.includes('auth') || k.includes('service') || k.includes('base44')) {
-      cleanHeaders.set(key, val);
-    }
-  }
-  cleanHeaders.set('host', APP_HOST);
-  cleanHeaders.set('x-forwarded-host', APP_HOST);
-  cleanHeaders.set('content-type', 'application/json');
-  const fixedReq = new Request(`https://${APP_HOST}/`, {
-    method: req.method,
-    headers: cleanHeaders,
-    body: bodyText || null
-  });
-  const base44 = createClientFromRequest(fixedReq);
+  const base44 = createClientFromRequest(req);
 
   const startTime = Date.now();
   let currentIndex = 0;
@@ -272,13 +254,10 @@ Deno.serve(async (req) => {
     // שגיאה קריטית — מנסים לשמור cursor לפני יציאה
     log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message, savedCursor: currentIndex });
     try {
-      // משתמשים ב-base44 הקיים (כבר תוקן למעלה)
-      await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' })
-        .then(rows => {
-          if (rows.length) {
-            return base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
-          }
-        });
+      const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
+      if (rows.length) {
+        await base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(currentIndex) });
+      }
     } catch (_) { /* לא נוכל לשמור — עוברים הלאה */ }
 
     return Response.json({ error: error.message, savedCursor: currentIndex }, { status: 500 });
