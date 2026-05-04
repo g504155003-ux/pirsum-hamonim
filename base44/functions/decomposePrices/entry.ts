@@ -7,7 +7,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
  * תוצאה: ~5-6 סניפים לריצה → 418 סניפים נגמרים ב-~6 שעות.
  */
 
-const APP_HOST = 'app--68bc9c6dd094981d49282e0d.base44.app';
 const CHAIN = 'shufersal';
 const PAGE_SIZE = 200;
 const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מה-3 דקות timeout
@@ -109,19 +108,7 @@ async function processBranch(base44, meta) {
 }
 
 Deno.serve(async (req) => {
-  const bodyText = await req.text().catch(() => '{}');
-  const cleanHeaders = new Headers();
-  for (const [key, val] of req.headers.entries()) {
-    const k = key.toLowerCase();
-    if (k.includes('token') || k.includes('auth') || k.includes('service') || k.includes('base44')) {
-      cleanHeaders.set(key, val);
-    }
-  }
-  cleanHeaders.set('host', APP_HOST);
-  cleanHeaders.set('x-forwarded-host', APP_HOST);
-  cleanHeaders.set('content-type', 'application/json');
-  const fixedReq = new Request(`https://${APP_HOST}/`, { method: req.method, headers: cleanHeaders, body: bodyText || null });
-  const base44 = createClientFromRequest(fixedReq);
+  const base44 = createClientFromRequest(req);
 
   const startTime = Date.now();
   const results = [];
