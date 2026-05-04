@@ -70,8 +70,8 @@ function FeaturedBannerCard({ business }) {
 
             {/* Text content - on the left */}
             <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
-                {/* Stable container — content swaps inside without layout shift */}
-                <div className="flex-1 flex items-start overflow-hidden min-h-0">
+                {/* Fixed-height container — prevents any layout shift on content swap */}
+                <div className="relative w-full h-[32px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                             key={showDescription ? 'desc' : 'name'}
@@ -79,7 +79,7 @@ function FeaturedBannerCard({ business }) {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
                             transition={{ duration: 0.3 }}
-                            className="w-full"
+                            className="absolute inset-0"
                         >
                             {!showDescription ? (
                                 <h3 className="text-white text-xs md:text-lg font-black leading-tight line-clamp-2">
