@@ -70,8 +70,8 @@ function FeaturedBannerCard({ business }) {
 
             {/* Text content - on the left */}
             <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
-                {/* Single block for both mobile and desktop — avoids duplicate text in DOM */}
-                <div className="flex-1 flex items-center overflow-hidden min-h-0">
+                {/* Single block for both mobile and desktop — fixed height to avoid layout shift */}
+                <div className="relative flex-1 overflow-hidden min-h-0">
                     <AnimatePresence mode="wait">
                         {!showDescription ? (
                             <motion.h3
@@ -80,7 +80,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white text-xs md:text-lg font-black leading-tight line-clamp-2"
+                                className="absolute inset-0 flex items-center text-white text-xs md:text-lg font-black leading-tight line-clamp-2"
                             >
                                 {business.name}
                             </motion.h3>
@@ -91,7 +91,7 @@ function FeaturedBannerCard({ business }) {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.3 }}
-                                className="text-white/80 text-[10px] md:text-sm line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed"
+                                className="absolute inset-0 flex items-center text-white/80 text-[10px] md:text-sm line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed"
                             >
                                 {business.description}
                             </motion.p>
