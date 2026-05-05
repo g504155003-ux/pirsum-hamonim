@@ -12,7 +12,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
 const MAX_RUNTIME_MS = 2.7 * 60 * 1000; // נשארים רחוק מ-3 דקות timeout
-const SLEEP_BETWEEN_BRANCHES = 300;
+const SLEEP_BETWEEN_BRANCHES = 1500; // מאט בין סניפים כדי להימנע מ-rate limit של Base44
+const SLEEP_BETWEEN_DB_OPS = 300;    // השהיה בין פעולות DB באותו סניף
 const PAGE_SIZE = 200;
 
 const log = (level, msg, data) => {
@@ -24,7 +25,7 @@ const log = (level, msg, data) => {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function withRetry(fn, retries = 3, baseDelay = 2000) {
+async function withRetry(fn, retries = 5, baseDelay = 3000) {
   for (let i = 0; i < retries; i++) {
     try {
       return await fn();
@@ -44,11 +45,12 @@ async function withRetry(fn, retries = 3, baseDelay = 2000) {
 }
 
 /**
- * מאתר את קובץ ה-Price (לא PriceFull) האחרון עבור סניף מסוים.
- * catID=2 הוא קטגוריית המחירים בפורטל שופרסל (כולל Price ו-PriceFull).
+ * מאתר את קובץ ה-Price (delta יומי, לא PriceFull) האחרון עבור סניף מסוים.
+ * catID=1 בפורטל שופרסל = קבצי Price יומיים (שינויים בלבד).
+ * catID=2 = PriceFull, catID=3 = Promo, catID=4 = PromoFull.
  */
 async function fetchPriceMeta(branchId) {
-  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=1&storeId=${branchId}&sort=Time&sortdir=DESC`;
   const res = await fetch(url, {
     signal: AbortSignal.timeout(12000),
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
@@ -64,7 +66,7 @@ async function fetchPriceMeta(branchId) {
     const fn = (pathPart.match(/\/([^/]+\.gz)$/i) || [])[1];
     if (!fn) continue;
     const lower = fn.toLowerCase();
-    // קובץ Price שאינו PriceFull — מתחיל ב"price" אבל לא ב"pricefull"
+    // וידוא — קובץ Price שאינו PriceFull
     if (lower.startsWith('price') && !lower.startsWith('pricefull')) {
       return { url: u, fileName: fn };
     }
@@ -222,12 +224,13 @@ async function processBranch(base44, branch) {
     await sleep(100);
   }
 
-  // 7. עדכונים — אחד-אחד (אין bulkUpdate)
+  // 7. עדכונים — אחד-אחד (אין bulkUpdate). השהיה קצרה בין כל פעולה למניעת rate limit.
   let updated = 0;
   for (const u of toUpdate) {
     try {
       await withRetry(() => base44.asServiceRole.entities.GroceryPrice.update(u.id, u.data));
       updated++;
+      await sleep(SLEEP_BETWEEN_DB_OPS);
     } catch (err) {
       log('error', `סניף ${branchId} — כשל בעדכון רשומה`, { id: u.id, error: err.message });
     }
@@ -251,15 +254,33 @@ async function processBranch(base44, branch) {
   };
 }
 
+// ─── ניהול cursor ב-SystemSetting (כדי להמשיך מאיפה שהפסקנו) ───
+async function getCursor(base44) {
+  const rows = await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceUpdates_cursor' }));
+  return rows.length ? parseInt(rows[0].value || '0', 10) || 0 : 0;
+}
+async function setCursor(base44, value) {
+  try {
+    const rows = await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceUpdates_cursor' }));
+    if (rows.length) {
+      await withRetry(() => base44.asServiceRole.entities.SystemSetting.update(rows[0].id, { value: String(value) }));
+    } else {
+      await withRetry(() => base44.asServiceRole.entities.SystemSetting.create({ key: 'dailyPriceUpdates_cursor', value: String(value) }));
+    }
+  } catch (err) {
+    log('error', `שגיאה בשמירת cursor`, { error: err.message });
+  }
+}
+
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   const startTime = Date.now();
-  const results = [];
   let totalCreated = 0;
   let totalUpdated = 0;
   let synced = 0;
   let skipped = 0;
   let failed = 0;
+  let currentIndex = 0;
 
   try {
     const allBranches = await withRetry(() =>
@@ -271,21 +292,24 @@ Deno.serve(async (req) => {
     );
 
     const total = allBranches.length;
-    log('info', `התחלת ריצה`, { total });
+    let cursor = await getCursor(base44);
+    if (cursor >= total) cursor = 0; // מתחילים מההתחלה במחזור הבא
+    currentIndex = cursor;
 
-    for (let i = 0; i < total; i++) {
-      // בדיקת מגבלת זמן
+    log('info', `התחלת ריצה`, { total, startFrom: cursor });
+
+    while (currentIndex < total) {
+      // בדיקת מגבלת זמן — שמירת cursor לפני יציאה
       if (Date.now() - startTime > MAX_RUNTIME_MS) {
-        log('info', `עצרנו בגלל מגבלת זמן`, { stoppedAt: i, total });
+        log('info', `עצרנו בגלל מגבלת זמן`, { stoppedAt: currentIndex, total });
         break;
       }
 
-      const branch = allBranches[i];
+      const branch = allBranches[currentIndex];
       const branchId = String(branch.branch_id);
 
       try {
         const r = await processBranch(base44, branch);
-        results.push(r);
         if (r.skipped) {
           skipped++;
         } else {
@@ -304,14 +328,20 @@ Deno.serve(async (req) => {
         failed++;
       }
 
+      currentIndex++;
       await sleep(SLEEP_BETWEEN_BRANCHES);
     }
 
-    log('info', `ריצה הסתיימה`, { total, synced, skipped, failed, totalCreated, totalUpdated });
+    // שמירת cursor לסיום (גם אם הגענו לסוף — בריצה הבאה יחזור ל-0)
+    await setCursor(base44, currentIndex);
+
+    log('info', `ריצה הסתיימה`, { processed: currentIndex - cursor, cursor: currentIndex, total, synced, skipped, failed, totalCreated, totalUpdated });
 
     return Response.json({
       done: true,
+      cursor: currentIndex,
       total,
+      allDone: currentIndex >= total,
       synced,
       skipped,
       failed,
@@ -323,17 +353,22 @@ Deno.serve(async (req) => {
   } catch (error) {
     const msg = error?.message || String(error);
     const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
-    log('error', `שגיאה קריטית`, { error: msg, isPlatformDnsBug });
+    log('error', `שגיאה קריטית`, { error: msg, isPlatformDnsBug, savedCursor: currentIndex });
 
+    // שמירת cursor לפני יציאה
+    try { await setCursor(base44, currentIndex); } catch { /* ignore */ }
+
+    // אם זו בעיית DNS של הפלטפורמה — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון
     if (isPlatformDnsBug) {
       return Response.json({
         skipped: true,
-        reason: 'platform DNS issue — will retry tomorrow',
+        reason: 'platform DNS issue — will retry on next run',
+        savedCursor: currentIndex,
         synced,
         failed
       });
     }
 
-    return Response.json({ error: msg, synced, failed }, { status: 500 });
+    return Response.json({ error: msg, savedCursor: currentIndex, synced, failed }, { status: 500 });
   }
 });
