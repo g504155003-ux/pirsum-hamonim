@@ -273,9 +273,7 @@ async function setCursor(base44, value) {
 }
 
 Deno.serve(async (req) => {
-  // עוקפים באג של חיתוך App ID ב-headers — מציינים את ה-App ID המלא במפורש
-  const APP_ID = '68bc9c6dd094981d49282e0d';
-  const base44 = createClientFromRequest(req, { appId: APP_ID });
+  const base44 = createClientFromRequest(req);
   const startTime = Date.now();
   let totalCreated = 0;
   let totalUpdated = 0;
