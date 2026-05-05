@@ -251,8 +251,11 @@ Deno.serve(async (req) => {
     return Response.json({ done: true, cursor: currentIndex, total, allDone: currentIndex >= total, synced, skipped, failed });
 
   } catch (error) {
+    const msg = error?.message || String(error);
+    const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
+
     // שגיאה קריטית — מנסים לשמור cursor לפני יציאה
-    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: error.message, savedCursor: currentIndex });
+    log('error', `שגיאה קריטית — הריצה נכשלה`, { error: msg, savedCursor: currentIndex, isPlatformDnsBug });
     try {
       const rows = await base44.asServiceRole.entities.SystemSetting.filter({ key: 'dailyPriceSync_cursor' });
       if (rows.length) {
@@ -260,6 +263,16 @@ Deno.serve(async (req) => {
       }
     } catch (_) { /* לא נוכל לשמור — עוברים הלאה */ }
 
-    return Response.json({ error: error.message, savedCursor: currentIndex }, { status: 500 });
+    // אם זו בעיה זמנית של הפלטפורמה (DNS) — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון.
+    // הריצה הבאה (כל 5 דקות) תנסה שוב.
+    if (isPlatformDnsBug) {
+      return Response.json({
+        skipped: true,
+        reason: 'platform DNS issue — will retry on next run',
+        savedCursor: currentIndex
+      });
+    }
+
+    return Response.json({ error: msg, savedCursor: currentIndex }, { status: 500 });
   }
 });
