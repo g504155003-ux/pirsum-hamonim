@@ -4,7 +4,7 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -148,7 +148,7 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClient({ appId: '68bc9c6dd094981d49282e0d' });
+  const base44 = createClientFromRequest(req);
 
   const startTime = Date.now();
   let currentIndex = 0;
