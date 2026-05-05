@@ -1,0 +1,339 @@
+/**
+ * dailyPriceUpdates — סנכרון יומי של עדכוני מחירים מקובצי Price (לא PriceFull) של שופרסל.
+ * עבור כל סניף: מוריד את קובץ ה-Price האחרון, ומעדכן את ישות GroceryPrice:
+ *  - מוצר קיים שהמחיר שלו השתנה → update
+ *  - מוצר שלא קיים בסניף → create
+ *  - מוצר קיים שהמחיר זהה → דילוג
+ * רץ פעם ביום ב-18:00 שעון ירושלים.
+ */
+
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
+
+const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
+const CHAIN_ID = 'shufersal';
+const MAX_RUNTIME_MS = 2.7 * 60 * 1000; // נשארים רחוק מ-3 דקות timeout
+const SLEEP_BETWEEN_BRANCHES = 300;
+const PAGE_SIZE = 200;
+
+const log = (level, msg, data) => {
+  const prefix = `[dailyPriceUpdates]`;
+  const line = data ? `${prefix} ${msg} | ${JSON.stringify(data)}` : `${prefix} ${msg}`;
+  if (level === 'error') console.error(line);
+  else console.log(line);
+};
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function withRetry(fn, retries = 3, baseDelay = 2000) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const msg = err?.message || String(err);
+      const isRL = msg.includes('Rate limit') || msg.includes('429');
+      const isDNS = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
+      if ((isRL || isDNS) && i < retries - 1) {
+        const delay = baseDelay * Math.pow(2, i);
+        console.warn(`[dailyPriceUpdates] שגיאה זמנית (${isRL ? 'rate limit' : 'DNS'}) — מחכה ${delay}ms לפני ניסיון ${i + 2}/${retries}`);
+        await sleep(delay);
+      } else {
+        throw err;
+      }
+    }
+  }
+}
+
+/**
+ * מאתר את קובץ ה-Price (לא PriceFull) האחרון עבור סניף מסוים.
+ * catID=2 הוא קטגוריית המחירים בפורטל שופרסל (כולל Price ו-PriceFull).
+ */
+async function fetchPriceMeta(branchId) {
+  const url = `${SHUFERSAL_BASE}FileObject/UpdateCategory?catID=2&storeId=${branchId}&sort=Time&sortdir=DESC`;
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+  if (html.includes('Just a moment') || html.includes('Enable JavaScript and cookies')) return null;
+  const re = /href="(https?:\/\/[^"]+)"/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const u = m[1].replace(/&amp;/g, '&');
+    const pathPart = u.split('?')[0];
+    const fn = (pathPart.match(/\/([^/]+\.gz)$/i) || [])[1];
+    if (!fn) continue;
+    const lower = fn.toLowerCase();
+    // קובץ Price שאינו PriceFull — מתחיל ב"price" אבל לא ב"pricefull"
+    if (lower.startsWith('price') && !lower.startsWith('pricefull')) {
+      return { url: u, fileName: fn };
+    }
+  }
+  return null;
+}
+
+/**
+ * מוריד ומפרס קובץ Price.gz → רשימת { barcode, price, name, unit_price }
+ */
+async function downloadAndParse(fileUrl) {
+  const res = await fetch(fileUrl, {
+    signal: AbortSignal.timeout(50000),
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PriceBot/1.0)' }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const ds = new DecompressionStream('gzip');
+  res.body.pipeTo(ds.writable).catch(() => {});
+
+  const reader = ds.readable.getReader();
+  const decoder = new TextDecoder('utf-8');
+  const items = [];
+  let buffer = '';
+
+  const getTag = (block, tag) => {
+    const x = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+    return x ? x[1].trim() : null;
+  };
+
+  const parseBuffer = (buf) => {
+    let start;
+    while ((start = buf.indexOf('<Item>')) !== -1) {
+      const end = buf.indexOf('</Item>', start);
+      if (end === -1) break;
+      const block = buf.slice(start + 6, end);
+      buf = buf.slice(end + 7);
+      const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
+      const price = parseFloat(getTag(block, 'ItemPrice') || '0');
+      const name = getTag(block, 'ItemName') || getTag(block, 'ManufacturerItemDescription');
+      const unitPrice = parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0');
+      if (barcode && price > 0) {
+        items.push({
+          barcode,
+          price,
+          name: name || null,
+          unit_price: unitPrice > 0 ? unitPrice : null
+        });
+      }
+    }
+    return buf;
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    buffer = parseBuffer(buffer);
+    if (buffer.length > 200000) buffer = buffer.slice(-5000);
+  }
+  parseBuffer(buffer + decoder.decode());
+  return items;
+}
+
+/**
+ * מעבד סניף יחיד: יוצר/מעדכן רשומות ב-GroceryPrice.
+ */
+async function processBranch(base44, branch) {
+  const branchId = String(branch.branch_id);
+
+  // 1. שליפת מטאדטה של קובץ ה-Price
+  const fileInfo = await fetchPriceMeta(branchId);
+  if (!fileInfo) {
+    return { branchId, skipped: true, reason: 'no Price file found' };
+  }
+
+  // 2. אם כבר עדכנו את אותו קובץ — דילוג
+  if (branch.last_price_file === fileInfo.fileName) {
+    return { branchId, skipped: true, reason: 'already synced this file' };
+  }
+
+  // 3. הורדה ופירוס
+  const items = await downloadAndParse(fileInfo.url);
+  if (!items.length) {
+    return { branchId, skipped: true, reason: 'empty file' };
+  }
+
+  // 4. שליפת המחירים הקיימים בסניף (כל הברקודים)
+  const existingMap = new Map();
+  let offset = 0;
+  while (true) {
+    const page = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryPrice.filter(
+        { branch_id: branchId, chain_id: CHAIN_ID },
+        'barcode',
+        PAGE_SIZE,
+        offset
+      )
+    );
+    for (const rec of page) existingMap.set(String(rec.barcode), rec);
+    if (page.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
+  }
+
+  // 5. השוואה — חלוקה ל-toCreate / toUpdate
+  const now = new Date().toISOString();
+  const subChain = branch.sub_chain || 'שופרסל';
+  const toCreate = [];
+  const toUpdate = [];
+
+  for (const it of items) {
+    const bc = String(it.barcode);
+    const existing = existingMap.get(bc);
+    if (!existing) {
+      toCreate.push({
+        barcode: bc,
+        branch_id: branchId,
+        chain_id: CHAIN_ID,
+        sub_chain: subChain,
+        product_name: it.name,
+        price: it.price,
+        unit_price: it.unit_price,
+        price_update_date: now
+      });
+    } else if (Number(existing.price) !== Number(it.price)) {
+      toUpdate.push({
+        id: existing.id,
+        data: {
+          price: it.price,
+          unit_price: it.unit_price,
+          price_update_date: now,
+          product_name: it.name || existing.product_name
+        }
+      });
+    }
+    // מחיר זהה → דילוג
+  }
+
+  // 6. יצירה ב-bulk
+  let created = 0;
+  for (let i = 0; i < toCreate.length; i += PAGE_SIZE) {
+    const chunk = toCreate.slice(i, i + PAGE_SIZE);
+    try {
+      await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(chunk));
+      created += chunk.length;
+    } catch (err) {
+      // נסיון אחד-אחד אם bulk נכשל (כפילויות)
+      for (const rec of chunk) {
+        try {
+          await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate([rec]));
+          created++;
+        } catch { /* קיים — דילוג */ }
+      }
+    }
+    await sleep(100);
+  }
+
+  // 7. עדכונים — אחד-אחד (אין bulkUpdate)
+  let updated = 0;
+  for (const u of toUpdate) {
+    try {
+      await withRetry(() => base44.asServiceRole.entities.GroceryPrice.update(u.id, u.data));
+      updated++;
+    } catch (err) {
+      log('error', `סניף ${branchId} — כשל בעדכון רשומה`, { id: u.id, error: err.message });
+    }
+  }
+
+  // 8. עדכון מטאדטה ב-GroceryBranch (last_price_file + last_price_update)
+  await withRetry(() =>
+    base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
+      last_price_file: fileInfo.fileName,
+      last_price_update: now
+    })
+  );
+
+  return {
+    branchId,
+    file: fileInfo.fileName,
+    total_in_file: items.length,
+    created,
+    updated,
+    unchanged: items.length - created - updated
+  };
+}
+
+Deno.serve(async (req) => {
+  const base44 = createClientFromRequest(req);
+  const startTime = Date.now();
+  const results = [];
+  let totalCreated = 0;
+  let totalUpdated = 0;
+  let synced = 0;
+  let skipped = 0;
+  let failed = 0;
+
+  try {
+    const allBranches = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryBranch.filter(
+        { chain_id: CHAIN_ID, is_active: true },
+        'branch_id',
+        1000
+      )
+    );
+
+    const total = allBranches.length;
+    log('info', `התחלת ריצה`, { total });
+
+    for (let i = 0; i < total; i++) {
+      // בדיקת מגבלת זמן
+      if (Date.now() - startTime > MAX_RUNTIME_MS) {
+        log('info', `עצרנו בגלל מגבלת זמן`, { stoppedAt: i, total });
+        break;
+      }
+
+      const branch = allBranches[i];
+      const branchId = String(branch.branch_id);
+
+      try {
+        const r = await processBranch(base44, branch);
+        results.push(r);
+        if (r.skipped) {
+          skipped++;
+        } else {
+          synced++;
+          totalCreated += r.created || 0;
+          totalUpdated += r.updated || 0;
+          log('info', `סניף ${branchId} — עודכן`, {
+            file: r.file,
+            created: r.created,
+            updated: r.updated,
+            unchanged: r.unchanged
+          });
+        }
+      } catch (err) {
+        log('error', `סניף ${branchId} — שגיאה, ממשיך לסניף הבא`, { error: err.message });
+        failed++;
+      }
+
+      await sleep(SLEEP_BETWEEN_BRANCHES);
+    }
+
+    log('info', `ריצה הסתיימה`, { total, synced, skipped, failed, totalCreated, totalUpdated });
+
+    return Response.json({
+      done: true,
+      total,
+      synced,
+      skipped,
+      failed,
+      totalCreated,
+      totalUpdated,
+      elapsed_ms: Date.now() - startTime
+    });
+
+  } catch (error) {
+    const msg = error?.message || String(error);
+    const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
+    log('error', `שגיאה קריטית`, { error: msg, isPlatformDnsBug });
+
+    if (isPlatformDnsBug) {
+      return Response.json({
+        skipped: true,
+        reason: 'platform DNS issue — will retry tomorrow',
+        synced,
+        failed
+      });
+    }
+
+    return Response.json({ error: msg, synced, failed }, { status: 500 });
+  }
+});
