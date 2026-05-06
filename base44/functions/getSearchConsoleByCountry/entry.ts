@@ -65,13 +65,55 @@ Deno.serve(async (req) => {
       const totalClicks = rows.reduce((s, r) => s + r.clicks, 0);
       const totalImpressions = rows.reduce((s, r) => s + r.impressions, 0);
 
+      // שאילתה נוספת — דפים שאמריקאים נכנסים אליהם
+      const usaPagesRes = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            startDate,
+            endDate,
+            dimensions: ['page'],
+            dimensionFilterGroups: [{ filters: [{ dimension: 'country', operator: 'equals', expression: 'usa' }] }],
+            rowLimit: 20
+          })
+        }
+      );
+      const usaPagesData = await usaPagesRes.json();
+      const usaPages = (usaPagesData.rows || []).map(r => ({
+        page: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position
+      }));
+
+      // שאילתות שאמריקאים מחפשים
+      const usaQueriesRes = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            startDate,
+            endDate,
+            dimensions: ['query'],
+            dimensionFilterGroups: [{ filters: [{ dimension: 'country', operator: 'equals', expression: 'usa' }] }],
+            rowLimit: 20
+          })
+        }
+      );
+      const usaQueriesData = await usaQueriesRes.json();
+      const usaQueries = (usaQueriesData.rows || []).map(r => ({
+        query: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position
+      }));
+
       results.push({
         site: siteUrl,
         startDate,
         endDate,
         totalClicks,
         totalImpressions,
-        countries: rows
+        countries: rows,
+        usaPages,
+        usaQueries
       });
     }
 
