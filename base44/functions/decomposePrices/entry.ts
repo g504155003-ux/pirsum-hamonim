@@ -156,7 +156,20 @@ Deno.serve(async (req) => {
     });
 
   } catch (e) {
-    console.error(e.message);
-    return Response.json({ error: e.message, processed: results.length, results }, { status: 500 });
+    const msg = e?.message || String(e);
+    const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
+    console.error(`[decompose] error: ${msg} (isPlatformDnsBug=${isPlatformDnsBug})`);
+
+    // אם זו בעיית DNS של הפלטפורמה — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון
+    if (isPlatformDnsBug) {
+      return Response.json({
+        skipped: true,
+        reason: 'platform DNS issue — will retry on next run',
+        processed: results.length,
+        results
+      });
+    }
+
+    return Response.json({ error: msg, processed: results.length, results }, { status: 500 });
   }
 });
