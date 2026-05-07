@@ -7,7 +7,15 @@
  * רץ פעם ביום ב-18:00 שעון ירושלים.
  */
 
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
+import { createClient } from 'npm:@base44/sdk@0.8.27';
+
+// Build client manually — avoids createClientFromRequest parsing the truncated
+// host header sent by EventBridge automations ("-49282e0d.base44.app")
+function buildClient(req) {
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+  return createClient({ appId, apiUrl: 'https://app.base44.com', ...(serviceToken ? { serviceToken } : {}) });
+}
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
@@ -273,7 +281,7 @@ async function setCursor(base44, value) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const base44 = buildClient(req);
   const startTime = Date.now();
   let totalCreated = 0;
   let totalUpdated = 0;
