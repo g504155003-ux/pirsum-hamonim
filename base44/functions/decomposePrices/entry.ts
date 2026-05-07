@@ -10,15 +10,15 @@ function buildClient(req) {
 
 /**
  * decomposePrices
- * בכל ריצה: מטפל בסניף אחד בלבד כדי שהזיכרון יתפנה לחלוטין בין ריצות.
- * האוטומציה רצה כל 5 דקות → ~12 סניפים בשעה → 418 סניפים ב-~35 שעות.
- * (אפשר להגדיל MAX_BRANCHES_PER_RUN אם תורידו את כמות הפריטים הממוצעת לסניף.)
+ * בכל ריצה: מטפל בכמה סניפים ברצף עד שנגמר הזמן (MAX_RUNTIME_MS).
+ * בין סניף לסניף: 2 שניות מנוחה.
+ * תוצאה: ~5-6 סניפים לריצה → 418 סניפים נגמרים ב-~6 שעות.
  */
 
 const CHAIN = 'shufersal';
 const PAGE_SIZE = 200;
 const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מה-3 דקות timeout
-const MAX_BRANCHES_PER_RUN = 1; // סניף אחד לריצה — מונע MEMORY_LIMIT
+const SLEEP_BETWEEN_BRANCHES_MS = 2000;
 const SLEEP_BETWEEN_PAGES_MS = 300;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
   const results = [];
 
   try {
-    while (results.length < MAX_BRANCHES_PER_RUN) {
+    while (true) {
       // בדוק אם נשאר מספיק זמן (לפחות 45 שניות לסניף נוסף)
       if (Date.now() - startTime > MAX_RUNTIME_MS - 45000) {
         console.log(`[decompose] stopping — time limit approaching, processed ${results.length} branches`);
@@ -167,6 +167,11 @@ Deno.serve(async (req) => {
 
       const result = await processBranch(base44, meta);
       results.push(result);
+
+      // 2 שניות מנוחה בין סניפים
+      if (Date.now() - startTime <= MAX_RUNTIME_MS - 45000) {
+        await sleep(SLEEP_BETWEEN_BRANCHES_MS);
+      }
     }
 
     return Response.json({
