@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
+import { createClient } from 'npm:@base44/sdk@0.8.27';
 
 /**
  * decomposePrices
@@ -6,6 +6,14 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
  * בין סניף לסניף: 2 שניות מנוחה.
  * תוצאה: ~5-6 סניפים לריצה → 418 סניפים נגמרים ב-~6 שעות.
  */
+
+// Build client manually — avoids createClientFromRequest parsing the truncated
+// host header sent by EventBridge automations ("-49282e0d.base44.app")
+function buildClient(req) {
+  const appId = Deno.env.get('BASE44_APP_ID');
+  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
+  return createClient({ appId, apiUrl: 'https://app.base44.com', ...(serviceToken ? { serviceToken } : {}) });
+}
 
 const CHAIN = 'shufersal';
 const PAGE_SIZE = 200;
@@ -126,7 +134,7 @@ async function processBranch(base44, meta) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
+  const base44 = buildClient(req);
 
   const startTime = Date.now();
   const results = [];
