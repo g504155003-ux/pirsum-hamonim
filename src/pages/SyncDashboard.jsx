@@ -114,7 +114,7 @@ export default function SyncDashboard() {
 
   if (!data) return <div className="p-8 text-red-500">שגיאה בטעינת נתונים</div>;
 
-  const { branches = [], stats, cursor, cursor_idx, recent_logs = [] } = data;
+  const { branches = [], stats = {}, cursor, cursor_idx, recent_logs = [] } = data;
 
   const subChains = ["all", ...new Set(branches.map(b => b.sub_chain).filter(Boolean))];
 
