@@ -28,9 +28,12 @@ const retry = async (fn) => {
     try { return await fn(); }
     catch (e) {
       const msg = String(e?.message || e);
-      if ((msg.includes('429') || msg.includes('Rate')) && i < 4) {
-        const delay = 2000 * Math.pow(2, i);
-        console.log(`rate limit, wait ${delay}ms`);
+      const isRetriable = msg.includes('429') || msg.includes('Rate') ||
+                          msg.includes('403') || msg.includes('502') ||
+                          msg.includes('503') || msg.includes('504');
+      if (isRetriable && i < 4) {
+        const delay = 3000 * Math.pow(2, i); // 3s, 6s, 12s, 24s
+        console.log(`transient error (${msg.slice(0, 80)}), wait ${delay}ms`);
         await sleep(delay);
       } else throw e;
     }
@@ -184,13 +187,15 @@ Deno.serve(async (req) => {
   } catch (e) {
     const msg = e?.message || String(e);
     const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
-    console.error(`[decompose] error: ${msg} (isPlatformDnsBug=${isPlatformDnsBug})`);
+    const isTransient403 = msg.includes('403') || msg.includes('502') || msg.includes('503') || msg.includes('504');
+    console.error(`[decompose] error: ${msg.slice(0, 200)} (dns=${isPlatformDnsBug}, transient=${isTransient403})`);
 
-    // אם זו בעיית DNS של הפלטפורמה — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון
-    if (isPlatformDnsBug) {
+    // אם זו בעיה זמנית של הפלטפורמה (DNS / 403 Cloudflare / 5xx) — מחזירים 200
+    // כדי שהאוטומציה לא תסומן ככשלון והעבודה שכבר נעשתה לא תאבד
+    if (isPlatformDnsBug || isTransient403) {
       return Response.json({
         skipped: true,
-        reason: 'platform DNS issue — will retry on next run',
+        reason: 'transient platform issue — will retry on next run',
         processed: results.length,
         results
       });
