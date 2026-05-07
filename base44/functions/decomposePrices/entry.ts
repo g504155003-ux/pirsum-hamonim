@@ -48,32 +48,38 @@ async function processBranch(base44, meta) {
     return { branch_id: bid, error: 'invalid JSON', created: 0 };
   }
 
+  // שחרור מיידי של מחרוזת ה-JSON הגולמית — חוסך זיכרון משמעותי
+  full.prices_data = null;
+
   if (!Array.isArray(items) || !items.length) {
     await retry(() => base44.asServiceRole.entities.GroceryBranch.update(meta.id, { prices_decomposed_at: new Date().toISOString() }));
     return { branch_id: bid, empty: true, created: 0 };
   }
 
-  console.log(`[decompose] [${bid}] ${items.length} items`);
+  const totalItems = items.length;
+  console.log(`[decompose] [${bid}] ${totalItems} items`);
 
   const now = new Date().toISOString();
   const priceDate = full.prices_data_updated_at || now;
   const subChain = full.sub_chain || 'שופרסל';
 
-  // בנה map barcode → item
-  const newPrices = new Map();
-  for (const it of items) {
-    if (it.b && it.p) newPrices.set(String(it.b), it);
-  }
-
-  const allBarcodes = [...newPrices.keys()];
+  // עיבוד באצ'ים — בכל באצ' בונים רק את ה-PAGE_SIZE רשומות הנוכחיות,
+  // מבלי לבנות מראש Map/array ענק של כל המוצרים.
+  const seenBarcodes = new Set();
   let created = 0;
 
-  for (let i = 0; i < allBarcodes.length; i += PAGE_SIZE) {
-    const pageBarcodes = allBarcodes.slice(i, i + PAGE_SIZE);
+  for (let i = 0; i < totalItems; i += PAGE_SIZE) {
+    const end = Math.min(i + PAGE_SIZE, totalItems);
+    const toCreate = [];
 
-    const toCreate = pageBarcodes.map(bc => {
-      const it = newPrices.get(bc);
-      return {
+    for (let j = i; j < end; j++) {
+      const it = items[j];
+      if (!it || !it.b || !it.p) continue;
+      const bc = String(it.b);
+      if (seenBarcodes.has(bc)) continue; // dedup על ברקודים כפולים בתוך הקובץ
+      seenBarcodes.add(bc);
+
+      toCreate.push({
         barcode: bc,
         branch_id: bid,
         chain_id: CHAIN,
@@ -82,25 +88,37 @@ async function processBranch(base44, meta) {
         price: it.p,
         unit_price: it.u || null,
         price_update_date: priceDate
-      };
-    });
+      });
 
-    try {
-      await retry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(toCreate));
-      created += toCreate.length;
-    } catch {
-      // duplicates — מנסה אחד-אחד
-      for (const rec of toCreate) {
-        try {
-          await retry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate([rec]));
-          created++;
-        } catch { /* קיים — מתעלם */ }
-        await sleep(50);
+      // שחרור הפריט מהמערך — ה-GC יוכל לפנות אותו
+      items[j] = null;
+    }
+
+    if (toCreate.length) {
+      try {
+        await retry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(toCreate));
+        created += toCreate.length;
+      } catch {
+        // duplicates — מנסה אחד-אחד
+        for (const rec of toCreate) {
+          try {
+            await retry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate([rec]));
+            created++;
+          } catch { /* קיים — מתעלם */ }
+          await sleep(50);
+        }
       }
     }
 
+    // נקה את הבאצ' לפני הבא
+    toCreate.length = 0;
+
     await sleep(SLEEP_BETWEEN_PAGES_MS);
   }
+
+  // שחרור הפניות הגדולות בסוף הסניף
+  items = null;
+  seenBarcodes.clear();
 
   await retry(() => base44.asServiceRole.entities.GroceryBranch.update(meta.id, { prices_decomposed_at: now }));
   console.log(`[decompose] [${bid}] done: created=${created}`);
