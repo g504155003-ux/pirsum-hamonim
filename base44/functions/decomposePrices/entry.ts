@@ -10,15 +10,13 @@ function buildClient(req) {
 
 /**
  * decomposePrices
- * בכל ריצה: מטפל בכמה סניפים ברצף עד שנגמר הזמן (MAX_RUNTIME_MS).
- * בין סניף לסניף: 2 שניות מנוחה.
- * תוצאה: ~5-6 סניפים לריצה → 418 סניפים נגמרים ב-~6 שעות.
+ * בכל ריצה: מטפל בסניף אחד בלבד. רץ כל 5 דקות.
+ * תוצאה: ~12 סניפים לשעה → 418 סניפים תוך ~35 שעות.
+ * (העברנו מ-5 סניפים ל-1 כדי להימנע מ-502 ISOLATE_INTERNAL_FAILURE — הזיכרון התרחב יותר מדי בריצה אחת)
  */
 
 const CHAIN = 'shufersal';
 const PAGE_SIZE = 200;
-const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מה-3 דקות timeout
-const SLEEP_BETWEEN_BRANCHES_MS = 2000;
 const SLEEP_BETWEEN_PAGES_MS = 300;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -135,67 +133,52 @@ async function processBranch(base44, meta) {
 
 Deno.serve(async (req) => {
   const base44 = buildClient(req);
-
   const startTime = Date.now();
-  const results = [];
 
   try {
-    while (true) {
-      // בדוק אם נשאר מספיק זמן (לפחות 45 שניות לסניף נוסף)
-      if (Date.now() - startTime > MAX_RUNTIME_MS - 45000) {
-        console.log(`[decompose] stopping — time limit approaching, processed ${results.length} branches`);
-        break;
-      }
+    // שלוף את הסניף הבא שצריך טיפול
+    const candidates = await retry(() =>
+      base44.asServiceRole.entities.GroceryBranch.filter(
+        { chain_id: CHAIN, is_active: true }, 'prices_data_updated_at', 50
+      )
+    );
 
-      // שלוף את הסניף הבא שצריך טיפול
-      const candidates = await retry(() =>
-        base44.asServiceRole.entities.GroceryBranch.filter(
-          { chain_id: CHAIN, is_active: true }, 'prices_data_updated_at', 50
-        )
-      );
+    const meta = candidates.find(b => {
+      if (!b.prices_data_updated_at) return false;
+      if (!b.prices_decomposed_at) return true;
+      return new Date(b.prices_data_updated_at) > new Date(b.prices_decomposed_at);
+    });
 
-      const meta = candidates.find(b => {
-        if (!b.prices_data_updated_at) return false;
-        if (!b.prices_decomposed_at) return true;
-        return new Date(b.prices_data_updated_at) > new Date(b.prices_decomposed_at);
-      });
-
-      if (!meta) {
-        console.log(`[decompose] all branches up to date`);
-        break;
-      }
-
-      const result = await processBranch(base44, meta);
-      results.push(result);
-
-      // 2 שניות מנוחה בין סניפים
-      if (Date.now() - startTime <= MAX_RUNTIME_MS - 45000) {
-        await sleep(SLEEP_BETWEEN_BRANCHES_MS);
-      }
+    if (!meta) {
+      console.log(`[decompose] all branches up to date`);
+      return Response.json({ done: true, processed: 0, message: 'all up to date' });
     }
+
+    // מטפל בסניף אחד בלבד בריצה זו (האוטומציה רצה כל 5 דקות)
+    const result = await processBranch(base44, meta);
 
     return Response.json({
       done: true,
-      processed: results.length,
+      processed: 1,
       elapsed_ms: Date.now() - startTime,
-      results
+      result
     });
 
   } catch (e) {
     const msg = e?.message || String(e);
     const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
-    console.error(`[decompose] error: ${msg} (isPlatformDnsBug=${isPlatformDnsBug})`);
+    const isAuthIssue = msg.includes('Authentication required') || msg.includes('Auth');
+    console.error(`[decompose] error: ${msg} (isPlatformDnsBug=${isPlatformDnsBug}, isAuthIssue=${isAuthIssue})`);
 
-    // אם זו בעיית DNS של הפלטפורמה — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון
-    if (isPlatformDnsBug) {
+    // בעיות פלטפורמה זמניות (DNS / auth header חסר) — לא מסמנים את האוטומציה ככשלון
+    if (isPlatformDnsBug || isAuthIssue) {
       return Response.json({
         skipped: true,
-        reason: 'platform DNS issue — will retry on next run',
-        processed: results.length,
-        results
+        reason: isPlatformDnsBug ? 'platform DNS issue' : 'auth header missing',
+        message: 'will retry on next run'
       });
     }
 
-    return Response.json({ error: msg, processed: results.length, results }, { status: 500 });
+    return Response.json({ error: msg }, { status: 500 });
   }
 });
