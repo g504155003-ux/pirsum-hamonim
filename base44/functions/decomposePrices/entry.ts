@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@base44/sdk@0.8.27';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.27';
 
 /**
  * decomposePrices
@@ -6,14 +6,6 @@ import { createClient } from 'npm:@base44/sdk@0.8.27';
  * בין סניף לסניף: 2 שניות מנוחה.
  * תוצאה: ~5-6 סניפים לריצה → 418 סניפים נגמרים ב-~6 שעות.
  */
-
-// Build client manually — avoids createClientFromRequest parsing the truncated
-// host header sent by EventBridge automations ("-49282e0d.base44.app")
-function buildClient(req) {
-  const appId = Deno.env.get('BASE44_APP_ID');
-  const serviceToken = (req.headers.get('base44-service-authorization') || '').replace('Bearer ', '').trim();
-  return createClient({ appId, apiUrl: 'https://app.base44.com', ...(serviceToken ? { serviceToken } : {}) });
-}
 
 const CHAIN = 'shufersal';
 const PAGE_SIZE = 200;
@@ -28,12 +20,9 @@ const retry = async (fn) => {
     try { return await fn(); }
     catch (e) {
       const msg = String(e?.message || e);
-      const isRetriable = msg.includes('429') || msg.includes('Rate') ||
-                          msg.includes('403') || msg.includes('502') ||
-                          msg.includes('503') || msg.includes('504');
-      if (isRetriable && i < 4) {
-        const delay = 3000 * Math.pow(2, i); // 3s, 6s, 12s, 24s
-        console.log(`transient error (${msg.slice(0, 80)}), wait ${delay}ms`);
+      if ((msg.includes('429') || msg.includes('Rate')) && i < 4) {
+        const delay = 2000 * Math.pow(2, i);
+        console.log(`rate limit, wait ${delay}ms`);
         await sleep(delay);
       } else throw e;
     }
@@ -137,7 +126,7 @@ async function processBranch(base44, meta) {
 }
 
 Deno.serve(async (req) => {
-  const base44 = buildClient(req);
+  const base44 = createClientFromRequest(req);
 
   const startTime = Date.now();
   const results = [];
@@ -187,15 +176,13 @@ Deno.serve(async (req) => {
   } catch (e) {
     const msg = e?.message || String(e);
     const isPlatformDnsBug = msg.includes('ENOTFOUND') || msg.includes('getaddrinfo');
-    const isTransient403 = msg.includes('403') || msg.includes('502') || msg.includes('503') || msg.includes('504');
-    console.error(`[decompose] error: ${msg.slice(0, 200)} (dns=${isPlatformDnsBug}, transient=${isTransient403})`);
+    console.error(`[decompose] error: ${msg} (isPlatformDnsBug=${isPlatformDnsBug})`);
 
-    // אם זו בעיה זמנית של הפלטפורמה (DNS / 403 Cloudflare / 5xx) — מחזירים 200
-    // כדי שהאוטומציה לא תסומן ככשלון והעבודה שכבר נעשתה לא תאבד
-    if (isPlatformDnsBug || isTransient403) {
+    // אם זו בעיית DNS של הפלטפורמה — מחזירים 200 כדי שהאוטומציה לא תסומן ככשלון
+    if (isPlatformDnsBug) {
       return Response.json({
         skipped: true,
-        reason: 'transient platform issue — will retry on next run',
+        reason: 'platform DNS issue — will retry on next run',
         processed: results.length,
         results
       });
