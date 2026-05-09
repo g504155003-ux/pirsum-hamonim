@@ -718,24 +718,43 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
                                 </div>
                             )}
 
-                            {pdfFiles.length > 0 && (
-                                <div className="mt-8 pt-6 border-t border-slate-100">
-                                    <div className="bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200 rounded-2xl p-6 shadow-md">
-                                        <div className="flex items-center gap-3 mb-5">
-                                            <div className="bg-purple-600 p-2.5 rounded-xl">
-                                                <FileText className="w-6 h-6 text-white" />
-                                            </div>
-                                            <h3 className="text-xl font-bold text-slate-900">מסמכים לצפיה והורדה</h3>
-                                        </div>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {pdfFiles.map((file, idx) => (
-                                                <DocumentPreview key={idx} file={file} />
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
                         </div>
+
+                        {/* PDF Downloads - REMOVED (Moved inside About section with new component) */}
+
+                        {/* Reviews Section */}
+                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                            <div className="flex justify-between items-center mb-8 border-b border-slate-100 pb-4">
+                                <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                                    <Star className="w-5 h-5 text-teal-500 fill-teal-500" />
+                                    המלצות מהקהילה
+                                </h3>
+                                <div className="bg-slate-50 px-4 py-2 rounded-full flex items-center gap-2 border border-slate-100">
+                                    <span className="font-bold text-sm text-slate-900">דעת הקהל</span>
+                                </div>
+                            </div>
+                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} business={business} />
+                        </div>
+                    </div>
+
+                    {/* Right Column (Sidebar) */}
+                    <div className="lg:col-span-1 space-y-6">
+                        {/* Documents Card */}
+                        {pdfFiles.length > 0 && (
+                            <div className="bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200 rounded-3xl p-6 shadow-md">
+                                <div className="flex items-center gap-3 mb-5">
+                                    <div className="bg-purple-600 p-2.5 rounded-xl">
+                                        <FileText className="w-6 h-6 text-white" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-slate-900">מסמכים לצפיה והורדה</h3>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {pdfFiles.map((file, idx) => (
+                                        <DocumentPreview key={idx} file={file} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Special Offer / Temporary Image Button */}
                         {effectiveBusiness.temporary_image_url && 
@@ -771,25 +790,6 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
                             </Dialog>
                         )}
 
-                        {/* PDF Downloads - REMOVED (Moved inside About section with new component) */}
-
-                        {/* Reviews Section */}
-                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-                            <div className="flex justify-between items-center mb-8 border-b border-slate-100 pb-4">
-                                <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                    <Star className="w-5 h-5 text-teal-500 fill-teal-500" />
-                                    המלצות מהקהילה
-                                </h3>
-                                <div className="bg-slate-50 px-4 py-2 rounded-full flex items-center gap-2 border border-slate-100">
-                                    <span className="font-bold text-sm text-slate-900">דעת הקהל</span>
-                                </div>
-                            </div>
-                            <RecommendationsList businessId={business.id} businessName={effectiveBusiness.name} business={business} />
-                        </div>
-                    </div>
-
-                    {/* Right Column (Sidebar) */}
-                    <div className="lg:col-span-1 space-y-6">
                         {/* Contact Card */}
                         <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-24">
                             <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
