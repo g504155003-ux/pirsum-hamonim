@@ -223,6 +223,7 @@ Deno.serve(async (req) => {
         await withRetry(() =>
           base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
             prices_data: pricesJson,
+            prices_data_updated_at: now,
             last_full_sync: now,
             last_full_sync_file: fileInfo.fileName,
             product_count: productCount
