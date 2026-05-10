@@ -75,6 +75,8 @@ async function downloadAndParse(fileUrl) {
   const reader = ds.readable.getReader();
   const decoder = new TextDecoder('utf-8');
   const items = [];
+  // metaByBarcode: מטא-דאטה מלאה של כל ברקוד — להעברה ל-GroceryProduct במידת הצורך
+  const metaByBarcode = new Map();
   let buffer = '';
 
   const getTag = (block, tag) => {
@@ -92,8 +94,18 @@ async function downloadAndParse(fileUrl) {
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
       if (barcode && price > 0) {
-        // JSON רזה — רק barcode+price. שם המוצר נשמר ב-GroceryProduct
+        // JSON רזה — רק barcode+price נשמרים ב-prices_data
         items.push({ b: barcode, p: price });
+        // מטא-דאטה מלאה — נשמרת זמנית לחיפוש מוצרים חדשים
+        if (!metaByBarcode.has(barcode)) {
+          metaByBarcode.set(barcode, {
+            n: getTag(block, 'ItemName') || getTag(block, 'ManufacturerItemDescription') || null,
+            mfr: getTag(block, 'ManufacturerName') || null,
+            q: parseFloat(getTag(block, 'Quantity') || getTag(block, 'UnitQty') || '0') || null,
+            um: getTag(block, 'UnitOfMeasure') || getTag(block, 'UnitQty') || null,
+            up: parseFloat(getTag(block, 'UnitOfMeasurePrice') || '0') || null
+          });
+        }
       }
     }
     return buf;
@@ -108,7 +120,29 @@ async function downloadAndParse(fileUrl) {
     if (buffer.length > 200000) buffer = buffer.slice(-5000);
   }
   parseBuffer(buffer + decoder.decode());
-  return items;
+  return { items, metaByBarcode };
+}
+
+/**
+ * זיהוי ברקודים חדשים — בודק אילו ברקודים מהקובץ לא קיימים ב-GroceryProduct.
+ * בדיקה ב-chunks של 100 ברקודים כדי לא לעבור את מגבלת ה-URL של filter.
+ */
+async function findNewBarcodes(base44, barcodes) {
+  const newOnes = new Set(barcodes);
+  const CHUNK = 100;
+  const arr = Array.from(barcodes);
+  for (let i = 0; i < arr.length; i += CHUNK) {
+    const chunk = arr.slice(i, i + CHUNK);
+    const existing = await withRetry(() =>
+      base44.asServiceRole.entities.GroceryProduct.filter(
+        { barcode: { $in: chunk } },
+        'barcode',
+        CHUNK
+      )
+    );
+    for (const p of existing) newOnes.delete(String(p.barcode));
+  }
+  return newOnes;
 }
 
 async function getSetting(base44, key) {
@@ -213,24 +247,52 @@ Deno.serve(async (req) => {
         }
 
         // הורדה ופירוס
-        let items = await downloadAndParse(fileInfo.url);
+        const parsed = await downloadAndParse(fileInfo.url);
+        let items = parsed.items;
+        const metaByBarcode = parsed.metaByBarcode;
         const now = new Date().toISOString();
         const productCount = items.length;
         const pricesJson = JSON.stringify(items);
         items = null; // משחרר זיכרון לפני שליחת הבקשה
 
+        // זיהוי מוצרים חדשים שלא קיימים ב-GroceryProduct
+        let newProductsJson = null;
+        let newProductsCount = 0;
+        try {
+          const allBarcodes = new Set(metaByBarcode.keys());
+          const newBarcodes = await findNewBarcodes(base44, allBarcodes);
+          if (newBarcodes.size > 0) {
+            const newProductsArr = [];
+            for (const bc of newBarcodes) {
+              const m = metaByBarcode.get(bc);
+              if (m) newProductsArr.push({ b: bc, ...m });
+            }
+            newProductsCount = newProductsArr.length;
+            newProductsJson = JSON.stringify(newProductsArr);
+          }
+        } catch (err) {
+          // אם זיהוי המוצרים החדשים נכשל — לא עוצרים את הסנכרון, רק מתעדים
+          log('error', `סניף ${branchId} — שגיאה בזיהוי מוצרים חדשים (ממשיכים בלי)`, { error: err.message });
+        }
+
         // עדכון DB — עם retry על DNS/rate-limit
+        const updatePayload = {
+          prices_data: pricesJson,
+          prices_data_updated_at: now,
+          last_full_sync: now,
+          last_full_sync_file: fileInfo.fileName,
+          product_count: productCount
+        };
+        if (newProductsJson) {
+          updatePayload.new_products_data = newProductsJson;
+          updatePayload.new_products_processed_at = null; // איפוס — סימן לעיבוד
+        }
+
         await withRetry(() =>
-          base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-            prices_data: pricesJson,
-            prices_data_updated_at: now,
-            last_full_sync: now,
-            last_full_sync_file: fileInfo.fileName,
-            product_count: productCount
-          })
+          base44.asServiceRole.entities.GroceryBranch.update(branch.id, updatePayload)
         );
 
-        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: productCount, file: fileInfo.fileName });
+        log('info', `סניף ${branchId} — עודכן בהצלחה`, { products: productCount, newProducts: newProductsCount, file: fileInfo.fileName });
         synced++;
 
       } catch (err) {

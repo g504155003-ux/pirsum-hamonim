@@ -81,7 +81,7 @@
     },
     "prices_data": {
       "type": "string",
-      "description": "\u05db\u05dc \u05e0\u05ea\u05d5\u05e0\u05d9 \u05d4\u05de\u05d7\u05d9\u05e8\u05d9\u05dd \u05e9\u05dc \u05d4\u05e1\u05e0\u05d9\u05e3 \u05d1\u05e4\u05d5\u05e8\u05de\u05d8 JSON (barcode, price, product_name, unit_price)"
+      "description": "\u05db\u05dc \u05e0\u05ea\u05d5\u05e0\u05d9 \u05d4\u05de\u05d7\u05d9\u05e8\u05d9\u05dd \u05e9\u05dc \u05d4\u05e1\u05e0\u05d9\u05e3 \u05d1\u05e4\u05d5\u05e8\u05de\u05d8 JSON \u05e8\u05d6\u05d4: [{b: barcode, p: price}]"
     },
     "prices_data_updated_at": {
       "type": "string",
@@ -92,6 +92,15 @@
       "type": "string",
       "format": "date-time",
       "description": "\u05de\u05ea\u05d9 \u05d1\u05d5\u05e6\u05e2 \u05e4\u05d9\u05e8\u05d5\u05e7 prices_data \u05dc\u05d9\u05e9\u05d5\u05d9\u05d5\u05ea GroceryPrice \u05dc\u05d0\u05d7\u05e8\u05d5\u05e0\u05d4"
+    },
+    "new_products_data": {
+      "type": "string",
+      "description": "JSON \u05e9\u05dc \u05de\u05d5\u05e6\u05e8\u05d9\u05dd \u05d7\u05d3\u05e9\u05d9\u05dd \u05e9\u05d6\u05d5\u05d4\u05d5 \u05d1\u05e7\u05d5\u05d1\u05e5 PriceFull \u05d5\u05dc\u05d0 \u05e7\u05d9\u05d9\u05de\u05d9\u05dd \u05d1-GroceryProduct: [{b: barcode, n: name, mfr: manufacturer, q: qty, um: unit_of_measure, up: unit_price}]"
+    },
+    "new_products_processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 new_products_data \u05e2\u05d5\u05d1\u05d3 \u05dc\u05d0\u05d7\u05e8\u05d5\u05e0\u05d4 \u05dc-GroceryProduct"
     }
   },
   "required": [

@@ -37,18 +37,77 @@ const retry = async (fn) => {
   }
 };
 
+async function processNewProducts(base44, full) {
+  if (!full?.new_products_data) return 0;
+  let newProds;
+  try { newProds = JSON.parse(full.new_products_data); } catch { return 0; }
+  if (!Array.isArray(newProds) || !newProds.length) return 0;
+
+  // dedup לפי ברקוד
+  const seen = new Set();
+  const toCreate = [];
+  for (const p of newProds) {
+    if (!p?.b || seen.has(p.b)) continue;
+    seen.add(p.b);
+    toCreate.push({
+      barcode: String(p.b),
+      name: p.n || null,
+      manufacturer: p.mfr || null,
+      unit_qty: p.q != null ? String(p.q) : null,
+      unit_of_measure: p.um || null
+    });
+  }
+
+  let created = 0;
+  for (let i = 0; i < toCreate.length; i += PAGE_SIZE) {
+    const chunk = toCreate.slice(i, i + PAGE_SIZE);
+    try {
+      await retry(() => base44.asServiceRole.entities.GroceryProduct.bulkCreate(chunk));
+      created += chunk.length;
+    } catch {
+      // אם bulk נכשל בגלל כפילויות — מנסים אחד-אחד
+      for (const rec of chunk) {
+        try {
+          await retry(() => base44.asServiceRole.entities.GroceryProduct.bulkCreate([rec]));
+          created++;
+        } catch { /* קיים — מתעלם */ }
+        await sleep(50);
+      }
+    }
+    await sleep(SLEEP_BETWEEN_PAGES_MS);
+  }
+  return created;
+}
+
 async function processBranch(base44, meta) {
   const bid = String(meta.branch_id);
   console.log(`[decompose] branch ${bid}`);
 
-  // שלוף prices_data המלא
+  // שלוף prices_data + new_products_data המלאים
   const [full] = await retry(() =>
     base44.asServiceRole.entities.GroceryBranch.filter({ branch_id: bid }, 'branch_id', 1)
   );
 
+  // טפל קודם במוצרים חדשים — נדרש לפני decompose כדי שיהיו זמינים ב-GroceryProduct
+  let newProductsCreated = 0;
+  if (full?.new_products_data) {
+    try {
+      newProductsCreated = await processNewProducts(base44, full);
+      console.log(`[decompose] [${bid}] new products created: ${newProductsCreated}`);
+      // איפוס new_products_data וסימון זמן עיבוד
+      await retry(() => base44.asServiceRole.entities.GroceryBranch.update(meta.id, {
+        new_products_data: null,
+        new_products_processed_at: new Date().toISOString()
+      }));
+      full.new_products_data = null;
+    } catch (e) {
+      console.error(`[decompose] [${bid}] new products error: ${e.message}`);
+    }
+  }
+
   if (!full?.prices_data) {
     await retry(() => base44.asServiceRole.entities.GroceryBranch.update(meta.id, { prices_decomposed_at: new Date().toISOString() }));
-    return { branch_id: bid, skipped: true, created: 0 };
+    return { branch_id: bid, skipped: true, created: 0, newProductsCreated };
   }
 
   let items;
@@ -129,8 +188,8 @@ async function processBranch(base44, meta) {
   seenBarcodes.clear();
 
   await retry(() => base44.asServiceRole.entities.GroceryBranch.update(meta.id, { prices_decomposed_at: now }));
-  console.log(`[decompose] [${bid}] done: created=${created}`);
-  return { branch_id: bid, created };
+  console.log(`[decompose] [${bid}] done: created=${created}, newProducts=${newProductsCreated}`);
+  return { branch_id: bid, created, newProductsCreated };
 }
 
 Deno.serve(async (req) => {
