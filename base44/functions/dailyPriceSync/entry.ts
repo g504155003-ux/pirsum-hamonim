@@ -94,10 +94,9 @@ async function downloadAndParse(fileUrl) {
       const barcode = getTag(block, 'ItemCode') || getTag(block, 'Barcode');
       const price = parseFloat(getTag(block, 'ItemPrice') || '0');
       if (barcode && price > 0) {
-        // JSON רזה — רק barcode+price נשמרים ב-prices_data
-        items.push({ b: barcode, p: price });
-        // מטא-דאטה מלאה — נשמרת זמנית לחיפוש מוצרים חדשים
+        // JSON רזה — רק barcode+price נשמרים ב-prices_data (ייחודי לפי barcode, תואם ל-Count בקובץ)
         if (!metaByBarcode.has(barcode)) {
+          items.push({ b: barcode, p: price });
           metaByBarcode.set(barcode, {
             n: getTag(block, 'ItemName') || getTag(block, 'ManufacturerItemDescription') || null,
             mfr: getTag(block, 'ManufacturerName') || null,
