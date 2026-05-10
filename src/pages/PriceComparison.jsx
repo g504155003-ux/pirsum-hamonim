@@ -12,7 +12,49 @@ import { getActivePromos } from "@/functions/getActivePromos";
 import { getShufersalBranches } from "@/functions/getShufersalBranches";
 import BranchProductsModal from "@/components/pricecomparison/BranchProductsModal";
 import SearchAutocomplete from "@/components/pricecomparison/SearchAutocomplete";
+import SubChainPriceGroup from "@/components/pricecomparison/SubChainPriceGroup";
 import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
+
+// קיבוץ תוצאות מחיר לפי תת-רשת — המחיר זהה לכל הסניפים בתוך תת-רשת
+function groupPricesBySubChain(prices) {
+  const map = new Map();
+  for (const p of prices) {
+    const key = p.sub_chain || "אחר";
+    if (!map.has(key)) {
+      map.set(key, {
+        sub_chain: key,
+        price: p.price,
+        unit_price: p.unit_price,
+        promos: p.promos || [],
+        branches: []
+      });
+    }
+    const g = map.get(key);
+    g.branches.push({
+      branch_id: p.branch_id,
+      branch_name: p.branch_name,
+      city: p.city
+    });
+    // מאחדים מבצעים מכל הסניפים (ייחודיים לפי תיאור)
+    if (p.promos && p.promos.length > 0) {
+      const seen = new Set(g.promos.map(x => x.description));
+      for (const promo of p.promos) {
+        if (!seen.has(promo.description)) {
+          g.promos.push(promo);
+          seen.add(promo.description);
+        }
+      }
+    }
+  }
+  // מיון סניפים לפי שם בתוך כל קבוצה
+  const groups = Array.from(map.values());
+  for (const g of groups) {
+    g.branches.sort((a, b) => (a.branch_name || "").localeCompare(b.branch_name || "", "he"));
+  }
+  // מיון קבוצות מהזול ליקר
+  groups.sort((a, b) => a.price - b.price);
+  return groups;
+}
 
 const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
 
@@ -99,10 +141,10 @@ function PriceCard({ priceEntry, isMin, rank }) {
   );
 }
 
-function ProductResult({ product, onAddToCart, inCart }) {
-  const [expanded, setExpanded] = useState(false);
-  const displayedPrices = expanded ? product.prices : product.prices.slice(0, 3);
+function ProductResult({ product, onAddToCart, inCart, onBranchClick }) {
   const savings = product.max_price - product.min_price;
+  // קיבוץ לפי תת-רשת — המחיר זהה לכל הסניפים בתוך תת-רשת
+  const groups = groupPricesBySubChain(product.prices || []);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -139,31 +181,18 @@ function ProductResult({ product, onAddToCart, inCart }) {
       </div>
       </div>
 
-      {/* Prices List */}
+      {/* רשימת רשתות — ממוין מהזול ליקר */}
       <div className="p-4 space-y-2">
-        {displayedPrices.map((price, idx) => (
-          <PriceCard
-            key={`${price.branch_id}-${idx}`}
-            priceEntry={price}
+        {groups.map((group, idx) => (
+          <SubChainPriceGroup
+            key={group.sub_chain}
+            group={group}
             isMin={idx === 0}
             rank={idx + 1}
+            onBranchClick={onBranchClick}
           />
         ))}
-
-        {product.prices.length > 3 && (
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="w-full flex items-center justify-center gap-1 text-sm text-teal-600 hover:text-teal-700 py-2 font-medium"
-          >
-            {expanded ? (
-              <><ChevronUp className="w-4 h-4" /> הסתר</>
-            ) : (
-              <><ChevronDown className="w-4 h-4" /> עוד {product.prices.length - 3} סניפים</>
-            )}
-          </button>
-        )}
       </div>
-
     </div>
   );
 }
@@ -560,7 +589,13 @@ export default function PriceComparison() {
             </div>
             <div className="space-y-4">
               {results.map(product => (
-                <ProductResult key={product.barcode} product={product} onAddToCart={addToCart} inCart={cartItems.includes(product.barcode)} />
+                <ProductResult
+                  key={product.barcode}
+                  product={product}
+                  onAddToCart={addToCart}
+                  inCart={cartItems.includes(product.barcode)}
+                  onBranchClick={(b) => setSelectedBranch(b)}
+                />
               ))}
             </div>
           </>
