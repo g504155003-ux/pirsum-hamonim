@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
 
@@ -113,12 +113,28 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
         onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="pr-10 h-12 text-base bg-white text-slate-900 border-0 rounded-xl shadow-md"
+        className="pr-10 pl-10 h-12 text-base bg-white text-slate-900 border-0 rounded-xl shadow-md"
         dir="rtl"
         autoComplete="off"
       />
-      {loadingSugg && (
+      {loadingSugg ? (
         <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 animate-spin" />
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            if (suggestions.length > 0) setShowSuggestions(s => !s);
+          }}
+          disabled={suggestions.length === 0}
+          aria-label="הצג את כל ההצעות"
+          className={`absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition-all ${
+            suggestions.length === 0
+              ? "text-slate-300 cursor-not-allowed"
+              : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+          }`}
+        >
+          <ChevronDown className={`w-5 h-5 transition-transform ${showSuggestions ? "rotate-180" : ""}`} />
+        </button>
       )}
 
       {showSuggestions && suggestions.length > 0 && (
