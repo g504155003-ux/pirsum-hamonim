@@ -11,6 +11,7 @@ import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
 import { getActivePromos } from "@/functions/getActivePromos";
 import { getShufersalBranches } from "@/functions/getShufersalBranches";
 import BranchProductsModal from "@/components/pricecomparison/BranchProductsModal";
+import SearchAutocomplete from "@/components/pricecomparison/SearchAutocomplete";
 import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
 
 const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
@@ -255,16 +256,19 @@ export default function PriceComparison() {
 
           {/* Search Form */}
           <form onSubmit={handleSearch} className="mt-5 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-              <Input
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="חפש מוצר... (לחם, חלב, ביצים)"
-                className="pr-10 h-12 text-base bg-white text-slate-900 border-0 rounded-xl shadow-md"
-                dir="rtl"
-              />
-            </div>
+            <SearchAutocomplete
+              value={query}
+              onChange={setQuery}
+              subChain={subChain}
+              placeholder="חפש מוצר... (לחם, חלב, ביצים)"
+              onSelect={(item) => {
+                // בחירה מההצעות → מציג מיידית את התוצאות של אותו מוצר
+                setQuery(item.product_name);
+                setResults([item]);
+                setSearched(true);
+                setError(null);
+              }}
+            />
             <Select value={subChain} onValueChange={setSubChain}>
               <SelectTrigger className="h-12 bg-white text-slate-900 border-0 rounded-xl shadow-md w-full sm:w-48">
                 <SelectValue />
