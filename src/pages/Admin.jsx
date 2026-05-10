@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign, RefreshCw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -1637,6 +1637,10 @@ export default function AdminPage() {
                         <Button onClick={() => window.location.href = '/PriceComparison'} variant="outline" className="h-auto py-4 border-teal-200 text-teal-700 hover:border-teal-300 hover:bg-teal-50 font-medium rounded-xl justify-start px-6">
                             <div className="bg-teal-50 p-2 rounded-lg ml-3"><Search className="w-5 h-5 text-teal-600" /></div>
                             <div className="text-right"><div className="font-bold">השוואת מחירים</div><div className="text-xs text-teal-500">מחירי שופרסל לפי סניף</div></div>
+                        </Button>
+                        <Button onClick={() => window.location.href = '/SyncDashboard'} variant="outline" className="h-auto py-4 border-indigo-200 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 font-medium rounded-xl justify-start px-6">
+                            <div className="bg-indigo-50 p-2 rounded-lg ml-3"><RefreshCw className="w-5 h-5 text-indigo-600" /></div>
+                            <div className="text-right"><div className="font-bold">לוח סנכרון</div><div className="text-xs text-indigo-500">מצב סנכרון שופרסל</div></div>
                         </Button>
                     </div>
                 </CardContent>
