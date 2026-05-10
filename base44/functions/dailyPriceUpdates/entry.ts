@@ -264,7 +264,10 @@ async function processBranch(base44, branch, startTime) {
     await withRetry(() =>
       base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
         last_price_file: fileInfo.fileName,
-        last_price_update: now
+        last_price_update: now,
+        last_daily_update: now,
+        last_daily_created: created,
+        last_daily_updated: updated
       })
     );
   }

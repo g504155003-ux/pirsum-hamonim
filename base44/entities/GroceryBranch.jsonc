@@ -65,6 +65,21 @@
       "type": "string",
       "description": "\u05e9\u05dd \u05e7\u05d5\u05d1\u05e5 \u05d4\u05de\u05d7\u05d9\u05e8\u05d9\u05dd \u05d4\u05d0\u05d7\u05e8\u05d5\u05df \u05e9\u05e2\u05d5\u05d1\u05d3"
     },
+    "last_daily_update": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05d6\u05de\u05df \u05e2\u05d3\u05db\u05d5\u05df \u05d0\u05d7\u05e8\u05d5\u05df \u05e9\u05dc dailyPriceUpdates (Price \u05d9\u05d5\u05de\u05d9)"
+    },
+    "last_daily_created": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd \u05e9\u05e0\u05d5\u05e6\u05e8\u05d5 \u05d1-dailyPriceUpdates \u05d4\u05d0\u05d7\u05e8\u05d5\u05e0\u05d4"
+    },
+    "last_daily_updated": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd \u05e9\u05e2\u05d5\u05d3\u05db\u05e0\u05d5 \u05d1-dailyPriceUpdates \u05d4\u05d0\u05d7\u05e8\u05d5\u05e0\u05d4"
+    },
     "last_promo_update": {
       "type": "string",
       "format": "date-time",
