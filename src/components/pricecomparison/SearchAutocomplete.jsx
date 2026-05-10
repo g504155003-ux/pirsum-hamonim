@@ -51,11 +51,10 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
       if (lastQueryRef.current !== trimmed) return;
 
       const results = res?.data?.results || [];
-      // substring match גם בתחילת מילה וגם באמצע (case-insensitive)
+      // substring match גם בתחילת מילה וגם באמצע (case-insensitive) — כל התוצאות
       const lower = trimmed.toLowerCase();
       const filtered = results
-        .filter(p => p.product_name && p.product_name.toLowerCase().includes(lower))
-        .slice(0, 8);
+        .filter(p => p.product_name && p.product_name.toLowerCase().includes(lower));
       setSuggestions(filtered);
       setShowSuggestions(filtered.length > 0);
       setActiveIndex(-1);
@@ -138,7 +137,12 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
       )}
 
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full mt-1 right-0 left-0 bg-white rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-80 overflow-y-auto">
+        <div className="absolute top-full mt-1 right-0 left-0 bg-white rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden flex flex-col max-h-96">
+          <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-600 font-medium flex items-center justify-between sticky top-0">
+            <span>נמצאו <strong className="text-slate-900">{suggestions.length}</strong> מוצרים</span>
+            <span className="text-slate-400">גלול לצפייה בכולם</span>
+          </div>
+          <div className="overflow-y-auto">
           {suggestions.map((item, idx) => (
             <button
               key={item.barcode}
@@ -162,6 +166,7 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
               )}
             </button>
           ))}
+          </div>
         </div>
       )}
     </div>
