@@ -80,18 +80,17 @@ Deno.serve(async (req) => {
       return Response.json({ results: [], message: 'לא נמצאו תוצאות' });
     }
 
+    // טוען את כל הסניפים בקריאה אחת (חוסך N+1 ו-Rate Limit)
     const branchIds = [...new Set(results.map(r => r.branch_id))];
-    const branchBatches = await Promise.all(
-      branchIds.map(bid =>
-        base44.asServiceRole.entities.GroceryBranch
-          .filter({ branch_id: bid, chain_id: 'shufersal' }, 'name', 1)
-          .catch(() => [])
-      )
-    );
     const branchMap = {};
-    branchBatches.forEach(batch => {
-      if (batch.length > 0) branchMap[batch[0].branch_id] = batch[0];
-    });
+    const allBranches = await base44.asServiceRole.entities.GroceryBranch
+      .filter({ chain_id: 'shufersal' }, 'name', 1000)
+      .catch(() => []);
+    for (const b of allBranches) {
+      if (branchIds.includes(b.branch_id)) {
+        branchMap[b.branch_id] = b;
+      }
+    }
 
     const grouped = {};
     for (const price of results) {
