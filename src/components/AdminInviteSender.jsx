@@ -21,18 +21,45 @@ export default function AdminInviteSender() {
     const [activeBusinessCount, setActiveBusinessCount] = useState(130);
 
     useEffect(() => {
-        loadSentInvites();
-        loadActiveBusinessCount();
+        (async () => {
+            await loadSentInvites();
+            await loadActiveBusinessCount();
+        })();
     }, []);
 
+    // retry פשוט עם exponential backoff על Rate limit (429)
+    const withRetry = async (fn, retries = 4) => {
+        for (let i = 0; i < retries; i++) {
+            try {
+                return await fn();
+            } catch (err) {
+                const msg = err?.message || '';
+                const isRateLimit = msg.includes('Rate limit') || err?.response?.status === 429;
+                if (isRateLimit && i < retries - 1) {
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                } else {
+                    throw err;
+                }
+            }
+        }
+    };
+
     const loadActiveBusinessCount = async () => {
-        const businesses = await base44.entities.Business.filter({ is_active: true });
-        if (businesses?.length) setActiveBusinessCount(businesses.length);
+        try {
+            const businesses = await withRetry(() => base44.entities.Business.filter({ is_active: true }, '-created_date', 500));
+            if (businesses?.length) setActiveBusinessCount(businesses.length);
+        } catch (err) {
+            console.warn('Failed to load active business count:', err?.message);
+        }
     };
 
     const loadSentInvites = async () => {
-        const invitesList = await base44.entities.BusinessInvite.list('-sent_date');
-        setSentInvites(invitesList || []);
+        try {
+            const invitesList = await withRetry(() => base44.entities.BusinessInvite.list('-sent_date', 200));
+            setSentInvites(invitesList || []);
+        } catch (err) {
+            console.warn('Failed to load sent invites:', err?.message);
+        }
     };
 
     const sendFollowUpEmail = async (invite) => {
