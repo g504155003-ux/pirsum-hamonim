@@ -51,10 +51,13 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
       if (lastQueryRef.current !== trimmed) return;
 
       const results = res?.data?.results || [];
-      // substring match גם בתחילת מילה וגם באמצע (case-insensitive) — כל התוצאות
-      const lower = trimmed.toLowerCase();
-      const filtered = results
-        .filter(p => p.product_name && p.product_name.toLowerCase().includes(lower));
+      // התאמה לפי מילים — כל מילה חייבת להופיע בשם המוצר, ללא תלות בסדר או במרחק ביניהן
+      const tokens = trimmed.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+      const filtered = results.filter(p => {
+        if (!p.product_name) return false;
+        const name = p.product_name.toLowerCase();
+        return tokens.every(t => name.includes(t));
+      });
       setSuggestions(filtered);
       setShowSuggestions(filtered.length > 0);
       setActiveIndex(-1);
@@ -89,16 +92,24 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
     }
   };
 
-  // הדגשת המקטע המתאים בשם המוצר
+  // הדגשת כל אחת מהמילים המתאימות בשם המוצר (ללא תלות בסדר/מרחק)
   const highlightMatch = (text, q) => {
     if (!text || !q) return text;
-    const idx = text.toLowerCase().indexOf(q.toLowerCase());
-    if (idx === -1) return text;
+    const tokens = q.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    if (tokens.length === 0) return text;
+    // יוצרים regex שמתאים לכל אחת מהמילים (escape לתווים מיוחדים)
+    const escaped = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+    const parts = text.split(regex);
     return (
       <>
-        {text.slice(0, idx)}
-        <span className="bg-yellow-200 text-slate-900 font-bold">{text.slice(idx, idx + q.length)}</span>
-        {text.slice(idx + q.length)}
+        {parts.map((part, i) =>
+          regex.test(part) && tokens.includes(part.toLowerCase()) ? (
+            <span key={i} className="bg-yellow-200 text-slate-900 font-bold">{part}</span>
+          ) : (
+            <span key={i}>{part}</span>
+          )
+        )}
       </>
     );
   };
