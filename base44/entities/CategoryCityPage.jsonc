@@ -1,0 +1,93 @@
+{
+  "name": "CategoryCityPage",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4"
+    },
+    "city": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05d9\u05e8 (\u05d0\u05d5 '\u05d0\u05e8\u05e6\u05d9' \u05dc\u05db\u05dc\u05dc \u05d4\u05d0\u05e8\u05e5)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "slug \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9 \u05dcURL: category-city"
+    },
+    "h1_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea H1 \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05ea \u05dc\u05e2\u05de\u05d5\u05d3"
+    },
+    "meta_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea SEO meta"
+    },
+    "meta_description": {
+      "type": "string",
+      "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 SEO meta"
+    },
+    "intro_paragraph": {
+      "type": "string",
+      "description": "\u05e4\u05e1\u05e7\u05ea \u05e4\u05ea\u05d9\u05d7\u05d4 \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05ea \u05dc\u05e2\u05de\u05d5\u05d3"
+    },
+    "why_section_title": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea \u05e1\u05e2\u05d9\u05e3 '\u05dc\u05de\u05d4'"
+    },
+    "why_section_text": {
+      "type": "string",
+      "description": "\u05d8\u05e7\u05e1\u05d8 \u05e1\u05e2\u05d9\u05e3 '\u05dc\u05de\u05d4 \u05dc\u05d1\u05d7\u05d5\u05e8'"
+    },
+    "join_cta_text": {
+      "type": "string",
+      "description": "\u05d8\u05e7\u05e1\u05d8 \u05e7\u05e8\u05d9\u05d0\u05d4 \u05dc\u05e4\u05e2\u05d5\u05dc\u05d4 \u05dc\u05e2\u05e1\u05e7\u05d9\u05dd \u05dc\u05d4\u05e6\u05d8\u05e8\u05e3"
+    },
+    "business_join_headline": {
+      "type": "string",
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea \u05e8\u05d0\u05e9\u05d9\u05ea \u05d1\u05d1\u05e0\u05e8 \u05d4\u05d4\u05e6\u05d8\u05e8\u05e4\u05d5\u05ea \u05dc\u05d1\u05e2\u05dc\u05d9 \u05e2\u05e1\u05e7\u05d9\u05dd"
+    },
+    "business_join_subtext": {
+      "type": "string",
+      "description": "\u05d8\u05e7\u05e1\u05d8 \u05de\u05e9\u05e0\u05d4 \u05d1\u05d1\u05e0\u05e8 \u05d4\u05d4\u05e6\u05d8\u05e8\u05e4\u05d5\u05ea - \u05de\u05d4 \u05d9\u05e7\u05d1\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7"
+    },
+    "business_join_benefits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05e8\u05e9\u05d9\u05de\u05ea \u05d9\u05ea\u05e8\u05d5\u05e0\u05d5\u05ea \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05d9\u05dd \u05dc\u05d1\u05e2\u05dc \u05e2\u05e1\u05e7 \u05d1\u05e7\u05d8\u05d2\u05d5\u05e8\u05d9\u05d4 \u05d6\u05d5"
+    },
+    "faq_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "\u05e9\u05d0\u05dc\u05d5\u05ea \u05d5\u05ea\u05e9\u05d5\u05d1\u05d5\u05ea \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9\u05d5\u05ea \u05dc\u05e2\u05de\u05d5\u05d3"
+    },
+    "business_count": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05e2\u05e1\u05e7\u05d9\u05dd \u05d1\u05e9\u05d9\u05dc\u05d5\u05d1 \u05d6\u05d4"
+    },
+    "is_generated": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d4\u05ea\u05d5\u05db\u05df \u05e0\u05d5\u05e6\u05e8 \u05e2\u05dc \u05d9\u05d3\u05d9 AI"
+    }
+  },
+  "required": [
+    "category",
+    "city",
+    "slug"
+  ]
+}

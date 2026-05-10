@@ -19,9 +19,10 @@ function buildClient(req) {
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2.7 * 60 * 1000; // נשארים רחוק מ-3 דקות timeout
+const MAX_RUNTIME_MS = 2.3 * 60 * 1000; // 138 שניות — מרווח בטוח מ-180 שניות timeout
+const BRANCH_DEADLINE_MS = 2.5 * 60 * 1000; // 150 שניות — דדליין קשיח לעצירה כללית
 const SLEEP_BETWEEN_BRANCHES = 1500; // מאט בין סניפים כדי להימנע מ-rate limit של Base44
-const SLEEP_BETWEEN_DB_OPS = 300;    // השהיה בין פעולות DB באותו סניף
+const SLEEP_BETWEEN_DB_OPS = 150;    // השהיה בין פעולות DB באותו סניף
 const PAGE_SIZE = 200;
 
 const log = (level, msg, data) => {
@@ -141,9 +142,11 @@ async function downloadAndParse(fileUrl) {
 
 /**
  * מעבד סניף יחיד: יוצר/מעדכן רשומות ב-GroceryPrice.
+ * מקבל startTime כדי לאפשר עצירה בטוחה אם מתקרבים ל-timeout.
  */
-async function processBranch(base44, branch) {
+async function processBranch(base44, branch, startTime) {
   const branchId = String(branch.branch_id);
+  const isOutOfTime = () => Date.now() - startTime > BRANCH_DEADLINE_MS;
 
   // 1. שליפת מטאדטה של קובץ ה-Price
   const fileInfo = await fetchPriceMeta(branchId);
@@ -213,9 +216,15 @@ async function processBranch(base44, branch) {
     // מחיר זהה → דילוג
   }
 
-  // 6. יצירה ב-bulk
+  // 6. יצירה ב-bulk — בדיקת זמן בין chunks
   let created = 0;
+  let partial = false;
   for (let i = 0; i < toCreate.length; i += PAGE_SIZE) {
+    if (isOutOfTime()) {
+      log('info', `סניף ${branchId} — עצירה ביצירה בגלל זמן`, { processed: created, remaining: toCreate.length - i });
+      partial = true;
+      break;
+    }
     const chunk = toCreate.slice(i, i + PAGE_SIZE);
     try {
       await withRetry(() => base44.asServiceRole.entities.GroceryPrice.bulkCreate(chunk));
@@ -232,9 +241,14 @@ async function processBranch(base44, branch) {
     await sleep(100);
   }
 
-  // 7. עדכונים — אחד-אחד (אין bulkUpdate). השהיה קצרה בין כל פעולה למניעת rate limit.
+  // 7. עדכונים — אחד-אחד (אין bulkUpdate). בדיקת זמן בכל איטרציה.
   let updated = 0;
   for (const u of toUpdate) {
+    if (isOutOfTime()) {
+      log('info', `סניף ${branchId} — עצירה בעדכון בגלל זמן`, { processed: updated, remaining: toUpdate.length - updated });
+      partial = true;
+      break;
+    }
     try {
       await withRetry(() => base44.asServiceRole.entities.GroceryPrice.update(u.id, u.data));
       updated++;
@@ -244,13 +258,16 @@ async function processBranch(base44, branch) {
     }
   }
 
-  // 8. עדכון מטאדטה ב-GroceryBranch (last_price_file + last_price_update)
-  await withRetry(() =>
-    base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
-      last_price_file: fileInfo.fileName,
-      last_price_update: now
-    })
-  );
+  // 8. עדכון מטאדטה ב-GroceryBranch — רק אם סיימנו את הסניף במלואו
+  // (אחרת בריצה הבאה הקובץ ייחשב "כבר מעודכן" ונדלג עליו עם רשומות חסרות)
+  if (!partial) {
+    await withRetry(() =>
+      base44.asServiceRole.entities.GroceryBranch.update(branch.id, {
+        last_price_file: fileInfo.fileName,
+        last_price_update: now
+      })
+    );
+  }
 
   return {
     branchId,
@@ -258,6 +275,7 @@ async function processBranch(base44, branch) {
     total_in_file: items.length,
     created,
     updated,
+    partial,
     unchanged: items.length - created - updated
   };
 }
@@ -317,19 +335,25 @@ Deno.serve(async (req) => {
       const branchId = String(branch.branch_id);
 
       try {
-        const r = await processBranch(base44, branch);
+        const r = await processBranch(base44, branch, startTime);
         if (r.skipped) {
           skipped++;
         } else {
           synced++;
           totalCreated += r.created || 0;
           totalUpdated += r.updated || 0;
-          log('info', `סניף ${branchId} — עודכן`, {
+          log('info', `סניף ${branchId} — ${r.partial ? 'עודכן חלקית' : 'עודכן'}`, {
             file: r.file,
             created: r.created,
             updated: r.updated,
-            unchanged: r.unchanged
+            unchanged: r.unchanged,
+            partial: r.partial
           });
+          // אם הסניף לא הסתיים — לא להתקדם ב-cursor, נחזור אליו בריצה הבאה
+          if (r.partial) {
+            await setCursor(base44, currentIndex);
+            break;
+          }
         }
       } catch (err) {
         log('error', `סניף ${branchId} — שגיאה, ממשיך לסניף הבא`, { error: err.message });

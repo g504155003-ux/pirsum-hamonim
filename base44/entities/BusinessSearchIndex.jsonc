@@ -1,0 +1,29 @@
+{
+  "name": "BusinessSearchIndex",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string",
+      "description": "ID of the business"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full text content from description, website, and files"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extracted keywords"
+    },
+    "last_indexed": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "business_id",
+    "content"
+  ]
+}
