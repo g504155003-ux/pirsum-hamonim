@@ -165,7 +165,7 @@ async function processBranch(base44, branch, startTime) {
     return { branchId, skipped: true, reason: 'empty file' };
   }
 
-  // 4. שליפת המחירים הקיימים בסניף (כל הברקודים)
+  // 4. שליפת המחירים הקיימים בסניף — שומרים רק { id, price, product_name } לחיסכון בזיכרון
   const existingMap = new Map();
   let offset = 0;
   while (true) {
@@ -177,7 +177,13 @@ async function processBranch(base44, branch, startTime) {
         offset
       )
     );
-    for (const rec of page) existingMap.set(String(rec.barcode), rec);
+    for (const rec of page) {
+      existingMap.set(String(rec.barcode), {
+        id: rec.id,
+        price: Number(rec.price),
+        product_name: rec.product_name
+      });
+    }
     if (page.length < PAGE_SIZE) break;
     offset += PAGE_SIZE;
   }
@@ -202,7 +208,7 @@ async function processBranch(base44, branch, startTime) {
         unit_price: it.unit_price,
         price_update_date: now
       });
-    } else if (Number(existing.price) !== Number(it.price)) {
+    } else if (existing.price !== Number(it.price)) {
       toUpdate.push({
         id: existing.id,
         data: {
@@ -215,6 +221,8 @@ async function processBranch(base44, branch, startTime) {
     }
     // מחיר זהה → דילוג
   }
+  // שחרור זיכרון אגרסיבי — המפה לא נחוצה יותר
+  existingMap.clear();
 
   // 6. יצירה ב-bulk — בדיקת זמן בין chunks
   let created = 0;
