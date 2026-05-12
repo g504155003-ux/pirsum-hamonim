@@ -1513,9 +1513,9 @@ export default function AdminPage() {
                                     return d;
                                 }
                                 const monthStart = new Date(b.current_month_start_date);
-                                const historyCount = b.recipients_history?.length || 0;
-                                const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
-                                return addDays(monthStart, Math.floor(totalSentValid / 7) * 30);
+                                const historyFromStart = (b.recipients_history || []).filter(r => r.sent_date && new Date(r.sent_date) >= monthStart);
+                                const monthsEarned = Math.floor(historyFromStart.length / 7);
+                                return addDays(monthStart, (monthsEarned * 30) + 1);
                             };
                             return activeBusinesses.filter(b => b.current_month_start_date && differenceInDays(calcMonthEnd(b), new Date()) <= 3).length;
                         })(),
@@ -1674,9 +1674,8 @@ export default function AdminPage() {
                                 return d;
                             }
                             const monthStart = new Date(b.current_month_start_date);
-                            const historyCount = b.recipients_history?.length || 0;
-                            const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
-                            const monthsEarned = Math.floor(totalSentValid / 7);
+                            const historyFromStart = (b.recipients_history || []).filter(r => r.sent_date && new Date(r.sent_date) >= monthStart);
+                            const monthsEarned = Math.floor(historyFromStart.length / 7);
                             return addDays(monthStart, (monthsEarned * 30) + 1);
                         };
 
