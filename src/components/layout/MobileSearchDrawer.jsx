@@ -6,6 +6,8 @@ import { Search, X, Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, G
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 
 // Reusing icon logic (could be a shared util)
 const getIconForCategory = (categoryName) => {
@@ -26,6 +28,13 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
      const [isSearching, setIsSearching] = useState(false);
      const [popularSearches] = useState(['אינסטלטור', 'גרפיקאית', 'הובלות', 'קייטרינג', 'רואה חשבון']);
      const navigate = useNavigate();
+
+     // Shared cache with Home Page / HeaderSearch
+     const { data: allBusinesses = [] } = useQuery({
+         queryKey: ['activeBusinesses'],
+         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+         staleTime: 1000 * 60 * 5,
+     });
 
     useEffect(() => {
         const loadCategories = async () => {
@@ -52,27 +61,21 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
             return;
         }
 
-        const delaySearch = setTimeout(async () => {
+        const delaySearch = setTimeout(() => {
             setIsSearching(true);
-            try {
-                const businesses = await base44.entities.Business.filter({ is_active: true });
-                const lowerQ = searchTerm.toLowerCase();
-                const filtered = businesses.filter(b =>
-                    b.name?.toLowerCase().includes(lowerQ) ||
+            const lowerQ = searchTerm.toLowerCase();
+            const filtered = allBusinesses.filter(b => {
+                if (!isBusinessSubscriptionActive(b)) return false;
+                return b.name?.toLowerCase().includes(lowerQ) ||
                     b.description?.toLowerCase().includes(lowerQ) ||
-                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
-                ).slice(0, 6);
-                setSearchResults(filtered);
-            } catch (e) {
-                console.error(e);
-                setSearchResults([]);
-            } finally {
-                setIsSearching(false);
-            }
+                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ));
+            }).slice(0, 6);
+            setSearchResults(filtered);
+            setIsSearching(false);
         }, 250);
 
         return () => clearTimeout(delaySearch);
-    }, [searchTerm]);
+    }, [searchTerm, allBusinesses]);
 
     const handleSearch = (term) => {
         const query = term || searchTerm;

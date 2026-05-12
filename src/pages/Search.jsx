@@ -29,6 +29,7 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import BusinessCard from '@/components/BusinessCard';
 import { motion, AnimatePresence } from 'framer-motion';
+import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 
 // Simple List Item Component for List View
 const BusinessListItem = ({ business, recommendationCount }) => {
@@ -163,14 +164,17 @@ export default function SearchPage() {
 
     // Filter Logic
     useEffect(() => {
-        let result = businesses;
+        // Subscription filter — only show businesses with active subscription
+        // (same logic as Home page & business profile card)
+        let result = businesses.filter(isBusinessSubscriptionActive);
 
         // Search Term - Use Smart Search results if available, otherwise fallback or empty
         if (searchTerm && searchTerm.length >= 2) {
             if (smartSearchResults) {
                 // Use smart search results directly as they are sorted by relevance
                 // and contain the full business objects (hydrated in backend)
-                result = smartSearchResults;
+                // Still filter by subscription
+                result = smartSearchResults.filter(isBusinessSubscriptionActive);
             } else {
                 // Fallback client side while loading or if failed
                 const term = searchTerm.toLowerCase();
