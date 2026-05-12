@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { differenceInDays, addDays } from 'date-fns';
+import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import {
   Select,
   SelectContent,
@@ -70,25 +70,11 @@ export default function CategoryTabs({
             return;
         }
 
-        // Helper to check if business is active based on subscription
-        const isBusinessActiveSubscription = (business) => {
-            if (!business.is_active) return false;
-            if (!business.current_month_start_date) {
-                return (business.total_recipients_sent || 0) > 0;
-            }
-            const monthStart = new Date(business.current_month_start_date);
-            const historyCount = (business.recipients_history || []).length;
-            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-            const monthsEarned = Math.floor(totalSentValid / 7);
-            const monthEnd = addDays(monthStart, monthsEarned * 30);
-            return differenceInDays(monthEnd, new Date()) >= 0;
-        };
-
         // Client-side filtering
         const lowerQ = searchTerm.toLowerCase();
         const filtered = allBusinesses.filter(b => {
              // First check strict active criteria
-             if (!isBusinessActiveSubscription(b)) return false;
+             if (!isBusinessSubscriptionActive(b)) return false;
 
              // Then match search query
              return (

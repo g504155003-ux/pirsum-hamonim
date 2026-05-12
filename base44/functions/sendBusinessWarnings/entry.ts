@@ -28,14 +28,26 @@ Deno.serve(async (req) => {
         let sentWarnings = 0;
         
         for (const business of businesses) {
-            // דלג על עסקים ללא תאריך התחלה
-            if (!business.current_month_start_date) continue;
+            // חישוב תאריך סיום אחיד (זהה ל-lib/businessSubscriptionUtils.js)
+            let monthEnd;
+            if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
+                // עסק פרמיום ששילם
+                monthEnd = new Date(business.payment_date);
+                monthEnd.setMonth(monthEnd.getMonth() + parseInt(business.payment_months));
+            } else if (business.current_month_start_date) {
+                // עסק קהילתי - סופר רק רשומות מאז current_month_start_date
+                const monthStart = new Date(business.current_month_start_date);
+                const historyFromStart = (business.recipients_history || []).filter(r => {
+                    if (!r.sent_date) return false;
+                    return new Date(r.sent_date) >= monthStart;
+                });
+                const monthsEarned = Math.floor(historyFromStart.length / 7);
+                monthEnd = addDays(monthStart, (monthsEarned * 30) + 1);
+            } else {
+                // אין תאריך התחלה ולא פרמיום - דלג
+                continue;
+            }
             
-            const monthStart = new Date(business.current_month_start_date);
-            const historyCount = (business.recipients_history || []).length;
-            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-            const monthsEarned = Math.floor(totalSentValid / 7);
-            const monthEnd = addDays(monthStart, monthsEarned * 30);
             const daysRemaining = differenceInDays(monthEnd, now);
             
             // בדוק אם התראה כבר נשלחה היום
