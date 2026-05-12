@@ -45,6 +45,7 @@ import { motion } from 'framer-motion';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { createPageUrl } from '@/utils';
+import { getBusinessMonthEnd, getBusinessDaysRemaining } from '@/lib/businessSubscriptionUtils';
 
 // שומר רשומת AdminEmail לאחר שליחה מוצלחת
 async function saveAdminEmail(business, emailType, subject, resendEmailId) {
@@ -182,25 +183,7 @@ function AdminBusinessList({
         if (!business.is_active) return { type: 'pending', text: 'ממתין לאישור' };
         if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
 
-        let monthEnd;
-
-        // עסק פרמיום ששילם: תאריך סיום לפי תשלום
-        if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
-            const paymentDate = new Date(business.payment_date);
-            monthEnd = new Date(paymentDate);
-            monthEnd.setMonth(monthEnd.getMonth() + parseInt(business.payment_months));
-        } else {
-            // עסק קהילתי: תאריך סיום לפי היסטוריית מיילים
-            const monthStart = new Date(business.current_month_start_date);
-            const historyFromStart = (business.recipients_history || []).filter(r => {
-                if (!r.sent_date) return false;
-                return new Date(r.sent_date) >= monthStart;
-            });
-            const monthsEarned = Math.floor(historyFromStart.length / 7);
-            const totalDays = (monthsEarned * 30) + 1;
-            monthEnd = addDays(monthStart, totalDays);
-        }
-
+        const monthEnd = getBusinessMonthEnd(business);
         const daysRemaining = differenceInDays(monthEnd, new Date());
 
         if (daysRemaining <= 0) {
@@ -1505,20 +1488,10 @@ export default function AdminPage() {
                         pendingRecommendations: pendingRecommendations,
                         pendingBusinesses: pendingBusinesses.length,
                         pendingChanges: businessesWithPendingChanges.length,
-                        requiredAlerts: (() => {
-                            const calcMonthEnd = (b) => {
-                                if (b.payment_plan === 'premium' && b.payment_status === 'paid' && b.payment_date && b.payment_months) {
-                                    const d = new Date(b.payment_date);
-                                    d.setMonth(d.getMonth() + parseInt(b.payment_months));
-                                    return d;
-                                }
-                                const monthStart = new Date(b.current_month_start_date);
-                                const historyCount = b.recipients_history?.length || 0;
-                                const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
-                                return addDays(monthStart, Math.floor(totalSentValid / 7) * 30);
-                            };
-                            return activeBusinesses.filter(b => b.current_month_start_date && differenceInDays(calcMonthEnd(b), new Date()) <= 3).length;
-                        })(),
+                        requiredAlerts: activeBusinesses.filter(b => {
+                            const days = getBusinessDaysRemaining(b);
+                            return days !== null && days <= 3;
+                        }).length,
                     }} />
                     
                     <div className="flex-1 min-w-0 space-y-12">
@@ -1667,29 +1640,14 @@ export default function AdminPage() {
                 <CardContent className="p-8">
                     <p className="text-slate-500 mb-6 text-sm">רשימת עסקים הדורשים תשומת לב (לקראת סיום או פג תוקף).</p>
                     {(() => {
-                        const calcMonthEnd = (b) => {
-                            if (b.payment_plan === 'premium' && b.payment_status === 'paid' && b.payment_date && b.payment_months) {
-                                const d = new Date(b.payment_date);
-                                d.setMonth(d.getMonth() + parseInt(b.payment_months));
-                                return d;
-                            }
-                            const monthStart = new Date(b.current_month_start_date);
-                            const historyCount = b.recipients_history?.length || 0;
-                            const totalSentValid = historyCount > 0 ? historyCount : (b.total_recipients_sent || 0);
-                            const monthsEarned = Math.floor(totalSentValid / 7);
-                            return addDays(monthStart, (monthsEarned * 30) + 1);
-                        };
-
                         const needWarning1 = activeBusinesses.filter(b => {
-                            if (!b.current_month_start_date) return false;
-                            const daysRemaining = differenceInDays(calcMonthEnd(b), new Date());
-                            return daysRemaining > 0 && daysRemaining <= 3;
+                            const days = getBusinessDaysRemaining(b);
+                            return days !== null && days > 0 && days <= 3;
                         });
                         
                         const needWarning2 = activeBusinesses.filter(b => {
-                            if (!b.current_month_start_date) return false;
-                            const daysRemaining = differenceInDays(calcMonthEnd(b), new Date());
-                            return daysRemaining <= 0;
+                            const days = getBusinessDaysRemaining(b);
+                            return days !== null && days <= 0;
                         });
                         
                         return (

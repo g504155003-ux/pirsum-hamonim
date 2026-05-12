@@ -12,7 +12,8 @@ import AiRecommendations from '@/components/home/AiRecommendations';
 import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
 import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
-import { differenceInDays, addDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
+import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -152,29 +153,7 @@ export default function HomePage() {
         
         const safeRecs = Array.isArray(allRecommendations) ? allRecommendations : [];
 
-        // Logic to check if business is currently promoted/active based on subscription
-        const isBusinessActiveSubscription = (business) => {
-            if (!business.is_active) return false;
-            // פרמיום: בדיקה לפי תאריך תשלום
-            if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
-                const paymentDate = new Date(business.payment_date);
-                const expiry = new Date(paymentDate);
-                expiry.setMonth(expiry.getMonth() + parseInt(business.payment_months));
-                return differenceInDays(expiry, new Date()) >= 0;
-            }
-            // קהילתי: בדיקה לפי היסטוריית מיילים
-            if (!business.current_month_start_date) {
-                return (business.total_recipients_sent || 0) > 0;
-            }
-            const monthStart = new Date(business.current_month_start_date);
-            const historyCount = (business.recipients_history || []).length;
-            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-            const monthsEarned = Math.floor(totalSentValid / 7);
-            const monthEnd = addDays(monthStart, monthsEarned * 30);
-            return differenceInDays(monthEnd, new Date()) >= 0;
-        };
-
-        const validBusinesses = safeActiveBusinesses.filter(isBusinessActiveSubscription);
+        const validBusinesses = safeActiveBusinesses.filter(isBusinessSubscriptionActive);
         
         // Recommendation counts
         const counts = {};
