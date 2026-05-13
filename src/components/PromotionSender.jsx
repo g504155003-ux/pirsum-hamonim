@@ -1160,26 +1160,31 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                         </p>
                                     )}
                                     {!isDuplicate && !isInvalid && recipient.trim() && (() => {
-                                        const alreadySaved = isNewBusiness && isEmailAlreadySaved(recipient.trim());
-                                        const blocked = isEmailBlocked(recipient.trim());
+                                        const trimmedEmail = recipient.trim().toLowerCase();
+                                        const alreadySaved = isNewBusiness && isEmailAlreadySaved(trimmedEmail);
+                                        const blocked = isEmailBlocked(trimmedEmail);
                                         if (alreadySaved) {
                                             return (
-                                                <p className="text-red-600 text-xs flex items-center gap-1 font-semibold">
-                                                    <XCircle className="w-3 h-3" />
-                                                    כתובת מייל זו כבר נשמרה ברשימה — לא ניתן להוסיפה שוב
-                                                </p>
+                                                <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 mt-1 flex items-center gap-2">
+                                                    <XCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
+                                                    <p className="text-red-700 text-xs font-semibold text-right">
+                                                        כתובת מייל זו כבר נשמרה ברשימה — לא ניתן להוסיפה שוב
+                                                    </p>
+                                                </div>
                                             );
                                         }
                                         if (blocked) {
-                                            const blockedUntil = getBlockedUntilDate(recipient.trim());
+                                            const blockedUntil = getBlockedUntilDate(trimmedEmail);
                                             const daysLeft = differenceInDays(blockedUntil, new Date());
                                             const weeksLeft = Math.ceil(daysLeft / 7);
                                             const timeText = daysLeft <= 14 ? `${daysLeft} ימים` : `כ-${weeksLeft} שבועות`;
                                             return (
-                                                <p className="text-orange-600 text-xs flex items-center gap-1 font-semibold">
-                                                    <Clock className="w-3 h-3" />
-                                                    כתובת זו כבר קיבלה פרסום — חסומה ל-3 חודשים. נותרו {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
-                                                </p>
+                                                <div className="bg-orange-50 border border-orange-300 rounded-lg p-2.5 mt-1 flex items-center gap-2">
+                                                    <Clock className="w-4 h-4 text-orange-600 flex-shrink-0" />
+                                                    <p className="text-orange-800 text-xs font-bold text-right">
+                                                        ⚠️ כתובת זו כבר קיבלה פרסום ב-3 החודשים האחרונים — לא ניתן לשלוח אליה כעת. נותרו {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
+                                                    </p>
+                                                </div>
                                             );
                                         }
                                         return null;
