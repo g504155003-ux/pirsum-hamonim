@@ -565,6 +565,10 @@ export default function Dashboard() {
                                         user={user} 
                                         business={promotingBusiness} 
                                         onPromotionSent={(savedBusiness) => {
+                                            // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג
+                                            if (savedBusiness?.id) {
+                                                setPromotingBusiness(prev => ({ ...prev, ...savedBusiness }));
+                                            }
                                             handleBusinessSaved(savedBusiness);
                                         }}
                                     />
