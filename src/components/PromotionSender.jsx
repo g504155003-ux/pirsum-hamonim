@@ -344,15 +344,23 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
         // עבור עסק קיים — תמיד נביא היסטוריה טרייה מהשרת לפני הבדיקה,
         // כדי למנוע שליחה כפולה כאשר ה-business prop מכיל היסטוריה ישנה (light data).
-        // ⚠️ get(id) ולא filter({id}) — כשלמשתמש יש כמה עסקים filter לא מבטיח עסק נכון ב-[0].
+        // ⚠️ חייבים להשתמש ב-getBusinessRecipientsHistory (asServiceRole) ולא ב-entities.Business.get,
+        // כי entities.Business.get עלול לסנן את recipients_history בגלל RLS/light data, ואז
+        // הבדיקה לא תזהה כפילויות.
         let freshHistory = null;
         if (!isNewBusiness && business?.id) {
             try {
-                const fresh = await base44.entities.Business.get(business.id);
-                if (fresh && fresh.id === business.id) {
-                    freshHistory = fresh.recipients_history || [];
+                const res = await getBusinessRecipientsHistory({ businessId: business.id });
+                const data = res?.data;
+                if (data) {
+                    freshHistory = data.recipients_history || [];
                     // עדכון מיידי של ה-state כדי שה-UI יציג את החסימה מתחת לתיבות
-                    setLocalBusiness(fresh);
+                    setLocalBusiness(prev => ({
+                        ...(prev || business),
+                        recipients_history: freshHistory,
+                        pending_recipients_to_send: data.pending_recipients_to_send || prev?.pending_recipients_to_send || [],
+                        invalid_emails_history: data.invalid_emails_history || prev?.invalid_emails_history || []
+                    }));
                 }
             } catch (err) {
                 console.error('Failed to fetch fresh business history:', err);
