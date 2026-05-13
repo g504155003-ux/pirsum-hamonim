@@ -50,6 +50,24 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         }
     }, [businessProp?.id]);
 
+    // טעינת נתוני העסק המלאים מהשרת — קריטי כי businessProp מגיע מ-getUserBusinessesLight
+    // שלא כולל את recipients_history, ובלעדיו הבדיקה isEmailBlocked לא יכולה לעבוד.
+    useEffect(() => {
+        if (!businessProp?.id) return;
+        let cancelled = false;
+        (async () => {
+            try {
+                const [fresh] = await base44.entities.Business.filter({ id: businessProp.id });
+                if (!cancelled && fresh) {
+                    setLocalBusiness(fresh);
+                }
+            } catch (err) {
+                console.error('Failed to load full business data:', err);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [businessProp?.id]);
+
     const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
