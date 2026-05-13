@@ -1199,12 +1199,8 @@ export default function AdminPage() {
 
     const handleSendWarning1 = async (business) => {
         try {
-            const monthStart = new Date(business.current_month_start_date);
-            const historyCount = business.recipients_history?.length || 0;
-            const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-            const monthsEarned = Math.floor(totalSentValid / 7);
-            const monthEnd = addDays(monthStart, monthsEarned * 30);
-            const daysRemaining = differenceInDays(monthEnd, new Date());
+            // שימוש בלוגיקה המאוחדת — זהה לחישוב שמוצג בכרטיסיית העסק
+            const daysRemaining = getBusinessDaysRemaining(business) ?? 0;
             const viewCount = business.view_count || 0;
             const w1Res = await sendEmailViaResend({
                 to: business.created_by,
