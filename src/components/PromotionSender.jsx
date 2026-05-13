@@ -172,8 +172,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         return invalid.some(e => e.toLowerCase() === email.toLowerCase());
     };
 
-    const isEmailBlocked = (email) => {
-        const history = getRecipientsHistory();
+    const isEmailBlocked = (email, historyOverride = null) => {
+        const history = historyOverride || getRecipientsHistory();
         const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
         
         if (!emailHistory) return false;
@@ -185,8 +185,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         return sentDate > monthsAgo;
     };
 
-    const getBlockedUntilDate = (email) => {
-        const history = getRecipientsHistory();
+    const getBlockedUntilDate = (email, historyOverride = null) => {
+        const history = historyOverride || getRecipientsHistory();
         const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
         
         if (!emailHistory) return null;
@@ -253,7 +253,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
         }
     };
 
-    const validateEmails = () => {
+    const validateEmails = (historyOverride = null) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const validEmails = [];
         const errors = [];
@@ -284,8 +284,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 continue;
             }
 
-            if (isEmailBlocked(email)) {
-                const blockedUntil = getBlockedUntilDate(email);
+            if (isEmailBlocked(email, historyOverride)) {
+                const blockedUntil = getBlockedUntilDate(email, historyOverride);
                 const daysRemaining = differenceInDays(blockedUntil, new Date());
                 errors.push(`כתובת ${i + 1}: שלחת לכתובת זו לפני פחות מ-${MONTHS_TO_BLOCK} חודשים (נותרו ${daysRemaining} ימים)`);
                 continue;
@@ -300,8 +300,22 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        // עבור עסק קיים — תמיד נביא היסטוריה טרייה מהשרת לפני הבדיקה,
+        // כדי למנוע שליחה כפולה כאשר ה-business prop מכיל היסטוריה ישנה (light data).
+        let freshHistory = null;
+        if (!isNewBusiness && business?.id) {
+            try {
+                const [fresh] = await base44.entities.Business.filter({ id: business.id });
+                if (fresh) {
+                    freshHistory = fresh.recipients_history || [];
+                }
+            } catch (err) {
+                console.error('Failed to fetch fresh business history:', err);
+            }
+        }
         
-        const { validEmails, errors, duplicatesSaved } = validateEmails();
+        const { validEmails, errors, duplicatesSaved } = validateEmails(freshHistory);
 
         if (errors.length > 0) {
             setError(errors.join('\n'));
