@@ -735,10 +735,27 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                 }
             }
 
-            const result = await updateBusinessRecipients({
-                businessId: business.id,
-                updateData: updateData
-            });
+            let result;
+            try {
+                result = await updateBusinessRecipients({
+                    businessId: business.id,
+                    updateData: updateData
+                });
+            } catch (updateErr) {
+                // השרת זיהה מיילים כפולים בהיסטוריה (3 חודשים) — נטען היסטוריה טרייה ונציג שגיאה
+                const errorData = updateErr?.response?.data || updateErr?.data;
+                if (errorData?.error === 'blocked_duplicate_emails') {
+                    try {
+                        const [freshAgain] = await base44.entities.Business.filter({ id: business.id });
+                        if (freshAgain) setLocalBusiness(freshAgain);
+                    } catch (_) { /* ignore */ }
+                    setError(errorData.message || 'חלק מהמיילים כבר קיבלו פרסום ב-3 החודשים האחרונים. אנא רענן ונסה שוב.');
+                    setIsLoading(false);
+                    setSendingProgress({ current: 0, total: 0, phase: '' });
+                    return;
+                }
+                throw updateErr;
+            }
             const updatedBusiness = result.data.business;
 
             // עדכון מיידי של ה-state המקומי כדי שחסימת מיילים תופעל מיד בשליחה הבאה
