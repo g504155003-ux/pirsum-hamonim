@@ -792,6 +792,13 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const monthEndDate = getMonthEndDate();
     const daysRemaining = getDaysRemaining();
 
+    // בדיקה אם יש בכלל מייל חסום בתיבות — אם כן, נחסום את כפתור השליחה
+    const hasBlockedRecipient = !isNewBusiness && recipients.some(r => {
+        const email = r.trim();
+        if (!email) return false;
+        return isEmailBlocked(email);
+    });
+
     const handleConvertToPromotion = async () => {
         setShowConvertDialog(false);
         setIsLoading(true);
@@ -1222,9 +1229,18 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                         </div>
                     )}
 
+                    {hasBlockedRecipient && (
+                        <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 flex items-start gap-3">
+                            <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                            <p className="text-orange-800 font-semibold text-right text-sm">
+                                לא ניתן לשלוח — אחת או יותר מהכתובות שהזנת כבר קיבלה פרסום ב-3 החודשים האחרונים. הסר/החלף אותן כדי להמשיך.
+                            </p>
+                        </div>
+                    )}
+
                     <Button
                         type="submit"
-                        disabled={isLoading || (!isNewBusiness && !business.is_active)}
+                        disabled={isLoading || (!isNewBusiness && !business.is_active) || hasBlockedRecipient}
                         className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-6 text-lg rounded-xl shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:transform-none"
                     >
                         {isLoading ? (
