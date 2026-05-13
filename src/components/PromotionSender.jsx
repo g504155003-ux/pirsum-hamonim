@@ -38,7 +38,18 @@ const MONTHS_TO_BLOCK = 3;
 const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 
-export default function PromotionSender({ user, business, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied }) {
+export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied }) {
+    // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
+    const [localBusiness, setLocalBusiness] = useState(businessProp);
+    const business = localBusiness || businessProp;
+
+    // סנכרון מ-prop כשמשתנה (פתיחה מחדש של דיאלוג עם עסק אחר)
+    useEffect(() => {
+        if (businessProp?.id !== localBusiness?.id) {
+            setLocalBusiness(businessProp);
+        }
+    }, [businessProp?.id]);
+
     const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -174,7 +185,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const isEmailBlocked = (email, historyOverride = null) => {
         const history = historyOverride || getRecipientsHistory();
-        const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
+        const emailLower = (email || '').toLowerCase();
+        const emailHistory = history.find(h => (h?.email || '').toLowerCase() === emailLower);
         
         if (!emailHistory) return false;
         
@@ -187,7 +199,8 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
 
     const getBlockedUntilDate = (email, historyOverride = null) => {
         const history = historyOverride || getRecipientsHistory();
-        const emailHistory = history.find(h => h.email.toLowerCase() === email.toLowerCase());
+        const emailLower = (email || '').toLowerCase();
+        const emailHistory = history.find(h => (h?.email || '').toLowerCase() === emailLower);
         
         if (!emailHistory) return null;
         
@@ -666,7 +679,7 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
             }
 
             const newHistory = successfulEmails.map(email => ({
-                email: email,
+                email: (email || '').toLowerCase(),
                 sent_date: today,
                 month: currentMonth,
                 type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
@@ -709,6 +722,12 @@ export default function PromotionSender({ user, business, onPromotionSent, isNew
                 updateData: updateData
             });
             const updatedBusiness = result.data.business;
+
+            // עדכון מיידי של ה-state המקומי כדי שחסימת מיילים תופעל מיד בשליחה הבאה
+            // (גם אם ה-prop טרם התעדכן)
+            if (updatedBusiness) {
+                setLocalBusiness(updatedBusiness);
+            }
 
             let successMsg = `✅ נשלחו בהצלחה ${successCount} מיילים`;
             if (unsubscribedEmails.length > 0) {
