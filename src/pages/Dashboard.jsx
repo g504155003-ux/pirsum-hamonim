@@ -8,7 +8,8 @@ import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
 import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
-import { differenceInDays, addDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
+import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -66,19 +67,8 @@ const StatusBadge = ({ business }) => {
         );
     }
 
-    // עסק מאושר ופעיל
-    let monthEnd;
-    if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
-        const paymentDate = new Date(business.payment_date);
-        monthEnd = new Date(paymentDate);
-        monthEnd.setMonth(monthEnd.getMonth() + parseInt(business.payment_months));
-    } else {
-        const monthStart = new Date(business.current_month_start_date);
-        const historyCount = business.recipients_history?.length || 0;
-        const totalSentValid = historyCount > 0 ? historyCount : (business.total_recipients_sent || 0);
-        const monthsEarned = Math.floor(totalSentValid / 7);
-        monthEnd = addDays(monthStart, (monthsEarned * 30) + 1);
-    }
+    // עסק מאושר ופעיל - שימוש בלוגיקה המאוחדת (זהה ללוח הניהול)
+    const monthEnd = getBusinessMonthEnd(business);
     const daysRemaining = differenceInDays(monthEnd, new Date());
 
     if (daysRemaining < 0) {

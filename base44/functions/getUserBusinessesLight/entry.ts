@@ -26,7 +26,11 @@ Deno.serve(async (req) => {
             created_date: b.created_date,
             has_pending_changes: b.has_pending_changes,
             pending_changes: null, // Don't send pending changes data (can be large)
-            recipients_history: [], // Empty array to avoid sending huge history
+            recipients_history: b.recipients_history || [], // Needed for accurate subscription expiry calculation
+            payment_plan: b.payment_plan,
+            payment_status: b.payment_status,
+            payment_date: b.payment_date,
+            payment_months: b.payment_months,
             detailed_description: '', // Empty description
             pdf_files: [] // Empty files
         }));
