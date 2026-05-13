@@ -4,6 +4,7 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
+import { getBusinessRecipientsHistory } from '@/functions/getBusinessRecipientsHistory';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -52,21 +53,26 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         }
     }, [businessProp?.id]);
 
-    // טעינת נתוני העסק המלאים מהשרת — קריטי כי businessProp מגיע מ-getUserBusinessesLight
-    // שלא כולל את recipients_history, ובלעדיו הבדיקה isEmailBlocked לא יכולה לעבוד.
-    // ⚠️ חשוב: משתמשים ב-get(id) ולא ב-filter({id}) כי כשלמשתמש יש כמה עסקים, filter
-    // יכול להחזיר את העסקים בסדר לא צפוי וה-[0] עלול לתפוס את העסק הלא נכון.
+    // טעינת ההיסטוריה המלאה מהשרת — קריטי כי businessProp מגיע מ-getUserBusinessesLight
+    // שלא כולל את recipients_history. גם base44.entities.Business.get עלול לסנן שדות פרטיים
+    // (RLS / sanitization), לכן אנחנו משתמשים ב-backend function שמשתמשת ב-asServiceRole
+    // ומחזירה את ההיסטוריה רק לבעל העסק. בלי זה — בדיקת isEmailBlocked לא תעבוד.
     useEffect(() => {
         if (!businessProp?.id) return;
         let cancelled = false;
         (async () => {
             try {
-                const fresh = await base44.entities.Business.get(businessProp.id);
-                if (!cancelled && fresh && fresh.id === businessProp.id) {
-                    setLocalBusiness(fresh);
-                }
+                const res = await getBusinessRecipientsHistory({ businessId: businessProp.id });
+                const data = res?.data;
+                if (cancelled || !data) return;
+                setLocalBusiness(prev => ({
+                    ...(prev || businessProp),
+                    recipients_history: data.recipients_history || [],
+                    pending_recipients_to_send: data.pending_recipients_to_send || [],
+                    invalid_emails_history: data.invalid_emails_history || []
+                }));
             } catch (err) {
-                console.error('Failed to load full business data:', err);
+                console.error('Failed to load business recipients history:', err);
             }
         })();
         return () => { cancelled = true; };
