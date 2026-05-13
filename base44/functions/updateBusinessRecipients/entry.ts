@@ -32,48 +32,70 @@ Deno.serve(async (req) => {
         }
 
         // 🛡️ הגנת שרת — בלוק מיילים כפולים: אם updateData מכיל recipients_history חדש,
-        // נוודא שאף מייל שמתווסף לא נמצא בהיסטוריה הקיימת ב-3 החודשים האחרונים.
-        // זה מונע שליחה כפולה גם אם הצד-לקוח עוקף את הבדיקה (UI ישן, race condition, וכו').
+        // נוודא שאף מייל חדש (שלא היה בהיסטוריה הקיימת) לא נמצא ב-3 החודשים האחרונים.
+        // ⚠️ לא לסמוך על slice לפי אורך! אם הלקוח מקבל light data ללא היסטוריה ושולח רק
+        // את הרשומות החדשות, slice ייתן רשימה ריקה והבדיקה תדלג. במקום זה - נשווה כל
+        // מייל בעדכון מול אינדקס המיילים שכבר נשלחו ב-3 חודשים האחרונים.
+        let safeUpdateData = updateData;
         if (Array.isArray(updateData.recipients_history)) {
             const existingHistory = Array.isArray(business.recipients_history) ? business.recipients_history : [];
-            const existingCount = existingHistory.length;
-            const newEntries = updateData.recipients_history.slice(existingCount);
 
-            if (newEntries.length > 0) {
-                const cutoff = new Date();
-                cutoff.setMonth(cutoff.getMonth() - MONTHS_TO_BLOCK);
+            const cutoff = new Date();
+            cutoff.setMonth(cutoff.getMonth() - MONTHS_TO_BLOCK);
 
-                // אינדקס מהיר של מיילים שכבר נשלחו ב-3 חודשים האחרונים
-                const recentEmails = new Set();
-                for (const h of existingHistory) {
-                    if (!h?.email || !h?.sent_date) continue;
-                    const sentAt = new Date(h.sent_date);
-                    if (sentAt > cutoff) {
-                        recentEmails.add(String(h.email).toLowerCase().trim());
-                    }
+            // אינדקס מיילים שכבר נשלחו ב-3 חודשים האחרונים
+            const recentEmailsSet = new Set();
+            for (const h of existingHistory) {
+                if (!h?.email || !h?.sent_date) continue;
+                const sentAt = new Date(h.sent_date);
+                if (sentAt > cutoff) {
+                    recentEmailsSet.add(String(h.email).toLowerCase().trim());
                 }
+            }
 
-                const blocked = [];
-                for (const entry of newEntries) {
+            // בנה אינדקס של רשומות קיימות (email|sent_date) — כך נוכל לזהות אילו רשומות
+            // ב-updateData הן באמת חדשות (ולא רק שכפול של existingHistory).
+            const existingKeys = new Set(
+                existingHistory.map(h => `${String(h?.email || '').toLowerCase().trim()}|${h?.sent_date || ''}`)
+            );
+
+            const blocked = [];
+            for (const entry of updateData.recipients_history) {
+                const e = String(entry?.email || '').toLowerCase().trim();
+                if (!e) continue;
+                const key = `${e}|${entry?.sent_date || ''}`;
+                // רק רשומות חדשות (לא קיימות) — בודקים האם המייל שלהן כבר חסום
+                if (!existingKeys.has(key) && recentEmailsSet.has(e)) {
+                    blocked.push(entry.email);
+                }
+            }
+
+            if (blocked.length > 0) {
+                const uniqueBlocked = Array.from(new Set(blocked));
+                return Response.json({
+                    error: 'blocked_duplicate_emails',
+                    message: `המיילים הבאים כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים ולא ניתן לשלוח אליהם שוב: ${uniqueBlocked.join(', ')}`,
+                    blocked_emails: uniqueBlocked
+                }, { status: 409 });
+            }
+
+            // 🔒 בטיחות נוספת: אם הלקוח שולח recipients_history קצרה מהקיימת בשרת
+            // (כי הוא קיבל light data), לא נמחק רשומות. נמזג: existing + רשומות חדשות.
+            if (updateData.recipients_history.length < existingHistory.length) {
+                const merged = [...existingHistory];
+                for (const entry of updateData.recipients_history) {
                     const e = String(entry?.email || '').toLowerCase().trim();
-                    if (!e) continue;
-                    if (recentEmails.has(e)) {
-                        blocked.push(entry.email);
+                    const key = `${e}|${entry?.sent_date || ''}`;
+                    if (!existingKeys.has(key)) {
+                        merged.push(entry);
                     }
                 }
-
-                if (blocked.length > 0) {
-                    return Response.json({
-                        error: 'blocked_duplicate_emails',
-                        message: `המיילים הבאים כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים ולא ניתן לשלוח אליהם שוב: ${blocked.join(', ')}`,
-                        blocked_emails: blocked
-                    }, { status: 409 });
-                }
+                safeUpdateData = { ...updateData, recipients_history: merged };
             }
         }
 
         // Update the business with service role privileges
-        const updatedBusiness = await base44.asServiceRole.entities.Business.update(businessId, updateData);
+        const updatedBusiness = await base44.asServiceRole.entities.Business.update(businessId, safeUpdateData);
 
         return Response.json({ 
             success: true, 

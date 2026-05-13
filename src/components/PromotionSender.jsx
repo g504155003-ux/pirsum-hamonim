@@ -5,6 +5,7 @@ import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { getBusinessRecipientsHistory } from '@/functions/getBusinessRecipientsHistory';
+import { checkBlockedEmails } from '@/functions/checkBlockedEmails';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -519,6 +520,35 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     };
 
     const handleExistingBusinessSubmit = async (validEmails) => {
+        // 🛡️ בדיקת חסימה סופית בשרת לפני שליחה — מונע race conditions והיסטוריה ישנה ב-frontend.
+        // אם יש מיילים חסומים, מציגים שגיאה ולא שולחים כלום.
+        try {
+            const checkRes = await checkBlockedEmails({
+                businessId: business.id,
+                emails: validEmails
+            });
+            const blocked = checkRes?.data?.blocked || [];
+            if (blocked.length > 0) {
+                // עדכון state עם ההיסטוריה הטרייה כדי שה-UI יראה את החסימה מתחת לתיבות
+                const recent = checkRes?.data?.recent_history || [];
+                setLocalBusiness(prev => ({
+                    ...(prev || business),
+                    recipients_history: [
+                        ...(prev?.recipients_history || []),
+                        ...recent
+                            .filter(r => !(prev?.recipients_history || []).some(h => (h?.email || '').toLowerCase() === r.email && h?.sent_date === r.sent_date))
+                            .map(r => ({ email: r.email, sent_date: r.sent_date }))
+                    ]
+                }));
+                setError(`לא ניתן לשלוח — הכתובות הבאות כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים: ${blocked.map(b => b.email).join(', ')}`);
+                return;
+            }
+        } catch (err) {
+            console.error('Pre-flight block check failed:', err);
+            setError('שגיאה בבדיקת המיילים מול השרת. אנא נסה שוב.');
+            return;
+        }
+
         const currentCredits = business?.current_month_recipients_count || 0;
         const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
         const creditsFromThisBatch = Math.min(validEmails.length, remainingNeeded);
