@@ -5,6 +5,7 @@ import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { getBusinessRecipientsHistory } from '@/functions/getBusinessRecipientsHistory';
+import { checkBlockedEmails } from '@/functions/checkBlockedEmails';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -344,23 +345,15 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
         // עבור עסק קיים — תמיד נביא היסטוריה טרייה מהשרת לפני הבדיקה,
         // כדי למנוע שליחה כפולה כאשר ה-business prop מכיל היסטוריה ישנה (light data).
-        // ⚠️ חייבים להשתמש ב-getBusinessRecipientsHistory (asServiceRole) ולא ב-entities.Business.get,
-        // כי entities.Business.get עלול לסנן את recipients_history בגלל RLS/light data, ואז
-        // הבדיקה לא תזהה כפילויות.
+        // ⚠️ get(id) ולא filter({id}) — כשלמשתמש יש כמה עסקים filter לא מבטיח עסק נכון ב-[0].
         let freshHistory = null;
         if (!isNewBusiness && business?.id) {
             try {
-                const res = await getBusinessRecipientsHistory({ businessId: business.id });
-                const data = res?.data;
-                if (data) {
-                    freshHistory = data.recipients_history || [];
+                const fresh = await base44.entities.Business.get(business.id);
+                if (fresh && fresh.id === business.id) {
+                    freshHistory = fresh.recipients_history || [];
                     // עדכון מיידי של ה-state כדי שה-UI יציג את החסימה מתחת לתיבות
-                    setLocalBusiness(prev => ({
-                        ...(prev || business),
-                        recipients_history: freshHistory,
-                        pending_recipients_to_send: data.pending_recipients_to_send || prev?.pending_recipients_to_send || [],
-                        invalid_emails_history: data.invalid_emails_history || prev?.invalid_emails_history || []
-                    }));
+                    setLocalBusiness(fresh);
                 }
             } catch (err) {
                 console.error('Failed to fetch fresh business history:', err);
@@ -527,6 +520,35 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     };
 
     const handleExistingBusinessSubmit = async (validEmails) => {
+        // 🛡️ בדיקת חסימה סופית בשרת לפני שליחה — מונע race conditions והיסטוריה ישנה ב-frontend.
+        // אם יש מיילים חסומים, מציגים שגיאה ולא שולחים כלום.
+        try {
+            const checkRes = await checkBlockedEmails({
+                businessId: business.id,
+                emails: validEmails
+            });
+            const blocked = checkRes?.data?.blocked || [];
+            if (blocked.length > 0) {
+                // עדכון state עם ההיסטוריה הטרייה כדי שה-UI יראה את החסימה מתחת לתיבות
+                const recent = checkRes?.data?.recent_history || [];
+                setLocalBusiness(prev => ({
+                    ...(prev || business),
+                    recipients_history: [
+                        ...(prev?.recipients_history || []),
+                        ...recent
+                            .filter(r => !(prev?.recipients_history || []).some(h => (h?.email || '').toLowerCase() === r.email && h?.sent_date === r.sent_date))
+                            .map(r => ({ email: r.email, sent_date: r.sent_date }))
+                    ]
+                }));
+                setError(`לא ניתן לשלוח — הכתובות הבאות כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים: ${blocked.map(b => b.email).join(', ')}`);
+                return;
+            }
+        } catch (err) {
+            console.error('Pre-flight block check failed:', err);
+            setError('שגיאה בבדיקת המיילים מול השרת. אנא נסה שוב.');
+            return;
+        }
+
         const currentCredits = business?.current_month_recipients_count || 0;
         const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
         const creditsFromThisBatch = Math.min(validEmails.length, remainingNeeded);
