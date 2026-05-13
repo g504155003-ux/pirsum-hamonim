@@ -44,21 +44,25 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const business = localBusiness || businessProp;
 
     // סנכרון מ-prop כשמשתנה (פתיחה מחדש של דיאלוג עם עסק אחר)
+    // ⚠️ חשוב: כשהדיאלוג נפתח לעסק אחר אנו מנקים את ה-state כדי שלא נשתמש בהיסטוריה
+    // של העסק הקודם. ה-useEffect הבא יטען את הנתונים הטריים של העסק הנכון.
     useEffect(() => {
-        if (businessProp?.id !== localBusiness?.id) {
+        if (businessProp?.id && businessProp.id !== localBusiness?.id) {
             setLocalBusiness(businessProp);
         }
     }, [businessProp?.id]);
 
     // טעינת נתוני העסק המלאים מהשרת — קריטי כי businessProp מגיע מ-getUserBusinessesLight
     // שלא כולל את recipients_history, ובלעדיו הבדיקה isEmailBlocked לא יכולה לעבוד.
+    // ⚠️ חשוב: משתמשים ב-get(id) ולא ב-filter({id}) כי כשלמשתמש יש כמה עסקים, filter
+    // יכול להחזיר את העסקים בסדר לא צפוי וה-[0] עלול לתפוס את העסק הלא נכון.
     useEffect(() => {
         if (!businessProp?.id) return;
         let cancelled = false;
         (async () => {
             try {
-                const [fresh] = await base44.entities.Business.filter({ id: businessProp.id });
-                if (!cancelled && fresh) {
+                const fresh = await base44.entities.Business.get(businessProp.id);
+                if (!cancelled && fresh && fresh.id === businessProp.id) {
                     setLocalBusiness(fresh);
                 }
             } catch (err) {
@@ -334,12 +338,15 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
         // עבור עסק קיים — תמיד נביא היסטוריה טרייה מהשרת לפני הבדיקה,
         // כדי למנוע שליחה כפולה כאשר ה-business prop מכיל היסטוריה ישנה (light data).
+        // ⚠️ get(id) ולא filter({id}) — כשלמשתמש יש כמה עסקים filter לא מבטיח עסק נכון ב-[0].
         let freshHistory = null;
         if (!isNewBusiness && business?.id) {
             try {
-                const [fresh] = await base44.entities.Business.filter({ id: business.id });
-                if (fresh) {
+                const fresh = await base44.entities.Business.get(business.id);
+                if (fresh && fresh.id === business.id) {
                     freshHistory = fresh.recipients_history || [];
+                    // עדכון מיידי של ה-state כדי שה-UI יציג את החסימה מתחת לתיבות
+                    setLocalBusiness(fresh);
                 }
             } catch (err) {
                 console.error('Failed to fetch fresh business history:', err);
@@ -673,8 +680,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             }
 
             // Fetch fresh business data to ensure history is not overwritten with stale/light data
-            const [freshBusiness] = await base44.entities.Business.filter({ id: business.id });
-            const businessToUpdate = freshBusiness || business;
+            // ⚠️ get(id) ולא filter({id}) — בטוח יותר כשלמשתמש יש כמה עסקים.
+            const freshBusiness = await base44.entities.Business.get(business.id);
+            const businessToUpdate = (freshBusiness && freshBusiness.id === business.id) ? freshBusiness : business;
 
             // חישוב זיכויים רק לפי מיילים מוצלחים
             const currentCredits = businessToUpdate?.current_month_recipients_count || 0;
@@ -746,8 +754,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                 const errorData = updateErr?.response?.data || updateErr?.data;
                 if (errorData?.error === 'blocked_duplicate_emails') {
                     try {
-                        const [freshAgain] = await base44.entities.Business.filter({ id: business.id });
-                        if (freshAgain) setLocalBusiness(freshAgain);
+                        const freshAgain = await base44.entities.Business.get(business.id);
+                        if (freshAgain && freshAgain.id === business.id) setLocalBusiness(freshAgain);
                     } catch (_) { /* ignore */ }
                     setError(errorData.message || 'חלק מהמיילים כבר קיבלו פרסום ב-3 החודשים האחרונים. אנא רענן ונסה שוב.');
                     setIsLoading(false);
