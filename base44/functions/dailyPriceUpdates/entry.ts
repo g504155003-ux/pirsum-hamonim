@@ -19,8 +19,13 @@ function buildClient(req) {
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2.3 * 60 * 1000; // 138 שניות — מרווח בטוח מ-180 שניות timeout
-const BRANCH_DEADLINE_MS = 2.5 * 60 * 1000; // 150 שניות — דדליין קשיח לעצירה כללית
+// ⚠️ פלטפורמה הורגת את ה-isolate ב-180 שניות בדיוק (502 ISOLATE_INTERNAL_FAILURE).
+// סניף יחיד יכול לקחת 30+ שניות עם rate limits, ולכן:
+//  - MAX_RUNTIME_MS = 100s — לא להתחיל סניף חדש אחרי זה
+//  - BRANCH_DEADLINE_MS = 135s — דדליין קשיח לעצירה אגרסיבית בתוך סניף שכבר רץ
+//  - שמורה של 45 שניות בטחון לפני 180s timeout (לסיום סניף + שמירת cursor + return)
+const MAX_RUNTIME_MS = 100 * 1000; // 100 שניות — לא להתחיל סניף חדש אחרי זה
+const BRANCH_DEADLINE_MS = 135 * 1000; // 135 שניות — לעצור עיבוד פנימי בתוך סניף
 const SLEEP_BETWEEN_BRANCHES = 1500; // מאט בין סניפים כדי להימנע מ-rate limit של Base44
 const SLEEP_BETWEEN_DB_OPS = 150;    // השהיה בין פעולות DB באותו סניף
 const PAGE_SIZE = 200;
@@ -169,6 +174,10 @@ async function processBranch(base44, branch, startTime) {
   const existingMap = new Map();
   let offset = 0;
   while (true) {
+    // בדיקת זמן — מונע חריגה אם יש הרבה דפים לסניף
+    if (isOutOfTime()) {
+      return { branchId, skipped: true, reason: 'out of time during pagination', partial: true };
+    }
     const page = await withRetry(() =>
       base44.asServiceRole.entities.GroceryPrice.filter(
         { branch_id: branchId, chain_id: CHAIN_ID },
