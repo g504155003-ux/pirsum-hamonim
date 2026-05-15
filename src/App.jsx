@@ -79,7 +79,7 @@ const AuthenticatedApp = () => {
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
-      <Route path="/SyncDashboard" element={<SyncDashboard />} />
+      <Route path="/SyncDashboard" element={<LayoutWrapper currentPageName="SyncDashboard"><SyncDashboard /></LayoutWrapper>} />
       <Route path="/:businessSlug/:categorySlug/:citySlug" element={<LayoutWrapper currentPageName="BusinessSeoPage"><BusinessSeoPage /></LayoutWrapper>} />
       <Route path="/Home" element={<Navigate to="/" replace />} />
       <Route path="*" element={<PageNotFound />} />
