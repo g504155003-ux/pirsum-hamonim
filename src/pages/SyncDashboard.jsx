@@ -48,25 +48,28 @@ export default function SyncDashboard() {
   useEffect(() => {
     const unsubscribe = base44.entities.GroceryBranch.subscribe((event) => {
       if (event.type === 'update' && event.data?.last_price_file) {
+        // חילוץ שדות קטנים בלבד — prices_data הוא string JSON ענק שיגרום ל-RangeError
+        const { branch_id, name, city, sub_chain, product_count, last_price_file,
+                last_price_update, last_daily_update, last_daily_created, last_daily_updated,
+                price_file_count } = event.data;
         const entry = {
           id: Date.now(),
-          branch_id: event.data.branch_id,
-          name: event.data.name,
-          city: event.data.city,
-          sub_chain: event.data.sub_chain,
-          product_count: event.data.product_count,
-          file: event.data.last_price_file,
+          branch_id, name, city, sub_chain, product_count,
+          file: last_price_file,
           time: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         };
         liveRef.current = [entry, ...liveRef.current].slice(0, 30);
         setLiveUpdates([...liveRef.current]);
-        // עדכון הנתונים ברקע (ל-KPIs)
+        // עדכון שדות ספציפיים בלבד — לא spread של כל event.data
         setData(prev => {
           if (!prev) return prev;
           return {
             ...prev,
             branches: prev.branches.map(b =>
-              b.branch_id === event.data.branch_id ? { ...b, ...event.data } : b
+              b.branch_id === branch_id
+                ? { ...b, last_price_file, last_price_update, last_daily_update,
+                        last_daily_created, last_daily_updated, product_count, price_file_count }
+                : b
             )
           };
         });
