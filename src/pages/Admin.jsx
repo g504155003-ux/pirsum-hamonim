@@ -791,14 +791,17 @@ export default function AdminPage() {
         const checkUserRole = async () => {
             setIsLoading(true);
             try {
+                // וידוא טרי מהשרת — לא מסתמך על קאש או state
                 const currentUser = await base44.auth.me();
-                setUser(currentUser);
-                if (currentUser && currentUser.role === 'admin') {
-                    setIsAdmin(true);
-                    await loadBusinesses();
-                } else {
+                if (!currentUser || currentUser.role !== 'admin') {
+                    setUser(currentUser || null);
                     setIsAdmin(false);
+                    setIsLoading(false);
+                    return;
                 }
+                setUser(currentUser);
+                setIsAdmin(true);
+                await loadBusinesses();
             } catch (error) {
                 console.error("Authentication error:", error);
                 setIsAdmin(false);
@@ -1458,6 +1461,7 @@ export default function AdminPage() {
             <div className="container mx-auto py-20 text-center">
                 <AlertCircle className="h-12 w-12 mx-auto text-red-500" />
                 <p className="mt-4 text-2xl font-bold text-gray-700">אין לך הרשאת גישה לעמוד זה.</p>
+                <p className="mt-2 text-gray-500">דף זה מיועד למנהלי המערכת בלבד.</p>
             </div>
         );
     }
