@@ -189,7 +189,10 @@ export default function Dashboard() {
 
     const handleDeactivateBusiness = async (businessId) => {
         try {
-            await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
+            await base44.functions.invoke('updateOwnBusiness', {
+                businessId,
+                data: { is_active: false, current_month_start_date: null }
+            });
             queryClient.invalidateQueries(['userBusinesses']);
         } catch (error) {
             console.error("Failed to deactivate business:", error);

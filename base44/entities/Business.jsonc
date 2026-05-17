@@ -201,7 +201,8 @@
             "type": "string",
             "enum": [
               "promotion",
-              "recommendation"
+              "recommendation",
+              "gift"
             ]
           }
         }
@@ -336,7 +337,7 @@
         "premium",
         null
       ],
-      "description": "\u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05e4\u05e8\u05e1\u05d5\u05dd \u05e9\u05e0\u05d1\u05d7\u05e8: community (\u05de\u05d9\u05d9\u05dc\u05d9\u05dd) \u05d0\u05d5 premium (\u05ea\u05e9\u05dc\u05d5\u05dd)"
+      "description": "\u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05e4\u05e8\u05e1\u05d5\u05dd \u05e9\u05e0\u05d1\u05d7\u05e8"
     },
     "payment_months": {
       "type": [
@@ -415,34 +416,14 @@
     "create": true,
     "read": true,
     "update": {
-      "$or": [
-        {
-          "created_by": "{{user.email}}"
-        },
-        {
-          "data.owner_email": "{{user.email}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
-      "$or": [
-        {
-          "created_by": "{{user.email}}"
-        },
-        {
-          "data.owner_email": "{{user.email}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

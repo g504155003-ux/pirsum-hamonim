@@ -532,9 +532,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             if (business) {
                 // אם העסק כבר פעיל וזה לא מנהל - השינויים נשמרים בהמתנה לאישור
                 if (business.is_active && !isAdmin) {
-                    const updatedBusiness = await base44.entities.Business.update(business.id, { 
-                        has_pending_changes: true,
-                        pending_changes: JSON.stringify(finalData) // שמירה כמחרוזת JSON
+                    const updatedBusiness = await base44.functions.invoke('updateOwnBusiness', {
+                        businessId: business.id,
+                        data: { 
+                            has_pending_changes: true,
+                            pending_changes: JSON.stringify(finalData)
+                        }
                     });
 
                     await base44.integrations.Core.SendEmail({
@@ -564,7 +567,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         updatePayload.pending_changes = null;
                     }
 
-                    const savedBusiness = await base44.entities.Business.update(business.id, updatePayload);
+                    const savedBusiness = await base44.functions.invoke('updateOwnBusiness', {
+                        businessId: business.id,
+                        data: updatePayload
+                    });
                     setSuccessMessage('השינויים נשמרו בהצלחה!');
                     onSave(savedBusiness);
                 }
