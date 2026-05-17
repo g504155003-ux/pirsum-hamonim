@@ -22,6 +22,7 @@ import DocumentPreview from '@/components/business/DocumentPreview';
 import BusinessMap from '@/components/business/BusinessMap';
 import FavoriteButton from '@/components/FavoriteButton';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { sanitizeHtml } from '@/lib/sanitizeHtml';
 
 // --- Sub-components ---
 
@@ -713,7 +714,7 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
                                 <div className="mt-6 pt-6 border-t border-slate-100">
                                     <div 
                                         className="prose prose-slate max-w-none prose-lg"
-                                        dangerouslySetInnerHTML={{ __html: effectiveBusiness.detailed_description }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(effectiveBusiness.detailed_description) }}
                                     />
                                 </div>
                             )}
