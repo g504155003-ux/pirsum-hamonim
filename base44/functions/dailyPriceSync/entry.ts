@@ -4,13 +4,21 @@
  * reset מבוצע ע"י resetDailyPriceSync כל בוקר ב-04:00.
  */
 
-import { createClient } from 'npm:@base44/sdk@0.8.25';
+import { createClient } from 'npm:@base44/sdk@0.8.27';
 
 const SHUFERSAL_BASE = 'https://prices.shufersal.co.il/';
 const CHAIN_ID = 'shufersal';
-const MAX_RUNTIME_MS = 2.5 * 60 * 1000; // 2.5 דקות — נשארים רחוק מ-3 דקות timeout
+const MAX_RUNTIME_MS = 2 * 60 * 1000; // 2 דקות — מרווח בטחון מה-3 דקות timeout
 const MAX_BRANCHES_PER_RUN = 30; // הרבה יותר סניפים — שומרים JSON רזה (barcode+price בלבד)
 const SLEEP_BETWEEN_BRANCHES = 500;
+
+// בנייה ידנית של ה-client — מונע parsing של host header פגום שמגיע מ-EventBridge automations
+// ("-49282e0d.base44.app") שגורם ל-getaddrinfo ENOTFOUND
+function buildClient(req) {
+  const appId = Deno.env.get('BASE44_APP_ID') || '68bc9c6dd094981d49282e0d';
+  const serviceToken = (req.headers.get('base44-service-authorization') || req.headers.get('authorization') || '').replace('Bearer ', '').trim();
+  return createClient({ appId, apiUrl: 'https://app.base44.com', ...(serviceToken ? { serviceToken } : {}) });
+}
 
 const log = (level, msg, data) => {
   const prefix = `[dailyPriceSync]`;
@@ -181,12 +189,7 @@ async function markTodayDone(base44) {
 }
 
 Deno.serve(async (req) => {
-  const serviceToken = req.headers.get('base44-service-authorization') || req.headers.get('authorization');
-  const base44 = createClient({
-    appId: '68bc9c6dd094981d49282e0d',
-    serverUrl: 'https://api.base44.app',
-    serviceToken
-  });
+  const base44 = buildClient(req);
 
   const startTime = Date.now();
   let currentIndex = 0;
