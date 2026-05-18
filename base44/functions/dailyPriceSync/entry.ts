@@ -123,8 +123,8 @@ async function downloadAndParse(fileUrl) {
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     buffer = parseBuffer(buffer);
-    // אגרסיבי יותר: חותכים buffer גדול גם אם לא מצאנו <Item> פתוח
-    if (buffer.length > 200000) buffer = buffer.slice(-5000);
+    // לא חותכים את ה-buffer באמצע — זה היה גורם לאיבוד <Item> שעדיין לא נסרקו.
+    // parseBuffer כבר מחזיר רק את ה-tail שלא הסתיים, כך שה-buffer נשאר קטן באופן טבעי.
   }
   parseBuffer(buffer + decoder.decode());
   return { items, metaByBarcode };
