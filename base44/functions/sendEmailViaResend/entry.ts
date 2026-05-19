@@ -52,7 +52,7 @@ function generateEmailTemplate(content, unsubscribeUrl, subject, hideAutomatedMe
         </div>
         
         <div style="${STYLES.footer}">
-            ${!hideAutomatedMessage ? `<p style="margin: 0;">הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>` : ''}
+            ${!hideAutomatedMessage ? `<p style="margin: 0;">הודעה זו נשלחה ממערכת פרסום המונים</p>` : ''}
             <p style="margin: 10px 0;">
                 <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
             </p>
