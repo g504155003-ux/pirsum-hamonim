@@ -680,18 +680,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         <div dir="rtl" className="w-full text-right">
             {/* Header / Info Section */}
             {!business && !submitButtonText && (
-                <div className="mb-6">
-                    <h2 className="text-2xl font-bold text-gray-800 mb-2">פרטי העסק</h2>
-                    <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
-                    {lastSaved && (
-                        <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
-                            <CheckCircle className="w-3 h-3" />
-                            הטופס נשמר אוטומטית ב-{lastSaved.toLocaleTimeString('he-IL')}
-                        </p>
-                    )}
-
+                <>
                     {/* Progress Indicator */}
-                    <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4">
+                    <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4 mb-6">
                         <div className="flex justify-between items-center mb-2">
                             <span className="text-sm font-bold text-slate-700">התקדמות מילוי הטופס</span>
                             <span className="text-sm font-bold text-teal-600">{progress}%</span>
@@ -702,10 +693,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 style={{ width: `${progress}%` }}
                             />
                         </div>
+                        {lastSaved && (
+                            <p className="text-xs text-green-600 mt-3 flex items-center gap-1">
+                                <CheckCircle className="w-3 h-3" />
+                                הטופס נשמר אוטומטית ב-{lastSaved.toLocaleTimeString('he-IL')}
+                            </p>
+                        )}
                     </div>
 
                     {/* Mobile Steps Indicator */}
-                    <div className="md:hidden mt-4 flex gap-2 justify-between">
+                    <div className="md:hidden mb-6 flex gap-2 justify-between">
                         {['general', 'location', 'media', 'contact'].map((tab) => (
                             <button
                                 key={tab}
@@ -723,7 +720,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </button>
                         ))}
                     </div>
-                </div>
+                </>
             )}
             
             {business && (
@@ -744,6 +741,34 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </div>
                         </div>
                     )}
+                </div>
+            )}
+            
+            {!business && !submitButtonText && (
+                <div className="flex justify-between items-start gap-6 mb-6">
+                    <div className="flex-1">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
+                        <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
+                    </div>
+                    
+                    <div className="hidden md:block md:w-80 bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-5 shadow-lg">
+                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                            <HelpCircle className="w-5 h-5" />
+                            צריך עזרה?
+                        </h4>
+                        <p className="text-xs text-blue-800 mb-4 leading-relaxed">
+                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור לך ישירות דרך טלפון.
+                        </p>
+                        <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
+                            onClick={() => setShowHelpRequest(true)}
+                        >
+                            בקש עזרה טלפונית
+                        </Button>
+                    </div>
                 </div>
             )}
             
@@ -973,24 +998,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </Accordion>
                     </div>
 
-                    <div className="hidden md:block mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
-                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
-                            <HelpCircle className="w-4 h-4" />
-                            צריך עזרה?
-                        </h4>
-                        <p className="text-xs text-blue-800 mb-3">
-                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור.
-                        </p>
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-200"
-                            onClick={() => setShowHelpRequest(true)}
-                        >
-                            בקש עזרה טלפונית
-                        </Button>
-                    </div>
+
                 </div>
 
                 {/* Main Content Area */}
