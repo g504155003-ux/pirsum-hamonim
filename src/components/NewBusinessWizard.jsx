@@ -466,20 +466,20 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             </div>
                         )}
                     </div>
-                <CardDescription className="text-base text-slate-500 pt-2 font-medium">
+                <CardDescription className="text-sm text-slate-500 pt-1 font-normal max-w-md">
                     {step === 1.5
-                        ? "שלחנו לך מייל אימות — לחץ על הקישור שבמייל כדי להמשיך."
+                        ? 'לחץ על הקישור בדוא"ל לאימות'
                         : step === 1 
                         ? existingDraft 
-                            ? "עדכן את פרטי העסק שלך והמשך לשלב הפרסום."
-                            : "מלא את פרטי העסק שלך. ההתקדמות תישמר אוטומטית."
+                            ? "עדכן את פרטי העסק"
+                            : "מלא את פרטי העסק. ההתקדמות תישמר אוטומטית"
                         : step === 2
-                            ? "בחר את מסלול הפרסום המתאים לך."
+                            ? "בחר את מסלול הפרסום"
                             : step === 4
-                                ? "השלם את התשלום כדי להגיש את העסק לאישור."
+                                ? "השלם את התשלום"
                                 : currentCredits >= MINIMUM_RECIPIENTS 
-                                    ? "מצוין! יש לך מספיק נקודות זיכוי. העסק יישלח לאישור והמיילים יישלחו לאחר האישור."
-                                    : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל להגשת העסק לאישור. נקודות זיכוי נוכחיות: ${currentCredits}`
+                                    ? "יש לך מספיק נקודות זיכוי להגשה"
+                                    : `הזן ${MINIMUM_RECIPIENTS} כתובות מייל`
                     }
                 </CardDescription>
             </CardHeader>
