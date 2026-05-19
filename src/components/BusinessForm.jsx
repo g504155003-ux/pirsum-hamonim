@@ -121,6 +121,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
+    const [aiError, setAiError] = useState('');
+    const [aiSuccess, setAiSuccess] = useState('');
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
 
@@ -152,8 +154,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     };
 
     const handleAiGenerate = async (field) => {
+        setAiError('');
+        setAiSuccess('');
         if (!formData.name) {
-            setError('נא להזין שם עסק לפני השימוש ב-AI');
+            setAiError('נא להזין שם עסק לפני השימוש ב-AI');
             return;
         }
         
@@ -174,11 +178,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     content = content.slice(1, -1);
                 }
                 handleChange(field, content);
-                setSuccessMessage('התוכן נוצר בהצלחה ע"י AI!');
+                setAiSuccess('התוכן נוצר בהצלחה ע"י AI!');
             }
         } catch (err) {
             console.error(err);
-            setError('שגיאה ביצירת תוכן AI');
+            setAiError('שגיאה ביצירת תוכן AI');
         } finally {
             setIsAiGenerating(prev => ({ ...prev, [field]: false }));
         }
@@ -1043,6 +1047,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             />
                                         </div>
                                     </div>
+
+                                    {aiError && (
+                                        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-start gap-2">
+                                            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                            {aiError}
+                                        </div>
+                                    )}
+                                    {aiSuccess && (
+                                        <div className="bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg text-sm flex items-start gap-2">
+                                            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                            {aiSuccess}
+                                        </div>
+                                    )}
                                 </CardContent>
                             </Card>
 
