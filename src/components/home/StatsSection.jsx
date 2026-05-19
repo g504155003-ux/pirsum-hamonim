@@ -22,12 +22,14 @@ const StatCard = ({ icon: Icon, value, label, delay, to }) => {
     return to ? <Link to={to}>{card}</Link> : card;
 };
 
-export default function StatsSection({ businessCount, reviewCount, categoryCount }) {
+export default function StatsSection({ businessCount, reviewCount, categoryCount, hideBusinessCount = false }) {
     return (
         <section className="py-16 bg-white relative overflow-hidden">
             <div className="container mx-auto px-4 relative z-10">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <StatCard icon={Building2} value={businessCount || "100+"} label="עסקים פעילים" delay={0} />
+                <div className={`grid grid-cols-2 ${hideBusinessCount ? 'md:grid-cols-3' : 'md:grid-cols-4'} gap-6`}>
+                    {!hideBusinessCount && (
+                        <StatCard icon={Building2} value={businessCount || "100+"} label="עסקים פעילים" delay={0} />
+                    )}
                     <StatCard icon={Star} value={reviewCount || "500+"} label="המלצות מאומתות" delay={0.1} to="/AllReviews" />
                     <StatCard icon={TrendingUp} value={categoryCount || "20+"} label="תחומים וקטגוריות" delay={0.2} />
                     <StatCard icon={Users} value="24/6" label="זמינות בקהילה" delay={0.3} />

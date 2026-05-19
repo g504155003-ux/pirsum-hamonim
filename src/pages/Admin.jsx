@@ -724,6 +724,7 @@ export default function AdminPage() {
     const [aiOnboardingEnabled, setAiOnboardingEnabled] = useState(true);
     const [paymentPlanEnabled, setPaymentPlanEnabled] = useState(false);
     const [useGmailForPromotion, setUseGmailForPromotion] = useState(false);
+    const [hideBusinessCounts, setHideBusinessCounts] = useState(false);
     const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(29);
     const [isSavingPrice, setIsSavingPrice] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
@@ -763,6 +764,9 @@ export default function AdminPage() {
 
             const gmailSettings = await base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' }).catch(() => []);
             setUseGmailForPromotion(gmailSettings?.[0]?.is_enabled === true);
+
+            const hideBusinessCountsSettings = await base44.entities.SystemSetting.filter({ key: 'hide_business_counts' }).catch(() => []);
+            setHideBusinessCounts(hideBusinessCountsSettings?.[0]?.is_enabled === true);
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
@@ -1097,6 +1101,21 @@ export default function AdminPage() {
             setPaymentPlanEnabled(checked);
         } catch (error) {
             console.error("Failed to update payment plan setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
+    };
+
+    const handleToggleHideBusinessCounts = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'hide_business_counts' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'hide_business_counts', is_enabled: checked });
+            }
+            setHideBusinessCounts(checked);
+        } catch (error) {
+            console.error("Failed to update hide business counts setting:", error);
             alert("שגיאה בעדכון הגדרות מערכת.");
         }
     };
@@ -1525,6 +1544,21 @@ export default function AdminPage() {
                                     checked={paymentPlanEnabled} 
                                     onCheckedChange={handleTogglePaymentPlan}
                                     className="data-[state=checked]:bg-purple-600"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-amber-50 rounded-xl border border-amber-200">
+                                <div>
+                                    <h3 className="font-bold text-amber-900 flex items-center gap-2">
+                                        🙈 הסתר מספרי עסקים בעמוד הבית
+                                    </h3>
+                                    <p className="text-sm text-amber-700">כאשר מופעל, יוסתרו הריבועים "עסקים פעילים" (סטטיסטיקה) ו"כבר X+ עסקים הצטרפו" מעמוד הבית.</p>
+                                    <p className="text-xs text-amber-500 mt-1">שימושי כשמספר העסקים עדיין קטן ולא רוצים להציג אותו.</p>
+                                </div>
+                                <Switch
+                                    checked={hideBusinessCounts}
+                                    onCheckedChange={handleToggleHideBusinessCounts}
+                                    className="data-[state=checked]:bg-amber-600"
                                 />
                             </div>
 

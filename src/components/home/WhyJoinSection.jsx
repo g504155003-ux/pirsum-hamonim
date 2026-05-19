@@ -7,7 +7,7 @@ import { CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
-export default function WhyJoinSection() {
+export default function WhyJoinSection({ hideBusinessCount = false }) {
     const { data: activeBusinesses } = useQuery({
         queryKey: ['activeBusinessCount'],
         queryFn: async () => {
@@ -25,7 +25,7 @@ export default function WhyJoinSection() {
             <div className="absolute bottom-0 left-0 w-1/3 h-full bg-gradient-to-r from-purple-900/20 to-transparent" />
             
             <div className="container mx-auto px-4 relative z-10">
-                <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center max-w-6xl mx-auto">
+                <div className={`grid ${hideBusinessCount ? 'md:grid-cols-1' : 'md:grid-cols-2'} gap-8 lg:gap-16 items-center max-w-6xl mx-auto`}>
                     <motion.div
                         initial={{ opacity: 0, x: 50 }}
                         whileInView={{ opacity: 1, x: 0 }}
@@ -67,6 +67,7 @@ export default function WhyJoinSection() {
                         </Link>
                     </motion.div>
                     
+                    {!hideBusinessCount && (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         whileInView={{ opacity: 1, scale: 1 }}
@@ -96,6 +97,7 @@ export default function WhyJoinSection() {
                             </div>
                         </div>
                     </motion.div>
+                    )}
                 </div>
             </div>
         </section>

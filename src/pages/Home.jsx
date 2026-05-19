@@ -139,6 +139,13 @@ export default function HomePage() {
         staleTime: 1000 * 60 * 5, // Cache for 5 minutes
     });
 
+    const { data: hideBusinessCountsSettings = [] } = useQuery({
+        queryKey: ['hideBusinessCountsSetting'],
+        queryFn: () => base44.entities.SystemSetting.filter({ key: 'hide_business_counts' }),
+        staleTime: 1000 * 60 * 5,
+    });
+    const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
+
     const isLoading = isBusinessesLoading || isRecsLoading;
 
     // Process Data
@@ -506,7 +513,7 @@ export default function HomePage() {
 
                         {selectedCategories.length === 0 && selectedCities.length === 0 && (
                             <div className="flex flex-col gap-16 pb-16">
-                                <WhyJoinSection />
+                                <WhyJoinSection hideBusinessCount={hideBusinessCounts} />
 
                                 <div className="container mx-auto px-4">
                                     <RecentReviews reviews={allRecommendations} />
@@ -516,6 +523,7 @@ export default function HomePage() {
                                         businessCount={businesses.length} 
                                         reviewCount={allRecommendations.length} 
                                         categoryCount={allCategories.length}
+                                        hideBusinessCount={hideBusinessCounts}
                                     />
                                 </div>
                                 <CategoryCityLinks />
