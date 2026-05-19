@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail, ShieldCheck, RefreshCw, HelpCircle } from 'lucide-react';
 import PlanSelectionStep from './PlanSelectionStep';
 import TranzilaPayment from './TranzilaPayment';
 import { Textarea } from '@/components/ui/textarea';
@@ -435,12 +435,37 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     </div>
                 )}
                 <CardHeader className="pb-6 border-b border-slate-100 bg-slate-50/30">
-                    <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
-                        <div className="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">
-                            {step === 1.5 ? 1 : step === 3 ? 3 : Math.floor(step)}
+                    <div className="flex justify-between items-start gap-4 flex-wrap">
+                        <div className="flex-1 min-w-[200px]">
+                            <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+                                <div className="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">
+                                    {step === 1.5 ? 1 : step === 3 ? 3 : Math.floor(step)}
+                                </div>
+                                {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
+                            </CardTitle>
                         </div>
-                        {existingDraft ? 'המשך הוספת העסק' : 'הוספת עסק חדש'}
-                    </CardTitle>
+                        
+                        {step === 1 && (
+                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-4 shadow-lg w-full md:w-72 md:flex-shrink-0">
+                                <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                    <HelpCircle className="w-5 h-5" />
+                                    צריך עזרה?
+                                </h4>
+                                <p className="text-xs text-blue-800 mb-3 leading-relaxed">
+                                    אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור לך ישירות דרך טלפון.
+                                </p>
+                                <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
+                                    onClick={() => setShowHelpRequest(true)}
+                                >
+                                    בקש עזרה טלפונית
+                                </Button>
+                            </div>
+                        )}
+                    </div>
                 <CardDescription className="text-base text-slate-500 pt-2 font-medium">
                     {step === 1.5
                         ? "שלחנו לך מייל אימות — לחץ על הקישור שבמייל כדי להמשיך."

@@ -744,33 +744,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </div>
             )}
             
-            {!business && (
-                <div className="flex justify-between items-start gap-6 mb-6">
-                    {!submitButtonText && (
-                        <div className="flex-1">
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
-                            <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
-                        </div>
-                    )}
-                    
-                    <div className={`hidden md:block md:w-80 bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-5 shadow-lg ${submitButtonText ? 'mr-auto' : ''}`}>
-                        <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
-                            <HelpCircle className="w-5 h-5" />
-                            צריך עזרה?
-                        </h4>
-                        <p className="text-xs text-blue-800 mb-4 leading-relaxed">
-                            אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור לך ישירות דרך טלפון.
-                        </p>
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
-                            onClick={() => setShowHelpRequest(true)}
-                        >
-                            בקש עזרה טלפונית
-                        </Button>
-                    </div>
+            {!business && !submitButtonText && (
+                <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
+                    <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
                 </div>
             )}
             
