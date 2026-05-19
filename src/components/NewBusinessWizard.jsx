@@ -466,7 +466,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             </div>
                         )}
                     </div>
-                <CardDescription className="text-sm text-slate-500 pt-1 font-normal max-w-md">
+                <CardDescription className="text-sm text-slate-500 -mt-2 font-normal max-w-md">
                     {step === 1.5
                         ? 'לחץ על הקישור בדוא"ל לאימות'
                         : step === 1 
