@@ -21,6 +21,7 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
+import HelpRequestDialog from './HelpRequestDialog';
 
 const MINIMUM_RECIPIENTS = 7;
 
@@ -354,6 +355,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
 
     return (
         <>
+            <HelpRequestDialog 
+                open={showHelpRequest} 
+                onOpenChange={setShowHelpRequest} 
+                user={user} 
+            />
             <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
                 <DialogContent className="max-w-lg" dir="rtl">
                     <DialogHeader>
