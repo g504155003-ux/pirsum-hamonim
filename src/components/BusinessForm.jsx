@@ -679,7 +679,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         <TooltipProvider>
         <div dir="rtl" className="w-full text-right">
             {/* Header / Info Section */}
-            {!business && !submitButtonText && (
+            {!business && (
                 <>
                     {/* Progress Indicator */}
                     <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4 mb-6">
@@ -744,14 +744,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </div>
             )}
             
-            {!business && !submitButtonText && (
+            {!business && (
                 <div className="flex justify-between items-start gap-6 mb-6">
-                    <div className="flex-1">
-                        <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
-                        <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
-                    </div>
+                    {!submitButtonText && (
+                        <div className="flex-1">
+                            <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
+                            <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
+                        </div>
+                    )}
                     
-                    <div className="hidden md:block md:w-80 bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-5 shadow-lg">
+                    <div className={`hidden md:block md:w-80 bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-5 shadow-lg ${submitButtonText ? 'mr-auto' : ''}`}>
                         <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
                             <HelpCircle className="w-5 h-5" />
                             צריך עזרה?
