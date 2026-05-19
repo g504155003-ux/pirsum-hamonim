@@ -121,8 +121,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
     const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
-    const [aiError, setAiError] = useState('');
-    const [aiSuccess, setAiSuccess] = useState('');
+    const [aiMessages, setAiMessages] = useState({}); // { [field]: { type: 'error'|'success', text: string } }
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
 
@@ -154,10 +153,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     };
 
     const handleAiGenerate = async (field) => {
-        setAiError('');
-        setAiSuccess('');
+        setAiMessages(prev => ({ ...prev, [field]: null }));
         if (!formData.name) {
-            setAiError('נא להזין שם עסק לפני השימוש ב-AI');
+            setAiMessages(prev => ({ ...prev, [field]: { type: 'error', text: 'נא להזין שם עסק לפני השימוש ב-AI' } }));
             return;
         }
         
@@ -178,11 +176,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     content = content.slice(1, -1);
                 }
                 handleChange(field, content);
-                setAiSuccess('התוכן נוצר בהצלחה ע"י AI!');
+                setAiMessages(prev => ({ ...prev, [field]: { type: 'success', text: 'התוכן נוצר בהצלחה ע"י AI!' } }));
             }
         } catch (err) {
             console.error(err);
-            setAiError('שגיאה ביצירת תוכן AI');
+            setAiMessages(prev => ({ ...prev, [field]: { type: 'error', text: 'שגיאה ביצירת תוכן AI' } }));
         } finally {
             setIsAiGenerating(prev => ({ ...prev, [field]: false }));
         }
@@ -1018,6 +1016,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <Label htmlFor="description">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
                                         <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" dir="rtl" />
+                                        {aiMessages['description'] && (
+                                            <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${
+                                                aiMessages['description'].type === 'error' 
+                                                    ? 'bg-red-50 border border-red-200 text-red-700' 
+                                                    : 'bg-green-50 border border-green-200 text-green-700'
+                                            }`}>
+                                                {aiMessages['description'].type === 'error' 
+                                                    ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                    : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                }
+                                                <span className="flex-1">{aiMessages['description'].text}</span>
+                                            </div>
+                                        )}
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
@@ -1046,20 +1057,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 className="[direction:rtl] [&_.ql-container]:text-right [&_.ql-editor]:text-right"
                                             />
                                         </div>
+                                        {aiMessages['detailed_description'] && (
+                                            <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${
+                                                aiMessages['detailed_description'].type === 'error' 
+                                                    ? 'bg-red-50 border border-red-200 text-red-700' 
+                                                    : 'bg-green-50 border border-green-200 text-green-700'
+                                            }`}>
+                                                {aiMessages['detailed_description'].type === 'error' 
+                                                    ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                    : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                }
+                                                <span className="flex-1">{aiMessages['detailed_description'].text}</span>
+                                            </div>
+                                        )}
                                     </div>
-
-                                    {aiError && (
-                                        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-start gap-2">
-                                            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                                            {aiError}
-                                        </div>
-                                    )}
-                                    {aiSuccess && (
-                                        <div className="bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg text-sm flex items-start gap-2">
-                                            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                                            {aiSuccess}
-                                        </div>
-                                    )}
                                 </CardContent>
                             </Card>
 
