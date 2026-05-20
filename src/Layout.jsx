@@ -340,7 +340,7 @@ export default function Layout({ children }) {
                            </button>
                            <Link to={createPageUrl("Dashboard")}>
                              <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
-                               פרסם עסק
+                              פרסם עסק בחינם !
                              </Button>
                            </Link>
                         <Popover>
