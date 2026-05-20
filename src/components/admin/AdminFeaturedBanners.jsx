@@ -69,21 +69,23 @@ export default function AdminFeaturedBanners() {
             const records = await base44.entities.FeaturedBanner.list('order');
             if (records.length > 0) {
                 setBanners(records.map(fromEntityRecord));
-            } else {
-                // Migration חד-פעמי: אם אין ב-FeaturedBanner אבל יש ב-SystemSetting הישן
-                const oldSettings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
-                if (oldSettings.length > 0 && oldSettings[0].value) {
-                    try {
-                        const parsed = JSON.parse(oldSettings[0].value || '[]');
-                        const normalized = parsed.map(item =>
-                            typeof item === 'string'
-                                ? { type: 'business', business_id: item }
-                                : item
-                        );
-                        setBanners(normalized);
-                    } catch { /* ignore */ }
-                }
+                return;
             }
+            // Migration חד-פעמי בלבד אם אין רשומות חדשות
+            const oldSettings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
+            if (oldSettings.length > 0 && oldSettings[0].value) {
+                try {
+                    const parsed = JSON.parse(oldSettings[0].value || '[]');
+                    const normalized = parsed.map(item =>
+                        typeof item === 'string'
+                            ? { type: 'business', business_id: item }
+                            : item
+                    );
+                    setBanners(normalized);
+                } catch { /* ignore */ }
+            }
+        } catch (err) {
+            console.error('[FeaturedBanners] load error:', err);
         } finally {
             setIsLoading(false);
         }
