@@ -7,6 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import CustomBannerCard from './CustomBannerCard';
 
 // ─── Featured Banner Card ────────────────────────────────────────────────────
 function FeaturedBannerCard({ business }) {
@@ -117,16 +118,34 @@ function InlineFeaturedBanners() {
         staleTime: 1000 * 60 * 5,
     });
 
-    if (!settings.length || !allBusinesses.length) return null;
-    let bannerIds = [];
-    try { bannerIds = JSON.parse(settings[0].value || '[]'); } catch { return null; }
-    const businesses = bannerIds.map(id => allBusinesses.find(b => b.id === id)).filter(Boolean).slice(0, 2);
-    if (!businesses.length) return null;
+    if (!settings.length) return null;
+    let rawBanners = [];
+    try { rawBanners = JSON.parse(settings[0].value || '[]'); } catch { return null; }
+
+    // תאימות לאחור: מערך של ID-ים → מערך של אובייקטים
+    const normalizedBanners = rawBanners.map(item =>
+        typeof item === 'string' ? { type: 'business', business_id: item } : item
+    );
+
+    // בניית הבאנרים בפועל
+    const banners = normalizedBanners.slice(0, 2).map((banner, idx) => {
+        if (banner.type === 'business') {
+            const business = allBusinesses.find(b => b.id === banner.business_id);
+            if (!business) return null;
+            return { key: `biz-${business.id}-${idx}`, element: <FeaturedBannerCard business={business} /> };
+        }
+        if (banner.type === 'custom') {
+            return { key: `custom-${idx}`, element: <CustomBannerCard banner={banner} /> };
+        }
+        return null;
+    }).filter(Boolean);
+
+    if (!banners.length) return null;
 
     return (
         <div className="px-3 sm:px-6 md:px-12 lg:px-24">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 md:gap-10 lg:gap-16 mt-2 md:mt-6 mb-2 md:mb-0">
-                {businesses.map(b => <FeaturedBannerCard key={b.id} business={b} />)}
+                {banners.map(b => <React.Fragment key={b.key}>{b.element}</React.Fragment>)}
             </div>
         </div>
     );
