@@ -367,7 +367,7 @@ export default function HeroSection() {
                                 </div>
 
                                 <p className="text-sm sm:text-base text-slate-300">
-                                    <span className="text-amber-300 font-bold text-base sm:text-lg">200 העסקים הראשונים - 2 חודשים חינם!</span>
+                                    <span className="text-amber-300 font-bold text-base sm:text-lg">3 חודשים חינם!</span>
                                     <br />
                                     <span className="opacity-90">ללא התחייבות להמשיך! </span>
                                     <span className="inline-flex items-center gap-1 text-teal-400 font-bold hover:text-teal-300 underline decoration-teal-400/30 underline-offset-4 transition-colors">
