@@ -110,7 +110,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         <div className={`p-2 rounded-lg ${paymentEnabled ? 'bg-purple-100' : 'bg-slate-100'}`}>
                             <Zap className={`w-5 h-5 ${paymentEnabled ? 'text-purple-600' : 'text-slate-600'}`} />
                         </div>
-                        <h3 className={`text-lg font-black ${paymentEnabled ? 'text-purple-900' : 'text-slate-700'}`}>מסלול פרמיום</h3>
+                        <h3 className={`text-lg font-black ${paymentEnabled ? 'text-purple-900' : 'text-slate-700'}`}>מסלול פרמיום - בתשלום</h3>
                     </div>
 
                     <p className={`text-sm mb-5 ${paymentEnabled ? 'text-slate-600' : 'text-slate-500'}`}>
