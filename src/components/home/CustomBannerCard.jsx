@@ -6,7 +6,16 @@ import { Link } from 'react-router-dom';
 // בודק אם הקישור חיצוני (מתחיל ב-http) או פנימי
 const isExternal = (url) => /^https?:\/\//i.test(url || '');
 
+// מחזיר מערך תמונות בפורמט אחיד (תמיכה לאחור ל-image_url בודד)
+const getImages = (banner) => {
+    if (banner.image_urls?.length) return banner.image_urls.filter(Boolean);
+    if (banner.image_url) return [banner.image_url];
+    return [];
+};
+
 export default function CustomBannerCard({ banner }) {
+    const images = getImages(banner);
+    const [currentImg, setCurrentImg] = useState(0);
     const [showDescription, setShowDescription] = useState(false);
     const [entered, setEntered] = useState(false);
 
@@ -15,7 +24,14 @@ export default function CustomBannerCard({ banner }) {
         return () => clearTimeout(t);
     }, []);
 
-    // מעבר אוטומטי בין כותרת לתיאור כל 3 שניות (כמו בבאנר עסק)
+    // מעבר בין תמונות כל 3.5 שניות (רק אם יש יותר מאחת)
+    useEffect(() => {
+        if (images.length <= 1) return;
+        const t = setInterval(() => setCurrentImg(p => (p + 1) % images.length), 3500);
+        return () => clearInterval(t);
+    }, [images.length]);
+
+    // מעבר אוטומטי בין כותרת לתיאור כל 3 שניות
     useEffect(() => {
         if (!banner.description) return;
         const t = setInterval(() => setShowDescription(p => !p), 3000);
@@ -29,20 +45,33 @@ export default function CustomBannerCard({ banner }) {
 
     const hasLink = banner.link_type && banner.link_type !== 'none' && banner.link_url;
     const ctaText = banner.cta_text || 'פרטים נוספים';
+    const hasSingleImage = images.length === 1;
 
     const content = (
         <>
             {/* Image - on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
-                {banner.image_url ? (
-                    <img
-                        src={banner.image_url}
-                        alt={banner.title}
-                        className="absolute inset-0 w-full h-full object-cover md:object-contain"
-                    />
-                ) : (
+                {images.length === 0 && (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                 )}
+                {images.map((src, idx) => (
+                    <motion.img
+                        key={src + idx}
+                        src={src}
+                        alt={banner.title}
+                        animate={
+                            hasSingleImage
+                                ? { opacity: 1, scale: [1, 1.08, 1] }
+                                : { opacity: idx === currentImg ? 1 : 0 }
+                        }
+                        transition={
+                            hasSingleImage
+                                ? { scale: { duration: 7, repeat: Infinity, ease: 'easeInOut' } }
+                                : { duration: 0.85 }
+                        }
+                        className="absolute inset-0 w-full h-full object-cover md:object-contain"
+                    />
+                ))}
             </div>
 
             {/* Text content - on the left */}
@@ -83,26 +112,18 @@ export default function CustomBannerCard({ banner }) {
 
     const wrapperClass = "relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-20 sm:h-24 md:h-full";
 
-    // ללא קישור — תצוגה בלבד
     if (!hasLink) {
         return <div className={wrapperClass}>{content}</div>;
     }
 
-    // קישור חיצוני
     if (banner.link_type === 'external' || isExternal(banner.link_url)) {
         return (
-            <a
-                href={banner.link_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${wrapperClass} cursor-pointer`}
-            >
+            <a href={banner.link_url} target="_blank" rel="noopener noreferrer" className={`${wrapperClass} cursor-pointer`}>
                 {content}
             </a>
         );
     }
 
-    // קישור פנימי
     return (
         <Link to={banner.link_url} className={`${wrapperClass} cursor-pointer`}>
             {content}

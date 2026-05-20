@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, X, Search, ChevronUp, ChevronDown, Building2, Image as ImageIcon, ExternalLink } from 'lucide-react';
+import { Star, X, Search, ChevronUp, ChevronDown, Building2, Image as ImageIcon, ExternalLink, Pencil } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import CustomBannerForm from './CustomBannerForm';
 import { INTERNAL_PAGES } from './internalPages';
@@ -27,6 +27,7 @@ export default function AdminFeaturedBanners() {
     const [isSaving, setIsSaving] = useState(false);
     const [savedMsg, setSavedMsg] = useState('');
     const [mode, setMode] = useState('business'); // 'business' | 'custom'
+    const [editingIdx, setEditingIdx] = useState(null); // index של באנר מותאם בעריכה
 
     const { data: allBusinesses = [] } = useQuery({
         queryKey: ['allBusinessesForAdmin'],
@@ -62,6 +63,13 @@ export default function AdminFeaturedBanners() {
     };
 
     const handleAddCustom = (customBanner) => {
+        // מצב עריכה — מעדכן את הבאנר הקיים
+        if (editingIdx !== null) {
+            setBanners(prev => prev.map((b, i) => i === editingIdx ? customBanner : b));
+            setEditingIdx(null);
+            return;
+        }
+        // מצב הוספה
         setBanners(prev => {
             if (prev.length >= MAX_BANNERS) {
                 return [...prev.slice(1), customBanner];
@@ -70,8 +78,18 @@ export default function AdminFeaturedBanners() {
         });
     };
 
+    const handleStartEdit = (index) => {
+        setMode('custom');
+        setEditingIdx(index);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingIdx(null);
+    };
+
     const handleRemove = (index) => {
         setBanners(prev => prev.filter((_, i) => i !== index));
+        if (editingIdx === index) setEditingIdx(null);
     };
 
     const handleMove = (index, direction) => {
@@ -180,16 +198,24 @@ export default function AdminFeaturedBanners() {
                                             </>
                                         ) : (
                                             <>
-                                                {banner.image_url ? (
-                                                    <img src={banner.image_url} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
-                                                ) : (
-                                                    <div className="w-10 h-10 rounded bg-amber-100 flex items-center justify-center flex-shrink-0">
-                                                        <ImageIcon className="w-5 h-5 text-amber-600" />
-                                                    </div>
-                                                )}
+                                                {(() => {
+                                                    const thumb = banner.image_urls?.[0] || banner.image_url;
+                                                    return thumb ? (
+                                                        <img src={thumb} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                                                    ) : (
+                                                        <div className="w-10 h-10 rounded bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                                            <ImageIcon className="w-5 h-5 text-amber-600" />
+                                                        </div>
+                                                    );
+                                                })()}
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 truncate text-sm">
+                                                    <div className="font-bold text-slate-900 truncate text-sm flex items-center gap-2">
                                                         {banner.title}
+                                                        {(banner.image_urls?.length > 1) && (
+                                                            <span className="text-[10px] bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded-full font-bold">
+                                                                {banner.image_urls.length} תמונות
+                                                            </span>
+                                                        )}
                                                     </div>
                                                     <div className="text-xs text-amber-700 flex items-center gap-1 truncate">
                                                         <ExternalLink className="w-3 h-3 flex-shrink-0" />
@@ -218,6 +244,21 @@ export default function AdminFeaturedBanners() {
                                                 <ChevronDown className="w-4 h-4" />
                                             </button>
                                         </div>
+
+                                        {/* כפתור עריכה — רק לבאנרים מותאמים */}
+                                        {banner.type === 'custom' && (
+                                            <button
+                                                onClick={() => handleStartEdit(idx)}
+                                                className={`flex-shrink-0 transition-colors ${
+                                                    editingIdx === idx
+                                                        ? 'text-teal-600'
+                                                        : 'text-slate-500 hover:text-teal-600'
+                                                }`}
+                                                title="ערוך באנר"
+                                            >
+                                                <Pencil className="w-4 h-4" />
+                                            </button>
+                                        )}
 
                                         <button
                                             onClick={() => handleRemove(idx)}
@@ -306,10 +347,15 @@ export default function AdminFeaturedBanners() {
                     )}
 
                     {mode === 'custom' && (
-                        <CustomBannerForm onAdd={handleAddCustom} disabled={isFull} />
+                        <CustomBannerForm
+                            onAdd={handleAddCustom}
+                            onCancel={handleCancelEdit}
+                            initialBanner={editingIdx !== null ? banners[editingIdx] : null}
+                            disabled={editingIdx === null && isFull}
+                        />
                     )}
 
-                    {isFull && (
+                    {isFull && editingIdx === null && (
                         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-3 text-center">
                             ⚠️ הגעת למקסימום של {MAX_BANNERS} באנרים. הסר באנר קיים כדי להוסיף חדש.
                         </p>

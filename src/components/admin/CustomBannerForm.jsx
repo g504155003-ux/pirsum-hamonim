@@ -1,74 +1,134 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, Loader2, Image as ImageIcon, Plus } from 'lucide-react';
+import { Upload, Loader2, Image as ImageIcon, Plus, X, Check } from 'lucide-react';
 import { INTERNAL_PAGES } from './internalPages';
 
 const DEFAULT_FORM = {
     type: 'custom',
     title: '',
     description: '',
-    image_url: '',
+    image_urls: [],
     link_type: 'none', // 'none' | 'internal' | 'external'
     link_url: '',
     cta_text: 'פרטים נוספים',
 };
 
-export default function CustomBannerForm({ onAdd, disabled }) {
-    const [form, setForm] = useState(DEFAULT_FORM);
+// המרה לפורמט החדש — תמיכה בבאנרים ישנים עם image_url בודד
+const toFormShape = (banner) => {
+    if (!banner) return { ...DEFAULT_FORM };
+    const image_urls = banner.image_urls?.length
+        ? banner.image_urls
+        : (banner.image_url ? [banner.image_url] : []);
+    return {
+        type: 'custom',
+        title: banner.title || '',
+        description: banner.description || '',
+        image_urls,
+        link_type: banner.link_type || 'none',
+        link_url: banner.link_url || '',
+        cta_text: banner.cta_text || 'פרטים נוספים',
+    };
+};
+
+export default function CustomBannerForm({ onAdd, onCancel, disabled, initialBanner = null }) {
+    const isEditing = !!initialBanner;
+    const [form, setForm] = useState(() => toFormShape(initialBanner));
     const [uploading, setUploading] = useState(false);
 
+    // אם מתחילים לערוך באנר אחר — לטעון את הנתונים
+    useEffect(() => {
+        setForm(toFormShape(initialBanner));
+    }, [initialBanner]);
+
     const handleImageUpload = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
         setUploading(true);
         try {
-            const { file_url } = await base44.integrations.Core.UploadFile({ file });
-            setForm(f => ({ ...f, image_url: file_url }));
+            const uploaded = [];
+            for (const file of files) {
+                const { file_url } = await base44.integrations.Core.UploadFile({ file });
+                uploaded.push(file_url);
+            }
+            setForm(f => ({ ...f, image_urls: [...f.image_urls, ...uploaded] }));
         } finally {
             setUploading(false);
+            e.target.value = ''; // איפוס כדי לאפשר העלאה חוזרת של אותו קובץ
         }
     };
 
-    const handleAdd = () => {
-        if (!form.title?.trim() || !form.image_url) {
-            alert('יש להזין כותרת ולהעלות תמונה');
+    const handleRemoveImage = (idx) => {
+        setForm(f => ({ ...f, image_urls: f.image_urls.filter((_, i) => i !== idx) }));
+    };
+
+    const handleSubmit = () => {
+        if (!form.title?.trim() || !form.image_urls.length) {
+            alert('יש להזין כותרת ולהעלות לפחות תמונה אחת');
             return;
         }
         onAdd({ ...form });
-        setForm(DEFAULT_FORM);
+        if (!isEditing) setForm(DEFAULT_FORM);
     };
 
     return (
         <div className="space-y-4 p-4 border border-slate-200 rounded-xl bg-slate-50/50">
-            <h4 className="font-bold text-slate-800 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-amber-500" />
-                הוסף באנר מותאם אישית
-            </h4>
-
-            {/* Image */}
-            <div>
-                <Label className="text-sm font-semibold text-slate-700 mb-2 block">תמונה *</Label>
-                <div className="flex items-center gap-3">
-                    {form.image_url ? (
-                        <img src={form.image_url} alt="" className="w-20 h-20 rounded-lg object-cover border border-slate-200" />
+            <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-800 flex items-center gap-2">
+                    {isEditing ? (
+                        <>
+                            <Check className="w-4 h-4 text-teal-500" />
+                            עריכת באנר מותאם
+                        </>
                     ) : (
+                        <>
+                            <Plus className="w-4 h-4 text-amber-500" />
+                            הוסף באנר מותאם אישית
+                        </>
+                    )}
+                </h4>
+                {isEditing && onCancel && (
+                    <button onClick={onCancel} className="text-xs text-slate-500 hover:text-slate-900 underline">
+                        ביטול עריכה
+                    </button>
+                )}
+            </div>
+
+            {/* Images */}
+            <div>
+                <Label className="text-sm font-semibold text-slate-700 mb-2 block">
+                    תמונות * <span className="text-xs font-normal text-slate-500">(ניתן להעלות מספר תמונות — יתחלפו בהנפשה)</span>
+                </Label>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                    {form.image_urls.map((url, idx) => (
+                        <div key={idx} className="relative group">
+                            <img src={url} alt="" className="w-20 h-20 rounded-lg object-cover border border-slate-200" />
+                            <button
+                                onClick={() => handleRemoveImage(idx)}
+                                className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                                title="הסר תמונה"
+                            >
+                                <X className="w-3 h-3" />
+                            </button>
+                        </div>
+                    ))}
+                    {!form.image_urls.length && (
                         <div className="w-20 h-20 rounded-lg bg-slate-100 flex items-center justify-center border border-dashed border-slate-300">
                             <ImageIcon className="w-6 h-6 text-slate-400" />
                         </div>
                     )}
-                    <label className="cursor-pointer">
-                        <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" disabled={uploading} />
-                        <span className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
-                            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                            {uploading ? 'מעלה...' : (form.image_url ? 'החלף תמונה' : 'העלה תמונה')}
-                        </span>
-                    </label>
                 </div>
+                <label className="cursor-pointer inline-block">
+                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={uploading} />
+                    <span className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
+                        {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                        {uploading ? 'מעלה...' : (form.image_urls.length ? 'הוסף תמונות נוספות' : 'העלה תמונות')}
+                    </span>
+                </label>
             </div>
 
             {/* Title */}
@@ -152,11 +212,11 @@ export default function CustomBannerForm({ onAdd, disabled }) {
             )}
 
             <Button
-                onClick={handleAdd}
-                disabled={disabled || uploading || !form.title?.trim() || !form.image_url}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-bold w-full"
+                onClick={handleSubmit}
+                disabled={disabled || uploading || !form.title?.trim() || !form.image_urls.length}
+                className={`${isEditing ? 'bg-teal-600 hover:bg-teal-700' : 'bg-amber-500 hover:bg-amber-600'} text-white font-bold w-full`}
             >
-                הוסף לבאנרים
+                {isEditing ? 'עדכן באנר' : 'הוסף לבאנרים'}
             </Button>
         </div>
     );
