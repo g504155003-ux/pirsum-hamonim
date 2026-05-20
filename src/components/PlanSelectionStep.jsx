@@ -44,7 +44,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         <div className="bg-teal-100 p-2 rounded-lg">
                             <Mail className="w-5 h-5 text-teal-600" />
                         </div>
-                        <h3 className="text-lg font-black text-teal-900">מסלול קהילתי</h3>
+                        <h3 className="text-lg font-black text-teal-900">מסלול קהילתי - בחינם</h3>
                     </div>
 
                     <p className="text-sm text-slate-600 mb-3 leading-relaxed">
