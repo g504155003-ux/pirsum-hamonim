@@ -113,7 +113,19 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         <h3 className={`text-lg font-black ${paymentEnabled ? 'text-purple-900' : 'text-slate-700'}`}>מסלול פרמיום - בתשלום</h3>
                     </div>
 
-                    <p className={`text-sm mb-5 ${paymentEnabled ? 'text-slate-600' : 'text-slate-500'}`}>
+                    <div className="border-t border-b border-slate-100 py-4 mb-5">
+                        <div className="flex items-baseline gap-1 mb-1">
+                            <span className="text-xs font-bold text-green-600">רק </span>
+                            <span className="text-3xl font-black text-green-600">{Math.round(yearlyPrice / 12)}₪</span>
+                            <span className="text-green-600 text-sm font-bold">/חודש בתשלום שנתי</span>
+                        </div>
+                        <div className="text-sm text-slate-400">
+                             <strong className="text-slate-600">{yearlyPrice} ₪ לשנה</strong>
+                            <span className="line-through text-slate-300 mr-1">במקום {monthlyPrice * 12} ₪</span>
+                        </div>
+                    </div>
+
+                    <p className={`text-sm mb-4 ${paymentEnabled ? 'text-slate-600' : 'text-slate-500'}`}>
                         פרסום עסק ישיר ומהיר — ללא צורך בשליחת מיילים. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
                     </p>
 
@@ -124,22 +136,6 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 <span>{f}</span>
                             </div>
                         ))}
-                    </div>
-
-                    <div className="border-t border-slate-100 pt-4 mb-5">
-                        <div className="flex items-baseline gap-1 mb-1">
-                            <span className={`text-3xl font-black ${paymentEnabled ? 'text-purple-700' : 'text-slate-700'}`}>{monthlyPrice}</span>
-                            <span className={paymentEnabled ? 'text-purple-500' : 'text-slate-500'}>₪/חודש</span>
-                        </div>
-                        <div className="flex items-baseline gap-1 mb-1">
-                            <span className="text-xs font-bold text-green-600">רק </span>
-                            <span className="text-3xl font-black text-green-600">{Math.round(yearlyPrice / 12)}₪</span>
-                            <span className="text-green-600 text-sm font-bold">/חודש בתשלום שנתי</span>
-                        </div>
-                        <div className="text-sm text-slate-400">
-                             <strong className="text-slate-600">{yearlyPrice} ₪ לשנה</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום {monthlyPrice * 12} ₪</span>
-                        </div>
                     </div>
 
                     {paymentEnabled ? (
