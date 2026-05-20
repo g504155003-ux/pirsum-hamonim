@@ -385,7 +385,7 @@ export default function Layout({ children }) {
                             onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
                             className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all"
                          >
-                             פרסם עסק ב-19 ₪
+                             פרסם עסק
                          </Button>
                       </div>
                    )}
