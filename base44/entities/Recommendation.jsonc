@@ -73,31 +73,11 @@
   ],
   "rls": {
     "create": true,
-    "read": {
-      "$or": [
-        {
-          "data.admin_approved": true
-        },
-        {
-          "data.user_email": "{{user.email}}"
-        },
-        {
-          "data.business_owner_email": "{{user.email}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
-    },
+    "read": true,
     "update": {
       "$or": [
         {
-          "data.user_email": "{{user.email}}"
-        },
-        {
-          "data.business_owner_email": "{{user.email}}"
+          "created_by": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -109,10 +89,7 @@
     "delete": {
       "$or": [
         {
-          "data.user_email": "{{user.email}}"
-        },
-        {
-          "data.business_owner_email": "{{user.email}}"
+          "created_by": "{{user.email}}"
         },
         {
           "user_condition": {
