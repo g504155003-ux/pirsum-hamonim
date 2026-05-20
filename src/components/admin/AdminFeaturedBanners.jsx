@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -10,51 +10,95 @@ import { INTERNAL_PAGES } from './internalPages';
 
 const MAX_BANNERS = 2;
 
-// המרה מהמבנה הישן (מערך של ID-ים) למבנה החדש (מערך של אובייקטים)
-const normalizeBanners = (raw) => {
-    if (!Array.isArray(raw)) return [];
-    return raw.map(item => {
-        if (typeof item === 'string') {
-            return { type: 'business', business_id: item };
-        }
-        return item;
-    });
+// המרה ל-record של FeaturedBanner entity (עם שמות שדות תואמים)
+const toEntityRecord = (banner, order) => {
+    const base = {
+        order,
+        banner_type: banner.type || banner.banner_type || 'custom',
+        is_active: true,
+    };
+    if (base.banner_type === 'business') {
+        return { ...base, business_id: banner.business_id };
+    }
+    return {
+        ...base,
+        title: banner.title || '',
+        banner_description: banner.description || banner.banner_description || '',
+        image_urls: banner.image_urls || [],
+        link_type: banner.link_type || 'none',
+        link_url: banner.link_url || '',
+        cta_text: banner.cta_text || 'פרטים נוספים',
+    };
+};
+
+// המרה מ-entity record ל-shape פנימי שהקומפוננטה משתמשת בו
+const fromEntityRecord = (rec) => {
+    if (rec.banner_type === 'business') {
+        return { id: rec.id, type: 'business', business_id: rec.business_id };
+    }
+    return {
+        id: rec.id,
+        type: 'custom',
+        title: rec.title || '',
+        description: rec.banner_description || '',
+        image_urls: rec.image_urls || [],
+        link_type: rec.link_type || 'none',
+        link_url: rec.link_url || '',
+        cta_text: rec.cta_text || 'פרטים נוספים',
+    };
 };
 
 export default function AdminFeaturedBanners() {
     const [banners, setBanners] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isSaving, setIsSaving] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [savedMsg, setSavedMsg] = useState('');
-    const [mode, setMode] = useState('business'); // 'business' | 'custom'
-    const [editingIdx, setEditingIdx] = useState(null); // index של באנר מותאם בעריכה
+    const [mode, setMode] = useState('business');
+    const [editingIdx, setEditingIdx] = useState(null);
 
     const { data: allBusinesses = [] } = useQuery({
         queryKey: ['allBusinessesForAdmin'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
         staleTime: 1000 * 60 * 5,
     });
 
-    // Load current settings
-    useEffect(() => {
-        base44.entities.SystemSetting.filter({ key: 'featured_banners' }).then(settings => {
-            if (settings.length > 0) {
-                try {
-                    const parsed = JSON.parse(settings[0].value || '[]');
-                    setBanners(normalizeBanners(parsed));
-                } catch { /* empty */ }
+    const loadBanners = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const records = await base44.entities.FeaturedBanner.list('order');
+            if (records.length > 0) {
+                setBanners(records.map(fromEntityRecord));
+            } else {
+                // Migration חד-פעמי: אם אין ב-FeaturedBanner אבל יש ב-SystemSetting הישן
+                const oldSettings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
+                if (oldSettings.length > 0 && oldSettings[0].value) {
+                    try {
+                        const parsed = JSON.parse(oldSettings[0].value || '[]');
+                        const normalized = parsed.map(item =>
+                            typeof item === 'string'
+                                ? { type: 'business', business_id: item }
+                                : item
+                        );
+                        setBanners(normalized);
+                    } catch { /* ignore */ }
+                }
             }
-        });
+        } finally {
+            setIsLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        loadBanners();
+    }, [loadBanners]);
 
     const handleAddBusiness = (businessId) => {
         setBanners(prev => {
-            // אם העסק כבר ברשימה — נסיר אותו
             const existingIdx = prev.findIndex(b => b.type === 'business' && b.business_id === businessId);
             if (existingIdx !== -1) {
                 return prev.filter((_, i) => i !== existingIdx);
             }
-            // אם הגענו למקסימום — נחליף את הראשון
             if (prev.length >= MAX_BANNERS) {
                 return [...prev.slice(1), { type: 'business', business_id: businessId }];
             }
@@ -63,13 +107,11 @@ export default function AdminFeaturedBanners() {
     };
 
     const handleAddCustom = (customBanner) => {
-        // מצב עריכה — מעדכן את הבאנר הקיים
         if (editingIdx !== null) {
-            setBanners(prev => prev.map((b, i) => i === editingIdx ? customBanner : b));
+            setBanners(prev => prev.map((b, i) => i === editingIdx ? { ...b, ...customBanner } : b));
             setEditingIdx(null);
             return;
         }
-        // מצב הוספה
         setBanners(prev => {
             if (prev.length >= MAX_BANNERS) {
                 return [...prev.slice(1), customBanner];
@@ -105,31 +147,26 @@ export default function AdminFeaturedBanners() {
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            const payload = JSON.stringify(banners);
-            console.log('[FeaturedBanners] saving payload, length:', payload.length, 'banners:', banners);
-            const settings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
-            let saved;
-            if (settings.length > 0) {
-                saved = await base44.entities.SystemSetting.update(settings[0].id, { value: payload });
-            } else {
-                saved = await base44.entities.SystemSetting.create({
-                    key: 'featured_banners',
-                    value: payload,
-                    is_enabled: true
-                });
+            // אסטרטגיה: מוחקים הכל ויוצרים מחדש (פשוט ואמין למקסימום 2 רשומות)
+            const existing = await base44.entities.FeaturedBanner.list();
+            await Promise.all(existing.map(r => base44.entities.FeaturedBanner.delete(r.id)));
+
+            const created = [];
+            for (let i = 0; i < banners.length; i++) {
+                const rec = toEntityRecord(banners[i], i);
+                const newRec = await base44.entities.FeaturedBanner.create(rec);
+                created.push(newRec);
             }
-            console.log('[FeaturedBanners] saved successfully, value length:', saved?.value?.length);
-            // אימות מיידי — קוראים מחדש מהשרת לוודא ששמור
-            const verify = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
-            const verifyValue = verify?.[0]?.value || '';
-            console.log('[FeaturedBanners] verified from server, length:', verifyValue.length);
-            if (verifyValue.length !== payload.length) {
-                console.warn('[FeaturedBanners] ⚠️ MISMATCH — payload truncated!', { sent: payload.length, got: verifyValue.length });
-                setSavedMsg(`⚠️ נשמר חלקית (${verifyValue.length}/${payload.length} תווים)`);
-            } else {
-                setSavedMsg('✅ נשמר בהצלחה!');
+
+            // ניקוי ה-SystemSetting הישן כדי לא לבלבל
+            const oldSettings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
+            if (oldSettings.length > 0) {
+                await base44.entities.SystemSetting.update(oldSettings[0].id, { value: '[]' });
             }
-            setTimeout(() => setSavedMsg(''), 5000);
+
+            setBanners(created.map(fromEntityRecord));
+            setSavedMsg('✅ נשמר בהצלחה!');
+            setTimeout(() => setSavedMsg(''), 3000);
         } catch (err) {
             console.error('[FeaturedBanners] save error:', err);
             setSavedMsg('❌ שגיאה בשמירה: ' + (err?.message || ''));
@@ -145,10 +182,8 @@ export default function AdminFeaturedBanners() {
 
     const isFull = banners.length >= MAX_BANNERS;
 
-    // עזר לשליפת שם עסק לפי ID
     const getBusinessById = (id) => allBusinesses.find(b => b.id === id);
 
-    // עזר לתיאור קישור
     const getLinkLabel = (banner) => {
         if (banner.link_type === 'internal') {
             const page = INTERNAL_PAGES.find(p => p.value === banner.link_url);
@@ -171,6 +206,10 @@ export default function AdminFeaturedBanners() {
                 <p className="text-sm text-slate-500">
                     בחר עד {MAX_BANNERS} באנרים שיוצגו בעמוד הבית — עסקים מהאתר, או באנרים מותאמים אישית (תמונה + טקסט).
                 </p>
+
+                {isLoading && (
+                    <div className="text-center text-sm text-slate-400 py-4">טוען באנרים...</div>
+                )}
 
                 {/* Selected Banners */}
                 <div>
@@ -211,7 +250,7 @@ export default function AdminFeaturedBanners() {
                                         ) : (
                                             <>
                                                 {(() => {
-                                                    const thumb = banner.image_urls?.[0] || banner.image_url;
+                                                    const thumb = banner.image_urls?.[0];
                                                     return thumb ? (
                                                         <img src={thumb} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
                                                     ) : (
@@ -237,7 +276,6 @@ export default function AdminFeaturedBanners() {
                                             </>
                                         )}
 
-                                        {/* סידור */}
                                         <div className="flex flex-col gap-0.5 flex-shrink-0">
                                             <button
                                                 onClick={() => handleMove(idx, -1)}
@@ -257,7 +295,6 @@ export default function AdminFeaturedBanners() {
                                             </button>
                                         </div>
 
-                                        {/* כפתור עריכה — רק לבאנרים מותאמים */}
                                         {banner.type === 'custom' && (
                                             <button
                                                 onClick={() => handleStartEdit(idx)}

@@ -107,9 +107,9 @@ function FeaturedBannerCard({ business }) {
 
 // ─── Featured Banners Section (inline in Hero) ──────────────────────────────
 function InlineFeaturedBanners() {
-    const { data: settings = [] } = useQuery({
-        queryKey: ['featuredBannersSettings'],
-        queryFn: () => base44.entities.SystemSetting.filter({ key: 'featured_banners' }),
+    const { data: bannerRecords = [] } = useQuery({
+        queryKey: ['featuredBannerRecords'],
+        queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
         staleTime: 1000 * 60 * 5,
     });
     const { data: allBusinesses = [] } = useQuery({
@@ -118,24 +118,24 @@ function InlineFeaturedBanners() {
         staleTime: 1000 * 60 * 5,
     });
 
-    if (!settings.length) return null;
-    let rawBanners = [];
-    try { rawBanners = JSON.parse(settings[0].value || '[]'); } catch { return null; }
+    if (!bannerRecords.length) return null;
 
-    // תאימות לאחור: מערך של ID-ים → מערך של אובייקטים
-    const normalizedBanners = rawBanners.map(item =>
-        typeof item === 'string' ? { type: 'business', business_id: item } : item
-    );
-
-    // בניית הבאנרים בפועל
-    const banners = normalizedBanners.slice(0, 2).map((banner, idx) => {
-        if (banner.type === 'business') {
-            const business = allBusinesses.find(b => b.id === banner.business_id);
+    const banners = bannerRecords.slice(0, 2).map((rec, idx) => {
+        if (rec.banner_type === 'business') {
+            const business = allBusinesses.find(b => b.id === rec.business_id);
             if (!business) return null;
             return { key: `biz-${business.id}-${idx}`, element: <FeaturedBannerCard business={business} /> };
         }
-        if (banner.type === 'custom') {
-            return { key: `custom-${idx}`, element: <CustomBannerCard banner={banner} /> };
+        if (rec.banner_type === 'custom') {
+            const bannerForCard = {
+                title: rec.title,
+                description: rec.banner_description,
+                image_urls: rec.image_urls || [],
+                link_type: rec.link_type,
+                link_url: rec.link_url,
+                cta_text: rec.cta_text,
+            };
+            return { key: `custom-${rec.id}-${idx}`, element: <CustomBannerCard banner={bannerForCard} /> };
         }
         return null;
     }).filter(Boolean);
