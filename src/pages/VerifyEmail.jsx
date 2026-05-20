@@ -8,6 +8,9 @@ import { createPageUrl } from '@/utils';
 export default function VerifyEmail() {
     const [status, setStatus] = useState('loading'); // loading | success | error | expired
 
+    // יעד אחרי הצלחה: פותח את אשף הטיוטה ישירות בשלב 2 (בחירת מסלול)
+    const continueUrl = `${createPageUrl("Dashboard")}?action=continue-draft&step=2`;
+
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const token = params.get('token');
@@ -49,11 +52,11 @@ export default function VerifyEmail() {
                         </div>
                         <h2 className="text-2xl font-black text-slate-900">המייל אומת בהצלחה! 🎉</h2>
                         <p className="text-slate-600 leading-relaxed">
-                            כתובת המייל שלך אומתה בהצלחה. כעת תוכל להמשיך בתהליך רישום העסק.
+                            כתובת המייל שלך אומתה בהצלחה. כעת תוכל להמשיך לבחירת מסלול הפרסום.
                         </p>
-                        <Link to={createPageUrl("Dashboard")}>
+                        <Link to={continueUrl}>
                             <Button className="bg-teal-600 hover:bg-teal-700 text-white w-full text-lg py-6 rounded-xl font-bold mt-2">
-                                חזור ללוח הבקרה →
+                                המשך לבחירת מסלול →
                             </Button>
                         </Link>
                     </div>

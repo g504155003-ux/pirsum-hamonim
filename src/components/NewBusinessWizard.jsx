@@ -25,8 +25,8 @@ import HelpRequestDialog from './HelpRequestDialog';
 
 const MINIMUM_RECIPIENTS = 7;
 
-export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false }) {
-    const [step, setStep] = useState(existingDraft ? 3 : 1);
+export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, initialStep = null }) {
+    const [step, setStep] = useState(initialStep || (existingDraft ? 3 : 1));
     const [businessData, setBusinessData] = useState(existingDraft || null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');

@@ -111,8 +111,12 @@ const StatusBadge = ({ business }) => {
 
 export default function Dashboard() {
     const queryClient = useQueryClient();
-    const urlAction = new URLSearchParams(window.location.search).get('action');
-    const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new');
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlAction = urlParams.get('action');
+    const urlStep = urlParams.get('step');
+    const continueDraft = urlAction === 'continue-draft';
+    const initialWizardStep = continueDraft && urlStep ? parseFloat(urlStep) : null;
+    const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new' || continueDraft);
     const [showAiWizard, setShowAiWizard] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
@@ -448,6 +452,7 @@ export default function Dashboard() {
                             onSave={handleBusinessSaved} 
                             onCancel={() => setShowNewBusinessWizard(false)}
                             paymentEnabled={paymentEnabled}
+                            initialStep={initialWizardStep}
                         />
                     </Suspense>
                 )}
