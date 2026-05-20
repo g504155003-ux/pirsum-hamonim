@@ -112,30 +112,62 @@ function InlineFeaturedBanners() {
         queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
         staleTime: 1000 * 60 * 5,
     });
+    // Fallback: באנרים ישנים מ-SystemSetting (עד שמירה ראשונה במערכת החדשה)
+    const { data: legacySettings = [] } = useQuery({
+        queryKey: ['featuredBannersSettings'],
+        queryFn: () => base44.entities.SystemSetting.filter({ key: 'featured_banners' }),
+        staleTime: 1000 * 60 * 5,
+        enabled: bannerRecords.length === 0,
+    });
     const { data: allBusinesses = [] } = useQuery({
         queryKey: ['activeBusinessesForBanners'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
         staleTime: 1000 * 60 * 5,
     });
 
-    if (!bannerRecords.length) return null;
+    // נורמליזציה לרשימה אחידה של { banner_type, ... }
+    let normalizedBanners = [];
+    if (bannerRecords.length > 0) {
+        normalizedBanners = bannerRecords.map(rec => ({
+            banner_type: rec.banner_type,
+            business_id: rec.business_id,
+            title: rec.title,
+            description: rec.banner_description,
+            image_urls: rec.image_urls || [],
+            link_type: rec.link_type,
+            link_url: rec.link_url,
+            cta_text: rec.cta_text,
+            _id: rec.id,
+        }));
+    } else if (legacySettings.length > 0) {
+        try {
+            const raw = JSON.parse(legacySettings[0].value || '[]');
+            normalizedBanners = raw.map(item => {
+                if (typeof item === 'string') return { banner_type: 'business', business_id: item };
+                return {
+                    banner_type: item.type || 'business',
+                    business_id: item.business_id,
+                    title: item.title,
+                    description: item.description,
+                    image_urls: item.image_urls?.length ? item.image_urls : (item.image_url ? [item.image_url] : []),
+                    link_type: item.link_type,
+                    link_url: item.link_url,
+                    cta_text: item.cta_text,
+                };
+            });
+        } catch { /* ignore */ }
+    }
 
-    const banners = bannerRecords.slice(0, 2).map((rec, idx) => {
-        if (rec.banner_type === 'business') {
-            const business = allBusinesses.find(b => b.id === rec.business_id);
+    if (!normalizedBanners.length) return null;
+
+    const banners = normalizedBanners.slice(0, 2).map((b, idx) => {
+        if (b.banner_type === 'business') {
+            const business = allBusinesses.find(biz => biz.id === b.business_id);
             if (!business) return null;
             return { key: `biz-${business.id}-${idx}`, element: <FeaturedBannerCard business={business} /> };
         }
-        if (rec.banner_type === 'custom') {
-            const bannerForCard = {
-                title: rec.title,
-                description: rec.banner_description,
-                image_urls: rec.image_urls || [],
-                link_type: rec.link_type,
-                link_url: rec.link_url,
-                cta_text: rec.cta_text,
-            };
-            return { key: `custom-${rec.id}-${idx}`, element: <CustomBannerCard banner={bannerForCard} /> };
+        if (b.banner_type === 'custom') {
+            return { key: `custom-${b._id || idx}-${idx}`, element: <CustomBannerCard banner={b} /> };
         }
         return null;
     }).filter(Boolean);
