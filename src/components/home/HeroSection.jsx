@@ -82,15 +82,24 @@ function FeaturedBannerCard({ business }) {
                             transition={{ duration: 0.3 }}
                             className="absolute inset-0"
                         >
-                            {!showDescription ? (
-                                <h3 className="text-white text-xs md:text-lg font-black leading-tight line-clamp-2">
-                                    {business.name}
-                                </h3>
-                            ) : (
-                                <p className="text-white/80 text-[10px] md:text-sm line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed">
-                                    {business.description || business.name}
-                                </p>
-                            )}
+                            {(() => {
+                                const text = !showDescription
+                                    ? business.name
+                                    : (business.description || business.name);
+                                const len = (text || '').length;
+                                // גודל דינמי - קצר=גדול, ארוך=קטן, תמיד מנצל מקסימום
+                                let sizeClass;
+                                if (len <= 15)      sizeClass = "text-sm md:text-2xl";
+                                else if (len <= 30) sizeClass = "text-xs md:text-xl";
+                                else if (len <= 50) sizeClass = "text-[11px] md:text-lg";
+                                else if (len <= 80) sizeClass = "text-[10px] md:text-base";
+                                else                sizeClass = "text-[9px] md:text-sm";
+                                return (
+                                    <p className={`${showDescription ? 'text-white/90 font-bold' : 'text-white font-black'} ${sizeClass} leading-tight line-clamp-2 md:line-clamp-3`}>
+                                        {text}
+                                    </p>
+                                );
+                            })()}
                         </motion.div>
                     </AnimatePresence>
                 </div>
