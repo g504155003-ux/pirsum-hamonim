@@ -105,22 +105,34 @@ export default function AdminFeaturedBanners() {
     const handleSave = async () => {
         setIsSaving(true);
         try {
+            const payload = JSON.stringify(banners);
+            console.log('[FeaturedBanners] saving payload, length:', payload.length, 'banners:', banners);
             const settings = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
+            let saved;
             if (settings.length > 0) {
-                await base44.entities.SystemSetting.update(settings[0].id, {
-                    value: JSON.stringify(banners)
-                });
+                saved = await base44.entities.SystemSetting.update(settings[0].id, { value: payload });
             } else {
-                await base44.entities.SystemSetting.create({
+                saved = await base44.entities.SystemSetting.create({
                     key: 'featured_banners',
-                    value: JSON.stringify(banners),
+                    value: payload,
                     is_enabled: true
                 });
             }
-            setSavedMsg('✅ נשמר בהצלחה!');
-            setTimeout(() => setSavedMsg(''), 3000);
-        } catch {
-            setSavedMsg('❌ שגיאה בשמירה');
+            console.log('[FeaturedBanners] saved successfully, value length:', saved?.value?.length);
+            // אימות מיידי — קוראים מחדש מהשרת לוודא ששמור
+            const verify = await base44.entities.SystemSetting.filter({ key: 'featured_banners' });
+            const verifyValue = verify?.[0]?.value || '';
+            console.log('[FeaturedBanners] verified from server, length:', verifyValue.length);
+            if (verifyValue.length !== payload.length) {
+                console.warn('[FeaturedBanners] ⚠️ MISMATCH — payload truncated!', { sent: payload.length, got: verifyValue.length });
+                setSavedMsg(`⚠️ נשמר חלקית (${verifyValue.length}/${payload.length} תווים)`);
+            } else {
+                setSavedMsg('✅ נשמר בהצלחה!');
+            }
+            setTimeout(() => setSavedMsg(''), 5000);
+        } catch (err) {
+            console.error('[FeaturedBanners] save error:', err);
+            setSavedMsg('❌ שגיאה בשמירה: ' + (err?.message || ''));
         } finally {
             setIsSaving(false);
         }
