@@ -54,24 +54,28 @@ export default function CustomBannerCard({ banner }) {
                 {images.length === 0 && (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
                 )}
-                {images.map((src, idx) => (
+                {hasSingleImage ? (
                     <motion.img
-                        key={src + idx}
-                        src={src}
+                        src={images[0]}
                         alt={banner.title}
-                        animate={
-                            hasSingleImage
-                                ? { opacity: 1, scale: [1, 1.08, 1] }
-                                : { opacity: idx === currentImg ? 1 : 0 }
-                        }
-                        transition={
-                            hasSingleImage
-                                ? { scale: { duration: 7, repeat: Infinity, ease: 'easeInOut' } }
-                                : { duration: 0.85 }
-                        }
+                        animate={{ scale: [1, 1.08, 1] }}
+                        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
                         className="absolute inset-0 w-full h-full object-cover md:object-contain"
                     />
-                ))}
+                ) : (
+                    <AnimatePresence initial={false} mode="wait">
+                        <motion.img
+                            key={currentImg}
+                            src={images[currentImg]}
+                            alt={banner.title}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.85 }}
+                            className="absolute inset-0 w-full h-full object-cover md:object-contain"
+                        />
+                    </AnimatePresence>
+                )}
             </div>
 
             {/* Text content - on the left */}

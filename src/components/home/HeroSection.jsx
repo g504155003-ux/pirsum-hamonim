@@ -114,7 +114,7 @@ function InlineFeaturedBanners() {
     });
     const { data: allBusinesses = [] } = useQuery({
         queryKey: ['activeBusinessesForBanners'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
         staleTime: 1000 * 60 * 5,
     });
 
