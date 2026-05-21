@@ -43,6 +43,18 @@ export default function AppBreadcrumbs() {
     const isBusinessSlugPage = currentPage === "b" && pathSegments[1];
     const slug = isBusinessSlugPage ? pathSegments[1] : null;
 
+    const isCategoryCitySlugPage = currentPage === "c" && pathSegments[1];
+    const isBusinessSeoPage = pathSegments.length === 3 && !["b", "c"].includes(currentPage);
+
+    const safeDecode = (str) => {
+        if (!str) return "";
+        try {
+            return decodeURIComponent(str).replace(/-/g, ' ');
+        } catch {
+            return str.replace(/-/g, ' ');
+        }
+    };
+
     useEffect(() => {
         if (currentPage === "Business" && businessId) {
             base44.entities.Business.filter({ id: businessId })
@@ -91,11 +103,21 @@ export default function AppBreadcrumbs() {
         else if (city && city !== 'all') label = `${city}`;
         
         crumbs.push({ name: label, isPage: true });
+    } else if (isCategoryCitySlugPage) {
+        // CategoryCity page: /c/category-city
+        const fullSlug = pathSegments[1];
+        crumbs.push({ name: safeDecode(fullSlug), isPage: true });
+    } else if (isBusinessSeoPage) {
+        // BusinessSeoPage: /businessSlug/categorySlug/citySlug
+        const [bizSlug, catSlug, citySlug] = pathSegments;
+        crumbs.push({ name: safeDecode(catSlug), path: createPageUrl("Search") + `?category=${encodeURIComponent(safeDecode(catSlug))}` });
+        crumbs.push({ name: safeDecode(citySlug), isPage: false, path: createPageUrl("Search") + `?city=${encodeURIComponent(safeDecode(citySlug))}` });
+        crumbs.push({ name: safeDecode(bizSlug), isPage: true });
     } else if (routeNameMap[currentPage]) {
         crumbs.push({ name: routeNameMap[currentPage], isPage: true });
     } else if (currentPage) {
-        // Fallback for unknown pages
-        crumbs.push({ name: currentPage, isPage: true });
+        // Fallback for unknown pages - decode and clean the slug
+        crumbs.push({ name: safeDecode(currentPage), isPage: true });
     }
 
     return (
