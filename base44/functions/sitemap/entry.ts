@@ -218,7 +218,8 @@ Deno.serve(async (req) => {
             let xml = urlsetOpen();
             chunk.forEach(({ category, city }) => {
                 const slug = makeSlug(category, city);
-                const loc = `${baseUrl}/CategoryCity?slug=${encodeURIComponent(slug)}`;
+                // Use clean /c/:slug path (canonical) instead of query param
+                const loc = `${baseUrl}/c/${encodeURIComponent(slug)}`;
                 xml += urlEntry(loc, null, 'weekly', 0.6);
             });
             xml += `\n</urlset>`;
@@ -236,9 +237,9 @@ Deno.serve(async (req) => {
             let xml = urlsetOpen();
             chunk.forEach(p => {
                 if (!p.business_slug || !p.category || !p.city) return;
-                const bizSlug = (p.business_slug || '').trim();
-                const catSlug = (p.category || '').trim().replace(/\s+/g, '-');
-                const citySlug = (p.city || '').trim().replace(/\s+/g, '-');
+                const bizSlug = encodeURIComponent((p.business_slug || '').trim());
+                const catSlug = encodeURIComponent((p.category || '').trim().replace(/\s+/g, '-'));
+                const citySlug = encodeURIComponent((p.city || '').trim().replace(/\s+/g, '-'));
                 const loc = `${baseUrl}/${bizSlug}/${catSlug}/${citySlug}`;
                 const lastMod = p.updated_date ? new Date(p.updated_date).toISOString() : new Date().toISOString();
                 xml += urlEntry(loc, lastMod, 'weekly', 0.8);

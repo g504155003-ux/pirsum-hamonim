@@ -6,7 +6,7 @@ import { Building2, MapPin, Tag, ChevronLeft, Plus, ChevronDown, ChevronUp } fro
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { NEIGHBORHOOD_TO_CITY, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
+import { NEIGHBORHOOD_TO_CITY, CITY_NEIGHBORHOODS, MAIN_CITIES, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import BusinessCard from '@/components/BusinessCard';
 
 function FaqItem({ question, answer }) {
@@ -55,11 +55,32 @@ export default function CategoryCity() {
 
                 if (slug && !category && !city) {
                     // Decode slug: category-city format
+                    // CRITICAL: Use known cities/neighborhoods to split correctly
+                    // (both categories AND cities can contain hyphens, e.g. "מאפרת-כלות-וערב" / "תל-אביב")
                     const decoded = decodeURIComponent(slug);
-                    const parts = decoded.split('-');
-                    if (parts.length >= 2) {
-                        city = parts[parts.length - 1];
-                        category = parts.slice(0, -1).join('-');
+                    const allCities = [
+                        ...MAIN_CITIES,
+                        ...Object.keys(CITY_NEIGHBORHOODS),
+                        ...Object.values(CITY_NEIGHBORHOODS).flat(),
+                    ];
+                    // Try matching the longest known city/neighborhood at the end of the slug
+                    const sortedCities = [...new Set(allCities)].sort((a, b) => b.length - a.length);
+                    for (const knownCity of sortedCities) {
+                        const citySlug = knownCity.replace(/\s+/g, '-');
+                        if (decoded.endsWith('-' + citySlug)) {
+                            city = knownCity;
+                            const categorySlug = decoded.slice(0, decoded.length - citySlug.length - 1);
+                            category = categorySlug.replace(/-/g, ' ');
+                            break;
+                        }
+                    }
+                    // Fallback to old behavior if no city matched
+                    if (!city) {
+                        const parts = decoded.split('-');
+                        if (parts.length >= 2) {
+                            city = parts[parts.length - 1];
+                            category = parts.slice(0, -1).join(' ');
+                        }
                     }
                 }
 
@@ -99,6 +120,17 @@ export default function CategoryCity() {
                 setMeta('description', page.meta_description || '');
                 setMeta('og:title', page.meta_title || '', true);
                 setMeta('og:description', page.meta_description || '', true);
+
+                // Canonical URL — always point to the clean /c/:slug path
+                const canonicalSlug = page.slug;
+                const canonicalUrl = `https://pirsum-hamonim.com/c/${encodeURIComponent(canonicalSlug)}`;
+                let canonicalTag = document.querySelector('link[rel="canonical"]');
+                if (!canonicalTag) {
+                    canonicalTag = document.createElement('link');
+                    canonicalTag.rel = 'canonical';
+                    document.head.appendChild(canonicalTag);
+                }
+                canonicalTag.href = canonicalUrl;
 
                 // Fetch businesses
                 const allBusinesses = await base44.entities.Business.filter({ is_active: true });

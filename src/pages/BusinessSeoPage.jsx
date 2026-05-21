@@ -86,7 +86,7 @@ export default function BusinessSeoPage() {
         if (pageData.meta_description) setMeta('description', pageData.meta_description);
         setOg('og:title', pageData.meta_title || pageData.h1_title);
         if (pageData.meta_description) setOg('og:description', pageData.meta_description);
-        setLink('canonical', `https://pirsum-hamonim.com/${businessSlug}/${categorySlug}/${citySlug}`);
+        setLink('canonical', `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`);
     }, [business]);
 
     if (isLoading) {
