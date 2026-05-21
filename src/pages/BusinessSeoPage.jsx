@@ -1,13 +1,14 @@
 /**
  * BusinessSeoPage — דף עסק SEO עם URL היררכי
  * נתיב: /:businessSlug/:categorySlug/:citySlug
- * עובד גם ללא רשומת BusinessSeoPage ב-DB — מחפש עסק לפי שם
+ * דף עם תוכן ייחודי לכל שילוב עסק×קטגוריה×עיר (לא duplicate של דף העסק הרגיל)
  */
 import React, { useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
+import SeoLocalContent from '@/components/business/SeoLocalContent';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 function decodeSlugPart(slug) {
@@ -45,7 +46,7 @@ export default function BusinessSeoPage() {
 
             if (!match) throw new Error('העסק לא נמצא');
 
-            const h1 = `${match.name} - ${categoryNameRaw} - ${cityNameRaw}`;
+            const h1 = `${match.name} - ${categoryNameRaw} ב${cityNameRaw}`;
             const metaTitle = `${match.name} | ${categoryNameRaw} ב${cityNameRaw} | פרסום המונים`;
             const metaDesc = `מחפשים ${categoryNameRaw} ב${cityNameRaw}? הכירו את ${match.name}. ${match.description ? match.description.substring(0, 100) : ''}`;
 
@@ -55,6 +56,8 @@ export default function BusinessSeoPage() {
                     h1_title: h1,
                     meta_title: metaTitle,
                     meta_description: metaDesc,
+                    category: categoryNameRaw,
+                    city: cityNameRaw,
                 }
             };
         },
@@ -86,8 +89,9 @@ export default function BusinessSeoPage() {
         if (pageData.meta_description) setMeta('description', pageData.meta_description);
         setOg('og:title', pageData.meta_title || pageData.h1_title);
         if (pageData.meta_description) setOg('og:description', pageData.meta_description);
+        // Canonical = הדף הזה עצמו (כי יש לו תוכן ייחודי)
         setLink('canonical', `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`);
-    }, [business]);
+    }, [business, businessSlug, categorySlug, citySlug]);
 
     if (isLoading) {
         return (
@@ -111,11 +115,23 @@ export default function BusinessSeoPage() {
         );
     }
 
+    // הקטגוריה והעיר לרכיב התוכן הייחודי
+    const seoCategory = business.pageData?.category || categoryNameRaw;
+    const seoCity = business.pageData?.city || cityNameRaw;
+
     return (
-        <BusinessDetails
-            business={business.business}
-            seoH1={business.pageData.h1_title}
-            onBack={() => navigate(-1)}
-        />
+        <>
+            <BusinessDetails
+                business={business.business}
+                seoH1={business.pageData.h1_title}
+                onBack={() => navigate(-1)}
+            />
+            {/* תוכן SEO ייחודי לשילוב הזה - מופיע רק בדפי /businessSlug/categorySlug/citySlug */}
+            <SeoLocalContent
+                business={business.business}
+                category={seoCategory}
+                city={seoCity}
+            />
+        </>
     );
 }
