@@ -428,10 +428,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-right">
                                     <h4 className="font-bold text-blue-900 mb-2">מה קורה עכשיו?</h4>
                                     <ul className="space-y-2 text-blue-800">
-                                        <li className="flex items-start gap-2">
-                                            <span>📧</span>
-                                            <span>המיילים הפרסומיים <strong>לא נשלחו עדיין</strong></span>
-                                        </li>
+
                                         <li className="flex items-start gap-2">
                                             <span>👨‍💼</span>
                                             <span>המנהל יבדוק ויאשר את העסק בהקדם</span>
