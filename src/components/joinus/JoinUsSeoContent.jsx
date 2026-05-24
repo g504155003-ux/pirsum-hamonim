@@ -35,7 +35,9 @@ export default function JoinUsSeoContent({ category, city }) {
     const parentCity = NEIGHBORHOOD_TO_CITY[city];
     const isNeighborhood = !!parentCity;
     const isNationwide = city === 'ארצי';
-    const locationLabel = isNationwide ? 'בכל הארץ' : `ב${city}`;
+    // תווית מיקום מלאה - כשמדובר בשכונה, נציג גם את עיר-האם (חשוב ל-SEO ולהבנת המשתמש)
+    const fullLocation = isNeighborhood ? `${city}, ${parentCity}` : city;
+    const locationLabel = isNationwide ? 'בכל הארץ' : `ב${fullLocation}`;
 
     // ערים/שכונות סמוכות לקישור פנימי
     const relatedLocations = isNeighborhood

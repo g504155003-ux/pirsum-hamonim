@@ -5,6 +5,7 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
+import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
     { icon: '🎯', title: 'חשיפה ממוקדת', text: 'הגע לקהל החרדי שמחפש בדיוק את השירות שלך' },
@@ -23,16 +24,20 @@ export default function JoinUs() {
 
     const [stats, setStats] = useState({ businesses: 0, categories: 0 });
 
+    // אם cityParam היא שכונה - נציג גם את עיר-האם
+    const parentCity = NEIGHBORHOOD_TO_CITY[cityParam];
+    const fullLocationLabel = parentCity ? `${cityParam}, ${parentCity}` : cityParam;
+
     useEffect(() => {
         const title = categoryParam && cityParam
-            ? `פרסום עסקי ${categoryParam} ב${cityParam} | הצטרפו ל"פרסום המונים"`
+            ? `פרסום עסקי ${categoryParam} ב${fullLocationLabel} | הצטרפו ל"פרסום המונים"`
             : categoryParam
                 ? `פרסום עסקי ${categoryParam} | הצטרפו ל"פרסום המונים"`
                 : 'הצטרף אלינו | פרסום המונים - פרסם את העסק שלך';
         document.title = title;
 
         const desc = categoryParam && cityParam
-            ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב${cityParam} ב-₪19 לחודש בלבד. חשיפה לקהילה החרדית באזור ${cityParam}. 200 הראשונים - 2 חודשים חינם!`
+            ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב${fullLocationLabel} ב-₪19 לחודש בלבד. חשיפה לקהילה החרדית${parentCity ? ` ב${parentCity}` : ` באזור ${cityParam}`}. 200 הראשונים - 2 חודשים חינם!`
             : categoryParam
                 ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב-₪19 לחודש בלבד. 200 הראשונים - 2 חודשים חינם!`
                 : 'פרסם את העסק שלך בפלטפורמה המובילה לקהילה החרדית. 200 הראשונים מקבלים 2 חודשים חינם!';
@@ -59,6 +64,8 @@ export default function JoinUs() {
                 categoryParam && `פרסום ${categoryParam}`,
                 cityParam && `עסקים ב${cityParam}`,
                 categoryParam && cityParam && `${categoryParam} ב${cityParam}`,
+                parentCity && `${categoryParam} ב${parentCity}`,
+                parentCity && `עסקים ב${parentCity}`,
                 'פרסום עסקים', 'קהילה חרדית', 'פרסום המונים'
             ].filter(Boolean).join(', ');
             setMeta('keywords', keywords);
@@ -89,13 +96,13 @@ export default function JoinUs() {
                 </div>
                 <div className="container mx-auto px-4 max-w-4xl relative z-10 text-center">
                     {(categoryParam || cityParam) && (
-                        <div className="flex items-center justify-center gap-2 mb-6">
+                        <div className="flex items-center justify-center gap-2 mb-6 flex-wrap">
                             <Link to={createPageUrl("Home")} className="text-slate-400 hover:text-white text-sm transition-colors">דף הבית</Link>
                             <ChevronLeft className="w-4 h-4 text-slate-500" />
                             {categoryParam && cityParam && (
                                 <>
                                     <Link to={`${createPageUrl("CategoryCity")}?category=${encodeURIComponent(categoryParam)}&city=${encodeURIComponent(cityParam)}`} className="text-slate-300 hover:text-white text-sm transition-colors">
-                                        {categoryParam} ב{cityParam}
+                                        {categoryParam} ב{cityParam}{parentCity ? `, ${parentCity}` : ''}
                                     </Link>
                                     <ChevronLeft className="w-4 h-4 text-slate-500" />
                                 </>
@@ -110,7 +117,7 @@ export default function JoinUs() {
 
                     <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
                         {categoryParam && cityParam
-                            ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span> <span className="text-white">ב{cityParam}</span></>
+                            ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span> <span className="text-white">ב{cityParam}{parentCity ? `, ${parentCity}` : ''}</span></>
                             : categoryParam
                                 ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span></>
                                 : <><span>הצטרף לפלטפורמה</span><br /><span className="text-teal-400">המובילה לקהילה</span></>
@@ -119,7 +126,11 @@ export default function JoinUs() {
                     {categoryParam && cityParam && (
                         <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white text-sm mb-6">
                             <MapPin className="w-4 h-4 text-teal-300" />
-                            <span>פרסום ממוקד לתושבי {cityParam}</span>
+                            <span>
+                                {parentCity
+                                    ? `פרסום ממוקד לתושבי שכונת ${cityParam} וכל ${parentCity}`
+                                    : `פרסום ממוקד לתושבי ${cityParam}`}
+                            </span>
                         </div>
                     )}
                     <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-8">

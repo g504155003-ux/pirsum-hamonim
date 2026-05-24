@@ -38,22 +38,24 @@ export default function CategoryCitySeoContent({ category, city, businessCount =
     const parentCity = NEIGHBORHOOD_TO_CITY[city];
     const neighborhoods = CITY_NEIGHBORHOODS[city] || [];
     const isNationwide = city === 'ארצי';
+    // תווית מיקום מלאה - כשמדובר בשכונה, נציג גם את עיר-האם
+    const fullLocation = parentCity ? `${city}, ${parentCity}` : city;
 
     // ערים סמוכות (Internal Linking) - אם זו שכונה, נקח שכונות אחרות באותה עיר; אחרת ערים אחרות
     const relatedLocations = parentCity
         ? (CITY_NEIGHBORHOODS[parentCity] || []).filter(n => n !== city).slice(0, 8)
         : MAIN_CITIES.filter(c => c !== city && c !== 'ארצי').slice(0, 8);
 
-    // פסקה ייחודית
+    // פסקה ייחודית - כוללת תמיד גם את עיר-האם אם מדובר בשכונה (חשוב לחיפוש בגוגל)
     const introParagraph = isNationwide
         ? `מחפשים שירותי ${category} בכל הארץ? כאן תמצאו את כל העסקים המומלצים בתחום ${category} שנותנים שירות ארצי - מצפון לדרום. כל העסקים נבדקו ואושרו לקהילה החרדית.`
         : parentCity
-            ? `מחפשים שירותי ${category} בשכונת ${city} ב${parentCity}? באתר "פרסום המונים" תמצאו רשימה מסודרת של עסקים מומלצים בתחום ${category} שפועלים ב${city} ובכל ${parentCity}. כל העסקים מותאמים לקהילה החרדית, עם המלצות, פרטי קשר וסקירה מלאה.`
+            ? `מחפשים שירותי ${category} ב${city}, ${parentCity}? באתר "פרסום המונים" תמצאו רשימה מסודרת של עסקים מומלצים בתחום ${category} שפועלים בשכונת ${city} ובכל ${parentCity}. כל העסקים מותאמים לקהילה החרדית, עם המלצות, פרטי קשר וסקירה מלאה.`
             : `מחפשים שירותי ${category} ב${city}? באתר "פרסום המונים" תמצאו את כל בעלי המקצוע והעסקים בתחום ${category} שפועלים ב${city} והסביבה. כל העסקים מאושרים, מומלצים ומותאמים לציבור החרדי.`;
 
     // יתרונות
     const benefits = [
-        `${businessCount > 0 ? `${businessCount} עסקים מומלצים` : 'עסקים נבחרים'} בתחום ${category} ב${city}`,
+        `${businessCount > 0 ? `${businessCount} עסקים מומלצים` : 'עסקים נבחרים'} בתחום ${category} ב${fullLocation}`,
         `שירות מקומי לתושבי ${parentCity || city}${neighborhoods.length > 0 ? ' וכל השכונות' : ''}`,
         `המלצות אמיתיות מלקוחות מהקהילה`,
         `יצירת קשר ישירה עם העסקים - טלפון, וואטסאפ ומייל`,
@@ -102,7 +104,7 @@ export default function CategoryCitySeoContent({ category, city, businessCount =
                 <section className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
                     <h2 className="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
                         <Building2 className="w-6 h-6 text-teal-600" />
-                        על שירותי {category} ב{city}
+                        על שירותי {category} ב{fullLocation}
                     </h2>
                     <p className="text-lg text-slate-700 leading-relaxed">
                         {introParagraph}
@@ -112,7 +114,7 @@ export default function CategoryCitySeoContent({ category, city, businessCount =
                 {/* יתרונות */}
                 <section className="bg-gradient-to-br from-teal-50 to-blue-50 rounded-3xl p-6 md:p-8 border border-teal-100">
                     <h2 className="text-2xl font-bold text-slate-900 mb-6">
-                        למה לחפש {category} ב{city} דרך "פרסום המונים"?
+                        למה לחפש {category} ב{fullLocation} דרך "פרסום המונים"?
                     </h2>
                     <ul className="space-y-3">
                         {benefits.map((b, i) => (
