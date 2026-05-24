@@ -725,6 +725,7 @@ export default function AdminPage() {
     const [paymentPlanEnabled, setPaymentPlanEnabled] = useState(false);
     const [useGmailForPromotion, setUseGmailForPromotion] = useState(false);
     const [hideBusinessCounts, setHideBusinessCounts] = useState(false);
+    const [freeWithoutEmailsEnabled, setFreeWithoutEmailsEnabled] = useState(false);
     const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(29);
     const [isSavingPrice, setIsSavingPrice] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
@@ -767,6 +768,9 @@ export default function AdminPage() {
 
             const hideBusinessCountsSettings = await base44.entities.SystemSetting.filter({ key: 'hide_business_counts' }).catch(() => []);
             setHideBusinessCounts(hideBusinessCountsSettings?.[0]?.is_enabled === true);
+
+            const freeWithoutEmailsSettings = await base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' }).catch(() => []);
+            setFreeWithoutEmailsEnabled(freeWithoutEmailsSettings?.[0]?.is_enabled === true);
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
@@ -1116,6 +1120,21 @@ export default function AdminPage() {
             setHideBusinessCounts(checked);
         } catch (error) {
             console.error("Failed to update hide business counts setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
+    };
+
+    const handleToggleFreeWithoutEmails = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'enable_free_without_emails', is_enabled: checked });
+            }
+            setFreeWithoutEmailsEnabled(checked);
+        } catch (error) {
+            console.error("Failed to update free without emails setting:", error);
             alert("שגיאה בעדכון הגדרות מערכת.");
         }
     };
@@ -1544,6 +1563,26 @@ export default function AdminPage() {
                                     checked={paymentPlanEnabled} 
                                     onCheckedChange={handleTogglePaymentPlan}
                                     className="data-[state=checked]:bg-purple-600"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-emerald-50 rounded-xl border-2 border-emerald-300">
+                                <div className="flex-1">
+                                    <h3 className="font-bold text-emerald-900 flex items-center gap-2">
+                                        🎁 פרסום חינמי ללא שליחת מיילים
+                                    </h3>
+                                    <p className="text-sm text-emerald-700 mt-1">כאשר מופעל, מסלול הפרסום החינמי בשלב 2 של הרישום יוצע <strong>ללא דרישת 7 מיילים</strong> - העסקים יקבלו 3 חודשי פרסום במתנה לאחר אישור המנהל.</p>
+                                    <ul className="text-xs text-emerald-600 mt-2 space-y-0.5 list-disc pr-4">
+                                        <li>כל העסקים יוצגו בעמוד הבית (ללא תנאי 7 מיילים)</li>
+                                        <li>בעת אישור המנהל, העסק יסומן אוטומטית כאילו נשלחו 7 מיילים</li>
+                                        <li>התראות יסתמכו על תקופת 3 חודשים / מנוי בתשלום</li>
+                                        <li>שליחת מיילים תישאר זמינה ותמשיך להשפיע על הדירוג</li>
+                                    </ul>
+                                </div>
+                                <Switch
+                                    checked={freeWithoutEmailsEnabled}
+                                    onCheckedChange={handleToggleFreeWithoutEmails}
+                                    className="data-[state=checked]:bg-emerald-600"
                                 />
                             </div>
 
