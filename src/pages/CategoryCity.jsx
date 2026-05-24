@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NEIGHBORHOOD_TO_CITY, CITY_NEIGHBORHOODS, MAIN_CITIES, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import BusinessCard from '@/components/BusinessCard';
+import CategoryCitySeoContent from '@/components/category/CategoryCitySeoContent';
 
 function FaqItem({ question, answer }) {
     const [open, setOpen] = useState(false);
@@ -251,6 +252,13 @@ export default function CategoryCity() {
                         <p className="text-slate-500 mb-6">היה הראשון לפרסם את העסק שלך ב{pageData.category} ב{parentCity || pageData.city}{parentCity ? ` – שכונת ${pageData.city}` : ''}</p>
                     </section>
                 )}
+
+                {/* תוכן SEO ייחודי לקטגוריה×עיר */}
+                <CategoryCitySeoContent
+                    category={pageData.category}
+                    city={pageData.city}
+                    businessCount={businesses.length}
+                />
 
                 {/* Why section */}
                 {pageData.why_section_title && (
