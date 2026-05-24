@@ -46,7 +46,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         try {
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = today.substring(0, 7);
-            const virtualRecipients = Array.from({ length: 7 }, (_, i) => ({
+            // 21 נמענים וירטואליים = 3 חודשי פרסום (7 נמענים = חודש לפי הלוגיקה)
+            const virtualRecipients = Array.from({ length: 21 }, (_, i) => ({
                 email: `free-virtual-${Date.now()}-${i}@system`,
                 sent_date: today,
                 month: currentMonth,
@@ -54,24 +55,24 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             }));
 
             const updated = await base44.entities.Business.update(businessData.id, {
-                current_month_recipients_count: 7,
-                total_recipients_sent: 7,
+                current_month_recipients_count: 21,
+                total_recipients_sent: 21,
                 recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
                 pending_recipients_to_send: []
             });
 
             setBusinessData(updated);
-            setCurrentCredits(7);
+            setCurrentCredits(21);
             setShowSuccessDialog(true);
 
             await base44.integrations.Core.SendEmail({
                 to: 'g504155003@gmail.com',
-                subject: `🎁 עסק חדש (חינמי ללא מיילים) ממתין לאישור: ${updated.name}`,
+                subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
                 body: `<div dir="rtl">
-                    <h3>עסק חדש במסלול חינמי ללא שליחת מיילים</h3>
+                    <h3>עסק חדש במסלול פרסום חינמי ל-3 חודשים</h3>
                     <p><strong>שם העסק:</strong> ${updated.name}</p>
                     <p><strong>בעל העסק:</strong> ${updated.created_by}</p>
-                    <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 7 נמענים וירטואליים ומוכן לאישור.</p>
+                    <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 21 נמענים וירטואליים (3 חודשי פרסום) ומוכן לאישור.</p>
                 </div>`,
                 from_name: 'מערכת פרסום המונים'
             }).catch(err => console.error('Failed to send admin notification:', err));
