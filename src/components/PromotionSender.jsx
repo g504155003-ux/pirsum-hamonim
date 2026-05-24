@@ -190,16 +190,22 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         }
     };
 
+    // סינון נמענים וירטואליים/אוטומטיים (כגון מסלול חינמי 3 חודשים) - מוצגים רק בלוח הניהול של המנהל
+    const isVirtualRecipient = (email) => {
+        if (!email || typeof email !== 'string') return false;
+        return email.includes('@system') || email.startsWith('free-virtual-');
+    };
+
     const getRecipientsHistory = () => {
-        return business?.recipients_history || [];
+        return (business?.recipients_history || []).filter(r => !isVirtualRecipient(r?.email));
     };
 
     const getPendingRecipients = () => {
-        return business?.pending_recipients_to_send || [];
+        return (business?.pending_recipients_to_send || []).filter(email => !isVirtualRecipient(email));
     };
 
     const getInvalidEmails = () => {
-        return business?.invalid_emails_history || [];
+        return (business?.invalid_emails_history || []).filter(email => !isVirtualRecipient(email));
     };
 
     const isEmailAlreadySaved = (email) => {
