@@ -129,6 +129,16 @@ Deno.serve(async (req) => {
   </sitemap>`;
             }
 
+            // דפי JoinUs לפי קטגוריה×עיר (אותן קומבינציות כמו taxonomy)
+            const joinusPageCount = Math.ceil(totalCombos / PAGE_SIZE);
+            for (let i = 0; i < joinusPageCount; i++) {
+                xml += `
+  <sitemap>
+    <loc>${funcBase}?type=joinus&amp;page=${i}</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>`;
+            }
+
             // דפי SEO של עסקים (BusinessSeoPage)
             const seoCount = await base44.asServiceRole.entities.BusinessSeoPage.list('-created_date', 1).then(r => r.length > 0 ? 1 : 0).catch(() => 0);
             if (seoCount > 0) {
@@ -221,6 +231,40 @@ Deno.serve(async (req) => {
                 // Use clean /c/:slug path (canonical) instead of query param
                 const loc = `${baseUrl}/c/${encodeURIComponent(slug)}`;
                 xml += urlEntry(loc, null, 'weekly', 0.6);
+            });
+            xml += `\n</urlset>`;
+            return new Response(xml, { headers: xmlHeaders() });
+        }
+
+        // ── JOINUS PAGES (קטגוריה×עיר) ────────────────────────────────
+        if (type === 'joinus') {
+            const PAGE_SIZE = 500;
+
+            const [categories, menuConfigData] = await Promise.all([
+                base44.asServiceRole.entities.Category.list(),
+                base44.asServiceRole.entities.MenuConfig.filter({ is_active: true }).catch(() => [])
+            ]);
+            const extraCats = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'category').map(i => i.name);
+            const extraCities = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'city').map(i => i.name);
+            const extraNeighborhoods = (Array.isArray(menuConfigData) ? menuConfigData : []).filter(i => i.type === 'neighborhood');
+            const catNames = [...new Set([...(Array.isArray(categories) ? categories : []).map(c => c.name), ...extraCats])].filter(Boolean);
+
+            const allLocations = buildAllLocations(extraCities, extraNeighborhoods);
+
+            const allCombos = [];
+            for (const cat of catNames) {
+                for (const loc of allLocations) {
+                    allCombos.push({ category: cat, city: loc });
+                }
+            }
+
+            const start = page * PAGE_SIZE;
+            const chunk = allCombos.slice(start, start + PAGE_SIZE);
+
+            let xml = urlsetOpen();
+            chunk.forEach(({ category, city }) => {
+                const loc = `${baseUrl}/JoinUs?category=${encodeURIComponent(category)}&amp;city=${encodeURIComponent(city)}`;
+                xml += urlEntry(loc, null, 'weekly', 0.7);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
