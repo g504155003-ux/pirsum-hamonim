@@ -5,9 +5,15 @@ import { format, addMonths, differenceInDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { Mail, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 
+// סינון נמענים וירטואליים/אוטומטיים (כגון מסלול חינמי 3 חודשים) - הם מוצגים רק בלוח הניהול של המנהל
+const isVirtualRecipient = (email) => {
+    if (!email || typeof email !== 'string') return false;
+    return email.includes('@system') || email.startsWith('free-virtual-');
+};
+
 export default function RecipientsHistory({ business }) {
-    const recipientsHistory = business?.recipients_history || [];
-    const pendingRecipients = business?.pending_recipients_to_send || [];
+    const recipientsHistory = (business?.recipients_history || []).filter(r => !isVirtualRecipient(r?.email));
+    const pendingRecipients = (business?.pending_recipients_to_send || []).filter(email => !isVirtualRecipient(email));
     
     const processedRecipients = useMemo(() => {
         const now = new Date();
