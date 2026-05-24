@@ -33,13 +33,22 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         navigate(createBusinessUrl(business.id, business.name));
     };
 
+    const isPremium = business.payment_plan === 'premium';
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             onClick={handleCardClick}
-            className="group bg-white rounded-2xl overflow-hidden border-2 border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 transition-all duration-300 flex flex-col h-full cursor-pointer"
+            className={`group rounded-2xl overflow-hidden border-2 transition-all duration-300 flex flex-col h-full cursor-pointer relative ${
+                isPremium
+                    ? 'bg-gradient-to-br from-amber-50 via-white to-violet-50 border-amber-400 hover:border-violet-500 shadow-lg shadow-amber-200/40 hover:shadow-2xl hover:shadow-violet-300/40 ring-1 ring-amber-200/60'
+                    : 'bg-white border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5'
+            }`}
         >
+            {isPremium && (
+                <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-transparent via-amber-100/20 to-violet-100/20" />
+            )}
             {/* Image Section */}
             <div className="relative h-48 overflow-hidden bg-slate-100">
                 {imageUrl ? (
