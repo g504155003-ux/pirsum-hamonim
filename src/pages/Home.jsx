@@ -254,13 +254,29 @@ export default function HomePage() {
                 });
                 break;
             case 'recommended':
-            default:
-                result = [...result].sort((a, b) => {
-                    const scoreA = ((a.payment_plan === 'premium' && a.payment_status === 'paid') ? (a.payment_months || 0) * 14 : 0) + (a.total_recipients_sent || 0);
-                    const scoreB = ((b.payment_plan === 'premium' && b.payment_status === 'paid') ? (b.payment_months || 0) * 14 : 0) + (b.total_recipients_sent || 0);
-                    return scoreB - scoreA;
+            default: {
+                // הפרדה בין עסקי פרמיום ששילמו לבין שאר העסקים
+                const isPremium = (b) => b.payment_plan === 'premium' && b.payment_status === 'paid';
+                const premiumBusinesses = result.filter(isPremium);
+                const otherBusinesses = result.filter(b => !isPremium(b));
+
+                // ערבוב יציב לעסקי פרמיום - הסדר מתחלף כל שעה
+                const hourSeed = Math.floor(Date.now() / (1000 * 60 * 60));
+                const shuffledPremium = [...premiumBusinesses].sort((a, b) => {
+                    // hash יציב מהשילוב של ה-id וה-seed השעתי
+                    const hashA = (a.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), hourSeed);
+                    const hashB = (b.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), hourSeed);
+                    return (hashA % 1000) - (hashB % 1000);
                 });
+
+                // שאר העסקים מסודרים לפי דירוג רגיל
+                const sortedOthers = [...otherBusinesses].sort((a, b) => 
+                    (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)
+                );
+
+                result = [...shuffledPremium, ...sortedOthers];
                 break;
+            }
         }
 
         return result;
