@@ -25,7 +25,7 @@ import HelpRequestDialog from './HelpRequestDialog';
 
 const MINIMUM_RECIPIENTS = 7;
 
-export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, initialStep = null }) {
+export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, freeWithoutEmailsEnabled = false, initialStep = null }) {
     const [step, setStep] = useState(initialStep || (existingDraft ? 3 : 1));
     const [businessData, setBusinessData] = useState(existingDraft || null);
     const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +36,52 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [couponApplied, setCouponApplied] = useState(false);
     const [isSendingVerification, setIsSendingVerification] = useState(false);
     const [verificationSentTo, setVerificationSentTo] = useState('');
+    const [isSubmittingFreePlan, setIsSubmittingFreePlan] = useState(false);
     const pollingIntervalRef = useRef(null);
+
+    // הגשת מסלול חינמי ללא שליחת מיילים - מסמן את העסק כאילו נשלחו 7 מיילים וירטואליים
+    const handleFreeNoEmailsSubmit = async () => {
+        if (!businessData?.id) return;
+        setIsSubmittingFreePlan(true);
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = today.substring(0, 7);
+            const virtualRecipients = Array.from({ length: 7 }, (_, i) => ({
+                email: `free-virtual-${Date.now()}-${i}@system`,
+                sent_date: today,
+                month: currentMonth,
+                type: 'promotion'
+            }));
+
+            const updated = await base44.entities.Business.update(businessData.id, {
+                current_month_recipients_count: 7,
+                total_recipients_sent: 7,
+                recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
+                pending_recipients_to_send: []
+            });
+
+            setBusinessData(updated);
+            setCurrentCredits(7);
+            setShowSuccessDialog(true);
+
+            await base44.integrations.Core.SendEmail({
+                to: 'g504155003@gmail.com',
+                subject: `🎁 עסק חדש (חינמי ללא מיילים) ממתין לאישור: ${updated.name}`,
+                body: `<div dir="rtl">
+                    <h3>עסק חדש במסלול חינמי ללא שליחת מיילים</h3>
+                    <p><strong>שם העסק:</strong> ${updated.name}</p>
+                    <p><strong>בעל העסק:</strong> ${updated.created_by}</p>
+                    <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 7 נמענים וירטואליים ומוכן לאישור.</p>
+                </div>`,
+                from_name: 'מערכת פרסום המונים'
+            }).catch(err => console.error('Failed to send admin notification:', err));
+        } catch (err) {
+            console.error('Failed to submit free plan:', err);
+            setError('שגיאה בהגשת העסק לאישור. אנא נסה שוב.');
+        } finally {
+            setIsSubmittingFreePlan(false);
+        }
+    };
 
     // Polling אוטומטי — בודק כל 3 שניות אם המייל אומת
     useEffect(() => {
@@ -571,19 +616,31 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         {step === 2 && (
                             <PlanSelectionStep
                                 paymentEnabled={paymentEnabled}
+                                freeWithoutEmails={freeWithoutEmailsEnabled}
                                 onSelectPlan={(plan) => {
                                     if (plan === 'community') {
-                                        setStep(3);
+                                        if (freeWithoutEmailsEnabled) {
+                                            handleFreeNoEmailsSubmit();
+                                        } else {
+                                            setStep(3);
+                                            window.scrollTo(0, 0);
+                                        }
                                     } else if (plan === 'premium') {
                                         setStep(4);
+                                        window.scrollTo(0, 0);
                                     }
-                                    window.scrollTo(0, 0);
                                 }}
                                 onBack={() => {
                                     setStep(1);
                                     window.scrollTo(0, 0);
                                 }}
                             />
+                        )}
+                        {isSubmittingFreePlan && (
+                            <div className="flex flex-col justify-center items-center h-60">
+                                <Loader2 className="h-12 w-12 animate-spin text-teal-600" />
+                                <p className="mt-4 text-lg font-semibold text-slate-700">שולח את העסק לאישור...</p>
+                            </div>
                         )}
                         {step === 4 && businessData && (
                             <div>

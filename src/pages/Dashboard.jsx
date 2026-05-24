@@ -163,10 +163,20 @@ export default function Dashboard() {
         },
         refetchOnWindowFocus: true
     });
+
+    const { data: freeWithoutEmailsSetting } = useQuery({
+        queryKey: ['systemSettings', 'enable_free_without_emails'],
+        queryFn: async () => {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' });
+            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
+        },
+        refetchOnWindowFocus: true
+    });
     
     const aiOnboardingEnabled = aiSettings?.is_enabled !== false;
     const gmailForPromotionEnabled = gmailSetting?.is_enabled === true;
     const paymentEnabled = paymentSettings?.is_enabled === true;
+    const freeWithoutEmailsEnabled = freeWithoutEmailsSetting?.is_enabled === true;
 
     const isLoading = isUserLoading || (!!user && isBusinessesLoading);
     const error = userError ? 'authentication_required' : '';
@@ -452,6 +462,7 @@ export default function Dashboard() {
                             onSave={handleBusinessSaved} 
                             onCancel={() => setShowNewBusinessWizard(false)}
                             paymentEnabled={paymentEnabled}
+                            freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                             initialStep={initialWizardStep}
                         />
                     </Suspense>

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Check, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false }) {
+export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
 
     useEffect(() => {
@@ -44,40 +44,68 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         <div className="bg-teal-100 p-2 rounded-lg">
                             <Mail className="w-5 h-5 text-teal-600" />
                         </div>
-                        <h3 className="text-lg font-black text-teal-900">מסלול קהילתי - בחינם</h3>
+                        <h3 className="text-lg font-black text-teal-900">
+                            {freeWithoutEmails ? 'פרסום חינמי - 3 חודשים' : 'מסלול קהילתי - בחינם'}
+                        </h3>
                     </div>
 
-                    <p className="text-sm text-slate-600 mb-3 leading-relaxed">
-                        הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. כל חודש נדרשת לשלוח לפחות 7 מיילים.
-                    </p>
+                    {freeWithoutEmails ? (
+                        <>
+                            <p className="text-sm text-slate-600 mb-4 leading-relaxed">
+                                פרסום העסק שלך באתר למשך 3 חודשים, ללא עלות. לאחר אישור המנהל העסק יעלה לאוויר.
+                            </p>
 
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-                        <p className="text-xs font-bold text-amber-800 mb-1">🎁 200 העסקים הראשונים</p>
-                        <p className="text-xs text-amber-700">
-                            ההצטרפות חינם למשך <strong>2 חודשים</strong> — ללא התחייבות להמשיך!
-                        </p>
-                    </div>
-
-                    <div className="space-y-2 mb-5">
-                        {['שליחת לפחות 7 מיילים בחודש', 'המיילים נשלחים דרך מערכת האתר', 'תצוגה מקדימה לפני שליחה'].map(f => (
-                            <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
-                                <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
-                                <span>{f}</span>
+                            <div className="space-y-2 mb-5">
+                                {['3 חודשי פרסום מלאים', 'אישור מנהל מהיר', 'אפשר לקדם את העסק בשליחת מיילים'].map(f => (
+                                    <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
+                                        <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                                        <span>{f}</span>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
 
-                    <div className="border-t border-teal-100 pt-4 mb-5">
-                        <div className="flex items-baseline gap-1 mb-1">
-                            <span className="text-2xl font-black text-teal-700">חינם</span>
-                            <span className="text-teal-600 text-sm">לחודשיים הראשונים</span>
-                        </div>
-                        <div className="text-sm text-slate-500">
-                            לאחר מכן: <strong className="text-slate-700">9.90 ₪/לחודש</strong>{' '}
-                            <strong className="text-slate-700">בתשלום שנתי</strong>
-                            <span className="line-through text-slate-300 mr-1">במקום 385 ₪</span>
-                        </div>
-                    </div>
+                            <div className="border-t border-teal-100 pt-4 mb-5">
+                                <div className="flex items-baseline gap-1">
+                                    <span className="text-2xl font-black text-teal-700">חינם</span>
+                                    <span className="text-teal-600 text-sm">ל-3 חודשים</span>
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-sm text-slate-600 mb-3 leading-relaxed">
+                                הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. כל חודש נדרשת לשלוח לפחות 7 מיילים.
+                            </p>
+
+                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
+                                <p className="text-xs font-bold text-amber-800 mb-1">🎁 200 העסקים הראשונים</p>
+                                <p className="text-xs text-amber-700">
+                                    ההצטרפות חינם למשך <strong>2 חודשים</strong> — ללא התחייבות להמשיך!
+                                </p>
+                            </div>
+
+                            <div className="space-y-2 mb-5">
+                                {['שליחת לפחות 7 מיילים בחודש', 'המיילים נשלחים דרך מערכת האתר', 'תצוגה מקדימה לפני שליחה'].map(f => (
+                                    <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
+                                        <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                                        <span>{f}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="border-t border-teal-100 pt-4 mb-5">
+                                <div className="flex items-baseline gap-1 mb-1">
+                                    <span className="text-2xl font-black text-teal-700">חינם</span>
+                                    <span className="text-teal-600 text-sm">לחודשיים הראשונים</span>
+                                </div>
+                                <div className="text-sm text-slate-500">
+                                    לאחר מכן: <strong className="text-slate-700">9.90 ₪/לחודש</strong>{' '}
+                                    <strong className="text-slate-700">בתשלום שנתי</strong>
+                                    <span className="line-through text-slate-300 mr-1">במקום 385 ₪</span>
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     <Button
                         onClick={() => onSelectPlan('community')}
