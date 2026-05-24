@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { CheckCircle, Star, ChevronLeft, ArrowLeft } from 'lucide-react';
+import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
 
 const BENEFITS = [
     { icon: '🎯', title: 'חשיפה ממוקדת', text: 'הגע לקהל החרדי שמחפש בדיוק את השירות שלך' },
@@ -24,21 +25,59 @@ export default function JoinUs() {
 
     useEffect(() => {
         const title = categoryParam && cityParam
-            ? `הצטרף אלינו - ${categoryParam} ב${cityParam} | פרסום המונים`
-            : 'הצטרף אלינו | פרסום המונים - פרסם את העסק שלך';
+            ? `פרסום עסקי ${categoryParam} ב${cityParam} | הצטרפו ל"פרסום המונים"`
+            : categoryParam
+                ? `פרסום עסקי ${categoryParam} | הצטרפו ל"פרסום המונים"`
+                : 'הצטרף אלינו | פרסום המונים - פרסם את העסק שלך';
         document.title = title;
 
-        const desc = categoryParam
-            ? `פרסם את העסק שלך בתחום ${categoryParam}${cityParam ? ` ב${cityParam}` : ''} ב-19 ₪ לחודש בלבד. 200 הראשונים - 2 חודשים חינם!`
-            : 'פרסם את העסק שלך בפלטפורמה המובילה לקהילה החרדית. 200 הראשונים מקבלים 2 חודשים חינם!';
-        let meta = document.querySelector('meta[name="description"]');
-        if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
-        meta.content = desc;
+        const desc = categoryParam && cityParam
+            ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב${cityParam} ב-₪19 לחודש בלבד. חשיפה לקהילה החרדית באזור ${cityParam}. 200 הראשונים - 2 חודשים חינם!`
+            : categoryParam
+                ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב-₪19 לחודש בלבד. 200 הראשונים - 2 חודשים חינם!`
+                : 'פרסם את העסק שלך בפלטפורמה המובילה לקהילה החרדית. 200 הראשונים מקבלים 2 חודשים חינם!';
+
+        const setMeta = (name, content) => {
+            let tag = document.querySelector(`meta[name="${name}"]`);
+            if (!tag) { tag = document.createElement('meta'); tag.name = name; document.head.appendChild(tag); }
+            tag.content = content;
+        };
+        const setOg = (prop, content) => {
+            let tag = document.querySelector(`meta[property="${prop}"]`);
+            if (!tag) { tag = document.createElement('meta'); tag.setAttribute('property', prop); document.head.appendChild(tag); }
+            tag.content = content;
+        };
+        const setLink = (rel, href) => {
+            let tag = document.querySelector(`link[rel="${rel}"]`);
+            if (!tag) { tag = document.createElement('link'); tag.rel = rel; document.head.appendChild(tag); }
+            tag.href = href;
+        };
+
+        setMeta('description', desc);
+        if (categoryParam || cityParam) {
+            const keywords = [
+                categoryParam && `פרסום ${categoryParam}`,
+                cityParam && `עסקים ב${cityParam}`,
+                categoryParam && cityParam && `${categoryParam} ב${cityParam}`,
+                'פרסום עסקים', 'קהילה חרדית', 'פרסום המונים'
+            ].filter(Boolean).join(', ');
+            setMeta('keywords', keywords);
+        }
+        setOg('og:title', title);
+        setOg('og:description', desc);
+        setOg('og:type', 'website');
+
+        // Canonical ייחודי לכל שילוב קטגוריה×עיר
+        const canonicalParams = new URLSearchParams();
+        if (categoryParam) canonicalParams.set('category', categoryParam);
+        if (cityParam) canonicalParams.set('city', cityParam);
+        const canonicalUrl = `https://pirsum-hamonim.com/JoinUs${canonicalParams.toString() ? '?' + canonicalParams.toString() : ''}`;
+        setLink('canonical', canonicalUrl);
 
         base44.entities.Business.filter({ is_active: true })
             .then(businesses => setStats({ businesses: businesses.length, categories: new Set(businesses.flatMap(b => b.categories || [])).size }))
             .catch(() => {});
-    }, []);
+    }, [categoryParam, cityParam]);
 
     return (
         <div className="min-h-screen bg-slate-50" dir="rtl">
@@ -71,10 +110,18 @@ export default function JoinUs() {
 
                     <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
                         {categoryParam && cityParam
-                            ? <><span>פרסם את העסק שלך</span><br /><span className="text-teal-400">{categoryParam} ב{cityParam}</span></>
-                            : <><span>הצטרף לפלטפורמה</span><br /><span className="text-teal-400">המובילה לקהילה</span></>
+                            ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span> <span className="text-white">ב{cityParam}</span></>
+                            : categoryParam
+                                ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span></>
+                                : <><span>הצטרף לפלטפורמה</span><br /><span className="text-teal-400">המובילה לקהילה</span></>
                         }
                     </h1>
+                    {categoryParam && cityParam && (
+                        <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white text-sm mb-6">
+                            <MapPin className="w-4 h-4 text-teal-300" />
+                            <span>פרסום ממוקד לתושבי {cityParam}</span>
+                        </div>
+                    )}
                     <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-8">
                         {stats.businesses > 0
                             ? `הצטרף ל-${stats.businesses}+ עסקים שכבר מפרסמים ומגיעים לאלפי לקוחות חרדיים בכל חודש`
@@ -108,6 +155,13 @@ export default function JoinUs() {
                     </div>
                 </div>
             </div>
+
+            {/* תוכן SEO ייחודי לקטגוריה×עיר */}
+            {categoryParam && cityParam && (
+                <div className="py-12 bg-slate-50">
+                    <JoinUsSeoContent category={categoryParam} city={cityParam} />
+                </div>
+            )}
 
             <div className="container mx-auto px-4 max-w-5xl py-16 space-y-16">
 
