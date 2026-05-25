@@ -42,6 +42,15 @@ export function getBusinessDaysRemaining(business) {
 }
 
 /**
+ * מחזיר את כתובת המייל הנכונה של בעל העסק לצורך התראות וסליחת מיילים אוטומטיים.
+ * עדיפות ל-owner_email (הוזן ידנית ע"י המנהל בעת יצירת העסק), עם נפילה ל-created_by (יוצר העסק במערכת).
+ */
+export function getBusinessOwnerEmail(business) {
+    if (!business) return null;
+    return business.owner_email || business.created_by || null;
+}
+
+/**
  * האם המנוי עדיין פעיל (לסינון בעמוד הבית).
  */
 export function isBusinessSubscriptionActive(business) {

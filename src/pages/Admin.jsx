@@ -45,7 +45,7 @@ import { motion } from 'framer-motion';
 import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { createPageUrl } from '@/utils';
-import { getBusinessMonthEnd, getBusinessDaysRemaining } from '@/lib/businessSubscriptionUtils';
+import { getBusinessMonthEnd, getBusinessDaysRemaining, getBusinessOwnerEmail } from '@/lib/businessSubscriptionUtils';
 
 // שומר רשומת AdminEmail לאחר שליחה מוצלחת
 async function saveAdminEmail(business, emailType, subject, resendEmailId) {
@@ -53,7 +53,7 @@ async function saveAdminEmail(business, emailType, subject, resendEmailId) {
         await base44.entities.AdminEmail.create({
             business_id: business.id,
             business_name: business.name,
-            to_email: business.created_by,
+            to_email: getBusinessOwnerEmail(business),
             subject,
             email_type: emailType,
             resend_email_id: resendEmailId || null,
@@ -909,7 +909,7 @@ export default function AdminPage() {
                 const expiryStr = expiryDate.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
 
                 await sendEmailViaResend({
-                    to: businessToApprove.created_by,
+                    to: getBusinessOwnerEmail(businessToApprove),
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
                     html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
@@ -969,7 +969,7 @@ export default function AdminPage() {
             await base44.entities.Business.update(businessId, { ...pendingChangesObj, has_pending_changes: false, pending_changes: null });
 
             await sendEmailViaResend({
-                to: business.created_by,
+                to: getBusinessOwnerEmail(business),
                 subject: `✅ השינויים לעסק "${business.name}" אושרו!`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                     <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
@@ -1263,7 +1263,7 @@ export default function AdminPage() {
             const daysRemaining = getBusinessDaysRemaining(business) ?? 0;
             const viewCount = business.view_count || 0;
             const w1Res = await sendEmailViaResend({
-                to: business.created_by,
+                to: getBusinessOwnerEmail(business),
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
                     <h2 style="color: #f59e0b;">⏰ תזכורת: נשארו ${daysRemaining} ימים בלבד!</h2>
@@ -1305,7 +1305,7 @@ export default function AdminPage() {
         try {
             const viewCount = business.view_count || 0;
             const w2Res = await sendEmailViaResend({
-                to: business.created_by,
+                to: getBusinessOwnerEmail(business),
                 subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
                     <h2 style="color: #dc2626;">🛑 הפרסום של "${business.name}" הסתיים</h2>
@@ -1432,7 +1432,7 @@ export default function AdminPage() {
 
         try {
             const inquiryRes = await sendEmailViaResend({
-                to: business.created_by,
+                to: getBusinessOwnerEmail(business),
                 subject,
                 html,
                 from_name: 'צוות פרסום המונים - שירות לקוחות',
@@ -1485,7 +1485,7 @@ export default function AdminPage() {
         
         try {
             const pushRes = await sendEmailViaResend({
-                to: business.created_by, subject, html: body,
+                to: getBusinessOwnerEmail(business), subject, html: body,
                 from_name: 'צוות פרסום המונים - דחוף',
                 reply_to: 'info@pirsum-hamonim.com'
             });
@@ -1911,7 +1911,11 @@ export default function AdminPage() {
                         <DialogDescription>מלא את כל פרטי העסק והזן את כתובת המייל של בעל העסק</DialogDescription>
                     </DialogHeader>
                     <div className="mt-4">
-                        <AdminAddBusinessForm onSave={handleAddBusinessSave} onCancel={() => setShowAddBusinessDialog(false)} />
+                        <AdminAddBusinessForm 
+                            onSave={handleAddBusinessSave} 
+                            onCancel={() => setShowAddBusinessDialog(false)}
+                            freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
+                        />
                     </div>
                 </DialogContent>
             </Dialog>

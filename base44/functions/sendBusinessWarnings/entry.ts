@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
                 // התראה: נשארו 3 ימים או פחות (אבל העסק עדיין פעיל)
                 if (daysRemaining > 0 && daysRemaining <= 3 && business.last_warning_type !== '3_days_left') {
                     const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
-                        to: business.created_by,
+                        to: business.owner_email || business.created_by,
                         subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
                         html: `
                             <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
                 // התראה: העסק פג תוקפו (רק כשהימים שליליים - כלומר עבר התאריך)
                 if (daysRemaining < 0 && business.last_warning_type !== 'expired') {
                     const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
-                        to: business.created_by,
+                        to: business.owner_email || business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
                         html: `
                             <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">

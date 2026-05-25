@@ -18,8 +18,8 @@ export default function AdminMessageForm({ business, onSent }) {
         setIsLoading(true);
         setStatus({ type: '', message: '' });
 
-        // תמיד שולחים למייל שאיתו בעל העסק פתח חשבון
-        const recipientEmail = business.created_by;
+        // עדיפות ל-owner_email (שהוזן ידנית בעת יצירת העסק), עם נפילה ל-created_by
+        const recipientEmail = business.owner_email || business.created_by;
 
         console.log('=== Admin sending email ===');
         console.log('Sending email to (created_by):', recipientEmail);

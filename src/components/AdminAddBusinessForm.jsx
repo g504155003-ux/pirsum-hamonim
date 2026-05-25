@@ -24,7 +24,7 @@ import { createPageUrl } from '@/utils';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
-export default function AdminAddBusinessForm({ onSave, onCancel }) {
+export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmailsEnabled = false }) {
     const [formData, setFormData] = useState({
         business_owner_email: '',
         name: '',
@@ -290,6 +290,19 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
             .map(r => r.email.trim())
             .filter(email => email !== '');
         
+        // אם מצב "פרסום חינמי ללא שליחת מיילים" דלוק - יוצרים את העסק עם 7 נמענים וירטואליים
+        // כדי שיהיה זכאי לאישור כעסק קהילתי (כמו פרסום עצמאי במצב זה)
+        const today = new Date().toISOString().split('T')[0];
+        const currentMonth = today.substring(0, 7);
+        const virtualRecipients = freeWithoutEmailsEnabled 
+            ? Array.from({ length: 7 }, (_, i) => ({
+                email: `free-virtual-${Date.now()}-${i}@system`,
+                sent_date: today,
+                month: currentMonth,
+                type: 'promotion'
+            }))
+            : [];
+        
         const newBusinessData = {
             name: formData.name,
             description: formData.description,
@@ -304,9 +317,9 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
             accept_contact_from_website: formData.accept_contact_from_website,
             owner_email: formData.business_owner_email,
             is_active: false,
-            current_month_recipients_count: 0,
-            total_recipients_sent: 0,
-            recipients_history: [],
+            current_month_recipients_count: freeWithoutEmailsEnabled ? 7 : 0,
+            total_recipients_sent: freeWithoutEmailsEnabled ? 7 : 0,
+            recipients_history: virtualRecipients,
             pending_recipients_to_send: validRecipients,
             has_pending_changes: false,
             pending_changes: null
