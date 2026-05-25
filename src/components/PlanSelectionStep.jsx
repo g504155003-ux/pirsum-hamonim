@@ -63,7 +63,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                         <span>{f}</span>
                                     </div>
                                 ))}
-                                {['ללא מיקום מועדף בתוצאות החיפוש - חשיפה נמוכה יותר ללקוחות', 'ללא הבלטת כרטיס העסק בעמוד הבית'].map(f => (
+                                {['ללא מיקום מועדף בעמוד הבית - חשיפה נמוכה יותר ללקוחות', 'ללא הבלטת כרטיס העסק בעמוד הבית'].map(f => (
                                     <div key={f} className="flex items-center gap-2 text-sm text-slate-500">
                                         <X className="w-4 h-4 text-red-400 flex-shrink-0" />
                                         <span>{f}</span>
