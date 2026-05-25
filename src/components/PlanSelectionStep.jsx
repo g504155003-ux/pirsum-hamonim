@@ -132,7 +132,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         {paymentEnabled ? (
                             <span className="bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                                <CreditCard className="w-3 h-3" /> תשלום מאובטח
+                                <CreditCard className="w-3 h-3" />פרימיום מורחב
                             </span>
                         ) : (
                             <span className="bg-slate-600 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
