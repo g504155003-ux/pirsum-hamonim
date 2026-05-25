@@ -7,6 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
+import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { extractShortIdFromSlug } from '@/components/business/businessSlug';
 import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
@@ -74,5 +75,10 @@ export default function BusinessClean() {
         );
     }
 
-    return <BusinessDetails business={business} onBack={() => navigate(-1)} />;
+    return (
+        <>
+            <BusinessDetails business={business} onBack={() => navigate(-1)} />
+            <BusinessSeoLinks businessId={business.id} />
+        </>
+    );
 }

@@ -67,6 +67,16 @@ export default function Layout({ children }) {
             setMeta('og:locale', 'he_IL', true);
             setMeta('og:site_name', 'פרסום המונים', true);
             setLink('canonical', 'https://pirsum-hamonim.com' + window.location.pathname);
+
+            // קישור ל-sitemap המלא (אינדקס שמכיל את כל דפי ה-SEO ההיררכיים)
+            let sitemapLink = document.querySelector('link[rel="sitemap"]');
+            if (!sitemapLink) {
+                sitemapLink = document.createElement('link');
+                sitemapLink.rel = 'sitemap';
+                sitemapLink.type = 'application/xml';
+                document.head.appendChild(sitemapLink);
+            }
+            sitemapLink.href = 'https://pirsum-hamonim.com/api/functions/sitemap';
         }
     }, [location.pathname]);
 

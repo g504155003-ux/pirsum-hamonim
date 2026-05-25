@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
 import SeoLocalContent from '@/components/business/SeoLocalContent';
+import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 function decodeSlugPart(slug) {
@@ -131,6 +132,11 @@ export default function BusinessSeoPage() {
                 business={business.business}
                 category={seoCategory}
                 city={seoCity}
+            />
+            {/* קישורים פנימיים לדפי SEO אחרים של אותו עסק - מאפשר crawling */}
+            <BusinessSeoLinks
+                businessId={business.business.id}
+                currentSlug={`${businessSlug}/${categorySlug}/${citySlug}`}
             />
         </>
     );
