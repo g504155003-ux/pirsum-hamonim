@@ -165,7 +165,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     </p>
 
                     <div className="space-y-2 mb-6">
-                        {['ללא צורך בשליחת מיילים', 'תשלום חד-פעמי לתקופה', 'פרסום ישיר ופשוט'].map(f => (
+                        {['שנת פרסום מורחב', 'תשלום חד-פעמי לתקופה', 'פרסום ישיר ופשוט'].map(f => (
                             <div key={f} className={`flex items-center gap-2 text-sm ${paymentEnabled ? 'text-purple-800' : 'text-slate-500'}`}>
                                 <Check className={`w-4 h-4 flex-shrink-0 ${paymentEnabled ? 'text-purple-500' : 'text-slate-400'}`} />
                                 <span>{f}</span>
