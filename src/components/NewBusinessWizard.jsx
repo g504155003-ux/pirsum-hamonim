@@ -26,7 +26,10 @@ import HelpRequestDialog from './HelpRequestDialog';
 const MINIMUM_RECIPIENTS = 7;
 
 export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, freeWithoutEmailsEnabled = false, initialStep = null }) {
-    const [step, setStep] = useState(initialStep || (existingDraft ? 3 : 1));
+    // כשמצב "פרסום חינמי ללא שליחת מיילים" דלוק - מדלגים על שלב 3 (שליחת מיילים)
+    // וטיוטה קיימת תיפתח ישירות בשלב 2 (בחירת מסלול)
+    const defaultStepForDraft = freeWithoutEmailsEnabled ? 2 : 3;
+    const [step, setStep] = useState(initialStep || (existingDraft ? defaultStepForDraft : 1));
     const [businessData, setBusinessData] = useState(existingDraft || null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
