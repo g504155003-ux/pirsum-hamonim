@@ -165,6 +165,7 @@ Deno.serve(async (req) => {
         if (type === 'static') {
             const staticPages = [
                 { path: '/', priority: 1.0, changefreq: 'daily' },
+                { path: '/SiteIndex', priority: 0.9, changefreq: 'daily' },
                 { path: '/About', priority: 0.8, changefreq: 'monthly' },
                 { path: '/Contact', priority: 0.7, changefreq: 'monthly' },
                 { path: '/FAQ', priority: 0.6, changefreq: 'monthly' },

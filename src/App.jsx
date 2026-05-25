@@ -6,6 +6,7 @@ import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import AllReviews from './pages/AllReviews';
+import SiteIndex from './pages/SiteIndex';
 import BusinessSeoPage from './pages/BusinessSeoPage';
 import BusinessClean from './pages/BusinessClean';
 import CategoryCity from './pages/CategoryCity';
@@ -72,6 +73,7 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/AllReviews" element={<LayoutWrapper currentPageName="AllReviews"><AllReviews /></LayoutWrapper>} />
+      <Route path="/SiteIndex" element={<LayoutWrapper currentPageName="SiteIndex"><SiteIndex /></LayoutWrapper>} />
       <Route path="/b/:slug" element={<LayoutWrapper currentPageName="Business"><BusinessClean /></LayoutWrapper>} />
       <Route path="/c/:slug" element={<LayoutWrapper currentPageName="CategoryCity"><CategoryCity /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
