@@ -388,20 +388,22 @@ export default function Dashboard() {
                                 <p className="text-orange-800 mb-2 font-medium text-lg">
                                     {draftBusiness.name || 'עסק חדש'}
                                 </p>
-                                <div className="flex items-center gap-2">
-                                    <div className="h-2 w-32 bg-orange-200 rounded-full overflow-hidden">
-                                        <div 
-                                            className="h-full bg-orange-500 rounded-full" 
-                                            style={{ width: `${Math.min(((draftBusiness.current_month_recipients_count || 0) / 7) * 100, 100)}%` }}
-                                        ></div>
+                                {!freeWithoutEmailsEnabled && (
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-2 w-32 bg-orange-200 rounded-full overflow-hidden">
+                                            <div 
+                                                className="h-full bg-orange-500 rounded-full" 
+                                                style={{ width: `${Math.min(((draftBusiness.current_month_recipients_count || 0) / 7) * 100, 100)}%` }}
+                                            ></div>
+                                        </div>
+                                        <p className="text-sm text-orange-700 font-medium">
+                                            {draftBusiness.current_month_recipients_count >= 7 
+                                                ? `ממתין לאישור (${draftBusiness.current_month_recipients_count} נקודות)`
+                                                : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7`
+                                            }
+                                        </p>
                                     </div>
-                                    <p className="text-sm text-orange-700 font-medium">
-                                        {draftBusiness.current_month_recipients_count >= 7 
-                                            ? `ממתין לאישור (${draftBusiness.current_month_recipients_count} נקודות)`
-                                            : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7`
-                                        }
-                                    </p>
-                                </div>
+                                )}
                             </div>
                             <div className="flex items-center gap-3">
                                 <Button 
