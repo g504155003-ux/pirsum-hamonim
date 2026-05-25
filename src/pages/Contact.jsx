@@ -4,9 +4,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Loader2, Mail, Send, CheckCircle2, ArrowRight, MapPin, Phone } from 'lucide-react';
+import { Loader2, Mail, Send, CheckCircle2, ArrowRight, MapPin, Phone, MessageCircle } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { motion } from 'framer-motion';
+
+const WHATSAPP_NUMBER = '972535220700';
+const WHATSAPP_DISPLAY = '053-522-0700';
 
 export default function ContactPage() {
     const navigate = useNavigate();
@@ -99,6 +102,27 @@ export default function ContactPage() {
                                         <p className="text-slate-500">info@pirsum-hamonim.com</p>
                                     </div>
                                 </div>
+
+                                <a 
+                                    href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-start gap-4 p-6 bg-white rounded-2xl border-2 border-[#25D366]/30 hover:border-[#25D366] shadow-sm hover:shadow-md transition-all group"
+                                >
+                                    <div className="bg-[#25D366]/10 p-3 rounded-xl group-hover:bg-[#25D366]/20 transition-colors">
+                                        <MessageCircle className="w-6 h-6 text-[#25D366]" fill="#25D366" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="font-bold text-slate-900 mb-1 flex items-center gap-2">
+                                            וואטסאפ
+                                            <span className="bg-[#25D366] text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                                                לחץ לפתיחת צ'אט
+                                            </span>
+                                        </h3>
+                                        <p className="text-slate-700 font-semibold text-lg" dir="ltr">{WHATSAPP_DISPLAY}</p>
+                                        <p className="text-sm text-slate-500 mt-1">מענה מהיר בשעות הפעילות</p>
+                                    </div>
+                                </a>
 
                             </div>
                         </motion.div>

@@ -11,8 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, PhoneCall, CheckCircle } from 'lucide-react';
+import { Loader2, PhoneCall, CheckCircle, MessageCircle } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+
+const WHATSAPP_NUMBER = '972535220700';
+const WHATSAPP_HELP_MESSAGE = 'אני מנסה להירשם אני צריך עזרה';
 
 const TIME_SLOTS = [
     { value: '9-12', label: '09:00 - 12:00 בבוקר' },
@@ -132,6 +135,23 @@ export default function HelpRequestDialog({ open, onOpenChange, user }) {
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+                        {/* כפתור וואטסאפ - אפשרות מהירה */}
+                        <a
+                            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_HELP_MESSAGE)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold py-3 px-4 rounded-lg shadow-sm transition-colors"
+                        >
+                            <MessageCircle className="w-5 h-5" fill="white" />
+                            פתיחת צ'אט מהיר בוואטסאפ
+                        </a>
+                        
+                        <div className="relative flex items-center py-1">
+                            <div className="flex-grow border-t border-slate-200"></div>
+                            <span className="flex-shrink mx-3 text-xs text-slate-400 font-medium">או השאר פרטים לחזרה טלפונית</span>
+                            <div className="flex-grow border-t border-slate-200"></div>
+                        </div>
+
                         <div>
                             <Label htmlFor="help-phone" className="text-sm font-semibold">
                                 מספר טלפון <span className="text-red-500">*</span>

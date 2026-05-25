@@ -731,6 +731,7 @@ export default function AdminPage() {
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);
+    const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -771,6 +772,9 @@ export default function AdminPage() {
 
             const freeWithoutEmailsSettings = await base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' }).catch(() => []);
             setFreeWithoutEmailsEnabled(freeWithoutEmailsSettings?.[0]?.is_enabled === true);
+
+            const whatsappSettings = await base44.entities.SystemSetting.filter({ key: 'whatsapp_floating_enabled' }).catch(() => []);
+            setWhatsappFloatingEnabled(whatsappSettings?.[0]?.is_enabled === true);
             
             const businessesArray = Array.isArray(allBusinesses) ? allBusinesses : [];
             const invitesArray = Array.isArray(allInvites) ? allInvites : [];
@@ -1135,6 +1139,21 @@ export default function AdminPage() {
             setFreeWithoutEmailsEnabled(checked);
         } catch (error) {
             console.error("Failed to update free without emails setting:", error);
+            alert("שגיאה בעדכון הגדרות מערכת.");
+        }
+    };
+
+    const handleToggleWhatsappFloating = async (checked) => {
+        try {
+            const settings = await base44.entities.SystemSetting.filter({ key: 'whatsapp_floating_enabled' });
+            if (settings && settings.length > 0) {
+                await base44.entities.SystemSetting.update(settings[0].id, { is_enabled: checked });
+            } else {
+                await base44.entities.SystemSetting.create({ key: 'whatsapp_floating_enabled', is_enabled: checked });
+            }
+            setWhatsappFloatingEnabled(checked);
+        } catch (error) {
+            console.error("Failed to update WhatsApp floating setting:", error);
             alert("שגיאה בעדכון הגדרות מערכת.");
         }
     };
@@ -1598,6 +1617,21 @@ export default function AdminPage() {
                                     checked={hideBusinessCounts}
                                     onCheckedChange={handleToggleHideBusinessCounts}
                                     className="data-[state=checked]:bg-amber-600"
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-[#25D366]/10 rounded-xl border-2 border-[#25D366]/30">
+                                <div>
+                                    <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                                        💬 הצג כפתור צף לוואטסאפ בכל האתר
+                                    </h3>
+                                    <p className="text-sm text-slate-700">כאשר מופעל, יוצג כפתור וואטסאפ צף ירוק בפינה הימנית-תחתונה של כל עמודי האתר (מלבד עמוד "צור קשר" שבו ממילא קיים כפתור ייעודי).</p>
+                                    <p className="text-xs text-slate-500 mt-1">המספר: 053-522-0700</p>
+                                </div>
+                                <Switch
+                                    checked={whatsappFloatingEnabled}
+                                    onCheckedChange={handleToggleWhatsappFloating}
+                                    className="data-[state=checked]:bg-[#25D366]"
                                 />
                             </div>
 

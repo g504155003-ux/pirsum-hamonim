@@ -15,6 +15,7 @@ import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
 import CookieBanner from "@/components/layout/CookieBanner";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
 import {
   Popover,
   PopoverContent,
@@ -441,6 +442,7 @@ export default function Layout({ children }) {
             
             <BusinessOwnerWelcomeModal user={user} />
             <CookieBanner />
+            <WhatsAppFloatingButton />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
