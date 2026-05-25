@@ -3,6 +3,17 @@ module.exports = {
     darkMode: ["class"],
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
+  	container: {
+  		center: true,
+  		padding: '1rem',
+  		screens: {
+  			sm: '100%',
+  			md: '100%',
+  			lg: '100%',
+  			xl: '1280px',
+  			'2xl': '1536px'
+  		}
+  	},
   	extend: {
   		borderRadius: {
   			lg: 'var(--radius)',
