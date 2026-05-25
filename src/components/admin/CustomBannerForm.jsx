@@ -5,8 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, Loader2, Image as ImageIcon, Plus, X, Check } from 'lucide-react';
+import { Upload, Loader2, Image as ImageIcon, Plus, X, Check, Eye } from 'lucide-react';
 import { INTERNAL_PAGES } from './internalPages';
+import { BANNER_DESIGN_DEFAULTS } from './bannerDesignDefaults';
+import BannerDesignControls from './BannerDesignControls';
+import CustomBannerCard from '@/components/home/CustomBannerCard';
 
 const DEFAULT_FORM = {
     type: 'custom',
@@ -16,6 +19,7 @@ const DEFAULT_FORM = {
     link_type: 'none', // 'none' | 'internal' | 'external'
     link_url: '',
     cta_text: 'פרטים נוספים',
+    ...BANNER_DESIGN_DEFAULTS,
 };
 
 // המרה לפורמט החדש — תמיכה בבאנרים ישנים עם image_url בודד
@@ -32,6 +36,15 @@ const toFormShape = (banner) => {
         link_type: banner.link_type || 'none',
         link_url: banner.link_url || '',
         cta_text: banner.cta_text || 'פרטים נוספים',
+        title_font_family: banner.title_font_family || BANNER_DESIGN_DEFAULTS.title_font_family,
+        title_font_size: banner.title_font_size || BANNER_DESIGN_DEFAULTS.title_font_size,
+        title_color: banner.title_color || BANNER_DESIGN_DEFAULTS.title_color,
+        description_font_family: banner.description_font_family || BANNER_DESIGN_DEFAULTS.description_font_family,
+        description_font_size: banner.description_font_size || BANNER_DESIGN_DEFAULTS.description_font_size,
+        description_color: banner.description_color || BANNER_DESIGN_DEFAULTS.description_color,
+        background_type: banner.background_type || BANNER_DESIGN_DEFAULTS.background_type,
+        background_color: banner.background_color || BANNER_DESIGN_DEFAULTS.background_color,
+        background_color_2: banner.background_color_2 || BANNER_DESIGN_DEFAULTS.background_color_2,
     };
 };
 
@@ -208,6 +221,24 @@ export default function CustomBannerForm({ onAdd, onCancel, disabled, initialBan
                         placeholder="פרטים נוספים"
                         maxLength={20}
                     />
+                </div>
+            )}
+
+            {/* Design Controls */}
+            <BannerDesignControls form={form} setForm={setForm} />
+
+            {/* Live Preview */}
+            {form.title?.trim() && (
+                <div>
+                    <Label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                        <Eye className="w-4 h-4 text-purple-500" />
+                        תצוגה מקדימה חיה
+                    </Label>
+                    <div className="bg-slate-100 p-3 rounded-xl">
+                        <div className="h-24 md:h-32">
+                            <CustomBannerCard banner={form} />
+                        </div>
+                    </div>
                 </div>
             )}
 

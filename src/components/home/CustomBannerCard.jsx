@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+    BANNER_DESIGN_DEFAULTS,
+    TITLE_SIZE_CLASSES,
+    DESCRIPTION_SIZE_CLASSES,
+} from '@/components/admin/bannerDesignDefaults';
 
 // בודק אם הקישור חיצוני (מתחיל ב-http) או פנימי
 const isExternal = (url) => /^https?:\/\//i.test(url || '');
@@ -11,6 +16,17 @@ const getImages = (banner) => {
     if (banner.image_urls?.length) return banner.image_urls.filter(Boolean);
     if (banner.image_url) return [banner.image_url];
     return [];
+};
+
+// בונה סגנון רקע מהגדרות הבאנר
+const getBackgroundStyle = (banner) => {
+    const type = banner.background_type || BANNER_DESIGN_DEFAULTS.background_type;
+    const c1 = banner.background_color || BANNER_DESIGN_DEFAULTS.background_color;
+    const c2 = banner.background_color_2 || BANNER_DESIGN_DEFAULTS.background_color_2;
+    if (type === 'gradient') {
+        return { background: `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)` };
+    }
+    return { backgroundColor: c1 };
 };
 
 export default function CustomBannerCard({ banner }) {
@@ -47,12 +63,20 @@ export default function CustomBannerCard({ banner }) {
     const ctaText = banner.cta_text || 'פרטים נוספים';
     const hasSingleImage = images.length === 1;
 
+    const backgroundStyle = getBackgroundStyle(banner);
+    const titleFontFamily = banner.title_font_family || BANNER_DESIGN_DEFAULTS.title_font_family;
+    const titleFontSize = banner.title_font_size || BANNER_DESIGN_DEFAULTS.title_font_size;
+    const titleColor = banner.title_color || BANNER_DESIGN_DEFAULTS.title_color;
+    const descFontFamily = banner.description_font_family || BANNER_DESIGN_DEFAULTS.description_font_family;
+    const descFontSize = banner.description_font_size || BANNER_DESIGN_DEFAULTS.description_font_size;
+    const descColor = banner.description_color || BANNER_DESIGN_DEFAULTS.description_color;
+
     const content = (
         <>
             {/* Image - on the right */}
-            <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
+            <div className="relative w-2/5 flex-shrink-0 overflow-hidden" style={backgroundStyle}>
                 {images.length === 0 && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
+                    <div className="absolute inset-0 opacity-50" style={backgroundStyle} />
                 )}
                 {hasSingleImage ? (
                     <motion.img
@@ -79,7 +103,7 @@ export default function CustomBannerCard({ banner }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
+            <div className="flex-grow flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden" style={backgroundStyle}>
                 <div className="relative w-full h-[32px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
@@ -91,11 +115,17 @@ export default function CustomBannerCard({ banner }) {
                             className="absolute inset-0"
                         >
                             {!showDescription ? (
-                                <h3 className="text-white text-xs md:text-lg font-black leading-tight line-clamp-2">
+                                <h3
+                                    className={`${TITLE_SIZE_CLASSES[titleFontSize]} font-black leading-tight line-clamp-2`}
+                                    style={{ color: titleColor, fontFamily: `'${titleFontFamily}', sans-serif` }}
+                                >
                                     {banner.title}
                                 </h3>
                             ) : (
-                                <p className="text-white/80 text-[10px] md:text-sm line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed">
+                                <p
+                                    className={`${DESCRIPTION_SIZE_CLASSES[descFontSize]} line-clamp-2 md:line-clamp-3 leading-tight md:leading-relaxed`}
+                                    style={{ color: descColor, fontFamily: `'${descFontFamily}', sans-serif` }}
+                                >
                                     {banner.description || banner.title}
                                 </p>
                             )}

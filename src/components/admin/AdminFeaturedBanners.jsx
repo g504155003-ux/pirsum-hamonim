@@ -28,6 +28,15 @@ const toEntityRecord = (banner, order) => {
         link_type: banner.link_type || 'none',
         link_url: banner.link_url || '',
         cta_text: banner.cta_text || 'פרטים נוספים',
+        title_font_family: banner.title_font_family,
+        title_font_size: banner.title_font_size,
+        title_color: banner.title_color,
+        description_font_family: banner.description_font_family,
+        description_font_size: banner.description_font_size,
+        description_color: banner.description_color,
+        background_type: banner.background_type,
+        background_color: banner.background_color,
+        background_color_2: banner.background_color_2,
     };
 };
 
@@ -45,6 +54,15 @@ const fromEntityRecord = (rec) => {
         link_type: rec.link_type || 'none',
         link_url: rec.link_url || '',
         cta_text: rec.cta_text || 'פרטים נוספים',
+        title_font_family: rec.title_font_family,
+        title_font_size: rec.title_font_size,
+        title_color: rec.title_color,
+        description_font_family: rec.description_font_family,
+        description_font_size: rec.description_font_size,
+        description_color: rec.description_color,
+        background_type: rec.background_type,
+        background_color: rec.background_color,
+        background_color_2: rec.background_color_2,
     };
 };
 
