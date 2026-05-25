@@ -59,7 +59,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                             </p><br />
                             <br />
                             <br />
-                            <br />
+                           
 
                             <div className="space-y-2 mb-5 flex-grow">
                                 {['3 חודשי פרסום בסיסי',].map(f => (
