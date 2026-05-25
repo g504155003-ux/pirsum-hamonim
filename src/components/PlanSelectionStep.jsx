@@ -52,14 +52,17 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
 
                     {freeWithoutEmails ? (
                         <>
-                            <br />
+                            <div className="border-t border-b border-slate-100 py-4 mb-5">
+                                <div className="flex items-baseline gap-1 mb-1">
+                                    <span className="text-3xl font-black text-green-600">0₪</span>
+                                    <span className="text-green-600 text-sm font-bold">/ 3 חודשים</span>
+                                </div>
+                            </div>
+
                             <p className="text-sm text-slate-600 mb-4 leading-relaxed">
                                 פרסום העסק שלך באתר למשך 3 חודשים, ללא עלות.<br />
                                 לאחר אישור המנהל העסק יעלה לאוויר.
-                            </p><br />
-                            <br />
-                            <br />
-                           
+                            </p>
 
                             <div className="space-y-2 mb-5 flex-grow">
                                 {['3 חודשי פרסום בסיסי',].map(f => (
