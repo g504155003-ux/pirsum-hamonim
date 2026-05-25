@@ -26,8 +26,9 @@ export default function RecommendationsList({ businessId, businessName, business
             const currentUser = await base44.auth.me();
             setUser(currentUser);
             
-            // בדיקה אם המשתמש הוא בעל העסק
-            if (business && currentUser.email === business.created_by) {
+            // בדיקה אם המשתמש הוא בעל העסק - לפי owner_email (אם הוזן ע"י מנהל), אחרת created_by
+            const ownerEmail = business?.owner_email || business?.created_by;
+            if (business && currentUser.email === ownerEmail) {
                 setIsBusinessOwner(true);
             }
         } catch (error) {
@@ -48,8 +49,9 @@ export default function RecommendationsList({ businessId, businessName, business
                 const userRec = allRecs?.find(r => r.user_email === user.email);
                 setUserRecommendation(userRec || null);
                 
-                // בדיקה אם המשתמש הוא בעל העסק
-                if (business && user.email === business.created_by) {
+                // בדיקה אם המשתמש הוא בעל העסק - לפי owner_email (אם הוזן ע"י מנהל), אחרת created_by
+                const ownerEmail = business?.owner_email || business?.created_by;
+                if (business && user.email === ownerEmail) {
                     setIsBusinessOwner(true);
                 }
             }
@@ -69,10 +71,11 @@ export default function RecommendationsList({ businessId, businessName, business
         if (!user) {
             base44.auth.redirectToLogin(window.location.href);
         } else {
-            // בדיקה נוספת אחרי התחברות
+            // בדיקה נוספת אחרי התחברות - לפי owner_email (אם הוזן ע"י מנהל), אחרת created_by
             try {
                 const currentUser = await base44.auth.me();
-                if (business && currentUser.email === business.created_by) {
+                const ownerEmail = business?.owner_email || business?.created_by;
+                if (business && currentUser.email === ownerEmail) {
                     setIsBusinessOwner(true);
                     return;
                 }

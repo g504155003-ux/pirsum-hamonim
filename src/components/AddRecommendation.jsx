@@ -88,9 +88,11 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                 });
             }
 
-            // קבל את מייל בעל העסק
+            // קבל את מייל בעל העסק - עדיפות ל-owner_email (אם הוזן ידנית ע"י מנהל)
             const businessData = await base44.entities.Business.filter({ id: businessId });
-            const businessOwnerEmail = businessData && businessData.length > 0 ? businessData[0].created_by : null;
+            const businessOwnerEmail = businessData && businessData.length > 0 
+                ? (businessData[0].owner_email || businessData[0].created_by) 
+                : null;
 
             await base44.entities.Recommendation.create({
                 business_id: businessId,

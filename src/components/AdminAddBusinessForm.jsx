@@ -290,12 +290,12 @@ export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmai
             .map(r => r.email.trim())
             .filter(email => email !== '');
         
-        // אם מצב "פרסום חינמי ללא שליחת מיילים" דלוק - יוצרים את העסק עם 7 נמענים וירטואליים
-        // כדי שיהיה זכאי לאישור כעסק קהילתי (כמו פרסום עצמאי במצב זה)
+        // אם מצב "פרסום חינמי ללא שליחת מיילים" דלוק - יוצרים את העסק עם 21 נמענים וירטואליים
+        // (3 חודשי פרסום בחינם, זהה למסלול שבעל עסק מקבל ביצירה עצמאית)
         const today = new Date().toISOString().split('T')[0];
         const currentMonth = today.substring(0, 7);
         const virtualRecipients = freeWithoutEmailsEnabled 
-            ? Array.from({ length: 7 }, (_, i) => ({
+            ? Array.from({ length: 21 }, (_, i) => ({
                 email: `free-virtual-${Date.now()}-${i}@system`,
                 sent_date: today,
                 month: currentMonth,
@@ -317,8 +317,8 @@ export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmai
             accept_contact_from_website: formData.accept_contact_from_website,
             owner_email: formData.business_owner_email,
             is_active: false,
-            current_month_recipients_count: freeWithoutEmailsEnabled ? 7 : 0,
-            total_recipients_sent: freeWithoutEmailsEnabled ? 7 : 0,
+            current_month_recipients_count: freeWithoutEmailsEnabled ? 21 : 0,
+            total_recipients_sent: freeWithoutEmailsEnabled ? 21 : 0,
             recipients_history: virtualRecipients,
             pending_recipients_to_send: validRecipients,
             has_pending_changes: false,
