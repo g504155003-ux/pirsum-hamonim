@@ -161,7 +161,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     </div>
 
                     <p className={`text-sm mb-4 ${paymentEnabled ? 'text-slate-600' : 'text-slate-500'}`}>
-                        פרסום עסק ישיר ומהיר — ללא צורך בשליחת מיילים. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
+                        פרסום עסק ישיר ומהיר. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
                     </p>
 
                     <div className="space-y-2 mb-6">
