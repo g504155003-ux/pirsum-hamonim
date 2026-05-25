@@ -52,6 +52,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
 
                     {freeWithoutEmails ? (
                         <>
+                            <br />
                             <p className="text-sm text-slate-600 mb-4 leading-relaxed">
                                 פרסום העסק שלך באתר למשך 3 חודשים, ללא עלות.<br />
                                 לאחר אישור המנהל העסק יעלה לאוויר.
