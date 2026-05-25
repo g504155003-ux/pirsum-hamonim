@@ -48,7 +48,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                             {freeWithoutEmails ? 'פרסום חינמי - 3 חודשים' : 'מסלול קהילתי - בחינם'}
                         </h3>
                     </div>
-                    <br />
+                
 
                     {freeWithoutEmails ? (
                         <>
