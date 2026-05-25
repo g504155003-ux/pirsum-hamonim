@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail, ShieldCheck, RefreshCw, HelpCircle } from 'lucide-react';
+import { Loader2, ArrowRight, CheckCircle, Clock, PhoneCall, Mail, ShieldCheck, RefreshCw, HelpCircle, MessageCircle } from 'lucide-react';
 import PlanSelectionStep from './PlanSelectionStep';
 import TranzilaPayment from './TranzilaPayment';
 import { Textarea } from '@/components/ui/textarea';
@@ -501,17 +501,28 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     צריך עזרה?
                                 </h4>
                                 <p className="text-xs text-blue-800 mb-3 leading-relaxed">
-                                    אנחנו כאן בשבילך! אם הסתבכת במילוי הטופס, נשמח לעזור לך ישירות דרך טלפון.
+                                    אנחנו כאן בשבילך! בחר את הדרך הנוחה לך - מענה מיידי בוואטסאפ או חזרה טלפונית בזמן שמתאים לך.
                                 </p>
-                                <Button 
-                                    type="button" 
-                                    variant="outline" 
-                                    size="sm" 
-                                    className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
-                                    onClick={() => setShowHelpRequest(true)}
-                                >
-                                    בקש עזרה טלפונית
-                                </Button>
+                                <div className="space-y-2">
+                                    <a
+                                        href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold text-sm py-2 px-3 rounded-md shadow-sm transition-colors"
+                                    >
+                                        <MessageCircle className="w-4 h-4" fill="white" />
+                                        עזרה מיידית בוואטסאפ
+                                    </a>
+                                    <Button 
+                                        type="button" 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
+                                        onClick={() => setShowHelpRequest(true)}
+                                    >
+                                        בקש עזרה טלפונית
+                                    </Button>
+                                </div>
                             </div>
                         )}
                     </div>
