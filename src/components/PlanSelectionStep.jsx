@@ -36,7 +36,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                 <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                            ✨ מומלץ
+                            ✨ בסיסי
                         </span>
                     </div>
 
