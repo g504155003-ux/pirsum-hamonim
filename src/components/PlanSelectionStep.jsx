@@ -55,6 +55,8 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 פרסום העסק שלך באתר למשך 3 חודשים, ללא עלות.<br />
                                 לאחר אישור המנהל העסק יעלה לאוויר.
                             </p><br />
+                            <br />
+                            <br />
 
                             <div className="space-y-2 mb-5 flex-grow">
                                 {['3 חודשי פרסום בסיסי',].map(f => (
