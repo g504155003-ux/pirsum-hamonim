@@ -242,7 +242,7 @@ export default function Layout({ children }) {
     return (
       <OnboardingProvider>
         <TourSpotlight />
-        <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
+        <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col overflow-x-hidden">
         <style>{`
           :root {
             --primary-navy: #0f172a; /* Slate 900 */
