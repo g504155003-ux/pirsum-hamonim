@@ -72,10 +72,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                             </div>
 
                             <div className="border-t border-teal-100 pt-4 mb-5">
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-black text-teal-700">חינם</span>
-                                    <span className="text-teal-600 text-sm">ל-3 חודשים</span>
-                                </div>
+
                             </div>
                         </>
                     ) : (
