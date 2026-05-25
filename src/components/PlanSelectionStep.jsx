@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
+import { Check, X, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false }) {
@@ -60,6 +60,12 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 {['3 חודשי פרסום מלאים', 'אישור מנהל מהיר'].map(f => (
                                     <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
                                         <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                                        <span>{f}</span>
+                                    </div>
+                                ))}
+                                {['ללא מיקום מועדף בתוצאות החיפוש - חשיפה נמוכה יותר ללקוחות', 'ללא הבלטת כרטיס העסק בעמוד הבית'].map(f => (
+                                    <div key={f} className="flex items-center gap-2 text-sm text-slate-500">
+                                        <X className="w-4 h-4 text-red-400 flex-shrink-0" />
                                         <span>{f}</span>
                                     </div>
                                 ))}
