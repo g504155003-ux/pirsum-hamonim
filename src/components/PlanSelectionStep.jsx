@@ -30,10 +30,10 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                 <p className="text-slate-500">שני מסלולים שונים - בחר את המתאים לך ביותר</p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto items-stretch">
 
                 {/* מסלול קהילתי */}
-                <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg">
+                <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg flex flex-col">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
                             ✨ בסיסי
@@ -56,7 +56,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 לאחר אישור המנהל העסק יעלה לאוויר.
                             </p><br />
 
-                            <div className="space-y-2 mb-5">
+                            <div className="space-y-2 mb-5 flex-grow">
                                 {['3 חודשי פרסום בסיסי',].map(f => (
                                     <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
                                         <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
@@ -69,10 +69,6 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                         <span>{f}</span>
                                     </div>
                                 ))}
-                            </div>
-
-                            <div className="border-t border-teal-100 pt-4 mb-5">
-
                             </div>
                         </>
                     ) : (
@@ -88,7 +84,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 </p>
                             </div>
 
-                            <div className="space-y-2 mb-5">
+                            <div className="space-y-2 mb-5 flex-grow">
                                 {['שליחת לפחות 7 מיילים בחודש', 'המיילים נשלחים דרך מערכת האתר', 'תצוגה מקדימה לפני שליחה'].map(f => (
                                     <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
                                         <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
@@ -121,7 +117,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                 </div>
 
                 {/* מסלול פרמיום */}
-                <div className={`relative border-2 rounded-2xl p-6 transition-all ${
+                <div className={`relative border-2 rounded-2xl p-6 transition-all flex flex-col ${
                     paymentEnabled
                         ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-white shadow-lg'
                         : 'border-slate-200 bg-white opacity-70 select-none'
@@ -161,7 +157,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         פרסום עסק ישיר ומהיר. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
                     </p>
 
-                    <div className="space-y-2 mb-6">
+                    <div className="space-y-2 mb-6 flex-grow">
                         {['שנת פרסום מורחב', 'מיקום מועדף בעמוד הבית - חשיפה גבוהה ללקוחות', 'הבלטת כרטיס העסק בעמוד הבית'].map(f => (
                             <div key={f} className={`flex items-center gap-2 text-sm ${paymentEnabled ? 'text-purple-800' : 'text-slate-500'}`}>
                                 <Check className={`w-4 h-4 flex-shrink-0 ${paymentEnabled ? 'text-purple-500' : 'text-slate-400'}`} />
