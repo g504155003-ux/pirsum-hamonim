@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Check, X, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false }) {
+export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false, lockedToPremium = false }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
 
     useEffect(() => {
@@ -33,7 +33,11 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
             <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto items-stretch">
 
                 {/* מסלול קהילתי */}
-                <div className="relative border-2 border-teal-400 rounded-2xl p-6 bg-gradient-to-br from-teal-50 to-white shadow-lg flex flex-col">
+                <div className={`relative border-2 rounded-2xl p-6 shadow-lg flex flex-col transition-all ${
+                    lockedToPremium
+                        ? 'border-slate-200 bg-white opacity-60 select-none'
+                        : 'border-teal-400 bg-gradient-to-br from-teal-50 to-white'
+                }`}>
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
                             ✨ בסיסי
@@ -115,13 +119,20 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         </>
                     )}
 
-                    <Button
-                        onClick={() => onSelectPlan('community')}
-                        className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl h-11 font-bold text-base"
-                    >
-                        בחר מסלול זה
-                        <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
-                    </Button>
+                    {lockedToPremium ? (
+                        <Button disabled className="w-full bg-slate-200 text-slate-400 cursor-not-allowed rounded-xl h-11">
+                            <Lock className="w-4 h-4 ml-2" />
+                            לא זמין למעבר
+                        </Button>
+                    ) : (
+                        <Button
+                            onClick={() => onSelectPlan('community')}
+                            className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl h-11 font-bold text-base"
+                        >
+                            בחר מסלול זה
+                            <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
+                        </Button>
+                    )}
                 </div>
 
                 {/* מסלול פרמיום */}

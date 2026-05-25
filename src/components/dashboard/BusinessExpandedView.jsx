@@ -20,7 +20,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote }) {
+export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, freeWithoutEmailsEnabled = false }) {
     const queryClient = useQueryClient();
     const [showPlanDialog, setShowPlanDialog] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
@@ -125,6 +125,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     {!showPayment ? (
                         <PlanSelectionStep
                             paymentEnabled={paymentEnabled}
+                            freeWithoutEmails={freeWithoutEmailsEnabled}
+                            lockedToPremium={true}
                             onSelectPlan={(plan) => {
                                 if (plan === 'premium') {
                                     setShowPayment(true);
@@ -143,13 +145,13 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                             business={business}
                             user={currentUser}
                             onPaymentComplete={async ({ months, price }) => {
+                                const existingMonths = business.payment_months || 0;
                                 await base44.entities.Business.update(businessId, {
                                     payment_plan: 'premium',
-                                    payment_months: months,
+                                    payment_months: existingMonths + months,
                                     payment_amount: price,
                                     payment_date: new Date().toISOString(),
                                     payment_status: 'paid',
-                                    is_active: false,
                                 });
                                 queryClient.invalidateQueries(['userBusinesses']);
                                 queryClient.invalidateQueries(['business', businessId]);

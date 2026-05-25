@@ -544,6 +544,7 @@ export default function Dashboard() {
                                                      initialData={business}
                                                      onEdit={setEditingBusiness}
                                                      onPromote={setPromotingBusiness}
+                                                     freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                                  />
                                              )}
                                          </div>
