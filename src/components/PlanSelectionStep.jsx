@@ -57,7 +57,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                             </p><br />
 
                             <div className="space-y-2 mb-5">
-                                {['3 חודשי פרסום מלאים', 'אישור מנהל מהיר'].map(f => (
+                                {['3 חודשי פרסום', 'אישור מנהל מהיר'].map(f => (
                                     <div key={f} className="flex items-center gap-2 text-sm text-teal-800">
                                         <Check className="w-4 h-4 text-teal-500 flex-shrink-0" />
                                         <span>{f}</span>
