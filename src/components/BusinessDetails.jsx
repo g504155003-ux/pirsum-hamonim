@@ -23,6 +23,7 @@ import BusinessMap from '@/components/business/BusinessMap';
 import FavoriteButton from '@/components/FavoriteButton';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
+import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 
 // --- Sub-components ---
 
@@ -417,7 +418,7 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
 
         const schemaData = {
             "@context": "https://schema.org",
-            "@type": "LocalBusiness",
+            "@type": getBusinessSchemaType(effectiveBusiness.main_category, categories),
             "name": effectiveBusiness.name,
             "image": effectiveBusiness.image_urls || [],
             "description": description,
