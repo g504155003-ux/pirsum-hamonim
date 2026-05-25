@@ -2,17 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import { ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import CustomBannerCard from './CustomBannerCard';
 
-function FeaturedBannerCard({ business }) {
+// Card לבאנר מסוג עסק - העיצוב הקיים נשאר כפי שהיה
+function BusinessBannerCard({ business }) {
     const images = business.image_urls?.filter(Boolean) || [];
     const [currentImg, setCurrentImg] = useState(0);
     const [entered, setEntered] = useState(false);
 
-    // Cycle images every 3.5s
     useEffect(() => {
         if (images.length <= 1) return;
         const timer = setInterval(() => {
@@ -21,7 +21,6 @@ function FeaturedBannerCard({ business }) {
         return () => clearInterval(timer);
     }, [images.length]);
 
-    // Trigger sequential content animation on mount
     useEffect(() => {
         const t = setTimeout(() => setEntered(true), 100);
         return () => clearTimeout(t);
@@ -36,7 +35,6 @@ function FeaturedBannerCard({ business }) {
 
     return (
         <div className="relative rounded-2xl overflow-hidden shadow-lg group" style={{ height: '200px' }}>
-            {/* Background image with fade+scale */}
             <AnimatePresence mode="wait">
                 {displayImage ? (
                     <motion.img
@@ -54,12 +52,9 @@ function FeaturedBannerCard({ business }) {
                 )}
             </AnimatePresence>
 
-            {/* Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
 
-            {/* Sequential animated content */}
             <div className="relative z-10 flex flex-col justify-end h-full p-4 gap-1">
-                {/* 1. Badge */}
                 <motion.span
                     custom={0.1}
                     variants={contentVariants}
@@ -70,7 +65,6 @@ function FeaturedBannerCard({ business }) {
                     ✨ עסק מומלץ
                 </motion.span>
 
-                {/* 2. Name */}
                 <motion.h3
                     custom={0.5}
                     variants={contentVariants}
@@ -81,7 +75,6 @@ function FeaturedBannerCard({ business }) {
                     {business.name}
                 </motion.h3>
 
-                {/* 3. Description */}
                 <motion.p
                     custom={0.85}
                     variants={contentVariants}
@@ -92,7 +85,6 @@ function FeaturedBannerCard({ business }) {
                     {business.description}
                 </motion.p>
 
-                {/* 4. CTA */}
                 <motion.div
                     custom={1.2}
                     variants={contentVariants}
@@ -113,9 +105,10 @@ function FeaturedBannerCard({ business }) {
 }
 
 export default function DoubleFeaturedBanners() {
-    const { data: settings = [] } = useQuery({
-        queryKey: ['featuredBannersSettings'],
-        queryFn: () => base44.entities.SystemSetting.filter({ key: 'featured_banners' }),
+    // טעינה מה-FeaturedBanner entity (המקור החדש שעמוד הניהול שומר אליו)
+    const { data: featuredBanners = [] } = useQuery({
+        queryKey: ['featuredBannersEntity'],
+        queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
         staleTime: 1000 * 60 * 5,
     });
 
@@ -125,28 +118,32 @@ export default function DoubleFeaturedBanners() {
         staleTime: 1000 * 60 * 5,
     });
 
-    if (!settings.length || !allBusinesses.length) return null;
+    if (!featuredBanners.length) return null;
 
-    let bannerIds = [];
-    try {
-        bannerIds = JSON.parse(settings[0].value || '[]');
-    } catch {
-        return null;
-    }
-
-    const bannerBusinesses = bannerIds
-        .map(id => allBusinesses.find(b => b.id === id))
-        .filter(Boolean)
-        .slice(0, 2);
-
-    if (bannerBusinesses.length === 0) return null;
+    // לוקחים עד 2 באנרים, ממופים לשני סוגי הצגה
+    const banners = featuredBanners.slice(0, 2);
 
     return (
         <div className="container mx-auto px-4 py-0">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {bannerBusinesses.map(business => (
-                    <FeaturedBannerCard key={business.id} business={business} />
-                ))}
+                {banners.map(banner => {
+                    if (banner.banner_type === 'business') {
+                        const business = allBusinesses.find(b => b.id === banner.business_id);
+                        if (!business) return null;
+                        return <BusinessBannerCard key={banner.id} business={business} />;
+                    }
+                    // banner_type === 'custom' — שימוש בקומפוננטה החדשה עם תמיכה בעיצוב
+                    // ממפים banner_description -> description (CustomBannerCard מצפה ל-description)
+                    const customBanner = {
+                        ...banner,
+                        description: banner.banner_description || '',
+                    };
+                    return (
+                        <div key={banner.id} style={{ height: '200px' }}>
+                            <CustomBannerCard banner={customBanner} />
+                        </div>
+                    );
+                })}
             </div>
         </div>
     );
