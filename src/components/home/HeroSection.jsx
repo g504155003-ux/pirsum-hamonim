@@ -146,6 +146,16 @@ function InlineFeaturedBanners() {
             link_type: rec.link_type,
             link_url: rec.link_url,
             cta_text: rec.cta_text,
+            // העברת שדות העיצוב — בלעדיהם CustomBannerCard נופל לברירות מחדל
+            title_font_family: rec.title_font_family,
+            title_font_size: rec.title_font_size,
+            title_color: rec.title_color,
+            description_font_family: rec.description_font_family,
+            description_font_size: rec.description_font_size,
+            description_color: rec.description_color,
+            background_type: rec.background_type,
+            background_color: rec.background_color,
+            background_color_2: rec.background_color_2,
             _id: rec.id,
         }));
     } else if (legacySettings.length > 0) {
