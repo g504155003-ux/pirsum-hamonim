@@ -3,8 +3,9 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, ArrowUpDown, Search, Plus, X, GripVertical, Trophy } from 'lucide-react';
+import { Loader2, ArrowUpDown, Search, Plus, Trophy } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import BoostedBusinessRow from '@/components/admin/BoostedBusinessRow';
 
 export default function AdminBoostBusinesses() {
     const [allBusinesses, setAllBusinesses] = useState([]);
@@ -84,9 +85,13 @@ export default function AdminBoostBusinesses() {
         const [moved] = reordered.splice(result.source.index, 1);
         reordered.splice(result.destination.index, 0, moved);
 
-        const updated = reordered.map((b, idx) => ({ ...b, admin_boost_rank: idx + 1 }));
-        setBoostedBusinesses(updated);
+        await persistOrder(reordered);
+    };
 
+    // שמירת סדר חדש לכל המערך — מעדכן admin_boost_rank לפי האינדקס
+    const persistOrder = async (orderedList) => {
+        const updated = orderedList.map((b, idx) => ({ ...b, admin_boost_rank: idx + 1 }));
+        setBoostedBusinesses(updated);
         setIsSaving(true);
         try {
             await Promise.all(updated.map(b => base44.entities.Business.update(b.id, { admin_boost_rank: b.admin_boost_rank })));
@@ -97,6 +102,21 @@ export default function AdminBoostBusinesses() {
         } finally {
             setIsSaving(false);
         }
+    };
+
+    // העברת עסק למיקום מספרי ספציפי (1-based) עם דחיפה אוטומטית של השאר
+    const handleMoveToPosition = async (businessId, targetPosition) => {
+        const total = boostedBusinesses.length;
+        const clamped = Math.max(1, Math.min(total, targetPosition));
+        const currentIndex = boostedBusinesses.findIndex(b => b.id === businessId);
+        if (currentIndex === -1) return;
+        const targetIndex = clamped - 1;
+        if (currentIndex === targetIndex) return;
+
+        const reordered = Array.from(boostedBusinesses);
+        const [moved] = reordered.splice(currentIndex, 1);
+        reordered.splice(targetIndex, 0, moved);
+        await persistOrder(reordered);
     };
 
     return (
@@ -179,35 +199,16 @@ export default function AdminBoostBusinesses() {
                                         {boostedBusinesses.map((business, index) => (
                                             <Draggable key={business.id} draggableId={business.id} index={index} isDragDisabled={isSaving}>
                                                 {(provided, snapshot) => (
-                                                    <div
-                                                        ref={provided.innerRef}
-                                                        {...provided.draggableProps}
-                                                        className={`flex items-center gap-3 p-3 bg-white border rounded-xl transition-all ${
-                                                            snapshot.isDragging ? 'shadow-lg border-teal-300 bg-teal-50' : 'border-slate-200 hover:border-slate-300'
-                                                        }`}
-                                                    >
-                                                        <div {...provided.dragHandleProps} className="text-slate-400 hover:text-slate-700 cursor-grab active:cursor-grabbing">
-                                                            <GripVertical className="w-5 h-5" />
-                                                        </div>
-                                                        <div className="bg-amber-100 text-amber-800 font-bold text-sm w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0">
-                                                            {index + 1}
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="font-semibold text-slate-900 truncate">{business.name}</div>
-                                                            <div className="text-xs text-slate-500 truncate">
-                                                                {business.categories?.slice(0, 3).join(', ')}
-                                                            </div>
-                                                        </div>
-                                                        <Button
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            onClick={() => handleRemoveBusiness(business.id)}
-                                                            disabled={isSaving}
-                                                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                                        >
-                                                            <X className="w-4 h-4" />
-                                                        </Button>
-                                                    </div>
+                                                    <BoostedBusinessRow
+                                                        provided={provided}
+                                                        snapshot={snapshot}
+                                                        business={business}
+                                                        index={index}
+                                                        total={boostedBusinesses.length}
+                                                        isSaving={isSaving}
+                                                        onMoveToPosition={handleMoveToPosition}
+                                                        onRemove={handleRemoveBusiness}
+                                                    />
                                                 )}
                                             </Draggable>
                                         ))}
