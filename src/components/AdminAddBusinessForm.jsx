@@ -1,46 +1,25 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, AlertCircle, Mail } from 'lucide-react';
+import { Loader2, AlertCircle, Mail } from 'lucide-react';
 import BusinessForm from './BusinessForm';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { createPageUrl } from '@/utils';
 
-export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmailsEnabled = false }) {
+export default function AdminAddBusinessForm({ onSave, onCancel }) {
     const [businessOwnerEmail, setBusinessOwnerEmail] = useState('');
-    const [initialRecipients, setInitialRecipients] = useState([{ email: '' }]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const handleRecipientChange = (index, value) => {
-        const newRecipients = [...initialRecipients];
-        newRecipients[index].email = value;
-        setInitialRecipients(newRecipients);
-    };
-
-    const addRecipientField = () => {
-        setInitialRecipients([...initialRecipients, { email: '' }]);
-    };
-
-    const removeRecipientField = (index) => {
-        if (initialRecipients.length === 1) return;
-        const newRecipients = [...initialRecipients];
-        newRecipients.splice(index, 1);
-        setInitialRecipients(newRecipients);
-    };
-
-    // נקרא מתוך BusinessForm כאשר המשתמש לוחץ "שמור"
-    // BusinessForm מעביר אלינו את כל פרטי העסק שכבר עברו עיבוד (formattedAddresses וכו')
+    // נקרא מתוך BusinessForm כאשר המנהל לוחץ "צור עסק"
     const handleBusinessFormSave = async (businessData) => {
         setError('');
 
         // ולידציה של מייל בעל העסק (ייחודי למנהל)
         if (!businessOwnerEmail || businessOwnerEmail.trim() === '') {
             setError('שדה "מייל בעל העסק" הוא שדה חובה');
-            // גלילה לראש הדיאלוג
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
@@ -48,75 +27,44 @@ export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmai
         setIsLoading(true);
 
         try {
-            const validRecipients = initialRecipients
-                .map(r => r.email.trim())
-                .filter(email => email !== '');
-
-            // מצב "פרסום חינמי ללא שליחת מיילים" — יוצרים את העסק עם 21 נמענים וירטואליים (3 חודשי חסד)
+            // עסק שנוצר על ידי מנהל = מאושר ופעיל מיד + 3 חודשי פרסום חינם
+            // (21 רשומות וירטואליות ב-recipients_history = 3 חודשים, זהה ללוגיקה של freeWithoutEmailsEnabled)
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = today.substring(0, 7);
-            const virtualRecipients = freeWithoutEmailsEnabled
-                ? Array.from({ length: 21 }, (_, i) => ({
-                    email: `free-virtual-${Date.now()}-${i}@system`,
-                    sent_date: today,
-                    month: currentMonth,
-                    type: 'promotion'
-                }))
-                : [];
+            const virtualRecipients = Array.from({ length: 21 }, (_, i) => ({
+                email: `admin-created-${Date.now()}-${i}@system`,
+                sent_date: today,
+                month: currentMonth,
+                type: 'promotion'
+            }));
 
             const newBusinessData = {
                 ...businessData,
                 owner_email: businessOwnerEmail.trim(),
-                is_active: false,
-                current_month_recipients_count: freeWithoutEmailsEnabled ? 21 : 0,
-                total_recipients_sent: freeWithoutEmailsEnabled ? 21 : 0,
+                is_active: true,
+                current_month_start_date: today,
+                current_month_recipients_count: 21,
+                total_recipients_sent: 21,
                 recipients_history: virtualRecipients,
-                pending_recipients_to_send: freeWithoutEmailsEnabled ? [] : validRecipients,
+                pending_recipients_to_send: [],
                 has_pending_changes: false,
                 pending_changes: null
             };
 
             const newBusiness = await base44.entities.Business.create(newBusinessData);
 
-            // שליחת מייל לבעל העסק
+            // שליחת מייל לבעל העסק - זהה למייל שנשלח כשהמנהל לוחץ "אשר" בעסקים ממתינים
             await sendEmailViaResend({
                 to: newBusiness.owner_email,
-                subject: `🎉 העסק שלך "${newBusiness.name}" נוצר בהצלחה בפרסום המונים!`,
-                html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f172a;">העסק שלך נוצר!</h2>
-                        <p>שלום,</p>
-                        <p>ברכות! צוות "פרסום המונים" יצר עבורך את העסק <strong>"${newBusiness.name}"</strong> באתר.</p>
-                        <div style="background-color: #f1f5f9; border: 2px solid #0f172a; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                            <h3 style="color: #0f172a; margin-top: 0;">📋 העסק ממתין לאישור</h3>
-                            <p style="color: #334155;">העסק שלך נוצר ונמצא בתהליך אישור. לאחר שהמנהל יאשר אותו, הוא יעלה לאתר ויהיה גלוי לכל המבקרים.</p>
-                        </div>
-                        <div style="text-align: center; margin: 30px 0;">
-                            <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">
-                                כנס ללוח הבקרה שלך
-                            </a>
-                        </div>
-                        <p>ברוכים הבאים לקהילת "פרסום המונים"!</p>
-                        <p>בהצלחה,<br>צוות פרסום המונים</p>
-                    </div>
-                `,
+                subject: `🎉 העסק "${newBusiness.name}" אושר ועלה לפרסום!`,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                    <p>יש לנו חדשות מעולות! העסק שלך <strong>"${newBusiness.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                    <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
+                    <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                </div>`,
                 from_name: 'צוות פרסום המונים',
                 reply_to: 'info@pirsum-hamonim.com'
-            });
-
-            // שליחת מייל למנהל
-            await sendEmailViaResend({
-                to: 'g504155003@gmail.com',
-                subject: `✅ עסק חדש נוצר על ידי מנהל: ${newBusiness.name}`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #10b981;">עסק חדש נוצר על ידי מנהל</h2>
-                        <p>עסק חדש בשם <strong>"${newBusiness.name}"</strong> נוצר עבור המשתמש <strong>${newBusiness.owner_email}</strong>.</p>
-                        ${!freeWithoutEmailsEnabled ? `<p><strong>נמענים ראשוניים:</strong> ${validRecipients.length > 0 ? validRecipients.length : 'אין'}</p>` : ''}
-                        <p>העסק ממתין לאישור סופי שלך כדי לעלות לאתר.</p>
-                    </div>
-                `,
-                from_name: 'מערכת פרסום המונים - התראה אוטומטית'
             });
 
             onSave(newBusiness);
@@ -157,6 +105,9 @@ export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmai
                         <p className="text-xs text-gray-600">
                             💡 העסק יקושר לחשבון המשתמש עם המייל הזה. בעל העסק יוכל לנהל אותו דרך לוח הבקרה שלו.
                         </p>
+                        <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 mt-2">
+                            ✅ העסק ייווצר <strong>מאושר ופעיל מיד</strong>, ויקבל אוטומטית <strong>3 חודשי פרסום חינם</strong>.
+                        </p>
                     </div>
                 </CardContent>
             </Card>
@@ -181,57 +132,6 @@ export default function AdminAddBusinessForm({ onSave, onCancel, freeWithoutEmai
                 submitButtonText={isLoading ? 'יוצר עסק...' : 'צור עסק'}
                 isAdmin={true}
             />
-
-            {/* נמענים ראשוניים - מוסתר במצב "פרסום חינמי ללא שליחת מיילים" */}
-            {!freeWithoutEmailsEnabled && (
-                <Card className="border-2 border-green-300 bg-green-50">
-                    <CardHeader>
-                        <div className="flex items-center gap-2">
-                            <Mail className="w-5 h-5 text-green-600" />
-                            <CardTitle>נמענים ראשוניים (אופציונלי)</CardTitle>
-                        </div>
-                        <CardDescription>
-                            הזן כתובות מייל של נמענים לשליחת מייל פרסומי. המיילים יישלחו רק לאחר שתאשר את העסק.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        {initialRecipients.map((recipient, index) => (
-                            <div key={index} className="flex gap-2 items-center">
-                                <Input
-                                    type="email"
-                                    placeholder="כתובת מייל של נמען"
-                                    value={recipient.email}
-                                    onChange={(e) => handleRecipientChange(index, e.target.value)}
-                                    className="flex-1"
-                                    style={{ direction: 'ltr', textAlign: 'left' }}
-                                />
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => removeRecipientField(index)}
-                                    disabled={initialRecipients.length === 1}
-                                    className="text-red-500 hover:text-red-700"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        ))}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={addRecipientField}
-                            className="w-full"
-                        >
-                            <Plus className="h-4 w-4 ml-2" />
-                            הוסף נמען
-                        </Button>
-                        <p className="text-xs text-green-700">
-                            💡 נמענים אלו יוסיפו נקודות זיכוי לבעל העסק ויעזרו לו להגיע להפעלה מהירה יותר
-                        </p>
-                    </CardContent>
-                </Card>
-            )}
 
             {/* אינדיקטור טעינה גלובלי */}
             {isLoading && (

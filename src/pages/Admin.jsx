@@ -1914,7 +1914,6 @@ export default function AdminPage() {
                         <AdminAddBusinessForm 
                             onSave={handleAddBusinessSave} 
                             onCancel={() => setShowAddBusinessDialog(false)}
-                            freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                         />
                     </div>
                 </DialogContent>
