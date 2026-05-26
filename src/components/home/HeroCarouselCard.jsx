@@ -1,23 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
 // כרטיס עסק בודד בקרוסלת ה-Hero.
-// - מציג את התמונה הראשית.
-// - מחליף תמונות אוטומטית בין כל ה-image_urls של העסק (כל 2.5 שניות).
+// - מציג את התמונה הראשית בלבד (ללא החלפה).
 // - מתחת לתמונה: שם העסק.
 // - מתחת לשם: ימין = תיאור (עד 4 מילים + "..."), שמאל = מיקום אחד (+ "…" אם יש עוד).
 export default function HeroCarouselCard({ business }) {
-    const images = (business.image_urls || []).filter(Boolean);
-    const [imgIdx, setImgIdx] = useState(0);
-
-    useEffect(() => {
-        if (images.length <= 1) return;
-        const t = setInterval(() => setImgIdx(p => (p + 1) % images.length), 2500);
-        return () => clearInterval(t);
-    }, [images.length]);
+    const primaryImage = (business.image_urls || []).filter(Boolean)[0] || null;
 
     // תיאור — עד 4 מילים ראשונות
     const truncateDescription = (text) => {
@@ -46,25 +37,18 @@ export default function HeroCarouselCard({ business }) {
             to={businessUrl}
             className="block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
         >
-            {/* תמונה */}
+            {/* תמונה ראשית בלבד */}
             <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
-                {images.length === 0 ? (
+                {primaryImage ? (
+                    <img
+                        src={primaryImage}
+                        alt={business.name}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                ) : (
                     <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
                         <Building2 className="w-12 h-12 text-slate-300" />
                     </div>
-                ) : (
-                    <AnimatePresence mode="wait">
-                        <motion.img
-                            key={images[imgIdx]}
-                            src={images[imgIdx]}
-                            alt={business.name}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.6 }}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
-                    </AnimatePresence>
                 )}
             </div>
 
