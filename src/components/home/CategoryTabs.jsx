@@ -113,9 +113,9 @@ export default function CategoryTabs({
     };
 
     return (
-        <div id="tour-categories-bar" className="sticky top-16 md:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80 overflow-hidden">
-            <div className="container mx-auto px-4 py-4 max-w-full">
-                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4 min-w-0">
+        <div id="tour-categories-bar" className="sticky top-16 md:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80">
+            <div className="container mx-auto px-4 py-4">
+                <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
                     
                     {/* Search Bar */}
                     <div ref={containerRef} className="relative flex-grow lg:flex-grow-0 lg:w-1/4">
@@ -217,7 +217,7 @@ export default function CategoryTabs({
                     </div>
 
                     {/* Filters Group */}
-                    <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0 max-w-full">
+                    <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center">
 
 
                         {/* Category MultiSelect */}
