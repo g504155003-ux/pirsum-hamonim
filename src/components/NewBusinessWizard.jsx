@@ -74,7 +74,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             }).catch(err => console.error('Failed to send admin notification:', err));
         } catch (err) {
             console.error('Failed to submit free plan:', err);
-            setError('שגיאה בהגשת העסק לאישור. אנא נסה שוב.');
+            // הצגת הודעת שגיאה מפורטת לצורך דיבוג
+            const detailedMessage = err?.response?.data?.error || err?.message || 'לא ידוע';
+            setError(`שגיאה בהגשת העסק לאישור: ${detailedMessage}. אנא נסה שוב.`);
         } finally {
             setIsSubmittingFreePlan(false);
         }

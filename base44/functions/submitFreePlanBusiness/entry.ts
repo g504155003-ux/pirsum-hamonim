@@ -21,10 +21,11 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Missing businessId' }, { status: 400 });
         }
 
-        const business = await base44.asServiceRole.entities.Business.get(businessId);
-        if (!business) {
+        const businesses = await base44.asServiceRole.entities.Business.filter({ id: businessId });
+        if (!businesses || businesses.length === 0) {
             return Response.json({ error: 'Business not found' }, { status: 404 });
         }
+        const business = businesses[0];
 
         const isAdmin = user.role === 'admin';
         const isOwner = business.created_by === user.email || business.owner_email === user.email;
