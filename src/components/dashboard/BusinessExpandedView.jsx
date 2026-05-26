@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { deleteOwnBusiness } from '@/functions/deleteOwnBusiness';
 import { Button } from '@/components/ui/button';
 import { Send, Edit, Activity, Trash2, CreditCard } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -65,7 +66,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
     const handleDeleteBusiness = async () => {
         try {
-            await base44.entities.Business.delete(businessId);
+            await deleteOwnBusiness({ businessId });
             queryClient.invalidateQueries(['userBusinesses']);
         } catch (error) {
             console.error("Failed to delete business:", error);
