@@ -14,6 +14,7 @@ import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar,
 import { Badge } from '@/components/ui/badge';
 import { createPageUrl } from '@/utils';
 import EmailPreview from '@/components/EmailPreview';
+import EmailExplainDialog from '@/components/EmailExplainDialog';
 import { Progress } from '@/components/ui/progress';
 import {
     AlertDialog,
@@ -94,6 +95,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const [couponApplied, setCouponApplied] = useState(false);
     const [couponError, setCouponError] = useState('');
     const [useGmail, setUseGmail] = useState(false);
+    const [showExplainDialog, setShowExplainDialog] = useState(false);
 
     useEffect(() => {
         base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' })
@@ -930,6 +932,16 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                             }
                         </CardDescription>
                     </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowExplainDialog(true)}
+                        className="gap-2 border-teal-200 text-teal-700 hover:bg-teal-50 hover:text-teal-800 font-bold rounded-xl"
+                    >
+                        <Info className="w-4 h-4" />
+                        הסבר
+                    </Button>
                 </div>
             </CardHeader>
             <CardContent className="space-y-8 p-6 md:p-8">
@@ -1436,6 +1448,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     user={user}
                     business={business}
                     emailType={emailType}
+                />
+
+                <EmailExplainDialog
+                    isOpen={showExplainDialog}
+                    onClose={() => setShowExplainDialog(false)}
                 />
 
                 {/* דיאלוג התקדמות לעסק חדש */}
