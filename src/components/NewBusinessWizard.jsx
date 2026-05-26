@@ -14,6 +14,7 @@ import TranzilaPayment from './TranzilaPayment';
 import { Textarea } from '@/components/ui/textarea';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendVerificationEmail } from '@/functions/sendVerificationEmail';
+import { submitFreePlanBusiness } from '@/functions/submitFreePlanBusiness';
 import {
     Dialog,
     DialogContent,
@@ -47,22 +48,14 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         if (!businessData?.id) return;
         setIsSubmittingFreePlan(true);
         try {
-            const today = new Date().toISOString().split('T')[0];
-            const currentMonth = today.substring(0, 7);
-            // 21 נמענים וירטואליים = 3 חודשי פרסום (7 נמענים = חודש לפי הלוגיקה)
-            const virtualRecipients = Array.from({ length: 21 }, (_, i) => ({
-                email: `free-virtual-${Date.now()}-${i}@system`,
-                sent_date: today,
-                month: currentMonth,
-                type: 'promotion'
-            }));
+            // עדכון השדות הרגישים חייב לעבור דרך פונקציית backend
+            // כי ה-RLS חוסם עדכון Business על ידי בעל העסק
+            const response = await submitFreePlanBusiness({ businessId: businessData.id });
+            const updated = response?.data || response;
 
-            const updated = await base44.entities.Business.update(businessData.id, {
-                current_month_recipients_count: 21,
-                total_recipients_sent: 21,
-                recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
-                pending_recipients_to_send: []
-            });
+            if (!updated || updated.error) {
+                throw new Error(updated?.error || 'Failed to submit free plan');
+            }
 
             setBusinessData(updated);
             setCurrentCredits(21);
