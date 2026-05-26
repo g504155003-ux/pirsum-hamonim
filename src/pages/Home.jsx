@@ -255,7 +255,8 @@ export default function HomePage() {
                 break;
             case 'recommended':
             default: {
-                // קידום ידני על ידי מנהל — עסקים עם admin_boost_rank > 0 מופיעים בראש לפי הסדר שנקבע
+                // קידום ידני על ידי מנהל — admin_boost_rank קובע את המיקום האבסולוטי בעמוד הבית.
+                // לדוגמה: admin_boost_rank=10 יציב את העסק במקום ה-10 בדיוק, גם אם הוא העסק היחיד שמקודם.
                 const isBoosted = (b) => (b.admin_boost_rank || 0) > 0;
                 const boostedBusinesses = result.filter(isBoosted)
                     .sort((a, b) => (a.admin_boost_rank || 0) - (b.admin_boost_rank || 0));
@@ -271,7 +272,6 @@ export default function HomePage() {
                 // ערבוב יציב לעסקי פרמיום - הסדר מתחלף כל שעה
                 const hourSeed = Math.floor(Date.now() / (1000 * 60 * 60));
                 const shuffledPremium = [...premiumBusinesses].sort((a, b) => {
-                    // hash יציב מהשילוב של ה-id וה-seed השעתי
                     const hashA = (a.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), hourSeed);
                     const hashB = (b.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), hourSeed);
                     return (hashA % 1000) - (hashB % 1000);
@@ -282,7 +282,19 @@ export default function HomePage() {
                     (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)
                 );
 
-                result = [...boostedBusinesses, ...shuffledPremium, ...sortedOthers];
+                // מערך בסיס — שאר העסקים לפי הסדר הטבעי (פרמיום ואז רגילים)
+                const baseList = [...shuffledPremium, ...sortedOthers];
+
+                // הזרקה של עסקים מקודמים למיקומים האבסולוטיים שנקבעו
+                // אם רנק > אורך המערך, מציבים בסוף.
+                const finalList = [...baseList];
+                boostedBusinesses.forEach(boosted => {
+                    const targetIndex = Math.max(0, (boosted.admin_boost_rank || 1) - 1);
+                    const insertAt = Math.min(targetIndex, finalList.length);
+                    finalList.splice(insertAt, 0, boosted);
+                });
+
+                result = finalList;
                 break;
             }
         }

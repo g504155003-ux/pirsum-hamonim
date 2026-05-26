@@ -3,8 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, ArrowUpDown, Search, Plus, Trophy } from 'lucide-react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { Loader2, Search, Plus, Trophy } from 'lucide-react';
 import BoostedBusinessRow from '@/components/admin/BoostedBusinessRow';
 
 export default function AdminBoostBusinesses() {
@@ -46,11 +45,15 @@ export default function AdminBoostBusinesses() {
     }, [searchTerm, allBusinesses, boostedIds]);
 
     const handleAddBusiness = async (business) => {
-        const newRank = boostedBusinesses.length + 1;
+        // עסק חדש מקבל מיקום אחרי המקודמים הקיימים (לפי המספר האבסולוטי הגבוה ביותר)
+        const maxRank = boostedBusinesses.reduce((max, b) => Math.max(max, b.admin_boost_rank || 0), 0);
+        const newRank = maxRank + 1;
         setIsSaving(true);
         try {
             await base44.entities.Business.update(business.id, { admin_boost_rank: newRank });
-            setBoostedBusinesses(prev => [...prev, { ...business, admin_boost_rank: newRank }]);
+            const updated = [...boostedBusinesses, { ...business, admin_boost_rank: newRank }]
+                .sort((a, b) => (a.admin_boost_rank || 0) - (b.admin_boost_rank || 0));
+            setBoostedBusinesses(updated);
             setSearchTerm('');
         } catch (error) {
             console.error('Failed to add business:', error);
@@ -65,12 +68,8 @@ export default function AdminBoostBusinesses() {
         setIsSaving(true);
         try {
             await base44.entities.Business.update(businessId, { admin_boost_rank: 0 });
-            const updated = boostedBusinesses
-                .filter(b => b.id !== businessId)
-                .map((b, idx) => ({ ...b, admin_boost_rank: idx + 1 }));
-            // עדכון מחדש של כל הדירוגים אחרי הסרה
-            await Promise.all(updated.map(b => base44.entities.Business.update(b.id, { admin_boost_rank: b.admin_boost_rank })));
-            setBoostedBusinesses(updated);
+            // לא משנים את המספרים של השאר — שומרים על המיקומים האבסולוטיים שנקבעו
+            setBoostedBusinesses(prev => prev.filter(b => b.id !== businessId));
         } catch (error) {
             console.error('Failed to remove business:', error);
             alert('שגיאה בהסרת העסק.');
@@ -79,45 +78,30 @@ export default function AdminBoostBusinesses() {
         }
     };
 
-    const handleDragEnd = async (result) => {
-        if (!result.destination || result.destination.index === result.source.index) return;
-        const reordered = Array.from(boostedBusinesses);
-        const [moved] = reordered.splice(result.source.index, 1);
-        reordered.splice(result.destination.index, 0, moved);
+    // קביעת מיקום אבסולוטי בעמוד הבית לעסק ספציפי — לא משנה את שאר העסקים
+    const handleSetAbsolutePosition = async (businessId, newRank) => {
+        const safeRank = Math.max(1, parseInt(newRank, 10) || 1);
+        const current = boostedBusinesses.find(b => b.id === businessId);
+        if (!current || current.admin_boost_rank === safeRank) return;
 
-        await persistOrder(reordered);
-    };
-
-    // שמירת סדר חדש לכל המערך — מעדכן admin_boost_rank לפי האינדקס
-    const persistOrder = async (orderedList) => {
-        const updated = orderedList.map((b, idx) => ({ ...b, admin_boost_rank: idx + 1 }));
-        setBoostedBusinesses(updated);
         setIsSaving(true);
         try {
-            await Promise.all(updated.map(b => base44.entities.Business.update(b.id, { admin_boost_rank: b.admin_boost_rank })));
+            await base44.entities.Business.update(businessId, { admin_boost_rank: safeRank });
+            const updated = boostedBusinesses
+                .map(b => b.id === businessId ? { ...b, admin_boost_rank: safeRank } : b)
+                .sort((a, b) => (a.admin_boost_rank || 0) - (b.admin_boost_rank || 0));
+            setBoostedBusinesses(updated);
         } catch (error) {
-            console.error('Failed to save new order:', error);
-            alert('שגיאה בשמירת הסדר החדש.');
+            console.error('Failed to update position:', error);
+            alert('שגיאה בעדכון המיקום.');
             await loadData();
         } finally {
             setIsSaving(false);
         }
     };
 
-    // העברת עסק למיקום מספרי ספציפי (1-based) עם דחיפה אוטומטית של השאר
-    const handleMoveToPosition = async (businessId, targetPosition) => {
-        const total = boostedBusinesses.length;
-        const clamped = Math.max(1, Math.min(total, targetPosition));
-        const currentIndex = boostedBusinesses.findIndex(b => b.id === businessId);
-        if (currentIndex === -1) return;
-        const targetIndex = clamped - 1;
-        if (currentIndex === targetIndex) return;
-
-        const reordered = Array.from(boostedBusinesses);
-        const [moved] = reordered.splice(currentIndex, 1);
-        reordered.splice(targetIndex, 0, moved);
-        await persistOrder(reordered);
-    };
+    // גרירה כבר לא משמשת לקביעת מיקום אבסולוטי — מבוטלת כי המספר הוא המיקום בעמוד הבית
+    const handleDragEnd = () => { /* disabled */ };
 
     return (
         <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
@@ -130,8 +114,7 @@ export default function AdminBoostBusinesses() {
             </CardHeader>
             <CardContent className="p-8">
                 <p className="text-sm text-slate-500 mb-6">
-                    בחר עסקים שיופיעו בראש עמוד הבית, וגרור כדי לקבוע את סדר התצוגה.
-                    שאר העסקים ימשיכו להופיע מתחת לפי הדירוג הרגיל (פרמיום → קהילתי).
+                    קבע מיקום אבסולוטי בעמוד הבית לכל עסק. למשל, אם תרשום <strong>10</strong> — העסק יופיע במיקום ה-10 בעמוד הבית, גם אם אין עוד עסקים מקודמים. שאר העסקים ימשיכו להופיע סביב לפי הדירוג הטבעי.
                 </p>
 
                 {/* חיפוש והוספה */}
@@ -177,11 +160,6 @@ export default function AdminBoostBusinesses() {
                         <h3 className="text-sm font-bold text-slate-900">
                             עסקים מקודמים ({boostedBusinesses.length})
                         </h3>
-                        {boostedBusinesses.length > 1 && (
-                            <span className="text-xs text-slate-500 flex items-center gap-1">
-                                <ArrowUpDown className="w-3 h-3" /> גרור לסידור
-                            </span>
-                        )}
                     </div>
 
                     {isLoading ? (
@@ -192,31 +170,17 @@ export default function AdminBoostBusinesses() {
                             <p className="text-slate-500 text-sm">אין כרגע עסקים מקודמים. חפש עסק למעלה והוסף אותו.</p>
                         </div>
                     ) : (
-                        <DragDropContext onDragEnd={handleDragEnd}>
-                            <Droppable droppableId="boosted-businesses">
-                                {(provided) => (
-                                    <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
-                                        {boostedBusinesses.map((business, index) => (
-                                            <Draggable key={business.id} draggableId={business.id} index={index} isDragDisabled={isSaving}>
-                                                {(provided, snapshot) => (
-                                                    <BoostedBusinessRow
-                                                        provided={provided}
-                                                        snapshot={snapshot}
-                                                        business={business}
-                                                        index={index}
-                                                        total={boostedBusinesses.length}
-                                                        isSaving={isSaving}
-                                                        onMoveToPosition={handleMoveToPosition}
-                                                        onRemove={handleRemoveBusiness}
-                                                    />
-                                                )}
-                                            </Draggable>
-                                        ))}
-                                        {provided.placeholder}
-                                    </div>
-                                )}
-                            </Droppable>
-                        </DragDropContext>
+                        <div className="space-y-2">
+                            {boostedBusinesses.map((business) => (
+                                <BoostedBusinessRow
+                                    key={business.id}
+                                    business={business}
+                                    isSaving={isSaving}
+                                    onSetPosition={handleSetAbsolutePosition}
+                                    onRemove={handleRemoveBusiness}
+                                />
+                            ))}
+                        </div>
                     )}
                 </div>
             </CardContent>

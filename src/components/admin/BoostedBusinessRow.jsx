@@ -1,22 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { GripVertical, X, Check, ChevronUp, ChevronDown } from 'lucide-react';
+import { X, Check, ChevronUp, ChevronDown } from 'lucide-react';
 
 export default function BoostedBusinessRow({
-    provided,
-    snapshot,
     business,
-    index,
-    total,
     isSaving,
-    onMoveToPosition,
+    onSetPosition,
     onRemove,
 }) {
-    const currentPosition = index + 1;
+    const currentPosition = business.admin_boost_rank || 1;
     const [inputValue, setInputValue] = useState(String(currentPosition));
 
-    // סנכרון השדה כשהמיקום משתנה מבחוץ (גרירה / הוספה / הסרה)
+    // סנכרון השדה כשהמיקום משתנה מבחוץ (שמירה / טעינה מחדש)
     useEffect(() => {
         setInputValue(String(currentPosition));
     }, [currentPosition]);
@@ -24,7 +20,7 @@ export default function BoostedBusinessRow({
     const commitPosition = (rawValue) => {
         const valueToCommit = rawValue !== undefined ? rawValue : inputValue;
         const parsed = parseInt(valueToCommit, 10);
-        if (!parsed || isNaN(parsed)) {
+        if (!parsed || isNaN(parsed) || parsed < 1) {
             setInputValue(String(currentPosition));
             return;
         }
@@ -32,30 +28,19 @@ export default function BoostedBusinessRow({
             setInputValue(String(currentPosition));
             return;
         }
-        onMoveToPosition(business.id, parsed);
+        onSetPosition(business.id, parsed);
     };
 
     const handleStep = (delta) => {
         const next = currentPosition + delta;
-        if (next < 1 || next > total) return;
-        setInputValue(String(next));
-        onMoveToPosition(business.id, next);
+        if (next < 1) return;
+        onSetPosition(business.id, next);
     };
 
     const hasUnsavedChange = String(currentPosition) !== inputValue && inputValue.trim() !== '';
 
     return (
-        <div
-            ref={provided.innerRef}
-            {...provided.draggableProps}
-            className={`flex items-center gap-3 p-3 bg-white border rounded-xl transition-all ${
-                snapshot.isDragging ? 'shadow-lg border-teal-300 bg-teal-50' : 'border-slate-200 hover:border-slate-300'
-            }`}
-        >
-            <div {...provided.dragHandleProps} className="text-slate-400 hover:text-slate-700 cursor-grab active:cursor-grabbing">
-                <GripVertical className="w-5 h-5" />
-            </div>
-
+        <div className="flex items-center gap-3 p-3 bg-white border border-slate-200 hover:border-slate-300 rounded-xl transition-all">
             <div className="flex items-center gap-1 flex-shrink-0">
                 <div className="flex flex-col">
                     <button
@@ -63,16 +48,16 @@ export default function BoostedBusinessRow({
                         onClick={() => handleStep(-1)}
                         disabled={isSaving || currentPosition <= 1}
                         className="h-[18px] w-5 flex items-center justify-center rounded-t border border-b-0 border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed"
-                        title="העלה במיקום"
+                        title="הקדם מיקום (-1)"
                     >
                         <ChevronUp className="w-3 h-3 text-amber-800" />
                     </button>
                     <button
                         type="button"
                         onClick={() => handleStep(1)}
-                        disabled={isSaving || currentPosition >= total}
+                        disabled={isSaving}
                         className="h-[18px] w-5 flex items-center justify-center rounded-b border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed"
-                        title="הורד במיקום"
+                        title="אחר מיקום (+1)"
                     >
                         <ChevronDown className="w-3 h-3 text-amber-800" />
                     </button>
@@ -89,8 +74,8 @@ export default function BoostedBusinessRow({
                         if (e.key === 'Escape') { setInputValue(String(currentPosition)); e.currentTarget.blur(); }
                     }}
                     disabled={isSaving}
-                    className="w-12 h-9 text-center font-bold text-amber-800 bg-amber-50 border-amber-200 focus-visible:ring-amber-400 px-1"
-                    title="קבע מיקום (1 = ראשון)"
+                    className="w-14 h-9 text-center font-bold text-amber-800 bg-amber-50 border-amber-200 focus-visible:ring-amber-400 px-1"
+                    title="מיקום אבסולוטי בעמוד הבית (1 = ראשון)"
                 />
                 {hasUnsavedChange && (
                     <Button
@@ -99,7 +84,7 @@ export default function BoostedBusinessRow({
                         onClick={() => commitPosition()}
                         disabled={isSaving}
                         className="h-9 w-9 p-0 text-teal-600 hover:text-teal-700 hover:bg-teal-50"
-                        title="העבר למיקום זה"
+                        title="קבע מיקום"
                     >
                         <Check className="w-4 h-4" />
                     </Button>
