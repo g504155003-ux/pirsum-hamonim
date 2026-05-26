@@ -586,6 +586,7 @@ export default function Dashboard() {
                                     <PromotionSender 
                                         user={user} 
                                         business={promotingBusiness} 
+                                        freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג
                                             if (savedBusiness?.id) {
