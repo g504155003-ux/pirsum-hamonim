@@ -1323,7 +1323,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                 <h4 className="font-semibold text-orange-900">העסק ממתין לאישור מנהל</h4>
                             </div>
                             <p className="text-orange-800 text-sm">
-                                לא ניתן לשלוח מיילים פרסומיים נוספים כרגע. שליחת המיילים תתאפשר רק לאחר שהמנהל יאשר את העסק והוא יעלה לאתר.
+                                לא ניתן לשלוח מיילים פרסומיים כרגע. שליחת המיילים תתאפשר רק לאחר שהמנהל יאשר את העסק והוא יעלה לאתר.
                             </p>
 
                         </div>
