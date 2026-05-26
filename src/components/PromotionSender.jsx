@@ -1313,9 +1313,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                             <p className="text-orange-800 text-sm">
                                 לא ניתן לשלוח מיילים פרסומיים נוספים כרגע. שליחת המיילים תתאפשר רק לאחר שהמנהל יאשר את העסק והוא יעלה לאתר.
                             </p>
-                            <p className="text-orange-700 text-xs mt-2">
-                                💡 המיילים ש-7 שהזנת כבר נשמרו ויישלחו אוטומטית ברגע שהעסק יאושר.
-                            </p>
+
                         </div>
                     )}
 
