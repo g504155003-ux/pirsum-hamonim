@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import CustomBannerCard from './CustomBannerCard';
+import HeroCarousel from './HeroCarousel';
 
 // ─── Featured Banner Card ────────────────────────────────────────────────────
 function FeaturedBannerCard({ business }) {
@@ -220,6 +221,14 @@ export default function HeroSection() {
         staleTime: 1000 * 60 * 5,
     });
 
+    // מצב תצוגת הריבוע ב-Hero — 'join' (ברירת מחדל) או 'carousel'
+    const { data: heroBoxModeSettings = [] } = useQuery({
+        queryKey: ['heroBoxModeSetting'],
+        queryFn: () => base44.entities.SystemSetting.filter({ key: 'hero_box_mode' }),
+        staleTime: 1000 * 60 * 5,
+    });
+    const heroBoxMode = heroBoxModeSettings?.[0]?.value === 'carousel' ? 'carousel' : 'join';
+
     const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "קייטרינג", "צלם אירועים"];
 
     // Typing Effect
@@ -409,6 +418,9 @@ export default function HeroSection() {
                     <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </motion.div>
 
+                {heroBoxMode === 'carousel' ? (
+                    <HeroCarousel />
+                ) : (
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -452,6 +464,7 @@ export default function HeroSection() {
                         </div>
                     </Link>
                 </motion.div>
+                )}
 
             </div>
         </section>

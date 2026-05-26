@@ -17,6 +17,7 @@ import AdminPendingRecommendations from '@/components/AdminPendingRecommendation
 import AdminRestrictedDates from '@/components/AdminRestrictedDates';
 import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
 import AdminBoostBusinesses from '@/components/admin/AdminBoostBusinesses';
+import AdminHeroCarousel from '@/components/admin/AdminHeroCarousel';
 import BulkCreateCategoryPages from '@/components/admin/BulkCreateCategoryPages';
 import AdminMenuConfig from '@/components/admin/AdminMenuConfig';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
@@ -1744,6 +1745,7 @@ export default function AdminPage() {
             <div id="pending-recommendations"><AdminPendingRecommendations /></div>
             <div id="featured-banners"><AdminFeaturedBanners /></div>
             <div id="boost-businesses"><AdminBoostBusinesses /></div>
+            <div id="hero-carousel"><AdminHeroCarousel /></div>
             <div id="restricted-dates"><AdminRestrictedDates /></div>
             <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
             

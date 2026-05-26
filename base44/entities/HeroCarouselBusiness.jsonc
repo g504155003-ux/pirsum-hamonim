@@ -1,0 +1,41 @@
+{
+  "name": "HeroCarouselBusiness",
+  "type": "object",
+  "properties": {
+    "business_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05e2\u05e1\u05e7 \u05e9\u05de\u05d5\u05e4\u05d9\u05e2 \u05d1\u05e7\u05e8\u05d5\u05e1\u05dc\u05d4"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e1\u05d3\u05e8 \u05ea\u05e6\u05d5\u05d2\u05d4 \u05d1\u05e7\u05e8\u05d5\u05e1\u05dc\u05d4 (\u05e0\u05de\u05d5\u05da \u05d9\u05d5\u05ea\u05e8 = \u05e8\u05d0\u05e9\u05d5\u05df)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "\u05d4\u05d0\u05dd \u05e4\u05e2\u05d9\u05dc \u05d1\u05e7\u05e8\u05d5\u05e1\u05dc\u05d4"
+    }
+  },
+  "required": [
+    "business_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": true,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
