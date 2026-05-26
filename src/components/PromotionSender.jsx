@@ -40,7 +40,7 @@ const MONTHS_TO_BLOCK = 3;
 const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 
-export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied }) {
+export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false }) {
     // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
     const [localBusiness, setLocalBusiness] = useState(businessProp);
     const business = localBusiness || businessProp;
@@ -971,7 +971,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     </div>
                 )}
                 
-                {!isNewBusiness && business && (
+                {!isNewBusiness && business && !freeWithoutEmailsEnabled && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="bg-teal-50/50 p-6 rounded-2xl border border-teal-100">
                             <div className="flex items-center gap-2 mb-3 justify-end">
