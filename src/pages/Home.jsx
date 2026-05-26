@@ -255,10 +255,18 @@ export default function HomePage() {
                 break;
             case 'recommended':
             default: {
+                // קידום ידני על ידי מנהל — עסקים עם admin_boost_rank > 0 מופיעים בראש לפי הסדר שנקבע
+                const isBoosted = (b) => (b.admin_boost_rank || 0) > 0;
+                const boostedBusinesses = result.filter(isBoosted)
+                    .sort((a, b) => (a.admin_boost_rank || 0) - (b.admin_boost_rank || 0));
+
+                // שאר העסקים — דירוג טבעי כרגיל
+                const nonBoosted = result.filter(b => !isBoosted(b));
+
                 // הפרדה בין עסקי פרמיום ששילמו לבין שאר העסקים
                 const isPremium = (b) => b.payment_plan === 'premium' && b.payment_status === 'paid';
-                const premiumBusinesses = result.filter(isPremium);
-                const otherBusinesses = result.filter(b => !isPremium(b));
+                const premiumBusinesses = nonBoosted.filter(isPremium);
+                const otherBusinesses = nonBoosted.filter(b => !isPremium(b));
 
                 // ערבוב יציב לעסקי פרמיום - הסדר מתחלף כל שעה
                 const hourSeed = Math.floor(Date.now() / (1000 * 60 * 60));
@@ -274,7 +282,7 @@ export default function HomePage() {
                     (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)
                 );
 
-                result = [...shuffledPremium, ...sortedOthers];
+                result = [...boostedBusinesses, ...shuffledPremium, ...sortedOthers];
                 break;
             }
         }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
-    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings
+    Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,7 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'contact-messages', label: 'הודעות ממתינות', icon: MessageSquare, countKey: 'contactMessages' },
         { id: 'pending-recommendations', label: 'המלצות ממתינות', icon: Star, countKey: 'pendingRecommendations' },
         { id: 'featured-banners', label: 'ניהול באנרים', icon: Image },
+        { id: 'boost-businesses', label: 'קידום עסקים בבית', icon: Trophy },
         { id: 'restricted-dates', label: 'ימי איסור שליחה', icon: CalendarOff },
         { id: 'required-alerts', label: 'התראות נדרשות', icon: AlertCircle, countKey: 'requiredAlerts' },
         { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
