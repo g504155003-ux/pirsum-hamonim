@@ -52,7 +52,7 @@ function FeaturedBannerCard({ business }) {
     const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
-        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-20 sm:h-24 md:h-full cursor-pointer">
+        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 sm:h-20 md:h-full cursor-pointer">
             {/* Image - fixed width on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
                 {images.length === 0 && (
@@ -65,7 +65,7 @@ function FeaturedBannerCard({ business }) {
                         alt={business.name}
                         animate={{ opacity: idx === currentImg ? 1 : 0 }}
                         transition={{ duration: 0.85 }}
-                        className="absolute inset-0 w-full h-full object-cover md:object-contain"
+                        className="absolute inset-0 w-full h-full object-contain"
                     />
                 ))}
             </div>
