@@ -35,7 +35,7 @@ export default function HeroCarouselCard({ business }) {
     return (
         <Link
             to={businessUrl}
-            className="block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
+            className="block bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
         >
             {/* תמונה ראשית בלבד */}
             <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -53,17 +53,17 @@ export default function HeroCarouselCard({ business }) {
             </div>
 
             {/* טקסט */}
-            <div className="p-3 sm:p-4">
-                <h3 className="font-bold text-slate-900 text-base sm:text-lg truncate text-center group-hover:text-teal-600 transition-colors">
+            <div className="p-1.5 sm:p-4">
+                <h3 className="font-bold text-slate-900 text-[11px] sm:text-lg truncate text-center group-hover:text-teal-600 transition-colors">
                     {business.name}
                 </h3>
-                <div className="mt-2 flex items-start justify-between gap-2 text-xs sm:text-sm">
+                <div className="mt-1 sm:mt-2 flex items-start justify-between gap-1 sm:gap-2 text-[10px] sm:text-sm">
                     {/* תיאור (ימין ב-RTL) */}
-                    <div className="text-slate-600 line-clamp-1 min-w-0 flex-1 text-right">
+                    <div className="text-slate-600 line-clamp-1 min-w-0 flex-1 text-right hidden sm:block">
                         {description}
                     </div>
                     {/* מיקום (שמאל ב-RTL) */}
-                    <div className="text-teal-700 font-semibold whitespace-nowrap text-left">
+                    <div className="text-teal-700 font-semibold whitespace-nowrap text-center sm:text-left truncate w-full sm:w-auto">
                         {locationDisplay}
                     </div>
                 </div>

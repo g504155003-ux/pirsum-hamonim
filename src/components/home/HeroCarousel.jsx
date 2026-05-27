@@ -39,8 +39,8 @@ export default function HeroCarousel() {
     // התאמה רספונסיבית של מספר הכרטיסים הנראים
     useEffect(() => {
         const updateVisible = () => {
-            if (window.innerWidth < 640) setVisiblePerSlide(1);
-            else if (window.innerWidth < 1024) setVisiblePerSlide(2);
+            if (window.innerWidth < 640) setVisiblePerSlide(3);
+            else if (window.innerWidth < 1024) setVisiblePerSlide(3);
             else setVisiblePerSlide(4);
         };
         updateVisible();
@@ -115,26 +115,26 @@ export default function HeroCarousel() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="w-full px-2 sm:px-4 mt-8 sm:mt-10 relative"
+            className="w-full px-1 sm:px-4 mt-6 sm:mt-10 relative"
         >
-            <div className="relative px-10 sm:px-12">
+            <div className="relative px-7 sm:px-12">
                 {showControls && (
                     <>
                         <button
                             type="button"
                             onClick={goPrev}
                             aria-label="הקודם"
-                            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 bg-white shadow-lg hover:shadow-xl border border-slate-200 hover:border-teal-300 rounded-full flex items-center justify-center text-slate-700 hover:text-teal-600 transition-all"
+                            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-10 sm:h-10 bg-white shadow-lg hover:shadow-xl border border-slate-200 hover:border-teal-300 rounded-full flex items-center justify-center text-slate-700 hover:text-teal-600 transition-all"
                         >
-                            <ChevronRight className="w-5 h-5" />
+                            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                         <button
                             type="button"
                             onClick={goNext}
                             aria-label="הבא"
-                            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 bg-white shadow-lg hover:shadow-xl border border-slate-200 hover:border-teal-300 rounded-full flex items-center justify-center text-slate-700 hover:text-teal-600 transition-all"
+                            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-10 sm:h-10 bg-white shadow-lg hover:shadow-xl border border-slate-200 hover:border-teal-300 rounded-full flex items-center justify-center text-slate-700 hover:text-teal-600 transition-all"
                         >
-                            <ChevronLeft className="w-5 h-5" />
+                            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                     </>
                 )}
@@ -151,7 +151,7 @@ export default function HeroCarousel() {
                         {items.map((business, idx) => (
                             <div
                                 key={`${business.id}-${idx}`}
-                                className="flex-shrink-0 px-2"
+                                className="flex-shrink-0 px-1 sm:px-2"
                                 style={{ width: `${cardWidthPct}%` }}
                             >
                                 <HeroCarouselCard business={business} />
