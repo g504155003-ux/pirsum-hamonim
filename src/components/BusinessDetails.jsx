@@ -267,7 +267,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 
 // --- Main Component ---
 
-export default function BusinessDetails({ business, onBack, seoH1 }) {
+export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl: canonicalUrlProp }) {
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const [activeTab, setActiveTab] = useState('about'); // 'about', 'reviews'
@@ -377,11 +377,11 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        // Canonical URL - clean new format /b/שם-XXXXXX
+        // Canonical URL - allow override via prop (for SEO pages with unique URLs)
         const shortId = (effectiveBusiness.id || '').slice(0, 6);
         const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
         const canonicalSlug = `${cleanName}-${shortId}`;
-        const canonicalUrl = `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;
+        const canonicalUrl = canonicalUrlProp || `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;
         let linkCanonical = document.querySelector('link[rel="canonical"]');
         if (!linkCanonical) {
             linkCanonical = document.createElement('link');
@@ -510,7 +510,7 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
             // Cleanup: Reset title? Maybe not necessary as we move to another page.
             // But good practice to clean up if unmounting but remaining in SPA
         };
-    }, [effectiveBusiness, approvedReviews]);
+    }, [effectiveBusiness, approvedReviews, canonicalUrlProp]);
 
     if (!business) return null;
 

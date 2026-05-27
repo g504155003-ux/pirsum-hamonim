@@ -66,11 +66,16 @@ export default function BusinessSeoPage() {
         retry: false,
     });
 
+    // Canonical של הדף הזה (היררכי) — מועבר ל-BusinessDetails כדי שלא יידרס
+    const seoCanonicalUrl = `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`;
+
     useEffect(() => {
         if (!business?.pageData) return;
         const { pageData } = business;
-        document.title = pageData.meta_title || pageData.h1_title;
 
+        // עדכן רק meta title + description + og — ה-canonical מטופל ע"י BusinessDetails דרך prop
+        // כדי למנוע race condition של דריסה הדדית בין שני useEffects
+        const setTitle = () => { document.title = pageData.meta_title || pageData.h1_title; };
         const setMeta = (name, content) => {
             let tag = document.querySelector(`meta[name="${name}"]`);
             if (!tag) { tag = document.createElement('meta'); tag.name = name; document.head.appendChild(tag); }
@@ -81,18 +86,19 @@ export default function BusinessSeoPage() {
             if (!tag) { tag = document.createElement('meta'); tag.setAttribute('property', prop); document.head.appendChild(tag); }
             tag.content = content;
         };
-        const setLink = (rel, href) => {
-            let tag = document.querySelector(`link[rel="${rel}"]`);
-            if (!tag) { tag = document.createElement('link'); tag.rel = rel; document.head.appendChild(tag); }
-            tag.href = href;
-        };
 
-        if (pageData.meta_description) setMeta('description', pageData.meta_description);
-        setOg('og:title', pageData.meta_title || pageData.h1_title);
-        if (pageData.meta_description) setOg('og:description', pageData.meta_description);
-        // Canonical = הדף הזה עצמו (כי יש לו תוכן ייחודי)
-        setLink('canonical', `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`);
-    }, [business, businessSlug, categorySlug, citySlug]);
+        // מיקרו-טיימאאוט כדי שה-useEffect של BusinessDetails ירוץ ראשון,
+        // ואז נדרוס את ה-title/description עם הערכים הייחודיים של דף ה-SEO
+        const timer = setTimeout(() => {
+            setTitle();
+            if (pageData.meta_description) setMeta('description', pageData.meta_description);
+            setOg('og:title', pageData.meta_title || pageData.h1_title);
+            if (pageData.meta_description) setOg('og:description', pageData.meta_description);
+            setOg('og:url', seoCanonicalUrl);
+        }, 0);
+
+        return () => clearTimeout(timer);
+    }, [business, businessSlug, categorySlug, citySlug, seoCanonicalUrl]);
 
     if (isLoading) {
         return (
@@ -125,6 +131,7 @@ export default function BusinessSeoPage() {
             <BusinessDetails
                 business={business.business}
                 seoH1={business.pageData.h1_title}
+                canonicalUrl={seoCanonicalUrl}
                 onBack={() => navigate(-1)}
             />
             {/* תוכן SEO ייחודי לשילוב הזה - מופיע רק בדפי /businessSlug/categorySlug/citySlug */}
