@@ -472,7 +472,7 @@ export default function HomePage() {
                                             ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
                                                 <div key={category}>
                                                     <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
                                                         {items.map(business => (
                                                             <BusinessCard 
                                                                 key={business.id} 
@@ -495,7 +495,7 @@ export default function HomePage() {
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
                                                 {filteredBusinesses.slice(0, visibleCount).map(business => (
                                                    <BusinessCard 
                                                        key={business.id} 
