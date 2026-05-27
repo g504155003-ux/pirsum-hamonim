@@ -28,15 +28,15 @@ export const FONT_SIZES = [
 
 // מיפוי גודל גופן ל-tailwind classes — נפרד למובייל ולדסקטופ
 export const TITLE_SIZE_CLASSES = {
-    small: 'text-[10px] md:text-sm',
-    normal: 'text-xs md:text-lg',
-    large: 'text-sm md:text-xl',
-    xlarge: 'text-base md:text-2xl',
+    small: 'text-[9px] md:text-sm',
+    normal: 'text-[10px] md:text-lg',
+    large: 'text-xs md:text-xl',
+    xlarge: 'text-sm md:text-2xl',
 };
 
 export const DESCRIPTION_SIZE_CLASSES = {
-    small: 'text-[9px] md:text-xs',
-    normal: 'text-[10px] md:text-sm',
-    large: 'text-xs md:text-base',
-    xlarge: 'text-sm md:text-lg',
+    small: 'text-[8px] md:text-xs',
+    normal: 'text-[9px] md:text-sm',
+    large: 'text-[10px] md:text-base',
+    xlarge: 'text-xs md:text-lg',
 };

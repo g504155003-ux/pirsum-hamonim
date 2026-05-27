@@ -52,7 +52,7 @@ function FeaturedBannerCard({ business }) {
     const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
-        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-16 sm:h-20 md:h-full cursor-pointer">
+        <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-12 sm:h-16 md:h-full cursor-pointer">
             {/* Image - fixed width on the right */}
             <div className="relative w-2/5 flex-shrink-0 overflow-hidden bg-slate-900">
                 {images.length === 0 && (
@@ -73,7 +73,7 @@ function FeaturedBannerCard({ business }) {
             {/* Text content - on the left */}
             <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
                 {/* Fixed-height container — prevents any layout shift on content swap */}
-                <div className="relative w-full h-[32px] md:h-[60px] overflow-hidden">
+                <div className="relative w-full h-[24px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                             key={showDescription ? 'desc' : 'name'}
@@ -90,11 +90,11 @@ function FeaturedBannerCard({ business }) {
                                 const len = (text || '').length;
                                 // גודל דינמי - קצר=גדול, ארוך=קטן, תמיד מנצל מקסימום
                                 let sizeClass;
-                                if (len <= 15)      sizeClass = "text-sm md:text-2xl";
-                                else if (len <= 30) sizeClass = "text-xs md:text-xl";
-                                else if (len <= 50) sizeClass = "text-[11px] md:text-lg";
-                                else if (len <= 80) sizeClass = "text-[10px] md:text-base";
-                                else                sizeClass = "text-[9px] md:text-sm";
+                                if (len <= 15)      sizeClass = "text-xs md:text-2xl";
+                                else if (len <= 30) sizeClass = "text-[11px] md:text-xl";
+                                else if (len <= 50) sizeClass = "text-[10px] md:text-lg";
+                                else if (len <= 80) sizeClass = "text-[9px] md:text-base";
+                                else                sizeClass = "text-[8px] md:text-sm";
                                 return (
                                     <p className={`${showDescription ? 'text-white/90 font-bold' : 'text-white font-black'} ${sizeClass} leading-tight line-clamp-2 md:line-clamp-3`}>
                                         {text}
