@@ -19,6 +19,7 @@ import AdminFeaturedBanners from '@/components/admin/AdminFeaturedBanners';
 import AdminBoostBusinesses from '@/components/admin/AdminBoostBusinesses';
 import AdminHeroCarousel from '@/components/admin/AdminHeroCarousel';
 import BulkCreateCategoryPages from '@/components/admin/BulkCreateCategoryPages';
+import BulkCreateBusinessSeoPages from '@/components/admin/BulkCreateBusinessSeoPages';
 import AdminMenuConfig from '@/components/admin/AdminMenuConfig';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
@@ -1748,6 +1749,7 @@ export default function AdminPage() {
             <div id="hero-carousel"><AdminHeroCarousel /></div>
             <div id="restricted-dates"><AdminRestrictedDates /></div>
             <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
+            <div id="bulk-business-seo-pages"><BulkCreateBusinessSeoPages /></div>
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
