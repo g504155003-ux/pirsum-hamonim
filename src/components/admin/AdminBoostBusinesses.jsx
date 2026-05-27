@@ -78,17 +78,43 @@ export default function AdminBoostBusinesses() {
         }
     };
 
-    // קביעת מיקום אבסולוטי בעמוד הבית לעסק ספציפי — לא משנה את שאר העסקים
+    // קביעת מיקום אבסולוטי בעמוד הבית לעסק ספציפי
+    // אם המיקום החדש כבר תפוס — דוחפים את העסק שתופס אותו (ואת כל הרצף שאחריו) ספרה אחת קדימה
     const handleSetAbsolutePosition = async (businessId, newRank) => {
         const safeRank = Math.max(1, parseInt(newRank, 10) || 1);
         const current = boostedBusinesses.find(b => b.id === businessId);
         if (!current || current.admin_boost_rank === safeRank) return;
 
+        // איתור התנגשויות: עסקים אחרים שכבר תופסים את safeRank (וברצף אחריו)
+        const others = boostedBusinesses.filter(b => b.id !== businessId);
+        const occupiedRanks = new Set(others.map(b => b.admin_boost_rank));
+
+        // חישוב הדחיפות הנדרשות: רץ מ-safeRank קדימה כל עוד יש רצף תפוס
+        const shifts = []; // { id, oldRank, newRank }
+        let rankCursor = safeRank;
+        while (occupiedRanks.has(rankCursor)) {
+            const occupier = others.find(b => b.admin_boost_rank === rankCursor);
+            shifts.push({ id: occupier.id, oldRank: rankCursor, newRank: rankCursor + 1 });
+            rankCursor += 1;
+        }
+
         setIsSaving(true);
         try {
+            // עדכון מהסוף להתחלה כדי למנוע התנגשות זמנית
+            for (let i = shifts.length - 1; i >= 0; i--) {
+                await base44.entities.Business.update(shifts[i].id, { admin_boost_rank: shifts[i].newRank });
+            }
+            // עדכון העסק המבוקש למיקום החדש
             await base44.entities.Business.update(businessId, { admin_boost_rank: safeRank });
+
+            // עדכון state מקומי
+            const shiftMap = new Map(shifts.map(s => [s.id, s.newRank]));
             const updated = boostedBusinesses
-                .map(b => b.id === businessId ? { ...b, admin_boost_rank: safeRank } : b)
+                .map(b => {
+                    if (b.id === businessId) return { ...b, admin_boost_rank: safeRank };
+                    if (shiftMap.has(b.id)) return { ...b, admin_boost_rank: shiftMap.get(b.id) };
+                    return b;
+                })
                 .sort((a, b) => (a.admin_boost_rank || 0) - (b.admin_boost_rank || 0));
             setBoostedBusinesses(updated);
         } catch (error) {
