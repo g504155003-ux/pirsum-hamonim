@@ -50,7 +50,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-transparent via-amber-100/20 to-violet-100/20" />
             )}
             {/* Image Section */}
-            <div className="relative h-24 md:h-48 overflow-hidden bg-slate-100">
+            <div className="relative h-32 md:h-48 overflow-hidden bg-slate-100">
                 {imageUrl ? (
                     <img 
                         src={imageUrl} 
@@ -151,7 +151,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             </div>
 
             {/* Content Section */}
-            <div className="p-2 md:p-5 flex-grow flex flex-col">
+            <div className="p-3 md:p-5 flex-grow flex flex-col">
                 <div className="flex justify-between items-start mb-1 md:mb-2">
                     <h3 className="text-sm md:text-xl font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
                         {business.name}
@@ -163,7 +163,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <span className="truncate">{locationText}</span>
                 </div>
 
-                <p className="text-slate-600 text-xs md:text-sm line-clamp-1 md:line-clamp-2 mb-2 md:mb-6 flex-grow">
+                <p className="text-slate-600 text-xs md:text-sm line-clamp-2 mb-3 md:mb-6 flex-grow">
                     {business.description}
                 </p>
 
@@ -171,7 +171,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="grid grid-cols-4 gap-1.5 md:gap-3 mt-auto pt-2 md:pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg md:rounded-xl flex items-center justify-center gap-1 md:gap-2 py-1.5 md:py-3 transition-all text-xs md:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
+                        className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg md:rounded-xl flex items-center justify-center gap-1 md:gap-2 py-2 md:py-3 transition-all text-xs md:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
                     >
                         פרטים
                         <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 group-hover/btn:-translate-x-1 transition-transform" />
@@ -180,7 +180,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     {mainPhone && (
                         <a 
                             href={`tel:${mainPhone}`}
-                            className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-lg md:rounded-xl flex items-center justify-center py-1.5 md:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
+                            className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-lg md:rounded-xl flex items-center justify-center py-2 md:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
                             title="חייג לעסק"
                         >
                             <Phone className="w-4 h-4 md:w-5 md:h-5 group-hover/phone:rotate-12 transition-transform" />
@@ -192,7 +192,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                             href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}`}
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-lg md:rounded-xl flex items-center justify-center py-1.5 md:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
+                            className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-lg md:rounded-xl flex items-center justify-center py-2 md:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
                             title="שלח הודעה"
                         >
                             <MessageCircle className="w-4 h-4 md:w-5 md:h-5 group-hover/wa:scale-110 transition-transform" />
