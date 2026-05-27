@@ -71,7 +71,7 @@ function FeaturedBannerCard({ business }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
+            <div className="relative flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
                 {/* Fixed-height container — prevents any layout shift on content swap */}
                 <div className="relative w-full h-[24px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>

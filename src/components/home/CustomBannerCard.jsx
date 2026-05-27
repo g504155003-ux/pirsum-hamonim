@@ -103,7 +103,7 @@ export default function CustomBannerCard({ banner }) {
             </div>
 
             {/* Text content - on the left */}
-            <div className="flex-grow flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden" style={backgroundStyle}>
+            <div className="relative flex-grow flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden" style={backgroundStyle}>
                 <div className="relative w-full h-[24px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
