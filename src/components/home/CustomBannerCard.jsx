@@ -134,7 +134,7 @@ export default function CustomBannerCard({ banner }) {
                 </div>
 
                 {hasLink && (
-                    <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0 mt-auto md:mt-0">
+                    <motion.div custom={1.2} variants={v} initial="hidden" animate={entered ? "visible" : "hidden"} className="flex-shrink-0 absolute bottom-1 left-1 md:static md:mt-0">
                         <span className="inline-flex items-center gap-0.5 bg-teal-500 hover:bg-teal-400 text-white text-[8px] md:text-xs font-bold px-1 py-0.5 md:px-3 md:py-1.5 rounded md:rounded-xl shadow">
                             {ctaText} <ArrowLeft className="w-2 h-2 md:w-3.5 md:h-3.5" />
                         </span>
