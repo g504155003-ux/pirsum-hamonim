@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import HeroCarouselCard from './HeroCarouselCard';
 
-const AUTO_ADVANCE_MS = 4000;
+const AUTO_ADVANCE_MS = 3000;
 const TRANSITION_MS = 700;
 
 // קרוסלת עסקים אינסופית בעמוד הבית.
@@ -115,7 +115,7 @@ export default function HeroCarousel() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="max-w-6xl mx-auto mt-8 sm:mt-10 relative"
+            className="w-full px-2 sm:px-4 mt-8 sm:mt-10 relative"
         >
             <div className="relative px-10 sm:px-12">
                 {showControls && (
