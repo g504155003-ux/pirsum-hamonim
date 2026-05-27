@@ -144,7 +144,7 @@ export default function HeroCarousel() {
                     <div
                         className="flex"
                         style={{
-                            transform: `translateX(-${translatePct}%)`,
+                            transform: `translateX(${translatePct}%)`,
                             transition: withTransition ? `transform ${TRANSITION_MS}ms ease-in-out` : 'none',
                         }}
                     >
