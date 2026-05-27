@@ -418,9 +418,7 @@ export default function HeroSection() {
                     <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </motion.div>
 
-                {heroBoxMode === 'carousel' ? (
-                    <HeroCarousel />
-                ) : (
+                {heroBoxMode !== 'carousel' && (
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -467,6 +465,13 @@ export default function HeroSection() {
                 )}
 
             </div>
+
+            {/* קרוסלה ברוחב מלא — מחוץ למיכל ה-max-w-4xl */}
+            {heroBoxMode === 'carousel' && (
+                <div className="w-full relative z-10">
+                    <HeroCarousel />
+                </div>
+            )}
         </section>
     );
 }
