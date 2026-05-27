@@ -31,7 +31,7 @@ export default function HeroCarousel() {
             .filter(Boolean);
     }, [carouselRecords, allBusinesses]);
 
-    const [visiblePerSlide, setVisiblePerSlide] = useState(5);
+    const [visiblePerSlide, setVisiblePerSlide] = useState(4);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [withTransition, setWithTransition] = useState(true);
     const isAnimatingRef = useRef(false);
@@ -41,7 +41,7 @@ export default function HeroCarousel() {
         const updateVisible = () => {
             if (window.innerWidth < 640) setVisiblePerSlide(1);
             else if (window.innerWidth < 1024) setVisiblePerSlide(2);
-            else setVisiblePerSlide(5);
+            else setVisiblePerSlide(4);
         };
         updateVisible();
         window.addEventListener('resize', updateVisible);
