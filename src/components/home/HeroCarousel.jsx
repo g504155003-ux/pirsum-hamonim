@@ -36,29 +36,16 @@ export default function HeroCarousel() {
     const [withTransition, setWithTransition] = useState(true);
     const isAnimatingRef = useRef(false);
 
-    // התאמה רספונסיבית של מספר הכרטיסים הנראים.
-    // חשוב: עוקבים רק אחרי שינוי רוחב (לא גובה) כדי למנוע לולאת resize ב-Android tablets,
-    // שם גלילה משנה את גובה ה-viewport (הסתרת address bar) ומפעילה את אירוע ה-resize.
+    // התאמה רספונסיבית של מספר הכרטיסים הנראים
     useEffect(() => {
-        let lastWidth = window.innerWidth;
-        const computeVisible = (w) => {
-            if (w < 640) return 1;
-            if (w < 1024) return 2;
-            return 4;
+        const updateVisible = () => {
+            if (window.innerWidth < 640) setVisiblePerSlide(1);
+            else if (window.innerWidth < 1024) setVisiblePerSlide(2);
+            else setVisiblePerSlide(4);
         };
-        setVisiblePerSlide(computeVisible(lastWidth));
-
-        const onResize = () => {
-            const w = window.innerWidth;
-            if (w === lastWidth) return; // התעלמות משינוי גובה בלבד
-            lastWidth = w;
-            setVisiblePerSlide(prev => {
-                const next = computeVisible(w);
-                return next === prev ? prev : next;
-            });
-        };
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
+        updateVisible();
+        window.addEventListener('resize', updateVisible);
+        return () => window.removeEventListener('resize', updateVisible);
     }, []);
 
     const total = businesses.length;
