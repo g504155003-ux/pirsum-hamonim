@@ -64,9 +64,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         </span>
                     </div>
                 )}
-                <div className="absolute top-3 right-3 flex items-center gap-2">
+                <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-2">
                     <div 
-                        className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
+                        className="bg-white/90 backdrop-blur-sm px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
                         onClick={(e) => {
                             e.stopPropagation();
                             if (onCategoryClick) {
@@ -80,7 +80,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200">
+                                    <div className="bg-white/90 backdrop-blur-sm px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200">
                                         +{business.categories.filter(c => c !== categoryText).length}
                                     </div>
                                 </TooltipTrigger>
@@ -109,11 +109,11 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         </TooltipProvider>
                     )}
                 </div>
-                <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
+                <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton businessId={business.id} />
                     {business.payment_plan === 'premium' && (
-                        <div className="flex items-center gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[10px] font-black px-2 py-1 rounded-full shadow-md">
-                            <Crown className="w-2.5 h-2.5" />
+                        <div className="flex items-center gap-0.5 sm:gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[8px] sm:text-[10px] font-black px-1 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md">
+                            <Crown className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
                             פרמיום
                         </div>
                     )}
@@ -122,8 +122,8 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
-                                    <Star className="w-4 h-4 fill-amber-400" />
+                                <div className="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3 bg-slate-900/80 backdrop-blur-sm px-1 py-0.5 sm:px-2 sm:py-1 rounded sm:rounded-lg flex items-center gap-0.5 sm:gap-1 text-amber-400 text-[10px] sm:text-xs font-bold cursor-help">
+                                    <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-amber-400" />
                                     <span>{recommendationCount}</span>
                                 </div>
                             </TooltipTrigger>
@@ -137,8 +137,8 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div className="absolute bottom-3 left-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
-                                    <Image className="w-4 h-4" />
+                                <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 bg-slate-900/80 backdrop-blur-sm px-1 py-0.5 sm:px-2 sm:py-1 rounded sm:rounded-lg flex items-center gap-0.5 sm:gap-1 text-amber-400 text-[10px] sm:text-xs font-bold cursor-help">
+                                    <Image className="w-3 h-3 sm:w-4 sm:h-4" />
                                     <span>{business.image_urls.length - 1}+</span>
                                 </div>
                             </TooltipTrigger>
