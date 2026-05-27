@@ -846,7 +846,7 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
                                                 onClick={() => {
                                                     const cleanNumber = phone.number.replace(/\D/g, '');
                                                     const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
-                                                    const prefilledMessage = encodeURIComponent("הי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
+                                                    const prefilledMessage = encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
                                                     window.open(`https://wa.me/${whatsappNumber}?text=${prefilledMessage}`, '_blank');
                                                 }}
                                             >
@@ -962,7 +962,7 @@ export default function BusinessDetails({ business, onBack, seoH1 }) {
                             const p = phoneNumbers.find(p => p.has_whatsapp) || phoneNumbers[0];
                             const cleanNumber = p.number.replace(/\D/g, '');
                             const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
-                            const prefilledMessage = encodeURIComponent("הי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
+                            const prefilledMessage = encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
                             window.open(`https://wa.me/${whatsappNumber}?text=${prefilledMessage}`, '_blank');
                         }}
                         className="bg-green-500 hover:bg-green-600 text-white rounded-xl h-12 w-12 flex items-center justify-center p-0 shadow-lg"
