@@ -964,7 +964,14 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                 {effectiveBusiness.website_url && (
                                     <div className="pt-4 border-t border-slate-100">
                                         <a 
-                                            href={effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`}
+                                            href={(() => {
+                                                const base = effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`;
+                                                const url = new URL(base);
+                                                url.searchParams.set('utm_source', 'pirsum-hamonim');
+                                                url.searchParams.set('utm_medium', 'referral');
+                                                url.searchParams.set('utm_campaign', 'business-listing');
+                                                return url.toString();
+                                            })()}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={() => trackEvent(business.id, 'website_click')}
