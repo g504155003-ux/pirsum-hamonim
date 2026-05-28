@@ -112,7 +112,7 @@ export default function AdminAnalytics() {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4">
+            <div className="px-4 w-full">
                 {/* הערת תחילת מדידה */}
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800 mb-6">
                     <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -142,7 +142,7 @@ export default function AdminAnalytics() {
                 ) : (
                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm" style={{ minWidth: '900px' }}>
+                            <table className="text-sm" style={{ minWidth: '1100px', width: '100%' }}>
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
                                         {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
