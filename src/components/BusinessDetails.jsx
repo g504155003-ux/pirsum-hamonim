@@ -638,6 +638,12 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                             <>
                                 <img src={mainImage} alt={effectiveBusiness.name} className="w-full h-full object-contain object-center transition-transform duration-700 group-hover:scale-105 bg-slate-100" />
                                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors" />
+                                {galleryImages.length > 1 && (
+                                    <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                        <span>📷</span>
+                                        <span>1 / {galleryImages.length}</span>
+                                    </div>
+                                )}
                             </>
                         ) : (
                             <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
