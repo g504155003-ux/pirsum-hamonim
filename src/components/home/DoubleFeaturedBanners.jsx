@@ -124,10 +124,23 @@ export default function DoubleFeaturedBanners() {
         gcTime: 0,
     });
 
-    const { data: allBusinesses = [] } = useQuery({
-        queryKey: ['activeBusinessesForBanners'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }),
-        staleTime: 1000 * 60 * 5,
+    // טוענים רק את העסקים הרלוונטיים לפי IDs מהבאנרים
+    const businessIds = featuredBanners
+        .filter(b => b.banner_type === 'business' && b.business_id)
+        .map(b => b.business_id);
+
+    const { data: bannerBusinesses = [] } = useQuery({
+        queryKey: ['bannerBusinesses', ...businessIds],
+        queryFn: async () => {
+            if (!businessIds.length) return [];
+            const results = await Promise.all(
+                businessIds.map(id => base44.entities.Business.filter({ id }))
+            );
+            return results.flat();
+        },
+        enabled: businessIds.length > 0,
+        staleTime: 0,
+        gcTime: 0,
     });
 
     if (!featuredBanners.length) return null;
@@ -140,7 +153,7 @@ export default function DoubleFeaturedBanners() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {banners.map(banner => {
                     if (banner.banner_type === 'business') {
-                        const business = allBusinesses.find(b => b.id === banner.business_id);
+                        const business = bannerBusinesses.find(b => b.id === banner.business_id);
                         if (!business) return null;
                         return <BusinessBannerCard key={banner.id} business={business} bannerConfig={banner} />;
                     }
