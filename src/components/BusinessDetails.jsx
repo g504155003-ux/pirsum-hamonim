@@ -652,15 +652,15 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                              <div className="grid grid-rows-2 gap-4 h-full">
                                 <div className="grid grid-cols-2 gap-4 h-full">
                                     {galleryImages.slice(1, 3).map((img, i) => (
-                                        <div key={i} className="h-full bg-slate-200 relative group cursor-pointer overflow-hidden rounded-2xl" onClick={() => openGallery(i + 1)}>
-                                            <img src={img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                        <div key={i} className="h-full bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" onClick={() => openGallery(i + 1)}>
+                                            <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
                                         </div>
                                     ))}
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 h-full">
                                     {galleryImages.slice(3, 5).map((img, i) => (
-                                        <div key={i} className="h-full bg-slate-200 relative group cursor-pointer overflow-hidden rounded-2xl" onClick={() => openGallery(i + 3)}>
-                                            <img src={img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                        <div key={i} className="h-full bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" onClick={() => openGallery(i + 3)}>
+                                            <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
                                             {i === 1 && galleryImages.length > 5 && (
                                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
                                                     +{galleryImages.length - 5}
