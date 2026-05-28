@@ -24,6 +24,7 @@ import FavoriteButton from '@/components/FavoriteButton';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
+import { recordViewCount } from '@/functions/recordViewCount';
 
 // --- Sub-components ---
 
@@ -296,6 +297,35 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             business_id: business.id,
             admin_approved: true
         }).then(setApprovedReviews).catch(() => {});
+    }, [business?.id]);
+
+    // ספירת צפייה — עם בדיקת 4 שיטות זיהוי בעל עסק
+    useEffect(() => {
+        if (!business?.id) return;
+
+        const countView = async () => {
+            // בדיקה 1: localStorage
+            try {
+                const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
+                if (stored.includes(business.id)) return; // בעל העסק — לא סופרים
+            } catch (_) {}
+
+            // קבלת fingerprint
+            let fingerprint = null;
+            try {
+                const FingerprintJS = await import('@fingerprintjs/fingerprintjs');
+                const fp = await FingerprintJS.load();
+                const result = await fp.get();
+                fingerprint = result.visitorId;
+            } catch (_) {}
+
+            // שליחה לשרת — הוא יבדוק: משתמש מחובר, fingerprint, IP
+            try {
+                await recordViewCount({ businessId: business.id, fingerprint });
+            } catch (_) {}
+        };
+
+        countView();
     }, [business?.id]);
 
     const effectiveBusiness = business ? {

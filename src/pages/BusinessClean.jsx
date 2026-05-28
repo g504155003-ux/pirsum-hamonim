@@ -2,9 +2,8 @@
  * BusinessClean — דף עסק בכתובת נקייה
  * נתיב: /b/:slug  (פורמט: שם-עסק-XXXXXX)
  */
-import React, { useRef, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
@@ -15,8 +14,6 @@ import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
 export default function BusinessClean() {
     const { slug } = useParams();
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
-
     const shortId = extractShortIdFromSlug(slug);
 
     const { data: business, isLoading, error } = useQuery({
@@ -30,27 +27,6 @@ export default function BusinessClean() {
         enabled: !!shortId,
         staleTime: 1000 * 60 * 5,
     });
-
-    // ספירת צפיות
-    const hasViewedRef = useRef(false);
-    useEffect(() => {
-        if (business && !hasViewedRef.current) {
-            hasViewedRef.current = true;
-            (async () => {
-                try {
-                    const currentUser = await base44.auth.me().catch(() => null);
-                    if (!currentUser || currentUser.email !== business.created_by) {
-                        queryClient.setQueryData(['business-clean', shortId], (old) =>
-                            old ? { ...old, view_count: (old.view_count || 0) + 1 } : old
-                        );
-                        await base44.entities.Business.update(business.id, {
-                            view_count: (business.view_count || 0) + 1
-                        });
-                    }
-                } catch {}
-            })();
-        }
-    }, [business]);
 
     if (isLoading) {
         return (

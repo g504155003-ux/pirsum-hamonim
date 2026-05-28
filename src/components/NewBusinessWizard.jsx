@@ -24,6 +24,31 @@ import {
     DialogDescription,
 } from "@/components/ui/dialog";
 import HelpRequestDialog from './HelpRequestDialog';
+import { recordOwnerIdentity } from '@/functions/recordOwnerIdentity';
+
+// שמירת מזהה עסק ב-localStorage לזיהוי בעל עסק בצפיות
+const saveOwnerBusinessToStorage = (businessId) => {
+    try {
+        const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
+        if (!stored.includes(businessId)) {
+            stored.push(businessId);
+            localStorage.setItem('owned_business_ids', JSON.stringify(stored));
+        }
+    } catch (_) {}
+};
+
+// שליחת fingerprint + IP לשרת לזיהוי בעתיד
+const registerOwnerIdentity = async (businessId) => {
+    try {
+        const FingerprintJS = await import('@fingerprintjs/fingerprintjs');
+        const fp = await FingerprintJS.load();
+        const result = await fp.get();
+        await recordOwnerIdentity({ businessId, fingerprint: result.visitorId });
+    } catch (_) {
+        // אם נכשל — לא קריטי
+        try { await recordOwnerIdentity({ businessId, fingerprint: null }); } catch (_) {}
+    }
+};
 
 const MINIMUM_RECIPIENTS = 7;
 
@@ -219,6 +244,10 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
+
+            // שמירת זהות הבעל (localStorage + IP + fingerprint)
+            saveOwnerBusinessToStorage(savedBusiness.id);
+            registerOwnerIdentity(savedBusiness.id);
 
             // אם המייל כבר אומת בעבר - דלג ישירות לשלב 2
             if (savedBusiness.email_verified) {
