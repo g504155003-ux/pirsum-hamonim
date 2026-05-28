@@ -189,7 +189,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
 
                     {whatsappNumber && (
                         <a 
-                            href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}`}
+                            href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}?text=${encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)")}`}
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-lg sm:rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
