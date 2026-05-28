@@ -96,29 +96,33 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
                 sent_date: new Date().toISOString()
             });
 
-            // שליחת התראה למנהל
-            try {
-                await sendEmailViaResend({
-                    to: 'g504155003@gmail.com',
-                    subject: `הודעה חדשה לעסק "${businessName}" ממתינה לאישור`,
-                    html: `
-                        <div dir="rtl" style="font-family: Arial, sans-serif;">
-                            <h2>התקבלה הודעה חדשה באתר</h2>
-                            <p><strong>מאת:</strong> ${senderName} (${senderEmail})</p>
-                            <p><strong>אל עסק:</strong> ${businessName}</p>
-                            <p><strong>תוכן ההודעה:</strong></p>
-                            <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${message}</p>
-                            <p>
-                                <a href="${window.location.origin}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
-                                    לחץ כאן לניהול הודעות
-                                </a>
-                            </p>
-                        </div>
-                    `,
-                    from_name: 'מערכת התראות'
-                });
-            } catch (err) {
-                console.error("Failed to send admin notification", err);
+            // שליחת התראה למנהל (לשתי כתובות)
+            const adminEmails = ['g504155003@gmail.com', 'chevije.ga@gmail.com'];
+            const adminHtml = `
+                <div dir="rtl" style="font-family: Arial, sans-serif;">
+                    <h2>התקבלה הודעה חדשה באתר</h2>
+                    <p><strong>מאת:</strong> ${senderName} (${senderEmail})</p>
+                    <p><strong>אל עסק:</strong> ${businessName}</p>
+                    <p><strong>תוכן ההודעה:</strong></p>
+                    <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${message}</p>
+                    <p>
+                        <a href="${window.location.origin}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                            לחץ כאן לניהול הודעות
+                        </a>
+                    </p>
+                </div>
+            `;
+            for (const adminEmail of adminEmails) {
+                try {
+                    await sendEmailViaResend({
+                        to: adminEmail,
+                        subject: `הודעה חדשה לעסק "${businessName}" ממתינה לאישור`,
+                        html: adminHtml,
+                        from_name: 'מערכת התראות'
+                    });
+                } catch (err) {
+                    console.error(`Failed to send admin notification to ${adminEmail}`, err);
+                }
             }
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! בעל העסק יחזור אליך בהקדם.' });

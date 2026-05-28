@@ -542,19 +542,22 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         }
                     });
 
-                    await base44.integrations.Core.SendEmail({
-                        to: 'g504155003@gmail.com',
-                        subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`,
-                        body: `
-                            <div dir="rtl">
-                                <h3>עסק מאושר עודכן על ידי בעל העסק וממתין לאישור השינויים</h3>
-                                <p><strong>שם העסק:</strong> ${business.name}</p>
-                                <p><strong>בעל העסק:</strong> ${business.created_by}</p>
-                                <p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p>
-                            </div>
-                        `,
-                        from_name: 'מערכת פרסום המונים'
-                    });
+                    const updateBody = `
+                        <div dir="rtl">
+                            <h3>עסק מאושר עודכן על ידי בעל העסק וממתין לאישור השינויים</h3>
+                            <p><strong>שם העסק:</strong> ${business.name}</p>
+                            <p><strong>בעל העסק:</strong> ${business.created_by}</p>
+                            <p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p>
+                        </div>
+                    `;
+                    for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                        await base44.integrations.Core.SendEmail({
+                            to: adminEmail,
+                            subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`,
+                            body: updateBody,
+                            from_name: 'מערכת פרסום המונים'
+                        }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                    }
 
                     // במקום לסגור ישר, נפתח דיאלוג אישור
                     setSavedBusinessData(updatedBusiness);

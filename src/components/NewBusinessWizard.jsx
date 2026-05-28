@@ -61,17 +61,20 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setCurrentCredits(21);
             setShowSuccessDialog(true);
 
-            await base44.integrations.Core.SendEmail({
-                to: 'g504155003@gmail.com',
-                subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
-                body: `<div dir="rtl">
-                    <h3>עסק חדש במסלול פרסום חינמי ל-3 חודשים</h3>
-                    <p><strong>שם העסק:</strong> ${updated.name}</p>
-                    <p><strong>בעל העסק:</strong> ${updated.created_by}</p>
-                    <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 21 נמענים וירטואליים (3 חודשי פרסום) ומוכן לאישור.</p>
-                </div>`,
-                from_name: 'מערכת פרסום המונים'
-            }).catch(err => console.error('Failed to send admin notification:', err));
+            const freeBody = `<div dir="rtl">
+                <h3>עסק חדש במסלול פרסום חינמי ל-3 חודשים</h3>
+                <p><strong>שם העסק:</strong> ${updated.name}</p>
+                <p><strong>בעל העסק:</strong> ${updated.created_by}</p>
+                <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 21 נמענים וירטואליים (3 חודשי פרסום) ומוכן לאישור.</p>
+            </div>`;
+            for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                await base44.integrations.Core.SendEmail({
+                    to: adminEmail,
+                    subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
+                    body: freeBody,
+                    from_name: 'מערכת פרסום המונים'
+                }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+            }
         } catch (err) {
             console.error('Failed to submit free plan:', err);
             // הצגת הודעת שגיאה מפורטת לצורך דיבוג
@@ -143,28 +146,31 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 
                 // שליחת התראה למנהל על עדכון טיוטה (רק אם עדיין אין נמענים)
                 if (!savedBusiness.current_month_recipients_count || savedBusiness.current_month_recipients_count === 0) {
-                    await base44.integrations.Core.SendEmail({
-                        to: 'g504155003@gmail.com',
-                        subject: `✏️ משתמש עדכן עסק בטיוטה: ${savedBusiness.name}`,
-                        body: `
-                            <div dir="rtl">
-                                <h3>משתמש עדכן עסק שבטיוטה</h3>
-                                <p><strong>שם העסק:</strong> ${savedBusiness.name}</p>
-                                <p><strong>בעל העסק:</strong> ${savedBusiness.created_by}</p>
-                                <p><strong>תיאור:</strong> ${savedBusiness.description || 'לא הוזן'}</p>
-                                <p><strong>מיקומים:</strong> ${savedBusiness.locations?.length > 0 ? savedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
-                                <p><strong>קטגוריות:</strong> ${savedBusiness.categories?.length > 0 ? savedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
-                                
-                                <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
-                                <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
-                                    עדכן את פרטי העסק (שלב 1) והמשיך לשלב 2, אך טרם התחיל לשלוח נמענים
-                                </p>
-                                
-                                <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
-                            </div>
-                        `,
-                        from_name: 'מערכת פרסום המונים - התראה אוטומטית'
-                    }).catch(err => console.error('Failed to send draft update notification:', err));
+                    const draftBody = `
+                        <div dir="rtl">
+                            <h3>משתמש עדכן עסק שבטיוטה</h3>
+                            <p><strong>שם העסק:</strong> ${savedBusiness.name}</p>
+                            <p><strong>בעל העסק:</strong> ${savedBusiness.created_by}</p>
+                            <p><strong>תיאור:</strong> ${savedBusiness.description || 'לא הוזן'}</p>
+                            <p><strong>מיקומים:</strong> ${savedBusiness.locations?.length > 0 ? savedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
+                            <p><strong>קטגוריות:</strong> ${savedBusiness.categories?.length > 0 ? savedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
+                            
+                            <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
+                            <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
+                                עדכן את פרטי העסק (שלב 1) והמשיך לשלב 2, אך טרם התחיל לשלוח נמענים
+                            </p>
+                            
+                            <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
+                        </div>
+                    `;
+                    for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                        await base44.integrations.Core.SendEmail({
+                            to: adminEmail,
+                            subject: `✏️ משתמש עדכן עסק בטיוטה: ${savedBusiness.name}`,
+                            body: draftBody,
+                            from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                        }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                    }
                 }
             } else {
                 // יצירת טיוטה חדשה
@@ -179,29 +185,32 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 };
                 savedBusiness = await base44.entities.Business.create(draftData);
                 
-                // שליחת התראה למנהל על עסק חדש שנוצר
-                await base44.integrations.Core.SendEmail({
-                    to: 'g504155003@gmail.com',
-                    subject: `🆕 משתמש חדש התחיל רישום עסק: ${savedBusiness.name}`,
-                    body: `
-                        <div dir="rtl">
-                            <h3>משתמש חדש התחיל לרשום עסק</h3>
-                            <p><strong>שם העסק:</strong> ${savedBusiness.name}</p>
-                            <p><strong>בעל העסק:</strong> ${savedBusiness.created_by}</p>
-                            <p><strong>תיאור:</strong> ${savedBusiness.description || 'לא הוזן'}</p>
-                            <p><strong>מיקומים:</strong> ${savedBusiness.locations?.length > 0 ? savedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
-                            <p><strong>קטגוריות:</strong> ${savedBusiness.categories?.length > 0 ? savedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
-                            
-                            <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
-                            <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
-                                מילא את פרטי העסק הבסיסיים אך טרם התחיל לשלוח נמענים (שלב 2)
-                            </p>
-                            
-                            <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
-                        </div>
-                    `,
-                    from_name: 'מערכת פרסום המונים - התראה אוטומטית'
-                }).catch(err => console.error('Failed to send new business notification:', err));
+                // שליחת התראה למנהל על עסק חדש שנוצר (לשתי כתובות)
+                const newBizBody = `
+                    <div dir="rtl">
+                        <h3>משתמש חדש התחיל לרשום עסק</h3>
+                        <p><strong>שם העסק:</strong> ${savedBusiness.name}</p>
+                        <p><strong>בעל העסק:</strong> ${savedBusiness.created_by}</p>
+                        <p><strong>תיאור:</strong> ${savedBusiness.description || 'לא הוזן'}</p>
+                        <p><strong>מיקומים:</strong> ${savedBusiness.locations?.length > 0 ? savedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
+                        <p><strong>קטגוריות:</strong> ${savedBusiness.categories?.length > 0 ? savedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
+                        
+                        <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
+                        <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
+                            מילא את פרטי העסק הבסיסיים אך טרם התחיל לשלוח נמענים (שלב 2)
+                        </p>
+                        
+                        <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
+                    </div>
+                `;
+                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                    await base44.integrations.Core.SendEmail({
+                        to: adminEmail,
+                        subject: `🆕 משתמש חדש התחיל רישום עסק: ${savedBusiness.name}`,
+                        body: newBizBody,
+                        from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                    }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                }
             }
             
             setBusinessData(savedBusiness);
@@ -275,46 +284,52 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             if (credits >= MINIMUM_RECIPIENTS) {
                 setShowSuccessDialog(true);
                 
-                await base44.integrations.Core.SendEmail({
-                    to: 'g504155003@gmail.com',
-                    subject: 'עסק חדש מחכה לאישור: פרסום המונים',
-                    body: `
-                        <div dir="rtl">
-                            <h3>עסק חדש נרשם וממתין לאישורך</h3>
-                            <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
-                            <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
-                            <p><strong>נקודות זיכוי:</strong> ${credits}</p>
-                            <p><strong>מספר מיילים ממתינים לשליחה:</strong> ${recipients.length}</p>
-                            <p style="color: #f59e0b; font-weight: bold;">⚠️ המיילים הפרסומיים יישלחו אוטומטית רק לאחר שתאשר את העסק!</p>
-                            <p>אנא היכנס לעמוד הניהול כדי לאשר אותו.</p>
-                        </div>
-                    `
-                });
+                const approvalBody = `
+                    <div dir="rtl">
+                        <h3>עסק חדש נרשם וממתין לאישורך</h3>
+                        <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
+                        <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
+                        <p><strong>נקודות זיכוי:</strong> ${credits}</p>
+                        <p><strong>מספר מיילים ממתינים לשליחה:</strong> ${recipients.length}</p>
+                        <p style="color: #f59e0b; font-weight: bold;">⚠️ המיילים הפרסומיים יישלחו אוטומטית רק לאחר שתאשר את העסק!</p>
+                        <p>אנא היכנס לעמוד הניהול כדי לאשר אותו.</p>
+                    </div>
+                `;
+                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                    await base44.integrations.Core.SendEmail({
+                        to: adminEmail,
+                        subject: 'עסק חדש מחכה לאישור: פרסום המונים',
+                        body: approvalBody
+                    }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                }
             } else {
-                // המשתמש שמר נמענים אבל עדיין אין מספיק - שלח הודעה על התקדמות חלקית
-                await base44.integrations.Core.SendEmail({
-                    to: 'g504155003@gmail.com',
-                    subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,
-                    body: `
-                        <div dir="rtl">
-                            <h3>משתמש התקדם ברישום עסק אך עדיין לא השלים</h3>
-                            <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
-                            <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
-                            <p><strong>תיאור:</strong> ${updatedBusiness.description || 'לא הוזן'}</p>
-                            <p><strong>מיקומים:</strong> ${updatedBusiness.locations?.length > 0 ? updatedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
-                            <p><strong>קטגוריות:</strong> ${updatedBusiness.categories?.length > 0 ? updatedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
-                            <p><strong>נקודות זיכוי נוכחיות:</strong> ${credits} מתוך ${MINIMUM_RECIPIENTS} הנדרשים</p>
-                            
-                            <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
-                            <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
-                                השלים חלק מהנמענים (${credits}/${MINIMUM_RECIPIENTS}) - עצר באמצע שליחת הנמענים בשלב 2
-                            </p>
-                            
-                            <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
-                        </div>
-                    `,
-                    from_name: 'מערכת פרסום המונים - התראה אוטומטית'
-                }).catch(err => console.error('Failed to send partial progress notification:', err));
+                // המשתמש שמר נמענים אבל עדיין אין מספיק - שלח הודעה על התקדמות חלקית (לשתי כתובות)
+                const partialBody = `
+                    <div dir="rtl">
+                        <h3>משתמש התקדם ברישום עסק אך עדיין לא השלים</h3>
+                        <p><strong>שם העסק:</strong> ${updatedBusiness.name}</p>
+                        <p><strong>בעל העסק:</strong> ${updatedBusiness.created_by}</p>
+                        <p><strong>תיאור:</strong> ${updatedBusiness.description || 'לא הוזן'}</p>
+                        <p><strong>מיקומים:</strong> ${updatedBusiness.locations?.length > 0 ? updatedBusiness.locations.join(', ') : 'לא הוזנו'}</p>
+                        <p><strong>קטגוריות:</strong> ${updatedBusiness.categories?.length > 0 ? updatedBusiness.categories.join(', ') : 'לא הוזנו'}</p>
+                        <p><strong>נקודות זיכוי נוכחיות:</strong> ${credits} מתוך ${MINIMUM_RECIPIENTS} הנדרשים</p>
+                        
+                        <h4 style="color: #f59e0b; margin-top: 20px;">📍 איפה המשתמש עצר:</h4>
+                        <p style="font-size: 16px; font-weight: bold; color: #f59e0b;">
+                            השלים חלק מהנמענים (${credits}/${MINIMUM_RECIPIENTS}) - עצר באמצע שליחת הנמענים בשלב 2
+                        </p>
+                        
+                        <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
+                    </div>
+                `;
+                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                    await base44.integrations.Core.SendEmail({
+                        to: adminEmail,
+                        subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,
+                        body: partialBody,
+                        from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                    }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                }
             }
 
             // רק אם הושלמו מספיק זיכויים - עבור ללוח הבקרה
