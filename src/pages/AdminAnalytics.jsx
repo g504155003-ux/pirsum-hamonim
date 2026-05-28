@@ -142,7 +142,7 @@ export default function AdminAnalytics() {
                 ) : (
                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="min-w-full text-sm" style={{ minWidth: '900px' }}>
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
                                         {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
