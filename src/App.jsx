@@ -16,6 +16,7 @@ import PriceComparison from './pages/PriceComparison';
 import ShoppingList from './pages/ShoppingList';
 import Alephon from './pages/Alephon';
 import VerifyEmail from './pages/VerifyEmail';
+import AdminAnalytics from './pages/AdminAnalytics';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -78,6 +79,7 @@ const AuthenticatedApp = () => {
       <Route path="/c/:slug" element={<LayoutWrapper currentPageName="CategoryCity"><CategoryCity /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard, BarChart2 } from 'lucide-react';
+import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
@@ -24,6 +25,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
     const queryClient = useQueryClient();
     const [showPlanDialog, setShowPlanDialog] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
+    const [showInsights, setShowInsights] = useState(false);
 
     const { data: currentUser } = useQuery({
         queryKey: ['currentUser'],
@@ -115,7 +117,27 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <div className="text-xs text-slate-400 font-normal">עדכן תמונות, תיאור ופרטי קשר</div>
                     </div>
                 </Button>
+
+                <Button
+                    onClick={() => setShowInsights(true)}
+                    variant="outline"
+                    className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
+                >
+                    <BarChart2 className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">נתוני חשיפה</div>
+                        <div className="text-xs text-slate-400 font-normal">צפיות, קליקים וסטטיסטיקות</div>
+                    </div>
+                </Button>
             </div>
+
+            <BusinessInsightsModal
+                open={showInsights}
+                onClose={() => setShowInsights(false)}
+                businessId={business.id}
+                businessName={business.name}
+                viewCount={business.view_count || 0}
+            />
 
             <Dialog open={showPlanDialog} onOpenChange={(open) => { setShowPlanDialog(open); if (!open) setShowPayment(false); }}>
                 <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">

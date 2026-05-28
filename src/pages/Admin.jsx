@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign, RefreshCw } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign, RefreshCw, BarChart2 } from 'lucide-react';
+import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -175,6 +176,7 @@ function AdminBusinessList({
 }) {
     const [expandedChanges, setExpandedChanges] = useState({});
     const [updatingRecipients, setUpdatingRecipients] = useState({});
+    const [insightsBusiness, setInsightsBusiness] = useState(null);
 
     const toggleChanges = (businessId) => {
         setExpandedChanges(prev => ({
@@ -224,6 +226,7 @@ function AdminBusinessList({
     }
 
     return (
+        <>
         <Card className="border-0 shadow-sm bg-white overflow-hidden rounded-3xl">
             <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                 <div className="flex items-center justify-between">
@@ -676,7 +679,17 @@ function AdminBusinessList({
                                             </AlertDialog>
                                         )}
                                         
-                                        {onDelete && (
+                                        <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => setInsightsBusiness(business)}
+                                                className="border-teal-200 text-teal-700 hover:bg-teal-50"
+                                            >
+                                                <BarChart2 className="w-4 h-4 ml-2" />
+                                                נתוני חשיפה
+                                            </Button>
+
+                                         {onDelete && (
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
                                                     <Button size="sm" variant="destructive">
@@ -708,7 +721,17 @@ function AdminBusinessList({
                 </div>
             </CardContent>
         </Card>
-    );
+
+        {insightsBusiness && (
+            <BusinessInsightsModal
+                open={!!insightsBusiness}
+                onClose={() => setInsightsBusiness(null)}
+                businessId={insightsBusiness.id}
+                businessName={insightsBusiness.name}
+                viewCount={insightsBusiness.view_count || 0}
+            />
+        )}
+    </>;
 }
 
 export default function AdminPage() {
@@ -1734,6 +1757,10 @@ export default function AdminPage() {
                         <Button onClick={() => window.location.href = '/SyncDashboard'} variant="outline" className="h-auto py-4 border-indigo-200 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 font-medium rounded-xl justify-start px-6">
                             <div className="bg-indigo-50 p-2 rounded-lg ml-3"><RefreshCw className="w-5 h-5 text-indigo-600" /></div>
                             <div className="text-right"><div className="font-bold">לוח סנכרון</div><div className="text-xs text-indigo-500">מצב סנכרון שופרסל</div></div>
+                        </Button>
+                        <Button onClick={() => window.location.href = '/AdminAnalytics'} className="h-auto py-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
+                            <div className="bg-teal-500/20 p-2 rounded-lg ml-3"><BarChart2 className="w-5 h-5" /></div>
+                            <div className="text-right"><div className="font-bold">נתוני חשיפה וקליקים — כל העסקים</div><div className="text-xs text-teal-100 opacity-80">טבלה מרכזית עם מיון לפי כל עמודה</div></div>
                         </Button>
                     </div>
                 </CardContent>

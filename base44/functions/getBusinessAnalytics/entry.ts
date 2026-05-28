@@ -1,0 +1,114 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+
+// פונקציה לשליפת נתוני אנליטיקס עבור עסק אחד או כל העסקים
+// supports: { businessId } for single, or {} for all (admin only)
+
+Deno.serve(async (req) => {
+    try {
+        const base44 = createClientFromRequest(req);
+        const user = await base44.auth.me();
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+        const body = await req.json().catch(() => ({}));
+        const { businessId } = body || {};
+
+        // אם אין businessId — רק אדמין יכול לראות הכל
+        if (!businessId && user.role !== 'admin') {
+            return Response.json({ error: 'Forbidden' }, { status: 403 });
+        }
+
+        // שליפת events
+        let events;
+        if (businessId) {
+            // וידוא שהמשתמש הוא הבעלים או אדמין
+            const businesses = await base44.asServiceRole.entities.Business.filter({ id: businessId });
+            const business = businesses[0];
+            if (!business) return Response.json({ error: 'Business not found' }, { status: 404 });
+
+            const isOwner = business.created_by === user.email || business.owner_email === user.email;
+            if (!isOwner && user.role !== 'admin') {
+                return Response.json({ error: 'Forbidden' }, { status: 403 });
+            }
+
+            events = await base44.asServiceRole.entities.BusinessAnalyticsEvent.filter({ business_id: businessId });
+        } else {
+            // אדמין — כל האירועים
+            events = await base44.asServiceRole.entities.BusinessAnalyticsEvent.list();
+        }
+
+        // חישוב breakdowns
+        const now = new Date();
+        const h24 = new Date(now - 24 * 60 * 60 * 1000);
+        const w7 = new Date(now - 7 * 24 * 60 * 60 * 1000);
+        const m30 = new Date(now - 30 * 24 * 60 * 60 * 1000);
+
+        const summarize = (evts) => ({
+            phone_revealed: evts.filter(e => e.event_type === 'phone_revealed').length,
+            phone_call: evts.filter(e => e.event_type === 'phone_call').length,
+            whatsapp_click: evts.filter(e => e.event_type === 'whatsapp_click').length,
+            website_click: evts.filter(e => e.event_type === 'website_click').length,
+            total: evts.length,
+        });
+
+        const filterByTime = (evts, since) =>
+            evts.filter(e => e.timestamp && new Date(e.timestamp) >= since);
+
+        const result = {
+            all: summarize(events),
+            last_24h: summarize(filterByTime(events, h24)),
+            last_7d: summarize(filterByTime(events, w7)),
+            last_30d: summarize(filterByTime(events, m30)),
+            event_count: events.length,
+        };
+
+        // אם all — קבץ לפי עסק
+        if (!businessId) {
+            const byBusiness = {};
+            for (const e of events) {
+                if (!byBusiness[e.business_id]) {
+                    byBusiness[e.business_id] = [];
+                }
+                byBusiness[e.business_id].push(e);
+            }
+
+            // שלוף את כל העסקים
+            const businesses = await base44.asServiceRole.entities.Business.list();
+            const businessMap = {};
+            for (const b of businesses) {
+                businessMap[b.id] = b;
+            }
+
+            const perBusiness = Object.entries(byBusiness).map(([bid, evts]) => ({
+                business_id: bid,
+                business_name: businessMap[bid]?.name || bid,
+                view_count: businessMap[bid]?.view_count || 0,
+                ...summarize(evts),
+                last_24h: summarize(filterByTime(evts, h24)),
+                last_7d: summarize(filterByTime(evts, w7)),
+                last_30d: summarize(filterByTime(evts, m30)),
+            }));
+
+            // הוסף עסקים ללא events
+            for (const b of businesses) {
+                if (!byBusiness[b.id]) {
+                    perBusiness.push({
+                        business_id: b.id,
+                        business_name: b.name,
+                        view_count: b.view_count || 0,
+                        phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0,
+                        last_24h: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
+                        last_7d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
+                        last_30d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
+                    });
+                }
+            }
+
+            return Response.json({ ...result, per_business: perBusiness });
+        }
+
+        return Response.json(result);
+    } catch (error) {
+        console.error('getBusinessAnalytics error:', error);
+        return Response.json({ error: error.message }, { status: 500 });
+    }
+});

@@ -6,6 +6,16 @@ import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { base44 } from '@/api/base44Client';
+
+const trackEvent = (businessId, eventType) => {
+    base44.entities.BusinessAnalyticsEvent.create({
+        business_id: businessId,
+        event_type: eventType,
+        source: 'business_card',
+        timestamp: new Date().toISOString(),
+    }).catch(() => {});
+};
 
 export default function BusinessCard({ business, recommendationCount, onCategoryClick }) {
     const navigate = useNavigate();
@@ -180,6 +190,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     {mainPhone && (
                         <a 
                             href={`tel:${mainPhone}`}
+                            onClick={() => trackEvent(business.id, 'phone_call')}
                             className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-lg sm:rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
                             title="חייג לעסק"
                         >
@@ -192,6 +203,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                             href={`https://wa.me/${whatsappNumber.replace(/\D/g,'')}?text=${encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)")}`}
                             target="_blank" 
                             rel="noopener noreferrer"
+                            onClick={() => trackEvent(business.id, 'whatsapp_click')}
                             className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-lg sm:rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
                             title="שלח הודעה"
                         >

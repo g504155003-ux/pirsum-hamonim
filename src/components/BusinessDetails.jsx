@@ -26,6 +26,15 @@ import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
 
+const trackEvent = (businessId, eventType) => {
+    base44.entities.BusinessAnalyticsEvent.create({
+        business_id: businessId,
+        event_type: eventType,
+        source: 'business_page',
+        timestamp: new Date().toISOString(),
+    }).catch(() => {});
+};
+
 // --- Sub-components ---
 
 const SpecialOfferContent = ({ imageUrl }) => {
@@ -875,7 +884,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                     </a>
                                                 ) : (
                                                     <button
-                                                        onClick={() => setRevealedPhones(prev => ({ ...prev, [i]: true }))}
+                                                        onClick={() => { setRevealedPhones(prev => ({ ...prev, [i]: true })); trackEvent(business.id, 'phone_revealed'); }}
                                                         className="text-teal-600 font-bold hover:text-teal-700 text-sm flex items-center gap-1.5 group"
                                                     >
                                                         <Eye className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
@@ -886,16 +895,17 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                         </div>
                                         
                                         {phone.has_whatsapp && (
-                                            <Button 
-                                                variant="outline" 
-                                                className="w-full justify-center gap-2 text-green-600 border-green-100 hover:bg-green-50 hover:border-green-200"
-                                                onClick={() => {
-                                                    const cleanNumber = phone.number.replace(/\D/g, '');
-                                                    const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
-                                                    const prefilledMessage = encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
-                                                    window.open(`https://wa.me/${whatsappNumber}?text=${prefilledMessage}`, '_blank');
-                                                }}
-                                            >
+                                                <Button 
+                                                    variant="outline" 
+                                                    className="w-full justify-center gap-2 text-green-600 border-green-100 hover:bg-green-50 hover:border-green-200"
+                                                    onClick={() => {
+                                                        trackEvent(business.id, 'whatsapp_click');
+                                                        const cleanNumber = phone.number.replace(/\D/g, '');
+                                                        const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;
+                                                        const prefilledMessage = encodeURIComponent("היי, הגעתי לעסק שלך דרך אתר 'פרסום המונים' (נא לא לערוך הודעה זו)\n\n");
+                                                        window.open(`https://wa.me/${whatsappNumber}?text=${prefilledMessage}`, '_blank');
+                                                    }}
+                                                >
                                                 <MessageCircle className="w-4 h-4" />
                                                 שלח הודעה בוואטסאפ
                                             </Button>
@@ -912,7 +922,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                 className="w-full rounded-xl bg-slate-900 hover:bg-teal-600 transition-colors shadow-md"
                                                 asChild
                                             >
-                                                <a href={`tel:${phoneNumbers[0].number}`} className="flex items-center justify-center gap-2">
+                                                <a href={`tel:${phoneNumbers[0].number}`} onClick={() => trackEvent(business.id, 'phone_call')} className="flex items-center justify-center gap-2">
                                                     <Phone className="w-5 h-5" />
                                                     <span className="font-bold">{phoneNumbers[0].number}</span>
                                                 </a>
@@ -921,7 +931,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                             <Button 
                                                 size="lg" 
                                                 className="w-full rounded-xl bg-slate-900 hover:bg-teal-600 transition-colors shadow-md"
-                                                onClick={() => setRevealedPhones(prev => ({ ...prev, 0: true }))}
+                                                onClick={() => { setRevealedPhones(prev => ({ ...prev, 0: true })); trackEvent(business.id, 'phone_revealed'); }}
                                             >
                                                 <Phone className="w-5 h-5" />
                                                 <span className="font-bold">הצג מספר וחייג</span>
@@ -957,6 +967,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                             href={effectiveBusiness.website_url.startsWith('http') ? effectiveBusiness.website_url : `https://${effectiveBusiness.website_url}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
+                                            onClick={() => trackEvent(business.id, 'website_click')}
                                         >
                                             <Button 
                                                 size="lg"
@@ -1007,7 +1018,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 md:hidden z-50 flex gap-3 pb-safe-area">
                 {phoneNumbers[0] && (
                     revealedPhones[0] ? (
-                        <a href={`tel:${phoneNumbers[0].number}`} className="flex-1">
+                        <a href={`tel:${phoneNumbers[0].number}`} onClick={() => trackEvent(business.id, 'phone_call')} className="flex-1">
                             <Button className="w-full rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-lg h-12 text-base font-bold">
                                 <Phone className="w-5 h-5 ml-1" />
                                 {phoneNumbers[0].number}
@@ -1016,7 +1027,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     ) : (
                         <Button
                             className="flex-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-lg h-12 text-lg"
-                            onClick={() => setRevealedPhones(prev => ({ ...prev, 0: true }))}
+                            onClick={() => { setRevealedPhones(prev => ({ ...prev, 0: true })); trackEvent(business.id, 'phone_revealed'); }}
                         >
                             <Phone className="w-5 h-5 ml-2" />
                             הצג מספר
@@ -1026,6 +1037,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 {phoneNumbers.some(p => p.has_whatsapp) && (
                     <Button 
                         onClick={() => {
+                            trackEvent(business.id, 'whatsapp_click');
                             const p = phoneNumbers.find(p => p.has_whatsapp) || phoneNumbers[0];
                             const cleanNumber = p.number.replace(/\D/g, '');
                             const whatsappNumber = cleanNumber.startsWith('0') ? '972' + cleanNumber.substring(1) : cleanNumber;

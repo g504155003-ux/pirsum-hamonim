@@ -1,0 +1,126 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Eye, Phone, MessageCircle, Globe, MousePointerClick, Info, Clock } from 'lucide-react';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+
+const PERIODS = [
+    { key: 'all', label: 'סה"כ כולל' },
+    { key: 'last_24h', label: '24 שעות אחרונות' },
+    { key: 'last_7d', label: '7 ימים אחרונים' },
+    { key: 'last_30d', label: '30 ימים אחרונים' },
+];
+
+function StatCard({ icon: Icon, label, value, color }) {
+    return (
+        <div className={`bg-white rounded-2xl p-5 border border-slate-100 flex items-center gap-4 shadow-sm`}>
+            <div className={`p-3 rounded-xl ${color}`}>
+                <Icon className="w-5 h-5" />
+            </div>
+            <div>
+                <div className="text-2xl font-black text-slate-900">{value ?? 0}</div>
+                <div className="text-xs text-slate-500 font-medium mt-0.5">{label}</div>
+            </div>
+        </div>
+    );
+}
+
+export default function BusinessInsightsModal({ businessId, businessName, viewCount, open, onClose }) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [activePeriod, setActivePeriod] = useState('all');
+
+    useEffect(() => {
+        if (!open || !businessId) return;
+        setLoading(true);
+        getBusinessAnalytics({ businessId })
+            .then(res => setData(res?.data || null))
+            .catch(() => setData(null))
+            .finally(() => setLoading(false));
+    }, [open, businessId]);
+
+    const periodData = data ? (activePeriod === 'all' ? data.all : data[activePeriod]) : null;
+
+    return (
+        <Dialog open={open} onOpenChange={onClose}>
+            <DialogContent className="max-w-xl" dir="rtl">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-xl font-black">
+                        <MousePointerClick className="w-5 h-5 text-teal-600" />
+                        נתוני חשיפה — {businessName}
+                    </DialogTitle>
+                </DialogHeader>
+
+                {/* הערת תחילת מדידה */}
+                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800">
+                    <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <span>נתוני הקליקים מתועדים החל מהיום — פעולות שבוצעו לפני הפעלת המערכת אינן כלולות.</span>
+                </div>
+
+                {loading ? (
+                    <div className="flex justify-center py-10"><LoadingSpinner /></div>
+                ) : (
+                    <>
+                        {/* כפתורי תקופה */}
+                        <div className="flex gap-2 flex-wrap">
+                            {PERIODS.map(p => (
+                                <button
+                                    key={p.key}
+                                    onClick={() => setActivePeriod(p.key)}
+                                    className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
+                                        activePeriod === p.key
+                                            ? 'bg-teal-600 text-white border-teal-600'
+                                            : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                                    }`}
+                                >
+                                    {p.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* כרטיסי נתונים */}
+                        <div className="grid grid-cols-2 gap-3">
+                            {activePeriod === 'all' && (
+                                <StatCard
+                                    icon={Eye}
+                                    label="צפיות בדף העסק"
+                                    value={viewCount}
+                                    color="bg-purple-100 text-purple-600"
+                                />
+                            )}
+                            <StatCard
+                                icon={Eye}
+                                label="חשיפות מספר טלפון"
+                                value={periodData?.phone_revealed}
+                                color="bg-blue-100 text-blue-600"
+                            />
+                            <StatCard
+                                icon={Phone}
+                                label="חיוגים ישירים"
+                                value={periodData?.phone_call}
+                                color="bg-teal-100 text-teal-600"
+                            />
+                            <StatCard
+                                icon={MessageCircle}
+                                label="לחיצות WhatsApp"
+                                value={periodData?.whatsapp_click}
+                                color="bg-green-100 text-green-600"
+                            />
+                            <StatCard
+                                icon={Globe}
+                                label="לחיצות לאתר"
+                                value={periodData?.website_click}
+                                color="bg-orange-100 text-orange-600"
+                            />
+                        </div>
+
+                        {!data && (
+                            <p className="text-center text-slate-400 text-sm py-4">אין נתונים להצגה עדיין.</p>
+                        )}
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
