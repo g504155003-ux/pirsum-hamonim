@@ -11,8 +11,12 @@ import CustomBannerCard from './CustomBannerCard';
 import HeroCarousel from './HeroCarousel';
 
 // ─── Featured Banner Card ────────────────────────────────────────────────────
-function FeaturedBannerCard({ business }) {
-    const images = business.image_urls?.filter(Boolean) || [];
+function FeaturedBannerCard({ business, bannerConfig }) {
+    const hideText = bannerConfig?.hide_business_text === true || bannerConfig?.hide_business_text === 'true';
+    const showAllImages = bannerConfig?.show_all_images !== false && bannerConfig?.show_all_images !== 'false';
+    const allImages = business.image_urls?.filter(Boolean) || [];
+    const images = showAllImages ? allImages : allImages.slice(0, 1);
+
     const [currentImg, setCurrentImg] = useState(0);
     const [entered, setEntered] = useState(false);
     const [showDescription, setShowDescription] = useState(false);
@@ -28,28 +32,51 @@ function FeaturedBannerCard({ business }) {
         return () => clearTimeout(t);
     }, []);
 
-    // Mobile: toggle between name and description every 3 seconds
     useEffect(() => {
+        if (hideText) return;
         const t = setInterval(() => setShowDescription(p => !p), 3000);
         return () => clearInterval(t);
-    }, []);
+    }, [hideText]);
 
     const v = {
         hidden: { opacity: 0, y: 16 },
         visible: (d) => ({ opacity: 1, y: 0, transition: { delay: d, duration: 0.5, ease: "easeOut" } }),
     };
 
-    const wordVariants = {
-        hidden: {},
-        visible: (d) => ({ transition: { staggerChildren: 0.06, delayChildren: d } }),
-    };
-
-    const charVariants = {
-        hidden: { opacity: 0, y: 10 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
-    };
-
     const businessUrl = createBusinessUrl(business.id, business.name);
+
+    // מצב ללא כיתובים — תמונה בלבד לכל הרוחב
+    if (hideText) {
+        return (
+            <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group h-12 sm:h-16 md:h-full cursor-pointer block">
+                {images.length === 0 ? (
+                    <div className="absolute inset-0 bg-gradient-to-br from-slate-700 to-slate-900" />
+                ) : (
+                    images.map((src, idx) => (
+                        <motion.img
+                            key={src}
+                            src={src}
+                            alt={business.name}
+                            animate={{ opacity: idx === currentImg ? 1 : 0 }}
+                            transition={{ duration: 0.85 }}
+                            className="absolute inset-0 w-full h-full object-cover"
+                        />
+                    ))
+                )}
+                {/* כפתור צפייה קטן בפינה */}
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="absolute bottom-2 left-2"
+                >
+                    <span className="inline-flex items-center gap-0.5 bg-teal-500/80 hover:bg-teal-500 text-white text-[8px] md:text-xs font-bold px-1.5 py-0.5 md:px-3 md:py-1.5 rounded md:rounded-xl shadow backdrop-blur-sm">
+                        צפייה בעסק <ArrowLeft className="w-2 h-2 md:w-3.5 md:h-3.5" />
+                    </span>
+                </motion.div>
+            </Link>
+        );
+    }
 
     return (
         <Link to={businessUrl} className="relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-12 sm:h-16 md:h-full cursor-pointer">
@@ -72,7 +99,6 @@ function FeaturedBannerCard({ business }) {
 
             {/* Text content - on the left */}
             <div className="relative flex-grow bg-slate-900 flex flex-col justify-between p-2 md:p-4 md:gap-2 overflow-hidden">
-                {/* Fixed-height container — prevents any layout shift on content swap */}
                 <div className="relative w-full h-[24px] md:h-[60px] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
@@ -88,7 +114,6 @@ function FeaturedBannerCard({ business }) {
                                     ? business.name
                                     : (business.description || business.name);
                                 const len = (text || '').length;
-                                // גודל דינמי - קצר=גדול, ארוך=קטן, תמיד מנצל מקסימום
                                 let sizeClass;
                                 if (len <= 15)      sizeClass = "text-xs md:text-2xl";
                                 else if (len <= 30) sizeClass = "text-[11px] md:text-xl";
@@ -184,7 +209,7 @@ function InlineFeaturedBanners() {
         if (b.banner_type === 'business') {
             const business = allBusinesses.find(biz => biz.id === b.business_id);
             if (!business) return null;
-            return { key: `biz-${business.id}-${idx}`, element: <FeaturedBannerCard business={business} /> };
+            return { key: `biz-${business.id}-${idx}`, element: <FeaturedBannerCard business={business} bannerConfig={b} /> };
         }
         if (b.banner_type === 'custom') {
             return { key: `custom-${b._id || idx}-${idx}`, element: <CustomBannerCard banner={b} /> };
