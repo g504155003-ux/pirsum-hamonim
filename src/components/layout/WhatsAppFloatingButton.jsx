@@ -28,7 +28,7 @@ export default function WhatsAppFloatingButton() {
 
     return (
         <motion.a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("שלום, אשמח לשמוע פרטים")}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="צור קשר בוואטסאפ"
