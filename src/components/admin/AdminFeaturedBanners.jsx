@@ -23,7 +23,7 @@ const toEntityRecord = (banner, order) => {
         return {
             ...base,
             business_id: banner.business_id,
-            hide_business_text: banner.hide_business_text || false,
+            hide_business_text: banner.hide_business_text === true,
             show_all_images: banner.show_all_images !== false,
         };
     }
@@ -54,7 +54,7 @@ const fromEntityRecord = (rec) => {
             id: rec.id,
             type: 'business',
             business_id: rec.business_id,
-            hide_business_text: rec.hide_business_text || false,
+            hide_business_text: rec.hide_business_text === true,
             show_all_images: rec.show_all_images !== false,
         };
     }

@@ -10,9 +10,10 @@ import CustomBannerCard from './CustomBannerCard';
 // Card לבאנר מסוג עסק
 function BusinessBannerCard({ business, bannerConfig }) {
     const allImages = business.image_urls?.filter(Boolean) || [];
-    // אם show_all_images=false — רק תמונה ראשית
-    const images = bannerConfig?.show_all_images === false ? allImages.slice(0, 1) : allImages;
-    const hideText = bannerConfig?.hide_business_text === true;
+    // אם show_all_images=false — רק תמונה ראשית. true/undefined = כל התמונות
+    const showAll = bannerConfig?.show_all_images !== false && bannerConfig?.show_all_images !== 'false';
+    const images = showAll ? allImages : allImages.slice(0, 1);
+    const hideText = bannerConfig?.hide_business_text === true || bannerConfig?.hide_business_text === 'true';
 
     const [currentImg, setCurrentImg] = useState(0);
     const [entered, setEntered] = useState(false);
@@ -120,6 +121,7 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['featuredBannersEntity'],
         queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
         staleTime: 0,
+        gcTime: 0,
     });
 
     const { data: allBusinesses = [] } = useQuery({
