@@ -112,7 +112,7 @@ export default function AdminAnalytics() {
                 {/* הערת תחילת מדידה */}
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800 mb-6">
                     <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                    <span>נתוני הקליקים מתועדים החל מהיום — פעולות שבוצעו לפני הפעלת מערכת המדידה אינן כלולות. עמודת "צפיות" מציגה את הסכום ההיסטורי הכולל.</span>
+                    <span>נתוני הקליקים מתועדים החל מ 29/05/2026 — פעולות שבוצעו לפני הפעלת מערכת המדידה אינן כלולות. עמודת "צפיות" מציגה את הסכום ההיסטורי הכולל.</span>
                 </div>
 
                 {/* Period Tabs */}
