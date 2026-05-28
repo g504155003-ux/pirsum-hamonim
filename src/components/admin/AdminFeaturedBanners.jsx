@@ -3,7 +3,9 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, X, Search, ChevronUp, ChevronDown, Building2, Image as ImageIcon, ExternalLink, Pencil } from 'lucide-react';
+import { Star, X, Search, ChevronUp, ChevronDown, Building2, Image as ImageIcon, ExternalLink, Pencil, EyeOff, Images } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import CustomBannerForm from './CustomBannerForm';
 import { INTERNAL_PAGES } from './internalPages';
@@ -18,7 +20,12 @@ const toEntityRecord = (banner, order) => {
         is_active: true,
     };
     if (base.banner_type === 'business') {
-        return { ...base, business_id: banner.business_id };
+        return {
+            ...base,
+            business_id: banner.business_id,
+            hide_business_text: banner.hide_business_text || false,
+            show_all_images: banner.show_all_images !== false,
+        };
     }
     return {
         ...base,
@@ -43,7 +50,13 @@ const toEntityRecord = (banner, order) => {
 // המרה מ-entity record ל-shape פנימי שהקומפוננטה משתמשת בו
 const fromEntityRecord = (rec) => {
     if (rec.banner_type === 'business') {
-        return { id: rec.id, type: 'business', business_id: rec.business_id };
+        return {
+            id: rec.id,
+            type: 'business',
+            business_id: rec.business_id,
+            hide_business_text: rec.hide_business_text || false,
+            show_all_images: rec.show_all_images !== false,
+        };
     }
     return {
         id: rec.id,
@@ -120,10 +133,14 @@ export default function AdminFeaturedBanners() {
                 return prev.filter((_, i) => i !== existingIdx);
             }
             if (prev.length >= MAX_BANNERS) {
-                return [...prev.slice(1), { type: 'business', business_id: businessId }];
+                return [...prev.slice(1), { type: 'business', business_id: businessId, hide_business_text: false, show_all_images: true }];
             }
-            return [...prev, { type: 'business', business_id: businessId }];
+            return [...prev, { type: 'business', business_id: businessId, hide_business_text: false, show_all_images: true }];
         });
+    };
+
+    const handleToggleBusinessOption = (idx, field, value) => {
+        setBanners(prev => prev.map((b, i) => i === idx ? { ...b, [field]: value } : b));
     };
 
     const handleAddCustom = (customBanner) => {
@@ -264,7 +281,30 @@ export default function AdminFeaturedBanners() {
                                                     <div className="font-bold text-slate-900 truncate text-sm">
                                                         {business?.name || `עסק (${banner.business_id})`}
                                                     </div>
-                                                    <div className="text-xs text-amber-700">באנר עסק</div>
+                                                    <div className="flex flex-wrap gap-3 mt-1.5">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <Switch
+                                                                id={`hide-text-${idx}`}
+                                                                checked={banner.hide_business_text || false}
+                                                                onCheckedChange={v => handleToggleBusinessOption(idx, 'hide_business_text', v)}
+                                                                className="scale-75"
+                                                            />
+                                                            <Label htmlFor={`hide-text-${idx}`} className="text-xs text-slate-600 cursor-pointer flex items-center gap-1">
+                                                                <EyeOff className="w-3 h-3" /> הסתר כיתובים
+                                                            </Label>
+                                                        </div>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <Switch
+                                                                id={`all-images-${idx}`}
+                                                                checked={banner.show_all_images !== false}
+                                                                onCheckedChange={v => handleToggleBusinessOption(idx, 'show_all_images', v)}
+                                                                className="scale-75"
+                                                            />
+                                                            <Label htmlFor={`all-images-${idx}`} className="text-xs text-slate-600 cursor-pointer flex items-center gap-1">
+                                                                <Images className="w-3 h-3" /> כל התמונות
+                                                            </Label>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </>
                                         ) : (

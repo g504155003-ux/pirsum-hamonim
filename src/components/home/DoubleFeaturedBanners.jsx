@@ -7,9 +7,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import CustomBannerCard from './CustomBannerCard';
 
-// Card לבאנר מסוג עסק - העיצוב הקיים נשאר כפי שהיה
-function BusinessBannerCard({ business }) {
-    const images = business.image_urls?.filter(Boolean) || [];
+// Card לבאנר מסוג עסק
+function BusinessBannerCard({ business, bannerConfig }) {
+    const allImages = business.image_urls?.filter(Boolean) || [];
+    // אם show_all_images=false — רק תמונה ראשית
+    const images = bannerConfig?.show_all_images === false ? allImages.slice(0, 1) : allImages;
+    const hideText = bannerConfig?.hide_business_text === true;
+
     const [currentImg, setCurrentImg] = useState(0);
     const [entered, setEntered] = useState(false);
 
@@ -52,38 +56,44 @@ function BusinessBannerCard({ business }) {
                 )}
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+            {!hideText && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+            )}
 
             <div className="relative z-10 flex flex-col justify-end h-full p-4 gap-1">
-                <motion.span
-                    custom={0.1}
-                    variants={contentVariants}
-                    initial="hidden"
-                    animate={entered ? "visible" : "hidden"}
-                    className="text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit mb-0.5"
-                >
-                    ✨ עסק מומלץ
-                </motion.span>
+                {!hideText && (
+                    <>
+                        <motion.span
+                            custom={0.1}
+                            variants={contentVariants}
+                            initial="hidden"
+                            animate={entered ? "visible" : "hidden"}
+                            className="text-[11px] font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded-full w-fit mb-0.5"
+                        >
+                            ✨ עסק מומלץ
+                        </motion.span>
 
-                <motion.h3
-                    custom={0.5}
-                    variants={contentVariants}
-                    initial="hidden"
-                    animate={entered ? "visible" : "hidden"}
-                    className="text-white text-lg font-black leading-tight drop-shadow"
-                >
-                    {business.name}
-                </motion.h3>
+                        <motion.h3
+                            custom={0.5}
+                            variants={contentVariants}
+                            initial="hidden"
+                            animate={entered ? "visible" : "hidden"}
+                            className="text-white text-lg font-black leading-tight drop-shadow"
+                        >
+                            {business.name}
+                        </motion.h3>
 
-                <motion.p
-                    custom={0.85}
-                    variants={contentVariants}
-                    initial="hidden"
-                    animate={entered ? "visible" : "hidden"}
-                    className="text-white/75 text-xs leading-relaxed line-clamp-1"
-                >
-                    {business.description}
-                </motion.p>
+                        <motion.p
+                            custom={0.85}
+                            variants={contentVariants}
+                            initial="hidden"
+                            animate={entered ? "visible" : "hidden"}
+                            className="text-white/75 text-xs leading-relaxed line-clamp-1"
+                        >
+                            {business.description}
+                        </motion.p>
+                    </>
+                )}
 
                 <motion.div
                     custom={1.2}
@@ -130,7 +140,7 @@ export default function DoubleFeaturedBanners() {
                     if (banner.banner_type === 'business') {
                         const business = allBusinesses.find(b => b.id === banner.business_id);
                         if (!business) return null;
-                        return <BusinessBannerCard key={banner.id} business={business} />;
+                        return <BusinessBannerCard key={banner.id} business={business} bannerConfig={banner} />;
                     }
                     // banner_type === 'custom' — שימוש בקומפוננטה החדשה עם תמיכה בעיצוב
                     // ממפים banner_description -> description (CustomBannerCard מצפה ל-description)
