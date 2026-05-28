@@ -124,7 +124,7 @@ export default function DoubleFeaturedBanners() {
         gcTime: 0,
     });
 
-    // טוענים רק את העסקים הרלוונטיים לפי IDs מהבאנרים
+    // טוענים את כל העסקים הפעילים (FeaturedBanners הם מקסימום 2)
     const businessIds = featuredBanners
         .filter(b => b.banner_type === 'business' && b.business_id)
         .map(b => b.business_id);
@@ -133,11 +133,9 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
-            // טוענים כל אחד לפי get ישיר
-            const results = await Promise.all(
-                businessIds.map(id => base44.entities.Business.get(id).catch(() => null))
-            );
-            return results.filter(Boolean);
+            // list מביא עד 50 — מסנן לפי is_active ומחזיר מספיק
+            const all = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
+            return all.filter(b => businessIds.includes(b.id));
         },
         enabled: businessIds.length > 0,
         staleTime: 0,

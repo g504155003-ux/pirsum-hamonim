@@ -204,6 +204,7 @@ export default function AdminFeaturedBanners() {
 
             setBanners(created.map(fromEntityRecord));
             queryClient.invalidateQueries({ queryKey: ['featuredBannersEntity'] });
+            queryClient.invalidateQueries({ queryKey: ['bannerBusinesses'] });
             setSavedMsg('✅ נשמר בהצלחה!');
             setTimeout(() => setSavedMsg(''), 3000);
         } catch (err) {
