@@ -38,7 +38,7 @@ export default function HeroCarouselCard({ business }) {
             className="block bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
         >
             {/* תמונה ראשית בלבד */}
-            <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
+            <div className="relative w-full h-24 sm:h-48 bg-slate-100 overflow-hidden">
                 {primaryImage ? (
                     <img
                         src={primaryImage}
