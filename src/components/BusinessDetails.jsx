@@ -636,7 +636,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     >
                         {mainImage ? (
                             <>
-                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-contain object-center transition-transform duration-700 group-hover:scale-105 bg-slate-100" />
+                                <img src={mainImage} alt={effectiveBusiness.name} className="w-full h-full object-contain object-center transition-transform duration-700 group-hover:scale-105 bg-slate-100" />
                                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors" />
                             </>
                         ) : (
