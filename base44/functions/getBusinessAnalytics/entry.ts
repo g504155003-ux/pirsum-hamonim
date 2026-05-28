@@ -36,6 +36,21 @@ Deno.serve(async (req) => {
             events = await base44.asServiceRole.entities.BusinessAnalyticsEvent.list();
         }
 
+        // שליפת הודעות קשר והמלצות
+        let contactMessages = [];
+        let recommendations = [];
+        if (businessId) {
+            [contactMessages, recommendations] = await Promise.all([
+                base44.asServiceRole.entities.ContactMessage.filter({ business_id: businessId }).catch(() => []),
+                base44.asServiceRole.entities.Recommendation.filter({ business_id: businessId }).catch(() => []),
+            ]);
+        } else {
+            [contactMessages, recommendations] = await Promise.all([
+                base44.asServiceRole.entities.ContactMessage.list().catch(() => []),
+                base44.asServiceRole.entities.Recommendation.list().catch(() => []),
+            ]);
+        }
+
         // חישוב breakdowns
         const now = new Date();
         const h24 = new Date(now - 24 * 60 * 60 * 1000);
@@ -85,12 +100,24 @@ Deno.serve(async (req) => {
                 businessMap[b.id] = b;
             }
 
+            // בניית מפות לספירות
+            const contactByBusiness = {};
+            for (const cm of contactMessages) {
+                contactByBusiness[cm.business_id] = (contactByBusiness[cm.business_id] || 0) + 1;
+            }
+            const recByBusiness = {};
+            for (const r of recommendations) {
+                recByBusiness[r.business_id] = (recByBusiness[r.business_id] || 0) + 1;
+            }
+
             const perBusiness = Object.entries(byBusiness)
                 .filter(([bid]) => businessMap[bid]) // רק עסקים שעברו סינון
                 .map(([bid, evts]) => ({
                     business_id: bid,
                     business_name: businessMap[bid]?.name || bid,
                     view_count: businessMap[bid]?.view_count || 0,
+                    contact_messages_count: contactByBusiness[bid] || 0,
+                    recommendations_count: recByBusiness[bid] || 0,
                     ...summarize(evts),
                     last_24h: summarize(filterByTime(evts, h24)),
                     last_7d: summarize(filterByTime(evts, w7)),
@@ -104,6 +131,8 @@ Deno.serve(async (req) => {
                         business_id: b.id,
                         business_name: b.name,
                         view_count: b.view_count || 0,
+                        contact_messages_count: contactByBusiness[b.id] || 0,
+                        recommendations_count: recByBusiness[b.id] || 0,
                         phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0,
                         last_24h: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
                         last_7d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
@@ -113,6 +142,12 @@ Deno.serve(async (req) => {
             }
 
             return Response.json({ ...result, per_business: perBusiness });
+        }
+
+        // הוסף לתוצאה הבודדת
+        if (businessId) {
+            result.contact_messages_count = contactMessages.length;
+            result.recommendations_count = recommendations.length;
         }
 
         return Response.json(result);

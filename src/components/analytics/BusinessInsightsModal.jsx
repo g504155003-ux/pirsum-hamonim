@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Eye, Phone, MessageCircle, Globe, MousePointerClick, Info, Clock } from 'lucide-react';
+import { Eye, Phone, MessageCircle, Globe, MousePointerClick, Info, Clock, Mail, Star } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 const PERIODS = [
@@ -113,6 +113,22 @@ export default function BusinessInsightsModal({ businessId, businessName, viewCo
                                 value={periodData?.website_click}
                                 color="bg-orange-100 text-orange-600"
                             />
+                            {activePeriod === 'all' && (
+                                <>
+                                    <StatCard
+                                        icon={Mail}
+                                        label="הודעות שהתקבלו"
+                                        value={data?.contact_messages_count}
+                                        color="bg-indigo-100 text-indigo-600"
+                                    />
+                                    <StatCard
+                                        icon={Star}
+                                        label="המלצות שהתקבלו"
+                                        value={data?.recommendations_count}
+                                        color="bg-amber-100 text-amber-600"
+                                    />
+                                </>
+                            )}
                         </div>
 
                         {!data && (

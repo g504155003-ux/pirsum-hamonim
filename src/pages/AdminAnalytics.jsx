@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
-import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info } from 'lucide-react';
+import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 const COLUMNS = [
@@ -12,6 +12,8 @@ const COLUMNS = [
     { key: 'whatsapp_click', label: 'WhatsApp', icon: MessageCircle, color: 'text-green-600' },
     { key: 'website_click', label: 'לחיצות אתר', icon: Globe, color: 'text-orange-600' },
     { key: 'total', label: 'סה"כ קליקים', icon: MousePointerClick, color: 'text-slate-600' },
+    { key: 'contact_messages_count', label: 'הודעות', icon: Mail, color: 'text-indigo-600', allOnly: true },
+    { key: 'recommendations_count', label: 'המלצות', icon: Star, color: 'text-amber-600', allOnly: true },
 ];
 
 const PERIODS = [
@@ -62,6 +64,8 @@ export default function AdminAnalytics() {
     const getRowValue = (row, col) => {
         if (col === 'business_name') return row.business_name;
         if (col === 'view_count') return row.view_count || 0;
+        if (col === 'contact_messages_count') return row.contact_messages_count || 0;
+        if (col === 'recommendations_count') return row.recommendations_count || 0;
         if (activePeriod === 'all') return row[col] || 0;
         return row[activePeriod]?.[col] || 0;
     };
@@ -141,7 +145,7 @@ export default function AdminAnalytics() {
                             <table className="w-full text-sm">
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
-                                        {COLUMNS.map(col => (
+                                        {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
                                             <th
                                                 key={col.key}
                                                 onClick={() => handleSort(col.key)}
@@ -173,6 +177,20 @@ export default function AdminAnalytics() {
                                                     </td>
                                                 );
                                             })}
+                                            {activePeriod === 'all' && (
+                                                <>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`font-bold ${(row.contact_messages_count || 0) > 0 ? 'text-indigo-600' : 'text-slate-300'}`}>
+                                                            {row.contact_messages_count || 0}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`font-bold ${(row.recommendations_count || 0) > 0 ? 'text-amber-600' : 'text-slate-300'}`}>
+                                                            {row.recommendations_count || 0}
+                                                        </span>
+                                                    </td>
+                                                </>
+                                            )}
                                         </tr>
                                     ))}
                                     {sortedRows.length === 0 && (
