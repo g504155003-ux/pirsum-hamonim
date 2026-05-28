@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendVerificationEmail } from '@/functions/sendVerificationEmail';
 import { submitFreePlanBusiness } from '@/functions/submitFreePlanBusiness';
+import { getAdminNotificationEmails } from '@/lib/adminRecipients';
 import {
     Dialog,
     DialogContent,
@@ -67,7 +68,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 <p><strong>בעל העסק:</strong> ${updated.created_by}</p>
                 <p style="color: #059669; font-weight: bold;">✅ העסק סומן עם 21 נמענים וירטואליים (3 חודשי פרסום) ומוכן לאישור.</p>
             </div>`;
-            for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+            const adminEmailsList = await getAdminNotificationEmails();
+            for (const adminEmail of adminEmailsList) {
                 await base44.integrations.Core.SendEmail({
                     to: adminEmail,
                     subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
@@ -163,7 +165,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
                         </div>
                     `;
-                    for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                    const draftAdmins = await getAdminNotificationEmails();
+                    for (const adminEmail of draftAdmins) {
                         await base44.integrations.Core.SendEmail({
                             to: adminEmail,
                             subject: `✏️ משתמש עדכן עסק בטיוטה: ${savedBusiness.name}`,
@@ -203,7 +206,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
                     </div>
                 `;
-                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                const newBizAdmins = await getAdminNotificationEmails();
+                for (const adminEmail of newBizAdmins) {
                     await base44.integrations.Core.SendEmail({
                         to: adminEmail,
                         subject: `🆕 משתמש חדש התחיל רישום עסק: ${savedBusiness.name}`,
@@ -295,7 +299,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         <p>אנא היכנס לעמוד הניהול כדי לאשר אותו.</p>
                     </div>
                 `;
-                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                const approvalAdmins = await getAdminNotificationEmails();
+                for (const adminEmail of approvalAdmins) {
                     await base44.integrations.Core.SendEmail({
                         to: adminEmail,
                         subject: 'עסק חדש מחכה לאישור: פרסום המונים',
@@ -322,7 +327,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         <p style="margin-top: 20px; color: #666;">המערכת שומרת את ההתקדמות, והמשתמש יכול להמשיך בכל עת.</p>
                     </div>
                 `;
-                for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                const partialAdmins = await getAdminNotificationEmails();
+                for (const adminEmail of partialAdmins) {
                     await base44.integrations.Core.SendEmail({
                         to: adminEmail,
                         subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,

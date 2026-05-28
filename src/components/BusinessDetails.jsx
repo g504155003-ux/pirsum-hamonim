@@ -96,8 +96,9 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
                 sent_date: new Date().toISOString()
             });
 
-            // שליחת התראה למנהל (לשתי כתובות)
-            const adminEmails = ['g504155003@gmail.com', 'chevije.ga@gmail.com'];
+            // שליחת התראה למנהל (לכל הכתובות הפעילות מ-DB)
+            const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
+            const adminEmails = await getAdminNotificationEmails();
             const adminHtml = `
                 <div dir="rtl" style="font-family: Arial, sans-serif;">
                     <h2>התקבלה הודעה חדשה באתר</h2>

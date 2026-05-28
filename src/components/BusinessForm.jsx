@@ -550,7 +550,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p>
                         </div>
                     `;
-                    for (const adminEmail of ['g504155003@gmail.com', 'chevije.ga@gmail.com']) {
+                    const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
+                    const adminEmailsList = await getAdminNotificationEmails();
+                    for (const adminEmail of adminEmailsList) {
                         await base44.integrations.Core.SendEmail({
                             to: adminEmail,
                             subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`,
