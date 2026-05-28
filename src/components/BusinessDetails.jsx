@@ -628,10 +628,10 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             {/* Hero / Header Section */}
             <div className="container mx-auto px-4 mb-8">
                 {/* Image Gallery Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8">
+                <div className={`grid grid-cols-1 gap-4 md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8 ${galleryImages.length > 1 ? 'md:grid-cols-4' : ''}`}>
                     {/* Main Image */}
                     <div 
-                        className="md:col-span-2 h-[280px] md:h-full bg-slate-100 relative group cursor-pointer overflow-hidden rounded-3xl md:rounded-none"
+                        className={`h-[280px] md:h-full bg-slate-100 relative group cursor-pointer overflow-hidden rounded-3xl ${galleryImages.length > 1 ? 'md:col-span-2 md:rounded-none' : ''}`}
                         onClick={() => mainImage && openGallery(0)}
                     >
                         {mainImage ? (
