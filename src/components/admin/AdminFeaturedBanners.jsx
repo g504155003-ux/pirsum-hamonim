@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Star, X, Search, ChevronUp, ChevronDown, Building2, Image as ImageIcon, ExternalLink, Pencil, EyeOff, Images } from 'lucide-react';
@@ -80,6 +80,7 @@ const fromEntityRecord = (rec) => {
 };
 
 export default function AdminFeaturedBanners() {
+    const queryClient = useQueryClient();
     const [banners, setBanners] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isSaving, setIsSaving] = useState(false);
@@ -202,6 +203,7 @@ export default function AdminFeaturedBanners() {
             }
 
             setBanners(created.map(fromEntityRecord));
+            queryClient.invalidateQueries({ queryKey: ['featuredBannersEntity'] });
             setSavedMsg('✅ נשמר בהצלחה!');
             setTimeout(() => setSavedMsg(''), 3000);
         } catch (err) {

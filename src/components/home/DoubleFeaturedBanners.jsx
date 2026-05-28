@@ -119,7 +119,7 @@ export default function DoubleFeaturedBanners() {
     const { data: featuredBanners = [] } = useQuery({
         queryKey: ['featuredBannersEntity'],
         queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
-        staleTime: 1000 * 60 * 5,
+        staleTime: 0,
     });
 
     const { data: allBusinesses = [] } = useQuery({
