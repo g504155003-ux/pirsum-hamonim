@@ -1,8 +1,38 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { tranzilaCreateHandshake } from '@/functions/tranzilaCreateHandshake';
-import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, Star } from 'lucide-react';
+import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, HelpCircle, X as XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
+
+const BANNER_OPTIONS = [
+    { value: 'none', label: 'ללא באנר', price: 0 },
+    { value: 'primary', label: 'באנר ראשי', price: 425 },
+    { value: 'secondary', label: 'באנר משני', price: 285 },
+];
+
+const BannerExplainDialog = ({ open, onClose }) => {
+    if (!open) return null;
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between p-4 border-b">
+                    <h3 className="text-lg font-bold text-slate-900">הסבר על סוגי באנרים</h3>
+                    <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-100 text-slate-500"><XIcon className="w-5 h-5" /></button>
+                </div>
+                <div className="p-4 space-y-5">
+                    <div>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — 425 ₪ לחודש</p>
+                        <img src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/4dbac9417_image.png" alt="באנר ראשי" className="w-full rounded-xl border border-slate-200 shadow" />
+                    </div>
+                    <div>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — 285 ₪ לחודש</p>
+                        <img src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/233117613_image.png" alt="באנר משני" className="w-full rounded-xl border border-slate-200 shadow" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 
 function buildPlans(monthlyPrice) {
@@ -19,10 +49,12 @@ function buildPlans(monthlyPrice) {
 }
 
 export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
-    const paymentSessionStartRef = React.useRef(null); // נקבע בעת initPayment — לזיהוי תשלום חדש
+    const paymentSessionStartRef = React.useRef(null);
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
     const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
+    const [selectedBanner, setSelectedBanner] = useState(BANNER_OPTIONS[0]);
+    const [showBannerDialog, setShowBannerDialog] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingPrice, setIsLoadingPrice] = useState(true);
     const [error, setError] = useState('');
@@ -32,6 +64,17 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const formRef = useRef(null);
     const paymentConfirmedRef = useRef(false);
     const pollingRef = useRef(null);
+
+    // חישוב מחיר סופי: מחיר חודשים + באנר, עם קיזוז חודש אחד אם נבחר באנר
+    const computeTotalPrice = (plan, banner) => {
+        if (banner.value === 'none') return plan.price;
+        // הבאנר כולל חודש פרסום — מקזזים חודש מהפרסום הרגיל
+        const siteMonthsToCharge = Math.max(0, plan.months - 1);
+        const sitePrice = siteMonthsToCharge * monthlyPrice;
+        return banner.price + sitePrice;
+    };
+
+    const totalPrice = computeTotalPrice(selectedPlan, selectedBanner);
 
     // polling — כל 4 שניות בדוק אם הגיע תשלום חדש מאז תחילת הסשן
     useEffect(() => {
@@ -97,7 +140,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 if (paymentConfirmedRef.current || !handshakeData) return;
                 paymentConfirmedRef.current = true;
                 clearInterval(pollingRef.current);
-                await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
+                await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price, bannerType: handshakeData.bannerType, bannerPrice: handshakeData.bannerPrice });
                 setPaymentSuccess(true);
                 return;
             }
@@ -113,18 +156,19 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
         console.log('[TranzilaPayment] payment confirmed, emails handled by backend webhook');
     };
 
-    const initPayment = async (plan) => {
+    const initPayment = async (plan, banner) => {
         setIsLoading(true);
         setError('');
         setHandshakeData(null);
-        paymentSessionStartRef.current = new Date(); // שמור זמן תחילת הסשן
+        paymentSessionStartRef.current = new Date();
+        const total = computeTotalPrice(plan, banner);
 
         try {
-            const result = await tranzilaCreateHandshake({ sum: plan.price });
+            const result = await tranzilaCreateHandshake({ sum: total });
             if (!result?.data?.thtk) {
                 throw new Error(result?.data?.error || 'שגיאה ביצירת טוקן תשלום');
             }
-            setHandshakeData({ ...result.data, months: plan.months, price: plan.price });
+            setHandshakeData({ ...result.data, months: plan.months, price: total, bannerType: banner.value, bannerPrice: banner.value !== 'none' ? banner.price : 0 });
         } catch (err) {
             setError('שגיאה בחיבור למערכת התשלומים. אנא נסה שוב.');
             console.error(err);
@@ -149,6 +193,10 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     if (isLoadingPrice) {
         return <div className="flex justify-center items-center py-16"><Loader2 className="animate-spin w-8 h-8 text-purple-500" /></div>;
     }
+
+    // reset handshake when plan/banner changes
+    const handlePlanChange = (plan) => { setSelectedPlan(plan); setHandshakeData(null); };
+    const handleBannerChange = (banner) => { setSelectedBanner(banner); setHandshakeData(null); };
 
     // הצגת מסך הצלחה
     if (paymentSuccess) {
@@ -188,13 +236,14 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
     return (
         <div className="space-y-6" dir="rtl">
+            <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} />
             <div>
                 <h3 className="text-lg font-bold text-slate-900 mb-4">בחר תקופת פרסום:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {plans.map(plan => (
                         <button
                             key={plan.months}
-                            onClick={() => { setSelectedPlan(plan); setHandshakeData(null); }}
+                            onClick={() => handlePlanChange(plan)}
                             className={`relative p-4 rounded-xl border-2 text-center transition-all ${
                                 selectedPlan.months === plan.months
                                     ? 'border-purple-500 bg-purple-50 shadow-md'
@@ -216,11 +265,56 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                 </div>
             </div>
 
+            {/* בחירת באנר */}
+            <div>
+                <div className="flex items-center gap-2 mb-3">
+                    <h3 className="text-lg font-bold text-slate-900">בחר פרסום בבאנר (אופציונלי):</h3>
+                    <button onClick={() => setShowBannerDialog(true)} className="flex items-center gap-1 text-xs text-purple-600 hover:text-purple-800 underline">
+                        <HelpCircle className="w-4 h-4" /> מה זה?
+                    </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {BANNER_OPTIONS.map(banner => (
+                        <button
+                            key={banner.value}
+                            onClick={() => handleBannerChange(banner)}
+                            className={`relative p-3 rounded-xl border-2 text-center transition-all ${
+                                selectedBanner.value === banner.value
+                                    ? 'border-purple-500 bg-purple-50 shadow-md'
+                                    : 'border-slate-200 bg-white hover:border-purple-200'
+                            }`}
+                        >
+                            <div className="font-bold text-slate-900 text-sm">{banner.label}</div>
+                            {banner.price > 0 ? (
+                                <>
+                                    <div className="text-xl font-black text-purple-700 mt-1">{banner.price} ₪</div>
+                                    <div className="text-[10px] text-orange-600 font-semibold mt-0.5">⚠️ לחודש אחד בלבד</div>
+                                </>
+                            ) : (
+                                <div className="text-sm text-slate-400 mt-1">ללא תוספת</div>
+                            )}
+                        </button>
+                    ))}
+                </div>
+                {selectedBanner.value !== 'none' && (
+                    <div className="mt-2 bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm text-orange-800">
+                        ⚠️ הפרסום בבאנר הוא לחודש אחד בלבד. מחיר הבאנר כולל חודש פרסום באתר — לכן חודש אחד מתוך תקופת הפרסום שבחרת מקוזז.
+                    </div>
+                )}
+            </div>
+
+            {/* סיכום מחיר */}
             <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
                 <div className="flex items-center justify-between">
-                    <span className="font-bold text-purple-900 text-lg">{selectedPlan.label} — {selectedPlan.price} ₪</span>
+                    <span className="font-bold text-purple-900 text-lg">סה"כ לתשלום — {totalPrice} ₪</span>
                     <span className="text-sm text-purple-600">{selectedPlan.months} חודשי פרסום</span>
                 </div>
+                {selectedBanner.value !== 'none' && (
+                    <div className="mt-1 text-xs text-purple-700 space-y-0.5">
+                        <div>פרסום באתר ({Math.max(0, selectedPlan.months - 1)} חודשים): {Math.max(0, selectedPlan.months - 1) * monthlyPrice} ₪</div>
+                        <div>{selectedBanner.label}: {selectedBanner.price} ₪</div>
+                    </div>
+                )}
                 <p className="text-xs text-purple-700 mt-1">לאחר אישור המנהל, העסק יוצג לתקופה הנ"ל</p>
             </div>
 
@@ -299,7 +393,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                             if (paymentConfirmedRef.current) return;
                             paymentConfirmedRef.current = true;
                             clearInterval(pollingRef.current);
-                            await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price });
+                            await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price, bannerType: handshakeData.bannerType, bannerPrice: handshakeData.bannerPrice });
                             setPaymentSuccess(true);
                             await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
                         }}
@@ -314,19 +408,19 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             <div className="flex gap-3">
                 {!handshakeData ? (
                     <Button
-                        onClick={() => initPayment(selectedPlan)}
+                        onClick={() => initPayment(selectedPlan, selectedBanner)}
                         disabled={isLoading}
                         className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold h-12 rounded-xl text-base"
                     >
                         {isLoading ? (
                             <><Loader2 className="animate-spin ml-2 w-5 h-5" />טוען טופס תשלום...</>
                         ) : (
-                            <><CreditCard className="w-5 h-5 ml-2" />מעבר לתשלום — {selectedPlan.price} ₪</>
+                            <><CreditCard className="w-5 h-5 ml-2" />מעבר לתשלום — {totalPrice} ₪</>
                         )}
                     </Button>
                 ) : (
                     <Button
-                        onClick={() => { setHandshakeData(null); initPayment(selectedPlan); }}
+                        onClick={() => { setHandshakeData(null); initPayment(selectedPlan, selectedBanner); }}
                         variant="outline"
                         className="text-sm"
                     >

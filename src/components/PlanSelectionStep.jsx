@@ -1,10 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, Mail, Zap, ArrowRight, CreditCard, Lock } from 'lucide-react';
+import { Check, X, Mail, Zap, ArrowRight, CreditCard, Lock, HelpCircle, X as XIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+
+const BANNER_PRIMARY_PRICE = 425;
+const BANNER_SECONDARY_PRICE = 285;
+
+const BannerExplainDialog = ({ open, onClose }) => {
+    if (!open) return null;
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between p-4 border-b">
+                    <h3 className="text-lg font-bold text-slate-900">הסבר על סוגי באנרים</h3>
+                    <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-100 text-slate-500"><XIcon className="w-5 h-5" /></button>
+                </div>
+                <div className="p-4 space-y-5">
+                    <div>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — 425 ₪ לחודש</p>
+                        <img
+                            src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/4dbac9417_image.png"
+                            alt="באנר ראשי"
+                            className="w-full rounded-xl border border-slate-200 shadow"
+                        />
+                    </div>
+                    <div>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — 285 ₪ לחודש</p>
+                        <img
+                            src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/233117613_image.png"
+                            alt="באנר משני"
+                            className="w-full rounded-xl border border-slate-200 shadow"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false, lockedToPremium = false }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
+    const [showBannerDialog, setShowBannerDialog] = useState(false);
 
     useEffect(() => {
         base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' })
@@ -18,6 +54,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
 
     return (
         <div className="py-6" dir="rtl">
+        <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} />
             <div className="mb-4">
                 <Button variant="ghost" onClick={onBack} className="text-slate-400 hover:text-slate-600 text-sm">
                     <ArrowRight className="w-4 h-4 ml-1" />
@@ -176,13 +213,38 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         פרסום עסק ישיר ומהיר. העסק שלך יופיע באתר מיד לאחר אישור המנהל.
                     </p>
 
-                    <div className="space-y-2 mb-6 flex-grow">
-                        {['שנת פרסום מורחב', 'מיקום מועדף בעמוד הבית - חשיפה גבוהה ללקוחות', 'הבלטת כרטיס העסק בעמוד הבית'].map(f => (
+                    <div className="space-y-2 mb-4 flex-grow">
+                        {['מיקום מועדף בעמוד הבית - חשיפה גבוהה ללקוחות', 'הבלטת כרטיס העסק בעמוד הבית'].map(f => (
                             <div key={f} className={`flex items-center gap-2 text-sm ${paymentEnabled ? 'text-purple-800' : 'text-slate-500'}`}>
                                 <Check className={`w-4 h-4 flex-shrink-0 ${paymentEnabled ? 'text-purple-500' : 'text-slate-400'}`} />
                                 <span>{f}</span>
                             </div>
                         ))}
+                    </div>
+
+                    {/* תוספת באנרים */}
+                    <div className={`border rounded-xl p-3 mb-5 ${paymentEnabled ? 'border-purple-200 bg-purple-50/50' : 'border-slate-100 bg-slate-50'}`}>
+                        <div className="flex items-center justify-between mb-2">
+                            <p className={`text-xs font-bold ${paymentEnabled ? 'text-purple-800' : 'text-slate-500'}`}>🖼️ אפשרויות פרסום בבאנר (אופציונלי)</p>
+                            <button
+                                onClick={() => setShowBannerDialog(true)}
+                                className="flex items-center gap-1 text-xs text-purple-600 hover:text-purple-800 underline"
+                            >
+                                <HelpCircle className="w-3.5 h-3.5" />
+                                מה זה?
+                            </button>
+                        </div>
+                        <div className="space-y-1.5">
+                            <div className={`flex items-center justify-between text-sm rounded-lg px-2 py-1.5 ${paymentEnabled ? 'text-purple-800 bg-white border border-purple-100' : 'text-slate-400 bg-white border border-slate-100'}`}>
+                                <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-purple-400" />באנר ראשי</span>
+                                <span className="font-bold text-purple-700">{BANNER_PRIMARY_PRICE} ₪</span>
+                            </div>
+                            <div className={`flex items-center justify-between text-sm rounded-lg px-2 py-1.5 ${paymentEnabled ? 'text-purple-800 bg-white border border-purple-100' : 'text-slate-400 bg-white border border-slate-100'}`}>
+                                <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-purple-400" />באנר משני</span>
+                                <span className="font-bold text-purple-700">{BANNER_SECONDARY_PRICE} ₪</span>
+                            </div>
+                            <p className={`text-[10px] mt-1 ${paymentEnabled ? 'text-purple-600' : 'text-slate-400'}`}>⚠️ הפרסום בבאנר הוא לחודש אחד בלבד</p>
+                        </div>
                     </div>
 
                     {paymentEnabled ? (

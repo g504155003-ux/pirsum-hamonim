@@ -686,7 +686,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 <TranzilaPayment
                                     business={businessData}
                                     user={user}
-                                    onPaymentComplete={async ({ months, price }) => {
+                                    onPaymentComplete={async ({ months, price, bannerType, bannerPrice }) => {
                                         // עדכון DB בלבד — מסך ההצלחה מוצג ע"י TranzilaPayment
                                         const today = new Date().toISOString().split('T')[0];
                                         const currentMonth = today.substring(0, 7);
@@ -707,6 +707,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                             current_month_start_date: today,
                                             recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],
                                             total_recipients_sent: 14,
+                                            banner_type: bannerType || 'none',
+                                            banner_price_paid: bannerPrice || 0,
                                         });
                                         setBusinessData(updatedB);
                                         // TranzilaPayment יזהה את השינוי ב-DB דרך polling ויציג מסך הצלחה
