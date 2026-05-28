@@ -75,7 +75,7 @@ export default function BusinessJoinTicker() {
                 }
                 .animate-ticker {
                     animation: ticker 22s linear infinite;
-                    min-width: 200%;
+                    width: max-content;
                 }
                 @media (max-width: 768px) {
                     .animate-ticker { animation-duration: 16s; }
