@@ -226,7 +226,7 @@ function AdminBusinessList({
     }
 
     return (
-        <>
+        <div>
         <Card className="border-0 shadow-sm bg-white overflow-hidden rounded-3xl">
             <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                 <div className="flex items-center justify-between">
@@ -731,7 +731,8 @@ function AdminBusinessList({
                 viewCount={insightsBusiness.view_count || 0}
             />
         )}
-    </>;
+        </div>
+    );
 }
 
 export default function AdminPage() {
