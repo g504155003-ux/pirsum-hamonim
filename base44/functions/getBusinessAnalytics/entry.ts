@@ -72,23 +72,32 @@ Deno.serve(async (req) => {
             }
 
             // שלוף את כל העסקים
-            const businesses = await base44.asServiceRole.entities.Business.list();
+            const allBusinesses = await base44.asServiceRole.entities.Business.list();
+            // סנן: רק עסקים שאושרו לפחות פעם אחת (is_active=true, או שיש current_month_start_date, או שנשלחו מיילים, או שמשולם)
+            const businesses = allBusinesses.filter(b =>
+                b.is_active ||
+                b.current_month_start_date ||
+                (b.total_recipients_sent && b.total_recipients_sent > 0) ||
+                b.payment_status === 'paid'
+            );
             const businessMap = {};
             for (const b of businesses) {
                 businessMap[b.id] = b;
             }
 
-            const perBusiness = Object.entries(byBusiness).map(([bid, evts]) => ({
-                business_id: bid,
-                business_name: businessMap[bid]?.name || bid,
-                view_count: businessMap[bid]?.view_count || 0,
-                ...summarize(evts),
-                last_24h: summarize(filterByTime(evts, h24)),
-                last_7d: summarize(filterByTime(evts, w7)),
-                last_30d: summarize(filterByTime(evts, m30)),
-            }));
+            const perBusiness = Object.entries(byBusiness)
+                .filter(([bid]) => businessMap[bid]) // רק עסקים שעברו סינון
+                .map(([bid, evts]) => ({
+                    business_id: bid,
+                    business_name: businessMap[bid]?.name || bid,
+                    view_count: businessMap[bid]?.view_count || 0,
+                    ...summarize(evts),
+                    last_24h: summarize(filterByTime(evts, h24)),
+                    last_7d: summarize(filterByTime(evts, w7)),
+                    last_30d: summarize(filterByTime(evts, m30)),
+                }));
 
-            // הוסף עסקים ללא events
+            // הוסף עסקים שעברו אישור אך אין להם events
             for (const b of businesses) {
                 if (!byBusiness[b.id]) {
                     perBusiness.push({
