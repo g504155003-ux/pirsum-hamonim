@@ -130,13 +130,14 @@ export default function DoubleFeaturedBanners() {
         .map(b => b.business_id);
 
     const { data: bannerBusinesses = [] } = useQuery({
-        queryKey: ['bannerBusinesses', ...businessIds],
+        queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
+            // טוענים כל אחד לפי get ישיר
             const results = await Promise.all(
-                businessIds.map(id => base44.entities.Business.filter({ id }))
+                businessIds.map(id => base44.entities.Business.get(id).catch(() => null))
             );
-            return results.flat();
+            return results.filter(Boolean);
         },
         enabled: businessIds.length > 0,
         staleTime: 0,
