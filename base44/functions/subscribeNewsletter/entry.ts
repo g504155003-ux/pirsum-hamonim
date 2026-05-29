@@ -115,7 +115,8 @@ Deno.serve(async (req) => {
             verification_expires: expiresAt,
         });
 
-        const verificationUrl = `https://pirsum-hamonim.com/verify-newsletter?token=${token}&email=${encodeURIComponent(email)}`;
+        const appUrl = Deno.env.get('APP_BASE_URL') || 'https://pirsum-hamonim.com';
+        const verificationUrl = `${appUrl}/verify-newsletter?token=${token}&email=${encodeURIComponent(email)}`;
         const html = generateVerificationEmailHtml(verificationUrl);
 
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
