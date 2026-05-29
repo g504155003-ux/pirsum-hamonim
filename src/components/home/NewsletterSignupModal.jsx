@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Mail, MessageCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { subscribeNewsletter } from '@/functions/subscribeNewsletter';
 
@@ -9,6 +10,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
     const [step, setStep] = useState('choose'); // choose | email-form | whatsapp-form | email-sent | success
     const [email, setEmail] = useState('');
     const [whatsapp, setWhatsapp] = useState('');
+    const [agreed, setAgreed] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -16,6 +18,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
         setStep('choose');
         setEmail('');
         setWhatsapp('');
+        setAgreed(false);
         setError('');
         onClose();
     };
@@ -24,6 +27,10 @@ export default function NewsletterSignupModal({ open, onClose }) {
         e.preventDefault();
         if (!email || !email.includes('@')) {
             setError('נא להזין כתובת מייל תקינה');
+            return;
+        }
+        if (!agreed) {
+            setError('יש לאשר את קבלת העדכונים כדי להמשיך');
             return;
         }
         setIsLoading(true);
@@ -43,6 +50,10 @@ export default function NewsletterSignupModal({ open, onClose }) {
         e.preventDefault();
         if (!whatsapp || whatsapp.length < 9) {
             setError('נא להזין מספר טלפון תקין');
+            return;
+        }
+        if (!agreed) {
+            setError('יש לאשר את קבלת העדכונים כדי להמשיך');
             return;
         }
         setIsLoading(true);
@@ -111,9 +122,20 @@ export default function NewsletterSignupModal({ open, onClose }) {
                             dir="ltr"
                             autoFocus
                         />
+                        <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <Checkbox
+                                id="agree-email"
+                                checked={agreed}
+                                onCheckedChange={setAgreed}
+                                className="mt-0.5 flex-shrink-0"
+                            />
+                            <label htmlFor="agree-email" className="text-sm text-slate-600 cursor-pointer leading-relaxed">
+                                אני מסכים/ה לקבל עדכונים על <strong>מבצעים והטבות בלבד</strong> מעסקים המפורסמים באתר. ניתן לבטל בכל עת.
+                            </label>
+                        </div>
                         {error && <p className="text-red-500 text-sm">{error}</p>}
                         <div className="flex gap-2">
-                            <Button type="submit" className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold" disabled={isLoading}>
+                            <Button type="submit" className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold" disabled={isLoading || !agreed}>
                                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'שלח קישור אימות'}
                             </Button>
                             <Button type="button" variant="outline" onClick={() => setStep('choose')}>חזור</Button>
@@ -134,9 +156,20 @@ export default function NewsletterSignupModal({ open, onClose }) {
                             className="text-left"
                             autoFocus
                         />
+                        <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <Checkbox
+                                id="agree-whatsapp"
+                                checked={agreed}
+                                onCheckedChange={setAgreed}
+                                className="mt-0.5 flex-shrink-0"
+                            />
+                            <label htmlFor="agree-whatsapp" className="text-sm text-slate-600 cursor-pointer leading-relaxed">
+                                אני מסכים/ה לקבל עדכונים על <strong>מבצעים והטבות בלבד</strong> מעסקים המפורסמים באתר. ניתן לבטל בכל עת.
+                            </label>
+                        </div>
                         {error && <p className="text-red-500 text-sm">{error}</p>}
                         <div className="flex gap-2">
-                            <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold" disabled={isLoading}>
+                            <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold" disabled={isLoading || !agreed}>
                                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'הירשם'}
                             </Button>
                             <Button type="button" variant="outline" onClick={() => setStep('choose')}>חזור</Button>
