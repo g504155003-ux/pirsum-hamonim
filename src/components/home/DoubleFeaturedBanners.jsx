@@ -38,8 +38,10 @@ function BusinessBannerCard({ business, bannerConfig }) {
         visible: (delay) => ({ opacity: 1, y: 0, transition: { delay, duration: 0.45 } }),
     };
 
+    const businessUrl = createBusinessUrl(business.id, business.name);
+
     return (
-        <div className="relative rounded-2xl overflow-hidden shadow-lg group" style={{ height: '180px' }}>
+        <Link to={businessUrl} className="block relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style={{ height: '180px' }}>
             <AnimatePresence mode="wait">
                 {displayImage ? (
                     <motion.img
@@ -102,16 +104,13 @@ function BusinessBannerCard({ business, bannerConfig }) {
                     initial="hidden"
                     animate={entered ? "visible" : "hidden"}
                 >
-                    <Link
-                        to={createBusinessUrl(business.id, business.name)}
-                        className="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-md mt-1"
-                    >
+                    <span className="inline-flex items-center gap-1.5 bg-teal-500 group-hover:bg-teal-400 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-md mt-1">
                         צפייה בעסק
                         <ArrowLeft className="w-3.5 h-3.5" />
-                    </Link>
+                    </span>
                 </motion.div>
             </div>
-        </div>
+        </Link>
     );
 }
 
