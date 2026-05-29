@@ -18,7 +18,7 @@ export default function NewsletterBanner({ config }) {
                 transition={{ duration: 0.5 }}
                 className="max-w-2xl mx-auto"
             >
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-6 py-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div onClick={() => setModalOpen(true)} className="cursor-pointer relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-6 py-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                     {/* Background pattern */}
                     <div className="absolute inset-0 pointer-events-none overflow-hidden">
                         <div className="absolute -top-8 -left-8 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
