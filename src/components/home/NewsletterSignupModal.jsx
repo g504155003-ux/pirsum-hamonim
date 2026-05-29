@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Mail, MessageCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Mail, MessageCircle, CheckCircle2, Loader2, ExternalLink } from 'lucide-react';
 import { subscribeNewsletter } from '@/functions/subscribeNewsletter';
+import { base44 } from '@/api/base44Client';
 
 export default function NewsletterSignupModal({ open, onClose }) {
     const [step, setStep] = useState('choose'); // choose | email-form | whatsapp-form | email-sent | success
@@ -14,6 +15,25 @@ export default function NewsletterSignupModal({ open, onClose }) {
     const [agreed, setAgreed] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const pollingRef = useRef(null);
+
+    // Poll for verification after email is sent
+    useEffect(() => {
+        if (step === 'email-sent' && email) {
+            pollingRef.current = setInterval(async () => {
+                try {
+                    const results = await base44.entities.NewsletterSubscriber.filter({ email, is_verified: true, is_active: true });
+                    if (results && results.length > 0) {
+                        clearInterval(pollingRef.current);
+                        setStep('success');
+                    }
+                } catch {}
+            }, 3000);
+        }
+        return () => {
+            if (pollingRef.current) clearInterval(pollingRef.current);
+        };
+    }, [step, email]);
 
     const handleClose = () => {
         setStep('choose');
@@ -202,30 +222,60 @@ export default function NewsletterSignupModal({ open, onClose }) {
                 {/* STEP: email sent */}
                 {step === 'email-sent' && (
                     <div className="py-4 text-center space-y-4">
-                        <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto">
-                            <Mail className="w-8 h-8 text-teal-600" />
+                        <div className="relative w-16 h-16 mx-auto">
+                            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center">
+                                <Mail className="w-8 h-8 text-teal-600" />
+                            </div>
+                            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                                <Loader2 className="w-4 h-4 text-teal-500 animate-spin" />
+                            </div>
                         </div>
                         <h3 className="text-lg font-black text-slate-900">נשלח קישור אימות! 📬</h3>
                         <p className="text-slate-600 text-sm leading-relaxed">
-                            שלחנו מייל אימות לכתובת <strong>{email}</strong>.
-                            <br />לחץ על הקישור במייל כדי לאשר את הרשמתך.
+                            שלחנו מייל לכתובת <strong>{email}</strong>.<br />
+                            לחץ על הקישור במייל כדי לאשר — העמוד יתעדכן אוטומטית.
                         </p>
-                        <p className="text-xs text-slate-400">לא קיבלת? בדוק בתיקיית ספאם.</p>
-                        <Button onClick={handleClose} className="bg-teal-600 hover:bg-teal-700 text-white w-full font-bold">סגור</Button>
+
+                        {/* Open email link */}
+                        {email && (
+                            <a
+                                href={`https://mail.google.com/mail/u/?authuser=${encodeURIComponent(email)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-sm font-bold text-teal-600 hover:text-teal-700 underline underline-offset-2"
+                            >
+                                <ExternalLink className="w-4 h-4" />
+                                פתח את תיבת המייל שלך
+                            </a>
+                        )}
+
+                        {/* Spam tip */}
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-right">
+                            <p className="text-amber-800 text-xs font-bold mb-1">לא רואה את המייל? 🔍</p>
+                            <p className="text-amber-700 text-xs leading-relaxed">
+                                לפעמים מיילים חשובים מגיעים לתיקיית הספאם בטעות. כדאי לבדוק שם, ואם מצאת — סמן אותנו כ"לא ספאם" כדי לקבל את כל ההטבות ישירות לתיבה הראשית.
+                            </p>
+                        </div>
+
+                        <Button variant="ghost" onClick={handleClose} className="text-slate-400 hover:text-slate-600 text-sm w-full">אאמת מאוחר יותר</Button>
                     </div>
                 )}
 
                 {/* STEP: success */}
                 {step === 'success' && (
                     <div className="py-4 text-center space-y-4">
-                        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                            <CheckCircle2 className="w-8 h-8 text-green-600" />
+                        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto animate-bounce">
+                            <CheckCircle2 className="w-10 h-10 text-green-600" />
                         </div>
-                        <h3 className="text-lg font-black text-slate-900">נרשמת בהצלחה! 🎉</h3>
-                        <p className="text-slate-600 text-sm">
-                            תקבל עדכונים על מבצעים והטבות ישירות מהאתר.
+                        <h3 className="text-xl font-black text-slate-900">אושר בהצלחה! 🎉</h3>
+                        <p className="text-slate-600 text-sm leading-relaxed">
+                            ברוך הבא לקהילת המבצעים שלנו!<br />
+                            מעכשיו תקבל ישירות לתיבה שלך עדכונים על מבצעים והטבות בלעדיות מהעסקים באתר.
                         </p>
-                        <Button onClick={handleClose} className="bg-teal-600 hover:bg-teal-700 text-white w-full font-bold">מצוין, תודה!</Button>
+                        {email && (
+                            <p className="text-xs text-slate-400">שלחנו לך מייל אישור לכתובת <strong>{email}</strong></p>
+                        )}
+                        <Button onClick={handleClose} className="bg-green-600 hover:bg-green-700 text-white w-full font-bold text-base py-3">מצוין, תודה! 👍</Button>
                     </div>
                 )}
             </DialogContent>
