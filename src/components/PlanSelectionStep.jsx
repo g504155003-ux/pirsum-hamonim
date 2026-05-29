@@ -200,8 +200,8 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     <div className="border-t border-b border-slate-100 py-4 mb-5">
                         <div className="flex items-baseline gap-1 mb-1">
                             <span className="text-xs font-bold text-green-600">רק </span>
-                            <span className="text-3xl font-black text-green-600">{Math.round(yearlyPrice / 12)}₪</span>
-                            <span className="text-green-600 text-sm font-bold">/חודש בתשלום שנתי</span>
+                            <span className="text-3xl font-black text-green-600">{monthlyPrice}₪</span>
+                            <span className="text-green-600 text-sm font-bold">/חודש</span>
                         </div>
                         <div className="text-sm text-slate-400">
                              <strong className="text-slate-600">{yearlyPrice} ₪ לשנה</strong>
