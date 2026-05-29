@@ -84,6 +84,9 @@ Deno.serve(async (req) => {
                 is_active: true,
             });
 
+            // שלח מייל התראה למנהלים
+            await notifyAdmins(base44, 'whatsapp', null, whatsapp);
+
             return Response.json({ success: true });
         }
 
@@ -138,8 +141,47 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Failed to send email', details: err }, { status: 500 });
         }
 
+        // שלח מייל התראה למנהלים
+        await notifyAdmins(base44, 'email', email, null);
+
         return Response.json({ success: true, verification_sent: true });
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
     }
 });
+
+async function notifyAdmins(base44, type, email, whatsapp) {
+    try {
+        const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+        if (!RESEND_API_KEY) return;
+
+        // קבל כתובות מנהלים
+        const recipients = await base44.asServiceRole.entities.AdminNotificationRecipient.filter({ is_active: true });
+        const adminEmails = (recipients || []).map(r => r.email).filter(Boolean);
+        if (adminEmails.length === 0) {
+            adminEmails.push('g504155003@gmail.com', 'chevije.ga@gmail.com');
+        }
+
+        const contact = type === 'email' ? `מייל: ${email}` : `וואטסאפ: ${whatsapp}`;
+        const subject = `📬 מנוי חדש לניוזלטר - ${type === 'email' ? 'מייל' : 'וואטסאפ'}`;
+        const html = `<div dir="rtl" style="font-family:Arial,sans-serif;padding:20px;">
+            <h2 style="color:#0f172a;">מנוי חדש לניוזלטר המבצעים! 🎉</h2>
+            <p><strong>סוג הרשמה:</strong> ${type === 'email' ? 'מייל' : 'וואטסאפ'}</p>
+            <p><strong>פרטי קשר:</strong> ${contact}</p>
+            <p style="color:#64748b;font-size:13px;">התקבל ב: ${new Date().toLocaleString('he-IL')}</p>
+        </div>`;
+
+        await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                to: adminEmails,
+                subject,
+                html,
+            }),
+        });
+    } catch (e) {
+        console.error('Failed to notify admins:', e);
+    }
+}
