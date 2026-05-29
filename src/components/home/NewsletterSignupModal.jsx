@@ -121,7 +121,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
                             </div>
                             <div>
                                 <div className="font-bold text-slate-900">כתובת מייל</div>
-                                <div className="text-xs text-slate-500 mt-0.5">יישלח מייל אימות לאחר ההרשמה</div>
+                                <div className="text-xs text-slate-500 mt-0.5">מבצעים ישירות למייל שלך</div>
                             </div>
                         </button>
                         <button
