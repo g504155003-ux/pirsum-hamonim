@@ -9,6 +9,7 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import HeroCarousel from './HeroCarousel';
 import DoubleFeaturedBanners from './DoubleFeaturedBanners';
+import NewsletterBanner from './NewsletterBanner';
 
 export default function HeroSection() {
     const navigate = useNavigate();
@@ -35,6 +36,26 @@ export default function HeroSection() {
         staleTime: 1000 * 60 * 5,
     });
     const heroBoxMode = heroBoxModeSettings?.[0]?.value === 'carousel' ? 'carousel' : 'join';
+
+    // באנר ניוזלטר
+    const { data: newsletterSettings = [] } = useQuery({
+        queryKey: ['newsletterBannerEnabled'],
+        queryFn: () => base44.entities.SystemSetting.filter({ key: 'newsletter_banner_enabled' }),
+        staleTime: 1000 * 60 * 2,
+    });
+    const newsletterBannerEnabled = newsletterSettings?.[0]?.is_enabled === true;
+
+    const { data: newsletterConfigSettings = [] } = useQuery({
+        queryKey: ['newsletterBannerConfig'],
+        queryFn: () => base44.entities.SystemSetting.filter({ key: 'newsletter_banner_config' }),
+        staleTime: 1000 * 60 * 5,
+        enabled: newsletterBannerEnabled,
+    });
+    const newsletterConfig = (() => {
+        try {
+            return newsletterConfigSettings?.[0]?.value ? JSON.parse(newsletterConfigSettings[0].value) : null;
+        } catch { return null; }
+    })();
 
     const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "קייטרינג", "צלם אירועים"];
 
@@ -144,6 +165,16 @@ export default function HeroSection() {
                     עם המלצות אמיתיות מהקהילה.
                 </motion.p>
 
+                {newsletterBannerEnabled ? (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                        className="mt-8 sm:mt-10 md:mt-12"
+                    >
+                        <NewsletterBanner config={newsletterConfig} />
+                    </motion.div>
+                ) : (
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -225,6 +256,7 @@ export default function HeroSection() {
                     {/* Decorative shadow for the input */}
                     <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </motion.div>
+                )}
 
                 {heroBoxMode !== 'carousel' && (
                 <motion.div 

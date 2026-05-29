@@ -1,0 +1,179 @@
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Mail, MessageCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { subscribeNewsletter } from '@/functions/subscribeNewsletter';
+
+export default function NewsletterSignupModal({ open, onClose }) {
+    const [step, setStep] = useState('choose'); // choose | email-form | whatsapp-form | email-sent | success
+    const [email, setEmail] = useState('');
+    const [whatsapp, setWhatsapp] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleClose = () => {
+        setStep('choose');
+        setEmail('');
+        setWhatsapp('');
+        setError('');
+        onClose();
+    };
+
+    const handleEmailSubmit = async (e) => {
+        e.preventDefault();
+        if (!email || !email.includes('@')) {
+            setError('נא להזין כתובת מייל תקינה');
+            return;
+        }
+        setIsLoading(true);
+        setError('');
+        const res = await subscribeNewsletter({ subscription_type: 'email', email });
+        setIsLoading(false);
+        if (res.data?.already_exists) {
+            setStep('success');
+        } else if (res.data?.success) {
+            setStep('email-sent');
+        } else {
+            setError('שגיאה בשליחה, נסה שוב');
+        }
+    };
+
+    const handleWhatsappSubmit = async (e) => {
+        e.preventDefault();
+        if (!whatsapp || whatsapp.length < 9) {
+            setError('נא להזין מספר טלפון תקין');
+            return;
+        }
+        setIsLoading(true);
+        setError('');
+        const res = await subscribeNewsletter({ subscription_type: 'whatsapp', whatsapp });
+        setIsLoading(false);
+        if (res.data?.success) {
+            setStep('success');
+        } else {
+            setError('שגיאה בשמירה, נסה שוב');
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={handleClose}>
+            <DialogContent dir="rtl" className="max-w-md">
+                <DialogHeader>
+                    <DialogTitle className="text-xl font-black text-slate-900">
+                        🎁 הצטרפות לניוזלטר המבצעים
+                    </DialogTitle>
+                </DialogHeader>
+
+                {/* STEP: choose */}
+                {step === 'choose' && (
+                    <div className="space-y-4 py-2">
+                        <p className="text-slate-600 text-sm leading-relaxed">
+                            בחר כיצד תרצה לקבל עדכונים על מבצעים והטבות של עסקים באתר:
+                        </p>
+                        <button
+                            onClick={() => setStep('email-form')}
+                            className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 transition-all text-right"
+                        >
+                            <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <Mail className="w-6 h-6 text-teal-600" />
+                            </div>
+                            <div>
+                                <div className="font-bold text-slate-900">כתובת מייל</div>
+                                <div className="text-xs text-slate-500 mt-0.5">יישלח מייל אימות לאחר ההרשמה</div>
+                            </div>
+                        </button>
+                        <button
+                            onClick={() => setStep('whatsapp-form')}
+                            className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-200 hover:border-green-400 hover:bg-green-50 transition-all text-right"
+                        >
+                            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <MessageCircle className="w-6 h-6 text-green-600" />
+                            </div>
+                            <div>
+                                <div className="font-bold text-slate-900">מספר WhatsApp</div>
+                                <div className="text-xs text-slate-500 mt-0.5">מבצעים ישירות לוואטסאפ שלך</div>
+                            </div>
+                        </button>
+                    </div>
+                )}
+
+                {/* STEP: email form */}
+                {step === 'email-form' && (
+                    <form onSubmit={handleEmailSubmit} className="space-y-4 py-2">
+                        <p className="text-slate-600 text-sm">הזן את כתובת המייל שלך ונשלח לך קישור אימות:</p>
+                        <Input
+                            type="email"
+                            placeholder="your@email.com"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            className="text-left"
+                            dir="ltr"
+                            autoFocus
+                        />
+                        {error && <p className="text-red-500 text-sm">{error}</p>}
+                        <div className="flex gap-2">
+                            <Button type="submit" className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold" disabled={isLoading}>
+                                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'שלח קישור אימות'}
+                            </Button>
+                            <Button type="button" variant="outline" onClick={() => setStep('choose')}>חזור</Button>
+                        </div>
+                    </form>
+                )}
+
+                {/* STEP: whatsapp form */}
+                {step === 'whatsapp-form' && (
+                    <form onSubmit={handleWhatsappSubmit} className="space-y-4 py-2">
+                        <p className="text-slate-600 text-sm">הזן את מספר הוואטסאפ שלך:</p>
+                        <Input
+                            type="tel"
+                            placeholder="050-0000000"
+                            value={whatsapp}
+                            onChange={e => setWhatsapp(e.target.value)}
+                            dir="ltr"
+                            className="text-left"
+                            autoFocus
+                        />
+                        {error && <p className="text-red-500 text-sm">{error}</p>}
+                        <div className="flex gap-2">
+                            <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold" disabled={isLoading}>
+                                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'הירשם'}
+                            </Button>
+                            <Button type="button" variant="outline" onClick={() => setStep('choose')}>חזור</Button>
+                        </div>
+                    </form>
+                )}
+
+                {/* STEP: email sent */}
+                {step === 'email-sent' && (
+                    <div className="py-4 text-center space-y-4">
+                        <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto">
+                            <Mail className="w-8 h-8 text-teal-600" />
+                        </div>
+                        <h3 className="text-lg font-black text-slate-900">נשלח קישור אימות! 📬</h3>
+                        <p className="text-slate-600 text-sm leading-relaxed">
+                            שלחנו מייל אימות לכתובת <strong>{email}</strong>.
+                            <br />לחץ על הקישור במייל כדי לאשר את הרשמתך.
+                        </p>
+                        <p className="text-xs text-slate-400">לא קיבלת? בדוק בתיקיית ספאם.</p>
+                        <Button onClick={handleClose} className="bg-teal-600 hover:bg-teal-700 text-white w-full font-bold">סגור</Button>
+                    </div>
+                )}
+
+                {/* STEP: success */}
+                {step === 'success' && (
+                    <div className="py-4 text-center space-y-4">
+                        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                            <CheckCircle2 className="w-8 h-8 text-green-600" />
+                        </div>
+                        <h3 className="text-lg font-black text-slate-900">נרשמת בהצלחה! 🎉</h3>
+                        <p className="text-slate-600 text-sm">
+                            תקבל עדכונים על מבצעים והטבות ישירות מהאתר.
+                        </p>
+                        <Button onClick={handleClose} className="bg-teal-600 hover:bg-teal-700 text-white w-full font-bold">מצוין, תודה!</Button>
+                    </div>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}

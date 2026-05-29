@@ -27,6 +27,7 @@ import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrin
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminEmailHistory from '@/components/admin/AdminEmailHistory';
 import AdminNotificationRecipients from '@/components/admin/AdminNotificationRecipients';
+import AdminNewsletterManager from '@/components/admin/AdminNewsletterManager';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1774,6 +1775,7 @@ export default function AdminPage() {
             <div id="designer-invites"><AdminDesignerInviteSender /></div>
             <div id="contact-messages"><AdminContactMessages /></div>
             <div id="pending-recommendations"><AdminPendingRecommendations /></div>
+            <div id="newsletter-manager"><AdminNewsletterManager /></div>
             <div id="featured-banners"><AdminFeaturedBanners /></div>
             <div id="boost-businesses"><AdminBoostBusinesses /></div>
             <div id="hero-carousel"><AdminHeroCarousel /></div>
