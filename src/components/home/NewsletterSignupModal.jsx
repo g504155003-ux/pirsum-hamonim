@@ -10,6 +10,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
     const [step, setStep] = useState('choose'); // choose | email-form | whatsapp-form | email-sent | success
     const [email, setEmail] = useState('');
     const [whatsapp, setWhatsapp] = useState('');
+    const [name, setName] = useState('');
     const [agreed, setAgreed] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -18,6 +19,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
         setStep('choose');
         setEmail('');
         setWhatsapp('');
+        setName('');
         setAgreed(false);
         setError('');
         onClose();
@@ -25,6 +27,10 @@ export default function NewsletterSignupModal({ open, onClose }) {
 
     const handleEmailSubmit = async (e) => {
         e.preventDefault();
+        if (!name.trim()) {
+            setError('נא להזין שם');
+            return;
+        }
         if (!email || !email.includes('@')) {
             setError('נא להזין כתובת מייל תקינה');
             return;
@@ -48,6 +54,10 @@ export default function NewsletterSignupModal({ open, onClose }) {
 
     const handleWhatsappSubmit = async (e) => {
         e.preventDefault();
+        if (!name.trim()) {
+            setError('נא להזין שם');
+            return;
+        }
         if (!whatsapp || whatsapp.length < 9) {
             setError('נא להזין מספר טלפון תקין');
             return;
@@ -112,7 +122,14 @@ export default function NewsletterSignupModal({ open, onClose }) {
                 {/* STEP: email form */}
                 {step === 'email-form' && (
                     <form onSubmit={handleEmailSubmit} className="space-y-4 py-2">
-                        <p className="text-slate-600 text-sm">הזן את כתובת המייל שלך ונשלח לך קישור אימות:</p>
+                        <p className="text-slate-600 text-sm">הזן את פרטיך ונשלח לך קישור אימות:</p>
+                        <Input
+                            type="text"
+                            placeholder="שם מלא"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            autoFocus
+                        />
                         <Input
                             type="email"
                             placeholder="your@email.com"
@@ -120,7 +137,6 @@ export default function NewsletterSignupModal({ open, onClose }) {
                             onChange={e => setEmail(e.target.value)}
                             className="text-left"
                             dir="ltr"
-                            autoFocus
                         />
                         <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
                             <Checkbox
@@ -146,7 +162,14 @@ export default function NewsletterSignupModal({ open, onClose }) {
                 {/* STEP: whatsapp form */}
                 {step === 'whatsapp-form' && (
                     <form onSubmit={handleWhatsappSubmit} className="space-y-4 py-2">
-                        <p className="text-slate-600 text-sm">הזן את מספר הוואטסאפ שלך:</p>
+                        <p className="text-slate-600 text-sm">הזן את פרטיך:</p>
+                        <Input
+                            type="text"
+                            placeholder="שם מלא"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            autoFocus
+                        />
                         <Input
                             type="tel"
                             placeholder="050-0000000"
@@ -154,7 +177,6 @@ export default function NewsletterSignupModal({ open, onClose }) {
                             onChange={e => setWhatsapp(e.target.value)}
                             dir="ltr"
                             className="text-left"
-                            autoFocus
                         />
                         <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
                             <Checkbox
