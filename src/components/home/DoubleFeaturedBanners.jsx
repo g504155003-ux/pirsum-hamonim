@@ -39,7 +39,7 @@ function BusinessBannerCard({ business, bannerConfig }) {
     };
 
     return (
-        <div className="relative rounded-2xl overflow-hidden shadow-lg group" style={{ height: '140px' }}>
+        <div className="relative rounded-2xl overflow-hidden shadow-lg group" style={{ height: '180px' }}>
             <AnimatePresence mode="wait">
                 {displayImage ? (
                     <motion.img
@@ -163,7 +163,7 @@ export default function DoubleFeaturedBanners() {
                         description: banner.banner_description || '',
                     };
                     return (
-                        <div key={banner.id} style={{ height: '140px' }}>
+                        <div key={banner.id} style={{ height: '180px' }}>
                             <CustomBannerCard banner={customBanner} />
                         </div>
                     );
