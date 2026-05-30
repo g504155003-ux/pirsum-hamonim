@@ -424,7 +424,7 @@ export default function Layout({ children }) {
                     user ? (
                         <Link to={createPageUrl("Dashboard")}>
                             <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8">
-                                פרסם עסק
+                                פרסם עסק בחינם !
                             </Button>
                         </Link>
                     ) : (
