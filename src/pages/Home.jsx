@@ -89,7 +89,7 @@ export default function HomePage() {
             setSelectedCategories([]);
         }
     }, [location.search]);
-    const [visibleCount, setVisibleCount] = useState(10);
+    const [visibleCount, setVisibleCount] = useState(8);
     const loader = useRef(null);
 
     // SEO for Home Page
@@ -304,13 +304,13 @@ export default function HomePage() {
 
     // Reset visible count when category changes
     useEffect(() => {
-        setVisibleCount(10);
+        setVisibleCount(8);
     }, [selectedCategories]);
 
     const handleObserver = useCallback((entries) => {
         const target = entries[0];
         if (target.isIntersecting) {
-            setVisibleCount((prev) => prev + 10);
+            setVisibleCount((prev) => prev + 8);
         }
     }, []);
 
