@@ -422,7 +422,7 @@ export default function Layout({ children }) {
                  {/* פרסם עסק - Mobile */}
                  {!isCheckingAuth && (
                      user ? (
-                         <Link to={createPageUrl("Dashboard")} className="mr-2">
+                         <Link to={createPageUrl("Dashboard")} className="ml-2">
                              <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8">
                                 פרסם עסק בחינם !
                             </Button>
@@ -430,7 +430,7 @@ export default function Layout({ children }) {
                     ) : (
                         <Button
                             onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8 mr-2"
+                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8 ml-2"
                         >
                             פרסם עסק
                         </Button>
