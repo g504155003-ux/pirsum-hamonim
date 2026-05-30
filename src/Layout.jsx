@@ -419,13 +419,23 @@ export default function Layout({ children }) {
                   {/* Accessibility - Mobile */}
                   <AccessibilityMenu className="w-10 h-10" />
 
-                 {/* Search Trigger */}
-                 <button 
-                    onClick={() => setIsSearchOpen(true)}
-                    className="p-2 text-slate-700 hover:bg-slate-50 rounded-lg"
-                 >
-                    <Search className="w-6 h-6" />
-                 </button>
+                 {/* פרסם עסק - Mobile */}
+                 {!isCheckingAuth && (
+                    user ? (
+                        <Link to={createPageUrl("Dashboard")}>
+                            <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8">
+                                פרסם עסק
+                            </Button>
+                        </Link>
+                    ) : (
+                        <Button
+                            onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
+                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8"
+                        >
+                            פרסם עסק
+                        </Button>
+                    )
+                 )}
             </div>
 
             {/* Logo Re-positioning for Mobile (Left side / End) */}
