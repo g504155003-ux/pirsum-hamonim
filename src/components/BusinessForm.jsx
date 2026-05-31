@@ -1329,7 +1329,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <div>
                                             <p className="font-bold text-amber-800 text-sm mb-1">שימו לב — אתר לקהילה החרדית</p>
                                             <p className="text-amber-700 text-sm leading-relaxed">
-                                                בהתאם לערכי הקהילה החרדית, <strong>אין לפרסם תמונות שמופיעות בהן נשים, בנות או ילדות מעל גיל 3.</strong> תמונות כאלו יגרמו לחסימת הדף ברשתות מסוננות ועלולות לפסול את הפרסום. אנא הקפידו על כך.
+                                               <strong>אין לפרסם תמונות שמופיעות בהן נשים, בנות או ילדות מעל גיל 3.</strong> תמונות כאלו יגרמו לחסימת האתר ברשתות מסוננות, נאלץ להסיר תמונות אלו. אנא הקפידו על כך.
                                             </p>
                                         </div>
                                     </div>
