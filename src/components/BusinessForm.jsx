@@ -80,6 +80,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         image_urls: sourceData?.image_urls || [],
         hidden_image_urls: sourceData?.hidden_image_urls || [],
         temporary_image_url: sourceData?.temporary_image_url || null,
+        temporary_image_hidden: sourceData?.temporary_image_hidden || false,
         temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date 
             ? Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) 
             : 7,
@@ -1541,18 +1542,32 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 ) : (
                                                     <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
                                                 )}
-                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 flex-wrap p-2">
                                                     {!formData.temporary_image_url.includes('.pdf') && (
                                                         <Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}>
                                                             <ZoomIn className="w-4 h-4" />
                                                         </Button>
                                                     )}
+                                                    {formData.temporary_image_url.includes('.pdf') && (
+                                                        <Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}>
+                                                            <Eye className="w-4 h-4" />
+                                                        </Button>
+                                                    )}
                                                     <Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}>
                                                         <Download className="w-4 h-4" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button" size="icon"
+                                                        className={`${formData.temporary_image_hidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
+                                                        title={formData.temporary_image_hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
+                                                        onClick={() => handleChange('temporary_image_hidden', !formData.temporary_image_hidden)}
+                                                    >
+                                                        {formData.temporary_image_hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                     </Button>
                                                     <Button type="button" size="icon" variant="destructive" onClick={() => {
                                                         handleChange('temporary_image_url', null);
                                                         handleChange('temporary_image_expiry_days', 7);
+                                                        handleChange('temporary_image_hidden', false);
                                                     }}>
                                                         <Trash2 className="w-4 h-4" />
                                                     </Button>
@@ -1560,6 +1575,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">
                                                     תמונת מבצע
                                                 </div>
+                                                {formData.temporary_image_hidden && (
+                                                    <div className="absolute bottom-2 right-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
+                                                        <EyeOff className="w-3 h-3" /> מוסתר מדף העסק
+                                                    </div>
+                                                )}
                                             </div>
                                             <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
                                                 <Clock className="w-5 h-5 text-slate-600" />
