@@ -631,12 +631,12 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8">
                     {/* Main Image */}
                     <div 
-                        className="h-[280px] md:h-full bg-slate-100 relative group cursor-pointer overflow-hidden md:col-span-2 rounded-3xl md:rounded-none"
+                        className="h-[280px] md:h-full bg-white relative group cursor-pointer overflow-hidden md:col-span-2 rounded-3xl md:rounded-none flex items-center justify-center"
                         onClick={() => mainImage && openGallery(0)}
                     >
                         {mainImage ? (
                             <>
-                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+                                <img src={mainImage} alt={effectiveBusiness.name} className="max-w-full max-h-full object-contain transition-transform duration-700 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors" />
                                 {galleryImages.length > 1 && (
                                     <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
