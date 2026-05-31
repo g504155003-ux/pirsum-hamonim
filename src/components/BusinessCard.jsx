@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText, Pencil } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { base44 } from '@/api/base44Client';
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import BusinessForm from './BusinessForm';
 
 const trackEvent = (businessId, eventType) => {
     base44.entities.BusinessAnalyticsEvent.create({
@@ -17,9 +19,11 @@ const trackEvent = (businessId, eventType) => {
     }).catch(() => {});
 };
 
-export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale }) {
+export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user }) {
     const navigate = useNavigate();
     const [promoModalOpen, setPromoModalOpen] = useState(false);
+    const [editModalOpen, setEditModalOpen] = useState(false);
+    const isAdmin = user?.role === 'admin';
     
     if (!business) return null;
 
@@ -172,6 +176,15 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     )}
                 </div>
                 <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    {isAdmin && (
+                        <button
+                            onClick={(e) => { e.stopPropagation(); setEditModalOpen(true); }}
+                            className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md transition-colors"
+                        >
+                            <Pencil className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                            ערוך
+                        </button>
+                    )}
                     <FavoriteButton businessId={business.id} />
                     {business.payment_plan === 'premium' && (
                         <div className="flex items-center gap-0.5 sm:gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[8px] sm:text-[10px] font-black px-1 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md">
@@ -274,6 +287,19 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 </div>
             </div>
         </motion.div>
+        {/* Edit Modal */}
+        {isAdmin && editModalOpen && (
+            <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+                <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4" dir="rtl">
+                    <BusinessForm
+                        business={business}
+                        isAdmin={true}
+                        onSave={() => setEditModalOpen(false)}
+                        onCancel={() => setEditModalOpen(false)}
+                    />
+                </DialogContent>
+            </Dialog>
+        )}
         </>
     );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
+import BusinessForm from './BusinessForm';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -10,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { 
     Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
     Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
-    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw
+    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw, Pencil
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -289,6 +290,14 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     const [isScrolled, setIsScrolled] = useState(false);
     const [approvedReviews, setApprovedReviews] = useState([]);
     const [revealedPhones, setRevealedPhones] = useState({});
+    const [currentUser, setCurrentUser] = useState(null);
+    const [editModalOpen, setEditModalOpen] = useState(false);
+
+    useEffect(() => {
+        base44.auth.me().then(setCurrentUser).catch(() => setCurrentUser(null));
+    }, []);
+
+    const isAdmin = currentUser?.role === 'admin';
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 100);
@@ -619,6 +628,16 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     </TooltipProvider>
 
                     <div className="flex gap-2 items-center">
+                        {isAdmin && (
+                            <Button
+                                onClick={() => setEditModalOpen(true)}
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl gap-1.5 font-bold"
+                            >
+                                <Pencil className="w-4 h-4" />
+                                <span className="hidden sm:inline">ערוך עסק</span>
+                            </Button>
+                        )}
                         <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100" onClick={handleShare}>
                             <Share2 className="w-5 h-5 text-slate-600" />
                         </Button>
@@ -626,6 +645,20 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     </div>
                 </div>
             </div>
+
+            {/* Admin Edit Modal */}
+            {isAdmin && editModalOpen && (
+                <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+                    <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4" dir="rtl">
+                        <BusinessForm
+                            business={business}
+                            isAdmin={true}
+                            onSave={() => setEditModalOpen(false)}
+                            onCancel={() => setEditModalOpen(false)}
+                        />
+                    </DialogContent>
+                </Dialog>
+            )}
 
             {/* Hero / Header Section */}
             <div className="container mx-auto px-4 mb-8">

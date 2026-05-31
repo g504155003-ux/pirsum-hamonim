@@ -58,7 +58,12 @@ export default function HomePage() {
     const location = useLocation();
     const urlParams = new URLSearchParams(location.search);
     const categoryFromUrl = urlParams.get('category');
+    const [user, setUser] = useState(null);
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
+
+    useEffect(() => {
+        base44.auth.me().then(setUser).catch(() => setUser(null));
+    }, []);
 
     // Sync state with URL changes
     useEffect(() => {
@@ -500,6 +505,7 @@ export default function HomePage() {
                                                                 business={business} 
                                                                 recommendationCount={recommendationCounts[business.id] || 0}
                                                                 showOnSale={showOnSale}
+                                                                user={user}
                                                                 onCategoryClick={(cat) => {
                                                                     setSelectedCategories([cat]);
                                                                     const newUrl = new URL(window.location.href);
@@ -524,6 +530,7 @@ export default function HomePage() {
                                                       business={business} 
                                                       recommendationCount={recommendationCounts[business.id] || 0}
                                                       showOnSale={showOnSale}
+                                                      user={user}
                                                       onCategoryClick={(category) => {
                                                            setSelectedCategories([category]);
                                                            
