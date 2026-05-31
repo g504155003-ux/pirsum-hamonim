@@ -156,17 +156,36 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         }
     };
 
+    // Drag state for PDF drop zone and images drop zone
+    const [dragOverPdf, setDragOverPdf] = useState(false);
+    const [dragOverImages, setDragOverImages] = useState(false);
+
     // Drag temp image back to PDF list
     const handleTempDragToPdf = (e) => {
+        e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('tempUrl', formData.temporary_image_url || '');
+        e.dataTransfer.setData('text/plain', formData.temporary_image_url || '');
     };
 
-    const handlePdfDropFromTemp = async (e) => {
+    const handlePdfDropFromTemp = (e) => {
         e.preventDefault();
-        const tempUrl = e.dataTransfer.getData('tempUrl');
+        e.stopPropagation();
+        setDragOverPdf(false);
+        const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
         if (tempUrl && (formData.pdf_files || []).length < 3) {
             const newPdfs = [...(formData.pdf_files || []), { url: tempUrl, name: '', original_filename: 'קובץ מהמבצע הזמני' }];
             handleChange('pdf_files', newPdfs);
+            handleChange('temporary_image_url', null);
+        }
+    };
+
+    const handleImagesDropFromTemp = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragOverImages(false);
+        const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
+        if (tempUrl && !tempUrl.toLowerCase().includes('.pdf')) {
+            handleChange('image_urls', [...(formData.image_urls || []), tempUrl]);
             handleChange('temporary_image_url', null);
         }
     };
@@ -1416,7 +1435,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                    <div
+                                        className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`}
+                                        onDragOver={(e) => { e.preventDefault(); setDragOverImages(true); }}
+                                        onDragEnter={(e) => { e.preventDefault(); setDragOverImages(true); }}
+                                        onDragLeave={() => setDragOverImages(false)}
+                                        onDrop={handleImagesDropFromTemp}
+                                    >
                                        {(formData.image_urls || []).map((url, index) => {
                                            const isHidden = (formData.hidden_image_urls || []).includes(url);
                                            return (
@@ -1464,9 +1489,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     <div
-                                        onDragOver={(e) => e.preventDefault()}
+                                        onDragOver={(e) => { e.preventDefault(); setDragOverPdf(true); }}
+                                        onDragEnter={(e) => { e.preventDefault(); setDragOverPdf(true); }}
+                                        onDragLeave={() => setDragOverPdf(false)}
                                         onDrop={handlePdfDropFromTemp}
-                                        className="space-y-2"
+                                        className={`space-y-2 rounded-lg transition-colors ${dragOverPdf ? 'outline-dashed outline-2 outline-blue-400 bg-blue-50/50 p-1' : ''}`}
                                     >
                                     {(formData.pdf_files || []).map((pdf, index) => (
                                        <div
@@ -1529,6 +1556,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-grab active:cursor-grabbing"
                                                 draggable
                                                 onDragStart={handleTempDragToPdf}
+                                                title="גרור לאזור תמונות העסק או לאזור קבצי PDF"
                                             >
                                                 {formData.temporary_image_url.includes('.pdf') ? (
                                                     <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center gap-2">
