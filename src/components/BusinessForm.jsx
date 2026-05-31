@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, ZoomIn } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -124,6 +124,49 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [aiMessages, setAiMessages] = useState({}); // { [field]: { type: 'error'|'success', text: string } }
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
+    const [lightboxUrl, setLightboxUrl] = useState(null);
+    const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
+
+    const handleDownload = (url, filename) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'download';
+        a.target = '_blank';
+        a.click();
+    };
+
+    // Drag PDF to temp image slot
+    const [dragOverTemp, setDragOverTemp] = useState(false);
+
+    const handlePdfDragToTemp = (e, pdfUrl) => {
+        e.preventDefault();
+        e.dataTransfer.setData('pdfUrl', pdfUrl);
+    };
+
+    const handleTempDropFromPdf = async (e) => {
+        e.preventDefault();
+        setDragOverTemp(false);
+        const pdfUrl = e.dataTransfer.getData('pdfUrl');
+        if (pdfUrl) {
+            handleChange('temporary_image_url', pdfUrl);
+            handleChange('temporary_image_expiry_days', 7);
+        }
+    };
+
+    // Drag temp image back to PDF list
+    const handleTempDragToPdf = (e) => {
+        e.dataTransfer.setData('tempUrl', formData.temporary_image_url || '');
+    };
+
+    const handlePdfDropFromTemp = async (e) => {
+        e.preventDefault();
+        const tempUrl = e.dataTransfer.getData('tempUrl');
+        if (tempUrl && (formData.pdf_files || []).length < 3) {
+            const newPdfs = [...(formData.pdf_files || []), { url: tempUrl, name: '', original_filename: 'קובץ מהמבצע הזמני' }];
+            handleChange('pdf_files', newPdfs);
+            handleChange('temporary_image_url', null);
+        }
+    };
 
     const handleGenerateLogo = async () => {
         if (!formData.name) {
@@ -1353,18 +1396,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                                        {(formData.image_urls || []).map((url, index) => (
-                                            <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200">
-                                                <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover" />
-                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                                    <Button type="button" size="icon" variant="secondary" className="h-8 w-8" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-4 h-4" /></Button>
-                                                    <Button type="button" size="icon" variant="destructive" className="h-8 w-8" onClick={() => handleRemoveImage(index)}><Trash2 className="w-4 h-4" /></Button>
-                                                </div>
-                                                <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
-                                                    {index === 0 ? 'ראשי' : index + 1}
-                                                </div>
-                                            </div>
-                                        ))}
+                                       {(formData.image_urls || []).map((url, index) => (
+                                           <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200">
+                                               <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
+                                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
+                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button>
+                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button>
+                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button>
+                                                   <Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button>
+                                               </div>
+                                               <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
+                                                   {index === 0 ? 'ראשי' : index + 1}
+                                               </div>
+                                           </div>
+                                       ))}
                                         <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
                                             <Upload className="w-8 h-8 text-slate-400 mb-2" />
                                             <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
@@ -1380,8 +1425,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <CardDescription className="text-right" dir="rtl">עד 3 קבצים, מקסימום 15MB לקובץ</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
+                                    <div
+                                        onDragOver={(e) => e.preventDefault()}
+                                        onDrop={handlePdfDropFromTemp}
+                                        className="space-y-2"
+                                    >
                                     {(formData.pdf_files || []).map((pdf, index) => (
-                                        <div key={index} className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100 flex-row-reverse">
+                                        <div
+                                            key={index}
+                                            draggable
+                                            onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)}
+                                            className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100 flex-row-reverse cursor-grab active:cursor-grabbing"
+                                        >
                                             <div className="flex-1 text-right">
                                                 <Input 
                                                     value={pdf.name} 
@@ -1392,12 +1447,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 />
                                                 <p className="text-xs text-slate-500 mt-1 truncate">{pdf.original_filename}</p>
                                             </div>
-                                            <FileText className="w-8 h-8 text-blue-500" />
+                                            <FileText className="w-8 h-8 text-blue-500 flex-shrink-0" />
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => setPdfPreviewUrl(pdf.url)} className="text-blue-600 hover:text-blue-800">
+                                                <Eye className="w-4 h-4" />
+                                            </Button>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDownload(pdf.url, pdf.name || pdf.original_filename || 'file.pdf')} className="text-teal-600 hover:text-teal-800">
+                                                <Download className="w-4 h-4" />
+                                            </Button>
                                             <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>
                                         </div>
                                     ))}
+                                    </div>
                                     {(formData.pdf_files || []).length < 3 && (
                                         <div className="flex justify-center">
                                             <Label className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
@@ -1417,9 +1479,28 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <CardContent>
                                     {formData.temporary_image_url ? (
                                         <div className="space-y-3">
-                                            <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200">
-                                                <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover" />
+                                            <div
+                                                className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-grab active:cursor-grabbing"
+                                                draggable
+                                                onDragStart={handleTempDragToPdf}
+                                            >
+                                                {formData.temporary_image_url.includes('.pdf') ? (
+                                                    <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center gap-2">
+                                                        <FileText className="w-16 h-16 text-blue-400" />
+                                                        <span className="text-sm text-blue-600 font-medium">קובץ PDF</span>
+                                                    </div>
+                                                ) : (
+                                                    <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
+                                                )}
                                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                                    {!formData.temporary_image_url.includes('.pdf') && (
+                                                        <Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}>
+                                                            <ZoomIn className="w-4 h-4" />
+                                                        </Button>
+                                                    )}
+                                                    <Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}>
+                                                        <Download className="w-4 h-4" />
+                                                    </Button>
                                                     <Button type="button" size="icon" variant="destructive" onClick={() => {
                                                         handleChange('temporary_image_url', null);
                                                         handleChange('temporary_image_expiry_days', 7);
@@ -1452,15 +1533,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </div>
                                         </div>
                                     ) : (
-                                        <Label className="aspect-video flex flex-col items-center justify-center border-2 border-dashed border-orange-300 bg-orange-50/50 rounded-lg cursor-pointer hover:bg-orange-100/50 transition-colors">
+                                        <Label
+                                            className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`}
+                                            onDragOver={(e) => { e.preventDefault(); setDragOverTemp(true); }}
+                                            onDragLeave={() => setDragOverTemp(false)}
+                                            onDrop={handleTempDropFromPdf}
+                                        >
                                             <Upload className="w-8 h-8 text-orange-500 mb-2" />
                                             <span className="text-sm text-orange-700 font-medium">
-                                                {isTempImageUploading ? 'מעלה...' : 'הוסף תמונת מבצע זמנית'}
+                                                {isTempImageUploading ? 'מעלה...' : 'הוסף תמונה/PDF זמני למבצע'}
                                             </span>
-                                            <span className="text-xs text-slate-500 mt-1">תוצג בכפתור בולט מיוחד בדף העסק</span>
+                                            <span className="text-xs text-slate-500 mt-1">העלה קובץ, או גרור PDF מהרשימה למעלה</span>
                                             <Input 
                                                 type="file" 
-                                                accept="image/*" 
+                                                accept="image/*,application/pdf" 
                                                 className="hidden" 
                                                 onChange={async (e) => {
                                                     const file = e.target.files[0];
@@ -1714,6 +1800,64 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </Dialog>
             )}
         </div>
+
+        {/* Lightbox - Image Fullscreen */}
+        {lightboxUrl && (
+            <div
+                className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4"
+                onClick={() => setLightboxUrl(null)}
+            >
+                <button
+                    className="absolute top-4 left-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
+                    onClick={() => setLightboxUrl(null)}
+                >
+                    <X className="w-6 h-6" />
+                </button>
+                <button
+                    className="absolute top-4 right-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"
+                    onClick={(e) => { e.stopPropagation(); handleDownload(lightboxUrl, 'image.jpg'); }}
+                >
+                    <Download className="w-6 h-6" />
+                </button>
+                <img
+                    src={lightboxUrl}
+                    alt="תצוגה מלאה"
+                    className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                />
+            </div>
+        )}
+
+        {/* PDF Preview Modal */}
+        {pdfPreviewUrl && (
+            <div
+                className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4"
+                onClick={() => setPdfPreviewUrl(null)}
+            >
+                <div
+                    className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <div className="flex items-center justify-between p-3 border-b border-slate-200">
+                        <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={() => handleDownload(pdfPreviewUrl, 'file.pdf')}>
+                                <Download className="w-4 h-4 ml-1" /> הורד
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setPdfPreviewUrl(null)}>
+                                <X className="w-4 h-4 ml-1" /> סגור
+                            </Button>
+                        </div>
+                        <span className="text-sm font-medium text-slate-600">תצוגת PDF</span>
+                    </div>
+                    <iframe
+                        src={`https://docs.google.com/gview?url=${encodeURIComponent(pdfPreviewUrl)}&embedded=true`}
+                        className="flex-1 w-full rounded-b-xl"
+                        title="PDF Preview"
+                    />
+                </div>
+            </div>
+        )}
+
         </TooltipProvider>
     );
 }
