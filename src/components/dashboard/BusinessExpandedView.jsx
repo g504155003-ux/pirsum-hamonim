@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard, BarChart2 } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame } from 'lucide-react';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
+import PromoImageModal from './PromoImageModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
@@ -26,6 +27,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
     const [showPlanDialog, setShowPlanDialog] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
     const [showInsights, setShowInsights] = useState(false);
+    const [showPromoModal, setShowPromoModal] = useState(false);
 
     const { data: currentUser } = useQuery({
         queryKey: ['currentUser'],
@@ -129,7 +131,28 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <div className="text-xs text-slate-400 font-normal">צפיות, קליקים וסטטיסטיקות</div>
                     </div>
                 </Button>
+
+                <Button
+                    onClick={() => setShowPromoModal(true)}
+                    className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2"
+                >
+                    <Flame className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
+                        <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
+                    </div>
+                </Button>
             </div>
+
+            <PromoImageModal
+                open={showPromoModal}
+                onClose={() => setShowPromoModal(false)}
+                business={business}
+                onSaved={() => {
+                    queryClient.invalidateQueries(['business', businessId]);
+                    queryClient.invalidateQueries(['userBusinesses']);
+                }}
+            />
 
             <BusinessInsightsModal
                 open={showInsights}

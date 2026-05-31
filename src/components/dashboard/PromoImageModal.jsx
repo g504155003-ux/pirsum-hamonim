@@ -1,0 +1,153 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Flame, Upload, CheckCircle2, Loader2, X } from 'lucide-react';
+
+export default function PromoImageModal({ open, onClose, business, onSaved }) {
+    const [imageFile, setImageFile] = useState(null);
+    const [imagePreview, setImagePreview] = useState(business?.temporary_image_url || null);
+    const [expiryDate, setExpiryDate] = useState(() => {
+        // Default: 30 days from now
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        return d.toISOString().split('T')[0];
+    });
+    const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
+
+    const hasActivePromo = business?.temporary_image_url &&
+        business?.temporary_image_expiry_date &&
+        new Date(business.temporary_image_expiry_date) > new Date();
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setImageFile(file);
+        setImagePreview(URL.createObjectURL(file));
+        setSaved(false);
+    };
+
+    const handleSave = async () => {
+        if (!imagePreview && !imageFile) return;
+        setSaving(true);
+        try {
+            let imageUrl = business?.temporary_image_url;
+
+            if (imageFile) {
+                const { file_url } = await base44.integrations.Core.UploadFile({ file: imageFile });
+                imageUrl = file_url;
+            }
+
+            await base44.entities.Business.update(business.id, {
+                temporary_image_url: imageUrl,
+                temporary_image_expiry_date: new Date(expiryDate + 'T23:59:59').toISOString(),
+            });
+
+            setSaved(true);
+            onSaved?.();
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleRemove = async () => {
+        setSaving(true);
+        try {
+            await base44.entities.Business.update(business.id, {
+                temporary_image_url: null,
+                temporary_image_expiry_date: null,
+            });
+            setImageFile(null);
+            setImagePreview(null);
+            setSaved(false);
+            onSaved?.();
+            onClose();
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onClose}>
+            <DialogContent className="max-w-lg" dir="rtl">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2 text-orange-600">
+                        <Flame className="w-5 h-5" />
+                        מודעת מבצע מיוחד
+                    </DialogTitle>
+                </DialogHeader>
+
+                <div className="space-y-5 pt-1">
+                    {/* Explanation */}
+                    <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-sm text-orange-800 leading-relaxed">
+                        📣 <strong>המבצע שלך יפורסם בניוזלטר המבצעים של פרסום המונים</strong> — ישירות לתיבות הדואר של אלפי נמענים מהקהילה שנרשמו לקבל עדכוני מבצעים.
+                    </div>
+
+                    {/* Image Upload */}
+                    <div>
+                        <Label className="mb-2 block text-slate-700 font-semibold">תמונת המבצע</Label>
+                        {imagePreview ? (
+                            <div className="relative rounded-xl overflow-hidden border border-slate-200">
+                                <img src={imagePreview} alt="promo" className="w-full max-h-56 object-contain bg-slate-50" />
+                                <button
+                                    onClick={() => { setImageFile(null); setImagePreview(null); setSaved(false); }}
+                                    className="absolute top-2 left-2 bg-white/80 hover:bg-white rounded-full p-1 shadow"
+                                >
+                                    <X className="w-4 h-4 text-slate-700" />
+                                </button>
+                            </div>
+                        ) : (
+                            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-8 cursor-pointer hover:border-orange-400 hover:bg-orange-50 transition-all">
+                                <Upload className="w-8 h-8 text-slate-400" />
+                                <span className="text-sm text-slate-500">לחץ להעלאת תמונה</span>
+                                <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                            </label>
+                        )}
+                    </div>
+
+                    {/* Expiry Date */}
+                    <div>
+                        <Label className="mb-2 block text-slate-700 font-semibold">תקף עד</Label>
+                        <input
+                            type="date"
+                            value={expiryDate}
+                            min={new Date().toISOString().split('T')[0]}
+                            onChange={e => { setExpiryDate(e.target.value); setSaved(false); }}
+                            className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                        />
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-3 pt-1">
+                        {saved ? (
+                            <div className="flex-1 flex items-center justify-center gap-2 bg-green-50 border border-green-200 rounded-xl py-3 text-green-700 font-bold text-sm">
+                                <CheckCircle2 className="w-5 h-5" />
+                                המודעה נשמרה בהצלחה!
+                            </div>
+                        ) : (
+                            <Button
+                                onClick={handleSave}
+                                disabled={saving || !imagePreview}
+                                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl h-11"
+                            >
+                                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'שמור ופרסם מבצע'}
+                            </Button>
+                        )}
+                        {hasActivePromo && (
+                            <Button
+                                onClick={handleRemove}
+                                disabled={saving}
+                                variant="outline"
+                                className="border-red-200 text-red-500 hover:bg-red-50 rounded-xl h-11"
+                            >
+                                הסר מבצע
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
