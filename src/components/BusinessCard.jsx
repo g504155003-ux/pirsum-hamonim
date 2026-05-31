@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
@@ -19,8 +19,16 @@ const trackEvent = (businessId, eventType) => {
 
 export default function BusinessCard({ business, recommendationCount, onCategoryClick }) {
     const navigate = useNavigate();
+    const [promoModalOpen, setPromoModalOpen] = useState(false);
     
     if (!business) return null;
+
+    // Check if business has active promo
+    const hasActivePromo = business.temporary_image_url && 
+        (!business.temporary_image_expiry_date || new Date(business.temporary_image_expiry_date) > new Date()) &&
+        !business.temporary_image_hidden;
+    
+    const isPdf = hasActivePromo && business.temporary_image_url.toLowerCase().includes('.pdf');
 
     const imageUrl = (business.image_urls && business.image_urls.length > 0) 
         ? business.image_urls[0] 
@@ -46,6 +54,50 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     const isPremium = business.payment_plan === 'premium';
 
     return (
+        <>
+        {/* Promo Modal */}
+        {promoModalOpen && hasActivePromo && (
+            <div 
+                className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
+                onClick={() => setPromoModalOpen(false)}
+            >
+                <div className="relative max-w-2xl w-full max-h-[90vh]" onClick={e => e.stopPropagation()}>
+                    <button 
+                        onClick={() => setPromoModalOpen(false)}
+                        className="absolute -top-10 left-0 text-white hover:text-slate-300 transition-colors"
+                    >
+                        <X className="w-7 h-7" />
+                    </button>
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
+                        <div className="bg-slate-900 px-4 py-3 flex items-center gap-2">
+                            <Tag className="w-4 h-4 text-red-400" />
+                            <span className="text-white font-bold text-sm">מבצע מיוחד — {business.name}</span>
+                        </div>
+                        {isPdf ? (
+                            <div className="p-8 text-center">
+                                <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+                                <p className="text-slate-600 mb-4">קובץ מסמך מצורף</p>
+                                <a 
+                                    href={business.temporary_image_url} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="inline-block bg-teal-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-teal-700 transition-colors"
+                                >
+                                    פתח מסמך
+                                </a>
+                            </div>
+                        ) : (
+                            <img 
+                                src={business.temporary_image_url} 
+                                alt={`מבצע - ${business.name}`}
+                                className="w-full object-contain max-h-[70vh]"
+                            />
+                        )}
+                    </div>
+                </div>
+            </div>
+        )}
+
         <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -181,11 +233,20 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-3 mt-auto pt-2 sm:pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className="col-span-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn"
+                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
                     >
                         פרטים
                         <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />
                     </Link>
+
+                    {hasActivePromo && (
+                        <button
+                            onClick={(e) => { e.stopPropagation(); setPromoModalOpen(true); }}
+                            className="col-span-1 bg-red-500 hover:bg-red-600 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                        >
+                            🔥 מבצע
+                        </button>
+                    )}
 
                     {mainPhone && (
                         <a 
@@ -213,5 +274,6 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 </div>
             </div>
         </motion.div>
+        </>
     );
 }

@@ -153,8 +153,9 @@ export default function HomePage() {
     const [sortBy, setSortBy] = useState('recommended');
     const [showNewThisWeek, setShowNewThisWeek] = useState(false);
     const [showWithWebsite, setShowWithWebsite] = useState(false);
+    const [showOnSale, setShowOnSale] = useState(false);
 
-    const { businesses, recommendationCounts, allCategories, allCities, hasNewBusinesses } = useMemo(() => {
+    const { businesses, recommendationCounts, allCategories, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
         
@@ -196,12 +197,20 @@ export default function HomePage() {
             return differenceInDays(new Date(), new Date(b.created_date)) <= 7;
         });
 
+        // Check for businesses with active temporary promo image
+        const hasOnSale = validBusinesses.some(b => {
+            if (!b.temporary_image_url) return false;
+            if (b.temporary_image_expiry_date && new Date(b.temporary_image_expiry_date) < new Date()) return false;
+            return true;
+        });
+
         return {
             businesses: validBusinesses,
             recommendationCounts: counts,
             allCategories: Array.from(businessCategories).sort(),
             allCities: Array.from(businessCities).sort(),
-            hasNewBusinesses: hasNew
+            hasNewBusinesses: hasNew,
+            hasBusinessesOnSale: hasOnSale
         };
     }, [activeBusinesses, allRecommendations]);
 
@@ -236,6 +245,15 @@ export default function HomePage() {
         // Filter With Website
         if (showWithWebsite) {
             result = result.filter(b => b.website_url && b.website_url.trim().length > 0);
+        }
+
+        // Filter On Sale (has active temporary promo image)
+        if (showOnSale) {
+            result = result.filter(b => {
+                if (!b.temporary_image_url) return false;
+                if (b.temporary_image_expiry_date && new Date(b.temporary_image_expiry_date) < new Date()) return false;
+                return true;
+            });
         }
 
         // Sort
@@ -300,7 +318,7 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite]);
+    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite, showOnSale]);
 
     // Reset visible count when category changes
     useEffect(() => {
@@ -398,6 +416,9 @@ export default function HomePage() {
                 hasNewBusinesses={hasNewBusinesses}
                 showWithWebsite={showWithWebsite}
                 onToggleWithWebsite={() => setShowWithWebsite(prev => !prev)}
+                showOnSale={showOnSale}
+                onToggleOnSale={() => setShowOnSale(prev => !prev)}
+                hasBusinessesOnSale={hasBusinessesOnSale}
                 onSelectCategory={(categories) => {
                     setSelectedCategories(categories);
                     

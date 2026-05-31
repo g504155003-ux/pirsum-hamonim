@@ -36,6 +36,9 @@ export default function CategoryTabs({
     hasNewBusinesses,
     showWithWebsite,
     onToggleWithWebsite,
+    showOnSale,
+    onToggleOnSale,
+    hasBusinessesOnSale,
     onSelectCategory,
     onSelectCity,
     onSortChange
@@ -100,11 +103,12 @@ export default function CategoryTabs({
         }
     };
 
-    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek || showWithWebsite;
+    const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek || showWithWebsite || showOnSale;
 
     const clearFilters = () => {
         if (showNewThisWeek && onToggleNewThisWeek) onToggleNewThisWeek();
         if (showWithWebsite && onToggleWithWebsite) onToggleWithWebsite();
+        if (showOnSale && onToggleOnSale) onToggleOnSale();
         onSelectCategory([]);
         onSelectCity([]);
         setSearchTerm('');
@@ -269,6 +273,21 @@ export default function CategoryTabs({
                                 <SelectItem value="grouped_categories">לפי קטגוריות</SelectItem>
                             </SelectContent>
                         </Select>
+
+                        {/* On Sale Button */}
+                        {hasBusinessesOnSale && (
+                            <Button 
+                                variant={showOnSale ? "default" : "outline"}
+                                onClick={onToggleOnSale}
+                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
+                                    showOnSale 
+                                        ? 'bg-red-500 hover:bg-red-600 text-white border-red-500' 
+                                        : 'bg-white border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400'
+                                }`}
+                            >
+                                🔥 עכשיו במבצע
+                            </Button>
+                        )}
 
                         <Button 
                             variant={sortBy === 'grouped_categories' ? "default" : "outline"}
