@@ -274,21 +274,6 @@ export default function CategoryTabs({
                             </SelectContent>
                         </Select>
 
-                        {/* On Sale Button */}
-                        {hasBusinessesOnSale && (
-                            <Button 
-                                variant={showOnSale ? "default" : "outline"}
-                                onClick={onToggleOnSale}
-                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
-                                    showOnSale 
-                                        ? 'bg-red-500 hover:bg-red-600 text-white border-red-500' 
-                                        : 'bg-white border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400'
-                                }`}
-                            >
-                                🔥 עכשיו במבצע
-                            </Button>
-                        )}
-
                         <Button 
                             variant={sortBy === 'grouped_categories' ? "default" : "outline"}
                             onClick={() => {
@@ -304,6 +289,21 @@ export default function CategoryTabs({
                         >
                             לפי קטגוריות
                         </Button>
+
+                        {/* On Sale Button */}
+                        {hasBusinessesOnSale && (
+                            <Button 
+                                variant={showOnSale ? "default" : "outline"}
+                                onClick={onToggleOnSale}
+                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
+                                    showOnSale 
+                                        ? 'bg-red-500 hover:bg-red-600 text-white border-red-500' 
+                                        : 'bg-white border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400'
+                                }`}
+                            >
+                                🔥 עכשיו במבצע
+                            </Button>
+                        )}
 
                         {/* New This Week Button */}
                         {hasNewBusinesses && (
