@@ -343,12 +343,14 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         ...(business.has_pending_changes && business.pending_changes ? business.pending_changes : {})
     } : {};
 
-    const mainImage = effectiveBusiness.image_urls?.[0];
-    const galleryImages = effectiveBusiness.image_urls || [];
+    const hiddenImageUrls = effectiveBusiness.hidden_image_urls || [];
+    const visibleImageUrls = (effectiveBusiness.image_urls || []).filter(url => !hiddenImageUrls.includes(url));
+    const mainImage = visibleImageUrls[0];
+    const galleryImages = visibleImageUrls;
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
-    const pdfFiles = effectiveBusiness.pdf_files || [];
+    const pdfFiles = (effectiveBusiness.pdf_files || []).filter(f => !f.hidden);
     const phoneNumbers = (effectiveBusiness.phone_numbers || []).map(p => 
         typeof p === 'string' ? { number: p, has_whatsapp: false } : p
     );

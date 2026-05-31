@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, ZoomIn } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, EyeOff, ZoomIn } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -78,6 +78,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         categories: sourceData?.categories || [],
         main_category: sourceData?.main_category || (sourceData?.categories?.[0] || ''),
         image_urls: sourceData?.image_urls || [],
+        hidden_image_urls: sourceData?.hidden_image_urls || [],
         temporary_image_url: sourceData?.temporary_image_url || null,
         temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date 
             ? Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) 
@@ -461,7 +462,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     };
     
     const handleRemoveImage = (indexToRemove) => {
+        const urlToRemove = formData.image_urls[indexToRemove];
         handleChange('image_urls', formData.image_urls.filter((_, index) => index !== indexToRemove));
+        // Remove from hidden list if was hidden
+        handleChange('hidden_image_urls', (formData.hidden_image_urls || []).filter(u => u !== urlToRemove));
+    };
+
+    const toggleImageVisibility = (url) => {
+        const hidden = formData.hidden_image_urls || [];
+        if (hidden.includes(url)) {
+            handleChange('hidden_image_urls', hidden.filter(u => u !== url));
+        } else {
+            handleChange('hidden_image_urls', [...hidden, url]);
+        }
     };
 
     const handlePdfUpload = async (e) => {
@@ -503,6 +516,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const handlePdfNameChange = (index, name) => {
         const newPdfs = [...formData.pdf_files];
         newPdfs[index] = { ...newPdfs[index], name };
+        handleChange('pdf_files', newPdfs);
+    };
+
+    const togglePdfVisibility = (index) => {
+        const newPdfs = [...formData.pdf_files];
+        newPdfs[index] = { ...newPdfs[index], hidden: !newPdfs[index].hidden };
         handleChange('pdf_files', newPdfs);
     };
 
@@ -1396,20 +1415,36 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                                       {(formData.image_urls || []).map((url, index) => (
-                                           <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200">
+                                       {(formData.image_urls || []).map((url, index) => {
+                                           const isHidden = (formData.hidden_image_urls || []).includes(url);
+                                           return (
+                                           <div key={index} className={`relative group aspect-square rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
                                                <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
                                                    <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button>
                                                    <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button>
                                                    <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button>
+                                                   <Button
+                                                       type="button" size="icon"
+                                                       className={`h-7 w-7 ${isHidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
+                                                       title={isHidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
+                                                       onClick={() => toggleImageVisibility(url)}
+                                                   >
+                                                       {isHidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                                                   </Button>
                                                    <Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button>
                                                </div>
                                                <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
                                                    {index === 0 ? 'ראשי' : index + 1}
                                                </div>
+                                               {isHidden && (
+                                                   <div className="absolute bottom-1 right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                                                       <EyeOff className="w-2.5 h-2.5" /> מוסתר
+                                                   </div>
+                                               )}
                                            </div>
-                                       ))}
+                                           );
+                                       })}
                                         <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
                                             <Upload className="w-8 h-8 text-slate-400 mb-2" />
                                             <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
@@ -1435,7 +1470,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             key={index}
                                             draggable
                                             onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)}
-                                            className="flex items-center gap-3 p-3 bg-blue-50 rounded border border-blue-100 flex-row-reverse cursor-grab active:cursor-grabbing"
+                                            className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}
                                         >
                                             <div className="flex-1 text-right">
                                                 <Input 
@@ -1445,14 +1480,25 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     className="bg-white h-8"
                                                     dir="rtl"
                                                 />
-                                                <p className="text-xs text-slate-500 mt-1 truncate">{pdf.original_filename}</p>
+                                                <div className="flex items-center gap-2 mt-1">
+                                                    <p className="text-xs text-slate-500 truncate">{pdf.original_filename}</p>
+                                                    {pdf.hidden && <span className="text-xs text-orange-600 font-medium flex items-center gap-0.5"><EyeOff className="w-3 h-3" /> מוסתר</span>}
+                                                </div>
                                             </div>
-                                            <FileText className="w-8 h-8 text-blue-500 flex-shrink-0" />
+                                            <FileText className={`w-8 h-8 flex-shrink-0 ${pdf.hidden ? 'text-orange-400' : 'text-blue-500'}`} />
                                             <Button type="button" variant="ghost" size="icon" onClick={() => setPdfPreviewUrl(pdf.url)} className="text-blue-600 hover:text-blue-800">
                                                 <Eye className="w-4 h-4" />
                                             </Button>
                                             <Button type="button" variant="ghost" size="icon" onClick={() => handleDownload(pdf.url, pdf.name || pdf.original_filename || 'file.pdf')} className="text-teal-600 hover:text-teal-800">
                                                 <Download className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                                type="button" variant="ghost" size="icon"
+                                                onClick={() => togglePdfVisibility(index)}
+                                                title={pdf.hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
+                                                className={pdf.hidden ? 'text-orange-500 hover:text-orange-700' : 'text-slate-400 hover:text-slate-600'}
+                                            >
+                                                {pdf.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                             </Button>
                                             <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
                                                 <Trash2 className="w-4 h-4" />
