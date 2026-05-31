@@ -224,7 +224,7 @@ export default function CategoryTabs({
                     </div>
 
                     {/* Filters Group */}
-                    <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center">
+                    <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
                         {/* Category MultiSelect */}
