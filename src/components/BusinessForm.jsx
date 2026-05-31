@@ -1324,6 +1324,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="media" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
+                                    <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-right" dir="rtl">
+                                        <span className="text-amber-500 text-xl mt-0.5 flex-shrink-0">⚠️</span>
+                                        <div>
+                                            <p className="font-bold text-amber-800 text-sm mb-1">שימו לב — אתר לקהילה החרדית</p>
+                                            <p className="text-amber-700 text-sm leading-relaxed">
+                                                בהתאם לערכי הקהילה החרדית, <strong>אין לפרסם תמונות שמופיעות בהן נשים, בנות או ילדות מעל גיל 3.</strong> תמונות כאלו יגרמו לחסימת הדף ברשתות מסוננות ועלולות לפסול את הפרסום. אנא הקפידו על כך.
+                                            </p>
+                                        </div>
+                                    </div>
                                     <div className="flex justify-between items-center">
                                         <Button
                                             type="button"
