@@ -1579,21 +1579,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </div>
                                         </div>
                                     ) : (
-                                        <Label
-                                            className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`}
-                                            onDragOver={(e) => { e.preventDefault(); setDragOverTemp(true); }}
-                                            onDragLeave={() => setDragOverTemp(false)}
-                                            onDrop={handleTempDropFromPdf}
-                                        >
-                                            <Upload className="w-8 h-8 text-orange-500 mb-2" />
-                                            <span className="text-sm text-orange-700 font-medium">
-                                                {isTempImageUploading ? 'מעלה...' : 'הוסף תמונה/PDF זמני למבצע'}
-                                            </span>
-                                            <span className="text-xs text-slate-500 mt-1">העלה קובץ, או גרור PDF מהרשימה למעלה</span>
-                                            <Input 
-                                                type="file" 
-                                                accept="image/*,application/pdf" 
-                                                className="hidden" 
+                                        <>
+                                            <input
+                                                id="temp-image-file-input"
+                                                type="file"
+                                                accept="image/*,application/pdf"
+                                                className="hidden"
+                                                disabled={isTempImageUploading}
                                                 onChange={async (e) => {
                                                     const file = e.target.files[0];
                                                     if (!file) return;
@@ -1609,10 +1601,32 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         setIsTempImageUploading(false);
                                                         e.target.value = '';
                                                     }
-                                                }} 
-                                                disabled={isTempImageUploading} 
+                                                }}
                                             />
-                                        </Label>
+                                            <div
+                                                className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`}
+                                                onClick={() => document.getElementById('temp-image-file-input').click()}
+                                                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(true); }}
+                                                onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(true); }}
+                                                onDragLeave={(e) => { e.stopPropagation(); setDragOverTemp(false); }}
+                                                onDrop={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    setDragOverTemp(false);
+                                                    const pdfUrl = e.dataTransfer.getData('pdfUrl');
+                                                    if (pdfUrl) {
+                                                        handleChange('temporary_image_url', pdfUrl);
+                                                        handleChange('temporary_image_expiry_days', 7);
+                                                    }
+                                                }}
+                                            >
+                                                <Upload className="w-8 h-8 text-orange-500 mb-2" />
+                                                <span className="text-sm text-orange-700 font-medium">
+                                                    {isTempImageUploading ? 'מעלה...' : 'הוסף תמונה/PDF זמני למבצע'}
+                                                </span>
+                                                <span className="text-xs text-slate-500 mt-1">העלה קובץ, או גרור PDF מהרשימה למעלה</span>
+                                            </div>
+                                        </>
                                     )}
                                 </CardContent>
                             </Card>
