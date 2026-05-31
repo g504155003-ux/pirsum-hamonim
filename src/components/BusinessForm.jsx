@@ -1636,7 +1636,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <span className="text-sm text-orange-700 font-medium">
                                                     {isTempImageUploading ? 'מעלה...' : 'הוסף תמונה/PDF זמני למבצע'}
                                                 </span>
-                                                <span className="text-xs text-slate-500 mt-1">העלה קובץ, או גרור PDF מהרשימה למעלה</span>
+                                                <span className="text-xs text-slate-500 mt-1">העלה קובץ PDF או תמונה</span>
                                             </div>
                                         </>
                                     )}
