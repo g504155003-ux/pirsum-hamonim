@@ -499,6 +499,7 @@ export default function HomePage() {
                                                                 key={business.id} 
                                                                 business={business} 
                                                                 recommendationCount={recommendationCounts[business.id] || 0}
+                                                                showOnSale={showOnSale}
                                                                 onCategoryClick={(cat) => {
                                                                     setSelectedCategories([cat]);
                                                                     const newUrl = new URL(window.location.href);
@@ -519,10 +520,11 @@ export default function HomePage() {
                                             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
                                                 {filteredBusinesses.slice(0, visibleCount).map(business => (
                                                    <BusinessCard 
-                                                       key={business.id} 
-                                                       business={business} 
-                                                       recommendationCount={recommendationCounts[business.id] || 0}
-                                                       onCategoryClick={(category) => {
+                                                      key={business.id} 
+                                                      business={business} 
+                                                      recommendationCount={recommendationCounts[business.id] || 0}
+                                                      showOnSale={showOnSale}
+                                                      onCategoryClick={(category) => {
                                                            setSelectedCategories([category]);
                                                            
                                                            // Update URL
