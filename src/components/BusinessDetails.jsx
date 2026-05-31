@@ -636,7 +636,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     >
                         {mainImage ? (
                             <>
-                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-contain p-4 transition-transform duration-700 group-hover:scale-105" />
+                                <img src={mainImage} alt={effectiveBusiness.name} className="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-black/10 group-hover:bg-black/5 transition-colors" />
                                 {galleryImages.length > 1 && (
                                     <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
