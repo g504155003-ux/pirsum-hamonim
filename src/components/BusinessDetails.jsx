@@ -631,7 +631,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[400px] rounded-3xl overflow-hidden shadow-sm mb-8">
                     {/* Main Image */}
                     <div 
-                        className="h-[280px] md:h-full bg-white relative group cursor-pointer overflow-hidden md:col-span-2 rounded-3xl md:rounded-none"
+                        className="h-[280px] md:h-[400px] bg-white relative group cursor-pointer overflow-hidden md:col-span-2 rounded-3xl md:rounded-none"
                         onClick={() => mainImage && openGallery(0)}
                     >
                         {mainImage ? (
