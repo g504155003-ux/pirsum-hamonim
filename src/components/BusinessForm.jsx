@@ -1423,19 +1423,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                            <div key={index} className={`relative group aspect-square rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
                                                <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
                                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
-                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button>
-                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button>
-                                                   <Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button>
-                                                   <Button
-                                                       type="button" size="icon"
-                                                       className={`h-7 w-7 ${isHidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
-                                                       title={isHidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
-                                                       onClick={() => toggleImageVisibility(url)}
-                                                   >
-                                                       {isHidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                                                   </Button>
-                                                   <Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button>
-                                               </div>
+                                                                   <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הזז שמאלה</TooltipContent></Tooltip>
+                                                                   <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>
+                                                                   <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד תמונה</TooltipContent></Tooltip>
+                                                                   <Tooltip><TooltipTrigger asChild>
+                                                                   <Button
+                                                                       type="button" size="icon"
+                                                                       className={`h-7 w-7 ${isHidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
+                                                                       onClick={() => toggleImageVisibility(url)}
+                                                                   >
+                                                                       {isHidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                                                                   </Button>
+                                                                   </TooltipTrigger><TooltipContent side="bottom">{isHidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
+                                                                   <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">מחק תמונה</TooltipContent></Tooltip>
+                                                               </div>
                                                <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">
                                                    {index === 0 ? 'ראשי' : index + 1}
                                                </div>
@@ -1490,23 +1491,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 </div>
                                             </div>
                                             <FileText className={`w-8 h-8 flex-shrink-0 ${pdf.hidden ? 'text-orange-400' : 'text-blue-500'}`} />
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => setPdfPreviewUrl(pdf.url)} className="text-blue-600 hover:text-blue-800">
-                                                <Eye className="w-4 h-4" />
-                                            </Button>
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleDownload(pdf.url, pdf.name || pdf.original_filename || 'file.pdf')} className="text-teal-600 hover:text-teal-800">
-                                                <Download className="w-4 h-4" />
-                                            </Button>
+                                            <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" onClick={() => setPdfPreviewUrl(pdf.url)} className="text-blue-600 hover:text-blue-800"><Eye className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="top">צפה בקובץ</TooltipContent></Tooltip>
+                                            <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" onClick={() => handleDownload(pdf.url, pdf.name || pdf.original_filename || 'file.pdf')} className="text-teal-600 hover:text-teal-800"><Download className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="top">הורד קובץ</TooltipContent></Tooltip>
+                                            <Tooltip><TooltipTrigger asChild>
                                             <Button
                                                 type="button" variant="ghost" size="icon"
                                                 onClick={() => togglePdfVisibility(index)}
-                                                title={pdf.hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
                                                 className={pdf.hidden ? 'text-orange-500 hover:text-orange-700' : 'text-slate-400 hover:text-slate-600'}
                                             >
                                                 {pdf.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                             </Button>
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500">
-                                                <Trash2 className="w-4 h-4" />
-                                            </Button>
+                                            </TooltipTrigger><TooltipContent side="top">{pdf.hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
+                                            <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="top">מחק קובץ</TooltipContent></Tooltip>
                                         </div>
                                     ))}
                                     </div>
@@ -1544,33 +1540,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 )}
                                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 flex-wrap p-2">
                                                     {!formData.temporary_image_url.includes('.pdf') && (
-                                                        <Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}>
-                                                            <ZoomIn className="w-4 h-4" />
-                                                        </Button>
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}><ZoomIn className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>
                                                     )}
                                                     {formData.temporary_image_url.includes('.pdf') && (
-                                                        <Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}>
-                                                            <Eye className="w-4 h-4" />
-                                                        </Button>
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}><Eye className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">צפה בקובץ</TooltipContent></Tooltip>
                                                     )}
-                                                    <Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}>
-                                                        <Download className="w-4 h-4" />
-                                                    </Button>
+                                                    <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}><Download className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד קובץ</TooltipContent></Tooltip>
+                                                    <Tooltip><TooltipTrigger asChild>
                                                     <Button
                                                         type="button" size="icon"
                                                         className={`${formData.temporary_image_hidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`}
-                                                        title={formData.temporary_image_hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}
                                                         onClick={() => handleChange('temporary_image_hidden', !formData.temporary_image_hidden)}
                                                     >
                                                         {formData.temporary_image_hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                     </Button>
-                                                    <Button type="button" size="icon" variant="destructive" onClick={() => {
+                                                    </TooltipTrigger><TooltipContent side="bottom">{formData.temporary_image_hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
+                                                    <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" onClick={() => {
                                                         handleChange('temporary_image_url', null);
                                                         handleChange('temporary_image_expiry_days', 7);
                                                         handleChange('temporary_image_hidden', false);
-                                                    }}>
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </Button>
+                                                    }}><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הסר תמונה זמנית</TooltipContent></Tooltip>
                                                 </div>
                                                 <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">
                                                     תמונת מבצע
