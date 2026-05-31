@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
+import NewsletterSignupModal from "@/components/home/NewsletterSignupModal";
 
 export default function CategoryTabs({ 
     categories, 
@@ -46,6 +47,8 @@ export default function CategoryTabs({
     const [searchTerm, setSearchTerm] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [results, setResults] = useState([]);
+    const [showSaleBanner, setShowSaleBanner] = useState(false);
+    const [showNewsletterModal, setShowNewsletterModal] = useState(false);
     const containerRef = useRef(null);
     const navigate = useNavigate();
 
@@ -294,7 +297,11 @@ export default function CategoryTabs({
                         {hasBusinessesOnSale && (
                             <Button 
                                 variant={showOnSale ? "default" : "outline"}
-                                onClick={onToggleOnSale}
+                                onClick={() => {
+                                    onToggleOnSale();
+                                    if (!showOnSale) setShowSaleBanner(true);
+                                    else setShowSaleBanner(false);
+                                }}
                                 className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
                                     showOnSale 
                                         ? 'bg-red-500 hover:bg-red-600 text-white border-red-500' 
@@ -347,6 +354,45 @@ export default function CategoryTabs({
                     </div>
                 </div>
             </div>
+        {/* Sale Newsletter Banner */}
+        <AnimatePresence>
+            {showSaleBanner && (
+                <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25 }}
+                    className="border-t border-red-100 bg-gradient-to-l from-red-50 to-orange-50"
+                >
+                    <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <span className="text-xl">🔔</span>
+                            <p className="text-sm font-semibold text-slate-700 leading-snug">
+                                <span className="font-black text-red-600">רוצה לקבל מבצעים לפני כולם?</span>
+                                {" "}הצטרף לניוזלטר וקבל מבצעים, הנחות ומכירות מיוחדות ישירות למייל או לוואטסאפ שלך.
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <Button
+                                size="sm"
+                                onClick={() => setShowNewsletterModal(true)}
+                                className="bg-red-500 hover:bg-red-600 text-white font-bold rounded-full px-4 text-xs whitespace-nowrap"
+                            >
+                                הצטרף עכשיו
+                            </Button>
+                            <button
+                                onClick={() => setShowSaleBanner(false)}
+                                className="text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-white transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+                    </div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+
+        <NewsletterSignupModal open={showNewsletterModal} onClose={() => setShowNewsletterModal(false)} />
         </div>
     );
 }
