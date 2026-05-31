@@ -1520,7 +1520,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                  <CardHeader>
                                      <CardTitle>תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
-                                     <CardDescription>תמונה זו תוצג בכפתור בולט מיוחד בדף העסק למספר ימים שתבחר ולאחר מכן תוסר אוטומטית</CardDescription>
+                                     <CardDescription>מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
                                  </CardHeader>
                                 <CardContent>
                                     {formData.temporary_image_url ? (
