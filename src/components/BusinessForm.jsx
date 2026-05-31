@@ -140,7 +140,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [dragOverTemp, setDragOverTemp] = useState(false);
 
     const handlePdfDragToTemp = (e, pdfUrl) => {
-        e.preventDefault();
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', pdfUrl);
         e.dataTransfer.setData('pdfUrl', pdfUrl);
     };
 
@@ -1466,20 +1467,22 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         className="space-y-2"
                                     >
                                     {(formData.pdf_files || []).map((pdf, index) => (
-                                        <div
-                                            key={index}
-                                            draggable
-                                            onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)}
-                                            className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}
-                                        >
-                                            <div className="flex-1 text-right">
-                                                <Input 
-                                                    value={pdf.name} 
-                                                    onChange={(e) => handlePdfNameChange(index, e.target.value)}
-                                                    placeholder="שם לקובץ (חובה)"
-                                                    className="bg-white h-8"
-                                                    dir="rtl"
-                                                />
+                                       <div
+                                           key={index}
+                                           draggable="true"
+                                           onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)}
+                                           onMouseDown={(e) => { e.currentTarget.setAttribute('draggable', 'true'); }}
+                                           className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}
+                                       >
+                                            <div className="flex-1 text-right" onMouseDown={(e) => e.stopPropagation()}>
+                                               <Input 
+                                                   value={pdf.name} 
+                                                   onChange={(e) => handlePdfNameChange(index, e.target.value)}
+                                                   placeholder="שם לקובץ (חובה)"
+                                                   className="bg-white h-8"
+                                                   dir="rtl"
+                                                   onMouseDown={(e) => e.stopPropagation()}
+                                               />
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <p className="text-xs text-slate-500 truncate">{pdf.original_filename}</p>
                                                     {pdf.hidden && <span className="text-xs text-orange-600 font-medium flex items-center gap-0.5"><EyeOff className="w-3 h-3" /> מוסתר</span>}
@@ -1613,7 +1616,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     e.preventDefault();
                                                     e.stopPropagation();
                                                     setDragOverTemp(false);
-                                                    const pdfUrl = e.dataTransfer.getData('pdfUrl');
+                                                    const pdfUrl = e.dataTransfer.getData('pdfUrl') || e.dataTransfer.getData('text/plain');
                                                     if (pdfUrl) {
                                                         handleChange('temporary_image_url', pdfUrl);
                                                         handleChange('temporary_image_expiry_days', 7);
