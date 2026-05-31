@@ -3,12 +3,13 @@ import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Flame, Upload, CheckCircle2, Loader2, X } from 'lucide-react';
+import { Flame, Upload, CheckCircle2, Loader2, X, FileText } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function PromoImageModal({ open, onClose, business, onSaved }) {
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(business?.temporary_image_url || null);
+    const [isPdf, setIsPdf] = useState(business?.temporary_image_url?.toLowerCase().includes('.pdf') || false);
     const [expiryDays, setExpiryDays] = useState(7);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
@@ -21,6 +22,7 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
         const file = e.target.files[0];
         if (!file) return;
         setImageFile(file);
+        setIsPdf(file.type === 'application/pdf');
         setImagePreview(URL.createObjectURL(file));
         setSaved(false);
     };
@@ -85,14 +87,23 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                         📣 <strong>המבצע שלך יפורסם בניוזלטר המבצעים של פרסום המונים</strong> — ישירות לתיבות הדואר של הנמענים מהקהילה שנרשמו לקבל עדכוני מבצעים.
                     </div>
 
-                    {/* Image Upload */}
+                    {/* Image / PDF Upload */}
                     <div>
-                        <Label className="mb-2 block text-slate-700 font-semibold">תמונת המבצע</Label>
+                        <Label className="mb-2 block text-slate-700 font-semibold">תמונה או PDF של המבצע</Label>
                         {imagePreview ? (
                             <div className="relative rounded-xl overflow-hidden border border-slate-200">
-                                <img src={imagePreview} alt="promo" className="w-full max-h-56 object-contain bg-slate-50" />
+                                {isPdf ? (
+                                    <div className="flex items-center gap-3 bg-slate-50 p-4">
+                                        <FileText className="w-8 h-8 text-red-500 flex-shrink-0" />
+                                        <span className="text-sm text-slate-700 font-medium truncate">
+                                            {imageFile?.name || 'קובץ PDF'}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <img src={imagePreview} alt="promo" className="w-full max-h-56 object-contain bg-slate-50" />
+                                )}
                                 <button
-                                    onClick={() => { setImageFile(null); setImagePreview(null); setSaved(false); }}
+                                    onClick={() => { setImageFile(null); setImagePreview(null); setIsPdf(false); setSaved(false); }}
                                     className="absolute top-2 left-2 bg-white/80 hover:bg-white rounded-full p-1 shadow"
                                 >
                                     <X className="w-4 h-4 text-slate-700" />
@@ -101,8 +112,9 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                         ) : (
                             <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-8 cursor-pointer hover:border-orange-400 hover:bg-orange-50 transition-all">
                                 <Upload className="w-8 h-8 text-slate-400" />
-                                <span className="text-sm text-slate-500">לחץ להעלאת תמונה</span>
-                                <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                <span className="text-sm text-slate-500">לחץ להעלאת תמונה או PDF</span>
+                                <span className="text-xs text-slate-400">JPG, PNG, GIF, PDF</span>
+                                <input type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFileChange} />
                             </label>
                         )}
                     </div>
