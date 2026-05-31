@@ -4,16 +4,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Flame, Upload, CheckCircle2, Loader2, X } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function PromoImageModal({ open, onClose, business, onSaved }) {
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(business?.temporary_image_url || null);
-    const [expiryDate, setExpiryDate] = useState(() => {
-        // Default: 30 days from now
-        const d = new Date();
-        d.setDate(d.getDate() + 30);
-        return d.toISOString().split('T')[0];
-    });
+    const [expiryDays, setExpiryDays] = useState(7);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
 
@@ -40,9 +36,13 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                 imageUrl = file_url;
             }
 
+            const expiry = new Date();
+            expiry.setDate(expiry.getDate() + expiryDays);
+            expiry.setHours(23, 59, 59, 0);
+
             await base44.entities.Business.update(business.id, {
                 temporary_image_url: imageUrl,
-                temporary_image_expiry_date: new Date(expiryDate + 'T23:59:59').toISOString(),
+                temporary_image_expiry_date: expiry.toISOString(),
             });
 
             setSaved(true);
@@ -107,16 +107,19 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                         )}
                     </div>
 
-                    {/* Expiry Date */}
+                    {/* Expiry Days */}
                     <div>
-                        <Label className="mb-2 block text-slate-700 font-semibold">תקף עד</Label>
-                        <input
-                            type="date"
-                            value={expiryDate}
-                            min={new Date().toISOString().split('T')[0]}
-                            onChange={e => { setExpiryDate(e.target.value); setSaved(false); }}
-                            className="w-full border border-slate-200 rounded-lg px-3 py-2 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                        />
+                        <Label className="mb-2 block text-slate-700 font-semibold">משך הצגת המבצע</Label>
+                        <Select value={String(expiryDays)} onValueChange={v => { setExpiryDays(Number(v)); setSaved(false); }}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {[1,2,3,4,5,6,7,8,9,10].map(d => (
+                                    <SelectItem key={d} value={String(d)}>{d} ימים</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     {/* Actions */}
