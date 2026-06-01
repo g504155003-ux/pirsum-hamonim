@@ -76,7 +76,12 @@ export default function HeaderSearch() {
     };
 
     return (
-        <div ref={containerRef} className={`relative mx-auto hidden md:block transition-all duration-300 ease-in-out ${isFocused ? 'max-w-2xl' : 'max-w-md'}`}>
+        <motion.div
+            ref={containerRef}
+            animate={{ width: isFocused ? 560 : 380 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            className="relative hidden md:block"
+        >
             <form onSubmit={handleSearch} className="relative group">
                 <input
                     type="text"
@@ -176,6 +181,6 @@ export default function HeaderSearch() {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>
+        </motion.div>
     );
 }
