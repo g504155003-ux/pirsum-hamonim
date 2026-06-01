@@ -40,6 +40,7 @@ const trackEvent = (businessId, eventType) => {
 
 const SpecialOfferContent = ({ imageUrl }) => {
     const [scale, setScale] = useState(1);
+    const isPdf = imageUrl && (imageUrl.toLowerCase().includes('.pdf') || imageUrl.toLowerCase().includes('pdf'));
     
     const handleZoomIn = () => setScale(prev => Math.min(prev + 0.25, 3));
     const handleZoomOut = () => setScale(prev => Math.max(prev - 0.25, 0.5));
@@ -47,31 +48,40 @@ const SpecialOfferContent = ({ imageUrl }) => {
 
     return (
         <div className="relative w-full h-[80vh] flex items-center justify-center bg-black/80 rounded-xl overflow-hidden">
-             {/* Controls - Fixed to top-left of container */}
-             <div className="absolute top-4 left-4 flex gap-2 z-[60]">
-                 <Button variant="secondary" size="icon" onClick={handleZoomIn} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הגדל"><ZoomIn className="w-5 h-5 text-slate-900" /></Button>
-                 <Button variant="secondary" size="icon" onClick={handleZoomOut} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הקטן"><ZoomOut className="w-5 h-5 text-slate-900" /></Button>
-                 <Button variant="secondary" size="icon" onClick={handleReset} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="אפס גודל"><RotateCcw className="w-5 h-5 text-slate-900" /></Button>
-             </div>
-             
              {/* Badge - Fixed to top-right */}
              <div className="absolute top-4 right-4 bg-orange-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none z-[60]">
                 מבצע מיוחד 🔥
              </div>
-             
-             {/* Scroll container for zoomed image */}
-             <div className="w-full h-full overflow-auto flex items-center justify-center p-4">
-                <img 
-                    src={imageUrl} 
-                    alt="Special Offer" 
-                    style={{ 
-                        transform: `scale(${scale})`, 
-                        transition: 'transform 0.2s ease-out',
-                        transformOrigin: 'center center'
-                    }} 
-                    className="max-w-full max-h-full object-contain shadow-2xl" 
-                />
-             </div>
+
+             {isPdf ? (
+                 <iframe
+                     src={imageUrl}
+                     className="w-full h-full rounded-xl"
+                     title="Special Offer PDF"
+                 />
+             ) : (
+                 <>
+                     {/* Controls - Fixed to top-left of container */}
+                     <div className="absolute top-4 left-4 flex gap-2 z-[60]">
+                         <Button variant="secondary" size="icon" onClick={handleZoomIn} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הגדל"><ZoomIn className="w-5 h-5 text-slate-900" /></Button>
+                         <Button variant="secondary" size="icon" onClick={handleZoomOut} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="הקטן"><ZoomOut className="w-5 h-5 text-slate-900" /></Button>
+                         <Button variant="secondary" size="icon" onClick={handleReset} className="rounded-full shadow-md bg-white hover:bg-slate-100" title="אפס גודל"><RotateCcw className="w-5 h-5 text-slate-900" /></Button>
+                     </div>
+                     {/* Scroll container for zoomed image */}
+                     <div className="w-full h-full overflow-auto flex items-center justify-center p-4">
+                        <img 
+                            src={imageUrl} 
+                            alt="Special Offer" 
+                            style={{ 
+                                transform: `scale(${scale})`, 
+                                transition: 'transform 0.2s ease-out',
+                                transformOrigin: 'center center'
+                            }} 
+                            className="max-w-full max-h-full object-contain shadow-2xl" 
+                        />
+                     </div>
+                 </>
+             )}
         </div>
     );
 };
