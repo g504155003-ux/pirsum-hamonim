@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, MapPin, X, Loader2, Building2 } from 'lucide-react';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { searchBusinesses } from '@/lib/searchUtils';
 
 export default function HeaderSearch() {
     const navigate = useNavigate();
@@ -20,8 +21,26 @@ export default function HeaderSearch() {
     const { data: allBusinesses = [], isLoading: isDataLoading } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // 5 minutes cache
+        staleTime: 1000 * 60 * 5,
     });
+
+    // המלצות לחיפוש בטקסט שלהן
+    const { data: allRecs = [] } = useQuery({
+        queryKey: ['approvedRecommendations'],
+        queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }),
+        staleTime: 1000 * 60 * 10,
+        placeholderData: [],
+    });
+
+    // מפה של business_id → טקסטי המלצות
+    const recsByBusinessId = React.useMemo(() => {
+        const map = {};
+        allRecs.forEach(r => {
+            if (!map[r.business_id]) map[r.business_id] = [];
+            if (r.comment) map[r.business_id].push(r.comment);
+        });
+        return map;
+    }, [allRecs]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -40,28 +59,17 @@ export default function HeaderSearch() {
             return;
         }
 
-        // Client-side filtering
-        const lowerQ = query.toLowerCase();
-        const filtered = allBusinesses.filter(b => {
-             // First check strict active criteria
-             if (!isBusinessSubscriptionActive(b)) return false;
+        const activeBusinesses = allBusinesses.filter(isBusinessSubscriptionActive);
+        const searchResults = searchBusinesses(activeBusinesses, query, recsByBusinessId);
+        const filtered = searchResults.slice(0, 8);
 
-             // Then match search query
-             return (
-                b.name?.toLowerCase().includes(lowerQ) || 
-                b.description?.toLowerCase().includes(lowerQ) ||
-                b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
-             );
-        }).slice(0, 8);
-        
         setResults(filtered);
-        // Open if we have results OR if query is long enough for smart search
         if (filtered.length > 0 || query.length >= 3) {
             setIsOpen(true);
         } else {
             setIsOpen(false);
         }
-    }, [query, allBusinesses]);
+    }, [query, allBusinesses, recsByBusinessId]);
 
     const isLoading = isDataLoading && query.length >= 1;
 
@@ -111,7 +119,7 @@ export default function HeaderSearch() {
                             <div className="py-2">
                                 {results.length > 0 ? (
                                     <>
-                                        {results.map((business) => (
+                                        {results.map(({ business, matchSource }) => (
                                             <div
                                                 key={business.id}
                                                 onClick={() => {
@@ -134,6 +142,11 @@ export default function HeaderSearch() {
                                                         {business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}
                                                     </div>
                                                 </div>
+                                                {matchSource && matchSource !== 'שם העסק' && (
+                                                    <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
+                                                        {matchSource}
+                                                    </span>
+                                                )}
                                             </div>
                                         ))}
                                         <div className="flex border-t border-slate-100">

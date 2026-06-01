@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { searchBusinesses } from '@/lib/searchUtils';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
@@ -130,6 +131,16 @@ export default function SearchPage() {
         return counts;
     }, [allRecs]);
 
+    // מפה של business_id → טקסטי המלצות לחיפוש
+    const recsByBusinessId = useMemo(() => {
+        const map = {};
+        allRecs.forEach(r => {
+            if (!map[r.business_id]) map[r.business_id] = [];
+            if (r.comment) map[r.business_id].push(r.comment);
+        });
+        return map;
+    }, [allRecs]);
+
     // Initialize from URL
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -168,21 +179,14 @@ export default function SearchPage() {
         // (same logic as Home page & business profile card)
         let result = businesses.filter(isBusinessSubscriptionActive);
 
-        // Search Term - Use Smart Search results if available, otherwise fallback or empty
+        // Search Term - Use Smart Search results if available, otherwise client-side search
         if (searchTerm && searchTerm.length >= 2) {
             if (smartSearchResults) {
-                // Use smart search results directly as they are sorted by relevance
-                // and contain the full business objects (hydrated in backend)
-                // Still filter by subscription
                 result = smartSearchResults.filter(isBusinessSubscriptionActive);
             } else {
-                // Fallback client side while loading or if failed
-                const term = searchTerm.toLowerCase();
-                result = result.filter(b => 
-                    b.name?.toLowerCase().includes(term) || 
-                    b.description?.toLowerCase().includes(term) ||
-                    b.categories?.some(c => c.toLowerCase().includes(term))
-                );
+                // Fallback: חיפוש client-side מלא עם תמיכה באותיות שירות ומילים לא סמוכות
+                const searchResults = searchBusinesses(result, searchTerm, recsByBusinessId);
+                result = searchResults.map(r => r.business);
             }
         }
 
