@@ -13,6 +13,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+const ICON_OPTIONS = [
+  '🏠', '🍽️', '👔', '💊', '📚', '✂️', '💍', '🎓', '🚗', '🏗️',
+  '💼', '🧴', '🎨', '🕍', '📱', '🛒', '🌿', '👶', '🎵', '🏋️',
+  '✈️', '🔑', '💡', '🖥️', '🧰', '📷', '🎂', '🌸', '🐾', '🧹',
+  '💎', '🪑', '🧲', '📦', '🎯', '🌟', '🔐', '🏦', '👗', '🍞',
+];
+
 function SuperCategoryForm({ initial, onSave, onCancel }) {
   const [name, setName] = useState(initial?.name || '');
   const [icon, setIcon] = useState(initial?.icon || '');
@@ -30,32 +37,50 @@ function SuperCategoryForm({ initial, onSave, onCancel }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 p-3 bg-teal-50 rounded-xl border border-teal-100">
-      <Input
-        value={name}
-        onChange={e => setName(e.target.value)}
-        placeholder="שם קטגוריית-העל"
-        className="w-44"
-      />
-      <Input
-        value={icon}
-        onChange={e => setIcon(e.target.value)}
-        placeholder="אמוג'י (אופציונלי)"
-        className="w-28"
-      />
-      <Input
-        type="number"
-        value={order}
-        onChange={e => setOrder(e.target.value)}
-        placeholder="סדר"
-        className="w-20"
-      />
-      <Button size="sm" onClick={handleSave} className="bg-teal-600 hover:bg-teal-700 text-white">
-        <Check className="w-4 h-4 ml-1" /> שמור
-      </Button>
-      <Button size="sm" variant="ghost" onClick={onCancel}>
-        <X className="w-4 h-4" />
-      </Button>
+    <div className="p-4 bg-teal-50 rounded-xl border border-teal-100 space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={name}
+          onChange={e => setName(e.target.value)}
+          placeholder="שם קטגוריית-העל"
+          className="w-48"
+        />
+        <Input
+          type="number"
+          value={order}
+          onChange={e => setOrder(e.target.value)}
+          placeholder="סדר"
+          className="w-20"
+        />
+        <Button size="sm" onClick={handleSave} className="bg-teal-600 hover:bg-teal-700 text-white">
+          <Check className="w-4 h-4 ml-1" /> שמור
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onCancel}>
+          <X className="w-4 h-4" />
+        </Button>
+      </div>
+      <div>
+        <p className="text-xs text-slate-500 mb-2">בחר אייקון:</p>
+        <div className="flex flex-wrap gap-1.5">
+          {ICON_OPTIONS.map(emoji => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => setIcon(emoji)}
+              className={`w-9 h-9 text-xl rounded-lg flex items-center justify-center transition-all border ${
+                icon === emoji
+                  ? 'bg-teal-600 border-teal-600 shadow-md scale-110'
+                  : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+              }`}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+        {icon && (
+          <p className="text-xs text-teal-600 mt-2 font-medium">נבחר: {icon}</p>
+        )}
+      </div>
     </div>
   );
 }
