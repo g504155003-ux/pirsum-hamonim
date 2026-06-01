@@ -78,7 +78,7 @@ export default function HeaderSearch() {
     return (
         <motion.div
             ref={containerRef}
-            animate={{ width: isFocused ? 560 : 190 }}
+            animate={{ width: isFocused ? 560 : 150 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="relative hidden md:block"
         >
