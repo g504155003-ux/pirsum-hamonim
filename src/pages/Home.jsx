@@ -138,20 +138,22 @@ export default function HomePage() {
         staleTime: 1000 * 60 * 5, // Cache for 5 minutes
     });
 
-    const { data: allRecommendations = [], isLoading: isRecsLoading } = useQuery({
+    const { data: allRecommendations = [] } = useQuery({
         queryKey: ['approvedRecommendations'],
         queryFn: () => base44.entities.Recommendation.filter({ admin_approved: true, business_owner_approved: true }),
-        staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+        staleTime: 1000 * 60 * 10, // Cache for 10 minutes
+        placeholderData: [],
     });
 
     const { data: hideBusinessCountsSettings = [] } = useQuery({
         queryKey: ['hideBusinessCountsSetting'],
         queryFn: () => base44.entities.SystemSetting.filter({ key: 'hide_business_counts' }),
-        staleTime: 1000 * 60 * 5,
+        staleTime: 1000 * 60 * 10,
+        placeholderData: [],
     });
     const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
 
-    const isLoading = isBusinessesLoading || isRecsLoading;
+    const isLoading = isBusinessesLoading;
 
     // Process Data
     const [selectedCities, setSelectedCities] = useState([]);

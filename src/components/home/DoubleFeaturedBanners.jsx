@@ -122,7 +122,7 @@ export default function DoubleFeaturedBanners() {
         gcTime: 1000 * 60 * 10,
     });
 
-    // טוענים את כל העסקים הפעילים (FeaturedBanners הם מקסימום 2)
+    // טוענים רק את העסקים הספציפיים של הבאנרים (לא כל 1000 עסקים)
     const businessIds = featuredBanners
         .filter(b => b.banner_type === 'business' && b.business_id)
         .map(b => b.business_id);
@@ -131,12 +131,15 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
-            const all = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
-            return all.filter(b => businessIds.includes(b.id));
+            // fetch רק העסקים הנדרשים במקביל
+            const results = await Promise.all(
+                businessIds.map(id => base44.entities.Business.filter({ id }, undefined, 1))
+            );
+            return results.flat().filter(Boolean);
         },
         enabled: businessIds.length > 0,
-        staleTime: 1000 * 60 * 5,
-        gcTime: 1000 * 60 * 10,
+        staleTime: 1000 * 60 * 10,
+        gcTime: 1000 * 60 * 20,
     });
 
     if (!featuredBanners.length) return null;
