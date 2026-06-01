@@ -24,10 +24,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
+import CategoryFilterDropdown from "@/components/home/CategoryFilterDropdown";
 import NewsletterSignupModal from "@/components/home/NewsletterSignupModal";
 
 export default function CategoryTabs({ 
-    categories, 
+    mainCategoryMap,
     cities,
     selectedCategories, 
     selectedCities,
@@ -227,16 +228,12 @@ export default function CategoryTabs({
                     <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
-                        {/* Category MultiSelect */}
+                        {/* Category Filter - ראשיות + משניות */}
                         <div className="w-[200px] shrink-0">
-                            <MultiSelectFilter
-                                options={categories}
+                            <CategoryFilterDropdown
+                                mainCategoryMap={mainCategoryMap || {}}
                                 selectedValues={selectedCategories}
                                 onChange={onSelectCategory}
-                                placeholder="כל הקטגוריות"
-                                searchPlaceholder="חפש קטגוריה..."
-                                emptyMessage="לא נמצאו קטגוריות"
-                                className="rounded-full h-11"
                             />
                         </div>
 

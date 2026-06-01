@@ -162,7 +162,7 @@ export default function HomePage() {
     const [showWithWebsite, setShowWithWebsite] = useState(false);
     const [showOnSale, setShowOnSale] = useState(false);
 
-    const { businesses, recommendationCounts, allCategories, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
+    const { businesses, recommendationCounts, mainCategoryMap, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
         
@@ -179,15 +179,30 @@ export default function HomePage() {
         });
 
         // Extract Categories & Cities
-        const businessCategories = new Set();
         const businessCities = new Set();
+        // mainCategoryMap: { [mainCat]: string[] }
+        const mainCategoryMap = {};
 
         validBusinesses.forEach(business => {
-            if (business && Array.isArray(business.categories)) {
-                business.categories.forEach(c => {
-                    if (typeof c === 'string' && c.trim()) businessCategories.add(c.trim());
+            const main = business.main_category?.trim();
+            if (main) {
+                if (!mainCategoryMap[main]) mainCategoryMap[main] = new Set();
+                (business.categories || []).forEach(c => {
+                    const cc = c?.trim();
+                    if (cc && cc !== main) mainCategoryMap[main].add(cc);
                 });
+            } else if (Array.isArray(business.categories) && business.categories.length > 0) {
+                // fallback: use first category as main
+                const fallbackMain = business.categories[0]?.trim();
+                if (fallbackMain) {
+                    if (!mainCategoryMap[fallbackMain]) mainCategoryMap[fallbackMain] = new Set();
+                    business.categories.slice(1).forEach(c => {
+                        const cc = c?.trim();
+                        if (cc) mainCategoryMap[fallbackMain].add(cc);
+                    });
+                }
             }
+
             if (business.locations && Array.isArray(business.locations)) {
                 business.locations.forEach(l => businessCities.add(l));
             }
@@ -196,6 +211,12 @@ export default function HomePage() {
                     if (a.city) businessCities.add(a.city);
                 });
             }
+        });
+
+        // Convert Sets to sorted arrays
+        const mainCategoryMapSorted = {};
+        Object.keys(mainCategoryMap).forEach(k => {
+            mainCategoryMapSorted[k] = Array.from(mainCategoryMap[k]).sort();
         });
 
         // Check for new businesses (last 7 days)
@@ -214,7 +235,7 @@ export default function HomePage() {
         return {
             businesses: validBusinesses,
             recommendationCounts: counts,
-            allCategories: Array.from(businessCategories).sort(),
+            mainCategoryMap: mainCategoryMapSorted,
             allCities: Array.from(businessCities).sort(),
             hasNewBusinesses: hasNew,
             hasBusinessesOnSale: hasOnSale
@@ -225,11 +246,13 @@ export default function HomePage() {
     const filteredBusinesses = useMemo(() => {
         let result = businesses;
 
-        // Filter by Category
+        // Filter by Category - בדוק גם main_category וגם categories
         if (selectedCategories.length > 0 && !selectedCategories.includes('all')) {
-            result = result.filter(business => 
-                business.categories?.some(cat => selectedCategories.includes(cat))
-            );
+            result = result.filter(business => {
+                const main = business.main_category?.trim();
+                if (main && selectedCategories.includes(main)) return true;
+                return business.categories?.some(cat => selectedCategories.includes(cat));
+            });
         }
 
         // Filter by City
@@ -413,7 +436,7 @@ export default function HomePage() {
             <HomePreloader />
             <HeroSection />
             <CategoryTabs 
-                categories={allCategories}
+                mainCategoryMap={mainCategoryMap}
                 cities={allCities}
                 selectedCategories={selectedCategories} 
                 selectedCities={selectedCities}
@@ -590,7 +613,7 @@ export default function HomePage() {
                                     <StatsSection 
                                         businessCount={businesses.length} 
                                         reviewCount={allRecommendations.length} 
-                                        categoryCount={allCategories.length}
+                                        categoryCount={Object.keys(mainCategoryMap || {}).length}
                                         hideBusinessCount={hideBusinessCounts}
                                     />
                                 </div>
