@@ -40,7 +40,7 @@ function BusinessBannerCard({ business, bannerConfig }) {
     const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
-        <Link to={businessUrl} className="block relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style={{ height: '180px' }}>
+        <Link to={businessUrl} className="block relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style={{ height: '200px' }}>
             <AnimatePresence mode="wait">
                 {displayImage ? (
                     <motion.img
@@ -160,7 +160,7 @@ export default function DoubleFeaturedBanners() {
                         description: banner.banner_description || '',
                     };
                     return (
-                        <div key={banner.id} style={{ height: '180px' }}>
+                        <div key={banner.id} style={{ height: '200px' }}>
                             <CustomBannerCard banner={customBanner} />
                         </div>
                     );

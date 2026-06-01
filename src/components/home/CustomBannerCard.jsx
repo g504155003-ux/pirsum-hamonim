@@ -84,7 +84,7 @@ export default function CustomBannerCard({ banner }) {
                         alt={banner.title}
                         animate={{ scale: [1, 1.08, 1] }}
                         transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute inset-0 w-full h-full object-contain"
+                        className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                 ) : (
                     <AnimatePresence initial={false} mode="wait">
@@ -96,7 +96,7 @@ export default function CustomBannerCard({ banner }) {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.85 }}
-                            className="absolute inset-0 w-full h-full object-contain"
+                            className="absolute inset-0 w-full h-full object-cover object-center"
                         />
                     </AnimatePresence>
                 )}
@@ -144,7 +144,7 @@ export default function CustomBannerCard({ banner }) {
         </>
     );
 
-    const wrapperClass = "relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-12 sm:h-16 md:h-full";
+    const wrapperClass = "relative rounded-2xl overflow-hidden shadow-md group flex flex-row-reverse h-full";
 
     if (!hasLink) {
         return <div className={wrapperClass}>{content}</div>;
