@@ -22,7 +22,7 @@ export default function BusinessOwnerWelcomeModal({ user }) {
             try {
                 // שליפת העסקים של המשתמש הנוכחי
                 // אנו מניחים שמשתמש רגיל רואה רק את העסקים שהוא יצר (או משתמשים בפילטר לפי המייל שלו)
-                const businesses = await base44.entities.Business.filter({ created_by: user.email });
+                const businesses = await base44.entities.Business.filter({ owner_email: user.email });
                 
                 if (businesses && businesses.length > 0) {
                     let totalRecommendations = 0;
