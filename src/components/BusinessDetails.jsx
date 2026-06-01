@@ -482,9 +482,27 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             ...locations
         ].filter((v, i, arr) => arr.indexOf(v) === i); // unique
 
+        // Types that support review/aggregateRating (all are LocalBusiness subtypes)
+        const LOCAL_BUSINESS_TYPES = new Set([
+            "LocalBusiness","Restaurant","FoodEstablishment","CafeOrCoffeeShop","Bakery",
+            "FastFoodRestaurant","ClothingStore","ShoeStore","JewelryStore","HairSalon",
+            "BeautySalon","NailSalon","DaySpa","HealthAndBeautyBusiness","MedicalBusiness",
+            "MedicalClinic","Dentist","Optician","Pharmacy","Plumber","Electrician",
+            "HVACBusiness","GeneralContractor","HomeAndConstructionBusiness","HousePainter",
+            "LandscapingBusiness","AutomotiveBusiness","AutoRepair","AutoBodyShop",
+            "AutoPartsStore","AutoRental","RealEstateAgent","InsuranceAgency",
+            "FinancialService","AccountingService","LegalService","EventVenue",
+            "EntertainmentBusiness","GroceryStore","ConvenienceStore","BookStore","Store",
+            "ToyStore","GiftShop","Florist","FurnitureStore","LodgingBusiness","ChildCare",
+            "Physiotherapy","Preschool"
+        ]);
+
+        const schemaType = getBusinessSchemaType(effectiveBusiness.main_category, categories);
+        const supportsReviews = LOCAL_BUSINESS_TYPES.has(schemaType);
+
         const schemaData = {
             "@context": "https://schema.org",
-            "@type": getBusinessSchemaType(effectiveBusiness.main_category, categories),
+            "@type": schemaType,
             "name": effectiveBusiness.name,
             "image": effectiveBusiness.image_urls || [],
             "description": description,
@@ -509,7 +527,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 };
                 return hours ? `${dayMap[day]} ${hours}` : null;
             }).filter(Boolean) : [],
-            ...(approvedReviews.length > 0 ? {
+            ...(supportsReviews && approvedReviews.length > 0 ? {
                 "review": approvedReviews.map(r => ({
                     "@type": "Review",
                     "author": { "@type": "Person", "name": r.display_name },

@@ -55,16 +55,16 @@ const CATEGORY_TO_SCHEMA_TYPE = {
     "פארם": "Pharmacy",
     
     // חינוך
-    "חינוך": "EducationalOrganization",
-    "בית ספר": "School",
-    "תלמוד תורה": "School",
-    "ישיבה": "School",
-    "סמינר": "School",
-    "גן ילדים": "Preschool",
-    "מעון": "Preschool",
+    "חינוך": "LocalBusiness",
+    "בית ספר": "LocalBusiness",
+    "תלמוד תורה": "LocalBusiness",
+    "ישיבה": "LocalBusiness",
+    "סמינר": "LocalBusiness",
+    "גן ילדים": "LocalBusiness",
+    "מעון": "ChildCare",
     "צהרון": "ChildCare",
-    "שיעורים פרטיים": "EducationalOrganization",
-    "קורסים": "EducationalOrganization",
+    "שיעורים פרטיים": "LocalBusiness",
+    "קורסים": "LocalBusiness",
     
     // שירותי בית ותיקונים
     "אינסטלציה": "Plumber",
@@ -95,7 +95,7 @@ const CATEGORY_TO_SCHEMA_TYPE = {
     "תיווך": "RealEstateAgent",
     "ביטוח": "InsuranceAgency",
     "סוכן ביטוח": "InsuranceAgency",
-    "בנק": "BankOrCreditUnion",
+    "בנק": "LocalBusiness",
     "פיננסים": "FinancialService",
     "ייעוץ פיננסי": "FinancialService",
     "רואה חשבון": "AccountingService",
@@ -106,9 +106,9 @@ const CATEGORY_TO_SCHEMA_TYPE = {
     // אירועים ושמחות
     "אולמות אירועים": "EventVenue",
     "אולם אירועים": "EventVenue",
-    "אירועים": "EventVenue",
-    "צילום": "Photograph",
-    "צלם": "Photograph",
+    "אירועים": "LocalBusiness",
+    "צילום": "LocalBusiness",
+    "צלם": "LocalBusiness",
     "די ג'יי": "EntertainmentBusiness",
     "תזמורת": "EntertainmentBusiness",
     
