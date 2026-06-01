@@ -12,6 +12,7 @@ export default function HeaderSearch() {
     const navigate = useNavigate();
     const [query, setQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
     const [results, setResults] = useState([]);
     const containerRef = useRef(null);
 
@@ -75,13 +76,14 @@ export default function HeaderSearch() {
     };
 
     return (
-        <div ref={containerRef} className="relative w-full max-w-md mx-auto hidden md:block">
+        <div ref={containerRef} className={`relative mx-auto hidden md:block transition-all duration-300 ease-in-out ${isFocused ? 'max-w-2xl' : 'max-w-md'}`}>
             <form onSubmit={handleSearch} className="relative group">
                 <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    onFocus={() => query.length >= 2 && setIsOpen(true)}
+                    onFocus={() => { setIsFocused(true); query.length >= 2 && setIsOpen(true); }}
+                    onBlur={() => setIsFocused(false)}
                     placeholder="חיפוש עסק, תחום או שירות..."
                     className="w-full h-10 pr-10 pl-4 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
                 />
