@@ -274,69 +274,70 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-white pb-12">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-4 pb-8 border-b border-slate-100">
-                    {/* Title */}
-                    <div className="flex-shrink-0">
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
-                            לוח הבקרה
-                            <span className="text-teal-600 text-5xl">.</span>
-                        </h1>
-                        <div className="flex items-center gap-3 mt-2">
-                            <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
-                            <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                <div className="flex flex-col gap-4 pb-8 border-b border-slate-100">
+                    {/* Top row: Title + Buttons */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex-shrink-0">
+                            <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
+                                לוח הבקרה
+                                <span className="text-teal-600 text-5xl">.</span>
+                            </h1>
+                            <div className="flex items-center gap-3 mt-2">
+                                <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
+                                <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
+                            </div>
                         </div>
+
+                        {/* Add business buttons */}
+                        {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
+                            <div className="flex gap-2 flex-shrink-0 flex-wrap">
+                                {aiOnboardingEnabled ? (
+                                    <>
+                                        <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                            <Bot className="w-5 h-5 ml-2" />
+                                            <span>הוסף עם נציג AI</span>
+                                        </Button>
+                                        <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
+                                            <Plus className="w-5 h-5 ml-2" />
+                                            <span>הוספה ידנית</span>
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                        <Plus className="w-5 h-5 ml-2" />
+                                        <span>הוסף עסק חדש</span>
+                                    </Button>
+                                )}
+                            </div>
+                        )}
                     </div>
 
-                    {/* Banner - fills space between title and button */}
+                    {/* Banner - full width below title */}
                     {!showNewBusinessWizard && !showAiWizard && (
-                        <Link to={createPageUrl("Dashboard")} className="w-full md:flex-1 block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] md:mx-4">
+                        <Link to={createPageUrl("Dashboard")} className="w-full block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01]">
                             <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                             <div className="relative flex flex-row items-center gap-5 bg-slate-900/95 backdrop-blur-sm px-6 py-4 rounded-2xl h-full">
-                                <div className="flex-shrink-0 relative -mt-5 md:mt-0">
+                                <div className="flex-shrink-0 relative">
                                     <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                    <div className="relative w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
+                                    <div className="relative w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
                                         🎁
                                     </div>
                                 </div>
                                 <div className="text-right flex-1">
-                                    <div className="flex items-center justify-end md:justify-start gap-2 mb-1 md:pl-0 pl-11">
-                                        <span className="font-bold text-white text-base whitespace-nowrap order-1">בעל עסק? הצטרף אלינו!</span>
-                                        <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0 order-2">מבצע השקה</span>
+                                    <div className="flex items-center justify-start gap-2 mb-1">
+                                        <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
+                                        <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                     </div>
                                     <p className="text-slate-300 text-sm">
                                         <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
-                                        <span className="text-slate-400 block md:inline"> · ללא התחייבות להמשיך</span>
+                                        <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
                                     </p>
-                                    <p className="text-emerald-400 text-sm font-semibold mt-1 pl-10 md:pl-0">
+                                    <p className="text-emerald-400 text-sm font-semibold mt-1">
                                         ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 558 ₪ לשנה
                                     </p>
                                 </div>
-
                             </div>
                         </Link>
-                    )}
-
-                    {/* Add business buttons */}
-                    {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
-                        <div className="flex gap-2 flex-shrink-0">
-                            {aiOnboardingEnabled ? (
-                                <>
-                                    <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
-                                        <Bot className="w-5 h-5 ml-2" />
-                                        <span>הוסף עם נציג AI</span>
-                                    </Button>
-                                    <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
-                                        <Plus className="w-5 h-5 ml-2" />
-                                        <span>הוספה ידנית</span>
-                                    </Button>
-                                </>
-                            ) : (
-                                <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
-                                    <Plus className="w-5 h-5 ml-2" />
-                                    <span>הוסף עסק חדש</span>
-                                </Button>
-                            )}
-                        </div>
                     )}
                 </div>
                 
