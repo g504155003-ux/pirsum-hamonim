@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Trash2, Pencil, Check, X, Tag, Layers } from 'lucide-react';
+import { 
+  Plus, Trash2, Pencil, Check, X, Tag, Layers,
+  Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music,
+  GraduationCap, Laptop, ShoppingCart, Hammer, Truck,
+  Baby, Scissors, Camera, Book, Shirt, Heart, Star,
+  Building2, Coffee, Flower2, Package, Key, Phone,
+  Palette, TreePine, Fish, Cpu, Bus, Dumbbell,
+  Banknote, Globe, Printer, Sofa, ChefHat, Sparkles
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -14,10 +22,43 @@ import {
 } from '@/components/ui/select';
 
 const ICON_OPTIONS = [
-  '🏠', '🍽️', '👔', '💊', '📚', '✂️', '💍', '🎓', '🚗', '🏗️',
-  '💼', '🧴', '🎨', '🕍', '📱', '🛒', '🌿', '👶', '🎵', '🏋️',
-  '✈️', '🔑', '💡', '🖥️', '🧰', '📷', '🎂', '🌸', '🐾', '🧹',
-  '💎', '🪑', '🧲', '📦', '🎯', '🌟', '🔐', '🏦', '👗', '🍞',
+  { key: 'Briefcase', Icon: Briefcase, label: 'תיק עבודה' },
+  { key: 'HeartPulse', Icon: HeartPulse, label: 'בריאות' },
+  { key: 'Home', Icon: Home, label: 'בית' },
+  { key: 'Wrench', Icon: Wrench, label: 'תיקון' },
+  { key: 'Car', Icon: Car, label: 'רכב' },
+  { key: 'Utensils', Icon: Utensils, label: 'מזון' },
+  { key: 'Music', Icon: Music, label: 'אירועים' },
+  { key: 'GraduationCap', Icon: GraduationCap, label: 'לימודים' },
+  { key: 'Laptop', Icon: Laptop, label: 'טכנולוגיה' },
+  { key: 'ShoppingCart', Icon: ShoppingCart, label: 'קניות' },
+  { key: 'Hammer', Icon: Hammer, label: 'בניה' },
+  { key: 'Truck', Icon: Truck, label: 'הסעות' },
+  { key: 'Baby', Icon: Baby, label: 'תינוקות' },
+  { key: 'Scissors', Icon: Scissors, label: 'ספרות' },
+  { key: 'Camera', Icon: Camera, label: 'צילום' },
+  { key: 'Book', Icon: Book, label: 'ספרים' },
+  { key: 'Shirt', Icon: Shirt, label: 'ביגוד' },
+  { key: 'Heart', Icon: Heart, label: 'רווחה' },
+  { key: 'Star', Icon: Star, label: 'מומלץ' },
+  { key: 'Building2', Icon: Building2, label: 'נדלן' },
+  { key: 'Coffee', Icon: Coffee, label: 'קפה' },
+  { key: 'Flower2', Icon: Flower2, label: 'פרחים' },
+  { key: 'Package', Icon: Package, label: 'משלוחים' },
+  { key: 'Key', Icon: Key, label: 'מנעול' },
+  { key: 'Phone', Icon: Phone, label: 'תקשורת' },
+  { key: 'Palette', Icon: Palette, label: 'עיצוב' },
+  { key: 'TreePine', Icon: TreePine, label: 'גינון' },
+  { key: 'Fish', Icon: Fish, label: 'דגים' },
+  { key: 'Cpu', Icon: Cpu, label: 'אלקטרוניקה' },
+  { key: 'Bus', Icon: Bus, label: 'תחבורה' },
+  { key: 'Dumbbell', Icon: Dumbbell, label: 'כושר' },
+  { key: 'Banknote', Icon: Banknote, label: 'פיננסים' },
+  { key: 'Globe', Icon: Globe, label: 'אינטרנט' },
+  { key: 'Printer', Icon: Printer, label: 'הדפסה' },
+  { key: 'Sofa', Icon: Sofa, label: 'ריהוט' },
+  { key: 'ChefHat', Icon: ChefHat, label: 'בישול' },
+  { key: 'Sparkles', Icon: Sparkles, label: 'יופי' },
 ];
 
 function SuperCategoryForm({ initial, onSave, onCancel }) {
@@ -62,24 +103,23 @@ function SuperCategoryForm({ initial, onSave, onCancel }) {
       <div>
         <p className="text-xs text-slate-500 mb-2">בחר אייקון:</p>
         <div className="flex flex-wrap gap-1.5">
-          {ICON_OPTIONS.map(emoji => (
+          {ICON_OPTIONS.map(({ key, Icon, label }) => (
             <button
-              key={emoji}
+              key={key}
               type="button"
-              onClick={() => setIcon(emoji)}
-              className={`w-9 h-9 text-xl rounded-lg flex items-center justify-center transition-all border ${
-                icon === emoji
-                  ? 'bg-teal-600 border-teal-600 shadow-md scale-110'
-                  : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+              title={label}
+              onClick={() => setIcon(key)}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all border ${
+                icon === key
+                  ? 'bg-teal-600 border-teal-600 shadow-md scale-110 text-white'
+                  : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-teal-50 text-slate-500 hover:text-teal-600'
               }`}
             >
-              {emoji}
+              <Icon className="w-4 h-4" />
             </button>
           ))}
         </div>
-        {icon && (
-          <p className="text-xs text-teal-600 mt-2 font-medium">נבחר: {icon}</p>
-        )}
+        {icon && (() => { const found = ICON_OPTIONS.find(o => o.key === icon); return found ? <p className="text-xs text-teal-600 mt-2 font-medium">נבחר: {found.label}</p> : null; })()}
       </div>
     </div>
   );
@@ -149,7 +189,9 @@ export default function AdminCategoryManager() {
                     />
                   ) : (
                     <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-white hover:bg-slate-50 transition-colors">
-                      <span className="text-2xl w-8 text-center">{sc.icon || '📂'}</span>
+                      <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-teal-50 text-teal-600 flex-shrink-0">
+                        {(() => { const found = ICON_OPTIONS.find(o => o.key === sc.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-4 h-4" />; })()}
+                      </div>
                       <span className="font-bold text-slate-800 flex-1">{sc.name}</span>
                       <Badge variant="outline" className="text-xs text-slate-400">סדר: {sc.order ?? 0}</Badge>
                       <span className="text-xs text-slate-400">
@@ -219,13 +261,16 @@ export default function AdminCategoryManager() {
                         <SelectItem value="__none__">— ללא שיוך —</SelectItem>
                         {superCategories.map(sc => (
                           <SelectItem key={sc.id} value={sc.id}>
-                            {sc.icon || '📂'} {sc.name}
+                            {sc.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     {currentSuper && (
-                      <span className="text-xs text-teal-600 font-medium whitespace-nowrap">{currentSuper.icon} {currentSuper.name}</span>
+                      <span className="text-xs text-teal-600 font-medium whitespace-nowrap flex items-center gap-1">
+                        {(() => { const found = ICON_OPTIONS.find(o => o.key === currentSuper.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-3 h-3" />; })()}
+                        {currentSuper.name}
+                      </span>
                     )}
                   </div>
                 );
