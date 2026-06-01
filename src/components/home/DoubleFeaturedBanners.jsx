@@ -27,15 +27,14 @@ function BusinessBannerCard({ business, bannerConfig }) {
     }, [images.length]);
 
     useEffect(() => {
-        const t = setTimeout(() => setEntered(true), 100);
-        return () => clearTimeout(t);
+        setEntered(true);
     }, []);
 
     const displayImage = images[currentImg] || null;
 
     const contentVariants = {
-        hidden: { opacity: 0, y: 14 },
-        visible: (delay) => ({ opacity: 1, y: 0, transition: { delay, duration: 0.45 } }),
+        hidden: { opacity: 0, y: 8 },
+        visible: (delay) => ({ opacity: 1, y: 0, transition: { delay: delay * 0.4, duration: 0.25 } }),
     };
 
     const businessUrl = createBusinessUrl(business.id, business.name);
@@ -119,8 +118,8 @@ export default function DoubleFeaturedBanners() {
     const { data: featuredBanners = [] } = useQuery({
         queryKey: ['featuredBannersEntity'],
         queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
-        staleTime: 0,
-        gcTime: 0,
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 10,
     });
 
     // טוענים את כל העסקים הפעילים (FeaturedBanners הם מקסימום 2)
@@ -132,13 +131,12 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
-            // list מביא עד 50 — מסנן לפי is_active ומחזיר מספיק
             const all = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
             return all.filter(b => businessIds.includes(b.id));
         },
         enabled: businessIds.length > 0,
-        staleTime: 0,
-        gcTime: 0,
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 10,
     });
 
     if (!featuredBanners.length) return null;
