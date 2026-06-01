@@ -87,7 +87,7 @@ export default function CategoryFilterDropdown({ mainCategoryMap, selectedValues
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.97 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full mt-2 z-50 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
+                        className="absolute bottom-full mb-2 z-50 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
                         style={{ minWidth: 420, right: 0 }}
                     >
                         <div className="flex" style={{ minHeight: 260 }}>
