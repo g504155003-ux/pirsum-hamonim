@@ -22,6 +22,7 @@ import AdminHeroCarousel from '@/components/admin/AdminHeroCarousel';
 import BulkCreateCategoryPages from '@/components/admin/BulkCreateCategoryPages';
 import BulkCreateBusinessSeoPages from '@/components/admin/BulkCreateBusinessSeoPages';
 import AdminMenuConfig from '@/components/admin/AdminMenuConfig';
+import AdminCategoryManager from '@/components/admin/AdminCategoryManager';
 import AdminAddBusinessForm from '@/components/AdminAddBusinessForm';
 import BusinessRegistrationPrintForm from '@/components/BusinessRegistrationPrintForm';
 import AdminSidebar from '@/components/admin/AdminSidebar';
@@ -1922,6 +1923,9 @@ export default function AdminPage() {
 
                 <div id="menu-config">
                     <AdminMenuConfig />
+                </div>
+                <div id="category-manager">
+                    <AdminCategoryManager />
                 </div>
             </div>
             </div>
