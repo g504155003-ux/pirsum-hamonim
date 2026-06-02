@@ -217,12 +217,9 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
         setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
     }, [images.length]);
     
-    // Helper to get optimized image URL
     const getOptimizedUrl = (url) => {
         if (!url) return '';
-        // Check if it's a Supabase Storage URL
         if (url.includes('supabase.co/storage/v1/object/public')) {
-            // Super aggressive optimization: WebP, lower quality (50), standard HD width (800px)
             return url
                 .replace('/object/public', '/render/image/public') + '?width=800&quality=50&resize=contain&format=webp';
         }
@@ -230,8 +227,6 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
     };
 
     const currentOptimizedUrl = getOptimizedUrl(images[currentIndex]);
-
-    // Calculate indexes for rendering hidden preloaded images - Only immediate neighbors
     const nextIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1;
     const prevIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1;
 
@@ -250,7 +245,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }} // Faster open/close
+            transition={{ duration: 0.15 }}
             className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
         >
             <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors bg-white/10 p-2 rounded-full z-50"><X size={24} /></button>
@@ -259,7 +254,6 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
             <button onClick={goToNext} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors bg-white/10 p-3 rounded-full hover:bg-white/20 z-50"><ChevronRight size={32} /></button>
 
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 relative">
-                 {/* Spinner always rendered behind image */}
                  <div className="absolute inset-0 flex items-center justify-center z-0">
                      <Loader2 className="w-12 h-12 text-white/30 animate-spin" />
                  </div>
@@ -268,7 +262,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                     src={currentOptimizedUrl} 
                     alt="fullscreen" 
                     fetchPriority="high"
-                    decoding="async" // Async prevents UI blocking
+                    decoding="async"
                     className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl z-10 bg-black/5"
                     onError={(e) => {
                         if (e.target.src !== images[currentIndex]) {
@@ -277,7 +271,6 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
                     }}
                  />
                  
-                 {/* Preload only immediate neighbors to save bandwidth */}
                  <div className="hidden" aria-hidden="true">
                     <img src={getOptimizedUrl(images[nextIndex])} alt="" />
                     <img src={getOptimizedUrl(images[prevIndex])} alt="" />
@@ -296,7 +289,7 @@ const FullscreenGallery = ({ images, startIndex, onClose }) => {
 export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl: canonicalUrlProp }) {
     const [galleryOpen, setGalleryOpen] = useState(false);
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
-    const [activeTab, setActiveTab] = useState('about'); // 'about', 'reviews'
+    const [activeTab, setActiveTab] = useState('about');
     const [isScrolled, setIsScrolled] = useState(false);
     const [approvedReviews, setApprovedReviews] = useState([]);
     const [revealedPhones, setRevealedPhones] = useState({});
@@ -319,7 +312,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         window.scrollTo(0, 0);
     }, []);
 
-    // Fetch approved reviews for schema
     useEffect(() => {
         if (!business?.id) return;
         base44.entities.Recommendation.filter({
@@ -328,18 +320,15 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         }).then(setApprovedReviews).catch(() => {});
     }, [business?.id]);
 
-    // ספירת צפייה — עם בדיקת 4 שיטות זיהוי בעל עסק
     useEffect(() => {
         if (!business?.id) return;
 
         const countView = async () => {
-            // בדיקה 1: localStorage
             try {
                 const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
-                if (stored.includes(business.id)) return; // בעל העסק — לא סופרים
+                if (stored.includes(business.id)) return;
             } catch (_) {}
 
-            // קבלת fingerprint
             let fingerprint = null;
             try {
                 const FingerprintJS = await import('@fingerprintjs/fingerprintjs');
@@ -348,7 +337,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 fingerprint = result.visitorId;
             } catch (_) {}
 
-            // שליחה לשרת — הוא יבדוק: משתמש מחובר, fingerprint, IP
             try {
                 await recordViewCount({ businessId: business.id, fingerprint });
             } catch (_) {}
@@ -357,10 +345,28 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         countView();
     }, [business?.id]);
 
-    const effectiveBusiness = business ? {
-        ...business,
-        ...(business.has_pending_changes && business.pending_changes ? business.pending_changes : {})
-    } : {};
+    // ✅ תיקון: pending_changes הוא JSON string — יש לעשות parse לפני spread
+    const effectiveBusiness = useMemo(() => {
+        if (!business) return {};
+        if (!business.has_pending_changes || !business.pending_changes) return { ...business };
+
+        let parsedChanges = {};
+        try {
+            parsedChanges = typeof business.pending_changes === 'string'
+                ? JSON.parse(business.pending_changes)
+                : business.pending_changes;
+            // וודא שהשינויים שייכים לאותו עסק
+            if (parsedChanges && typeof parsedChanges === 'object') {
+                // אל תאפשר דריסת ה-id של העסק
+                delete parsedChanges.id;
+                delete parsedChanges.created_by_id;
+            }
+        } catch (_) {
+            parsedChanges = {};
+        }
+
+        return { ...business, ...parsedChanges };
+    }, [business]);
 
     const hiddenImageUrls = effectiveBusiness.hidden_image_urls || [];
     const visibleImageUrls = (effectiveBusiness.image_urls || []).filter(url => !hiddenImageUrls.includes(url));
@@ -392,7 +398,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                 });
             } else {
                 await navigator.clipboard.writeText(window.location.href);
-                // Could add a toast here
             }
         } catch (err) {
             console.error(err);
@@ -412,11 +417,9 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     useEffect(() => {
         if (!business) return;
 
-        // 1. Update Document Title
         const title = effectiveBusiness.seo_title || `${effectiveBusiness.name} - פרסום המונים`;
         document.title = title;
 
-        // 2. Update Meta Description
         const stripHtml = (html) => html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
         const shortDesc = effectiveBusiness.description || '';
         const longDesc = stripHtml(effectiveBusiness.detailed_description || '');
@@ -432,7 +435,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         }
         metaDescription.content = description;
 
-        // Keywords
         if (effectiveBusiness.keywords && effectiveBusiness.keywords.length > 0) {
             let metaKeywords = document.querySelector('meta[name="keywords"]');
             if (!metaKeywords) {
@@ -443,7 +445,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        // Canonical URL - allow override via prop (for SEO pages with unique URLs)
         const shortId = (effectiveBusiness.id || '').slice(0, 6);
         const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
         const canonicalSlug = `${cleanName}-${shortId}`;
@@ -456,8 +457,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         }
         linkCanonical.href = canonicalUrl;
 
-
-        // 3. Open Graph Tags
         const setMetaTag = (property, content) => {
             let tag = document.querySelector(`meta[property="${property}"]`);
             if (!tag) {
@@ -476,13 +475,11 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             setMetaTag('og:image', effectiveBusiness.image_urls[0]);
         }
 
-        // 4. JSON-LD Structured Data
         const allCities = [
             ...addresses.map(a => a.city).filter(Boolean),
             ...locations
-        ].filter((v, i, arr) => arr.indexOf(v) === i); // unique
+        ].filter((v, i, arr) => arr.indexOf(v) === i);
 
-        // Types that support review/aggregateRating (all are LocalBusiness subtypes)
         const LOCAL_BUSINESS_TYPES = new Set([
             "LocalBusiness","Restaurant","FoodEstablishment","CafeOrCoffeeShop","Bakery",
             "FastFoodRestaurant","ClothingStore","ShoeStore","JewelryStore","HairSalon",
@@ -550,7 +547,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             } : {})
         };
 
-        // Breadcrumbs Schema
         const breadcrumbSchema = {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -590,10 +586,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         }
         script.text = JSON.stringify(finalSchema);
 
-        return () => {
-            // Cleanup: Reset title? Maybe not necessary as we move to another page.
-            // But good practice to clean up if unmounting but remaining in SPA
-        };
     }, [effectiveBusiness, approvedReviews, canonicalUrlProp]);
 
     if (!business) return null;
@@ -778,7 +770,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                     )}
                                 </>
                             )}
-                            {/* Hidden from view but visible to search engines — additional categories & locations */}
                             {(categories.length > 1 || addresses.length > 1 || locations.length > 1) && (
                                 <span className="sr-only">
                                     {categories.slice(1).join(', ')}
@@ -792,8 +783,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                             {addresses.length > 0 ? `${addresses[0].address}, ${addresses[0].city}` : (locations[0] || 'כתובת לא צוינה')}
                         </div>
                     </div>
-                    
-
                 </div>
             </div>
 
@@ -833,10 +822,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                     />
                                 </div>
                             )}
-
                         </div>
-
-                        {/* PDF Downloads - REMOVED (Moved inside About section with new component) */}
 
                         {/* Reviews Section */}
                         <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
