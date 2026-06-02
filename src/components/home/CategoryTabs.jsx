@@ -389,6 +389,22 @@ export default function CategoryTabs({
             )}
         </AnimatePresence>
 
+        {/* Business Owner CTA Bar */}
+        <div className="border-t border-teal-100 bg-gradient-to-l from-teal-50 to-slate-50">
+            <div className="container mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+                <p className="text-sm text-slate-600 font-medium">
+                    🚀 <span className="font-bold text-slate-800">בעל עסק?</span> פרסם את העסק שלך בחינם וקבל חשיפה לאלפי לקוחות בקהילה
+                </p>
+                <Button
+                    size="sm"
+                    onClick={() => window.location.href = createPageUrl('Dashboard')}
+                    className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-full px-4 text-xs whitespace-nowrap shrink-0"
+                >
+                    פרסם עסק בחינם
+                </Button>
+            </div>
+        </div>
+
         <NewsletterSignupModal open={showNewsletterModal} onClose={() => setShowNewsletterModal(false)} />
         </div>
     );
