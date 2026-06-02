@@ -38,7 +38,7 @@ export default function HeroCarouselCard({ business }) {
             className="block bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
         >
             {/* תמונה ראשית בלבד */}
-            <div className="relative w-full h-24 sm:h-48 bg-slate-100 overflow-hidden">
+            <div className="relative w-full h-36 sm:h-48 bg-slate-100 overflow-hidden">
                 {primaryImage ? (
                     <img
                         src={primaryImage}
@@ -54,7 +54,7 @@ export default function HeroCarouselCard({ business }) {
 
             {/* טקסט */}
             <div className="p-1.5 sm:p-4">
-                <h3 className="font-bold text-slate-900 text-[11px] sm:text-lg truncate text-center group-hover:text-teal-600 transition-colors">
+                <h3 className="font-bold text-slate-900 text-xs sm:text-lg truncate text-center group-hover:text-teal-600 transition-colors">
                     {business.name}
                 </h3>
                 <div className="mt-1 sm:mt-2 flex items-start justify-between gap-1 sm:gap-2 text-[10px] sm:text-sm">
