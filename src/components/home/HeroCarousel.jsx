@@ -39,7 +39,7 @@ export default function HeroCarousel() {
     // התאמה רספונסיבית של מספר הכרטיסים הנראים
     useEffect(() => {
         const updateVisible = () => {
-            if (window.innerWidth < 640) setVisiblePerSlide(3);
+            if (window.innerWidth < 640) setVisiblePerSlide(2);
             else if (window.innerWidth < 1024) setVisiblePerSlide(3);
             else setVisiblePerSlide(4);
         };
