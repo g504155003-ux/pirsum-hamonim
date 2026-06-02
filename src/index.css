@@ -156,20 +156,5 @@ button:focus-visible {
   }
   body {
     @apply bg-background text-foreground;
-    overflow-x: hidden;
-    max-width: 100%;
   }
-  html {
-    overflow-x: hidden;
-    max-width: 100%;
-  }
-}
-
-/* Hide scrollbar cross-browser */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
 }
