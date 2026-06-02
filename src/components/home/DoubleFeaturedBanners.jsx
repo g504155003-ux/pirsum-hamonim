@@ -6,11 +6,11 @@ import { ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import CustomBannerCard from './CustomBannerCard';
+import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
 
 // Card לבאנר מסוג עסק
-function BusinessBannerCard({ business, bannerConfig }) {
+function BusinessBannerCard({ business, bannerConfig, height }) {
     const allImages = business.image_urls?.filter(Boolean) || [];
-    // אם show_all_images=false — רק תמונה ראשית. true/undefined = כל התמונות
     const showAll = bannerConfig?.show_all_images !== false && bannerConfig?.show_all_images !== 'false';
     const images = showAll ? allImages : allImages.slice(0, 1);
     const hideText = bannerConfig?.hide_business_text === true || bannerConfig?.hide_business_text === 'true';
@@ -40,7 +40,7 @@ function BusinessBannerCard({ business, bannerConfig }) {
     const businessUrl = createBusinessUrl(business.id, business.name);
 
     return (
-        <Link to={businessUrl} className="block relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style={{ height: '200px' }}>
+        <Link to={businessUrl} className="block relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer" style={{ height }}>
             <AnimatePresence mode="wait">
                 {displayImage ? (
                     <motion.img
@@ -114,7 +114,12 @@ function BusinessBannerCard({ business, bannerConfig }) {
 }
 
 export default function DoubleFeaturedBanners() {
-    // טעינה מה-FeaturedBanner entity (המקור החדש שעמוד הניהול שומר אליו)
+    const isMobile = useIsMobile();
+    const isTablet = useIsTablet();
+
+    // גובה הבאנר לפי סוג המכשיר
+    const bannerHeight = isMobile ? '160px' : isTablet ? '180px' : '200px';
+
     const { data: featuredBanners = [] } = useQuery({
         queryKey: ['featuredBannersEntity'],
         queryFn: () => base44.entities.FeaturedBanner.filter({ is_active: true }, 'order'),
@@ -122,7 +127,6 @@ export default function DoubleFeaturedBanners() {
         gcTime: 1000 * 60 * 10,
     });
 
-    // טוענים רק את העסקים הספציפיים של הבאנרים (לא כל 1000 עסקים)
     const businessIds = featuredBanners
         .filter(b => b.banner_type === 'business' && b.business_id)
         .map(b => b.business_id);
@@ -131,7 +135,6 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
-            // fetch רק העסקים הנדרשים במקביל
             const results = await Promise.all(
                 businessIds.map(id => base44.entities.Business.filter({ id }, undefined, 1))
             );
@@ -144,8 +147,20 @@ export default function DoubleFeaturedBanners() {
 
     if (!featuredBanners.length) return null;
 
-    // לוקחים עד 2 באנרים, ממופים לשני סוגי הצגה
     const banners = featuredBanners.slice(0, 2);
+
+    // במובייל עם 2 באנרים — מציגים קרוסלה (אחד בכל פעם)
+    if (isMobile && banners.length > 1) {
+        return (
+            <div className="container mx-auto px-4 py-0">
+                <MobileBannerCarousel
+                    banners={banners}
+                    bannerBusinesses={bannerBusinesses}
+                    bannerHeight={bannerHeight}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="container mx-auto px-4 py-0">
@@ -154,20 +169,68 @@ export default function DoubleFeaturedBanners() {
                     if (banner.banner_type === 'business') {
                         const business = bannerBusinesses.find(b => b.id === banner.business_id);
                         if (!business) return null;
-                        return <BusinessBannerCard key={banner.id} business={business} bannerConfig={banner} />;
+                        return <BusinessBannerCard key={banner.id} business={business} bannerConfig={banner} height={bannerHeight} />;
                     }
-                    // banner_type === 'custom' — שימוש בקומפוננטה החדשה עם תמיכה בעיצוב
-                    // ממפים banner_description -> description (CustomBannerCard מצפה ל-description)
-                    const customBanner = {
-                        ...banner,
-                        description: banner.banner_description || '',
-                    };
+                    const customBanner = { ...banner, description: banner.banner_description || '' };
                     return (
-                        <div key={banner.id} style={{ height: '200px' }}>
+                        <div key={banner.id} style={{ height: bannerHeight }}>
                             <CustomBannerCard banner={customBanner} />
                         </div>
                     );
                 })}
+            </div>
+        </div>
+    );
+}
+
+// קרוסלה למובייל — מחליפה בין הבאנרים עם נקודות ניווט
+function MobileBannerCarousel({ banners, bannerBusinesses, bannerHeight }) {
+    const [active, setActive] = useState(0);
+
+    useEffect(() => {
+        const t = setInterval(() => setActive(p => (p + 1) % banners.length), 4000);
+        return () => clearInterval(t);
+    }, [banners.length]);
+
+    const currentBanner = banners[active];
+
+    const renderBanner = (banner) => {
+        if (banner.banner_type === 'business') {
+            const business = bannerBusinesses.find(b => b.id === banner.business_id);
+            if (!business) return null;
+            return <BusinessBannerCard key={banner.id} business={business} bannerConfig={banner} height={bannerHeight} />;
+        }
+        const customBanner = { ...banner, description: banner.banner_description || '' };
+        return (
+            <div key={banner.id} style={{ height: bannerHeight }}>
+                <CustomBannerCard banner={customBanner} />
+            </div>
+        );
+    };
+
+    return (
+        <div className="relative">
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={active}
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -30 }}
+                    transition={{ duration: 0.35 }}
+                >
+                    {renderBanner(currentBanner)}
+                </motion.div>
+            </AnimatePresence>
+
+            {/* נקודות ניווט */}
+            <div className="flex justify-center gap-2 mt-2">
+                {banners.map((_, i) => (
+                    <button
+                        key={i}
+                        onClick={() => setActive(i)}
+                        className={`w-2 h-2 rounded-full transition-all ${i === active ? 'bg-teal-500 w-4' : 'bg-slate-300'}`}
+                    />
+                ))}
             </div>
         </div>
     );
