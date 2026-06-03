@@ -29,6 +29,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminEmailHistory from '@/components/admin/AdminEmailHistory';
 import AdminNotificationRecipients from '@/components/admin/AdminNotificationRecipients';
 import AdminNewsletterManager from '@/components/admin/AdminNewsletterManager';
+import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -758,6 +759,9 @@ export default function AdminPage() {
     const [freeWithoutEmailsEnabled, setFreeWithoutEmailsEnabled] = useState(false);
     const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(29);
     const [isSavingPrice, setIsSavingPrice] = useState(false);
+    const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
+    const [bannerSecondaryPrice, setBannerSecondaryPrice] = useState(285);
+    const [isSavingBannerPrices, setIsSavingBannerPrices] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);
@@ -1593,7 +1597,8 @@ export default function AdminPage() {
                     <div className="flex-1 min-w-0 space-y-12">
 
             <div id="system-settings" className="mb-8">
-                <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                <AdminSystemSettings />
+                {false && <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                     <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                         <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
                             <div className="bg-slate-100 p-2 rounded-lg"><Shield className="w-5 h-5 text-slate-600" /></div>
@@ -1724,7 +1729,7 @@ export default function AdminPage() {
                             </div>
                         </div>
                     </CardContent>
-                </Card>
+                </Card>}
             </div>
 
             <div id="quick-actions">

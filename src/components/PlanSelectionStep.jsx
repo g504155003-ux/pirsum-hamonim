@@ -3,10 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Check, X, Mail, Zap, ArrowRight, CreditCard, Lock, HelpCircle, X as XIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-const BANNER_PRIMARY_PRICE = 425;
-const BANNER_SECONDARY_PRICE = 285;
-
-const BannerExplainDialog = ({ open, onClose }) => {
+const BannerExplainDialog = ({ open, onClose, bannerPrimaryPrice = 425, bannerSecondaryPrice = 285 }) => {
     if (!open) return null;
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
@@ -17,7 +14,7 @@ const BannerExplainDialog = ({ open, onClose }) => {
                 </div>
                 <div className="p-4 space-y-5">
                     <div>
-                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — 425 ₪ לחודש</p>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — {bannerPrimaryPrice} ₪ לחודש</p>
                         <img
                             src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/4dbac9417_image.png"
                             alt="באנר ראשי"
@@ -25,7 +22,7 @@ const BannerExplainDialog = ({ open, onClose }) => {
                         />
                     </div>
                     <div>
-                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — 285 ₪ לחודש</p>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — {bannerSecondaryPrice} ₪ לחודש</p>
                         <img
                             src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/233117613_image.png"
                             alt="באנר משני"
@@ -40,21 +37,27 @@ const BannerExplainDialog = ({ open, onClose }) => {
 
 export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled = false, freeWithoutEmails = false, lockedToPremium = false }) {
     const [monthlyPrice, setMonthlyPrice] = useState(29);
+    const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
+    const [bannerSecondaryPrice, setBannerSecondaryPrice] = useState(285);
     const [showBannerDialog, setShowBannerDialog] = useState(false);
 
     useEffect(() => {
-        base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' })
-            .then(settings => {
-                if (settings?.[0]?.value) setMonthlyPrice(parseInt(settings[0].value));
-            })
-            .catch(() => {});
+        Promise.all([
+            base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' }).catch(() => []),
+            base44.entities.SystemSetting.filter({ key: 'banner_primary_price' }).catch(() => []),
+            base44.entities.SystemSetting.filter({ key: 'banner_secondary_price' }).catch(() => []),
+        ]).then(([premiumSettings, primarySettings, secondarySettings]) => {
+            if (premiumSettings?.[0]?.value) setMonthlyPrice(parseInt(premiumSettings[0].value));
+            if (primarySettings?.[0]?.value) setBannerPrimaryPrice(parseInt(primarySettings[0].value));
+            if (secondarySettings?.[0]?.value) setBannerSecondaryPrice(parseInt(secondarySettings[0].value));
+        });
     }, []);
 
     const yearlyPrice = Math.round(monthlyPrice * 12 * 0.83);
 
     return (
         <div className="py-6" dir="rtl">
-        <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} />
+        <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} bannerPrimaryPrice={bannerPrimaryPrice} bannerSecondaryPrice={bannerSecondaryPrice} />
             <div className="mb-4">
                 <Button variant="ghost" onClick={onBack} className="text-slate-400 hover:text-slate-600 text-sm">
                     <ArrowRight className="w-4 h-4 ml-1" />
@@ -237,11 +240,11 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         <div className="space-y-1.5">
                             <div className={`flex items-center justify-between text-sm rounded-lg px-2 py-1.5 ${paymentEnabled ? 'text-purple-800 bg-white border border-purple-100' : 'text-slate-400 bg-white border border-slate-100'}`}>
                                 <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-purple-400" />באנר ראשי</span>
-                                <span className="font-bold text-purple-700">{BANNER_PRIMARY_PRICE} ₪</span>
+                                <span className="font-bold text-purple-700">{bannerPrimaryPrice} ₪</span>
                             </div>
                             <div className={`flex items-center justify-between text-sm rounded-lg px-2 py-1.5 ${paymentEnabled ? 'text-purple-800 bg-white border border-purple-100' : 'text-slate-400 bg-white border border-slate-100'}`}>
                                 <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-purple-400" />באנר משני</span>
-                                <span className="font-bold text-purple-700">{BANNER_SECONDARY_PRICE} ₪</span>
+                                <span className="font-bold text-purple-700">{bannerSecondaryPrice} ₪</span>
                             </div>
                             <p className={`text-[10px] mt-1 ${paymentEnabled ? 'text-purple-600' : 'text-slate-400'}`}>⚠️ הפרסום בבאנר הוא לחודש אחד בלבד</p>
                         </div>

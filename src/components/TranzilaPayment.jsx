@@ -4,13 +4,7 @@ import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, HelpCircle, X as X
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 
-const BANNER_OPTIONS = [
-    { value: 'none', label: 'ללא באנר', price: 0 },
-    { value: 'primary', label: 'באנר ראשי', price: 425 },
-    { value: 'secondary', label: 'באנר משני', price: 285 },
-];
-
-const BannerExplainDialog = ({ open, onClose }) => {
+const BannerExplainDialog = ({ open, onClose, bannerPrimaryPrice = 425, bannerSecondaryPrice = 285 }) => {
     if (!open) return null;
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
@@ -21,11 +15,11 @@ const BannerExplainDialog = ({ open, onClose }) => {
                 </div>
                 <div className="p-4 space-y-5">
                     <div>
-                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — 425 ₪ לחודש</p>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר ראשי — {bannerPrimaryPrice} ₪ לחודש</p>
                         <img src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/4dbac9417_image.png" alt="באנר ראשי" className="w-full rounded-xl border border-slate-200 shadow" />
                     </div>
                     <div>
-                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — 285 ₪ לחודש</p>
+                        <p className="font-bold text-purple-800 mb-2">📌 באנר משני — {bannerSecondaryPrice} ₪ לחודש</p>
                         <img src="https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/233117613_image.png" alt="באנר משני" className="w-full rounded-xl border border-slate-200 shadow" />
                     </div>
                 </div>
@@ -53,7 +47,14 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
     const [selectedPlan, setSelectedPlan] = useState(buildPlans(29)[3]);
-    const [selectedBanner, setSelectedBanner] = useState(BANNER_OPTIONS[0]);
+    const [bannerOptions, setBannerOptions] = useState([
+        { value: 'none', label: 'ללא באנר', price: 0 },
+        { value: 'primary', label: 'באנר ראשי', price: 425 },
+        { value: 'secondary', label: 'באנר משני', price: 285 },
+    ]);
+    const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
+    const [bannerSecondaryPrice, setBannerSecondaryPrice] = useState(285);
+    const [selectedBanner, setSelectedBanner] = useState({ value: 'none', label: 'ללא באנר', price: 0 });
     const [showBannerDialog, setShowBannerDialog] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingPrice, setIsLoadingPrice] = useState(true);
@@ -99,23 +100,39 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
         return () => clearInterval(pollingRef.current);
     }, [handshakeData, paymentSuccess, business?.id]);
 
-    // טוען מחיר דינמי מהמערכת
+    // טוען מחירים דינמיים מהמערכת
     useEffect(() => {
-        const loadPrice = async () => {
+        const loadPrices = async () => {
             try {
-                const settings = await base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' });
-                const price = settings?.[0]?.value ? parseInt(settings[0].value) : 29;
+                const [premiumSettings, primarySettings, secondarySettings] = await Promise.all([
+                    base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' }).catch(() => []),
+                    base44.entities.SystemSetting.filter({ key: 'banner_primary_price' }).catch(() => []),
+                    base44.entities.SystemSetting.filter({ key: 'banner_secondary_price' }).catch(() => []),
+                ]);
+                const price = premiumSettings?.[0]?.value ? parseInt(premiumSettings[0].value) : 29;
                 const newPlans = buildPlans(price);
                 setMonthlyPrice(price);
                 setPlans(newPlans);
                 setSelectedPlan(newPlans[3]);
+
+                const primary = primarySettings?.[0]?.value ? parseInt(primarySettings[0].value) : 425;
+                const secondary = secondarySettings?.[0]?.value ? parseInt(secondarySettings[0].value) : 285;
+                setBannerPrimaryPrice(primary);
+                setBannerSecondaryPrice(secondary);
+                const newBannerOptions = [
+                    { value: 'none', label: 'ללא באנר', price: 0 },
+                    { value: 'primary', label: 'באנר ראשי', price: primary },
+                    { value: 'secondary', label: 'באנר משני', price: secondary },
+                ];
+                setBannerOptions(newBannerOptions);
+                setSelectedBanner(newBannerOptions[0]);
             } catch (e) {
-                console.error('Failed to load price:', e);
+                console.error('Failed to load prices:', e);
             } finally {
                 setIsLoadingPrice(false);
             }
         };
-        loadPrice();
+        loadPrices();
     }, []);
 
     // האזנה לאירועי תשלום מ-iframe של טרנזילה
@@ -236,7 +253,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
     return (
         <div className="space-y-6" dir="rtl">
-            <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} />
+            <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} bannerPrimaryPrice={bannerPrimaryPrice} bannerSecondaryPrice={bannerSecondaryPrice} />
             <div>
                 <h3 className="text-lg font-bold text-slate-900 mb-4">בחר תקופת פרסום:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -274,7 +291,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {BANNER_OPTIONS.map(banner => (
+                    {bannerOptions.map(banner => (
                         <button
                             key={banner.value}
                             onClick={() => handleBannerChange(banner)}
