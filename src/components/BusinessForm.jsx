@@ -60,6 +60,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     // Load draft from localStorage if exists
     const loadDraft = () => {
         if (business) return null; // Don't load draft when editing existing business
+        if (isAdmin) return null; // Don't load draft for admin forms
         const saved = localStorage.getItem('businessFormDraft');
         return saved ? JSON.parse(saved) : null;
     };
@@ -277,10 +278,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     // Auto-save draft on every change
     useEffect(() => {
         if (business) return; // Don't auto-save when editing existing business
+        if (isAdmin) return; // Don't auto-save for admin forms
         
         localStorage.setItem('businessFormDraft', JSON.stringify(formData));
         setLastSaved(new Date());
-    }, [formData, business]);
+    }, [formData, business, isAdmin]);
 
     useEffect(() => {
         const fetchData = async () => {

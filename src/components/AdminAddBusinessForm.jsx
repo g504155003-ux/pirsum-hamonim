@@ -12,6 +12,14 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
     const [businessOwnerEmail, setBusinessOwnerEmail] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [formKey, setFormKey] = useState(0);
+
+    const handleClearForm = () => {
+        localStorage.removeItem('businessFormDraft');
+        setBusinessOwnerEmail('');
+        setError('');
+        setFormKey(prev => prev + 1);
+    };
 
     // נקרא מתוך BusinessForm כאשר המנהל לוחץ "צור עסק"
     const handleBusinessFormSave = async (businessData) => {
@@ -134,8 +142,20 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 </div>
             )}
 
+            {/* כפתור ניקוי טופס */}
+            <div className="flex justify-end">
+                <button
+                    type="button"
+                    onClick={handleClearForm}
+                    className="text-sm text-slate-500 hover:text-red-600 underline underline-offset-2 transition-colors"
+                >
+                    🗑️ נקה את כל הטופס
+                </button>
+            </div>
+
             {/* טופס העסק המלא - זהה לחלוטין לטופס של בעל העסק */}
             <BusinessForm
+                key={formKey}
                 onSave={handleBusinessFormSave}
                 onCancel={onCancel}
                 submitButtonText={isLoading ? 'יוצר עסק...' : 'צור עסק'}
