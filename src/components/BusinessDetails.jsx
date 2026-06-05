@@ -710,17 +710,26 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     {/* Side Images or Map */}
                     <div className="hidden md:grid grid-rows-1 h-full md:col-span-2">
                          {galleryImages.length > 1 ? (
-                             <div className="grid grid-cols-2 grid-rows-2 gap-2 h-full">
-                                {galleryImages.slice(1, 5).map((img, i) => (
-                                    <div key={i} className="min-h-0 bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" onClick={() => openGallery(i + 1)}>
-                                        <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
-                                        {i === 3 && galleryImages.length > 5 && (
-                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
-                                                +{galleryImages.length - 5}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
+                             <div className="flex flex-col gap-2 h-full">
+                                 <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
+                                     {galleryImages.slice(1, 3).map((img, i) => (
+                                         <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center h-full" onClick={() => openGallery(i + 1)}>
+                                             <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                                         </div>
+                                     ))}
+                                 </div>
+                                 <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
+                                     {galleryImages.slice(3, 5).map((img, i) => (
+                                         <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center h-full" onClick={() => openGallery(i + 3)}>
+                                             <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                                             {i === 1 && galleryImages.length > 5 && (
+                                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
+                                                     +{galleryImages.length - 5}
+                                                 </div>
+                                             )}
+                                         </div>
+                                     ))}
+                                 </div>
                              </div>
                          ) : (
                              <div className="bg-slate-50 h-full rounded-2xl overflow-hidden col-span-2 row-span-2">
