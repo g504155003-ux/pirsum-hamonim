@@ -75,7 +75,21 @@ export default function AdminPendingRecommendations() {
     }
 
     if (pendingRecommendations.length === 0) {
-        return null;
+        return (
+            <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                <CardHeader className="bg-orange-50 border-b border-orange-100 pb-4">
+                    <CardTitle className="flex items-center gap-3 text-orange-900">
+                        <div className="bg-white p-2 rounded-lg border border-orange-100 shadow-sm">
+                            <Star className="w-5 h-5 text-orange-500 fill-orange-500" />
+                        </div>
+                        המלצות ממתינות לאישור מנהל
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="py-8 text-center text-slate-400 text-sm">
+                    אין המלצות ממתינות לאישור
+                </CardContent>
+            </Card>
+        );
     }
 
     return (

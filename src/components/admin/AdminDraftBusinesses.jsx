@@ -8,7 +8,23 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSendMessage }) {
-    if (!draftBusinesses || draftBusinesses.length === 0) return null;
+    if (!draftBusinesses || draftBusinesses.length === 0) {
+        return (
+            <div id="draft-businesses">
+                <Card className="border-0 shadow-sm bg-white overflow-hidden rounded-3xl" style={{ borderRight: '4px solid #f59e0b' }}>
+                    <CardHeader className="border-b border-amber-100 pb-4 bg-amber-50/60">
+                        <CardTitle className="flex items-center gap-3 text-amber-900 text-xl font-bold">
+                            <div className="w-1 h-8 bg-amber-400 rounded-full"></div>
+                            🖊️ טיוטות פעילות
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="py-8 text-center text-slate-400 text-sm">
+                        אין טיוטות פעילות כרגע
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
 
     return (
         <div id="draft-businesses">

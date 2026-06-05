@@ -122,6 +122,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         reason: ''
     });
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
+    const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
     const [draftNotificationSent, setDraftNotificationSent] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
     const [aiMessages, setAiMessages] = useState({}); // { [field]: { type: 'error'|'success', text: string } }
