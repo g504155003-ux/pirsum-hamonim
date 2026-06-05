@@ -31,6 +31,7 @@ import AdminNotificationRecipients from '@/components/admin/AdminNotificationRec
 import AdminNewsletterManager from '@/components/admin/AdminNewsletterManager';
 import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import AdminQuickActions from '@/components/admin/AdminQuickActions';
+import AdminDraftBusinesses from '@/components/admin/AdminDraftBusinesses';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -747,6 +748,7 @@ export default function AdminPage() {
     const [pendingBusinesses, setPendingBusinesses] = useState([]);
     const [activeBusinesses, setActiveBusinesses] = useState([]);
     const [businessesWithPendingChanges, setBusinessesWithPendingChanges] = useState([]);
+    const [draftBusinesses, setDraftBusinesses] = useState([]);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [messagingBusiness, setMessagingBusiness] = useState(null);
     const [isSendingWarnings, setIsSendingWarnings] = useState(false);
@@ -826,9 +828,10 @@ export default function AdminPage() {
             });
             
             setBusinesses(enrichedBusinesses);
-            setPendingBusinesses(enrichedBusinesses.filter(b => !b.is_active));
+            setPendingBusinesses(enrichedBusinesses.filter(b => !b.is_active && !b.is_draft));
             setActiveBusinesses(enrichedBusinesses.filter(b => b.is_active && !b.has_pending_changes));
             setBusinessesWithPendingChanges(enrichedBusinesses.filter(b => b.is_active && b.has_pending_changes));
+            setDraftBusinesses(enrichedBusinesses.filter(b => b.is_draft === true));
         } catch (error) {
             console.error("Failed to load businesses:", error);
         }
@@ -1588,6 +1591,7 @@ export default function AdminPage() {
                         contactMessages: pendingContactMessages,
                         pendingRecommendations: pendingRecommendations,
                         pendingBusinesses: pendingBusinesses.length,
+                        draftBusinesses: draftBusinesses.length,
                         pendingChanges: businessesWithPendingChanges.length,
                         requiredAlerts: activeBusinesses.filter(b => {
                             const days = getBusinessDaysRemaining(b);
@@ -1836,6 +1840,11 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-8">
+                <AdminDraftBusinesses
+                    draftBusinesses={draftBusinesses}
+                    onDelete={handleDelete}
+                    onSendMessage={setMessagingBusiness}
+                />
                 <div id="pending-businesses">
                     <AdminBusinessList 
                         title="עסקים ממתינים לאישור"

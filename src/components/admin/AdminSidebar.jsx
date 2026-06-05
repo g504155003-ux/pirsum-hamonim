@@ -28,6 +28,7 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'boost-businesses', label: 'קידום עסקים בבית', icon: Trophy },
         { id: 'restricted-dates', label: 'ימי איסור שליחה', icon: CalendarOff },
         { id: 'required-alerts', label: 'התראות נדרשות', icon: AlertCircle, countKey: 'requiredAlerts' },
+        { id: 'draft-businesses', label: '🖊️ טיוטות פעילות', icon: Edit, countKey: 'draftBusinesses' },
         { id: 'pending-businesses', label: 'עסקים ממתינים', icon: Clock, countKey: 'pendingBusinesses' },
         { id: 'pending-changes', label: 'שינויים ממתינים', icon: Edit, countKey: 'pendingChanges' },
         { id: 'active-businesses', label: 'עסקים פעילים', icon: CheckCircle },

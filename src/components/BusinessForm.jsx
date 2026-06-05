@@ -122,11 +122,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         reason: ''
     });
     const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
-    const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
+    const [draftNotificationSent, setDraftNotificationSent] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
     const [aiMessages, setAiMessages] = useState({}); // { [field]: { type: 'error'|'success', text: string } }
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
+    const [draftBusinessId, setDraftBusinessId] = useState(null);
     const [lightboxUrl, setLightboxUrl] = useState(null);
     const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
 
@@ -691,6 +692,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     const progress = calculateProgress();
     
+    const handleNameBlur = async (name) => {
+        if (business || isAdmin || draftNotificationSent || !name || name.trim().length < 2) return;
+        setDraftNotificationSent(true);
+        try {
+            let userEmail = 'לא ידוע';
+            try { const u = await base44.auth.me(); userEmail = u?.email || 'לא ידוע'; } catch (_) {}
+            await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => {});
+            const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
+            const admins = await getAdminNotificationEmails();
+            const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p><p style="color:#64748b;font-size:13px;">ניתן לעקוב בלוח הניהול תחת "טיוטות פעילות".</p></div>`;
+            for (const a of admins) { await base44.integrations.Core.SendEmail({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, body, from_name: 'מערכת פרסום המונים' }).catch(() => {}); }
+        } catch (_) {}
+    };
+
     const handleHelpRequestSubmit = async (e) => {
         e.preventDefault();
 
@@ -1080,7 +1095,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
                                             <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" dir="rtl" />
+                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
