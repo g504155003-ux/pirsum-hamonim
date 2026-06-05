@@ -15,7 +15,7 @@ function Badge({ count }) {
     );
 }
 
-export default function AdminSidebar({ counts = {} }) {
+export default function AdminSidebar({ counts = {}, onItemClick, activeSectionProp }) {
     const [activeSection, setActiveSection] = useState('');
 
     const menuItems = [
@@ -44,13 +44,18 @@ export default function AdminSidebar({ counts = {} }) {
     ];
 
     const scrollToSection = (id) => {
-        const element = document.getElementById(id);
-        if (element) {
-            const offset = 100;
-            const elementPosition = element.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - offset;
-            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+        if (onItemClick) {
+            onItemClick(id);
             setActiveSection(id);
+        } else {
+            const element = document.getElementById(id);
+            if (element) {
+                const offset = 100;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - offset;
+                window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+                setActiveSection(id);
+            }
         }
     };
 
