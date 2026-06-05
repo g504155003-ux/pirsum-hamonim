@@ -329,11 +329,11 @@ export default function Dashboard() {
                                         <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
                                     </div>
                                     <p className="text-slate-300 text-sm">
-                                        <span className="text-amber-300 font-bold">200 העסקים הראשונים - 2 חודשים חינם!</span>
+                                        <span className="text-amber-300 font-bold">3 חודשים חינם!</span>
                                         <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
                                     </p>
                                     <p className="text-emerald-400 text-sm font-semibold mt-1">
-                                        ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 558 ₪ לשנה
+                                        ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 276 ₪ לשנה
                                     </p>
                                 </div>
                             </div>
