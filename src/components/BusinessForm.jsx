@@ -509,14 +509,6 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             return;
         }
         
-        const maxSizeInMB = 15;
-        const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-        if (file.size > maxSizeInBytes) {
-            setError(`גודל הקובץ חורג מ-${maxSizeInMB} MB. אנא דחוס את הקובץ או בחר קובץ קטן יותר.`);
-            e.target.value = '';
-            return;
-        }
-        
         if ((formData.pdf_files || []).length >= 3) {
             setError('ניתן להעלות עד 3 קבצי PDF');
             return;
@@ -1487,7 +1479,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
-                                    <CardDescription className="text-right" dir="rtl">עד 3 קבצים, מקסימום 15MB לקובץ</CardDescription>
+                                    <CardDescription className="text-right" dir="rtl">עד 3 קבצים</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     <div
