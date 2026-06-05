@@ -17,8 +17,8 @@ function Badge({ count }) {
 
 export default function AdminSidebar({ counts = {}, activeSection = 'system-settings', onSectionChange }) {
 
-    // סקשנים שתמיד גלויים — לחיצה עליהם גוללת בלבד
-    const alwaysVisible = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
+    // סקשנים של עסקים — מוצגים יחד
+    const businessSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
 
     const menuItems = [
         { id: 'system-settings', label: 'הגדרות מערכת', icon: Settings },
@@ -55,7 +55,9 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
             <nav className="space-y-1">
                 {menuItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = alwaysVisible.has(item.id) ? false : activeSection === item.id;
+                    const isActive = businessSections.has(item.id)
+                        ? businessSections.has(activeSection)  // כל ה-5 דולקים כשאחד מהם פעיל
+                        : activeSection === item.id;
                     const count = item.countKey ? (counts[item.countKey] || 0) : 0;
                     return (
                         <button

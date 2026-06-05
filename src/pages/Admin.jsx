@@ -771,8 +771,9 @@ export default function AdminPage() {
     const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
     const [activeSection, setActiveSection] = useState('system-settings');
 
-    // סקשנים שתמיד גלויים (גלילה בלבד)
-    const alwaysVisibleSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
+    // סקשנים של עסקים — כולם נטענים יחד, לחיצה גוללת לנכון
+    const businessSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
+    const showBusinessPanels = businessSections.has(activeSection);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -1605,12 +1606,18 @@ export default function AdminPage() {
                         }}
                         activeSection={activeSection}
                         onSectionChange={(id) => {
-                            if (alwaysVisibleSections.has(id)) {
-                                // גלילה לסקשן תמיד-גלוי
-                                const el = document.getElementById(id);
-                                if (el) {
-                                    const offset = 100;
-                                    window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - offset, behavior: 'smooth' });
+                            if (businessSections.has(id)) {
+                                if (showBusinessPanels) {
+                                    // כבר מציג עסקים — רק גלול לנכון
+                                    const el = document.getElementById(id);
+                                    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 100, behavior: 'smooth' });
+                                } else {
+                                    // החלף view ואז גלול
+                                    setActiveSection(id);
+                                    setTimeout(() => {
+                                        const el = document.getElementById(id);
+                                        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 100, behavior: 'smooth' });
+                                    }, 50);
                                 }
                             } else {
                                 setActiveSection(id);
@@ -1623,138 +1630,6 @@ export default function AdminPage() {
 
             {activeSection === 'system-settings' && <div id="system-settings" className="mb-8">
                 <AdminSystemSettings />
-                {false && <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
-                    <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
-                        <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-                            <div className="bg-slate-100 p-2 rounded-lg"><Shield className="w-5 h-5 text-slate-600" /></div>
-                            הגדרות מערכת
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-8">
-                        <div className="space-y-4 max-w-xl">
-                            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                <div>
-                                    <h3 className="font-bold text-slate-900">אפשר הוספת עסק ע"י נציג AI</h3>
-                                    <p className="text-sm text-slate-500">כאשר כבוי, האפשרות תוסר מלוח הבקרה ותישאר רק הוספה ידנית.</p>
-                                </div>
-                                <Switch checked={aiOnboardingEnabled} onCheckedChange={handleToggleAiOnboarding} />
-                            </div>
-                            <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl border border-purple-200">
-                                <div>
-                                    <h3 className="font-bold text-purple-900 flex items-center gap-2">
-                                        💳 הפעל מסלול פרסום בתשלום
-                                    </h3>
-                                    <p className="text-sm text-purple-700">כאשר מופעל, יופיע מסלול פרמיום לצד המסלול הקהילתי בשלב הרישום.</p>
-                                    <p className="text-xs text-purple-500 mt-1">מסלול זה אינו דורש שליחת מיילים — תשלום מחליף את הדרישה.</p>
-                                </div>
-                                <Switch 
-                                    checked={paymentPlanEnabled} 
-                                    onCheckedChange={handleTogglePaymentPlan}
-                                    className="data-[state=checked]:bg-purple-600"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-between p-4 bg-emerald-50 rounded-xl border-2 border-emerald-300">
-                                <div className="flex-1">
-                                    <h3 className="font-bold text-emerald-900 flex items-center gap-2">
-                                        🎁 פרסום חינמי ללא שליחת מיילים
-                                    </h3>
-                                    <p className="text-sm text-emerald-700 mt-1">כאשר מופעל, מסלול הפרסום החינמי בשלב 2 של הרישום יוצע <strong>ללא דרישת 7 מיילים</strong> - העסקים יקבלו 3 חודשי פרסום במתנה לאחר אישור המנהל.</p>
-                                    <ul className="text-xs text-emerald-600 mt-2 space-y-0.5 list-disc pr-4">
-                                        <li>כל העסקים יוצגו בעמוד הבית (ללא תנאי 7 מיילים)</li>
-                                        <li>בעת אישור המנהל, העסק יסומן אוטומטית כאילו נשלחו 7 מיילים</li>
-                                        <li>התראות יסתמכו על תקופת 3 חודשים / מנוי בתשלום</li>
-                                        <li>שליחת מיילים תישאר זמינה ותמשיך להשפיע על הדירוג</li>
-                                    </ul>
-                                </div>
-                                <Switch
-                                    checked={freeWithoutEmailsEnabled}
-                                    onCheckedChange={handleToggleFreeWithoutEmails}
-                                    className="data-[state=checked]:bg-emerald-600"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-between p-4 bg-amber-50 rounded-xl border border-amber-200">
-                                <div>
-                                    <h3 className="font-bold text-amber-900 flex items-center gap-2">
-                                        🙈 הסתר מספרי עסקים בעמוד הבית
-                                    </h3>
-                                    <p className="text-sm text-amber-700">כאשר מופעל, יוסתרו הריבועים "עסקים פעילים" (סטטיסטיקה) ו"כבר X+ עסקים הצטרפו" מעמוד הבית.</p>
-                                    <p className="text-xs text-amber-500 mt-1">שימושי כשמספר העסקים עדיין קטן ולא רוצים להציג אותו.</p>
-                                </div>
-                                <Switch
-                                    checked={hideBusinessCounts}
-                                    onCheckedChange={handleToggleHideBusinessCounts}
-                                    className="data-[state=checked]:bg-amber-600"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-between p-4 bg-[#25D366]/10 rounded-xl border-2 border-[#25D366]/30">
-                                <div>
-                                    <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                                        💬 הצג כפתור צף לוואטסאפ בכל האתר
-                                    </h3>
-                                    <p className="text-sm text-slate-700">כאשר מופעל, יוצג כפתור וואטסאפ צף ירוק בפינה הימנית-תחתונה של כל עמודי האתר (מלבד עמוד "צור קשר" שבו ממילא קיים כפתור ייעודי).</p>
-                                    <p className="text-xs text-slate-500 mt-1">המספר: 053-522-0700</p>
-                                </div>
-                                <Switch
-                                    checked={whatsappFloatingEnabled}
-                                    onCheckedChange={handleToggleWhatsappFloating}
-                                    className="data-[state=checked]:bg-[#25D366]"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-200">
-                                <div>
-                                    <h3 className="font-bold text-blue-900 flex items-center gap-2">
-                                        📧 שלח מיילים פרסומיים דרך Gmail של בעל העסק
-                                    </h3>
-                                    <p className="text-sm text-blue-700">כאשר מופעל, מיילים פרסומיים ובקשות המלצה יישלחו דרך חשבון Gmail האישי של כל בעל עסק (נדרש חיבור Gmail בלוח הבקרה שלו).</p>
-                                    <p className="text-xs text-blue-500 mt-1">⚠️ אם בעל עסק לא חיבר Gmail — המייל לא יישלח.</p>
-                                </div>
-                                <Switch
-                                    checked={useGmailForPromotion}
-                                    onCheckedChange={handleToggleGmailForPromotion}
-                                    className="data-[state=checked]:bg-blue-600"
-                                />
-                            </div>
-
-                            {/* הגדרת מחיר פרמיום */}
-                            <div className="p-4 bg-purple-50 rounded-xl border border-purple-200">
-                                <h3 className="font-bold text-purple-900 flex items-center gap-2 mb-3">
-                                    <DollarSign className="w-4 h-4" />
-                                    מחיר מסלול פרמיום (לחודש)
-                                </h3>
-                                <p className="text-xs text-purple-600 mb-3">המחיר לחודש אחד. מחירי 3/6/12 חודשים יחושבו אוטומטית עם הנחות.</p>
-                                <div className="flex items-center gap-3">
-                                    <div className="flex items-center gap-2 flex-1 max-w-xs">
-                                        <Input
-                                            type="number"
-                                            min="1"
-                                            value={premiumMonthlyPrice}
-                                            onChange={e => setPremiumMonthlyPrice(Math.max(1, parseInt(e.target.value) || 29))}
-                                            className="w-24 text-center font-bold text-lg"
-                                        />
-                                        <span className="text-purple-700 font-semibold">₪/חודש</span>
-                                    </div>
-                                    <div className="text-xs text-slate-500 flex-1">
-                                        <div>3 חודשים: <strong>{Math.round(premiumMonthlyPrice * 3 * 0.95)} ₪</strong> (5% הנחה)</div>
-                                        <div>6 חודשים: <strong>{Math.round(premiumMonthlyPrice * 6 * 0.88)} ₪</strong> (12% הנחה)</div>
-                                        <div>שנה: <strong>{Math.round(premiumMonthlyPrice * 12 * 0.83)} ₪</strong> (17% הנחה)</div>
-                                    </div>
-                                    <Button
-                                        onClick={handleSavePremiumPrice}
-                                        disabled={isSavingPrice}
-                                        className="bg-purple-600 hover:bg-purple-700 text-white"
-                                        size="sm"
-                                    >
-                                        {isSavingPrice ? <Loader2 className="w-4 h-4 animate-spin" /> : 'שמור'}
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>}
             </div>}
 
             {activeSection === 'quick-actions' && <div id="quick-actions">
@@ -1779,7 +1654,7 @@ export default function AdminPage() {
             {activeSection === 'bulk-category-pages' && <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>}
             {activeSection === 'bulk-business-seo-pages' && <div id="bulk-business-seo-pages"><BulkCreateBusinessSeoPages /></div>}
             
-            <div id="required-alerts">
+            {showBusinessPanels && <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                 <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
                     <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
@@ -1857,9 +1732,9 @@ export default function AdminPage() {
                     })()}
                 </CardContent>
             </Card>
-            </div>
+            </div>}
 
-            <div className="space-y-8">
+            {showBusinessPanels && <div className="space-y-8">
                 <div id="draft-businesses">
                 <AdminDraftBusinesses
                     draftBusinesses={draftBusinesses}
@@ -1923,9 +1798,10 @@ export default function AdminPage() {
                     />
                 </div>
 
-                {activeSection === 'menu-config' && <div id="menu-config"><AdminMenuConfig /></div>}
-                {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
-            </div>
+            </div>}
+
+            {activeSection === 'menu-config' && <div id="menu-config"><AdminMenuConfig /></div>}
+            {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
             </div>
             </div>
             
