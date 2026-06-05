@@ -32,7 +32,6 @@ import AdminNewsletterManager from '@/components/admin/AdminNewsletterManager';
 import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import AdminQuickActions from '@/components/admin/AdminQuickActions';
 import AdminDraftBusinesses from '@/components/admin/AdminDraftBusinesses';
-import { useAdminSections, AdminSection } from '@/components/admin/AdminSectionVisibility';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1547,8 +1546,6 @@ export default function AdminPage() {
         }
     };
 
-    const { activeSection, handleSidebarClick, isSectionVisible } = useAdminSections();
-
     if (isLoading) {
         return <div className="flex justify-center items-center h-screen"><LoadingSpinner size="lg" /></div>;
     }
@@ -1590,20 +1587,17 @@ export default function AdminPage() {
 
             <div className="container mx-auto px-4 pb-20">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
-                    <AdminSidebar
-                        onItemClick={handleSidebarClick}
-                        activeSectionProp={activeSection}
-                        counts={{
-                            contactMessages: pendingContactMessages,
-                            pendingRecommendations: pendingRecommendations,
-                            pendingBusinesses: pendingBusinesses.length,
-                            draftBusinesses: draftBusinesses.length,
-                            pendingChanges: businessesWithPendingChanges.length,
-                            requiredAlerts: activeBusinesses.filter(b => {
-                                const days = getBusinessDaysRemaining(b);
-                                return days !== null && days <= 3;
-                            }).length,
-                        }} />
+                    <AdminSidebar counts={{
+                        contactMessages: pendingContactMessages,
+                        pendingRecommendations: pendingRecommendations,
+                        pendingBusinesses: pendingBusinesses.length,
+                        draftBusinesses: draftBusinesses.length,
+                        pendingChanges: businessesWithPendingChanges.length,
+                        requiredAlerts: activeBusinesses.filter(b => {
+                            const days = getBusinessDaysRemaining(b);
+                            return days !== null && days <= 3;
+                        }).length,
+                    }} />
                     
                     <div className="flex-1 min-w-0 space-y-12">
 
@@ -1751,19 +1745,19 @@ export default function AdminPage() {
                 />
             </div>
 
-            <AdminSection id="notification-recipients" visible={isSectionVisible('notification-recipients')}><AdminNotificationRecipients /></AdminSection>
-            <AdminSection id="update-sender" visible={isSectionVisible('update-sender')}><AdminUpdateSender /></AdminSection>
-            <AdminSection id="invite-sender" visible={isSectionVisible('invite-sender')}><AdminInviteSender /></AdminSection>
-            <AdminSection id="designer-invites" visible={isSectionVisible('designer-invites')}><AdminDesignerInviteSender /></AdminSection>
-            <AdminSection id="contact-messages" visible={isSectionVisible('contact-messages')}><AdminContactMessages /></AdminSection>
-            <AdminSection id="pending-recommendations" visible={isSectionVisible('pending-recommendations')}><AdminPendingRecommendations /></AdminSection>
-            <AdminSection id="newsletter-manager" visible={isSectionVisible('newsletter-manager')}><AdminNewsletterManager /></AdminSection>
-            <AdminSection id="featured-banners" visible={isSectionVisible('featured-banners')}><AdminFeaturedBanners /></AdminSection>
-            <AdminSection id="boost-businesses" visible={isSectionVisible('boost-businesses')}><AdminBoostBusinesses /></AdminSection>
-            <AdminSection id="hero-carousel" visible={isSectionVisible('hero-carousel')}><AdminHeroCarousel /></AdminSection>
-            <AdminSection id="restricted-dates" visible={isSectionVisible('restricted-dates')}><AdminRestrictedDates /></AdminSection>
-            <AdminSection id="bulk-category-pages" visible={isSectionVisible('bulk-category-pages')}><BulkCreateCategoryPages /></AdminSection>
-            <AdminSection id="bulk-business-seo-pages" visible={isSectionVisible('bulk-business-seo-pages')}><BulkCreateBusinessSeoPages /></AdminSection>
+            <div id="admin-notification-recipients"><AdminNotificationRecipients /></div>
+            <div id="update-sender"><AdminUpdateSender /></div>
+            <div id="invite-sender"><AdminInviteSender /></div>
+            <div id="designer-invites"><AdminDesignerInviteSender /></div>
+            <div id="contact-messages"><AdminContactMessages /></div>
+            <div id="pending-recommendations"><AdminPendingRecommendations /></div>
+            <div id="newsletter-manager"><AdminNewsletterManager /></div>
+            <div id="featured-banners"><AdminFeaturedBanners /></div>
+            <div id="boost-businesses"><AdminBoostBusinesses /></div>
+            <div id="hero-carousel"><AdminHeroCarousel /></div>
+            <div id="restricted-dates"><AdminRestrictedDates /></div>
+            <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
+            <div id="bulk-business-seo-pages"><BulkCreateBusinessSeoPages /></div>
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
