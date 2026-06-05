@@ -1429,8 +1429,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    <div
-                                        className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`}
+                                   {isUploading && (
+                                       <div className="flex flex-col items-center justify-center gap-3 bg-teal-50 border-2 border-teal-300 rounded-xl p-6 mb-4 text-center">
+                                           <Loader2 className="w-10 h-10 text-teal-600 animate-spin" />
+                                           <p className="text-teal-800 font-bold text-base">מעלה את התמונה לשרת...</p>
+                                           <p className="text-teal-600 text-sm">זה עשוי לקחת מספר שניות — נא להמתין ולא לסגור את הדף</p>
+                                       </div>
+                                   )}
+                                   <div
+                                       className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`}
                                         onDragOver={(e) => { e.preventDefault(); setDragOverImages(true); }}
                                         onDragEnter={(e) => { e.preventDefault(); setDragOverImages(true); }}
                                         onDragLeave={() => setDragOverImages(false)}
@@ -1529,10 +1536,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     {(formData.pdf_files || []).length < 3 && (
                                         <div className="flex justify-center">
+                                            {isUploading ? (
+                                                <div className="flex flex-col items-center gap-2 bg-blue-50 border-2 border-blue-300 rounded-xl px-6 py-4 text-center">
+                                                    <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                                                    <p className="text-blue-800 font-bold text-sm">מעלה את הקובץ לשרת...</p>
+                                                    <p className="text-blue-600 text-xs">נא להמתין ולא לסגור את הדף</p>
+                                                </div>
+                                            ) : (
                                             <Label className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
                                                 <Upload className="w-4 h-4 ml-2" /> העלה PDF
                                                 <Input type="file" accept="application/pdf" className="hidden" onChange={handlePdfUpload} disabled={isUploading} />
                                             </Label>
+                                            )}
                                         </div>
                                     )}
                                 </CardContent>
@@ -1637,7 +1652,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     }
                                                 }}
                                             />
-                                            <div
+                                            {isTempImageUploading ? (
+                                                <div className="aspect-video flex flex-col items-center justify-center gap-3 bg-orange-50 border-2 border-orange-300 rounded-xl text-center">
+                                                    <Loader2 className="w-10 h-10 text-orange-500 animate-spin" />
+                                                    <p className="text-orange-800 font-bold text-base">מעלה את הקובץ לשרת...</p>
+                                                    <p className="text-orange-600 text-sm">זה עשוי לקחת מספר שניות — נא להמתין ולא לסגור את הדף</p>
+                                                </div>
+                                            ) : (
+                                             <div
                                                 className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`}
                                                 onClick={() => document.getElementById('temp-image-file-input').click()}
                                                 onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(true); }}
@@ -1654,12 +1676,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     }
                                                 }}
                                             >
-                                                <Upload className="w-8 h-8 text-orange-500 mb-2" />
-                                                <span className="text-sm text-orange-700 font-medium">
-                                                    {isTempImageUploading ? 'מעלה...' : 'הוסף תמונה/מסמך זמני למבצע'}
-                                                </span>
-                                                <span className="text-xs text-slate-500 mt-1">העלה קובץ תמונה או מסמך</span>
-                                            </div>
+                                                 <Upload className="w-8 h-8 text-orange-500 mb-2" />
+                                                 <span className="text-sm text-orange-700 font-medium">הוסף תמונה/מסמך זמני למבצע</span>
+                                                 <span className="text-xs text-slate-500 mt-1">העלה קובץ תמונה או מסמך</span>
+                                             </div>
+                                            )}
                                         </>
                                     )}
                                 </CardContent>
