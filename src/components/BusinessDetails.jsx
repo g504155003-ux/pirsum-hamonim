@@ -719,16 +719,21 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                      ))}
                                  </div>
                                  <div className="grid grid-cols-2 gap-2" style={{height: '196px'}}>
-                                     {galleryImages.slice(3, 5).map((img, i) => (
-                                         <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" style={{height: '196px'}} onClick={() => openGallery(i + 3)}>
-                                             <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
-                                             {i === 1 && galleryImages.length > 5 && (
-                                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
-                                                     +{galleryImages.length - 5}
-                                                 </div>
-                                             )}
-                                         </div>
-                                     ))}
+                                     {galleryImages.slice(3, 5).map((img, i) => {
+                                         const globalIndex = i + 3;
+                                         const isLastVisible = globalIndex === Math.min(4, galleryImages.length - 1);
+                                         const extraCount = galleryImages.length - 5;
+                                         return (
+                                             <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" style={{height: '196px'}} onClick={() => openGallery(globalIndex)}>
+                                                 <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                                                 {isLastVisible && extraCount > 0 && (
+                                                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
+                                                         +{extraCount}
+                                                     </div>
+                                                 )}
+                                             </div>
+                                         );
+                                     })}
                                  </div>
                              </div>
                          ) : (
