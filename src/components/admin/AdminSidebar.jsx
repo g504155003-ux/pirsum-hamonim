@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
@@ -15,8 +15,10 @@ function Badge({ count }) {
     );
 }
 
-export default function AdminSidebar({ counts = {} }) {
-    const [activeSection, setActiveSection] = useState('');
+export default function AdminSidebar({ counts = {}, activeSection = 'system-settings', onSectionChange }) {
+
+    // סקשנים שתמיד גלויים — לחיצה עליהם גוללת בלבד
+    const alwaysVisible = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
 
     const menuItems = [
         { id: 'system-settings', label: 'הגדרות מערכת', icon: Settings },
@@ -43,36 +45,9 @@ export default function AdminSidebar({ counts = {} }) {
         { id: 'bulk-business-seo-pages', label: 'עמודי עסק-קטגוריה-עיר', icon: FileSearch },
     ];
 
-    const scrollToSection = (id) => {
-        const element = document.getElementById(id);
-        if (element) {
-            const offset = 100;
-            const elementPosition = element.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - offset;
-            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
-            setActiveSection(id);
-        }
+    const handleClick = (id) => {
+        if (onSectionChange) onSectionChange(id);
     };
-
-    useEffect(() => {
-        const handleScroll = () => {
-            let current = '';
-            for (const item of menuItems) {
-                const element = document.getElementById(item.id);
-                if (element) {
-                    const rect = element.getBoundingClientRect();
-                    if (rect.top <= 150 && rect.bottom >= 150) {
-                        current = item.id;
-                        break;
-                    }
-                }
-            }
-            if (current) setActiveSection(current);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block w-72 flex-shrink-0">
@@ -80,12 +55,12 @@ export default function AdminSidebar({ counts = {} }) {
             <nav className="space-y-1">
                 {menuItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = activeSection === item.id;
+                    const isActive = alwaysVisible.has(item.id) ? false : activeSection === item.id;
                     const count = item.countKey ? (counts[item.countKey] || 0) : 0;
                     return (
                         <button
                             key={item.id}
-                            onClick={() => scrollToSection(item.id)}
+                            onClick={() => handleClick(item.id)}
                             className={cn(
                                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
                                 isActive 

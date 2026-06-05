@@ -769,6 +769,10 @@ export default function AdminPage() {
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);
     const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
+    const [activeSection, setActiveSection] = useState('system-settings');
+
+    // סקשנים שתמיד גלויים (גלילה בלבד)
+    const alwaysVisibleSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
 
     const loadBusinesses = useCallback(async () => {
         try {
@@ -1587,21 +1591,37 @@ export default function AdminPage() {
 
             <div className="container mx-auto px-4 pb-20">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
-                    <AdminSidebar counts={{
-                        contactMessages: pendingContactMessages,
-                        pendingRecommendations: pendingRecommendations,
-                        pendingBusinesses: pendingBusinesses.length,
-                        draftBusinesses: draftBusinesses.length,
-                        pendingChanges: businessesWithPendingChanges.length,
-                        requiredAlerts: activeBusinesses.filter(b => {
-                            const days = getBusinessDaysRemaining(b);
-                            return days !== null && days <= 3;
-                        }).length,
-                    }} />
+                    <AdminSidebar
+                        counts={{
+                            contactMessages: pendingContactMessages,
+                            pendingRecommendations: pendingRecommendations,
+                            pendingBusinesses: pendingBusinesses.length,
+                            draftBusinesses: draftBusinesses.length,
+                            pendingChanges: businessesWithPendingChanges.length,
+                            requiredAlerts: activeBusinesses.filter(b => {
+                                const days = getBusinessDaysRemaining(b);
+                                return days !== null && days <= 3;
+                            }).length,
+                        }}
+                        activeSection={activeSection}
+                        onSectionChange={(id) => {
+                            if (alwaysVisibleSections.has(id)) {
+                                // גלילה לסקשן תמיד-גלוי
+                                const el = document.getElementById(id);
+                                if (el) {
+                                    const offset = 100;
+                                    window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - offset, behavior: 'smooth' });
+                                }
+                            } else {
+                                setActiveSection(id);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }
+                        }}
+                    />
                     
                     <div className="flex-1 min-w-0 space-y-12">
 
-            <div id="system-settings" className="mb-8">
+            {activeSection === 'system-settings' && <div id="system-settings" className="mb-8">
                 <AdminSystemSettings />
                 {false && <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                     <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
@@ -1735,29 +1755,29 @@ export default function AdminPage() {
                         </div>
                     </CardContent>
                 </Card>}
-            </div>
+            </div>}
 
-            <div id="quick-actions">
+            {activeSection === 'quick-actions' && <div id="quick-actions">
                 <AdminQuickActions
                     onAddBusiness={() => setShowAddBusinessDialog(true)}
                     onShowPrintForm={() => setShowPrintForm(true)}
                     onExportToHTML={handleExportToHTML}
                 />
-            </div>
+            </div>}
 
-            <div id="admin-notification-recipients"><AdminNotificationRecipients /></div>
-            <div id="update-sender"><AdminUpdateSender /></div>
-            <div id="invite-sender"><AdminInviteSender /></div>
-            <div id="designer-invites"><AdminDesignerInviteSender /></div>
-            <div id="contact-messages"><AdminContactMessages /></div>
-            <div id="pending-recommendations"><AdminPendingRecommendations /></div>
-            <div id="newsletter-manager"><AdminNewsletterManager /></div>
-            <div id="featured-banners"><AdminFeaturedBanners /></div>
-            <div id="boost-businesses"><AdminBoostBusinesses /></div>
-            <div id="hero-carousel"><AdminHeroCarousel /></div>
-            <div id="restricted-dates"><AdminRestrictedDates /></div>
-            <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>
-            <div id="bulk-business-seo-pages"><BulkCreateBusinessSeoPages /></div>
+            {activeSection === 'notification-recipients' && <div id="notification-recipients"><AdminNotificationRecipients /></div>}
+            {activeSection === 'update-sender' && <div id="update-sender"><AdminUpdateSender /></div>}
+            {activeSection === 'invite-sender' && <div id="invite-sender"><AdminInviteSender /></div>}
+            {activeSection === 'designer-invites' && <div id="designer-invites"><AdminDesignerInviteSender /></div>}
+            {activeSection === 'contact-messages' && <div id="contact-messages"><AdminContactMessages /></div>}
+            {activeSection === 'pending-recommendations' && <div id="pending-recommendations"><AdminPendingRecommendations /></div>}
+            {activeSection === 'newsletter-manager' && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
+            {activeSection === 'featured-banners' && <div id="featured-banners"><AdminFeaturedBanners /></div>}
+            {activeSection === 'boost-businesses' && <div id="boost-businesses"><AdminBoostBusinesses /></div>}
+            {activeSection === 'hero-carousel' && <div id="hero-carousel"><AdminHeroCarousel /></div>}
+            {activeSection === 'restricted-dates' && <div id="restricted-dates"><AdminRestrictedDates /></div>}
+            {activeSection === 'bulk-category-pages' && <div id="bulk-category-pages"><BulkCreateCategoryPages /></div>}
+            {activeSection === 'bulk-business-seo-pages' && <div id="bulk-business-seo-pages"><BulkCreateBusinessSeoPages /></div>}
             
             <div id="required-alerts">
             <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
@@ -1840,11 +1860,13 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-8">
+                <div id="draft-businesses">
                 <AdminDraftBusinesses
                     draftBusinesses={draftBusinesses}
                     onDelete={handleDelete}
                     onSendMessage={setMessagingBusiness}
                 />
+                </div>
                 <div id="pending-businesses">
                     <AdminBusinessList 
                         title="עסקים ממתינים לאישור"
@@ -1901,12 +1923,8 @@ export default function AdminPage() {
                     />
                 </div>
 
-                <div id="menu-config">
-                    <AdminMenuConfig />
-                </div>
-                <div id="category-manager">
-                    <AdminCategoryManager />
-                </div>
+                {activeSection === 'menu-config' && <div id="menu-config"><AdminMenuConfig /></div>}
+                {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
             </div>
             </div>
             </div>
