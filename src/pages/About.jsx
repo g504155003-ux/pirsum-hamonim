@@ -55,14 +55,17 @@ export default function AboutPage() {
                                 </h2>
                                 <div className="space-y-6 text-lg text-slate-600 leading-relaxed">
                                     <p>
-                                        הרעיון פשוט אך מהפכני: במקום לשלם סכומי עתק לפלטפורמות פרסום חיצוניות, אנחנו יוצרים רשת של עסקים שעוזרים אחד לשני.
+                                        הרעיון פשוט: במקום לשלם סכומי עתק לפלטפורמות פרסום חיצוניות, אנחנו יוצרים רשת של עסקים שמקדמים אחד את השני — בתוך הקהילה, לקהילה.
                                     </p>
                                     <p>
-                                        כל בעל עסק שנרשם למערכת שולח מיילים לרשימת התפוצה שלו, ובתמורה מקבל חשיפה אדירה לרשימות תפוצה של עסקים אחרים בקהילה.
+                                        לפרסום יש שני מסלולים: <strong>מסלול קהילתי חינמי</strong> — שבו שולחים 7 מיילים פרסומיים או בקשות להמלצה מעוצבים בחודש דרך מערכת האתר, ובתמורה העסק מופיע באתר ומקבל חשיפה. ו<strong>מסלול פרמיום בתשלום</strong> — שמבטיח מיקום מועדף בעמוד הבית וחשיפה גבוהה יותר, ללא צורך בשליחת מיילים.
+                                    </p>
+                                    <p>
+                                        בנוסף, ניתן לרכוש פרסום בבאנר בעמוד הבית — שני סוגי באנרים זמינים, בתשלום חודשי.
                                     </p>
                                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mt-6">
                                         <p className="font-bold text-slate-900 mb-2">🤝 זהו Win-Win קלאסי:</p>
-                                        <p className="text-sm">אתה נותן ערך לקהילה, והקהילה מחזירה לך חשיפה ממוקדת ואיכותית.</p>
+                                        <p className="text-sm">אתה נותן ערך לקהילה, והקהילה מחזירה לך חשיפה ממוקדת ואיכותית — בין אם בחרת במסלול החינמי ובין אם בתשלום.</p>
                                     </div>
                                 </div>
                             </div>
@@ -75,8 +78,8 @@ export default function AboutPage() {
                                                 <Mail className="w-6 h-6 text-teal-600" />
                                             </div>
                                             <div>
-                                                <h3 className="font-bold text-slate-900 text-lg">שליחת מיילים</h3>
-                                                <p className="text-slate-500">אתה שולח המלצות על עסקים אחרים ללקוחות שלך.</p>
+                                                <h3 className="font-bold text-slate-900 text-lg">שליחת מיילים מעוצבים</h3>
+                                                <p className="text-slate-500">שולחים מיילים פרסומיים או בקשות המלצה ללקוחות וחברים — הכל דרך מערכת האתר, בלחיצה אחת.</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-4">
@@ -85,7 +88,7 @@ export default function AboutPage() {
                                             </div>
                                             <div>
                                                 <h3 className="font-bold text-slate-900 text-lg">קבלת חשיפה</h3>
-                                                <p className="text-slate-500">עסקים אחרים ממליצים עליך ללקוחות שלהם.</p>
+                                                <p className="text-slate-500">פעילות בשליחת מיילים משפרת את מיקום העסק שלך באתר — ככל שתהיה פעיל יותר, תופיע גבוה יותר בתוצאות.</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-4">
@@ -129,7 +132,7 @@ export default function AboutPage() {
                             </div>
                             <h3 className="text-xl font-bold text-slate-900 mb-3">דירוג ואיכות</h3>
                             <p className="text-slate-500 leading-relaxed">
-                                עסקים איכותיים שמקבלים המלצות טובות זוכים ליותר חשיפה. אנחנו מתגמלים מצוינות.
+                                עסקים פעילים שמקבלים המלצות טובות זוכים לדירוג גבוה יותר. אפשר גם לשדרג לפרסום בבאנר — ולתפוס מקום בולט בעמוד הבית.
                             </p>
                         </div>
                     </div>
