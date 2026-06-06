@@ -1087,7 +1087,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="general" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>פרטי העסק הבסיסיים</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">פרטי העסק הבסיסיים</CardTitle>
                                     <CardDescription className="text-xl">שם העסק, תיאור וקטגוריות</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -1174,7 +1174,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>קטגוריות</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">קטגוריות</CardTitle>
                                     <CardDescription className="text-xl">בחר את תחומי הפעילות של העסק</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -1274,7 +1274,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>מקור הגעה (אופציונלי)</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">מקור הגעה (אופציונלי)</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <Textarea
@@ -1282,7 +1282,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         value={formData.referral_source || ''}
                                         onChange={(e) => handleChange('referral_source', e.target.value)}
                                         rows={2}
-                                        className="text-base text-right"
+                                        className="text-2xl text-right"
                                         dir="rtl"
                                     />
                                 </CardContent>
@@ -1299,7 +1299,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="location" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>אזורי פעילות וערים</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">אזורי פעילות וערים</CardTitle>
                                     <CardDescription className="text-xl">בחר היכן העסק פועל</CardDescription>
                                 </CardHeader>
                                 <CardContent>
@@ -1321,7 +1321,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>כתובות פיזיות</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">כתובות פיזיות</CardTitle>
                                     <CardDescription className="text-xl">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -1439,7 +1439,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             צור לוגו עם AI
                                         </Button>
                                         <div className="text-right">
-                                            <CardTitle>תמונות העסק</CardTitle>
+                                            <CardTitle className="text-3xl font-bold">תמונות העסק</CardTitle>
                                             <CardDescription>.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
                                         </div>
                                     </div>
@@ -1501,7 +1501,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
+                                    <CardTitle className="text-3xl font-bold text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
                                     <CardDescription className="text-right" dir="rtl">עד 3 קבצים</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
@@ -1571,7 +1571,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                  <CardHeader>
-                                     <CardTitle>תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
+                                     <CardTitle className="text-3xl font-bold">תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
                                      <CardDescription>מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
                                  </CardHeader>
                                 <CardContent>
@@ -1716,7 +1716,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="contact" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle>יצירת קשר</CardTitle>
+                                    <CardTitle className="text-3xl font-bold">יצירת קשר</CardTitle>
                                     <CardDescription className="text-xl">?איך הלקוחות יפנו אליך</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
