@@ -860,7 +860,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
                                     <div className="flex items-center gap-2">
                                         <Building2 className="w-4 h-4" />
-                                        <span className="font-medium">פרטים כלליים</span>
+                                        <span className="text-base font-bold">פרטים כלליים</span>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
@@ -871,7 +871,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 setActiveTab("general");
                                                 document.getElementById('name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.name ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             שם העסק
@@ -882,7 +882,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 setActiveTab("general");
                                                 document.getElementById('description')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.description ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             תיאור קצר
@@ -893,7 +893,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 setActiveTab("general");
                                                 document.querySelector('.ql-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.detailed_description ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             תיאור מפורט
@@ -904,7 +904,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 setActiveTab("general");
                                                 document.querySelector('[placeholder="חיפוש קטגוריה..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.categories?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             קטגוריות
@@ -915,7 +915,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 setActiveTab("general");
                                                 document.querySelector('[placeholder="איך שמעת עלינו?"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.referral_source ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             מקור הגעה
@@ -928,7 +928,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
                                     <div className="flex items-center gap-2">
                                         <MapPinned className="w-4 h-4" />
-                                        <span className="font-medium">מיקום וכתובת</span>
+                                        <span className="text-base font-bold">מיקום וכתובת</span>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
@@ -941,7 +941,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     document.querySelector('[placeholder="חפש עיר או אזור..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.locations?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             אזורי פעילות וערים
@@ -955,7 +955,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     addressCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.addresses?.some(a => a.street) ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             כתובות פיזיות
@@ -968,7 +968,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
                                     <div className="flex items-center gap-2">
                                         <FileImage className="w-4 h-4" />
-                                        <span className="font-medium">מדיה וקבצים</span>
+                                        <span className="text-base font-bold">מדיה וקבצים</span>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
@@ -982,7 +982,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     imagesCard?.closest('.rounded-2xl')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.image_urls?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             תמונות העסק
@@ -998,7 +998,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     pdfSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.pdf_files?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             קבצי PDF
@@ -1014,7 +1014,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     tempImageSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.temporary_image_url ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             תמונה זמנית למבצע
@@ -1027,7 +1027,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <AccordionTrigger className="hover:no-underline hover:bg-slate-50 px-3 py-2 rounded-lg data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700">
                                     <div className="flex items-center gap-2">
                                         <Contact className="w-4 h-4" />
-                                        <span className="font-medium">יצירת קשר</span>
+                                        <span className="text-base font-bold">יצירת קשר</span>
                                     </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
@@ -1040,7 +1040,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     document.querySelector('[placeholder="050-1234567"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.phone_numbers?.some(p => p.number) ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             מספרי טלפון
@@ -1053,7 +1053,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     document.getElementById('website_url')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.website_url ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             אתר אינטרנט
@@ -1066,7 +1066,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     document.getElementById('accept_contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                 }, 100);
                                             }}
-                                            className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
+                                            className="w-full text-right px-3 py-2 text-base text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2"
                                         >
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.accept_contact_from_website ? 'bg-green-500' : 'bg-slate-300'}`} />
                                             קבלת פניות מהאתר
@@ -1088,7 +1088,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>פרטי העסק הבסיסיים</CardTitle>
-                                    <CardDescription>שם העסק, תיאור וקטגוריות</CardDescription>
+                                    <CardDescription className="text-base">שם העסק, תיאור וקטגוריות</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
@@ -1113,7 +1113,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </Button>
                                             <Label htmlFor="description" className="text-base font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
-                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" dir="rtl" />
+                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-base text-right" dir="rtl" />
                                         {aiMessages['description'] && (
                                             <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${
                                                 aiMessages['description'].type === 'error' 
@@ -1175,7 +1175,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>קטגוריות</CardTitle>
-                                    <CardDescription>בחר את תחומי הפעילות של העסק</CardDescription>
+                                    <CardDescription className="text-base">בחר את תחומי הפעילות של העסק</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="relative">
@@ -1184,7 +1184,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="חיפוש קטגוריה..."
                                             value={categorySearch}
                                             onChange={e => setCategorySearch(e.target.value)}
-                                            className="pr-10 text-right"
+                                            className="pr-10 text-base text-right"
                                             dir="rtl"
                                         />
                                     </div>
@@ -1212,7 +1212,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="הוסף קטגוריה חדשה..."
                                             value={newCategoryName}
                                             onChange={e => setNewCategoryName(e.target.value)}
-                                            className="max-w-xs text-right"
+                                            className="max-w-xs text-base text-right"
                                             dir="rtl"
                                         />
                                     </div>
@@ -1282,7 +1282,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         value={formData.referral_source || ''}
                                         onChange={(e) => handleChange('referral_source', e.target.value)}
                                         rows={2}
-                                        className="text-right"
+                                        className="text-base text-right"
                                         dir="rtl"
                                     />
                                 </CardContent>
@@ -1300,7 +1300,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>אזורי פעילות וערים</CardTitle>
-                                    <CardDescription>בחר היכן העסק פועל</CardDescription>
+                                    <CardDescription className="text-base">בחר היכן העסק פועל</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <CityAutocomplete 
@@ -1322,7 +1322,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>כתובות פיזיות</CardTitle>
-                                    <CardDescription>הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
+                                    <CardDescription className="text-base">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {(!formData.locations || formData.locations.length === 0) && (
@@ -1344,7 +1344,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     {formData.addresses.map((address, index) => (
                                                         <div key={index} className="border rounded-lg p-4 bg-gray-50 flex flex-col md:flex-row gap-4 items-start md:items-center">
                                                             <div className="flex-1 w-full md:w-auto">
-                                                                <Label className="text-xs text-gray-500">עיר</Label>
+                                                                <Label className="text-sm font-semibold text-gray-700">עיר</Label>
                                                                 <Select 
                                                                     value={address.city} 
                                                                     onValueChange={(value) => handleAddressChange(index, 'city', value)}
@@ -1360,7 +1360,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                 </Select>
                                                             </div>
                                                             <div className="flex-[2] w-full md:w-auto">
-                                                                <Label className="text-xs text-gray-500">רחוב</Label>
+                                                                <Label className="text-sm font-semibold text-gray-700">רחוב</Label>
                                                                 <StreetAutocomplete
                                                                     cityName={address.city}
                                                                     value={address.street || ''}
@@ -1369,7 +1369,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                 />
                                                             </div>
                                                             <div className="w-full md:w-24">
-                                                                <Label className="text-xs text-gray-500">מספר</Label>
+                                                                <Label className="text-sm font-semibold text-gray-700">מספר</Label>
                                                                 <Input 
                                                                     placeholder="מס'"
                                                                     value={address.number || ''}
@@ -1717,7 +1717,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle>יצירת קשר</CardTitle>
-                                    <CardDescription>?איך הלקוחות יפנו אליך</CardDescription>
+                                    <CardDescription className="text-base">?איך הלקוחות יפנו אליך</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
@@ -1730,7 +1730,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         value={phone.number} 
                                                         onChange={e => handlePhoneChange(index, 'number', e.target.value)} 
                                                         placeholder="050-1234567"
-                                                        className="bg-white text-right [direction:ltr]"
+                                                        className="bg-white text-base text-right [direction:ltr]"
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-row-reverse">
@@ -1758,7 +1758,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                                     <div className="pt-4 border-t border-slate-100">
                                         <Label htmlFor="website_url" className="text-base font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right [direction:ltr]" />
+                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-base text-right [direction:ltr]" />
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
