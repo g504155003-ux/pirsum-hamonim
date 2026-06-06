@@ -553,11 +553,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         
                         {step === 1 && (
                             <div className="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-2xl p-4 shadow-lg w-full md:w-72 md:flex-shrink-0">
-                                <h4 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                                <h4 className="text-base font-bold text-blue-900 mb-2 flex items-center gap-2">
                                     <HelpCircle className="w-5 h-5" />
                                     צריך עזרה?
                                 </h4>
-                                <p className="text-xs text-blue-800 mb-3 leading-relaxed">
+                                <p className="text-sm text-blue-800 mb-3 leading-relaxed">
                                     אנחנו כאן בשבילך! בחר את הדרך הנוחה לך - מענה מיידי בוואטסאפ או חזרה טלפונית בזמן שמתאים לך.
                                 </p>
                                 <div className="space-y-2">
@@ -565,7 +565,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold text-sm py-2 px-3 rounded-md shadow-sm transition-colors"
+                                        className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold text-base py-2 px-3 rounded-md shadow-sm transition-colors"
                                     >
                                         <MessageCircle className="w-4 h-4" fill="white" />
                                         עזרה מיידית בוואטסאפ
@@ -574,7 +574,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         type="button" 
                                         variant="outline" 
                                         size="sm" 
-                                        className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold"
+                                        className="w-full bg-white text-blue-700 hover:bg-blue-100 border-blue-300 font-semibold text-base h-auto py-2"
                                         onClick={() => setShowHelpRequest(true)}
                                     >
                                         בקש עזרה טלפונית

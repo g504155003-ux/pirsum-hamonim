@@ -1420,8 +1420,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-right" dir="rtl">
                                         <span className="text-amber-500 text-xl mt-0.5 flex-shrink-0">⚠️</span>
                                         <div>
-                                            <p className="font-bold text-amber-800 text-sm mb-1">שימו לב — אתר לקהילה החרדית</p>
-                                            <p className="text-amber-700 text-sm leading-relaxed">
+                                            <p className="font-bold text-amber-800 text-base mb-1">שימו לב — אתר לקהילה החרדית</p>
+                                                <p className="text-amber-700 text-base leading-relaxed">
                                                בהתאם לערכי המשתמשים, <strong>אין לפרסם תמונות שמופיעות בהן נשים, או ילדות מעל גיל 3.</strong> תמונות כאלו גם יגרמו לחסימת האתר ברשתות המסוננות, נאלץ להסיר תמונות אלו. אנא הקפידו על כך.
                                             </p>
                                         </div>
