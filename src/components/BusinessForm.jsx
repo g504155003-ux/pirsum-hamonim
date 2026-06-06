@@ -1088,7 +1088,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">פרטי העסק הבסיסיים</CardTitle>
-                                    <CardDescription className="text-sm md:text-xl">שם העסק, תיאור וקטגוריות</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">שם העסק, תיאור וקטגוריות</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
@@ -1175,7 +1175,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">קטגוריות</CardTitle>
-                                    <CardDescription className="text-sm md:text-xl">בחר את תחומי הפעילות של העסק</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">בחר את תחומי הפעילות של העסק</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="relative">
@@ -1300,7 +1300,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">אזורי פעילות וערים</CardTitle>
-                                    <CardDescription className="text-sm md:text-xl">בחר היכן העסק פועל</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">בחר היכן העסק פועל</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <CityAutocomplete 
@@ -1322,7 +1322,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">כתובות פיזיות</CardTitle>
-                                    <CardDescription className="text-sm md:text-xl">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {(!formData.locations || formData.locations.length === 0) && (
@@ -1440,7 +1440,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </Button>
                                         <div className="text-right">
                                             <CardTitle className="text-lg md:text-3xl font-bold">תמונות העסק</CardTitle>
-                                            <CardDescription>.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
+                                            <CardDescription className="text-sm md:text-lg">.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
                                         </div>
                                     </div>
                                 </CardHeader>
@@ -1502,7 +1502,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
-                                    <CardDescription className="text-right" dir="rtl">עד 3 קבצים</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg text-right" dir="rtl">עד 3 קבצים</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     <div
@@ -1572,7 +1572,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                  <CardHeader>
                                      <CardTitle className="text-lg md:text-3xl font-bold">תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
-                                     <CardDescription>מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
+                                     <CardDescription className="text-sm md:text-lg">מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
                                  </CardHeader>
                                 <CardContent>
                                     {formData.temporary_image_url ? (
@@ -1717,7 +1717,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">יצירת קשר</CardTitle>
-                                    <CardDescription className="text-sm md:text-xl">?איך הלקוחות יפנו אליך</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">?איך הלקוחות יפנו אליך</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
