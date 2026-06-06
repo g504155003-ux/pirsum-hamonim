@@ -390,7 +390,7 @@ export default function Layout({ children }) {
                             onClick={() => base44.auth.redirectToLogin(window.location.href)}
                             className="text-slate-600 font-semibold hover:text-slate-900"
                          >
-                            התחברות
+                            האיזור האישי
                          </button>
                          <Button 
                             id="tour-add-business-guest" 
