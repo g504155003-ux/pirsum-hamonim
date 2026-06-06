@@ -1094,7 +1094,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <div>
                                         <div className="flex items-center gap-2 mb-2 flex-row-reverse">
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
-                                            <Label htmlFor="name">שם העסק <span className="text-red-500">*</span></Label>
+                                            <Label htmlFor="name" className="text-base font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
                                         <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" dir="rtl" />
                                     </div>
@@ -1111,7 +1111,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                AI נסח עבורי עם
                                             </Button>
-                                            <Label htmlFor="description">תיאור קצר (יוצג בכרטיס)</Label>
+                                            <Label htmlFor="description" className="text-base font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
                                         <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-right" dir="rtl" />
                                         {aiMessages['description'] && (
@@ -1141,7 +1141,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                AI כתוב תיאור מלא עם
                                             </Button>
-                                            <Label>תיאור מפורט (Rich Text)</Label>
+                                            <Label className="text-base font-bold text-slate-800">תיאור מפורט (Rich Text)</Label>
                                         </div>
                                         <div className="border rounded-md" dir="rtl" translate="no">
                                             <ReactQuill
@@ -1721,7 +1721,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
-                                        <Label>מספרי טלפון</Label>
+                                        <Label className="text-base font-bold text-slate-800">מספרי טלפון</Label>
                                         {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) => (
                                             <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
                                                 <div className="flex-1 min-w-[200px]">
@@ -1757,14 +1757,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
-                                        <Label htmlFor="website_url">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
+                                        <Label htmlFor="website_url" className="text-base font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
                                         <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-right [direction:ltr]" />
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
                                         <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 flex-row-reverse">
                                             <div className="text-right">
-                                                <Label htmlFor="accept_contact" className="font-semibold text-gray-900 cursor-pointer block">
+                                                <Label htmlFor="accept_contact" className="text-base font-bold text-slate-800 cursor-pointer block">
                                                     קבלת פניות מהאתר
                                                 </Label>
                                                 <p className="text-sm text-gray-500">
