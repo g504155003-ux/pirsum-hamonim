@@ -103,7 +103,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 >
                     <Send className="w-5 h-5" />
                     <div className="text-right">
-                        <div className="font-bold">שליחת פרסום</div>
+                        <div className="font-bold">שליחת פרסום / בקשת המלצה</div>
                         <div className="text-xs text-slate-400 font-normal">קדם את העסק</div>
                     </div>
                 </Button>
