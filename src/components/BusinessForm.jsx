@@ -1087,16 +1087,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="general" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">פרטי העסק הבסיסיים</CardTitle>
-                                    <CardDescription className="text-xl">שם העסק, תיאור וקטגוריות</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">פרטי העסק הבסיסיים</CardTitle>
+                                    <CardDescription className="text-sm md:text-xl">שם העסק, תיאור וקטגוריות</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
                                         <div className="flex items-center gap-2 mb-2 flex-row-reverse">
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
-                                            <Label htmlFor="name" className="text-2xl font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
+                                            <Label htmlFor="name" className="text-base md:text-2xl font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-xl text-right" dir="rtl" />
+                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-sm md:text-xl text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
@@ -1111,9 +1111,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                AI נסח עבורי עם
                                             </Button>
-                                            <Label htmlFor="description" className="text-2xl font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
+                                            <Label htmlFor="description" className="text-base md:text-2xl font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
-                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-2xl text-right" dir="rtl" />
+                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
                                         {aiMessages['description'] && (
                                             <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${
                                                 aiMessages['description'].type === 'error' 
@@ -1141,7 +1141,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}
                                                AI כתוב תיאור מלא עם
                                             </Button>
-                                            <Label className="text-2xl font-bold text-slate-800">תיאור מפורט על העסק</Label>
+                                            <Label className="text-base md:text-2xl font-bold text-slate-800">תיאור מפורט על העסק</Label>
                                         </div>
                                         <div className="border rounded-md" dir="rtl" translate="no">
                                             <ReactQuill
@@ -1151,7 +1151,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 modules={quillModules}
                                                 formats={quillFormats}
                                                 placeholder="הוסף מידע מפורט על העסק..."
-                                                                                                 style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl', fontSize: '1.25rem' }}
+                                                                                                 style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl' }}
                                                 className="[direction:rtl] [&_.ql-container]:text-right [&_.ql-editor]:text-right"
                                             />
                                         </div>
@@ -1174,8 +1174,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">קטגוריות</CardTitle>
-                                    <CardDescription className="text-xl">בחר את תחומי הפעילות של העסק</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">קטגוריות</CardTitle>
+                                    <CardDescription className="text-sm md:text-xl">בחר את תחומי הפעילות של העסק</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="relative">
@@ -1184,7 +1184,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="חיפוש קטגוריה..."
                                             value={categorySearch}
                                             onChange={e => setCategorySearch(e.target.value)}
-                                            className="pr-10 text-2xl text-right"
+                                            className="pr-10 text-sm md:text-2xl text-right"
                                             dir="rtl"
                                         />
                                     </div>
@@ -1212,7 +1212,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             placeholder="הוסף קטגוריה חדשה..."
                                             value={newCategoryName}
                                             onChange={e => setNewCategoryName(e.target.value)}
-                                            className="max-w-xs text-2xl text-right"
+                                            className="max-w-xs text-sm md:text-2xl text-right"
                                             dir="rtl"
                                         />
                                     </div>
@@ -1274,7 +1274,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">מקור הגעה (אופציונלי)</CardTitle>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">מקור הגעה (אופציונלי)</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <Textarea
@@ -1299,8 +1299,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="location" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">אזורי פעילות וערים</CardTitle>
-                                    <CardDescription className="text-xl">בחר היכן העסק פועל</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">אזורי פעילות וערים</CardTitle>
+                                    <CardDescription className="text-sm md:text-xl">בחר היכן העסק פועל</CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <CityAutocomplete 
@@ -1321,8 +1321,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">כתובות פיזיות</CardTitle>
-                                    <CardDescription className="text-xl">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">כתובות פיזיות</CardTitle>
+                                    <CardDescription className="text-sm md:text-xl">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     {(!formData.locations || formData.locations.length === 0) && (
@@ -1344,12 +1344,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     {formData.addresses.map((address, index) => (
                                                         <div key={index} className="border rounded-lg p-4 bg-gray-50 flex flex-col md:flex-row gap-4 items-start md:items-center">
                                                             <div className="flex-1 w-full md:w-auto">
-                                                                <Label className="text-xl font-semibold text-gray-700">עיר</Label>
+                                                                <Label className="text-sm md:text-xl font-semibold text-gray-700">עיר</Label>
                                                                 <Select 
                                                                     value={address.city} 
                                                                     onValueChange={(value) => handleAddressChange(index, 'city', value)}
                                                                 >
-                                                                    <SelectTrigger className="bg-white text-xl">
+                                                                    <SelectTrigger className="bg-white text-sm md:text-xl">
                                                                         <SelectValue placeholder="בחר עיר" />
                                                                     </SelectTrigger>
                                                                     <SelectContent>
@@ -1360,21 +1360,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                 </Select>
                                                             </div>
                                                             <div className="flex-[2] w-full md:w-auto">
-                                                                <Label className="text-xl font-semibold text-gray-700">רחוב</Label>
+                                                                <Label className="text-sm md:text-xl font-semibold text-gray-700">רחוב</Label>
                                                                 <StreetAutocomplete
                                                                     cityName={address.city}
                                                                     value={address.street || ''}
                                                                     onChange={(street) => handleAddressChange(index, 'street', street)}
-                                                                    placeholder="שם רחוב" className="text-xl"
+                                                                    placeholder="שם רחוב" className="text-sm md:text-xl"
                                                                 />
                                                             </div>
                                                             <div className="w-full md:w-24">
-                                                                <Label className="text-xl font-semibold text-gray-700">מספר</Label>
+                                                                <Label className="text-sm md:text-xl font-semibold text-gray-700">מספר</Label>
                                                                 <Input 
                                                                     placeholder="מס'"
                                                                                                                         value={address.number || ''}
                                                                                                                         onChange={(e) => handleAddressChange(index, 'number', e.target.value)}
-                                                                                                                        className="bg-white text-xl"
+                                                                                                                        className="bg-white text-sm md:text-xl"
                                                                     dir="rtl"
                                                                 />
                                                             </div>
@@ -1439,7 +1439,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             צור לוגו עם AI
                                         </Button>
                                         <div className="text-right">
-                                            <CardTitle className="text-3xl font-bold">תמונות העסק</CardTitle>
+                                            <CardTitle className="text-lg md:text-3xl font-bold">תמונות העסק</CardTitle>
                                             <CardDescription>.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
                                         </div>
                                     </div>
@@ -1501,7 +1501,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
+                                    <CardTitle className="text-lg md:text-3xl font-bold text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
                                     <CardDescription className="text-right" dir="rtl">עד 3 קבצים</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
@@ -1525,7 +1525,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                    value={pdf.name} 
                                                    onChange={(e) => handlePdfNameChange(index, e.target.value)}
                                                    placeholder="שם לקובץ (חובה)"
-                                                                                                       className="bg-white h-8 text-xl"
+                                                                                                       className="bg-white h-8 text-sm md:text-xl"
                                                    dir="rtl"
                                                    onMouseDown={(e) => e.stopPropagation()}
                                                />
@@ -1571,7 +1571,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                  <CardHeader>
-                                     <CardTitle className="text-3xl font-bold">תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
+                                     <CardTitle className="text-lg md:text-3xl font-bold">תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
                                      <CardDescription>מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
                                  </CardHeader>
                                 <CardContent>
@@ -1630,7 +1630,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     value={String(formData.temporary_image_expiry_days)}
                                                     onValueChange={(value) => handleChange('temporary_image_expiry_days', Number(value))}
                                                 >
-                                                    <SelectTrigger className="w-32 bg-white text-xl">
+                                                    <SelectTrigger className="w-32 bg-white text-sm md:text-xl">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -1716,12 +1716,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <TabsContent value="contact" className="mt-0 space-y-6">
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-3xl font-bold">יצירת קשר</CardTitle>
-                                    <CardDescription className="text-xl">?איך הלקוחות יפנו אליך</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">יצירת קשר</CardTitle>
+                                    <CardDescription className="text-sm md:text-xl">?איך הלקוחות יפנו אליך</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
-                                        <Label className="text-2xl font-bold text-slate-800">מספרי טלפון</Label>
+                                        <Label className="text-base md:text-2xl font-bold text-slate-800">מספרי טלפון</Label>
                                         {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) => (
                                             <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
                                                 <div className="flex-1 min-w-[200px]">
@@ -1730,7 +1730,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                         value={phone.number} 
                                                         onChange={e => handlePhoneChange(index, 'number', e.target.value)} 
                                                         placeholder="050-1234567"
-                                                        className="bg-white text-2xl text-right [direction:ltr]"
+                                                        className="bg-white text-sm md:text-2xl text-right [direction:ltr]"
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-row-reverse">
@@ -1757,14 +1757,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
-                                        <Label htmlFor="website_url" className="text-2xl font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-2xl text-right [direction:ltr]" />
+                                        <Label htmlFor="website_url" className="text-base md:text-2xl font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
+                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-sm md:text-2xl text-right [direction:ltr]" />
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
                                         <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 flex-row-reverse">
                                             <div className="text-right">
-                                                <Label htmlFor="accept_contact" className="text-2xl font-bold text-slate-800 cursor-pointer block">
+                                                <Label htmlFor="accept_contact" className="text-base md:text-2xl font-bold text-slate-800 cursor-pointer block">
                                                     קבלת פניות מהאתר
                                                 </Label>
                                                 <p className="text-sm text-gray-500">
