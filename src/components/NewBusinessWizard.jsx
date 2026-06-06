@@ -53,10 +53,19 @@ const registerOwnerIdentity = async (businessId) => {
 const MINIMUM_RECIPIENTS = 7;
 
 export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, freeWithoutEmailsEnabled = false, initialStep = null }) {
-    // כשמצב "פרסום חינמי ללא שליחת מיילים" דלוק - מדלגים על שלב 3 (שליחת מיילים)
-    // וטיוטה קיימת תיפתח ישירות בשלב 2 (בחירת מסלול)
-    const defaultStepForDraft = freeWithoutEmailsEnabled ? 2 : 3;
-    const [step, setStep] = useState(initialStep || (existingDraft ? defaultStepForDraft : 1));
+    // קביעת השלב לפי מצב הטיוטה — ממשיכים מאיפה שהמשתמש עצר
+    const getResumeStep = (draft, freeEnabled) => {
+        if (!draft) return 1;
+        // מייל לא אומת → חזרה לשלב 1 (הטופס)
+        if (!draft.email_verified) return 1;
+        // פרמיום נבחר אך טרם שולם → שלב תשלום
+        if (draft.payment_plan === 'premium' && draft.payment_status !== 'paid') return 4;
+        // קהילתי — יש נמענים חלקיים → המשך שליחת נמענים
+        if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
+        // ברירת מחדל — בחירת מסלול
+        return 2;
+    };
+    const [step, setStep] = useState(initialStep || getResumeStep(existingDraft, freeWithoutEmailsEnabled));
     const [businessData, setBusinessData] = useState(existingDraft || null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
