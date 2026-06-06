@@ -1096,7 +1096,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
                                             <Label htmlFor="name" className="text-2xl font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-lg text-right" dir="rtl" />
+                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-xl text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
@@ -1151,7 +1151,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 modules={quillModules}
                                                 formats={quillFormats}
                                                 placeholder="הוסף מידע מפורט על העסק..."
-                                                style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl' }}
+                                                                                                 style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl', fontSize: '1.25rem' }}
                                                 className="[direction:rtl] [&_.ql-container]:text-right [&_.ql-editor]:text-right"
                                             />
                                         </div>
@@ -1349,7 +1349,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                     value={address.city} 
                                                                     onValueChange={(value) => handleAddressChange(index, 'city', value)}
                                                                 >
-                                                                    <SelectTrigger className="bg-white">
+                                                                    <SelectTrigger className="bg-white text-xl">
                                                                         <SelectValue placeholder="בחר עיר" />
                                                                     </SelectTrigger>
                                                                     <SelectContent>
@@ -1365,16 +1365,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                     cityName={address.city}
                                                                     value={address.street || ''}
                                                                     onChange={(street) => handleAddressChange(index, 'street', street)}
-                                                                    placeholder="שם רחוב"
+                                                                    placeholder="שם רחוב" className="text-xl"
                                                                 />
                                                             </div>
                                                             <div className="w-full md:w-24">
                                                                 <Label className="text-xl font-semibold text-gray-700">מספר</Label>
                                                                 <Input 
                                                                     placeholder="מס'"
-                                                                    value={address.number || ''}
-                                                                    onChange={(e) => handleAddressChange(index, 'number', e.target.value)}
-                                                                    className="bg-white"
+                                                                                                                        value={address.number || ''}
+                                                                                                                        onChange={(e) => handleAddressChange(index, 'number', e.target.value)}
+                                                                                                                        className="bg-white text-xl"
                                                                     dir="rtl"
                                                                 />
                                                             </div>
@@ -1525,7 +1525,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                    value={pdf.name} 
                                                    onChange={(e) => handlePdfNameChange(index, e.target.value)}
                                                    placeholder="שם לקובץ (חובה)"
-                                                   className="bg-white h-8"
+                                                                                                       className="bg-white h-8 text-xl"
                                                    dir="rtl"
                                                    onMouseDown={(e) => e.stopPropagation()}
                                                />
@@ -1630,7 +1630,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     value={String(formData.temporary_image_expiry_days)}
                                                     onValueChange={(value) => handleChange('temporary_image_expiry_days', Number(value))}
                                                 >
-                                                    <SelectTrigger className="w-32 bg-white">
+                                                    <SelectTrigger className="w-32 bg-white text-xl">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -1913,8 +1913,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     value={helpRequest.timeSlot}
                                     onValueChange={(value) => setHelpRequest({...helpRequest, timeSlot: value})}
                                 >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="מתי לחזור אליך?" />
+                                    <SelectTrigger className="text-xl">
+                                                                                         <SelectValue placeholder="מתי לחזור אליך?" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="10-12">10:00 - 12:00</SelectItem>
