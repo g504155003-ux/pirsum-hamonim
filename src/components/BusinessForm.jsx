@@ -1289,7 +1289,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
                             
                             <div className="flex justify-start">
-                                <Button type="button" onClick={() => setActiveTab("location")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                <Button type="button" onClick={() => setActiveTab("location")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">
                                     המשך למיקום <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
                                 </Button>
                             </div>
@@ -1404,10 +1404,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
                             
                             <div className="flex justify-between">
-                                <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">
                                     המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
                                 </Button>
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")}>
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("general")} className="text-lg md:text-xl px-6 py-3 h-auto">
                                     חזור
                                 </Button>
                             </div>
@@ -1703,10 +1703,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
 
                             <div className="flex justify-between">
-                                <Button type="button" onClick={() => setActiveTab("contact")} className="bg-teal-600 hover:bg-teal-700 text-white">
+                                <Button type="button" onClick={() => setActiveTab("contact")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">
                                     המשך לפרטי קשר <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
                                 </Button>
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("location")}>
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("location")} className="text-lg md:text-xl px-6 py-3 h-auto">
                                     חזור
                                 </Button>
                             </div>
@@ -1783,7 +1783,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
 
                             <div className="flex justify-between">
-                                <Button type="button" variant="outline" onClick={() => setActiveTab("media")}>
+                                <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="text-lg md:text-xl px-6 py-3 h-auto">
                                     חזור
                                 </Button>
                             </div>
@@ -1822,7 +1822,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                         <div className="flex gap-3 items-center justify-end">
                             {onCancel && (
-                                <Button type="button" variant="ghost" onClick={onCancel}>
+                                <Button type="button" variant="ghost" onClick={onCancel} className="text-lg md:text-xl px-6 py-3 h-auto">
                                     ביטול
                                 </Button>
                             )}
@@ -1830,7 +1830,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <Button 
                                     onClick={handleSubmit} 
                                     disabled={isLoading || isUploading || (!business && !privacyConsent)} 
-                                    className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8"
+                                    className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto"
                                 >
                                     {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
                                     {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
