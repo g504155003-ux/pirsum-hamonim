@@ -53,13 +53,11 @@ export default function CategoryTabs({
     const containerRef = useRef(null);
     const navigate = useNavigate();
 
-    // Shared query with Home Page - fetches all active businesses once
-    // staleTime must match Home page exactly to share cache without double-fetching
+    // Shared query with Home Page - same queryKey & staleTime = single shared cache, no double-fetch
     const { data: allBusinesses = [], isLoading: isDataLoading } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // 5 minutes - must match Home page
-        enabled: true,
+        staleTime: 1000 * 60 * 5, // must match Home page
     });
 
     useEffect(() => {

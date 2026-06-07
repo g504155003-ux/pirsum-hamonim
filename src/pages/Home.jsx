@@ -135,10 +135,8 @@ export default function HomePage() {
     const { data: activeBusinesses, isLoading: isBusinessesLoading, isFetching: isBusinessesFetching } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // Cache for 5 minutes - matches CategoryTabs to avoid double-fetch
-        refetchOnMount: true,
+        staleTime: 1000 * 60 * 5, // 5 minutes - shared with CategoryTabs
         retry: 2,
-        placeholderData: undefined,
     });
 
     const { data: allRecommendations = [] } = useQuery({
@@ -156,8 +154,9 @@ export default function HomePage() {
     });
     const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
 
-    // Show loading state while fetching OR while data hasn't arrived yet (prevents flash of empty state)
-    const isLoading = isBusinessesLoading || (isBusinessesFetching && !activeBusinesses);
+    // Show loading state while no data yet (prevents flash of empty state)
+    // isBusinessesLoading = true only on first fetch (no cache). isFetching background-refetches silently.
+    const isLoading = isBusinessesLoading || activeBusinesses === undefined;
 
     // Process Data
     const [selectedCities, setSelectedCities] = useState([]);
@@ -167,12 +166,12 @@ export default function HomePage() {
     const [showOnSale, setShowOnSale] = useState(false);
 
     const { businesses, recommendationCounts, mainCategoryMap, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
-        const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
-            .filter(b => b && typeof b === 'object');
-        // If still loading, return empty to avoid false "no results" state
-        if (!activeBusinesses && isBusinessesLoading) {
+        // Guard: if data not yet arrived, return empty (isLoading above will hide results anyway)
+        if (!activeBusinesses) {
             return { businesses: [], recommendationCounts: {}, mainCategoryMap: {}, allCities: [], hasNewBusinesses: false, hasBusinessesOnSale: false };
         }
+        const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
+            .filter(b => b && typeof b === 'object');
         
         const safeRecs = Array.isArray(allRecommendations) ? allRecommendations : [];
 
