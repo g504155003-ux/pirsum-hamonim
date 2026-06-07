@@ -254,6 +254,16 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
 
+            // מחיקת הטיוטה האוטומטית שנוצרה בשדה השם (אם קיימת ושונה מהעסק שנשמר)
+            try {
+                const allDrafts = await base44.entities.Business.filter({ is_draft: true, owner_email: user.email });
+                for (const draft of allDrafts) {
+                    if (draft.id !== savedBusiness.id) {
+                        await base44.asServiceRole.entities.Business.delete(draft.id).catch(() => {});
+                    }
+                }
+            } catch (_) {}
+
             // שמירת זהות הבעל (localStorage + IP + fingerprint)
             saveOwnerBusinessToStorage(savedBusiness.id);
             registerOwnerIdentity(savedBusiness.id);
