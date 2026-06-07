@@ -129,12 +129,14 @@ export default function Dashboard() {
     });
 
     const { data: userBusinessesData, isLoading: isBusinessesLoading, refetch: refetchBusinesses } = useQuery({
-        queryKey: ['userBusinesses', user?.email],
+        queryKey: ['userBusinesses'],
         queryFn: async () => {
             const { data } = await base44.functions.invoke('getUserBusinessesLight');
-            return data;
+            return data ?? [];
         },
-        enabled: !!user?.email
+        enabled: !!user,
+        staleTime: 1000 * 60 * 2, // 2 minutes - avoid unnecessary refetches
+        retry: 2,
     });
 
     const { data: systemSettings, isLoading: isSettingsLoading } = useQuery({
@@ -158,7 +160,8 @@ export default function Dashboard() {
     const paymentEnabled = systemSettings?.payment_plan?.is_enabled === true;
     const freeWithoutEmailsEnabled = systemSettings?.free_without_emails?.is_enabled === true;
 
-    const isLoading = isUserLoading || (!!user && isBusinessesLoading) || (!!user && isSettingsLoading);
+    // Show loading only while user or businesses are loading - settings load independently
+    const isLoading = isUserLoading || (!!user && isBusinessesLoading && userBusinessesData === undefined);
     const error = userError ? 'authentication_required' : '';
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
@@ -175,9 +178,9 @@ export default function Dashboard() {
     }, [isLoading, error, businessesArray.length]);
 
     const handleBusinessSaved = (savedBusiness) => {
-        queryClient.invalidateQueries(['userBusinesses']);
+        queryClient.invalidateQueries({ queryKey: ['userBusinesses'] });
         if (savedBusiness?.id) {
-            queryClient.invalidateQueries(['business', savedBusiness.id]);
+            queryClient.invalidateQueries({ queryKey: ['business', savedBusiness.id] });
         }
         setShowNewBusinessWizard(false);
         setShowAiWizard(false);
@@ -189,7 +192,7 @@ export default function Dashboard() {
                 businessId,
                 data: { is_active: false, current_month_start_date: null }
             });
-            queryClient.invalidateQueries(['userBusinesses']);
+            queryClient.invalidateQueries({ queryKey: ['userBusinesses'] });
         } catch (error) {
             console.error("Failed to deactivate business:", error);
             alert("שגיאה בהסרת העסק מהפרסום.");
@@ -199,7 +202,7 @@ export default function Dashboard() {
     const handleDeleteBusiness = async (businessId) => {
         try {
             await base44.entities.Business.delete(businessId);
-            queryClient.invalidateQueries(['userBusinesses']);
+            queryClient.invalidateQueries({ queryKey: ['userBusinesses'] });
         } catch (error) {
             console.error("Failed to delete business:", error);
             alert("שגיאה במחיקת העסק.");
