@@ -42,9 +42,10 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
             
             <!-- CTA Button -->
             <div style="text-align: center; margin: 32px 0;">
+                <div style="font-size: 40px; margin-bottom: 8px; animation: bounce 1s infinite;">👇</div>
                 <a href="${verificationUrl}" 
-                   style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 16px 40px; border-radius: 12px; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(13, 148, 136, 0.4);">
-                    ✅ אני מאמת את המייל שלי
+                   style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 20px 48px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 6px 20px rgba(13, 148, 136, 0.5); border: 3px solid #0f766e;">
+                    👆 לחץ כאן לאימות המייל
                 </a>
             </div>
             
