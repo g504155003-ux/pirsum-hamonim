@@ -109,12 +109,16 @@ Deno.serve(async (req) => {
 
         const replyToAddress = reply_to || business_email || 'info@pirsum-hamonim.com';
 
+        // אוטומטית: כל מייל ל-g504155003@gmail.com יקבל עותק ל-chevijega@gmail.com
+        const ccList = to === 'g504155003@gmail.com' ? ['chevijega@gmail.com'] : [];
+
         const emailData = {
             from: `${displayName} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
             html: styledHtml, 
-            reply_to: [replyToAddress]
+            reply_to: [replyToAddress],
+            ...(ccList.length > 0 && { cc: ccList })
         };
 
         const response = await fetch('https://api.resend.com/emails', {
