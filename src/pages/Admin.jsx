@@ -1472,10 +1472,6 @@ export default function AdminPage() {
                     </a>
                 </div>
 
-                <p style="font-size: 14px; color: #64748b; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    💡 <strong>תזכורת קצרה:</strong> כדי שהעסק יופיע באתר, יש להזין 7 כתובות מייל של אנשים שייהנו לקבל פרסום שלך.
-                </p>
-
                 <p style="margin-top: 28px; color: #475569; font-size: 15px;">
                     בברכה ובציפייה לשמוע ממך,<br>
                     <strong style="color: #0d9488;">צוות פרסום המונים</strong>
