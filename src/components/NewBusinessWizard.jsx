@@ -176,9 +176,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             // שמירת העסק כטיוטה מיד לאחר שלב 1
             let savedBusiness;
             
-            if (existingDraft) {
-                // עדכון טיוטה קיימת
-                savedBusiness = await base44.entities.Business.update(existingDraft.id, data);
+            // businessData מוגדר אם כבר שמרנו קודם (גם בחזרה מבחירת מסלול)
+            const existingBusinessId = businessData?.id || existingDraft?.id;
+            if (existingBusinessId) {
+                // עדכון עסק קיים — ישיר ב-DB (לא דרך updateOwnBusiness שמגביל שדות)
+                savedBusiness = await base44.entities.Business.update(existingBusinessId, data);
                 
                 // שליחת התראה למנהל על עדכון טיוטה (רק אם עדיין אין נמענים)
                 if (!savedBusiness.current_month_recipients_count || savedBusiness.current_month_recipients_count === 0) {
@@ -209,7 +211,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                     }
                 }
-            } else {
+            } else if (!existingBusinessId) {
                 // יצירת טיוטה חדשה
                 const draftData = {
                     ...data,
@@ -687,10 +689,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         )}
                         {step === 1 && (
                             <BusinessForm 
-                                business={existingDraft}
+                                business={businessData || existingDraft}
                                 onSave={handleDetailsSubmit} 
                                 onCancel={(existingDraft && (businesses.length > 0 || existingDraft.current_month_recipients_count >= 7)) || (!existingDraft && businesses.length > 0) ? onCancel : undefined}
                                 submitButtonText="שמור והמשך לשלב הפרסום"
+                                isWizardDraft={true}
                             />
                         )}
                         {step === 2 && (
