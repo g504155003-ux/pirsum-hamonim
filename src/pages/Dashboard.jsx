@@ -137,48 +137,26 @@ export default function Dashboard() {
         enabled: !!user?.email
     });
 
-    const { data: aiSettings } = useQuery({
-        queryKey: ['systemSettings', 'ai_onboarding'],
+    const { data: systemSettings, isLoading: isSettingsLoading } = useQuery({
+        queryKey: ['systemSettings', 'dashboard_all'],
         queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' });
-            return settings && settings.length > 0 ? settings[0] : { is_enabled: true };
+            const keys = ['enable_ai_onboarding', 'enable_payment_plan', 'use_gmail_for_promotion', 'enable_free_without_emails'];
+            const results = await base44.entities.SystemSetting.filter({});
+            const map = {};
+            (results || []).forEach(s => { map[s.key] = s.is_enabled; });
+            return map;
         },
-        refetchOnWindowFocus: true
+        staleTime: 0,
+        refetchOnMount: true,
+        refetchOnWindowFocus: true,
     });
 
-    const { data: paymentSettings } = useQuery({
-        queryKey: ['systemSettings', 'enable_payment_plan'],
-        queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
-            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-        },
-        refetchOnWindowFocus: true
-    });
+    const aiOnboardingEnabled = isSettingsLoading ? null : (systemSettings?.enable_ai_onboarding !== false);
+    const gmailForPromotionEnabled = isSettingsLoading ? null : (systemSettings?.use_gmail_for_promotion === true);
+    const paymentEnabled = isSettingsLoading ? null : (systemSettings?.enable_payment_plan === true);
+    const freeWithoutEmailsEnabled = isSettingsLoading ? null : (systemSettings?.enable_free_without_emails === true);
 
-    const { data: gmailSetting } = useQuery({
-        queryKey: ['systemSettings', 'use_gmail_for_promotion'],
-        queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' });
-            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-        },
-        refetchOnWindowFocus: true
-    });
-
-    const { data: freeWithoutEmailsSetting } = useQuery({
-        queryKey: ['systemSettings', 'enable_free_without_emails'],
-        queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' });
-            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-        },
-        refetchOnWindowFocus: true
-    });
-    
-    const aiOnboardingEnabled = aiSettings?.is_enabled !== false;
-    const gmailForPromotionEnabled = gmailSetting?.is_enabled === true;
-    const paymentEnabled = paymentSettings?.is_enabled === true;
-    const freeWithoutEmailsEnabled = freeWithoutEmailsSetting?.is_enabled === true;
-
-    const isLoading = isUserLoading || (!!user && isBusinessesLoading);
+    const isLoading = isUserLoading || isSettingsLoading || (!!user && isBusinessesLoading);
     const error = userError ? 'authentication_required' : '';
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
