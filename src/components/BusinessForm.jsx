@@ -571,6 +571,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             const existingBusinesses = await base44.entities.Business.list();
             const duplicate = existingBusinesses.find(b => {
                 if (business && b.id === business.id) return false; // אל תסמן את עצמו ככפול בעת עריכה
+                if (draftBusinessId && b.id === draftBusinessId) return false; // הטיוטה שנוצרה אוטומטית בשדה השם
                 return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
             });
             if (duplicate) {
@@ -699,7 +700,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         try {
             let userEmail = 'לא ידוע';
             try { const u = await base44.auth.me(); userEmail = u?.email || 'לא ידוע'; } catch (_) {}
-            await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => {});
+            const createdDraft = await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => null);
+            if (createdDraft?.id) setDraftBusinessId(createdDraft.id);
             const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
             const admins = await getAdminNotificationEmails();
             const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p><p style="color:#64748b;font-size:13px;">ניתן לעקוב בלוח הניהול תחת "טיוטות פעילות".</p></div>`;
