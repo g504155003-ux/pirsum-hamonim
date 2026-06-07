@@ -168,7 +168,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         loadUserData();
     }, []);
 
-    const handleDetailsSubmit = async (data) => {
+    const handleDetailsSubmit = async (data, formDraftBusinessId) => {
         setIsLoading(true);
         setError('');
 
@@ -258,10 +258,15 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
 
             // מחיקת הטיוטה האוטומטית שנוצרה בשדה השם (אם קיימת ושונה מהעסק שנשמר)
             try {
+                // מחיקה לפי draftBusinessId שהגיע מ-BusinessForm (מדויק)
+                if (formDraftBusinessId && formDraftBusinessId !== savedBusiness.id) {
+                    await base44.entities.Business.delete(formDraftBusinessId).catch(() => {});
+                }
+                // מחיקה של כל שאר הטיוטות האוטומטיות של המשתמש (גיבוי)
                 const allDrafts = await base44.entities.Business.filter({ is_draft: true, owner_email: user.email });
                 for (const draft of allDrafts) {
                     if (draft.id !== savedBusiness.id) {
-                        await base44.asServiceRole.entities.Business.delete(draft.id).catch(() => {});
+                        await base44.entities.Business.delete(draft.id).catch(() => {});
                     }
                 }
             } catch (_) {}

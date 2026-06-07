@@ -511,7 +511,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             } else {
                 localStorage.removeItem('businessFormDraft');
                 setSuccessMessage('פרטי העסק נשמרו בהצלחה! המשך לשלב הפרסום.');
-                onSave(finalData);
+                onSave(finalData, draftBusinessId);
             }
         } catch (err) {
             setError('אירעה שגיאה בשמירת העסק: ' + (err.message || JSON.stringify(err)));
