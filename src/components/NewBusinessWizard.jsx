@@ -509,7 +509,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         </li>
                                         <li className="flex items-start gap-2">
                                             <span>✅</span>
-                                            <span>לאחר האישור: העסק יוצג באתר והמיילים יישלחו אוטומטית</span>
+                                            <span>לאחר האישור: העסק יוצג באתר</span>
                                         </li>
                                         <li className="flex items-start gap-2">
                                             <span>📩</span>
