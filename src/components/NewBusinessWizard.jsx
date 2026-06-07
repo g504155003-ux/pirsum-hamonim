@@ -631,8 +631,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     </h3>
                                     <p className="text-slate-600 text-base leading-relaxed mb-6">
                                         שלחנו לך מייל לכתובת <strong className="text-teal-700">{verificationSentTo}</strong>.
+                                        <br /><br />
+                                        <span className="block text-center text-xl font-black text-teal-800 bg-teal-100 border-2 border-teal-400 rounded-xl py-3 px-4 my-2">
+                                            👆 לחץ על הכפתור שבמייל לאימות
+                                        </span>
                                         <br />
-                                        לחץ על הכפתור שבמייל כדי לאשר שזו אכן כתובת המייל שלך — זה בטיחותי לחלוטין ומבטיח שהמיילים שישלחו בשמך אכן מגיעים אליך.
+                                        זה בטיחותי לחלוטין ומבטיח שהמיילים שישלחו בשמך אכן מגיעים אליך.
                                     </p>
                                     
                                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-right mb-6">
