@@ -9,8 +9,19 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // Fetch businesses where the user is the owner
-        const businesses = await base44.entities.Business.filter({ owner_email: user.email }, '-created_date');
+        // Fetch businesses by owner_email OR by the original creator (created_by)
+        // Both are needed: owner_email is set manually, created_by holds the email of who registered
+        const [byOwnerEmail, byCreatedBy] = await Promise.all([
+            base44.entities.Business.filter({ owner_email: user.email }, '-created_date').catch(() => []),
+            base44.entities.Business.filter({ created_by: user.email }, '-created_date').catch(() => [])
+        ]);
+
+        // Merge and deduplicate by id
+        const businessMap = new Map();
+        [...byOwnerEmail, ...byCreatedBy].forEach(b => businessMap.set(b.id, b));
+        const businesses = Array.from(businessMap.values())
+            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+            .filter(b => !b.is_draft); // סנן טיוטות אוטומטיות שנוצרו ב-handleNameBlur
 
         // Map to lightweight objects, excluding heavy fields like recipients_history, detailed_description, pdf_files
         const lightBusinesses = businesses.map(b => ({

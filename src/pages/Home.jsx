@@ -135,7 +135,9 @@ export default function HomePage() {
     const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+        staleTime: 1000 * 60 * 2, // Cache for 2 minutes
+        refetchOnMount: true,
+        retry: 2,
     });
 
     const { data: allRecommendations = [] } = useQuery({
