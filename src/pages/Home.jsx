@@ -132,12 +132,13 @@ export default function HomePage() {
     }, []);
 
     // Fetch Data with React Query
-    const { data: activeBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
+    const { data: activeBusinesses, isLoading: isBusinessesLoading, isFetching: isBusinessesFetching } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 2, // Cache for 2 minutes
+        staleTime: 1000 * 60 * 5, // Cache for 5 minutes - matches CategoryTabs to avoid double-fetch
         refetchOnMount: true,
         retry: 2,
+        placeholderData: undefined,
     });
 
     const { data: allRecommendations = [] } = useQuery({
@@ -155,7 +156,8 @@ export default function HomePage() {
     });
     const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
 
-    const isLoading = isBusinessesLoading;
+    // Show loading state while fetching OR while data hasn't arrived yet (prevents flash of empty state)
+    const isLoading = isBusinessesLoading || (isBusinessesFetching && !activeBusinesses);
 
     // Process Data
     const [selectedCities, setSelectedCities] = useState([]);
@@ -167,6 +169,10 @@ export default function HomePage() {
     const { businesses, recommendationCounts, mainCategoryMap, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
         const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
             .filter(b => b && typeof b === 'object');
+        // If still loading, return empty to avoid false "no results" state
+        if (!activeBusinesses && isBusinessesLoading) {
+            return { businesses: [], recommendationCounts: {}, mainCategoryMap: {}, allCities: [], hasNewBusinesses: false, hasBusinessesOnSale: false };
+        }
         
         const safeRecs = Array.isArray(allRecommendations) ? allRecommendations : [];
 
