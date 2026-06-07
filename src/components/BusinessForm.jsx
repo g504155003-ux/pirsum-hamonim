@@ -572,6 +572,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             const duplicate = existingBusinesses.find(b => {
                 if (business && b.id === business.id) return false; // אל תסמן את עצמו ככפול בעת עריכה
                 if (draftBusinessId && b.id === draftBusinessId) return false; // הטיוטה שנוצרה אוטומטית בשדה השם
+                if (b.is_draft) return false; // טיוטות אוטומטיות לא נחשבות ככפולות
                 return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
             });
             if (duplicate) {

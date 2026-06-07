@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
             id: b.id,
             name: b.name,
             is_active: b.is_active,
+            is_draft: b.is_draft || false,
             current_month_start_date: b.current_month_start_date,
             current_month_recipients_count: b.current_month_recipients_count,
             total_recipients_sent: b.total_recipients_sent,
