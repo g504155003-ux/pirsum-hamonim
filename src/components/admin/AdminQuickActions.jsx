@@ -27,13 +27,9 @@ export default function AdminQuickActions({ onAddBusiness, onShowPrintForm, onEx
                         <div className="bg-slate-100 p-2 rounded-lg ml-3"><FileDown className="w-5 h-5 text-slate-600" /></div>
                         <div className="text-right"><div className="font-bold">ייצוא ל-Docs</div><div className="text-xs text-slate-500">עריכה ב-Google Docs</div></div>
                     </Button>
-                    <Button onClick={async () => { if (confirm('לשלוח את כל הטמפלטים למייל g504155003@gmail.com?')) { try { alert('מתחיל שליחה...'); await base44.functions.invoke('sendAllTestEmails', { email: 'g504155003@gmail.com' }); alert('המיילים נשלחו בהצלחה!'); } catch (e) { alert('שגיאה בשליחה: ' + e.message); } } }} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
+                    <Button onClick={async () => { if (confirm('לשלוח את כל הטמפלטים למייל KOBI@MEDIA-DEAL.CO.IL?')) { try { alert('מתחיל שליחה...'); await base44.functions.invoke('sendAllTestEmails', { email: 'KOBI@MEDIA-DEAL.CO.IL' }); alert('המיילים נשלחו בהצלחה!'); } catch (e) { alert('שגיאה בשליחה: ' + e.message); } } }} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
                         <div className="bg-slate-100 p-2 rounded-lg ml-3"><Mail className="w-5 h-5 text-slate-600" /></div>
-                        <div className="text-right"><div className="font-bold">שלח טמפלטים</div><div className="text-xs text-slate-500">g504155003@gmail.com</div></div>
-                    </Button>
-                    <Button onClick={async () => { if (confirm('לשלוח את כל הטמפלטים למייל chevijega@gmail.com?')) { try { alert('מתחיל שליחה...'); await base44.functions.invoke('sendAllTestEmails', { email: 'chevijega@gmail.com' }); alert('המיילים נשלחו בהצלחה!'); } catch (e) { alert('שגיאה בשליחה: ' + e.message); } } }} variant="outline" className="h-auto py-4 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-medium rounded-xl justify-start px-6">
-                        <div className="bg-slate-100 p-2 rounded-lg ml-3"><Mail className="w-5 h-5 text-slate-600" /></div>
-                        <div className="text-right"><div className="font-bold">שלח טמפלטים</div><div className="text-xs text-slate-500">chevijega@gmail.com</div></div>
+                        <div className="text-right"><div className="font-bold">שלח טמפלטים</div><div className="text-xs text-slate-500">בדיקת כל המיילים</div></div>
                     </Button>
                     <Button onClick={() => window.location.href = '/PriceComparison'} variant="outline" className="h-auto py-4 border-teal-200 text-teal-700 hover:border-teal-300 hover:bg-teal-50 font-medium rounded-xl justify-start px-6">
                         <div className="bg-teal-50 p-2 rounded-lg ml-3"><Search className="w-5 h-5 text-teal-600" /></div>

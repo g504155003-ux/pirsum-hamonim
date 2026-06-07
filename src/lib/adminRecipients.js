@@ -1,7 +1,7 @@
 import { base44 } from '@/api/base44Client';
 
 // כתובות ברירת מחדל אם ה-entity ריק - שמירה על תאימות לאחור
-const FALLBACK_ADMIN_EMAILS = ['g504155003@gmail.com', 'chevipirsum@gmail.com'];
+const FALLBACK_ADMIN_EMAILS = ['g504155003@gmail.com', 'chevije.ga@gmail.com'];
 
 /**
  * מחזיר את רשימת כל כתובות המייל הפעילות שצריכות לקבל התראות מנהל.

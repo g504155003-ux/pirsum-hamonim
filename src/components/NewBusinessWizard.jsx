@@ -258,26 +258,23 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             saveOwnerBusinessToStorage(savedBusiness.id);
             registerOwnerIdentity(savedBusiness.id);
 
-            // משתמש מזוהה (logged in) - דלג על אימות מייל לגמרי
-            if (user) {
-                setStep(2);
-            } else if (savedBusiness.email_verified) {
-                // משתמש אורח שכבר אומת בעבר
+            // אם המייל כבר אומת בעבר - דלג ישירות לשלב 2
+            if (savedBusiness.email_verified) {
                 setStep(2);
             } else {
-                // משתמש אורח — דרוש אימות מייל
+                // שלח מייל אימות והצג מסך המתנה
                 setIsSendingVerification(true);
-                const emailForVerification = savedBusiness.owner_email;
                 try {
                     await sendVerificationEmail({
                         businessId: savedBusiness.id,
                         businessName: savedBusiness.name,
-                        email: emailForVerification
+                        email: user.email
                     });
-                    setVerificationSentTo(emailForVerification);
-                    setStep(1.5);
+                    setVerificationSentTo(user.email);
+                    setStep(1.5); // מסך המתנה לאימות
                 } catch (verErr) {
                     console.error('Failed to send verification email:', verErr);
+                    // אם שליחה נכשלה - המשך בכל זאת לשלב 2
                     setStep(2);
                 } finally {
                     setIsSendingVerification(false);
