@@ -56,12 +56,14 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     // קביעת השלב לפי מצב הטיוטה — ממשיכים מאיפה שהמשתמש עצר
     const getResumeStep = (draft, freeEnabled) => {
         if (!draft) return 1;
-        // מייל לא אומת → חזרה לשלב 1 (הטופס)
-        if (!draft.email_verified) return 1;
+        // אם הטופס לא מולא בכלל (אין שם) → שלב 1
+        if (!draft.name) return 1;
         // פרמיום נבחר אך טרם שולם → שלב תשלום
         if (draft.payment_plan === 'premium' && draft.payment_status !== 'paid') return 4;
         // קהילתי — יש נמענים חלקיים → המשך שליחת נמענים
         if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
+        // מייל לא אומת, אבל הטופס כבר מולא → שלב המתנה לאימות
+        if (!draft.email_verified) return 1.5;
         // ברירת מחדל — בחירת מסלול
         return 2;
     };
@@ -74,7 +76,10 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     
     const [couponApplied, setCouponApplied] = useState(false);
     const [isSendingVerification, setIsSendingVerification] = useState(false);
-    const [verificationSentTo, setVerificationSentTo] = useState('');
+    // אם חוזרים לשלב 1.5 מ-resume, נציג את המייל של המשתמש
+    const [verificationSentTo, setVerificationSentTo] = useState(
+        (initialStep === 1.5 || getResumeStep(existingDraft, freeWithoutEmailsEnabled) === 1.5) ? (user?.email || '') : ''
+    );
     const [isSubmittingFreePlan, setIsSubmittingFreePlan] = useState(false);
     const pollingIntervalRef = useRef(null);
 
