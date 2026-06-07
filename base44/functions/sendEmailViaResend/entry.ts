@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
         const replyToAddress = reply_to || business_email || 'info@pirsum-hamonim.com';
 
         // אוטומטית: כל מייל ל-g504155003@gmail.com יקבל עותק ל-chevijega@gmail.com
-        const ccList = to === 'g504155003@gmail.com' ? ['chevijega@gmail.com'] : [];
+        const ccList = to === 'g504155003@gmail.com' ? ['chevipirsum@gmail.com'] : [];
 
         const emailData = {
             from: `${displayName} <info@pirsum-hamonim.com>`,
