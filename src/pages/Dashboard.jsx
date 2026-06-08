@@ -203,6 +203,12 @@ export default function Dashboard() {
     };
 
     const handleDeleteBusiness = async (businessId) => {
+        // בדיקת בטיחות: מוחקים רק אם זו טיוטה (is_draft) ולא עסק פעיל
+        const targetBusiness = businessesArray.find(b => b.id === businessId);
+        if (!targetBusiness || targetBusiness.is_active) {
+            alert("שגיאה: לא ניתן למחוק עסק פעיל.");
+            return;
+        }
         try {
             await base44.entities.Business.delete(businessId);
             queryClient.invalidateQueries({ queryKey: ['userBusinesses'] });

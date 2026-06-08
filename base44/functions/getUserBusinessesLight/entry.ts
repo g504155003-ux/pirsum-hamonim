@@ -21,14 +21,16 @@ Deno.serve(async (req) => {
         [...byOwnerEmail, ...byCreatedBy].forEach(b => businessMap.set(b.id, b));
         const businesses = Array.from(businessMap.values())
             .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
-            .filter(b => !b.is_draft); // סנן טיוטות אוטומטיות שנוצרו ב-handleNameBlur
+            // סנן טיוטות אוטומטיות שלא הפכו לעסק פעיל/ממתין.
+            // עסק שיש לו is_draft:true אבל גם is_active:true — הוא עסק לגיטימי, לא טיוטה.
+            .filter(b => !b.is_draft || b.is_active);
 
         // Map to lightweight objects, excluding heavy fields like recipients_history, detailed_description, pdf_files
         const lightBusinesses = businesses.map(b => ({
             id: b.id,
             name: b.name,
             is_active: b.is_active,
-            is_draft: b.is_draft || false,
+            is_draft: b.is_draft === true && !b.is_active, // עסק פעיל לעולם אינו טיוטה
             current_month_start_date: b.current_month_start_date,
             current_month_recipients_count: b.current_month_recipients_count,
             total_recipients_sent: b.total_recipients_sent,

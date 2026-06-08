@@ -1102,6 +1102,12 @@ export default function AdminPage() {
 
     const handleDelete = async (businessId) => {
         try {
+            // בדיקת בטיחות: וידוא שהעסק הוא אכן טיוטה לפני מחיקה
+            const business = businesses.find(b => b.id === businessId);
+            if (business && business.is_active) {
+                alert("שגיאה: לא ניתן למחוק עסק פעיל מתפריט הטיוטות. יש להשתמש בכפתור 'מחק' בעסקים הפעילים.");
+                return;
+            }
             await base44.entities.Business.delete(businessId);
             await loadBusinesses();
         } catch (error) {
