@@ -80,8 +80,43 @@ export default function HelpRequestDialog({ open, onOpenChange, user }) {
 
             const subject = `📞 בקשה לעזרה טלפונית - ${senderName}`;
 
-            // שליחה למנהל ולכתובת הנוספת
-            await Promise.all([
+            // הודעה לבעל העסק — מעודדת לסיים את הרישום
+            const ownerEmailBody = `
+                <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px 20px; color: #1e293b;">
+                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 32px; text-align: center; margin-bottom: 28px;">
+                        <h1 style="color: #ffffff; font-size: 26px; font-weight: 800; margin: 0 0 8px 0;">פרסום המונים</h1>
+                        <p style="color: #94a3b8; margin: 0; font-size: 15px;">הפלטפורמה המובילה לעסקים בקהילה</p>
+                    </div>
+
+                    <p style="font-size: 17px; line-height: 1.8; color: #374151; margin-bottom: 16px;">
+                        שלום ${senderName},
+                    </p>
+                    <p style="font-size: 16px; line-height: 1.8; color: #374151; margin-bottom: 16px;">
+                        ראינו שהתחלת לרשום את העסק שלך במערכת שלנו — ונשמח לדעת: האם קרה משהו שעצר אותך? 
+                        אולי משהו לא היה ברור מספיק, או שפשוט לא מצאת את הזמן?
+                    </p>
+                    <p style="font-size: 16px; line-height: 1.8; color: #374151; margin-bottom: 24px;">
+                        אנחנו כאן בשבילך ונשמח לעזור לך להשלים את הרישום ולפרסם את העסק שלך — שלב אחד קצר ואתה בפנים!
+                    </p>
+
+                    <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 18px 20px; margin-bottom: 28px;">
+                        <p style="margin: 0; font-size: 15px; color: #134e4a; font-weight: 600;">
+                            💬 תרגיש בנוח להגיב למייל הזה — נחזור אליך בהקדם האפשרי.
+                        </p>
+                    </div>
+
+                    <p style="font-size: 15px; color: #6b7280; margin-bottom: 4px;">בהצלחה,</p>
+                    <p style="font-size: 15px; font-weight: 700; color: #0f172a; margin: 0;">צוות פרסום המונים</p>
+
+                    <hr style="margin: 28px 0; border: none; border-top: 1px solid #e5e7eb;">
+                    <p style="font-size: 12px; color: #9ca3af; text-align: center;">
+                        קיבלת מייל זה כי פנית לתמיכה שלנו דרך אתר פרסום המונים
+                    </p>
+                </div>
+            `;
+
+            // שליחה למנהל, לכתובת הנוספת, ולבעל העסק עצמו
+            const requests = [
                 sendEmailViaResend({
                     to: 'g504155003@gmail.com',
                     subject,
@@ -94,7 +129,21 @@ export default function HelpRequestDialog({ open, onOpenChange, user }) {
                     html: emailBody,
                     from_name: 'מערכת פרסום המונים'
                 })
-            ]);
+            ];
+
+            // שליחת מייל לבעל העסק אם יש כתובת מייל
+            if (user?.email) {
+                requests.push(
+                    sendEmailViaResend({
+                        to: user.email,
+                        subject: 'מדוע לא סיימתם את הרישום?',
+                        html: ownerEmailBody,
+                        from_name: 'פרסום המונים'
+                    })
+                );
+            }
+
+            await Promise.all(requests);
 
             setSuccess(true);
         } catch (err) {
