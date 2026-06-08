@@ -135,9 +135,8 @@ export default function Dashboard() {
             return data ?? [];
         },
         enabled: !!user,
-        staleTime: 1000 * 60 * 5,
-        retry: 3,
-        retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
+        staleTime: 1000 * 60 * 2, // 2 minutes - avoid unnecessary refetches
+        retry: 2,
     });
 
     const { data: systemSettings, isLoading: isSettingsLoading } = useQuery({
@@ -161,8 +160,9 @@ export default function Dashboard() {
     const paymentEnabled = systemSettings?.payment_plan?.is_enabled === true;
     const freeWithoutEmailsEnabled = systemSettings?.free_without_emails?.is_enabled === true;
 
-    // Show loading while user or businesses are still loading
-    const isLoading = isUserLoading || (!!user && isBusinessesLoading);
+    // Show loading only while user or businesses haven't arrived yet
+    // userBusinessesData === undefined means query hasn't resolved yet (loading or not yet enabled)
+    const isLoading = isUserLoading || (!!user && (isBusinessesLoading || userBusinessesData === undefined));
     const error = userError ? 'authentication_required' : '';
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
