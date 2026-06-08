@@ -836,7 +836,8 @@ export default function AdminPage() {
             setPendingBusinesses(enrichedBusinesses.filter(b => !b.is_active && !b.is_draft));
             setActiveBusinesses(enrichedBusinesses.filter(b => b.is_active && !b.has_pending_changes));
             setBusinessesWithPendingChanges(enrichedBusinesses.filter(b => b.is_active && b.has_pending_changes));
-            setDraftBusinesses(enrichedBusinesses.filter(b => b.is_draft === true));
+            // טיוטה = is_draft אמיתית שלא הפכה לעסק פעיל/ממתין
+            setDraftBusinesses(enrichedBusinesses.filter(b => b.is_draft === true && !b.is_active));
         } catch (error) {
             console.error("Failed to load businesses:", error);
         }
@@ -930,6 +931,7 @@ export default function AdminPage() {
             
             const approveData = { 
                 is_active: true,
+                is_draft: false,
                 current_month_start_date: today,
                 pending_recipients_to_send: []
             };

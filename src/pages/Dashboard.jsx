@@ -169,8 +169,9 @@ export default function Dashboard() {
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
     // טיוטה = עסק שהמשתמש התחיל למלא ושמר (לחץ "שמור והמשך") אך טרם השלים.
     // מוחרגות: טיוטות אוטומטיות שנוצרו בשדה השם (is_draft: true).
-    const draftBusiness = businessesArray.find(b => !b.is_active && !b.is_draft && (b.current_month_recipients_count || 0) < 7) || null;
-    const businesses = businessesArray.filter(b => b.id !== (draftBusiness ? draftBusiness.id : null) && !b.is_draft);
+    // טיוטה = עסק שטרם הוגש (is_draft) ולא פעיל — עסקים פעילים/ממתינים לא יופיעו בטיוטות
+    const draftBusiness = businessesArray.find(b => b.is_draft === true && !b.is_active) || null;
+    const businesses = businessesArray.filter(b => !b.is_draft || b.is_active);
 
     useEffect(() => {
         if (!isLoading && !error && businessesArray.length === 0) {
