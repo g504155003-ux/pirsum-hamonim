@@ -135,7 +135,8 @@ export default function Dashboard() {
             return data ?? [];
         },
         enabled: !!user,
-        staleTime: 1000 * 60 * 2, // 2 minutes - avoid unnecessary refetches
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        placeholderData: (prev) => prev, // שמור data קודמת בזמן refetch
         retry: 2,
     });
 
@@ -160,9 +161,8 @@ export default function Dashboard() {
     const paymentEnabled = systemSettings?.payment_plan?.is_enabled === true;
     const freeWithoutEmailsEnabled = systemSettings?.free_without_emails?.is_enabled === true;
 
-    // Show loading only while user or businesses haven't arrived yet
-    // userBusinessesData === undefined means query hasn't resolved yet (loading or not yet enabled)
-    const isLoading = isUserLoading || (!!user && (isBusinessesLoading || userBusinessesData === undefined));
+    // הצג loading רק כשאין שום data (טעינה ראשונה ללא cache)
+    const isLoading = isUserLoading || (!!user && isBusinessesLoading && userBusinessesData === undefined);
     const error = userError ? 'authentication_required' : '';
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];

@@ -132,10 +132,11 @@ export default function HomePage() {
     }, []);
 
     // Fetch Data with React Query
-    const { data: activeBusinesses, isLoading: isBusinessesLoading, isFetching: isBusinessesFetching } = useQuery({
+    const { data: activeBusinesses, isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinesses'],
         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // 5 minutes - shared with CategoryTabs
+        staleTime: 1000 * 60 * 5,
+        placeholderData: (prev) => prev, // שמור data קודמת בזמן refetch
         retry: 2,
     });
 
@@ -154,9 +155,8 @@ export default function HomePage() {
     });
     const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
 
-    // Show loading state while no data yet (prevents flash of empty state)
-    // isBusinessesLoading = true only on first fetch (no cache). isFetching background-refetches silently.
-    const isLoading = isBusinessesLoading || activeBusinesses === undefined;
+    // הצג loading רק כשאין שום data (טעינה ראשונה ללא cache)
+    const isLoading = isBusinessesLoading && !activeBusinesses;
 
     // Process Data
     const [selectedCities, setSelectedCities] = useState([]);
