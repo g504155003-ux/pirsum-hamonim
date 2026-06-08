@@ -64,8 +64,10 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
         // מייל לא אומת → חזור לטופס (המשתמש עוד לא לחץ שמור והמשך)
         if (!draft.email_verified) return 1;
-        // ברירת מחדל — בחירת מסלול
-        return 2;
+        // מייל אומת — חזור לבחירת מסלול
+        if (draft.email_verified) return 2;
+        // ברירת מחדל
+        return 1;
     };
     const [step, setStep] = useState(initialStep || getResumeStep(existingDraft, freeWithoutEmailsEnabled));
     const [businessData, setBusinessData] = useState(existingDraft || null);
@@ -739,6 +741,16 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         )}
                         {step === 4 && businessData && (
                             <div>
+                                <div className="pb-2 pt-4 px-2">
+                                    <Button
+                                        variant="link"
+                                        onClick={() => { setStep(2); window.scrollTo(0, 0); }}
+                                        className="text-teal-600 hover:text-teal-700 p-0 font-medium"
+                                    >
+                                        <ArrowRight className="w-4 h-4 ml-2" />
+                                        חזור לבחירת מסלול
+                                    </Button>
+                                </div>
                                 <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-2xl p-6 mb-6">
                                     <h3 className="text-xl font-bold text-purple-900 mb-2 flex items-center gap-2">
                                         <div className="bg-purple-100 p-2 rounded-lg">
