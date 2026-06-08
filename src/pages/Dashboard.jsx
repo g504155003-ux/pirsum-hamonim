@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -29,11 +29,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-// Lazy load heavy components
-const BusinessForm = lazy(() => import('@/components/BusinessForm'));
-const PromotionSender = lazy(() => import('@/components/PromotionSender'));
-const NewBusinessWizard = lazy(() => import('@/components/NewBusinessWizard'));
-const AiBusinessWizard = lazy(() => import('@/components/dashboard/AiBusinessWizard'));
+import BusinessForm from '@/components/BusinessForm';
+import PromotionSender from '@/components/PromotionSender';
+import NewBusinessWizard from '@/components/NewBusinessWizard';
+import AiBusinessWizard from '@/components/dashboard/AiBusinessWizard';
 
 const StatusBadge = ({ business }) => {
     // עסק שטרם אושר
