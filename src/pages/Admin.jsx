@@ -1741,7 +1741,52 @@ export default function AdminPage() {
                 <AdminDraftBusinesses
                     draftBusinesses={draftBusinesses}
                     onDelete={handleDelete}
-                    onSendMessage={setMessagingBusiness}
+                    onSendMessage={async (b) => {
+                        if (!confirm(`לשלוח מייל "מדוע לא סיימתם את הרישום?" ל-${b.owner_email || b.created_by}?`)) return;
+                        try {
+                            const ownerEmail = b.owner_email || b.created_by;
+                            const html = `
+                                <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px 20px; color: #1e293b;">
+                                    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 32px; text-align: center; margin-bottom: 28px;">
+                                        <h1 style="color: #ffffff; font-size: 26px; font-weight: 800; margin: 0 0 8px 0;">פרסום המונים</h1>
+                                        <p style="color: #94a3b8; margin: 0; font-size: 15px;">הפלטפורמה המובילה לעסקים בקהילה</p>
+                                    </div>
+                                    <p style="font-size: 17px; line-height: 1.8; color: #374151; margin-bottom: 16px;">שלום,</p>
+                                    <p style="font-size: 16px; line-height: 1.8; color: #374151; margin-bottom: 16px;">
+                                        ראינו שהתחלת לרשום את העסק שלך <strong>"${b.name}"</strong> במערכת שלנו — ונשמח לדעת: האם קרה משהו שעצר אותך?
+                                        אולי משהו לא היה ברור מספיק, או שפשוט לא מצאת את הזמן?
+                                    </p>
+                                    <p style="font-size: 16px; line-height: 1.8; color: #374151; margin-bottom: 24px;">
+                                        אנחנו כאן בשבילך ונשמח לעזור לך להשלים את הרישום ולפרסם את העסק שלך — שלב אחד קצר ואתה בפנים!
+                                    </p>
+                                    <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 18px 20px; margin-bottom: 28px;">
+                                        <p style="margin: 0; font-size: 15px; color: #134e4a; font-weight: 600;">
+                                            💬 תרגיש בנוח להגיב למייל הזה — נחזור אליך בהקדם האפשרי.
+                                        </p>
+                                    </div>
+                                    <div style="text-align: center; margin: 28px 0;">
+                                        <a href="${window.location.origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; display: inline-block; font-weight: 700; font-size: 17px;">להשלמת הרישום ›</a>
+                                    </div>
+                                    <p style="font-size: 15px; color: #6b7280; margin-bottom: 4px;">בברכה,</p>
+                                    <p style="font-size: 15px; font-weight: 700; color: #0f172a; margin: 0;">צוות פרסום המונים</p>
+                                    <hr style="margin: 28px 0; border: none; border-top: 1px solid #e5e7eb;">
+                                    <p style="font-size: 12px; color: #9ca3af; text-align: center;">קיבלת מייל זה ממערכת פרסום המונים</p>
+                                </div>
+                            `;
+                            await sendEmailViaResend({
+                                to: ownerEmail,
+                                subject: 'מדוע לא סיימתם את הרישום?',
+                                html,
+                                from_name: 'צוות פרסום המונים',
+                                reply_to: 'info@pirsum-hamonim.com'
+                            });
+                            await saveAdminEmail(b, 'message', 'מדוע לא סיימתם את הרישום?', null);
+                            alert('✅ המייל נשלח בהצלחה!');
+                        } catch (err) {
+                            console.error('Failed to send draft help email:', err);
+                            alert('❌ שגיאה בשליחת המייל');
+                        }
+                    }}
                 />
                 </div>
                 <div id="pending-businesses">
