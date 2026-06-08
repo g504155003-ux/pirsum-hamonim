@@ -168,15 +168,8 @@ export default function Dashboard() {
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
     // טיוטה = עסק שהמשתמש התחיל למלא ושמר (לחץ "שמור והמשך") אך טרם השלים.
-    // תנאים: לא פעיל, לא is_draft אוטומטית, פחות מ-7 נמענים, ונוצר בתוך 30 יום אחרונים.
-    // מוחרגות: טיוטות אוטומטיות (is_draft: true) ועסקים ישנים שנכבו.
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const draftBusiness = businessesArray.find(b =>
-        !b.is_active &&
-        !b.is_draft &&
-        (b.current_month_recipients_count || 0) < 7 &&
-        new Date(b.created_date) > thirtyDaysAgo
-    ) || null;
+    // מוחרגות: טיוטות אוטומטיות שנוצרו בשדה השם (is_draft: true).
+    const draftBusiness = businessesArray.find(b => !b.is_active && !b.is_draft && (b.current_month_recipients_count || 0) < 7) || null;
     const businesses = businessesArray.filter(b => b.id !== (draftBusiness ? draftBusiness.id : null) && !b.is_draft);
 
     useEffect(() => {
