@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
         // Both are needed: owner_email is set manually, created_by holds the email of who registered
         const [byOwnerEmail, byCreatedBy] = await Promise.all([
             base44.entities.Business.filter({ owner_email: user.email }, '-created_date').catch(() => []),
-            base44.entities.Business.filter({ created_by: user.email }, '-created_date').catch(() => [])
+            base44.entities.Business.filter({ created_by_id: user.id }, '-created_date').catch(() => [])
         ]);
 
         // Merge and deduplicate by id
