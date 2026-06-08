@@ -62,8 +62,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         if (draft.payment_plan === 'premium' && draft.payment_status !== 'paid') return 4;
         // קהילתי — יש נמענים חלקיים → המשך שליחת נמענים
         if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
-        // מייל לא אומת, אבל הטופס כבר מולא → שלב המתנה לאימות
-        if (!draft.email_verified) return 1.5;
+        // מייל לא אומת → חזור לטופס (המשתמש עוד לא לחץ שמור והמשך)
+        if (!draft.email_verified) return 1;
         // ברירת מחדל — בחירת מסלול
         return 2;
     };
