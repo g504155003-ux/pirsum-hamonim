@@ -185,7 +185,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             const existingBusinessId = businessData?.id || existingDraft?.id;
             if (existingBusinessId) {
                 // עדכון עסק קיים — ישיר ב-DB (לא דרך updateOwnBusiness שמגביל שדות)
-                savedBusiness = await base44.entities.Business.update(existingBusinessId, data);
+                savedBusiness = await base44.entities.Business.update(existingBusinessId, { ...data, is_draft: true });
                 
                 // שליחת התראה למנהל על עדכון טיוטה (רק אם עדיין אין נמענים)
                 if (!savedBusiness.current_month_recipients_count || savedBusiness.current_month_recipients_count === 0) {
@@ -222,6 +222,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     ...data,
                     owner_email: user.email,
                     is_active: false,
+                    is_draft: true,
                     current_month_recipients_count: 0,
                     total_recipients_sent: 0,
                     recipients_history: [],
@@ -344,8 +345,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             setBusinessData(updatedBusiness);
             setCurrentCredits(credits);
 
-            // אם יש מספיק זיכויים - הצג דיאלוג הצלחה ושלח למנהל להודעה
+            // אם יש מספיק זיכויים - הסר is_draft, הצג דיאלוג הצלחה ושלח למנהל להודעה
             if (credits >= MINIMUM_RECIPIENTS) {
+                await base44.entities.Business.update(businessData.id, { is_draft: false }).catch(() => {});
                 setShowSuccessDialog(true);
                 
                 const approvalBody = `
@@ -768,6 +770,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                             payment_date: new Date().toISOString(),
                                             payment_status: 'paid',
                                             is_active: false,
+                                            is_draft: false,
                                             current_month_recipients_count: 14,
                                             current_month_start_date: today,
                                             recipients_history: [...(businessData.recipients_history || []), ...virtualRecipients],

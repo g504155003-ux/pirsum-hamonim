@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
             current_month_recipients_count: 21,
             total_recipients_sent: 21,
             recipients_history: [...(business.recipients_history || []), ...virtualRecipients],
-            pending_recipients_to_send: []
+            pending_recipients_to_send: [],
+            is_draft: false
         });
 
         return Response.json(updated);

@@ -14,9 +14,9 @@ Deno.serve(async (req) => {
 
         const businesses = [...byOwnerEmail]
             .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
-            // סנן טיוטות אוטומטיות שלא הפכו לעסק פעיל/ממתין.
-            // עסק שיש לו is_draft:true אבל גם is_active:true — הוא עסק לגיטימי, לא טיוטה.
-            .filter(b => !b.is_draft || b.is_active);
+            // הצג את כל העסקים — כולל טיוטות בתהליך רישום
+            // סנן רק טיוטות אוטומטיות ריקות (ללא שם)
+            .filter(b => b.name);
 
         // Map to lightweight objects, excluding heavy fields like recipients_history, detailed_description, pdf_files
         const lightBusinesses = businesses.map(b => ({
