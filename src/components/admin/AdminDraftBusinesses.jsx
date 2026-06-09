@@ -1,13 +1,74 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mail, Trash2 } from 'lucide-react';
+import { Mail, Trash2, Loader2 } from 'lucide-react';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { base44 } from '@/api/base44Client';
 import {
     AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 
 export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSendMessage }) {
+    const [sendingId, setSendingId] = useState(null);
+
+    const handleSendHelpEmail = async (b) => {
+        const ownerEmail = b.owner_email || b.created_by;
+        if (!ownerEmail) { alert('לא נמצאה כתובת מייל לבעל העסק.'); return; }
+
+        setSendingId(b.id);
+        try {
+            const subject = `מדוע לא סיימתם את הרישום?`;
+            const html = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                <h2 style="color: #0d9488; border-bottom: 2px solid #ccfbf1; padding-bottom: 10px;">שלום,</h2>
+                <p style="font-size: 16px;">ראינו שהתחלתם את תהליך הרישום של העסק <strong>"${b.name}"</strong> אצלנו ב"פרסום המונים" — ושמחנו!</p>
+                <p style="font-size: 16px;">אבל שמנו לב שהתהליך עצר באמצע, ורצינו לדעת — האם נתקלתם במשהו שלא היה ברור? משהו שעצר אתכם?</p>
+                <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 20px; margin: 24px 0;">
+                    <p style="margin: 0; font-size: 15px; color: #115e59; font-weight: 600;">
+                        אנחנו כאן בשבילכם — ונשמח לעזור לכם להתקדם ולפרסם את העסק שלכם.
+                    </p>
+                    <p style="margin: 10px 0 0 0; font-size: 15px; color: #115e59;">
+                        פשוט ענו על מייל זה ונסייע לכם בכל שאלה.
+                    </p>
+                </div>
+                <div style="text-align: center; margin: 28px 0;">
+                    <a href="${window.location.origin}/Dashboard" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(13,148,136,0.25);">
+                        להמשך הרישום ›
+                    </a>
+                </div>
+                <p style="margin-top: 28px; color: #475569; font-size: 15px;">
+                    תודה,<br>
+                    <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                </p>
+            </div>`;
+
+            await sendEmailViaResend({
+                to: ownerEmail,
+                subject,
+                html,
+                from_name: 'צוות פרסום המונים',
+                reply_to: 'info@pirsum-hamonim.com'
+            });
+
+            // שמור רשומת AdminEmail
+            await base44.entities.AdminEmail.create({
+                business_id: b.id,
+                business_name: b.name,
+                to_email: ownerEmail,
+                subject,
+                email_type: 'message',
+                sent_at: new Date().toISOString(),
+            }).catch(() => {});
+
+            alert('✅ המייל נשלח בהצלחה!');
+        } catch (e) {
+            console.error(e);
+            alert('❌ שגיאה בשליחת המייל.');
+        } finally {
+            setSendingId(null);
+        }
+    };
+
     if (!draftBusinesses || draftBusinesses.length === 0) {
         return (
             <div id="draft-businesses">
@@ -62,8 +123,12 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                                 </div>
                                 <div className="flex gap-2 flex-shrink-0">
                                     <Button size="sm" variant="outline" className="border-amber-300 text-amber-700 hover:bg-amber-50"
-                                        onClick={() => onSendMessage(b)}>
-                                        <Mail className="w-4 h-4 ml-1" /> שלח עזרה
+                                       onClick={() => handleSendHelpEmail(b)}
+                                       disabled={sendingId === b.id}>
+                                       {sendingId === b.id
+                                           ? <><Loader2 className="w-4 h-4 ml-1 animate-spin" /> שולח...</>
+                                           : <><Mail className="w-4 h-4 ml-1" /> שלח עזרה</>
+                                       }
                                     </Button>
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
