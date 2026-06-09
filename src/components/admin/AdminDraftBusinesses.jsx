@@ -42,13 +42,16 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 </p>
             </div>`;
 
-            await sendEmailViaResend({
+            const result = await sendEmailViaResend({
                 to: ownerEmail,
                 subject,
                 html,
                 from_name: 'צוות פרסום המונים',
                 reply_to: 'info@pirsum-hamonim.com'
             });
+            if (!result?.data?.success) {
+                throw new Error(`שגיאה: ${result?.data?.error || result?.data?.status || 'unknown'} | מייל יעד: ${ownerEmail}`);
+            }
 
             // שמור רשומת AdminEmail
             await base44.entities.AdminEmail.create({
