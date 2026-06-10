@@ -13,6 +13,7 @@ export default function AdminSystemSettings() {
     const [hideBusinessCounts, setHideBusinessCounts] = useState(false);
     const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
     const [useGmailForPromotion, setUseGmailForPromotion] = useState(false);
+    const [heroJoinBoxEnabled, setHeroJoinBoxEnabled] = useState(false);
     const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(29);
     const [isSavingPrice, setIsSavingPrice] = useState(false);
     const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
@@ -21,7 +22,7 @@ export default function AdminSystemSettings() {
 
     useEffect(() => {
         const load = async () => {
-            const [ai, payment, freeNoEmail, hideCounts, whatsapp, gmail, price, bannerP, bannerS] = await Promise.all([
+            const [ai, payment, freeNoEmail, hideCounts, whatsapp, gmail, price, bannerP, bannerS, heroJoin] = await Promise.all([
                 base44.entities.SystemSetting.filter({ key: 'enable_ai_onboarding' }).catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' }).catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'enable_free_without_emails' }).catch(() => []),
@@ -31,6 +32,7 @@ export default function AdminSystemSettings() {
                 base44.entities.SystemSetting.filter({ key: 'premium_monthly_price' }).catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'banner_primary_price' }).catch(() => []),
                 base44.entities.SystemSetting.filter({ key: 'banner_secondary_price' }).catch(() => []),
+                base44.entities.SystemSetting.filter({ key: 'hero_join_box_enabled' }).catch(() => []),
             ]);
             if (ai?.[0]) setAiOnboardingEnabled(ai[0].is_enabled !== false);
             if (payment?.[0]) setPaymentPlanEnabled(payment[0].is_enabled === true);
@@ -41,6 +43,7 @@ export default function AdminSystemSettings() {
             if (price?.[0]?.value) setPremiumMonthlyPrice(parseInt(price[0].value));
             if (bannerP?.[0]?.value) setBannerPrimaryPrice(parseInt(bannerP[0].value));
             if (bannerS?.[0]?.value) setBannerSecondaryPrice(parseInt(bannerS[0].value));
+            if (heroJoin?.[0]) setHeroJoinBoxEnabled(heroJoin[0].is_enabled === true);
         };
         load();
     }, []);
@@ -137,6 +140,13 @@ export default function AdminSystemSettings() {
                             <p className="text-xs text-slate-500 mt-1">המספר: 053-522-0700</p>
                         </div>
                         <Switch checked={whatsappFloatingEnabled} onCheckedChange={c => toggleSetting('whatsapp_floating_enabled', c, setWhatsappFloatingEnabled)} className="data-[state=checked]:bg-[#25D366]" />
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-slate-900 rounded-xl border-2 border-teal-500/40">
+                        <div>
+                            <h3 className="font-bold text-white flex items-center gap-2">🎁 הצג ריבוע "בעל עסק? הצטרף אלינו!" במקום שורת החיפוש</h3>
+                            <p className="text-sm text-slate-300">כאשר מופעל, במקום שורת החיפוש בעמוד הבית יוצג הריבוע הכהה עם ההצטרפות.</p>
+                        </div>
+                        <Switch checked={heroJoinBoxEnabled} onCheckedChange={c => toggleSetting('hero_join_box_enabled', c, setHeroJoinBoxEnabled)} className="data-[state=checked]:bg-teal-500" />
                     </div>
                     <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-200">
                         <div>
