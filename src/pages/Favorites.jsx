@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessPdfLayout from '@/components/BusinessPdfLayout';
@@ -7,10 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Heart, Download } from 'lucide-react';
 
 export default function FavoritesPage() {
-    const [favoriteBusinesses, setFavoriteBusinesses] = useState([]);
-    const [allBusinesses, setAllBusinesses] = useState([]);
     const [selectedBusiness, setSelectedBusiness] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
     const [isPrinting, setIsPrinting] = useState(false);
 
     useEffect(() => {
@@ -22,52 +20,34 @@ export default function FavoritesPage() {
         }
     }, [isPrinting]);
 
-    // טעינת כל העסקים ועדכון המועדפים
-    useEffect(() => {
-        const fetchBusinesses = async () => {
-            setIsLoading(true);
-            try {
-                const activeBusinesses = await base44.entities.Business.filter({ is_active: true }).catch(() => []);
-                const safeActiveBusinesses = (Array.isArray(activeBusinesses) ? activeBusinesses : [])
-                    .filter(b => b && typeof b === 'object');
-                
-                setAllBusinesses(safeActiveBusinesses);
-                
-                // טעינת רשימת המועדפים מה-localStorage
-                const favoriteIds = JSON.parse(localStorage.getItem('favoritesBusinesses') || '[]');
-                
-                // סינון העסקים לפי המועדפים
-                const favorites = safeActiveBusinesses.filter(business => 
-                    favoriteIds.includes(business.id)
-                );
-                
-                setFavoriteBusinesses(favorites);
-            } catch (error) {
-                console.error("Failed to fetch businesses:", error);
-                setFavoriteBusinesses([]);
-                setAllBusinesses([]);
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    const { data: user } = useQuery({
+        queryKey: ['user-me'],
+        queryFn: () => base44.auth.me(),
+        staleTime: Infinity,
+        retry: false
+    });
 
-        fetchBusinesses();
-        
-        // האזנה לשינויים ב-localStorage (כשמוסיפים/מסירים מועדפים מעמודים אחרים)
-        const handleStorageChange = () => {
-            fetchBusinesses();
-        };
-        
-        window.addEventListener('storage', handleStorageChange);
-        
-        // גם האזנה לאירועים מותאמים אישית (כשמשנים באותו טאב)
-        window.addEventListener('favoritesChanged', handleStorageChange);
-        
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-            window.removeEventListener('favoritesChanged', handleStorageChange);
-        };
-    }, []);
+    // קריאת מועדפים מה-DB
+    const { data: userFavorites = [], isLoading: isFavoritesLoading } = useQuery({
+        queryKey: ['userFavorites', user?.email],
+        queryFn: () => base44.entities.Favorite.filter({ user_email: user.email }, undefined, 1000),
+        enabled: !!user?.email,
+        staleTime: 1000 * 60 * 2,
+    });
+
+    // קריאת עסקים לפי ה-IDs
+    const favoriteBusinessIds = userFavorites.map(f => f.business_id);
+
+    const { data: allActiveBusinesses = [], isLoading: isBusinessesLoading } = useQuery({
+        queryKey: ['activeBusinesses'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        staleTime: 1000 * 60 * 5,
+        enabled: favoriteBusinessIds.length > 0,
+    });
+
+    const isLoading = isFavoritesLoading || isBusinessesLoading;
+
+    const favoriteBusinesses = allActiveBusinesses.filter(b => favoriteBusinessIds.includes(b.id));
 
     const handleViewBusiness = async (business) => {
         if (!business) return;
