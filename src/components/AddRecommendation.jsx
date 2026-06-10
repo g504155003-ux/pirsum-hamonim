@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { checkIsBusinessOwner } from '@/functions/checkIsBusinessOwner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Star, Loader2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import FingerprintJS from '@fingerprintjs/fingerprintjs';
 
 export default function AddRecommendation({ businessId, businessName, user, onClose, onSuccess }) {
     const [rating, setRating] = useState(0);
@@ -19,24 +21,43 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
     const [isFirstRecommendation, setIsFirstRecommendation] = useState(true);
     const [hasExistingRecommendation, setHasExistingRecommendation] = useState(false);
     const [isChecking, setIsChecking] = useState(true);
+    const [isOwnerBlocked, setIsOwnerBlocked] = useState(false);
+    const [fingerprint, setFingerprint] = useState(null);
 
     useEffect(() => {
+        // טען fingerprint
+        FingerprintJS.load()
+            .then(fp => fp.get())
+            .then(result => setFingerprint(result.visitorId))
+            .catch(() => {});
+
         checkExistingRecommendation();
         checkUserDisplayName();
     }, []);
 
     const checkExistingRecommendation = async () => {
         try {
+            // בדיקת המלצה קיימת
             const existingRecommendations = await base44.entities.Recommendation.filter({
                 business_id: businessId,
                 user_email: user.email
             });
-            
             if (existingRecommendations && existingRecommendations.length > 0) {
                 setHasExistingRecommendation(true);
+                setIsChecking(false);
+                return;
+            }
+
+            // בדיקת בעל עסק (email + fingerprint)
+            const fp = await FingerprintJS.load().then(f => f.get()).then(r => r.visitorId).catch(() => null);
+            if (fp) setFingerprint(fp);
+
+            const result = await checkIsBusinessOwner({ businessId, fingerprint: fp });
+            if (result?.data?.isOwner) {
+                setIsOwnerBlocked(true);
             }
         } catch (error) {
-            console.error('Failed to check existing recommendation:', error);
+            console.error('Failed to check recommendation eligibility:', error);
         } finally {
             setIsChecking(false);
         }
@@ -181,6 +202,20 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                 <div className="flex items-center justify-center">
                     <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
                 </div>
+            </div>
+        );
+    }
+
+    if (isOwnerBlocked) {
+        return (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center space-y-3">
+                <p className="text-lg font-semibold text-amber-900">
+                    לא ניתן להוסיף המלצה לעסק שלך
+                </p>
+                <p className="text-sm text-amber-700">
+                    בעלי עסק אינם יכולים להמליץ על העסק שלהם
+                </p>
+                <Button onClick={onClose} variant="outline" className="mt-2">סגור</Button>
             </div>
         );
     }
