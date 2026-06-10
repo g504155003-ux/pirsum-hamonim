@@ -87,14 +87,14 @@ Deno.serve(async (req) => {
             // Text Sources
             const name = (business.name || '').toLowerCase();
             const description = (business.description || '').toLowerCase();
+            const detailedDescription = (business.detailed_description || '').toLowerCase();
             const categories = (business.categories || []).join(' ').toLowerCase();
             const locations = (business.locations || []).join(' ').toLowerCase();
+            const addresses = (business.addresses || []).map(a => `${a.city || ''} ${a.street || ''}`).join(' ').toLowerCase();
+            const keywords_field = (business.keywords || []).join(' ').toLowerCase();
             
             const indexContent = idx ? (idx.content || '').toLowerCase() : '';
             const indexKeywords = idx ? (idx.keywords || []).join(' ').toLowerCase() : '';
-
-            // Combined Text for broad matching
-            const broadText = `${name} ${description} ${categories} ${locations} ${indexContent} ${indexKeywords}`;
 
             keywords.forEach(kw => {
                 const term = kw.toLowerCase().trim();
@@ -109,12 +109,19 @@ Deno.serve(async (req) => {
                 // 3. Description Match
                 if (description.includes(term)) score += 5;
 
-                // 4. Index/Keywords Match
+                // 4. Detailed Description
+                if (detailedDescription.includes(term)) score += 4;
+
+                // 5. Keywords field
+                if (keywords_field.includes(term)) score += 6;
+
+                // 6. Index/Keywords Match
                 if (indexKeywords.includes(term)) score += 5;
                 if (indexContent.includes(term)) score += 1;
 
-                // 5. Location Match
+                // 7. Location / Address Match
                 if (locations.includes(term)) score += 5;
+                if (addresses.includes(term)) score += 4;
             });
             
             return { business, score };

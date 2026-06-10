@@ -176,17 +176,26 @@ export default function SearchPage() {
     // Filter Logic
     useEffect(() => {
         // Subscription filter — only show businesses with active subscription
-        // (same logic as Home page & business profile card)
-        let result = businesses.filter(isBusinessSubscriptionActive);
+        const activeBusinesses = businesses.filter(isBusinessSubscriptionActive);
+        let result = activeBusinesses;
 
-        // Search Term - Use Smart Search results if available, otherwise client-side search
+        // Search Term
         if (searchTerm && searchTerm.length >= 2) {
-            if (smartSearchResults) {
-                result = smartSearchResults.filter(isBusinessSubscriptionActive);
+            // תמיד מריץ client-side search מלא — על כל שדות העסק + המלצות
+            const clientResults = searchBusinesses(activeBusinesses, searchTerm, recsByBusinessId);
+            const clientIds = new Set(clientResults.map(r => r.business.id));
+
+            if (smartSearchResults && smartSearchResults.length > 0) {
+                // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
+                const smartIds = new Set(smartSearchResults.map(b => b.id));
+                const smartFiltered = smartSearchResults.filter(isBusinessSubscriptionActive);
+                const clientOnly = clientResults
+                    .map(r => r.business)
+                    .filter(b => !smartIds.has(b.id));
+                result = [...smartFiltered, ...clientOnly];
             } else {
-                // Fallback: חיפוש client-side מלא עם תמיכה באותיות שירות ומילים לא סמוכות
-                const searchResults = searchBusinesses(result, searchTerm, recsByBusinessId);
-                result = searchResults.map(r => r.business);
+                // Fallback: client-side בלבד
+                result = clientResults.map(r => r.business);
             }
         }
 
@@ -200,9 +209,8 @@ export default function SearchPage() {
             result = result.filter(b => b.locations?.includes(selectedCity) || b.locations?.includes('כל הארץ'));
         }
 
-        // Rating (based on number of recommendations for now as we don't have avg rating in business entity)
+        // Rating
         if (minRating > 0) {
-            // For now treating minRating as min recommendations count as simplified logic
             result = result.filter(b => (recommendationCounts[b.id] || 0) >= minRating); 
         }
 
@@ -211,7 +219,7 @@ export default function SearchPage() {
         }
 
         setFilteredBusinesses(result);
-        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts]);
+        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId]);
 
         const activeFiltersCount = [
         selectedCategory !== 'all',
