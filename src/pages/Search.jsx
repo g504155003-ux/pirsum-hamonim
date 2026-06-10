@@ -114,11 +114,19 @@ export default function SearchPage() {
         staleTime: 1000 * 60 * 60,
     });
 
-    const { data: cities = [] } = useQuery({
-        queryKey: ['cities'],
-        queryFn: () => base44.entities.City.list(),
-        staleTime: 1000 * 60 * 60,
-    });
+    // ערים קיימות בפועל מתוך נתוני העסקים הפעילים
+    const availableCities = useMemo(() => {
+        const citySet = new Set();
+        businesses.forEach(b => {
+            (b.locations || []).forEach(loc => {
+                if (loc && loc !== 'כל הארץ') citySet.add(loc);
+            });
+            (b.addresses || []).forEach(a => {
+                if (a.city) citySet.add(a.city);
+            });
+        });
+        return Array.from(citySet).sort();
+    }, [businesses]);
 
 
 
@@ -295,8 +303,8 @@ export default function SearchPage() {
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="all">כל הארץ</SelectItem>
-                                                    {cities.map(c => (
-                                                        <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                                    {availableCities.map(city => (
+                                                        <SelectItem key={city} value={city}>{city}</SelectItem>
                                                     ))}
                                                 </SelectContent>
                                             </Select>
@@ -342,8 +350,8 @@ export default function SearchPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">כל הארץ</SelectItem>
-                                        {cities.map(c => (
-                                            <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                                        {availableCities.map(city => (
+                                            <SelectItem key={city} value={city}>{city}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
