@@ -258,6 +258,7 @@ export default function CategoryCity() {
                     category={pageData.category}
                     city={pageData.city}
                     businessCount={businesses.length}
+                    extraFaqItems={pageData.faq_items || []}
                 />
 
                 {/* Why section */}
@@ -321,20 +322,7 @@ export default function CategoryCity() {
                     </section>
                 )}
 
-                {/* Schema.org FAQ structured data */}
-                {pageData.faq_items && pageData.faq_items.length > 0 && (
-                    <script type="application/ld+json" dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            "@context": "https://schema.org",
-                            "@type": "FAQPage",
-                            "mainEntity": pageData.faq_items.map(item => ({
-                                "@type": "Question",
-                                "name": item.question,
-                                "acceptedAnswer": { "@type": "Answer", "text": item.answer }
-                            }))
-                        })
-                    }} />
-                )}
+
             </div>
         </div>
     );

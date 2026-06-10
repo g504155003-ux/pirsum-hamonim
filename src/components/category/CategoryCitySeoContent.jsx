@@ -32,7 +32,7 @@ function makeCategoryCitySlug(category, city) {
     return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
-export default function CategoryCitySeoContent({ category, city, businessCount = 0 }) {
+export default function CategoryCitySeoContent({ category, city, businessCount = 0, extraFaqItems = [] }) {
     if (!category || !city) return null;
 
     const parentCity = NEIGHBORHOOD_TO_CITY[city];
@@ -180,19 +180,19 @@ export default function CategoryCitySeoContent({ category, city, businessCount =
                         שאלות נפוצות על {category} ב{city}
                     </h2>
                     <div className="space-y-3">
-                        {faqs.map((f, i) => (
+                        {[...faqs, ...extraFaqItems].map((f, i) => (
                             <FaqItem key={i} question={f.question} answer={f.answer} />
                         ))}
                     </div>
 
-                    {/* JSON-LD FAQ schema */}
+                    {/* JSON-LD FAQ schema — סכימה אחת בלבד, כוללת את כל ה-FAQ */}
                     <script
                         type="application/ld+json"
                         dangerouslySetInnerHTML={{
                             __html: JSON.stringify({
                                 "@context": "https://schema.org",
                                 "@type": "FAQPage",
-                                "mainEntity": faqs.map(f => ({
+                                "mainEntity": [...faqs, ...extraFaqItems].map(f => ({
                                     "@type": "Question",
                                     "name": f.question,
                                     "acceptedAnswer": { "@type": "Answer", "text": f.answer }
