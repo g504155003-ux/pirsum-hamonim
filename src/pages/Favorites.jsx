@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import BusinessCard from '@/components/BusinessCard';
 import BusinessDetails from '@/components/BusinessDetails';
-import BusinessPdfLayout from '@/components/BusinessPdfLayout';
+import BusinessSinglePdfLayout from '@/components/BusinessSinglePdfLayout';
 import { Button } from '@/components/ui/button';
 import { Loader2, Heart, Download } from 'lucide-react';
 
@@ -70,17 +70,28 @@ export default function FavoritesPage() {
         setIsPrinting(true);
     };
 
-    if (isPrinting) {
-        return <BusinessPdfLayout 
-            businesses={favoriteBusinesses}
-            filters={{ searchTerm: '', selectedCities: [], selectedCategories: [] }}
-            sortOption="recipients"
-            title="העסקים המועדפים שלי"
-        />;
+    if (isPrinting && selectedBusiness) {
+        return <BusinessSinglePdfLayout business={selectedBusiness} />;
     }
 
     if (selectedBusiness) {
-        return <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />;
+        return (
+            <div>
+                <div className="no-print container mx-auto pt-6 px-4">
+                    <div className="flex justify-between items-center mb-4">
+                        <Button variant="outline" onClick={handleBackToList}>← חזור למועדפים</Button>
+                        <Button
+                            onClick={handleDownloadPdf}
+                            className="bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-2"
+                        >
+                            <Download className="w-4 h-4" />
+                            הורד דף עסק כ-PDF
+                        </Button>
+                    </div>
+                </div>
+                <BusinessDetails business={selectedBusiness} onBack={handleBackToList} />
+            </div>
+        );
     }
 
     return (
@@ -99,15 +110,7 @@ export default function FavoritesPage() {
                     </p>
                 </div>
                 
-                {favoriteBusinesses.length > 0 && (
-                    <Button
-                        onClick={handleDownloadPdf}
-                        className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg"
-                    >
-                        <Download className="w-5 h-5" />
-                        הורד כ-PDF
-                    </Button>
-                )}
+
             </div>
 
             {isLoading ? (
