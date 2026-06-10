@@ -214,7 +214,12 @@ export default function SearchPage() {
 
         // City
         if (selectedCity && selectedCity !== 'all') {
-            result = result.filter(b => b.locations?.includes(selectedCity) || b.locations?.includes('כל הארץ'));
+            result = result.filter(b => 
+                b.locations?.includes('כל הארץ') || 
+                b.locations?.includes('ארצי') ||
+                b.locations?.includes(selectedCity) || 
+                b.addresses?.some(a => a.city === selectedCity)
+            );
         }
 
         // Rating

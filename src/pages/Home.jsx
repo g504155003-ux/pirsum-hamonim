@@ -265,6 +265,8 @@ export default function HomePage() {
         // Filter by City
         if (selectedCities.length > 0) {
             result = result.filter(business => {
+                // עסקים "ארצי" תמיד יוצגים
+                if (business.locations?.includes('כל הארץ') || business.locations?.includes('ארצי')) return true;
                 const hasLocation = business.locations?.some(loc => selectedCities.includes(loc));
                 const hasAddress = business.addresses?.some(a => selectedCities.includes(a.city));
                 return hasLocation || hasAddress;
