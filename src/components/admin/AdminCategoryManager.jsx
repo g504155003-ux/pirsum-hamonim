@@ -208,6 +208,25 @@ export default function AdminCategoryManager() {
   const [editingSuper, setEditingSuper] = useState(null); // null | 'new' | {id, ...}
   const [editingCatId, setEditingCatId] = useState(null);
   const [catAssigning, setCatAssigning] = useState({}); // catId -> superId being set
+  const [expandedSuper, setExpandedSuper] = useState({});
+  const [newSuperSubName, setNewSuperSubName] = useState({});
+
+  const toggleExpandSuper = (id) => setExpandedSuper(prev => ({ ...prev, [id]: !prev[id] }));
+
+  const handleAddSuperSub = async (sc) => {
+    const name = (newSuperSubName[sc.id] || '').trim();
+    if (!name) return;
+    const updated = [...(sc.sub_categories || []), { name }];
+    await base44.entities.SuperCategory.update(sc.id, { sub_categories: updated });
+    setNewSuperSubName(prev => ({ ...prev, [sc.id]: '' }));
+    await load();
+  };
+
+  const handleDeleteSuperSub = async (sc, idx) => {
+    const updated = (sc.sub_categories || []).filter((_, i) => i !== idx);
+    await base44.entities.SuperCategory.update(sc.id, { sub_categories: updated });
+    await load();
+  };
 
   const load = async () => {
     setLoading(true);
@@ -285,21 +304,60 @@ export default function AdminCategoryManager() {
                       onCancel={() => setEditingSuper(null)}
                     />
                   ) : (
-                    <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-white hover:bg-slate-50 transition-colors">
-                      <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-teal-50 text-teal-600 flex-shrink-0">
-                        {(() => { const found = ICON_OPTIONS.find(o => o.key === sc.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-4 h-4" />; })()}
+                    <div className="rounded-xl border border-slate-100 bg-white overflow-hidden">
+                      <div className="flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors">
+                        <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-teal-50 text-teal-600 flex-shrink-0">
+                          {(() => { const found = ICON_OPTIONS.find(o => o.key === sc.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-4 h-4" />; })()}
+                        </div>
+                        <span className="font-bold text-slate-800 flex-1">{sc.name}</span>
+                        <Badge variant="outline" className="text-xs text-slate-400">סדר: {sc.order ?? 0}</Badge>
+                        <span className="text-xs text-slate-400">
+                          {categories.filter(c => c.super_category_id === sc.id).length} קטגוריות
+                        </span>
+                        <button
+                          onClick={() => toggleExpandSuper(sc.id)}
+                          className="text-xs text-slate-400 hover:text-teal-600 flex items-center gap-1 whitespace-nowrap border border-slate-200 rounded-lg px-2 py-1 hover:border-teal-300"
+                        >
+                          <Tag className="w-3 h-3" />
+                          {sc.sub_categories?.length || 0} תתי-קט'
+                          <span>{expandedSuper[sc.id] ? '▲' : '▼'}</span>
+                        </button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditingSuper(sc)}>
+                          <Pencil className="w-4 h-4 text-slate-400" />
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => handleDeleteSuper(sc.id)}>
+                          <Trash2 className="w-4 h-4 text-red-400" />
+                        </Button>
                       </div>
-                      <span className="font-bold text-slate-800 flex-1">{sc.name}</span>
-                      <Badge variant="outline" className="text-xs text-slate-400">סדר: {sc.order ?? 0}</Badge>
-                      <span className="text-xs text-slate-400">
-                        {categories.filter(c => c.super_category_id === sc.id).length} קטגוריות
-                      </span>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingSuper(sc)}>
-                        <Pencil className="w-4 h-4 text-slate-400" />
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => handleDeleteSuper(sc.id)}>
-                        <Trash2 className="w-4 h-4 text-red-400" />
-                      </Button>
+
+                      {/* תתי-קטגוריות של קטגוריית-על */}
+                      {expandedSuper[sc.id] && (
+                        <div className="border-t border-slate-100 bg-teal-50/30 px-4 py-3 space-y-2">
+                          {(sc.sub_categories || []).length === 0 && (
+                            <p className="text-xs text-slate-400">אין תתי-קטגוריות עדיין</p>
+                          )}
+                          {(sc.sub_categories || []).map((sub, idx) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <span className="text-sm text-slate-700 flex-1">• {sub.name}</span>
+                              <button onClick={() => handleDeleteSuperSub(sc, idx)} className="text-red-400 hover:text-red-600">
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                          <div className="flex items-center gap-2 pt-1">
+                            <Input
+                              value={newSuperSubName[sc.id] || ''}
+                              onChange={e => setNewSuperSubName(prev => ({ ...prev, [sc.id]: e.target.value }))}
+                              onKeyDown={e => e.key === 'Enter' && handleAddSuperSub(sc)}
+                              placeholder="שם תת-קטגוריה חדשה..."
+                              className="h-7 text-xs flex-1"
+                            />
+                            <Button size="sm" onClick={() => handleAddSuperSub(sc)} className="h-7 text-xs bg-teal-600 hover:bg-teal-700 text-white px-2">
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
