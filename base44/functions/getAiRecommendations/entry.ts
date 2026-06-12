@@ -106,16 +106,8 @@ export default Deno.serve(async (req) => {
 
         const recommendedIds = llmResponse.recommended_ids || [];
 
-        // 5. Return only public fields
-        const PUBLIC_FIELDS = ['id','created_date','updated_date','name','description','detailed_description',
-            'locations','addresses','categories','main_category','image_urls','temporary_image_url',
-            'temporary_image_expiry_date','pdf_files','website_url','phone_numbers','accept_contact_from_website',
-            'view_count','total_recipients_sent','is_active','opening_hours','seo_title','seo_description',
-            'keywords','payment_plan','payment_status','payment_months','payment_date','admin_boost_rank','banner_type'];
-
-        const recommendedBusinesses = businesses
-            .filter(b => recommendedIds.includes(b.id))
-            .map(b => Object.fromEntries(PUBLIC_FIELDS.filter(f => f in b).map(f => [f, b[f]])));
+        // 5. Return full business objects
+        const recommendedBusinesses = businesses.filter(b => recommendedIds.includes(b.id));
 
         return new Response(JSON.stringify({ recommendations: recommendedBusinesses }), { 
             headers: { "Content-Type": "application/json" } 
