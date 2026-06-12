@@ -325,19 +325,19 @@ export default function AdminCategoryManager() {
         </CardContent>
       </Card>
 
-      {/* שיוך קטגוריות ראשיות */}
+      {/* שיוך קטגוריות ראשיות + תתי-קטגוריות */}
       <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
         <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
           <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
             <div className="bg-slate-100 p-2 rounded-lg"><Tag className="w-5 h-5 text-slate-600" /></div>
-            שיוך קטגוריות ראשיות לקטגוריות-על
+            קטגוריות ראשיות ותתי-קטגוריות
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6">
           {loading ? (
             <p className="text-slate-400 text-sm">טוען...</p>
-          ) : superCategories.length === 0 ? (
-            <p className="text-slate-400 text-sm text-center py-6">צור קודם קטגוריות-על כדי לשייך קטגוריות ראשיות</p>
+          ) : categories.length === 0 ? (
+            <p className="text-slate-400 text-sm text-center py-6">אין קטגוריות ראשיות</p>
           ) : (
             <div className="space-y-2">
               {categories.map(cat => {
