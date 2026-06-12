@@ -98,7 +98,10 @@ export default function SearchPage() {
     // Fetch Data with React Query
     const { data: businesses = [], isLoading: isBusinessesLoading } = useQuery({
         queryKey: ['activeBusinessesSearch'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }),
+        queryFn: async () => {
+            const res = await base44.functions.invoke('getPublicBusinesses', {});
+            return res.data?.businesses || [];
+        },
         staleTime: 1000 * 60 * 5,
     });
 
