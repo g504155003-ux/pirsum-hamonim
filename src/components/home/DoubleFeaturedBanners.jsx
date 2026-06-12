@@ -135,10 +135,9 @@ export default function DoubleFeaturedBanners() {
         queryKey: ['bannerBusinesses', businessIds.join(',')],
         queryFn: async () => {
             if (!businessIds.length) return [];
-            const results = await Promise.all(
-                businessIds.map(id => base44.entities.Business.filter({ id }, undefined, 1))
-            );
-            return results.flat().filter(Boolean);
+            const res = await base44.functions.invoke('getPublicBusinesses', {});
+            const all = res.data?.businesses || [];
+            return all.filter(b => businessIds.includes(b.id));
         },
         enabled: businessIds.length > 0,
         staleTime: 1000 * 60 * 10,

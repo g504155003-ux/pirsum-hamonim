@@ -20,7 +20,10 @@ export default function HeroCarousel() {
 
     const { data: allBusinesses = [], isLoading: isLoadingBusinesses } = useQuery({
         queryKey: ['activeBusinesses'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+        queryFn: async () => {
+            const res = await base44.functions.invoke('getPublicBusinesses', {});
+            return res.data?.businesses || [];
+        },
         staleTime: 1000 * 60 * 5,
     });
 

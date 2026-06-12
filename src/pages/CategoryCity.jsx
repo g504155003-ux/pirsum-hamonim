@@ -134,7 +134,8 @@ export default function CategoryCity() {
                 canonicalTag.href = canonicalUrl;
 
                 // Fetch businesses
-                const allBusinesses = await base44.entities.Business.filter({ is_active: true });
+                const bRes = await base44.functions.invoke('getPublicBusinesses', {});
+                const allBusinesses = bRes.data?.businesses || [];
 
                 // Use shared logic — same as CategoryCityLinks menu
                 const filtered = allBusinesses.filter(b => businessMatchesCategoryCity(b, page.category, page.city));
