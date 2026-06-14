@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, EyeOff, ZoomIn } from 'lucide-react';
+import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle, MapPin, AlertCircle, Building2, FileText, Info, MapPinned, Tag, Image as ImageIcon, Phone, Globe, HelpCircle, Video, PhoneCall, Clock, MessageCircle, LayoutGrid, FileImage, Contact, Sparkles, X, Star, Download, Eye, EyeOff, ZoomIn, ChevronRight } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -775,54 +775,69 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <CardDescription className="text-sm md:text-lg">בחר קטגוריה ראשית ותת-קטגוריה, ולאחר מכן הוסף תגיות רלוונטיות לחשיפה מרבית</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-6">
-                                    {/* שלב 1: קטגוריית-על */}
+                                    {/* שלב 1+2: קטגוריות ותת-קטגוריות — מוצג בהיררכיה */}
                                     <div>
-                                        <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
-                                            1. בחר קטגוריה ראשית <span className="text-red-500">*</span>
-                                        </Label>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                            {superCategories.sort((a,b)=>(a.order??0)-(b.order??0)).map(sc => (
-                                                <button
-                                                    key={sc.id}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setSelectedSuperCategory(sc.id);
-                                                        handleChange('sub_category', '');
-                                                    }}
-                                                    className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${selectedSuperCategory === sc.id ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
-                                                >
-                                                    {sc.icon && <span className="ml-1">{sc.icon}</span>}
-                                                    {sc.name}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* שלב 2: תת-קטגוריה */}
-                                    {selectedSuperCategory && (() => {
-                                        const sc = superCategories.find(s => s.id === selectedSuperCategory);
-                                        const subs = sc?.sub_categories || [];
-                                        if (subs.length === 0) return null;
-                                        return (
-                                            <div>
+                                        {!selectedSuperCategory ? (
+                                            <>
                                                 <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
-                                                    2. בחר תת-קטגוריה <span className="text-red-500">*</span>
+                                                    1. בחר קטגוריה ראשית <span className="text-red-500">*</span>
                                                 </Label>
                                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                                    {subs.map((sub, idx) => (
+                                                    {superCategories.sort((a,b)=>(a.order??0)-(b.order??0)).map(sc => (
                                                         <button
-                                                            key={idx}
+                                                            key={sc.id}
                                                             type="button"
-                                                            onClick={() => handleChange('sub_category', sub.name)}
-                                                            className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
+                                                            onClick={() => {
+                                                                setSelectedSuperCategory(sc.id);
+                                                                handleChange('sub_category', '');
+                                                            }}
+                                                            className="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-300 text-slate-700 text-sm font-medium text-right transition-all"
                                                         >
-                                                            {sub.name}
+                                                            {sc.name}
                                                         </button>
                                                     ))}
                                                 </div>
-                                            </div>
-                                        );
-                                    })()}
+                                            </>
+                                        ) : (() => {
+                                            const sc = superCategories.find(s => s.id === selectedSuperCategory);
+                                            const subs = sc?.sub_categories || [];
+                                            return (
+                                                <div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setSelectedSuperCategory(null);
+                                                            handleChange('sub_category', '');
+                                                        }}
+                                                        className="flex items-center gap-2 text-sm font-medium text-teal-700 hover:text-teal-900 mb-3 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 transition-all hover:bg-teal-100"
+                                                    >
+                                                        <ChevronRight className="w-4 h-4" />
+                                                        חזור לקטגוריות ראשיות
+                                                        <span className="text-slate-500 font-normal">| נבחר: {sc?.name}</span>
+                                                    </button>
+                                                    {subs.length > 0 && (
+                                                        <>
+                                                            <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
+                                                                2. בחר תת-קטגוריה <span className="text-red-500">*</span>
+                                                            </Label>
+                                                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
+                                                                {subs.map((sub, idx) => (
+                                                                    <button
+                                                                        key={idx}
+                                                                        type="button"
+                                                                        onClick={() => handleChange('sub_category', sub.name)}
+                                                                        className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
+                                                                    >
+                                                                        {sub.name}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
+                                    </div>
 
                                     {/* שלב 3: תגיות */}
                                     <div>
