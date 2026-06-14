@@ -22,13 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+
 
 const ICON_OPTIONS = [
   // עסקים כלליים
@@ -203,11 +197,8 @@ function SuperCategoryForm({ initial, onSave, onCancel }) {
 
 export default function AdminCategoryManager() {
   const [superCategories, setSuperCategories] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingSuper, setEditingSuper] = useState(null); // null | 'new' | {id, ...}
-  const [editingCatId, setEditingCatId] = useState(null);
-  const [catAssigning, setCatAssigning] = useState({}); // catId -> superId being set
   const [expandedSuper, setExpandedSuper] = useState({});
   const [newSuperSubName, setNewSuperSubName] = useState({});
 
@@ -230,54 +221,17 @@ export default function AdminCategoryManager() {
 
   const load = async () => {
     setLoading(true);
-    const [supers, cats] = await Promise.all([
-      base44.entities.SuperCategory.list('order', 50),
-      base44.entities.Category.list('name', 200),
-    ]);
+    const supers = await base44.entities.SuperCategory.list('order', 50);
     setSuperCategories(supers || []);
-    setCategories(cats || []);
     setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
 
   const handleDeleteSuper = async (id) => {
-    if (!confirm('למחוק קטגוריית-על זו? הקטגוריות הראשיות המשויכות לא יימחקו אבל יאבדו את השיוך.')) return;
-    // נקה שיוך מהקטגוריות המשויכות
-    const linked = categories.filter(c => c.super_category_id === id);
-    await Promise.all(linked.map(c => base44.entities.Category.update(c.id, { super_category_id: null })));
+    if (!confirm('למחוק קטגוריית-על זו?')) return;
     await base44.entities.SuperCategory.delete(id);
     load();
-  };
-
-  const handleAssign = async (catId, superId) => {
-    setCatAssigning(prev => ({ ...prev, [catId]: superId }));
-    await base44.entities.Category.update(catId, { super_category_id: superId === '__none__' ? null : superId });
-    await load();
-    setCatAssigning(prev => { const n = { ...prev }; delete n[catId]; return n; });
-  };
-
-  const superMap = Object.fromEntries(superCategories.map(s => [s.id, s]));
-
-  // תתי-קטגוריות
-  const [expandedCats, setExpandedCats] = useState({});
-  const [newSubName, setNewSubName] = useState({});
-
-  const toggleExpand = (catId) => setExpandedCats(prev => ({ ...prev, [catId]: !prev[catId] }));
-
-  const handleAddSub = async (cat) => {
-    const name = (newSubName[cat.id] || '').trim();
-    if (!name) return;
-    const updated = [...(cat.sub_categories || []), { name }];
-    await base44.entities.Category.update(cat.id, { sub_categories: updated });
-    setNewSubName(prev => ({ ...prev, [cat.id]: '' }));
-    await load();
-  };
-
-  const handleDeleteSub = async (cat, idx) => {
-    const updated = (cat.sub_categories || []).filter((_, i) => i !== idx);
-    await base44.entities.Category.update(cat.id, { sub_categories: updated });
-    await load();
   };
 
   return (
@@ -311,9 +265,6 @@ export default function AdminCategoryManager() {
                         </div>
                         <span className="font-bold text-slate-800 flex-1">{sc.name}</span>
                         <Badge variant="outline" className="text-xs text-slate-400">סדר: {sc.order ?? 0}</Badge>
-                        <span className="text-xs text-slate-400">
-                          {categories.filter(c => c.super_category_id === sc.id).length} קטגוריות
-                        </span>
                         <button
                           onClick={() => toggleExpandSuper(sc.id)}
                           className="text-xs text-slate-400 hover:text-teal-600 flex items-center gap-1 whitespace-nowrap border border-slate-200 rounded-lg px-2 py-1 hover:border-teal-300"
@@ -383,92 +334,6 @@ export default function AdminCategoryManager() {
         </CardContent>
       </Card>
 
-      {/* שיוך קטגוריות ראשיות + תתי-קטגוריות */}
-      <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
-        <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
-          <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
-            <div className="bg-slate-100 p-2 rounded-lg"><Tag className="w-5 h-5 text-slate-600" /></div>
-            קטגוריות ראשיות ותתי-קטגוריות
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
-          {loading ? (
-            <p className="text-slate-400 text-sm">טוען...</p>
-          ) : categories.length === 0 ? (
-            <p className="text-slate-400 text-sm text-center py-6">אין קטגוריות ראשיות</p>
-          ) : (
-            <div className="space-y-2">
-              {categories.map(cat => {
-                const currentSuper = cat.super_category_id ? superMap[cat.super_category_id] : null;
-                const isPending = catAssigning[cat.id] !== undefined;
-                return (
-                  <div key={cat.id} className="rounded-lg border border-slate-100 bg-slate-50/50 overflow-hidden">
-                   {/* שורה ראשית */}
-                   <div className="flex items-center gap-3 p-2.5">
-                     <span className="font-medium text-slate-800 flex-1 text-sm">{cat.name}</span>
-                     <Select
-                       value={cat.super_category_id || '__none__'}
-                       onValueChange={(val) => handleAssign(cat.id, val)}
-                       disabled={isPending}
-                     >
-                       <SelectTrigger className="w-44 h-8 text-xs">
-                         <SelectValue placeholder="בחר קטגוריית-על" />
-                       </SelectTrigger>
-                       <SelectContent>
-                         <SelectItem value="__none__">— ללא שיוך —</SelectItem>
-                         {superCategories.map(sc => (
-                           <SelectItem key={sc.id} value={sc.id}>{sc.name}</SelectItem>
-                         ))}
-                       </SelectContent>
-                     </Select>
-                     {currentSuper && (
-                       <span className="text-xs text-teal-600 font-medium whitespace-nowrap flex items-center gap-1">
-                         {(() => { const found = ICON_OPTIONS.find(o => o.key === currentSuper.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-3 h-3" />; })()}
-                         {currentSuper.name}
-                       </span>
-                     )}
-                     <button
-                       onClick={() => toggleExpand(cat.id)}
-                       className="text-xs text-slate-400 hover:text-teal-600 flex items-center gap-1 whitespace-nowrap"
-                     >
-                       <Tag className="w-3 h-3" />
-                       {(cat.sub_categories?.length || 0)} תתי-קטגוריות
-                       <span>{expandedCats[cat.id] ? '▲' : '▼'}</span>
-                     </button>
-                   </div>
-
-                   {/* תתי-קטגוריות */}
-                   {expandedCats[cat.id] && (
-                     <div className="border-t border-slate-100 bg-white px-4 py-3 space-y-2">
-                       {(cat.sub_categories || []).map((sub, idx) => (
-                         <div key={idx} className="flex items-center gap-2">
-                           <span className="text-sm text-slate-700 flex-1">• {sub.name}</span>
-                           <button onClick={() => handleDeleteSub(cat, idx)} className="text-red-400 hover:text-red-600">
-                             <Trash2 className="w-3.5 h-3.5" />
-                           </button>
-                         </div>
-                       ))}
-                       <div className="flex items-center gap-2 pt-1">
-                         <Input
-                           value={newSubName[cat.id] || ''}
-                           onChange={e => setNewSubName(prev => ({ ...prev, [cat.id]: e.target.value }))}
-                           onKeyDown={e => e.key === 'Enter' && handleAddSub(cat)}
-                           placeholder="שם תת-קטגוריה חדשה..."
-                           className="h-7 text-xs flex-1"
-                         />
-                         <Button size="sm" onClick={() => handleAddSub(cat)} className="h-7 text-xs bg-teal-600 hover:bg-teal-700 text-white px-2">
-                           <Plus className="w-3 h-3" />
-                         </Button>
-                       </div>
-                     </div>
-                   )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }
