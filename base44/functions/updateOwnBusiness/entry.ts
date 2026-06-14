@@ -11,6 +11,7 @@ const ALLOWED_OWNER_FIELDS = new Set([
     'addresses',
     'categories',
     'main_category',
+    'sub_category',
     'image_urls',
     'temporary_image_url',
     'temporary_image_expiry_date',

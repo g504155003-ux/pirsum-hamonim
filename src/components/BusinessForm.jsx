@@ -71,6 +71,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         addresses: sourceData?.addresses || [],
         categories: sourceData?.categories || [],
         main_category: sourceData?.main_category || (sourceData?.categories?.[0] || ''),
+        sub_category: sourceData?.sub_category || '',
         image_urls: sourceData?.image_urls || [],
         hidden_image_urls: sourceData?.hidden_image_urls || [],
         temporary_image_url: sourceData?.temporary_image_url || null,
@@ -90,6 +91,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         referral_source: sourceData?.referral_source || ''
     });
     const [availableCategories, setAvailableCategories] = useState([]);
+    const [superCategories, setSuperCategories] = useState([]);
+    const [selectedSuperCategory, setSelectedSuperCategory] = useState('');
     const [newCategoryName, setNewCategoryName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
@@ -240,8 +243,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const cats = await base44.entities.Category.list().catch(() => []);
+                const [cats, supers] = await Promise.all([
+                    base44.entities.Category.list().catch(() => []),
+                    base44.entities.SuperCategory.list('order', 100).catch(() => []),
+                ]);
                 setAvailableCategories((cats || []).map(c => c.name).filter(Boolean).sort());
+                setSuperCategories(supers || []);
                 try {
                     const user = await base44.auth.me();
                     if (user) setHelpRequest(prev => ({ ...prev, name: user.full_name || '', email: user.email || '' }));
@@ -764,55 +771,88 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <CardTitle className="text-lg md:text-3xl font-bold">קטגוריות</CardTitle>
-                                    <CardDescription className="text-sm md:text-lg">בחר את תחומי הפעילות של העסק</CardDescription>
+                                    <CardTitle className="text-lg md:text-3xl font-bold">קטגוריה ותגיות</CardTitle>
+                                    <CardDescription className="text-sm md:text-lg">בחר קטגוריה ראשית ותת-קטגוריה, ולאחר מכן הוסף תגיות רלוונטיות לחשיפה מרבית</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="relative">
-                                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                        <Input placeholder="חיפוש קטגוריה..." value={categorySearch} onChange={e => setCategorySearch(e.target.value)} className="pr-10 text-sm md:text-2xl text-right" dir="rtl" />
+                                <CardContent className="space-y-6">
+                                    {/* שלב 1: קטגוריית-על */}
+                                    <div>
+                                        <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
+                                            1. בחר קטגוריה ראשית <span className="text-red-500">*</span>
+                                        </Label>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
+                                            {superCategories.sort((a,b)=>(a.order??0)-(b.order??0)).map(sc => (
+                                                <button
+                                                    key={sc.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setSelectedSuperCategory(sc.id);
+                                                        handleChange('sub_category', '');
+                                                    }}
+                                                    className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${selectedSuperCategory === sc.id ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
+                                                >
+                                                    {sc.icon && <span className="ml-1">{sc.icon}</span>}
+                                                    {sc.name}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 border rounded-md max-h-48 overflow-y-auto bg-slate-50" dir="rtl">
-                                        {availableCategories.filter(item => item.toLowerCase().includes(categorySearch.toLowerCase())).map(item => (
-                                            <div key={item} className="flex items-center space-x-2 space-x-reverse bg-white p-2 rounded border border-slate-100">
-                                                <Label htmlFor={`categories-${item}`} className="text-sm cursor-pointer w-full">{item}</Label>
-                                                <Checkbox id={`categories-${item}`} checked={(formData.categories || []).includes(item)} onCheckedChange={(checked) => handleMultiSelectToggle('categories', item, checked)} />
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="flex gap-2 items-center flex-row-reverse">
-                                        <Button type="button" variant="outline" onClick={() => handleAddNewItem('קטגוריה', newCategoryName, setNewCategoryName, () => availableCategories, setAvailableCategories, (name, checked) => handleMultiSelectToggle('categories', name, checked))}>
-                                            <Plus className="w-4 h-4" />
-                                        </Button>
-                                        <Input placeholder="הוסף קטגוריה חדשה..." value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} className="max-w-xs text-sm md:text-2xl text-right" dir="rtl" />
-                                    </div>
-                                    {formData.categories && formData.categories.length > 0 && (
-                                        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-4" dir="rtl">
-                                            <div className="flex flex-col gap-2 mb-4">
-                                                <Label className="text-sm font-bold text-slate-800 block flex items-center gap-2">
-                                                    <Tag className="w-4 h-4 text-teal-600" />קטגוריות שנבחרו ({formData.categories.length})
+
+                                    {/* שלב 2: תת-קטגוריה */}
+                                    {selectedSuperCategory && (() => {
+                                        const sc = superCategories.find(s => s.id === selectedSuperCategory);
+                                        const subs = sc?.sub_categories || [];
+                                        if (subs.length === 0) return null;
+                                        return (
+                                            <div>
+                                                <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
+                                                    2. בחר תת-קטגוריה <span className="text-red-500">*</span>
                                                 </Label>
-                                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 leading-relaxed">
-                                                    <strong>שים לב:</strong> עליך לסמן בכוכב <Star className="w-3 h-3 inline text-amber-500 fill-amber-500" /> את הקטגוריה הראשית.<br />
-                                                    הקטגוריה הראשית היא היחידה שתופיע בכרטיס העסק. שאר הקטגוריות יופיעו רק בתוך דף העסק המלא.
+                                                <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
+                                                    {subs.map((sub, idx) => (
+                                                        <button
+                                                            key={idx}
+                                                            type="button"
+                                                            onClick={() => handleChange('sub_category', sub.name)}
+                                                            className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
+                                                        >
+                                                            {sub.name}
+                                                        </button>
+                                                    ))}
                                                 </div>
                                             </div>
-                                            <div className="flex flex-wrap gap-2">
-                                                {formData.categories.map((category, index) => {
-                                                    const isMain = formData.main_category === category;
-                                                    return (
-                                                        <Badge key={index} variant="outline" className={`pl-1 pr-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-2 transition-all cursor-pointer ${isMain ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`} onClick={() => handleChange('main_category', category)}>
-                                                            {isMain ? <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> : <Star className="w-3.5 h-3.5 text-slate-300 hover:text-amber-400 transition-colors" />}
-                                                            {category}
-                                                            <button type="button" onClick={(e) => { e.stopPropagation(); handleMultiSelectToggle('categories', category, false); }} className={`w-5 h-5 rounded-full flex items-center justify-center mr-1 transition-colors ${isMain ? 'hover:bg-amber-200/50 text-amber-700' : 'hover:bg-slate-200 text-slate-500'}`}>
-                                                                <X className="w-3 h-3" />
-                                                            </button>
-                                                        </Badge>
-                                                    );
-                                                })}
-                                            </div>
+                                        );
+                                    })()}
+
+                                    {/* שלב 3: תגיות */}
+                                    <div>
+                                        <Label className="text-base md:text-xl font-bold text-slate-800 mb-1 block">
+                                            {selectedSuperCategory ? '3.' : ''} תגיות (מומלץ לבחור כמה שיותר לחשיפה טובה יותר)
+                                        </Label>
+                                        <p className="text-xs text-slate-500 mb-3">התגיות עוזרות ללקוחות למצוא אותך בחיפוש</p>
+                                        <div className="relative mb-3">
+                                            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                            <Input placeholder="חיפוש תגית..." value={categorySearch} onChange={e => setCategorySearch(e.target.value)} className="pr-10 text-sm text-right" dir="rtl" />
                                         </div>
-                                    )}
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 border rounded-xl max-h-52 overflow-y-auto bg-slate-50" dir="rtl">
+                                            {availableCategories.filter(item => item.toLowerCase().includes(categorySearch.toLowerCase())).map(item => (
+                                                <div key={item} className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${(formData.categories||[]).includes(item) ? 'bg-teal-50 border-teal-300' : 'bg-white border-slate-100 hover:border-teal-200'}`} onClick={() => handleMultiSelectToggle('categories', item, !(formData.categories||[]).includes(item))}>
+                                                    <Checkbox id={`cat-${item}`} checked={(formData.categories||[]).includes(item)} onCheckedChange={(checked) => handleMultiSelectToggle('categories', item, checked)} onClick={e=>e.stopPropagation()} />
+                                                    <Label htmlFor={`cat-${item}`} className="text-sm cursor-pointer flex-1">{item}</Label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {formData.categories && formData.categories.length > 0 && (
+                                            <div className="flex flex-wrap gap-2 mt-3">
+                                                {formData.categories.map((cat, i) => (
+                                                    <Badge key={i} variant="outline" className="bg-teal-50 text-teal-800 border-teal-200 flex items-center gap-1 py-1 px-2">
+                                                        <Tag className="w-3 h-3" />{cat}
+                                                        <button type="button" onClick={() => handleMultiSelectToggle('categories', cat, false)} className="mr-1 hover:text-red-500"><X className="w-3 h-3" /></button>
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
                                 </CardContent>
                             </Card>
 
