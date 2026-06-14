@@ -839,10 +839,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         })()}
                                     </div>
 
-                                    {/* שלב 3: תגיות */}
+                                    {/* שלב 2: תגיות */}
                                     <div>
+                                        <div className="flex items-center gap-3 my-2">
+                                            <div className="flex-1 h-px bg-slate-200" />
+                                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest whitespace-nowrap">שלב 2</span>
+                                            <div className="flex-1 h-px bg-slate-200" />
+                                        </div>
                                         <Label className="text-base md:text-xl font-bold text-slate-800 mb-1 block">
-                                            {selectedSuperCategory ? '3.' : ''} תגיות (מומלץ לבחור כמה שיותר לחשיפה טובה יותר)
+                                            בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
                                         </Label>
                                         <p className="text-xs text-slate-500 mb-3">התגיות עוזרות ללקוחות למצוא אותך בחיפוש</p>
                                         <div className="relative mb-3">
