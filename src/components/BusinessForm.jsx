@@ -849,21 +849,53 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <Label className="text-base md:text-xl font-bold text-slate-800 mb-1 block">
                                             בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
                                         </Label>
-                                        <p className="text-xs text-slate-500 mb-3">התגיות עוזרות ללקוחות למצוא אותך בחיפוש</p>
-                                        <div className="relative mb-3">
+                                        <p className="text-xs text-slate-500 mb-3">הקלד לחיפוש תגית קיימת, או לחץ Enter ליצירת תגית חדשה</p>
+                                        <div className="relative mb-2">
                                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                            <Input placeholder="חיפוש תגית..." value={categorySearch} onChange={e => setCategorySearch(e.target.value)} className="pr-10 text-sm text-right" dir="rtl" />
+                                            <Input
+                                                placeholder="חפש או צור תגית חדשה..."
+                                                value={categorySearch}
+                                                onChange={e => setCategorySearch(e.target.value)}
+                                                onKeyDown={async (e) => {
+                                                    if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        const trimmed = categorySearch.trim();
+                                                        if (!trimmed) return;
+                                                        if (!availableCategories.includes(trimmed)) {
+                                                            await base44.entities.Category.create({ name: trimmed }).catch(() => {});
+                                                            setAvailableCategories(prev => [...prev, trimmed].sort());
+                                                        }
+                                                        handleMultiSelectToggle('categories', trimmed, true);
+                                                        setCategorySearch('');
+                                                    }
+                                                }}
+                                                className="pr-10 text-sm text-right"
+                                                dir="rtl"
+                                            />
                                         </div>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-3 border rounded-xl max-h-52 overflow-y-auto bg-slate-50" dir="rtl">
-                                            {availableCategories.filter(item => item.toLowerCase().includes(categorySearch.toLowerCase())).map(item => (
-                                                <div key={item} className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${(formData.categories||[]).includes(item) ? 'bg-teal-50 border-teal-300' : 'bg-white border-slate-100 hover:border-teal-200'}`} onClick={() => handleMultiSelectToggle('categories', item, !(formData.categories||[]).includes(item))}>
-                                                    <Checkbox id={`cat-${item}`} checked={(formData.categories||[]).includes(item)} onCheckedChange={(checked) => handleMultiSelectToggle('categories', item, checked)} onClick={e=>e.stopPropagation()} />
-                                                    <Label htmlFor={`cat-${item}`} className="text-sm cursor-pointer flex-1">{item}</Label>
-                                                </div>
-                                            ))}
-                                        </div>
+                                        {categorySearch.trim() && (
+                                            <div className="border rounded-xl bg-white shadow-sm max-h-48 overflow-y-auto mb-2" dir="rtl">
+                                                {availableCategories.filter(item => item.includes(categorySearch.trim()) && !(formData.categories||[]).includes(item)).length === 0 ? (
+                                                    <div className="p-3 text-sm text-slate-500 flex items-center gap-2">
+                                                        <Plus className="w-4 h-4 text-teal-600" />
+                                                        לחץ Enter ליצירת תגית: <strong className="text-teal-700">{categorySearch.trim()}</strong>
+                                                    </div>
+                                                ) : (
+                                                    availableCategories.filter(item => item.includes(categorySearch.trim()) && !(formData.categories||[]).includes(item)).map(item => (
+                                                        <button
+                                                            key={item}
+                                                            type="button"
+                                                            onClick={() => { handleMultiSelectToggle('categories', item, true); setCategorySearch(''); }}
+                                                            className="w-full text-right px-4 py-2.5 text-sm hover:bg-teal-50 hover:text-teal-800 transition-colors border-b border-slate-50 last:border-0"
+                                                        >
+                                                            {item}
+                                                        </button>
+                                                    ))
+                                                )}
+                                            </div>
+                                        )}
                                         {formData.categories && formData.categories.length > 0 && (
-                                            <div className="flex flex-wrap gap-2 mt-3">
+                                            <div className="flex flex-wrap gap-2 mt-2">
                                                 {formData.categories.map((cat, i) => (
                                                     <Badge key={i} variant="outline" className="bg-teal-50 text-teal-800 border-teal-200 flex items-center gap-1 py-1 px-2">
                                                         <Tag className="w-3 h-3" />{cat}
