@@ -849,7 +849,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <Label className="text-base md:text-xl font-bold text-slate-800 mb-1 block">
                                             בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
                                         </Label>
-                                        <p className="text-xs text-slate-500 mb-3">הקלד לחיפוש תגית קיימת, או לחץ Enter ליצירת תגית חדשה</p>
+                                        <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
                                         <div className="relative mb-2">
                                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                             <Input
