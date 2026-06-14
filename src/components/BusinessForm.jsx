@@ -650,10 +650,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             { id: 'name', label: 'שם העסק', field: 'name', selector: '#name' },
                                             { id: 'description', label: 'תיאור קצר', field: 'description', selector: '#description' },
                                             { id: 'detailed', label: 'תיאור מפורט', field: 'detailed_description', selector: '.ql-container' },
-                                            { id: 'categories', label: 'קטגוריות', field: 'categories', selector: '[placeholder="חיפוש קטגוריה..."]' },
+                                            { id: 'categories', label: 'קטגוריות', field: 'categories', selector: '[placeholder="חפש או צור תגית חדשה..."]' },
                                             { id: 'referral', label: 'מקור הגעה', field: 'referral_source', selector: '[placeholder="איך שמעת עלינו?"]' },
                                         ].map(item => (
-                                            <button key={item.id} type="button" onClick={() => { setActiveTab("general"); document.querySelector(item.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                            <button key={item.id} type="button" onClick={() => { setActiveTab("general"); setTimeout(() => document.querySelector(item.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                                 <div className={`w-1.5 h-1.5 rounded-full ${item.field === 'categories' ? (formData.categories?.length > 0 ? 'bg-green-500' : 'bg-slate-300') : (formData[item.field] ? 'bg-green-500' : 'bg-slate-300')}`} />
                                                 {item.label}
                                             </button>
