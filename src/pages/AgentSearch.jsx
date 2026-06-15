@@ -167,24 +167,6 @@ export default function AgentSearchPage() {
                 )}
             </AnimatePresence>
 
-            {/* Mode selection - shown before user picks a mode */}
-            {!mode && !hasConversation && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <button onClick={() => chooseMode('search')}
-                        className="flex flex-col items-center gap-2 p-5 bg-white border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-2xl transition-all shadow-sm group">
-                        <span className="text-3xl">🔍</span>
-                        <span className="font-bold text-slate-800 group-hover:text-teal-700 text-lg">מחפש עסק</span>
-                        <span className="text-sm text-slate-500 text-center">אני רוצה למצוא עסק מומלץ בתחום מסוים</span>
-                    </button>
-                    <button onClick={() => chooseMode('publish')}
-                        className="flex flex-col items-center gap-2 p-5 bg-white border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-2xl transition-all shadow-sm group">
-                        <span className="text-3xl">📢</span>
-                        <span className="font-bold text-slate-800 group-hover:text-teal-700 text-lg">מפרסם עסק</span>
-                        <span className="text-sm text-slate-500 text-center">אני רוצה לרשום ולפרסם את העסק שלי באתר</span>
-                    </button>
-                </div>
-            )}
-
             {/* Suggested Questions (only after choosing 'search' mode and no conversation yet) */}
             {mode === 'search' && !hasConversation && (
                 <div className="flex flex-wrap gap-2">
@@ -225,6 +207,24 @@ export default function AgentSearchPage() {
                                         }}>
                                             {msg.content}
                                         </ReactMarkdown>
+
+                                        {/* Mode buttons inside first assistant message */}
+                                        {idx === 0 && !mode && (
+                                            <div className="grid grid-cols-2 gap-2 mt-3">
+                                                <button onClick={() => chooseMode('search')}
+                                                    className="flex flex-col items-center gap-1.5 p-3 bg-slate-50 border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-xl transition-all group">
+                                                    <span className="text-2xl">🔍</span>
+                                                    <span className="font-bold text-slate-800 group-hover:text-teal-700 text-sm">מחפש עסק</span>
+                                                    <span className="text-xs text-slate-500 text-center leading-tight">רוצה למצוא עסק</span>
+                                                </button>
+                                                <button onClick={() => chooseMode('publish')}
+                                                    className="flex flex-col items-center gap-1.5 p-3 bg-slate-50 border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-xl transition-all group">
+                                                    <span className="text-2xl">📢</span>
+                                                    <span className="font-bold text-slate-800 group-hover:text-teal-700 text-sm">מפרסם עסק</span>
+                                                    <span className="text-xs text-slate-500 text-center leading-tight">רוצה להצטרף לאתר</span>
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Business Cards */}
