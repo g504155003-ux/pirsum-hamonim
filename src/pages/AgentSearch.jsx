@@ -11,7 +11,7 @@ import BusinessCard from '@/components/agent/BusinessCard';
 
 const INITIAL_MESSAGE = {
     role: 'assistant',
-    content: 'שלום! אני העוזר החכם של פרסום המונים.\nאני כאן כדי לעזור לך למצוא את העסק המדויק עבורך.\n\nספר לי מה אתה מחפש?'
+    content: 'שלום! אני העוזר החכם של פרסום המונים 👋\n\nבמה אוכל לעזור לך היום?'
 };
 
 const SUGGESTED_QUESTIONS = [
@@ -44,13 +44,22 @@ export default function AgentSearchPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [history, setHistory] = useState(loadHistory);
     const [showHistory, setShowHistory] = useState(false);
+    const [mode, setMode] = useState(null); // null = not chosen yet, 'search' or 'publish'
     const scrollRef = useRef(null);
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    const handleSend = async (text) => {
+    const chooseMode = (selectedMode) => {
+        setMode(selectedMode);
+        const modeMsg = selectedMode === 'search'
+            ? 'אני רוצה לחפש עסק'
+            : 'אני רוצה לפרסם עסק באתר';
+        handleSend(modeMsg, selectedMode);
+    };
+
+    const handleSend = async (text, selectedMode) => {
         const query = text || input;
         if (!query.trim()) return;
 
@@ -60,9 +69,11 @@ export default function AgentSearchPage() {
         setInput('');
         setIsLoading(true);
 
+        const activeMode = selectedMode || mode;
+
         try {
             const history = updatedMessages.map(m => ({ role: m.role, content: m.content }));
-            const res = await base44.functions.invoke('agentSearch', { messages: history });
+            const res = await base44.functions.invoke('agentSearch', { messages: history, mode: activeMode });
             
             if (res.data) {
                 const assistantMsg = { 
@@ -99,6 +110,7 @@ export default function AgentSearchPage() {
     const clearConversation = () => {
         setMessages([INITIAL_MESSAGE]);
         setInput('');
+        setMode(null);
     };
 
     const loadConversation = (conv) => {
@@ -155,8 +167,26 @@ export default function AgentSearchPage() {
                 )}
             </AnimatePresence>
 
-            {/* Suggested Questions (only when no conversation) */}
-            {!hasConversation && (
+            {/* Mode selection - shown before user picks a mode */}
+            {!mode && !hasConversation && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button onClick={() => chooseMode('search')}
+                        className="flex flex-col items-center gap-2 p-5 bg-white border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-2xl transition-all shadow-sm group">
+                        <span className="text-3xl">🔍</span>
+                        <span className="font-bold text-slate-800 group-hover:text-teal-700 text-lg">מחפש עסק</span>
+                        <span className="text-sm text-slate-500 text-center">אני רוצה למצוא עסק מומלץ בתחום מסוים</span>
+                    </button>
+                    <button onClick={() => chooseMode('publish')}
+                        className="flex flex-col items-center gap-2 p-5 bg-white border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-2xl transition-all shadow-sm group">
+                        <span className="text-3xl">📢</span>
+                        <span className="font-bold text-slate-800 group-hover:text-teal-700 text-lg">מפרסם עסק</span>
+                        <span className="text-sm text-slate-500 text-center">אני רוצה לרשום ולפרסם את העסק שלי באתר</span>
+                    </button>
+                </div>
+            )}
+
+            {/* Suggested Questions (only after choosing 'search' mode and no conversation yet) */}
+            {mode === 'search' && !hasConversation && (
                 <div className="flex flex-wrap gap-2">
                     {SUGGESTED_QUESTIONS.map((q) => (
                         <button key={q} onClick={() => handleSend(q)}
@@ -242,13 +272,13 @@ export default function AgentSearchPage() {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            placeholder="שאל אותי משהו..."
+                            placeholder={mode === 'publish' ? 'שאל שאלה על תהליך הפרסום...' : mode === 'search' ? 'מה אתה מחפש?' : 'בחר אפשרות למעלה...'}
                             className="bg-white pl-12 h-11 text-base shadow-sm"
-                            disabled={isLoading}
+                            disabled={isLoading || !mode}
                         />
                         <Button 
                             onClick={() => handleSend()}
-                            disabled={isLoading || !input.trim()}
+                            disabled={isLoading || !input.trim() || !mode}
                             className="absolute left-1 top-1 bottom-1 w-9 h-9 p-0 rounded-lg bg-teal-600 hover:bg-teal-700 text-white"
                         >
                             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
