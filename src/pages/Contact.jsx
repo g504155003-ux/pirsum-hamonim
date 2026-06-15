@@ -46,6 +46,7 @@ export default function ContactPage() {
                     subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
                     html: emailContent,
                     from_name: 'טופס צור קשר (פרסום המונים)',
+                    reply_to: formData.email,
                     raw_html: true
                 }).catch(err => console.error("Failed to send to gmail:", err)),
 
@@ -54,6 +55,7 @@ export default function ContactPage() {
                     subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
                     html: emailContent,
                     from_name: 'טופס צור קשר (פרסום המונים)',
+                    reply_to: formData.email,
                     raw_html: true
                 }).catch(err => console.error("Failed to send to info:", err))
             ]);
