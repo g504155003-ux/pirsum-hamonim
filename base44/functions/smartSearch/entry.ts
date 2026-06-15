@@ -34,20 +34,31 @@ Deno.serve(async (req) => {
             base44.integrations.Core.InvokeLLM({
                 prompt: `
                     User Query: "${query}"
-                    Task: Generate 15-20 precise Hebrew keywords to find relevant businesses.
+                    Task: Generate 20-30 precise Hebrew keywords to find relevant businesses. This is a business directory for the Orthodox Jewish community in Israel and worldwide.
                     
                     Guidelines:
-                    1. Focus on the *intent* (e.g., "design ad" -> graphic design, branding, advertising).
-                    2. Include synonyms, related professions, and variations.
-                    3. If specific location mentioned, include it.
-                    4. IMPORTANT: Return ONLY the JSON object.
+                    1. Focus on the *intent* (e.g., "design ad" -> גרפיקה, עיצוב, מיתוג, פרסום, מדיה).
+                    2. Include synonyms, related professions, Hebrew and English variations.
+                    3. GEOGRAPHIC EXPANSION (critical): If a city/region is mentioned, always expand to all related terms:
+                       - "ניו יורק" / "New York" / "NY" → also add: ארצות הברית, אמריקה, USA, ניו יורק, בורו פארק, בני ברק של אמריקה, וילאמסבורג, מונסי, לייקווד
+                       - "לונדון" → also add: אנגליה, בריטניה, UK, גולדרס גרין
+                       - "בני ברק" → also add: גוש דן, מרכז, רמת גן, פתח תקווה
+                       - "ירושלים" → also add: בית שמש, מודיעין עילית, בירה
+                       - Any city → also add the country/region/district it belongs to
+                    4. SEMANTIC EXPANSION: Expand concepts to related services:
+                       - "קייטרינג" → also add: אירועים, שמחות, בר מצווה, חתונה, אוכל, הכנת מזון
+                       - "רואה חשבון" → also add: מיסים, ביקורת, חשבונאות, כספים, הנהלת חשבונות
+                       - "גרפיקה" → also add: עיצוב, מיתוג, לוגו, פרסום, דפוס, ברושורים
+                    5. If query is in English, add Hebrew equivalents and vice versa.
+                    6. IMPORTANT: Return ONLY the JSON object.
 
-                    Output JSON: { "keywords": ["word1", "word2"] }
+                    Output JSON: { "keywords": ["word1", "word2"], "expanded_query": "enriched search string" }
                 `,
                 response_json_schema: {
                     type: "object",
                     properties: {
-                        keywords: { type: "array", items: { type: "string" } }
+                        keywords: { type: "array", items: { type: "string" } },
+                        expanded_query: { type: "string" }
                     }
                 }
             }).catch(err => {

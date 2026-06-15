@@ -110,7 +110,46 @@ Deno.serve(async (req) => {
         // ─── מצב חיפוש עסקים (search) ────────────────────────────────────────
         const recentMessages = messages.slice(-6);
         const userMessages = recentMessages.filter(m => m.role === 'user').map(m => m.content);
-        const combinedQuery = userMessages.join(' ');
+        const rawQuery = userMessages.join(' ');
+
+        // ── שלב הרחבת שאילתה סמנטית/גיאוגרפית לפני החיפוש ──────────────────
+        let combinedQuery = rawQuery;
+        const queryEnrichRes = await base44.integrations.Core.InvokeLLM({
+            prompt: `
+                אתה מערכת הרחבת שאילתות חיפוש עבור מאגר עסקים בקהילה היהודית-חרדית.
+                
+                שאילתת המשתמש: "${rawQuery}"
+                
+                משימה: הרחב את השאילתה עם הקשר גיאוגרפי וסמנטי:
+                
+                1. הרחבה גיאוגרפית — אם יש שם עיר/מדינה, הוסף שמות קשורים:
+                   - ניו יורק / New York / NY → ניו יורק, ארצות הברית, אמריקה, USA, בורו פארק, וילאמסבורג, מונסי, לייקווד, כלל המושבות
+                   - לונדון → לונדון, אנגליה, בריטניה, UK, גולדרס גרין, סטמפורד היל
+                   - ביתר עילית / מודיעין עילית → גוש עציון, יהודה, מרכז, ישראל
+                   - בני ברק → גוש דן, מרכז, ישראל
+                   - ירושלים → בירה, שפלה, ישראל
+                   - כל עיר אחרת → המדינה/הארץ/האזור שלה
+                
+                2. הרחבה סמנטית — הוסף מונחים נרדפים ומקצועות קשורים בעברית ואנגלית:
+                   - שמות שירותים, מקצועות קשורים, נרדפים, ביטויים נפוצים בקהילה
+                
+                3. הוסף גרסאות בעברית/אנגלית אם השאילתה רק בשפה אחת.
+                
+                החזר JSON עם השאילתה המורחבת בלבד.
+            `,
+            response_json_schema: {
+                type: "object",
+                properties: {
+                    enriched_query: { type: "string", description: "שאילתה מורחבת עם כל המונחים הרלוונטיים, מופרדים ברווחים" }
+                },
+                required: ["enriched_query"]
+            }
+        }).catch(() => ({ enriched_query: rawQuery }));
+
+        if (queryEnrichRes?.enriched_query) {
+            combinedQuery = queryEnrichRes.enriched_query;
+            console.log("Enriched query:", combinedQuery);
+        }
 
         const searchResponse = await base44.functions.invoke('smartSearch', { query: combinedQuery });
         const searchResults = searchResponse.data?.results || [];
