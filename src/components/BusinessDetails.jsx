@@ -445,7 +445,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
             metaKeywords.content = effectiveBusiness.keywords.join(', ');
         }
 
-        const shortId = (effectiveBusiness.id || '').slice(0, 6);
+        const shortId = (effectiveBusiness.id || '').slice(0, 8);
         const cleanName = (effectiveBusiness.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
         const canonicalSlug = `${cleanName}-${shortId}`;
         const canonicalUrl = canonicalUrlProp || `https://pirsum-hamonim.com/b/${encodeURIComponent(canonicalSlug)}`;

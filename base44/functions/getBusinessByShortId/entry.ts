@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     try {
         const { short_id } = await req.json().catch(() => ({}));
-        if (!short_id || short_id.length !== 6) {
+        if (!short_id || (short_id.length !== 8 && short_id.length !== 6)) {
             return Response.json({ error: 'short_id חסר או לא תקין' }, { status: 400 });
         }
 

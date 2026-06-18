@@ -1,10 +1,10 @@
 /**
  * businessSlug.js
  *
- * URL format: /b/שם-עסק-XXXXXX
- * where XXXXXX = first 6 chars of the business ID (unique enough, clean-looking)
+ * URL format: /b/שם-עסק-XXXXXXXX
+ * where XXXXXXXX = first 8 chars of the business ID (unique enough, clean-looking)
  *
- * Example: /b/יופי-של-שיפוץ-69e229
+ * Example: /b/יופי-של-שיפוץ-69e229ab
  */
 
 /**
@@ -12,7 +12,7 @@
  */
 export function createBusinessSlug(id, name) {
     if (!id) return '';
-    const shortId = id.slice(0, 6);
+    const shortId = id.slice(0, 8);
     if (!name) return shortId;
     const cleanName = name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
     return `${cleanName}-${shortId}`;
@@ -27,8 +27,9 @@ export function extractShortIdFromSlug(slug) {
     const decoded = decodeURIComponent(slug);
     const parts = decoded.split('-');
     const last = parts[parts.length - 1];
-    // short ID is 6 lowercase hex chars
-    if (last && /^[a-f0-9]{6}$/i.test(last)) return last;
+    // short ID is 8 lowercase hex chars (or legacy 6 chars)
+    if (last && /^[a-f0-9]{8}$/i.test(last)) return last;
+    if (last && /^[a-f0-9]{6}$/i.test(last)) return last; // legacy support
     return null;
 }
 
