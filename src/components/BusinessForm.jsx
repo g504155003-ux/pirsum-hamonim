@@ -247,8 +247,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     base44.entities.Category.list().catch(() => []),
                     base44.entities.SuperCategory.list('order', 100).catch(() => []),
                 ]);
-                const allTags = new Set([...(cats || []).map(c => c.name), ...(business?.categories || [])]);
-                setAvailableCategories(Array.from(allTags).filter(Boolean).sort());
+                setAvailableCategories((cats || []).map(c => c.name).filter(Boolean).sort());
                 setSuperCategories(supers || []);
                 try {
                     const user = await base44.auth.me();
