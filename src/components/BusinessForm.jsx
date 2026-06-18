@@ -260,7 +260,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         fetchData();
     }, []);
 
-    // סנכרון categories מהעסק כשהוא נטען (נדרש כאשר ה-business prop מגיע אחרי ה-mount)
+    // סנכרון categories מהעסק כשהוא נטען או כשמגיעים נתונים מלאים יותר
     useEffect(() => {
         if (business && effectiveBusiness) {
             const newCategories = effectiveBusiness.categories || [];
@@ -273,7 +273,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 }));
             }
         }
-    }, [business?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [JSON.stringify(effectiveBusiness?.categories)]);
 
     useEffect(() => {
         if (business) {

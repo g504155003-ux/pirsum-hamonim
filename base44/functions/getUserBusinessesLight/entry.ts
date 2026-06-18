@@ -39,6 +39,9 @@ Deno.serve(async (req) => {
             payment_date: b.payment_date,
             payment_months: b.payment_months,
             email_verified: b.email_verified,
+            categories: b.categories || [],
+            main_category: b.main_category || '',
+            sub_category: b.sub_category || null,
             detailed_description: '', // Empty description
             pdf_files: [] // Empty files
         }));
