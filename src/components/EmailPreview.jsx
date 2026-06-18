@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { createPageUrl } from '@/utils';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button } from '@/components/ui/button';
 import { Palette, Save } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -94,12 +94,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
 
     if (!business || !user) return null;
 
-    const createBusinessSlug = (name) => {
-        if (!name) return 'business';
-        return name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FF\w-]/g, '');
-    };
-    const slug = createBusinessSlug(business.name);
-    const businessUrl = `${window.location.origin}${createPageUrl("Business")}?id=${business.id}&name=${encodeURIComponent(slug)}`;
+    const businessUrl = `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
     const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
     const currentTheme = COLOR_THEMES[selectedTheme];

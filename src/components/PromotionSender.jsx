@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { createPageUrl } from '@/utils';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 import EmailPreview from '@/components/EmailPreview';
 import EmailExplainDialog from '@/components/EmailExplainDialog';
 import { Progress } from '@/components/ui/progress';
@@ -587,12 +587,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             const today = new Date().toISOString().split('T')[0];
             const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
 
-            const createBusinessSlug = (name) => {
-                if (!name) return 'business';
-                return name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FF\w-]/g, '');
-            };
-            const slug = createBusinessSlug(business.name);
-            const businessUrl = `${window.location.origin}${createPageUrl("Business")}?id=${business.id}&name=${encodeURIComponent(slug)}`;
+            const businessUrl = `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
             const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
             const emailResults = {};
