@@ -264,6 +264,12 @@ function AdminBusinessList({
                                         </div>
                                         <p className="text-sm text-gray-600 mt-1">{business.description?.substring(0, 100)}...</p>
                                         <div className="flex flex-wrap gap-2 mt-2">
+                                            {business.main_category && (
+                                                <Badge className="text-xs bg-blue-50 text-blue-700 border-blue-200">{business.main_category}</Badge>
+                                            )}
+                                            {business.sub_category && (
+                                                <Badge className="text-xs bg-purple-50 text-purple-700 border-purple-200">↳ {business.sub_category}</Badge>
+                                            )}
                                             {business.locations?.map((loc, idx) => (
                                                 <Badge key={idx} variant="outline" className="text-xs">{loc}</Badge>
                                             ))}
