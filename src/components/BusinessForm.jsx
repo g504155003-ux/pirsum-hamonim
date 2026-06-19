@@ -92,7 +92,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     });
     const [availableCategories, setAvailableCategories] = useState([]);
     const [superCategories, setSuperCategories] = useState([]);
-    const [selectedSuperCategory, setSelectedSuperCategory] = useState('');
+    // יאותחל ל-ID הנכון אחרי טעינת superCategories (ראה useEffect למטה)
+    const [selectedSuperCategory, setSelectedSuperCategory] = useState(null);
     const [newCategoryName, setNewCategoryName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
@@ -249,6 +250,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 ]);
                 setAvailableCategories((cats || []).map(c => c.name).filter(Boolean).sort());
                 setSuperCategories(supers || []);
+
+                // אם עסק קיים עם main_category — מצא ואתחל את הסופר-קטגוריה המתאימה
+                if (effectiveBusiness?.main_category && supers?.length > 0) {
+                    const matchingSc = supers.find(sc =>
+                        sc.sub_categories?.some(sub => sub.name === effectiveBusiness.main_category) ||
+                        sc.name === effectiveBusiness.main_category
+                    );
+                    if (matchingSc) setSelectedSuperCategory(matchingSc.id);
+                }
                 try {
                     const user = await base44.auth.me();
                     if (user) setHelpRequest(prev => ({ ...prev, name: user.full_name || '', email: user.email || '' }));
@@ -861,7 +871,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                     <button
                                                                         key={idx}
                                                                         type="button"
-                                                                        onClick={() => handleChange('sub_category', sub.name)}
+                                                                        onClick={() => {
+                                                                            handleChange('sub_category', sub.name);
+                                                                            handleChange('main_category', sc.name);
+                                                                        }}
                                                                         className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
                                                                     >
                                                                         {sub.name}
