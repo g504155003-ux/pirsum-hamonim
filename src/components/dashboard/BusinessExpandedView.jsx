@@ -52,8 +52,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             return results[0];
         },
         initialData: initialData,
-        // Removed staleTime to ensure we always fetch full data (including recipients_history)
-        // because initialData might be the "light" version from the list.
+        staleTime: 0, // תמיד טען מחדש מהשרת — מבטיח שינויים של מנהל יופיעו מיידית
+        refetchOnWindowFocus: true,
     });
 
     const handleDeactivateBusiness = async () => {
@@ -109,7 +109,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => onEdit(business)}
+                    onClick={() => onEdit({ ...business })}
                     variant="outline"
                     className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
                 >

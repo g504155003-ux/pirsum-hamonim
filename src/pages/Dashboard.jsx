@@ -135,7 +135,8 @@ export default function Dashboard() {
             return data ?? [];
         },
         enabled: !!user,
-        staleTime: 1000 * 60 * 5, // 5 minutes
+        staleTime: 0, // תמיד טען מחדש — מבטיח שינויים של מנהל יופיעו מיידית
+        refetchOnWindowFocus: true,
         placeholderData: (prev) => prev, // שמור data קודמת בזמן refetch
         retry: 2,
     });
