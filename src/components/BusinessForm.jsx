@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -444,6 +444,43 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     const handleRemovePdf = (index) => handleChange('pdf_files', formData.pdf_files.filter((_, i) => i !== index));
 
+    // בונה את ה-payload לשמירה — שדות הטופס בלבד, ללא שדות פנימיים
+    const buildSavePayload = () => {
+        const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
+        const formattedAddresses = cleanedAddresses.map(addr => ({
+            city: addr.city,
+            address: addr.number && addr.number.trim() !== '' ? `${addr.street} ${addr.number}` : addr.street
+        }));
+
+        // רק שדות שמשתמשי הטופס יכולים לשנות — ללא שדות פנימיים שלא מוצגים בטופס
+        return {
+            name: formData.name,
+            description: formData.description,
+            detailed_description: formData.detailed_description,
+            locations: formData.locations,
+            addresses: formattedAddresses,
+            categories: formData.categories,
+            main_category: formData.main_category,
+            sub_category: formData.sub_category,
+            image_urls: formData.image_urls,
+            hidden_image_urls: formData.hidden_image_urls,
+            temporary_image_url: formData.temporary_image_url || null,
+            temporary_image_hidden: formData.temporary_image_hidden || false,
+            temporary_image_expiry_date: formData.temporary_image_url ? (() => {
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + (formData.temporary_image_expiry_days || 7));
+                return expiryDate.toISOString();
+            })() : null,
+            pdf_files: formData.pdf_files,
+            website_url: formData.website_url,
+            phone_numbers: (formData.phone_numbers || [])
+                .filter(p => p && typeof p === 'object' && p.number && String(p.number).trim() !== '')
+                .map(p => ({ number: String(p.number).trim(), has_whatsapp: !!p.has_whatsapp })),
+            accept_contact_from_website: formData.accept_contact_from_website,
+            referral_source: formData.referral_source,
+        };
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
@@ -481,25 +518,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             console.error("Failed to check duplicate business name", err);
         }
         
-        const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
-        const formattedAddresses = cleanedAddresses.map(addr => ({
-            city: addr.city,
-            address: addr.number && addr.number.trim() !== '' ? `${addr.street} ${addr.number}` : addr.street
-        }));
-        
-        const finalData = {
-            ...formData,
-            phone_numbers: formData.phone_numbers
-                .filter(p => p && typeof p === 'object' && p.number && String(p.number).trim() !== '')
-                .map(p => ({ number: String(p.number).trim(), has_whatsapp: !!p.has_whatsapp })),
-            addresses: formattedAddresses,
-            temporary_image_url: formData.temporary_image_url || null,
-            temporary_image_expiry_date: formData.temporary_image_url ? (() => {
-                const expiryDate = new Date();
-                expiryDate.setDate(expiryDate.getDate() + (formData.temporary_image_expiry_days || 7));
-                return expiryDate.toISOString();
-            })() : null
-        };
+        const finalData = buildSavePayload();
 
         try {
             if (business) {
@@ -525,6 +544,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     setShowPendingApprovalDialog(true);
                 } else {
                     // עסק לא פעיל או עריכת מנהל - עדכון ישיר
+                    // מיזוג עם נתוני העסק הקיים כדי לא לדרוס שדות שלא נגע בהם הטופס
                     const updatePayload = { ...finalData };
                     if (isAdmin) { updatePayload.has_pending_changes = false; updatePayload.pending_changes = null; }
                     const savedBusiness = await base44.functions.invoke('updateOwnBusiness', { businessId: business.id, data: updatePayload });
