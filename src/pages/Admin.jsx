@@ -1742,6 +1742,7 @@ export default function AdminPage() {
                     draftBusinesses={draftBusinesses}
                     onDelete={handleDelete}
                     onSendMessage={setMessagingBusiness}
+                    onRefresh={loadBusinesses}
                 />
                 </div>
                 <div id="pending-businesses">

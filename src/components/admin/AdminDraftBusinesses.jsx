@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mail, Trash2, Loader2 } from 'lucide-react';
+import { Mail, Trash2, Loader2, CheckCircle2 } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { base44 } from '@/api/base44Client';
 import {
@@ -9,8 +9,9 @@ import {
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 
-export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSendMessage }) {
+export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSendMessage, onRefresh }) {
     const [sendingId, setSendingId] = useState(null);
+    const [sentIds, setSentIds] = useState({});
 
     const handleSendHelpEmail = async (b) => {
         const ownerEmail = b.owner_email || b.created_by;
@@ -53,16 +54,25 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 throw new Error(`שגיאה: ${result?.data?.error || result?.data?.status || 'unknown'} | מייל יעד: ${ownerEmail}`);
             }
 
+            const sentAt = new Date().toISOString();
+
+            // עדכן את העסק עם תאריך השליחה
+            await base44.entities.Business.update(b.id, {
+                last_inquiry_sent_date: sentAt,
+            }).catch(() => {});
+
             // שמור רשומת AdminEmail
             await base44.entities.AdminEmail.create({
                 business_id: b.id,
                 business_name: b.name,
                 to_email: ownerEmail,
                 subject,
-                email_type: 'message',
-                sent_at: new Date().toISOString(),
+                email_type: 'inquiry',
+                sent_at: sentAt,
             }).catch(() => {});
 
+            setSentIds(prev => ({ ...prev, [b.id]: sentAt }));
+            if (onRefresh) onRefresh();
             alert('✅ המייל נשלח בהצלחה!');
         } catch (e) {
             console.error(e);
@@ -121,6 +131,12 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                                         <p className="text-xs text-amber-600 mt-1">
                                             ⏱️ נפתח: {new Date(b.draft_started_at).toLocaleString('he-IL')}
                                             {' '}({Math.round((Date.now() - new Date(b.draft_started_at)) / 60000)} דקות לפני כן)
+                                        </p>
+                                    )}
+                                    {(sentIds[b.id] || b.last_inquiry_sent_date) && (
+                                        <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                                            <CheckCircle2 className="w-3 h-3" />
+                                            נשלח הודעה: {new Date(sentIds[b.id] || b.last_inquiry_sent_date).toLocaleString('he-IL')}
                                         </p>
                                     )}
                                 </div>
