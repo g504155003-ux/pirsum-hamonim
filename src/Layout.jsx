@@ -40,6 +40,22 @@ export default function Layout({ children }) {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     // Default SEO meta tags (overridden by individual pages/businesses)
+    // Google Search Console verification tags (both domains)
+    useEffect(() => {
+        const tags = [
+            'google3d777dbb83689692',
+            '-N-6xsM5Dn_ivoyzCdw0zpW_p5mYNou9NRSfpJAle6o'
+        ];
+        tags.forEach(content => {
+            if (!document.querySelector(`meta[content="${content}"]`)) {
+                const tag = document.createElement('meta');
+                tag.name = 'google-site-verification';
+                tag.content = content;
+                document.head.appendChild(tag);
+            }
+        });
+    }, []);
+
     useEffect(() => {
         const isBusinessPage = window.location.search.includes('id=') && window.location.pathname.includes('Business');
         if (!isBusinessPage) {
