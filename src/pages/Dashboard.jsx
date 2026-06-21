@@ -149,7 +149,7 @@ export default function Dashboard() {
             return {
                 ai_onboarding: results[0]?.[0],
                 payment_plan: results[1]?.[0],
-                gmail_promotion: results[2]?.[0],
+                gmail_promotion: results[2]?.find(r => r.is_enabled === true) ?? results[2]?.[0],
                 free_without_emails: results[3]?.[0],
             };
         },
