@@ -149,7 +149,7 @@ export default function Dashboard() {
             return {
                 ai_onboarding: results[0]?.[0],
                 payment_plan: results[1]?.[0],
-                gmail_promotion: results[2]?.find(r => r.is_enabled === true) ?? results[2]?.[0],
+                gmail_promotion: results[2]?.[0],
                 free_without_emails: results[3]?.[0],
             };
         },
@@ -479,16 +479,11 @@ export default function Dashboard() {
                              </div>
                          )}
 
-                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                             <div className="flex items-center gap-3">
-                                 <div className="bg-slate-100 p-2 rounded-lg">
-                                     <Building className="w-5 h-5 text-slate-700" />
-                                 </div>
-                                 <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
-                             </div>
-                             {user?.email === 'testerbase54@gmail.com' && (
-                                 <GmailConnectButton showInfoText={false} />
-                             )}
+                         <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                                      <div className="bg-slate-100 p-2 rounded-lg">
+                                          <Building className="w-5 h-5 text-slate-700" />
+                            </div>
+                            <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
                          </div>
                          <div className="grid gap-6">
                             {businesses.map(business => {
