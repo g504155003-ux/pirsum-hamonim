@@ -829,7 +829,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     1. בחר קטגוריה ראשית <span className="text-red-500">*</span>
                                                 </Label>
                                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                                    {superCategories.sort((a,b)=>(a.order??0)-(b.order??0)).map(sc => (
+                                                    {[...superCategories].sort((a,b)=>(a.name||'').localeCompare(b.name||'','he')).map(sc => (
                                                         <button
                                                             key={sc.id}
                                                             type="button"
@@ -867,7 +867,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                                 2. בחר תת-קטגוריה <span className="text-red-500">*</span>
                                                             </Label>
                                                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                                                {subs.map((sub, idx) => (
+                                                                {[...subs].sort((a,b)=>(a.name||'').localeCompare(b.name||'','he')).map((sub, idx) => (
                                                                     <button
                                                                         key={idx}
                                                                         type="button"
