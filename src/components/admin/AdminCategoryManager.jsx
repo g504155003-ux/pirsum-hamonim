@@ -201,16 +201,48 @@ export default function AdminCategoryManager() {
   const [editingSuper, setEditingSuper] = useState(null); // null | 'new' | {id, ...}
   const [expandedSuper, setExpandedSuper] = useState({});
   const [newSuperSubName, setNewSuperSubName] = useState({});
+  const [editingSub, setEditingSub] = useState(null); // { scId, idx }
+  const [editingSubName, setEditingSubName] = useState('');
 
   const toggleExpandSuper = (id) => setExpandedSuper(prev => ({ ...prev, [id]: !prev[id] }));
 
   const handleAddSuperSub = async (sc) => {
-    const name = (newSuperSubName[sc.id] || '').trim();
-    if (!name) return;
-    const updated = [...(sc.sub_categories || []), { name }];
+    const raw = (newSuperSubName[sc.id] || '').trim();
+    if (!raw) return;
+    // פיצול לפי פסיק, שורה חדשה או נקודה-פסיק — מאפשר הוספה מרובה בבת אחת
+    const names = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    if (names.length === 0) return;
+    const existing = (sc.sub_categories || []).map(s => s.name);
+    const newOnes = names.filter(n => !existing.includes(n)).map(name => ({ name }));
+    if (newOnes.length === 0) {
+      setNewSuperSubName(prev => ({ ...prev, [sc.id]: '' }));
+      return;
+    }
+    const updated = [...(sc.sub_categories || []), ...newOnes];
     await base44.entities.SuperCategory.update(sc.id, { sub_categories: updated });
     setNewSuperSubName(prev => ({ ...prev, [sc.id]: '' }));
     await load();
+  };
+
+  const handleStartEditSub = (sc, idx) => {
+    setEditingSub({ scId: sc.id, idx });
+    setEditingSubName(sc.sub_categories[idx].name);
+  };
+
+  const handleSaveEditSub = async (sc) => {
+    if (!editingSub) return;
+    const name = editingSubName.trim();
+    if (!name) return;
+    const updated = (sc.sub_categories || []).map((s, i) => i === editingSub.idx ? { name } : s);
+    await base44.entities.SuperCategory.update(sc.id, { sub_categories: updated });
+    setEditingSub(null);
+    setEditingSubName('');
+    await load();
+  };
+
+  const handleCancelEditSub = () => {
+    setEditingSub(null);
+    setEditingSubName('');
   };
 
   const handleDeleteSuperSub = async (sc, idx) => {
@@ -289,10 +321,36 @@ export default function AdminCategoryManager() {
                           )}
                           {(sc.sub_categories || []).map((sub, idx) => (
                             <div key={idx} className="flex items-center gap-2">
-                              <span className="text-sm text-slate-700 flex-1">• {sub.name}</span>
-                              <button onClick={() => handleDeleteSuperSub(sc, idx)} className="text-red-400 hover:text-red-600">
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                              {editingSub && editingSub.scId === sc.id && editingSub.idx === idx ? (
+                                <>
+                                  <Input
+                                    value={editingSubName}
+                                    onChange={e => setEditingSubName(e.target.value)}
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') handleSaveEditSub(sc);
+                                      if (e.key === 'Escape') handleCancelEditSub();
+                                    }}
+                                    autoFocus
+                                    className="h-7 text-xs flex-1"
+                                  />
+                                  <button onClick={() => handleSaveEditSub(sc)} className="text-teal-600 hover:text-teal-700">
+                                    <Check className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button onClick={handleCancelEditSub} className="text-slate-400 hover:text-slate-600">
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <span className="text-sm text-slate-700 flex-1">• {sub.name}</span>
+                                  <button onClick={() => handleStartEditSub(sc, idx)} className="text-slate-400 hover:text-teal-600">
+                                    <Pencil className="w-3 h-3" />
+                                  </button>
+                                  <button onClick={() => handleDeleteSuperSub(sc, idx)} className="text-red-400 hover:text-red-600">
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              )}
                             </div>
                           ))}
                           <div className="flex items-center gap-2 pt-1">
@@ -300,7 +358,7 @@ export default function AdminCategoryManager() {
                               value={newSuperSubName[sc.id] || ''}
                               onChange={e => setNewSuperSubName(prev => ({ ...prev, [sc.id]: e.target.value }))}
                               onKeyDown={e => e.key === 'Enter' && handleAddSuperSub(sc)}
-                              placeholder="שם תת-קטגוריה חדשה..."
+                              placeholder="תת-קטגוריה חדשה (ניתן להפריד בפסיק להוספה מרובה)..."
                               className="h-7 text-xs flex-1"
                             />
                             <Button size="sm" onClick={() => handleAddSuperSub(sc)} className="h-7 text-xs bg-teal-600 hover:bg-teal-700 text-white px-2">
