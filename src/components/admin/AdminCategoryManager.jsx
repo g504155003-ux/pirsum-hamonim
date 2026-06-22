@@ -281,7 +281,7 @@ export default function AdminCategoryManager() {
             <p className="text-slate-400 text-sm">טוען...</p>
           ) : (
             <>
-              {superCategories.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(sc => (
+              {superCategories.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'he')).map(sc => (
                 <div key={sc.id}>
                   {editingSuper?.id === sc.id ? (
                     <SuperCategoryForm
@@ -319,9 +319,9 @@ export default function AdminCategoryManager() {
                           {(sc.sub_categories || []).length === 0 && (
                             <p className="text-xs text-slate-400">אין תתי-קטגוריות עדיין</p>
                           )}
-                          {(sc.sub_categories || []).map((sub, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
-                              {editingSub && editingSub.scId === sc.id && editingSub.idx === idx ? (
+                          {(sc.sub_categories || []).map((sub, origIdx) => ({ sub, origIdx })).sort((a, b) => (a.sub.name || '').localeCompare(b.sub.name || '', 'he')).map(({ sub, origIdx }) => (
+                            <div key={origIdx} className="flex items-center gap-2">
+                              {editingSub && editingSub.scId === sc.id && editingSub.idx === origIdx ? (
                                 <>
                                   <Input
                                     value={editingSubName}
@@ -343,10 +343,10 @@ export default function AdminCategoryManager() {
                               ) : (
                                 <>
                                   <span className="text-sm text-slate-700 flex-1">• {sub.name}</span>
-                                  <button onClick={() => handleStartEditSub(sc, idx)} className="text-slate-400 hover:text-teal-600">
+                                  <button onClick={() => handleStartEditSub(sc, origIdx)} className="text-slate-400 hover:text-teal-600">
                                     <Pencil className="w-3 h-3" />
                                   </button>
-                                  <button onClick={() => handleDeleteSuperSub(sc, idx)} className="text-red-400 hover:text-red-600">
+                                  <button onClick={() => handleDeleteSuperSub(sc, origIdx)} className="text-red-400 hover:text-red-600">
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
                                 </>
