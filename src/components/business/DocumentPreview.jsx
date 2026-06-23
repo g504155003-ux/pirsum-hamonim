@@ -7,7 +7,7 @@ import {
     DialogTrigger 
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { FileText, Printer, Download, Eye, X } from "lucide-react";
+import { FileText, Printer, Download, X } from "lucide-react";
 
 export default function DocumentPreview({ file }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -29,22 +29,40 @@ export default function DocumentPreview({ file }) {
         }
     };
 
+    // PDF first-page preview: Chrome PDF viewer params hide toolbar/nav, fit page width
+    const pdfPreviewUrl = file.url + '#toolbar=0&navpanes=0&view=FitH&page=1&scrollbar=0';
+
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl hover:bg-white hover:border-teal-200 hover:shadow-md transition-all cursor-pointer group">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center">
-                            <FileText className="w-5 h-5" />
-                        </div>
-                        <div className="text-right">
-                            <div className="font-bold text-slate-800 text-sm group-hover:text-teal-700 transition-colors">
-                                {file.name || 'מסמך מצורף'}
+                <div className="group cursor-pointer rounded-xl overflow-hidden border border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all bg-white">
+                    <div className="relative w-full bg-slate-100" style={{ aspectRatio: '1 / 1.414' }}>
+                        {isImage ? (
+                            <img
+                                src={file.url}
+                                alt={file.name}
+                                className="absolute inset-0 w-full h-full object-contain"
+                            />
+                        ) : (
+                            <iframe
+                                src={pdfPreviewUrl}
+                                className="absolute inset-0 w-full h-full border-0 pointer-events-none"
+                                title={file.name || 'מסמך'}
+                                loading="lazy"
+                            />
+                        )}
+                        <div className="absolute inset-0 bg-teal-600/0 group-hover:bg-teal-600/10 transition-colors flex items-center justify-center">
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full px-3 py-1.5 text-xs font-bold text-teal-700 shadow-md">
+                                לחץ לצפייה
                             </div>
-                            <div className="text-xs text-slate-500">לחץ לצפייה מהירה</div>
                         </div>
                     </div>
-                    <Eye className="w-4 h-4 text-slate-400 group-hover:text-teal-500" />
+                    <div className="px-3 py-2 flex items-center gap-2 border-t border-slate-100">
+                        <FileText className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                        <span className="text-xs font-bold text-slate-700 truncate flex-1 text-right">
+                            {file.name || 'מסמך מצורף'}
+                        </span>
+                    </div>
                 </div>
             </DialogTrigger>
             <DialogContent className="max-w-5xl h-[90vh] p-0 overflow-hidden flex flex-col bg-slate-50">
