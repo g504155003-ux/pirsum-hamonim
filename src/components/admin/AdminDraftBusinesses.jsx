@@ -1,17 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mail, Trash2, Loader2, CheckCircle2 } from 'lucide-react';
+import { Mail, Trash2, Loader2, CheckCircle2, Eye, Check } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { base44 } from '@/api/base44Client';
 import {
     AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const BusinessForm = lazy(() => import('@/components/BusinessForm'));
 
 export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSendMessage, onRefresh }) {
     const [sendingId, setSendingId] = useState(null);
     const [sentIds, setSentIds] = useState({});
+    const [editingBusiness, setEditingBusiness] = useState(null);
+    const [approvingId, setApprovingId] = useState(null);
+
+    const handleApproveBusiness = async (b) => {
+        setApprovingId(b.id);
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = today.substring(0, 7);
+            const virtualRecipients = Array.from({ length: 21 }, (_, i) => ({
+                email: `free-virtual-${Date.now()}-${i}@system`,
+                sent_date: today,
+                month: currentMonth,
+                type: 'gift'
+            }));
+            await base44.entities.Business.update(b.id, {
+                is_active: true,
+                is_draft: false,
+                payment_plan: 'community',
+                current_month_start_date: today,
+                current_month_recipients_count: 21,
+                total_recipients_sent: (b.total_recipients_sent || 0) + 21,
+                recipients_history: [...(b.recipients_history || []), ...virtualRecipients],
+                pending_recipients_to_send: []
+            });
+            if (onRefresh) onRefresh();
+        } catch (e) {
+            console.error(e);
+            alert('❌ שגיאה באישור העסק.');
+        } finally {
+            setApprovingId(null);
+        }
+    };
 
     const handleSendHelpEmail = async (b) => {
         const ownerEmail = b.owner_email || b.created_by;
@@ -141,6 +176,10 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                                     )}
                                 </div>
                                 <div className="flex gap-2 flex-shrink-0">
+                                    <Button size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-50"
+                                       onClick={() => setEditingBusiness(b)}>
+                                       <Eye className="w-4 h-4 ml-1" /> צפה/ערוך
+                                    </Button>
                                     <Button size="sm" variant="outline" className="border-amber-300 text-amber-700 hover:bg-amber-50"
                                        onClick={() => handleSendHelpEmail(b)}
                                        disabled={sendingId === b.id}>
@@ -149,6 +188,30 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                                            : <><Mail className="w-4 h-4 ml-1" /> שלח עזרה</>
                                        }
                                     </Button>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button size="sm" className="bg-teal-600 hover:bg-teal-700 text-white" disabled={approvingId === b.id}>
+                                                {approvingId === b.id
+                                                    ? <><Loader2 className="w-4 h-4 ml-1 animate-spin" /> מאשר...</>
+                                                    : <><Check className="w-4 h-4 ml-1" /> אשר פרסום</>
+                                                }
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent dir="rtl">
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>אישור עסק לפרסום</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    האם לאשר את "{b.name}" לפרסום באתר? פעולה זו תקנה לעסק 3 חודשים חינם (מסלול קהילתי) גם אם בעל העסק לא סיים את הרישום.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleApproveBusiness(b)} className="bg-teal-600 hover:bg-teal-700">
+                                                    אשר ופרסם
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
                                             <Button size="sm" variant="outline" className="border-red-200 text-red-600 hover:bg-red-50">
@@ -176,6 +239,27 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                     </div>
                 </CardContent>
             </Card>
+
+            <Dialog open={!!editingBusiness} onOpenChange={(open) => !open && setEditingBusiness(null)}>
+                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
+                    <DialogHeader>
+                        <DialogTitle>צפייה/עריכת טיוטה: {editingBusiness?.name}</DialogTitle>
+                    </DialogHeader>
+                    {editingBusiness && (
+                        <div className="mt-4">
+                            <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
+                                <BusinessForm
+                                    business={editingBusiness}
+                                    onSave={(savedBusiness) => {
+                                        if (onRefresh) onRefresh();
+                                        setEditingBusiness(null);
+                                    }}
+                                />
+                            </Suspense>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
