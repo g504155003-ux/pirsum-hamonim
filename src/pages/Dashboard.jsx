@@ -160,7 +160,8 @@ export default function Dashboard() {
     const aiOnboardingEnabled = systemSettings ? systemSettings.ai_onboarding?.is_enabled !== false : null;
     const gmailForPromotionEnabled = systemSettings?.gmail_promotion?.is_enabled === true;
     const paymentEnabled = systemSettings?.payment_plan?.is_enabled === true;
-    const freeWithoutEmailsEnabled = systemSettings?.free_without_emails?.is_enabled === true;
+    // פרסום חינמי ללא שליחת מיילים פעיל תמיד — המתג בהגדרות המערכת הוא תצוגה בלבד ואינו משפיע על הלוגיקה
+    const freeWithoutEmailsEnabled = true;
 
     // הצג loading רק כשאין שום data (טעינה ראשונה ללא cache)
     const isLoading = isUserLoading || (!!user && isBusinessesLoading && userBusinessesData === undefined);
