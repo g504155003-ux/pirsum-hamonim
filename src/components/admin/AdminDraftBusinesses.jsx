@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Mail, Trash2, Loader2, CheckCircle2, Eye, Check } from 'lucide-react';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { base44 } from '@/api/base44Client';
+import { createPageUrl } from '@/utils';
+import { getBusinessOwnerEmail } from '@/lib/businessSubscriptionUtils';
 import {
     AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
@@ -39,7 +41,52 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 recipients_history: [...(b.recipients_history || []), ...virtualRecipients],
                 pending_recipients_to_send: []
             });
+
+            // שליחת מייל אישור לבעל העסק — זהה לעסק חדש שאושר דרך "עסקים ממתינים"
+            const ownerEmail = getBusinessOwnerEmail(b);
+            if (ownerEmail) {
+                try {
+                    await sendEmailViaResend({
+                        to: ownerEmail,
+                        subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,
+                        html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                            <p>יש לנו חדשות מעולות! העסק שלך <strong>"${b.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                            <div style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); border-radius: 12px; padding: 20px; margin: 20px 0; color: white;">
+                                <h3 style="margin-top: 0; color: white;">🎁 מסלול קהילתי — 3 חודשים חינם!</h3>
+                                <p style="opacity: 0.9; margin: 0;">העסק שלך מפורסם למשך <strong>3 חודשים</strong> בחינם, על חשבוננו.</p>
+                            </div>
+                            <div style="background-color: #f8fafc; border: 2px solid #0d9488; border-radius: 12px; padding: 22px; margin: 24px 0;">
+                                <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🚀 מה הלאה?</h3>
+                                <p style="color: #334155; margin: 8px 0 14px;">מעכשיו לוח הבקרה האישי שלך הוא מרכז הפעילות — נכנסים אליו בלחיצה אחת ומקבלים שליטה מלאה על העסק:</p>
+                                <ul style="list-style: none; padding: 0; margin: 0; color: #1e293b; line-height: 1.9;">
+                                    <li style="margin-bottom: 10px;">✅ <strong>עריכה ועדכון מלאים</strong> של פרטי העסק, התמונות, הקטלוגים, מיקום העסק ודרכי יצירת הקשר — בכל זמן ובאופן עצמאי.</li>
+                                    <li style="margin-bottom: 10px;">✅ <strong>הארכה ועדכון של תקופת הפרסום</strong> באתר — מעבר לתקופה שכבר קיבלת, כדי להישאר חשופים לקהל שלך לאורך זמן.</li>
+                                    <li>✅ <strong>חידוש משמעותי:</strong> שליחת <strong>מיילים פרסומיים מעוצבים</strong> על העסק שלך, וכן <strong>מיילים מעוצבים לבקשת המלצות</strong> מלקוחות מרוצים — ישירות מתוך האתר.</li>
+                                </ul>
+                            </div>
+                            <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
+                            <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                        </div>`,
+                        from_name: 'צוות פרסום המונים',
+                        reply_to: 'info@pirsum-hamonim.com'
+                    });
+
+                    await base44.entities.AdminEmail.create({
+                        business_id: b.id,
+                        business_name: b.name,
+                        to_email: ownerEmail,
+                        subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,
+                        email_type: 'approval',
+                        sent_at: new Date().toISOString(),
+                    }).catch(() => {});
+                } catch (emailErr) {
+                    console.error('Failed to send approval email:', emailErr);
+                }
+            }
+
             if (onRefresh) onRefresh();
+            alert('✅ העסק אושר ועלה לפרסום! נשלח מייל אישור לבעל העסק.');
         } catch (e) {
             console.error(e);
             alert('❌ שגיאה באישור העסק.');
