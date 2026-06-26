@@ -114,6 +114,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [draftNotificationSent, setDraftNotificationSent] = useState(false);
     const [isAiGenerating, setIsAiGenerating] = useState({});
     const [aiMessages, setAiMessages] = useState({});
+    const [isGeneratingTags, setIsGeneratingTags] = useState(false);
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
     const [draftBusinessId, setDraftBusinessId] = useState(null);
@@ -214,6 +215,44 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             setAiMessages(prev => ({ ...prev, [field]: { type: 'error', text: 'שגיאה ביצירת תוכן AI' } }));
         } finally {
             setIsAiGenerating(prev => ({ ...prev, [field]: false }));
+        }
+    };
+
+    const handleGenerateTags = async () => {
+        if (!formData.name?.trim() || !formData.description?.trim() || !formData.detailed_description?.trim()) {
+            setError('כדי ליצור תגיות עם AI, יש למלא קודם את שם העסק, התיאור הקצר והתיאור המפורט');
+            return;
+        }
+        setError('');
+        setIsGeneratingTags(true);
+        try {
+            const res = await base44.functions.invoke('generateBusinessTags', {
+                name: formData.name,
+                description: formData.description,
+                detailed_description: formData.detailed_description,
+                existing_categories: availableCategories
+            });
+            if (res.data?.tags) {
+                const newTags = res.data.tags;
+                const currentCats = formData.categories || [];
+                const merged = [...currentCats];
+                for (const tag of newTags) {
+                    if (!merged.includes(tag)) merged.push(tag);
+                }
+                handleChange('categories', merged);
+                setAvailableCategories(prev => {
+                    const set = new Set(prev);
+                    for (const tag of newTags) set.add(tag);
+                    return Array.from(set).sort();
+                });
+                setSuccessMessage(`נוספו ${newTags.length} תגיות על ידי AI!`);
+            } else {
+                setError('שגיאה ביצירת תגיות AI');
+            }
+        } catch (err) {
+            setError('שגיאה ביצירת תגיות AI');
+        } finally {
+            setIsGeneratingTags(false);
         }
     };
 
@@ -895,9 +934,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest whitespace-nowrap">שלב 2</span>
                                             <div className="flex-1 h-px bg-slate-200" />
                                         </div>
-                                        <Label className="text-base md:text-xl font-bold text-slate-800 mb-1 block">
-                                            בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
-                                        </Label>
+                                        <div className="flex justify-between items-center mb-1">
+                                            <Button type="button" variant="ghost" size="sm" className="h-7 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={handleGenerateTags} disabled={isGeneratingTags}>
+                                                {isGeneratingTags ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}צור תגיות עם AI
+                                            </Button>
+                                            <Label className="text-base md:text-xl font-bold text-slate-800 block">
+                                                בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
+                                            </Label>
+                                        </div>
                                         <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
                                         <div className="relative mb-2">
                                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
