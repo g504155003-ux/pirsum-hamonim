@@ -945,7 +945,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div>
                                         <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
                                         {tagsMessage && (
-                                            <div className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                                            <div dir="rtl" className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 flex-row-reverse ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {tagsMessage.type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}{tagsMessage.text}
                                             </div>
                                         )}
