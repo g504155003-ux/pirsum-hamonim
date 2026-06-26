@@ -9,7 +9,7 @@ export default Deno.serve(async (req) => {
             return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
         }
 
-        const { name, description, detailed_description, existing_categories } = await req.json();
+        const { name, description, detailed_description } = await req.json();
 
         if (!name || !description || !detailed_description) {
             return new Response(JSON.stringify({ error: "Missing required fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
@@ -18,7 +18,11 @@ export default Deno.serve(async (req) => {
         // Strip HTML from detailed_description for cleaner AI input
         const plainDetailed = (detailed_description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-        const existingList = (existing_categories || []).join(', ');
+        // Always fetch fresh categories from the database
+        const allCats = await base44.entities.Category.list().catch(() => []);
+        const existing_categories = (allCats || []).map(c => c.name).filter(Boolean).sort();
+
+        const existingList = existing_categories.join(', ');
 
         const prompt = `
             אתה מומחה לתיוג עסקים בפלטפורמת "פרסום המונים" לקהילה החרדית.
