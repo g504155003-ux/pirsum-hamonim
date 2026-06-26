@@ -936,7 +936,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div>
                                         <div className="flex justify-between items-center mb-1">
                                             <Button type="button" className="h-9 px-4 text-sm font-bold bg-gradient-to-l from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white shadow-md hover:shadow-lg transition-all rounded-lg" onClick={handleGenerateTags} disabled={isGeneratingTags}>
-                                                {isGeneratingTags ? <Loader2 className="w-4 h-4 animate-spin ml-1" /> : <Sparkles className="w-4 h-4 ml-1" />}צור תגיות עם AI
+                                                {isGeneratingTags ? <Loader2 className="w-4 h-4 animate-spin ml-1" /> : <Sparkles className="w-4 h-4 ml-1" />} AI צור תגיות עם
                                             </Button>
                                             <Label className="text-base md:text-xl font-bold text-slate-800 block">
                                                 בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
