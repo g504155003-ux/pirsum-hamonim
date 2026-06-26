@@ -115,6 +115,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     const [isAiGenerating, setIsAiGenerating] = useState({});
     const [aiMessages, setAiMessages] = useState({});
     const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+    const [tagsMessage, setTagsMessage] = useState(null);
     const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
     const [draftBusinessId, setDraftBusinessId] = useState(null);
@@ -220,10 +221,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
     const handleGenerateTags = async () => {
         if (!formData.name?.trim() || !formData.description?.trim() || !formData.detailed_description?.trim()) {
-            setError('כדי ליצור תגיות עם AI, יש למלא קודם את שם העסק, התיאור הקצר והתיאור המפורט');
+            setTagsMessage({ type: 'error', text: 'כדי ליצור תגיות עם AI, יש למלא קודם את שם העסק, התיאור הקצר והתיאור המפורט' });
             return;
         }
-        setError('');
+        setTagsMessage(null);
         setIsGeneratingTags(true);
         try {
             const res = await base44.functions.invoke('generateBusinessTags', {
@@ -245,12 +246,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     for (const tag of newTags) set.add(tag);
                     return Array.from(set).sort();
                 });
-                setSuccessMessage(`נוספו ${newTags.length} תגיות על ידי AI!`);
+                setTagsMessage({ type: 'success', text: `נוספו ${newTags.length} תגיות על ידי AI!` });
             } else {
-                setError('שגיאה ביצירת תגיות AI');
+                setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
             }
         } catch (err) {
-            setError('שגיאה ביצירת תגיות AI');
+            setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
         } finally {
             setIsGeneratingTags(false);
         }
@@ -943,6 +944,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </Label>
                                         </div>
                                         <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
+                                        {tagsMessage && (
+                                            <div className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                                                {tagsMessage.type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}{tagsMessage.text}
+                                            </div>
+                                        )}
                                         <div className="relative mb-2">
                                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                             <Input
