@@ -42,11 +42,15 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
             
             <!-- CTA Button -->
             <div style="text-align: center; margin: 32px 0;">
-                <div style="font-size: 40px; margin-bottom: 8px; animation: bounce 1s infinite;">👇</div>
-                <a href="${verificationUrl}" 
-                   style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 20px 48px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 6px 20px rgba(13, 148, 136, 0.5); border: 3px solid #0f766e;">
+                <div style="font-size: 40px; margin-bottom: 8px;">👇</div>
+                <a href="${verificationUrl}" target="_blank" 
+                   style="display: block; width: fit-content; margin: 0 auto; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 20px 48px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 6px 20px rgba(13, 148, 136, 0.5); border: 3px solid #0f766e;">
                     👆 לחץ כאן לאימות המייל
                 </a>
+                <p style="color: #94a3b8; font-size: 13px; margin: 16px 0 0 0; line-height: 1.6;">
+                    אם הכפתור לא עובד, העתק את הקישור הבא והדבק אותו בדפדפן:<br>
+                    <a href="${verificationUrl}" target="_blank" style="color: #0d9488; word-break: break-all; font-size: 12px;">${verificationUrl}</a>
+                </p>
             </div>
             
             <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 16px 20px; margin-top: 24px;">
