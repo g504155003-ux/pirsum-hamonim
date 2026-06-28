@@ -48,7 +48,7 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
                     👆 לחץ כאן לאימות המייל
                 </a>
                 <p style="color: #94a3b8; font-size: 13px; margin: 16px 0 0 0; line-height: 1.6;">
-                    אם הכפתור לא עובד, העתק את הקישור הבא והדבק אותו בדפדפן:<br>
+                    אם הכפתור לא עובד, העתק את הקישור הבא והדבק אותו בדפדפן, או לחץ על הקישור:<br>
                     <a href="${verificationUrl}" target="_blank" style="color: #0d9488; word-break: break-all; font-size: 12px;">${verificationUrl}</a>
                 </p>
             </div>
