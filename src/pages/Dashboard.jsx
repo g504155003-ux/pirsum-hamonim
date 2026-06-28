@@ -7,7 +7,7 @@ import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, Mail } from 'lucide-react';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
 import { Button } from '@/components/ui/button';
@@ -120,8 +120,6 @@ export default function Dashboard() {
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
-    const [isResendingVerification, setIsResendingVerification] = useState(false);
-    const [verificationMessage, setVerificationMessage] = useState(null);
 
     const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
         queryKey: ['currentUser'],
@@ -221,24 +219,6 @@ export default function Dashboard() {
         }
     };
     
-    const handleResendVerification = async () => {
-        if (!draftBusiness) return;
-        setIsResendingVerification(true);
-        setVerificationMessage(null);
-        try {
-            await base44.functions.invoke('sendVerificationEmail', {
-                businessId: draftBusiness.id,
-                businessName: draftBusiness.name || 'עסק חדש',
-                email: draftBusiness.owner_email
-            });
-            setVerificationMessage({ type: 'success', text: 'מייל אימות חדש נשלח! בדוק את תיבת המייל שלך (כולל תיקיית ספאם).' });
-        } catch (err) {
-            setVerificationMessage({ type: 'error', text: 'שליחת מייל האימות נכשלה. נסה שוב מאוחר יותר.' });
-        } finally {
-            setIsResendingVerification(false);
-        }
-    };
-
     // Skeleton Loader
     if (isLoading) {
         return (
@@ -404,32 +384,6 @@ export default function Dashboard() {
                                 <p className="text-orange-800 mb-2 font-medium text-lg">
                                     {draftBusiness.name || 'עסק חדש'}
                                 </p>
-                                {!draftBusiness.email_verified && (
-                                    <div className="mt-2 mb-2">
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <span className="text-sm text-orange-700 font-medium">המייל טרם אומת</span>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={handleResendVerification}
-                                                disabled={isResendingVerification || !draftBusiness.owner_email}
-                                                className="text-teal-700 border-teal-300 hover:bg-teal-50 h-8 text-sm font-bold"
-                                            >
-                                                {isResendingVerification ? <Loader2 className="w-3.5 h-3.5 animate-spin ml-1" /> : <Mail className="w-3.5 h-3.5 ml-1" />}
-                                                שלח מייל אימות מחדש
-                                            </Button>
-                                        </div>
-                                        {!draftBusiness.owner_email && (
-                                            <p className="text-xs text-red-600">לא הוזן מייל לאימות — השלם את הרישום כדי להוסיף מייל.</p>
-                                        )}
-                                        {verificationMessage && (
-                                            <p className={`text-sm mt-1 ${verificationMessage.type === 'success' ? 'text-green-700' : 'text-red-600'}`}>
-                                                {verificationMessage.text}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
                                 {!freeWithoutEmailsEnabled && (
                                     <div className="flex items-center gap-2">
                                         <div className="h-2 w-32 bg-orange-200 rounded-full overflow-hidden">
