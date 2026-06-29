@@ -76,21 +76,76 @@ async function saveAdminEmail(business, emailType, subject, resendEmailId) {
 
 function PendingChangesDisplay({ originalData, pendingChanges }) {
     const changedFields = [];
-    
-    const formatValue = (key, value) => {
-        if (value === null || value === undefined) return 'ריק';
-        if (Array.isArray(value)) {
-            if (key === 'addresses' && value.length > 0 && value[0].city) {
-                return value.map(addr => `${addr.city}: ${addr.address}`).join(', ');
-            }
-            return value.length > 0 ? value.join(', ') : 'ריק';
+
+    const renderValue = (key, value) => {
+        if (value === null || value === undefined) return <span className="text-gray-400">ריק</span>;
+
+        // תמונות — מציגים את התמונות עצמן
+        if (key === 'image_urls') {
+            if (!Array.isArray(value) || value.length === 0) return <span className="text-gray-400">ריק</span>;
+            return (
+                <div className="flex flex-wrap gap-2">
+                    {value.map((url, i) => (
+                        <img key={i} src={url} alt={`תמונה ${i + 1}`} className="w-16 h-16 object-cover rounded-lg border border-gray-200" />
+                    ))}
+                </div>
+            );
         }
-        if (typeof value === 'boolean') return value ? 'כן' : 'לא';
+
+        // קבצי PDF — מציגים שמות עם קישור
+        if (key === 'pdf_files') {
+            if (!Array.isArray(value) || value.length === 0) return <span className="text-gray-400">ריק</span>;
+            return (
+                <div className="space-y-1">
+                    {value.map((file, i) => (
+                        <div key={i} className="text-xs flex items-center gap-1">
+                            <FileText className="w-3 h-3" />
+                            <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline truncate">{file.name || file.original_filename || `קובץ ${i + 1}`}</a>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        if (Array.isArray(value)) {
+            // טלפונים — מערך אובייקטים עם number ו-has_whatsapp
+            if (key === 'phone_numbers') {
+                if (value.length === 0) return <span className="text-gray-400">ריק</span>;
+                return (
+                    <div className="space-y-1" dir="ltr">
+                        {value.map((p, i) => (
+                            <div key={i} className="text-xs flex items-center gap-1">
+                                <span>{p.number}</span>
+                                {p.has_whatsapp && <span className="bg-green-100 text-green-700 px-1 rounded text-[10px]">WhatsApp</span>}
+                            </div>
+                        ))}
+                    </div>
+                );
+            }
+            // כתובות — מערך אובייקטים
+            if (key === 'addresses') {
+                if (value.length === 0) return <span className="text-gray-400">ריק</span>;
+                return (
+                    <div className="space-y-1">
+                        {value.map((addr, i) => (
+                            <div key={i} className="text-xs">{addr.city ? `${addr.city}: ` : ''}{addr.address || [addr.street, addr.number].filter(Boolean).join(' ')}</div>
+                        ))}
+                    </div>
+                );
+            }
+            // מערך רגיל של מחרוזות
+            if (value.length === 0) return <span className="text-gray-400">ריק</span>;
+            return <span>{value.join(', ')}</span>;
+        }
+
+        if (typeof value === 'boolean') return <span>{value ? 'כן' : 'לא'}</span>;
+
         if (key === 'detailed_description' && value) {
             const textOnly = value.replace(/<[^>]*>/g, '');
-            return textOnly.length > 100 ? textOnly.substring(0, 100) + '...' : textOnly;
+            return <span>{textOnly.length > 100 ? textOnly.substring(0, 100) + '...' : textOnly}</span>;
         }
-        return String(value);
+
+        return <span>{String(value)}</span>;
     };
 
     const getFieldLabel = (key) => {
@@ -102,6 +157,7 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
             addresses: 'כתובות',
             categories: 'קטגוריות',
             image_urls: 'תמונות',
+            pdf_files: 'קבצי PDF',
             website_url: 'אתר אינטרנט',
             phone_numbers: 'טלפונים',
             contact_email: 'אימייל ליצירת קשר'
@@ -128,8 +184,8 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
         if (isDifferent) {
             changedFields.push({
                 field: getFieldLabel(key),
-                oldValue: formatValue(key, oldValue),
-                newValue: formatValue(key, newValue)
+                oldValue: renderValue(key, oldValue),
+                newValue: renderValue(key, newValue)
             });
         }
     });
