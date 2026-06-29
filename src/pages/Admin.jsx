@@ -81,7 +81,7 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
         if (value === null || value === undefined) return <span className="text-gray-400">ריק</span>;
 
         // תמונות — מציגים את התמונות עצמן
-        if (key === 'image_urls') {
+        if (key === 'image_urls' || key === 'hidden_image_urls') {
             if (!Array.isArray(value) || value.length === 0) return <span className="text-gray-400">ריק</span>;
             return (
                 <div className="flex flex-wrap gap-2">
@@ -90,6 +90,16 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
                     ))}
                 </div>
             );
+        }
+
+        // תמונה/וידאו זמני — כתובת בודדת
+        if (key === 'temporary_image_url') {
+            if (!value) return <span className="text-gray-400">ריק</span>;
+            const isVideo = value.match(/\.(mp4|mov|avi|webm)$/i);
+            if (isVideo) {
+                return <video src={value} className="w-16 h-16 object-cover rounded-lg border border-gray-200" muted />;
+            }
+            return <img src={value} alt="תמונה זמנית" className="w-16 h-16 object-cover rounded-lg border border-gray-200" />;
         }
 
         // קבצי PDF — מציגים שמות עם קישור
@@ -157,6 +167,10 @@ function PendingChangesDisplay({ originalData, pendingChanges }) {
             addresses: 'כתובות',
             categories: 'קטגוריות',
             image_urls: 'תמונות',
+            hidden_image_urls: 'תמונות מוסתרות',
+            temporary_image_url: 'תמונה/וידאו זמני',
+            temporary_image_hidden: 'הסתרת תמונה זמנית',
+            temporary_image_expiry_date: 'תפוגת תמונה זמנית',
             pdf_files: 'קבצי PDF',
             website_url: 'אתר אינטרנט',
             phone_numbers: 'טלפונים',
