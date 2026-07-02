@@ -19,6 +19,7 @@ export default function AdminSystemSettings() {
     const [bannerPrimaryPrice, setBannerPrimaryPrice] = useState(425);
     const [bannerSecondaryPrice, setBannerSecondaryPrice] = useState(285);
     const [isSavingBannerPrices, setIsSavingBannerPrices] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const load = async () => {
@@ -44,6 +45,7 @@ export default function AdminSystemSettings() {
             if (bannerP?.[0]?.value) setBannerPrimaryPrice(parseInt(bannerP[0].value));
             if (bannerS?.[0]?.value) setBannerSecondaryPrice(parseInt(bannerS[0].value));
             if (heroJoin?.[0]) setHeroJoinBoxEnabled(heroJoin[0].is_enabled === true);
+            setIsLoading(false);
         };
         load();
     }, []);
@@ -93,6 +95,24 @@ export default function AdminSystemSettings() {
         } catch { alert("שגיאה בעדכון מחירי הבאנרים."); }
         finally { setIsSavingBannerPrices(false); }
     };
+
+    if (isLoading) {
+        return (
+            <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
+                <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/50">
+                    <CardTitle className="flex items-center gap-2 text-slate-900 text-xl font-bold">
+                        <div className="bg-slate-100 p-2 rounded-lg"><Shield className="w-5 h-5 text-slate-600" /></div>
+                        הגדרות מערכת
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="p-8">
+                    <div className="flex items-center justify-center py-16">
+                        <Loader2 className="w-8 h-8 animate-spin text-slate-400" />
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    }
 
     return (
         <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">

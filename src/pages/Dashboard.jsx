@@ -163,8 +163,10 @@ export default function Dashboard() {
     // פרסום חינמי ללא שליחת מיילים פעיל תמיד — המתג בהגדרות המערכת הוא תצוגה בלבד ואינו משפיע על הלוגיקה
     const freeWithoutEmailsEnabled = true;
 
-    // הצג loading רק כשאין שום data (טעינה ראשונה ללא cache)
-    const isLoading = isUserLoading || (!!user && isBusinessesLoading && userBusinessesData === undefined);
+    // Guard מאוחד: ממתין עד שכל הנתונים (משתמש, עסקים, הגדרות) הגיעו.
+    // משתמשים ב-|| כי ב-React Query v5 יש חלון זמן שבו isBusinessesLoading=false
+    // אבל הנתונים עדיין undefined (השאילתא זה עתה הופעלה ועדיין ב-idle).
+    const isLoading = isUserLoading || (!!user && (userBusinessesData === undefined || systemSettings === undefined));
     const error = userError ? 'authentication_required' : '';
 
     const businessesArray = Array.isArray(userBusinessesData) ? userBusinessesData : [];
