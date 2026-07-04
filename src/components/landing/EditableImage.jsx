@@ -26,9 +26,9 @@ export default function EditableImage({ src, isEditing, onChange, className = ''
           <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={uploading} />
         </label>
         {src ? (
-          <img src={src} alt={alt} className="w-full h-full object-cover" />
+          <img src={src} alt={alt} className="w-full h-auto object-contain" />
         ) : (
-          <div className="w-full h-full min-h-[120px] bg-slate-100 flex items-center justify-center border-2 border-dashed border-slate-300">
+          <div className="w-full min-h-[120px] bg-slate-100 flex items-center justify-center border-2 border-dashed border-slate-300">
             <Camera className="w-6 h-6 text-slate-400" />
           </div>
         )}
@@ -47,5 +47,5 @@ export default function EditableImage({ src, isEditing, onChange, className = ''
     );
   }
 
-  return src ? <img src={src} alt={alt} className={className} /> : null;
+  return src ? <img src={src} alt={alt} className={`w-full h-auto object-contain ${className}`} /> : null;
 }

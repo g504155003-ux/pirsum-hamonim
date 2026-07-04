@@ -48,7 +48,7 @@ function ImageBlockView({ block, isEditing, onUpdate }) {
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color }}>
       <div className="max-w-5xl mx-auto">
-        <EditableImage src={p.image_url} isEditing={isEditing} onChange={(url) => onUpdate({ image_url: url })} className={`w-full ${p.rounded ? 'rounded-2xl' : ''} overflow-hidden`} alt="תמונה" />
+        <EditableImage src={p.image_url} isEditing={isEditing} onChange={(url) => onUpdate({ image_url: url })} className={p.rounded ? 'rounded-2xl' : ''} alt="תמונה" />
       </div>
     </div>
   );
@@ -65,12 +65,12 @@ function GalleryBlockView({ block, isEditing, onUpdate }) {
       <div className="max-w-5xl mx-auto">
         <div className={`grid ${cols} gap-3 md:gap-4`}>
           {(p.images || []).map((img, idx) => (
-            <div key={idx} className="aspect-square rounded-xl overflow-hidden relative group">
-              <EditableImage src={img} isEditing={isEditing} onChange={(url) => onUpdate({ images: p.images.map((im, i) => i === idx ? url : im) })} className="w-full h-full" alt={`תמונה ${idx + 1}`} showRemove={isEditing} onRemove={() => removeImage(idx)} />
+            <div key={idx} className="rounded-xl overflow-hidden relative group bg-slate-50">
+              <EditableImage src={img} isEditing={isEditing} onChange={(url) => onUpdate({ images: p.images.map((im, i) => i === idx ? url : im) })} className={p.rounded ? 'rounded-2xl' : ''} alt={`תמונה ${idx + 1}`} showRemove={isEditing} onRemove={() => removeImage(idx)} />
             </div>
           ))}
           {isEditing && (
-            <label className="aspect-square rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors">
+            <label className="min-h-[120px] rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors">
               <Plus className="w-8 h-8 text-slate-400" />
               <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const { file_url } = await base44.integrations.Core.UploadFile({ file: f }); addImage(file_url); } }} />
             </label>
