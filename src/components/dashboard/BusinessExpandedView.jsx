@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate } from 'lucide-react';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import PromoImageModal from './PromoImageModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -131,6 +132,19 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <div className="text-xs text-slate-400 font-normal">צפיות, קליקים וסטטיסטיקות</div>
                     </div>
                 </Button>
+
+                {currentUser?.role === 'admin' && (
+                    <Link
+                        to={`/LandingPageEditor/${businessId}`}
+                        className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
+                    >
+                        <LayoutTemplate className="w-5 h-5" />
+                        <div className="text-right">
+                            <div className="font-bold">עריכת דף נחיתה</div>
+                            <div className="text-xs text-slate-400 font-normal">בניית דף עיצוב אישי</div>
+                        </div>
+                    </Link>
+                )}
 
                 <Button
                     onClick={() => setShowPromoModal(true)}

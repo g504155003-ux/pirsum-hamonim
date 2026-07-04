@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
+import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { extractShortIdFromSlug } from '@/components/business/businessSlug';
 import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
@@ -51,9 +52,19 @@ export default function BusinessClean() {
         );
     }
 
+    const hasLandingPage = business.is_landing_page_active && business.landing_page_config;
+    let landingConfig = null;
+    if (hasLandingPage) {
+        try { landingConfig = JSON.parse(business.landing_page_config); } catch { landingConfig = null; }
+    }
+
     return (
         <>
-            <BusinessDetails business={business} onBack={() => navigate(-1)} />
+            {landingConfig ? (
+                <LandingPageRenderer config={landingConfig} business={business} />
+            ) : (
+                <BusinessDetails business={business} onBack={() => navigate(-1)} />
+            )}
             <BusinessSeoLinks businessId={business.id} />
         </>
     );

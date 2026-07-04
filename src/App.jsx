@@ -1,5 +1,6 @@
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
+import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import VisualEditAgent from '@/lib/VisualEditAgent'
@@ -20,6 +21,7 @@ import VerifyNewsletter from './pages/VerifyNewsletter';
 import AdminAnalytics from './pages/AdminAnalytics';
 import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
+import LandingPageEditor from './pages/LandingPageEditor';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -86,6 +88,7 @@ const AuthenticatedApp = () => {
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
+<Route path="/LandingPageEditor/:businessId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
@@ -108,6 +111,7 @@ function App() {
           <AuthenticatedApp />
         </Router>
         <Toaster />
+        <SonnerToaster position="top-center" richColors />
         <VisualEditAgent />
       </QueryClientProvider>
     </AuthProvider>

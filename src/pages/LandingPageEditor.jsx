@@ -1,0 +1,258 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { toast } from 'sonner';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { generateDefaultConfig, generateId, createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
+import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
+import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
+import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
+import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus } from 'lucide-react';
+
+const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus };
+
+export default function LandingPageEditor() {
+  const { businessId } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: business, isLoading } = useQuery({
+    queryKey: ['landing-editor', businessId],
+    queryFn: async () => { const r = await base44.entities.Business.filter({ id: businessId }); return r[0]; },
+    enabled: !!businessId,
+    staleTime: 0,
+  });
+
+  const [history, setHistory] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [selectedBlockId, setSelectedBlockId] = useState(null);
+  const [showPalette, setShowPalette] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
+  const [isActive, setIsActive] = useState(false);
+
+  useEffect(() => {
+    if (business && history.length === 0) {
+      let config;
+      try { config = business.landing_page_config ? JSON.parse(business.landing_page_config) : null; } catch {}
+      if (!config?.blocks) config = generateDefaultConfig(business);
+      setHistory([config]);
+      setHistoryIndex(0);
+      setIsActive(!!business.is_landing_page_active);
+    }
+  }, [business]);
+
+  const config = history[historyIndex];
+
+  const pushHistory = useCallback((newConfig) => {
+    setHistory(prev => { const h = prev.slice(0, historyIndex + 1); h.push(newConfig); return h; });
+    setHistoryIndex(i => i + 1);
+  }, [historyIndex]);
+
+  const undo = () => historyIndex > 0 && setHistoryIndex(historyIndex - 1);
+  const redo = () => historyIndex < history.length - 1 && setHistoryIndex(historyIndex + 1);
+
+  const updateBlockProps = (blockId, updates) => pushHistory({ ...config, blocks: config.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) });
+  const updateBlockStyle = (blockId, updates) => pushHistory({ ...config, blocks: config.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) });
+
+  const moveBlock = (from, to) => {
+    const blocks = [...config.blocks];
+    const [moved] = blocks.splice(from, 1);
+    blocks.splice(to, 0, moved);
+    pushHistory({ ...config, blocks });
+  };
+
+  const duplicateBlock = (blockId) => {
+    const idx = config.blocks.findIndex(b => b.id === blockId);
+    const block = config.blocks[idx];
+    const newBlock = { ...block, id: generateId(), props: JSON.parse(JSON.stringify(block.props)), style: { ...block.style } };
+    const blocks = [...config.blocks];
+    blocks.splice(idx + 1, 0, newBlock);
+    pushHistory({ ...config, blocks });
+    setSelectedBlockId(newBlock.id);
+  };
+
+  const deleteBlock = (blockId) => {
+    pushHistory({ ...config, blocks: config.blocks.filter(b => b.id !== blockId) });
+    if (selectedBlockId === blockId) setSelectedBlockId(null);
+  };
+
+  const addBlock = (type) => {
+    const newBlock = createBlock(type);
+    if (!newBlock) return;
+    pushHistory({ ...config, blocks: [...config.blocks, newBlock] });
+    setSelectedBlockId(newBlock.id);
+    setShowPalette(false);
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await base44.entities.Business.update(businessId, { landing_page_config: JSON.stringify(config) });
+      queryClient.invalidateQueries({ queryKey: ['business', businessId] });
+      queryClient.invalidateQueries({ queryKey: ['business-clean'] });
+      toast.success('דף הנחיתה נשמר בהצלחה');
+    } catch (err) {
+      toast.error('שגיאה בשמירה: ' + (err.message || ''));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleToggleActive = async () => {
+    const newValue = !isActive;
+    try {
+      await base44.entities.Business.update(businessId, { is_landing_page_active: newValue });
+      setIsActive(newValue);
+      queryClient.invalidateQueries({ queryKey: ['business', businessId] });
+      queryClient.invalidateQueries({ queryKey: ['business-clean'] });
+      toast.success(newValue ? 'דף הנחיתה הופעל ומוצג לגולשים' : 'דף הנחיתה כובה');
+    } catch (err) {
+      toast.error('שגיאה בהפעלה');
+    }
+  };
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>;
+  }
+
+  if (!business) {
+    return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-500">העסק לא נמצא</p></div>;
+  }
+
+  if (!config) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>;
+  }
+
+  const selectedBlock = config?.blocks.find(b => b.id === selectedBlockId);
+  const canUndo = historyIndex > 0;
+  const canRedo = historyIndex < history.length - 1;
+
+  return (
+    <div className="min-h-screen bg-slate-100" dir="rtl" onClick={() => setSelectedBlockId(null)}>
+      {/* Top Toolbar */}
+      <div className="sticky top-16 md:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div className="flex items-center justify-between px-4 py-2.5 gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600">
+              <ArrowRight className="w-4 h-4 ml-1" /> חזרה
+            </Button>
+            <span className="font-bold text-slate-900 text-sm md:text-base">{business.name}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} className="text-slate-600 disabled:opacity-30">
+              <Undo2 className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" onClick={redo} disabled={!canRedo} className="text-slate-600 disabled:opacity-30">
+              <Redo2 className="w-4 h-4" />
+            </Button>
+            <div className="w-px h-6 bg-slate-200 mx-1" />
+            <Button variant={previewMode ? "outline" : "ghost"} size="sm" onClick={() => setPreviewMode(!previewMode)} className={previewMode ? "text-teal-600 border-teal-300" : "text-slate-600"}>
+              {previewMode ? <><Pencil className="w-4 h-4 ml-1" /> עריכה</> : <><Eye className="w-4 h-4 ml-1" /> תצוגה</>}
+            </Button>
+            <div className="w-px h-6 bg-slate-200 mx-1" />
+            <Button size="sm" onClick={handleToggleActive} variant={isActive ? "default" : "outline"} className={isActive ? "bg-teal-600 hover:bg-teal-700 text-white" : "text-teal-600 border-teal-300"}>
+              <Power className="w-4 h-4 ml-1" /> {isActive ? 'פעיל' : 'מכובה'}
+            </Button>
+            <Button size="sm" onClick={handleSave} disabled={isSaving} className="bg-slate-900 hover:bg-slate-800 text-white">
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 ml-1" />} שמירה
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Editor Canvas */}
+      <div className={selectedBlock && !previewMode ? 'ml-0 md:ml-80' : ''}>
+        <div className="max-w-5xl mx-auto bg-white shadow-lg min-h-[calc(100vh-3.5rem)]">
+          {config && (
+            <DragDropContext onDragEnd={(result) => { if (result.destination && result.source.index !== result.destination.index) moveBlock(result.source.index, result.destination.index); }}>
+              <Droppable droppableId="blocks" isDropDisabled={previewMode}>
+                {(provided) => (
+                  <div ref={provided.innerRef} {...provided.droppableProps} onClick={(e) => e.stopPropagation()}>
+                    {config.blocks.map((block, index) => (
+                      <Draggable key={block.id} draggableId={block.id} index={index} isDragDisabled={previewMode}>
+                        {(dragProvided) => (
+                          <div ref={dragProvided.innerRef} {...dragProvided.draggableProps} onClick={(e) => e.stopPropagation()}>
+                            {previewMode ? (
+                              <LandingPageRenderer config={{ blocks: [block] }} business={business} />
+                            ) : (
+                              <BlockEditorWrapper
+                                block={block}
+                                index={index}
+                                total={config.blocks.length}
+                                isSelected={selectedBlockId === block.id}
+                                onSelect={() => setSelectedBlockId(block.id)}
+                                onDuplicate={() => duplicateBlock(block.id)}
+                                onDelete={() => deleteBlock(block.id)}
+                                onMoveUp={() => moveBlock(index, index - 1)}
+                                onMoveDown={() => moveBlock(index, index + 1)}
+                                dragHandleProps={dragProvided.dragHandleProps}
+                              >
+                                <LandingPageRenderer
+                                  config={{ blocks: [block] }}
+                                  business={business}
+                                  isEditing={true}
+                                  onUpdateBlock={updateBlockProps}
+                                />
+                              </BlockEditorWrapper>
+                            )}
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+          )}
+
+          {/* Add Block Button */}
+          {!previewMode && (
+            <div className="p-6 flex justify-center">
+              <Button onClick={(e) => { e.stopPropagation(); setShowPalette(true); }} variant="outline" className="border-2 border-dashed border-slate-300 hover:border-teal-400 hover:bg-teal-50 text-slate-600 hover:text-teal-600 py-6 px-8">
+                <Plus className="w-5 h-5 ml-2" /> הוסף בלוק
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Block Palette */}
+      {showPalette && (
+        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4" onClick={() => setShowPalette(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900">הוסף בלוק</h3>
+              <button onClick={() => setShowPalette(false)} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {BLOCK_TYPES.map((bt) => {
+                const Icon = BLOCK_ICONS[bt.icon] || Layout;
+                return (
+                  <button key={bt.type} onClick={() => addBlock(bt.type)} className="flex flex-col items-center gap-2 p-4 border-2 border-slate-200 hover:border-teal-400 hover:bg-teal-50 rounded-xl transition-all text-center">
+                    <Icon className="w-6 h-6 text-slate-600" />
+                    <span className="text-xs font-medium text-slate-700">{bt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Settings Panel */}
+      {!previewMode && selectedBlock && (
+        <BlockSettingsPanel
+          block={selectedBlock}
+          onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
+          onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
+          onClose={() => setSelectedBlockId(null)}
+        />
+      )}
+    </div>
+  );
+}

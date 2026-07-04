@@ -1,0 +1,26 @@
+import React from 'react';
+import BlockRenderer from './BlockRenderers';
+
+export default function LandingPageRenderer({ config, business, isEditing = false, onUpdateBlock = null, selectedBlockId = null }) {
+  if (!config?.blocks?.length) {
+    return (
+      <div className="py-20 text-center text-slate-400">
+        <p>אין תוכן בדף הנחיתה. הוסיפו בלוקים דרך העורך.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="landing-page" dir="rtl">
+      {config.blocks.map((block) => (
+        <BlockRenderer
+          key={block.id}
+          block={block}
+          business={business}
+          isEditing={isEditing}
+          onUpdate={isEditing && onUpdateBlock ? (updates) => onUpdateBlock(block.id, updates) : undefined}
+        />
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,189 @@
+import React from 'react';
+import { base44 } from '@/api/base44Client';
+import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
+import EditableText from './EditableText';
+import EditableImage from './EditableImage';
+import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock } from 'lucide-react';
+
+const getContainerClass = (style) => {
+  return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
+};
+
+function HeroBlockView({ block, business, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  return (
+    <div className={`relative ${HEIGHT_MAP[s.height] || 'min-h-[400px] flex items-center'} ${ALIGN_MAP[s.align] || 'text-center'}`} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      {p.bg_image && (
+        <div className="absolute inset-0 overflow-hidden">
+          <EditableImage src={p.bg_image} isEditing={isEditing} onChange={(url) => onUpdate({ bg_image: url })} className="w-full h-full" alt="רקע" />
+          <div className="absolute inset-0 bg-black/50" />
+        </div>
+      )}
+      <div className={`relative z-10 max-w-4xl mx-auto ${PADDING_MAP[s.padding] || PADDING_MAP.large}`}>
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h1" className="text-4xl md:text-6xl font-black mb-4" placeholder="כותרת" />
+        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-2xl mb-8 opacity-90" placeholder="תת כותרת" />
+        {p.button_text && (
+          <span className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer" style={{ backgroundColor: s.button_color, color: s.text_color }} onClick={(e) => isEditing && e.preventDefault()}>
+            <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TextBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color }}>
+        <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
+      </div>
+    </div>
+  );
+}
+
+function ImageBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color }}>
+      <div className="max-w-5xl mx-auto">
+        <EditableImage src={p.image_url} isEditing={isEditing} onChange={(url) => onUpdate({ image_url: url })} className={`w-full ${p.rounded ? 'rounded-2xl' : ''} overflow-hidden`} alt="תמונה" />
+      </div>
+    </div>
+  );
+}
+
+function GalleryBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const cols = p.columns === 2 ? 'grid-cols-2' : p.columns === 4 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3';
+  const addImage = (url) => onUpdate({ images: [...(p.images || []), url] });
+  const removeImage = (idx) => onUpdate({ images: p.images.filter((_, i) => i !== idx) });
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color }}>
+      <div className="max-w-5xl mx-auto">
+        <div className={`grid ${cols} gap-3 md:gap-4`}>
+          {(p.images || []).map((img, idx) => (
+            <div key={idx} className="aspect-square rounded-xl overflow-hidden relative group">
+              <EditableImage src={img} isEditing={isEditing} onChange={(url) => onUpdate({ images: p.images.map((im, i) => i === idx ? url : im) })} className="w-full h-full" alt={`תמונה ${idx + 1}`} showRemove={isEditing} onRemove={() => removeImage(idx)} />
+            </div>
+          ))}
+          {isEditing && (
+            <label className="aspect-square rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors">
+              <Plus className="w-8 h-8 text-slate-400" />
+              <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const { file_url } = await base44.integrations.Core.UploadFile({ file: f }); addImage(file_url); } }} />
+            </label>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeaturesBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const updateItem = (idx, updates) => onUpdate({ items: p.items.map((it, i) => i === idx ? { ...it, ...updates } : it) });
+  const addItem = () => onUpdate({ items: [...(p.items || []), { icon: '✓', title: 'יתרון חדש', desc: 'תיאור' }] });
+  const removeItem = (idx) => onUpdate({ items: p.items.filter((_, i) => i !== idx) });
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      <div className="max-w-5xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(p.items || []).map((item, idx) => (
+            <div key={idx} className="text-center relative group">
+              {isEditing && (
+                <button onClick={() => removeItem(idx)} className="absolute -top-2 -left-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              )}
+              <EditableText value={item.icon} isEditing={isEditing} onChange={(v) => updateItem(idx, { icon: v })} as="div" className="text-4xl mb-3" placeholder="אייקון" />
+              <EditableText value={item.title} isEditing={isEditing} onChange={(v) => updateItem(idx, { title: v })} as="h3" className="text-xl font-bold mb-2" placeholder="כותרת" />
+              <EditableText value={item.desc} isEditing={isEditing} onChange={(v) => updateItem(idx, { desc: v })} as="p" className="opacity-80" placeholder="תיאור" />
+            </div>
+          ))}
+          {isEditing && (
+            <button onClick={addItem} className="border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center min-h-[120px] hover:bg-slate-50 transition-colors">
+              <Plus className="w-8 h-8 text-slate-400" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CtaBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      <div className="max-w-3xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl md:text-4xl font-black mb-4" placeholder="כותרת" />
+        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-xl mb-8 opacity-90" placeholder="תת כותרת" />
+        {p.button_text && (
+          <span className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer" style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color }} onClick={(e) => isEditing && e.preventDefault()}>
+            <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ContactBlockView({ block, business, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const phones = business?.phone_numbers || [];
+  const addr = business?.addresses?.[0];
+  const addrStr = addr ? [addr.address, addr.city, addr.street, addr.number].filter(Boolean).join(', ') : (business?.locations || []).join(', ');
+  const hours = business?.opening_hours;
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      <div className="max-w-3xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        <div className="flex flex-col md:flex-row gap-6 justify-center flex-wrap">
+          {p.show_phone && phones.map((ph, idx) => (
+            <a key={idx} href={isEditing ? undefined : `tel:${ph.number.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <Phone className="w-5 h-5" /> <span>{ph.number}</span>
+            </a>
+          ))}
+          {p.show_whatsapp && phones.filter(p => p.has_whatsapp).map((ph, idx) => (
+            <a key={`wa-${idx}`} href={isEditing ? undefined : `https://wa.me/972${ph.number.replace(/\D/g, '').replace(/^972/, '')}`} target="_blank" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <MessageCircle className="w-5 h-5" /> <span>WhatsApp</span>
+            </a>
+          ))}
+          {p.show_address && addrStr && (
+            <div className="flex items-center gap-2"><MapPin className="w-5 h-5" /> <span>{addrStr}</span></div>
+          )}
+          {p.show_hours && hours && (
+            <div className="flex items-center gap-2"><Clock className="w-5 h-5" /> <span>שעות פתיחה</span></div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SpacerBlockView({ block }) {
+  const { style: s } = block;
+  return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color }} />;
+}
+
+const BLOCK_VIEWS = {
+  hero: HeroBlockView,
+  text: TextBlockView,
+  image: ImageBlockView,
+  gallery: GalleryBlockView,
+  features: FeaturesBlockView,
+  cta: CtaBlockView,
+  contact: ContactBlockView,
+  spacer: SpacerBlockView,
+};
+
+export default function BlockRenderer({ block, business, isEditing, onUpdate }) {
+  const View = BLOCK_VIEWS[block.type];
+  if (!View) return null;
+  return <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} />;
+}

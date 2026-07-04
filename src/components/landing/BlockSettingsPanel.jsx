@@ -1,0 +1,93 @@
+import React from 'react';
+import { X } from 'lucide-react';
+import { BLOCK_TYPES } from '@/lib/landingBlocks';
+
+export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose }) {
+  if (!block) return null;
+  const { props: p, style: s, type } = block;
+  const bt = BLOCK_TYPES.find(b => b.type === type);
+  const has = (key) => s[key] !== undefined;
+
+  return (
+    <div className="fixed left-0 top-28 md:top-32 h-[calc(100%-7rem)] md:h-[calc(100%-8rem)] w-80 bg-white shadow-2xl z-30 overflow-y-auto border-r border-slate-200" dir="rtl">
+      <div className="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10">
+        <h3 className="font-bold text-slate-900">{bt?.label || type}</h3>
+        <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5" /></button>
+      </div>
+      <div className="p-4 space-y-6">
+        <Section title="צבעים">
+          <ColorRow label="רקע" value={s.bg_color} onChange={(v) => onUpdateStyle({ bg_color: v })} />
+          {has('text_color') && <ColorRow label="טקסט" value={s.text_color} onChange={(v) => onUpdateStyle({ text_color: v })} />}
+          {has('button_color') && <ColorRow label="כפתור" value={s.button_color} onChange={(v) => onUpdateStyle({ button_color: v })} />}
+          {has('button_text_color') && <ColorRow label="טקסט כפתור" value={s.button_text_color} onChange={(v) => onUpdateStyle({ button_text_color: v })} />}
+        </Section>
+        <Section title="פריסה">
+          <SelectRow label="ריווח" value={s.padding} options={PADDING_OPTS} onChange={(v) => onUpdateStyle({ padding: v })} />
+          {has('align') && <SelectRow label="יישור" value={s.align} options={ALIGN_OPTS} onChange={(v) => onUpdateStyle({ align: v })} />}
+          <SelectRow label="גובה" value={s.height} options={HEIGHT_OPTS} onChange={(v) => onUpdateStyle({ height: v })} />
+        </Section>
+        {(type === 'hero' || type === 'cta') && (
+          <Section title="כפתור">
+            <div>
+              <label className="text-xs text-slate-500">קישור</label>
+              <input value={p.button_link || ''} onChange={(e) => onUpdateProps({ button_link: e.target.value })} className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" placeholder="tel:0501234567" dir="ltr" />
+            </div>
+          </Section>
+        )}
+        {type === 'gallery' && (
+          <Section title="גלריה">
+            <SelectRow label="עמודות" value={String(p.columns)} options={[['2','2'],['3','3'],['4','4']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />
+          </Section>
+        )}
+        {type === 'contact' && (
+          <Section title="תצוגה">
+            <ToggleRow label="טלפון" value={p.show_phone} onChange={(v) => onUpdateProps({ show_phone: v })} />
+            <ToggleRow label="WhatsApp" value={p.show_whatsapp} onChange={(v) => onUpdateProps({ show_whatsapp: v })} />
+            <ToggleRow label="כתובת" value={p.show_address} onChange={(v) => onUpdateProps({ show_address: v })} />
+            <ToggleRow label="שעות פתיחה" value={p.show_hours} onChange={(v) => onUpdateProps({ show_hours: v })} />
+          </Section>
+        )}
+        {type === 'image' && <ToggleRow label="פינות מעוגלות" value={!!p.rounded} onChange={(v) => onUpdateProps({ rounded: v })} />}
+      </div>
+    </div>
+  );
+}
+
+const PADDING_OPTS = [['none','ללא'],['small','קטן'],['medium','בינוני'],['large','גדול'],['xlarge','גדול מאוד']];
+const ALIGN_OPTS = [['right','ימין'],['center','מרכז'],['left','שמאל']];
+const HEIGHT_OPTS = [['auto','אוטומטי'],['small','קטן'],['medium','בינוני'],['large','גדול'],['full','מסך מלא']];
+
+function Section({ title, children }) {
+  return <div className="space-y-3"><h4 className="text-sm font-bold text-slate-700">{title}</h4>{children}</div>;
+}
+function ColorRow({ label, value, onChange }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm text-slate-600">{label}</span>
+      <div className="flex items-center gap-2">
+        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} className="w-24 px-2 py-1 border rounded text-xs font-mono" dir="ltr" />
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="w-8 h-8 rounded cursor-pointer border" />
+      </div>
+    </div>
+  );
+}
+function SelectRow({ label, value, options, onChange }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm text-slate-600">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="px-3 py-1.5 border rounded-lg text-sm bg-white">
+        {options.map(([val, lbl]) => <option key={val} value={val}>{lbl}</option>)}
+      </select>
+    </div>
+  );
+}
+function ToggleRow({ label, value, onChange }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm text-slate-600">{label}</span>
+      <button onClick={() => onChange(!value)} className={`w-10 h-6 rounded-full transition-colors relative ${value ? 'bg-teal-500' : 'bg-slate-300'}`}>
+        <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all ${value ? 'right-0.5' : 'right-4'}`} />
+      </button>
+    </div>
+  );
+}
