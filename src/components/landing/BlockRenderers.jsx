@@ -23,9 +23,27 @@ function HeroBlockView({ block, business, isEditing, onUpdate }) {
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h1" className="text-4xl md:text-6xl font-black mb-4" placeholder="כותרת" />
         <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-2xl mb-8 opacity-90" placeholder="תת כותרת" />
         {p.button_text && (
-          <span className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer" style={{ backgroundColor: s.button_color, color: s.text_color }} onClick={(e) => isEditing && e.preventDefault()}>
-            <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
-          </span>
+          <div className="relative inline-block group/btn">
+            <a
+              href={isEditing ? undefined : (p.button_link || undefined)}
+              target={isEditing || !p.button_link || p.button_link.startsWith('tel:') ? undefined : '_blank'}
+              rel={p.button_link && !p.button_link.startsWith('tel:') ? 'noopener noreferrer' : undefined}
+              className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer"
+              style={{ backgroundColor: s.button_color, color: s.text_color }}
+              onClick={(e) => isEditing && e.preventDefault()}
+            >
+              <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
+            </a>
+            {isEditing && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onUpdate({ button_text: '' }); }}
+                className="absolute -top-2 -left-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full opacity-0 group-hover/btn:opacity-100 transition-opacity z-20"
+                title="מחק כפתור"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -123,9 +141,27 @@ function CtaBlockView({ block, isEditing, onUpdate }) {
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl md:text-4xl font-black mb-4" placeholder="כותרת" />
         <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-xl mb-8 opacity-90" placeholder="תת כותרת" />
         {p.button_text && (
-          <span className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer" style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color }} onClick={(e) => isEditing && e.preventDefault()}>
-            <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
-          </span>
+          <div className="relative inline-block group/btn">
+            <a
+              href={isEditing ? undefined : (p.button_link || undefined)}
+              target={isEditing || !p.button_link || p.button_link.startsWith('tel:') ? undefined : '_blank'}
+              rel={p.button_link && !p.button_link.startsWith('tel:') ? 'noopener noreferrer' : undefined}
+              className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer"
+              style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color }}
+              onClick={(e) => isEditing && e.preventDefault()}
+            >
+              <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
+            </a>
+            {isEditing && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onUpdate({ button_text: '' }); }}
+                className="absolute -top-2 -left-2 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full opacity-0 group-hover/btn:opacity-100 transition-opacity z-20"
+                title="מחק כפתור"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>
