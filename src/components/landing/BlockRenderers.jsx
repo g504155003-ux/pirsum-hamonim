@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
-import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock } from 'lucide-react';
+import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
 
 const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
@@ -202,6 +202,68 @@ function ContactBlockView({ block, business, isEditing, onUpdate }) {
   );
 }
 
+function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const [recs, setRecs] = useState([]);
+  const [loading, setLoading] = useState(!isEditing);
+
+  useEffect(() => {
+    if (isEditing || !business?.id) return;
+    let active = true;
+    setLoading(true);
+    base44.entities.Recommendation.filter({ business_id: business.id, admin_approved: true })
+      .then((data) => { if (active) { setRecs(data || []); setLoading(false); } })
+      .catch(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [business?.id, isEditing]);
+
+  // In editing mode, show preview with sample data
+  const displayRecs = isEditing
+    ? [
+        { display_name: 'משה כהן', rating: 5, comment: 'שירות מעולה ומקצועיות ללא פשרות. ממליץ בחום!' },
+        { display_name: 'יעקב לוי', rating: 4, comment: 'מרוצה מאוד מהשירות, המחיר הוגן והיחס אישי.' },
+        { display_name: 'דוד פרידמן', rating: 5, comment: 'ממליץ בחום, עבודה איכותית ומהירה.' },
+      ]
+    : recs;
+
+  const maxDisplay = p.max_display || 6;
+  const shownRecs = displayRecs.slice(0, maxDisplay);
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+      <div className="max-w-5xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        {loading && !isEditing ? (
+          <div className="text-center py-8 opacity-60"><p>טוען המלצות...</p></div>
+        ) : shownRecs.length === 0 ? (
+          <div className="text-center py-8 opacity-60">
+            <Star className="w-10 h-10 mx-auto mb-2 opacity-40" />
+            <p>אין עדיין המלצות. המלצות שיתקבלו מגולשים יופיעו כאן.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            {shownRecs.map((rec, idx) => (
+              <div key={idx} className="bg-white/80 rounded-2xl p-5 shadow-sm border border-slate-200/60">
+                {p.show_rating && rec.rating && (
+                  <div className="flex gap-0.5 mb-3">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star key={star} className={`w-4 h-4 ${star <= rec.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}`} />
+                    ))}
+                  </div>
+                )}
+                <p className="text-sm leading-relaxed mb-3 opacity-90" style={{ color: s.text_color }}>{rec.comment}</p>
+                {p.show_name && rec.display_name && (
+                  <p className="text-sm font-bold" style={{ color: s.text_color }}>— {rec.display_name}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function SpacerBlockView({ block }) {
   const { style: s } = block;
   return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color }} />;
@@ -215,6 +277,7 @@ const BLOCK_VIEWS = {
   features: FeaturesBlockView,
   cta: CtaBlockView,
   contact: ContactBlockView,
+  recommendations: RecommendationsBlockView,
   spacer: SpacerBlockView,
 };
 

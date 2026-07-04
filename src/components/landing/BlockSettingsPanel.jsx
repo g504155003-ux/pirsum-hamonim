@@ -48,6 +48,13 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           </Section>
         )}
         {type === 'image' && <ToggleRow label="פינות מעוגלות" value={!!p.rounded} onChange={(v) => onUpdateProps({ rounded: v })} />}
+        {type === 'recommendations' && (
+          <Section title="תצוגת המלצות">
+            <ToggleRow label="הצג דירוג כוכבים" value={!!p.show_rating} onChange={(v) => onUpdateProps({ show_rating: v })} />
+            <ToggleRow label="הצג שם" value={!!p.show_name} onChange={(v) => onUpdateProps({ show_name: v })} />
+            <SelectRow label="מספר המלצות" value={String(p.max_display)} options={[['3','3'],['6','6'],['9','9'],['12','12']]} onChange={(v) => onUpdateProps({ max_display: parseInt(v) })} />
+          </Section>
+        )}
       </div>
     </div>
   );

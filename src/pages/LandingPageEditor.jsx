@@ -10,9 +10,9 @@ import { generateDefaultConfig, generateId, createBlock, BLOCK_TYPES } from '@/l
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
-import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus } from 'lucide-react';
+import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star } from 'lucide-react';
 
-const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus };
+const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star };
 
 export default function LandingPageEditor() {
   const { businessId } = useParams();

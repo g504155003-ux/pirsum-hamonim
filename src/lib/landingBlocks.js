@@ -127,6 +127,24 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: 'recommendations',
+    label: 'המלצות לקוחות',
+    icon: 'Star',
+    defaultProps: {
+      title: 'המלצות לקוחות',
+      show_rating: true,
+      show_name: true,
+      max_display: 6,
+    },
+    defaultStyle: {
+      bg_color: '#f8fafc',
+      text_color: '#1e293b',
+      padding: 'large',
+      align: 'center',
+      height: 'auto',
+    },
+  },
+  {
     type: 'spacer',
     label: 'מפריד',
     icon: 'Minus',
