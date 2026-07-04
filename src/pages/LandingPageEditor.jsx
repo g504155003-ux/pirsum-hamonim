@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { generateDefaultConfig, generateId, createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
+import { generateDefaultConfig, extractBusinessPalette, generateId, createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
@@ -33,15 +33,23 @@ export default function LandingPageEditor() {
   const [isSaving, setIsSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const [isGeneratingColors, setIsGeneratingColors] = useState(false);
 
   useEffect(() => {
     if (business && history.length === 0) {
-      let config;
-      try { config = business.landing_page_config ? JSON.parse(business.landing_page_config) : null; } catch {}
-      if (!config?.blocks) config = generateDefaultConfig(business);
-      setHistory([config]);
-      setHistoryIndex(0);
-      setIsActive(!!business.is_landing_page_active);
+      (async () => {
+        let config;
+        try { config = business.landing_page_config ? JSON.parse(business.landing_page_config) : null; } catch {}
+        if (!config?.blocks) {
+          setIsGeneratingColors(true);
+          const palette = await extractBusinessPalette(business);
+          config = generateDefaultConfig(business, palette);
+          setIsGeneratingColors(false);
+        }
+        setHistory([config]);
+        setHistoryIndex(0);
+        setIsActive(!!business.is_landing_page_active);
+      })();
     }
   }, [business]);
 

@@ -168,11 +168,42 @@ export function createBlock(type) {
   };
 }
 
-export function generateDefaultConfig(business) {
+import { base44 } from '@/api/base44Client';
+
+export async function extractBusinessPalette(business) {
+  const imageUrl = business.image_urls?.[0] || business.temporary_image_url;
+  if (!imageUrl) return null;
+  try {
+    const result = await base44.integrations.Core.InvokeLLM({
+      prompt: 'נתח את התמונה וחלץ פלטת צבעים הרמונית לדף נחיתה. החזר 4 צבעי hex: primary (צבע רקע ראשי כהה), secondary (צבע רקע משני בהיר), accent (צבע כפתור/הדגשה), text (צבע טקסט על רקע כהה). ודא שיש ניגודיות טובה.',
+      file_urls: [imageUrl],
+      response_json_schema: {
+        type: 'object',
+        properties: {
+          primary: { type: 'string', description: 'צבע רקע ראשי (כהה) #hex' },
+          secondary: { type: 'string', description: 'צבע רקע משני (בהיר) #hex' },
+          accent: { type: 'string', description: 'צבע כפתור/הדגשה #hex' },
+          text: { type: 'string', description: 'צבע טקסט על רקע כהה #hex' },
+        },
+      },
+    });
+    if (result && result.primary) return result;
+  } catch {}
+  return null;
+}
+
+export function generateDefaultConfig(business, palette) {
   const phone = business.phone_numbers?.[0]?.number || '';
   const waPhone = business.phone_numbers?.find((p) => p.has_whatsapp)?.number || phone;
   const addr = business.addresses?.[0];
   const addrStr = addr ? `${addr.city || ''} ${addr.street || ''} ${addr.number || ''}`.trim() : (business.locations || []).join(', ');
+
+  const p = palette || {};
+  const bgDark = p.primary || '#0f172a';
+  const bgLight = p.secondary || '#f8fafc';
+  const accent = p.accent || '#0d9488';
+  const textOnDark = p.text || '#ffffff';
+  const textOnLight = '#1e293b';
 
   return {
     blocks: [
@@ -187,9 +218,9 @@ export function generateDefaultConfig(business) {
           button_link: phone ? `tel:${phone.replace(/\s/g, '')}` : '',
         },
         style: {
-          bg_color: '#0f172a',
-          text_color: '#ffffff',
-          button_color: '#0d9488',
+          bg_color: bgDark,
+          text_color: textOnDark,
+          button_color: accent,
           padding: 'large',
           align: 'center',
           height: 'large',
@@ -201,13 +232,13 @@ export function generateDefaultConfig(business) {
         props: {
           content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
         },
-        style: { bg_color: '#ffffff', text_color: '#1e293b', padding: 'medium', align: 'right', height: 'auto' },
+        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto' },
       },
       {
         id: generateId(),
         type: 'gallery',
         props: { images: business.image_urls || [], columns: 3 },
-        style: { bg_color: '#f8fafc', padding: 'medium', height: 'auto' },
+        style: { bg_color: bgLight, padding: 'medium', height: 'auto' },
       },
       {
         id: generateId(),
@@ -219,7 +250,7 @@ export function generateDefaultConfig(business) {
           show_address: !!addrStr,
           show_hours: false,
         },
-        style: { bg_color: '#0f172a', text_color: '#ffffff', padding: 'large', align: 'center', height: 'auto' },
+        style: { bg_color: bgDark, text_color: textOnDark, padding: 'large', align: 'center', height: 'auto' },
       },
     ],
   };
