@@ -10,7 +10,7 @@ export default function BlockEditorWrapper({ block, index, total, isSelected, on
 
   return (
     <div
-      className={`relative transition-all border-2 ${
+      className={`group relative transition-all border-2 ${
         isSelected
           ? 'border-teal-500 border-solid shadow-[0_0_0_3px_rgba(13,148,136,0.15)]'
           : 'border-transparent hover:border-teal-300 hover:border-dashed'
@@ -18,7 +18,7 @@ export default function BlockEditorWrapper({ block, index, total, isSelected, on
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
     >
       {/* Floating toolbar - visible when selected or hovered */}
-      <div className={`absolute top-0 left-0 z-50 flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg transition-opacity shadow-lg ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+      <div className={`absolute top-0 left-0 z-50 flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg transition-opacity shadow-lg ${isSelected ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto'}`}>
         <button {...dragHandleProps} className="cursor-grab active:cursor-grabbing px-1.5 py-1 hover:bg-slate-700 rounded" title="גרור">
           <GripVertical className="w-4 h-4" />
         </button>
