@@ -229,7 +229,7 @@ export default function JoinUs() {
                                     base44.auth.redirectToLogin(window.location.origin + createPageUrl("Dashboard") + "?action=new");
                                 }
                             }} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 h-12 text-base shadow-xl">
-                                התחל עכשיו - חינם לחודשיים
+                                התחל עכשיו - חינם חודשים לשלש
                                 <ArrowLeft className="w-5 h-5 mr-2" />
                             </Button>
                         </div>
