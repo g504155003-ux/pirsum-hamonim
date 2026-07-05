@@ -77,7 +77,12 @@ export default function LandingPageEditor() {
     const propsKey = selectedColumn === 'left' ? 'props_left' : 'props';
     pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, [propsKey]: { ...(b[propsKey] || {}), ...updates } } : b) }));
   };
-  const updateBlockStyle = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) }));
+  const updateBlockStyle = (blockId, updates) => {
+    const block = config.blocks.find(b => b.id === blockId);
+    const isLeft = selectedColumn === 'left' && block?.style?.columns === 2;
+    const styleKey = isLeft ? 'style_left' : 'style';
+    pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, [styleKey]: { ...(b[styleKey] || b.style || {}), ...updates } } : b) }));
+  };
 
   const moveBlock = (from, to) => {
     const blocks = [...config.blocks];
@@ -106,13 +111,25 @@ export default function LandingPageEditor() {
     if (!bt) return;
     const idx = config.blocks.findIndex(b => b.id === blockId);
     const block = config.blocks[idx];
-    const updated = {
-      ...block,
-      type: newType,
-      props: JSON.parse(JSON.stringify(bt.defaultProps)),
-      props_left: block.style?.columns === 2 ? JSON.parse(JSON.stringify(bt.defaultProps)) : block.props_left,
-      style: { ...bt.defaultStyle, columns: block.style?.columns, column_ratio: block.style?.column_ratio },
-    };
+    const isLeft = selectedColumn === 'left' && block.style?.columns === 2;
+    let updated;
+    if (isLeft) {
+      updated = {
+        ...block,
+        type_left: newType,
+        props_left: JSON.parse(JSON.stringify(bt.defaultProps)),
+        style_left: { ...bt.defaultStyle },
+      };
+    } else {
+      updated = {
+        ...block,
+        type: newType,
+        props: JSON.parse(JSON.stringify(bt.defaultProps)),
+        style: { ...bt.defaultStyle, columns: block.style?.columns, column_ratio: block.style?.column_ratio },
+        style_left: block.style_left ? { ...bt.defaultStyle } : undefined,
+      };
+      if (!block.style_left) delete updated.style_left;
+    }
     const blocks = [...config.blocks];
     blocks[idx] = updated;
     pushHistory({ ...config, blocks });
@@ -127,9 +144,15 @@ export default function LandingPageEditor() {
     const currentCols = block.style.columns || 1;
     const newCols = currentCols === 1 ? 2 : 1;
     const updated = { ...block, style: { ...block.style, columns: newCols } };
-    if (newCols === 2 && !block.props_left) {
-      const bt = BLOCK_TYPES.find(b => b.type === block.type);
-      updated.props_left = bt ? JSON.parse(JSON.stringify(bt.defaultProps)) : {};
+    if (newCols === 2) {
+      const spacerBt = BLOCK_TYPES.find(b => b.type === 'spacer');
+      updated.type_left = 'spacer';
+      updated.props_left = spacerBt ? JSON.parse(JSON.stringify(spacerBt.defaultProps)) : {};
+      updated.style_left = { ...block.style };
+    } else {
+      delete updated.type_left;
+      delete updated.props_left;
+      delete updated.style_left;
     }
     const blocks = [...config.blocks];
     blocks[idx] = updated;
@@ -309,7 +332,12 @@ export default function LandingPageEditor() {
       {/* Settings Panel */}
       {!previewMode && selectedBlock && (
         <BlockSettingsPanel
-          block={{ ...selectedBlock, props: selectedColumn === 'left' ? { ...(BLOCK_TYPES.find(t => t.type === selectedBlock.type)?.defaultProps || {}), ...(selectedBlock.props_left || {}) } : selectedBlock.props }}
+          block={{
+            ...selectedBlock,
+            type: selectedColumn === 'left' ? (selectedBlock.type_left || 'spacer') : selectedBlock.type,
+            props: selectedColumn === 'left' ? (selectedBlock.props_left || {}) : selectedBlock.props,
+            style: selectedColumn === 'left' ? (selectedBlock.style_left || selectedBlock.style) : selectedBlock.style,
+          }}
           onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
           onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
           onChangeType={(newType) => changeBlockType(selectedBlock.id, newType)}
