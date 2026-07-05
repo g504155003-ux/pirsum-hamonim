@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Save, Loader2 } from 'lucide-react';
-import { BLOCK_TYPES, ANIMATION_TYPES } from '@/lib/landingBlocks';
+import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS } from '@/lib/landingBlocks';
 
 export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
   if (!block) return null;
@@ -40,6 +40,10 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         </Section>
         <Section title="הנפשה">
           <SelectRow label="סוג" value={s.animation || 'none'} options={ANIMATION_TYPES.map(a => [a.value, a.label])} onChange={(v) => onUpdateStyle({ animation: v })} />
+        </Section>
+        <Section title="גופן וגודל כיתוב">
+          <FontFamilyRow value={s.font_family || "'Assistant', sans-serif"} onChange={(v) => onUpdateStyle({ font_family: v })} />
+          <SelectRow label="גודל בסיס" value={s.font_size || '16px'} options={FONT_SIZE_PRESETS.map(f => [f.value, f.label])} onChange={(v) => onUpdateStyle({ font_size: v })} />
         </Section>
         {(type === 'hero' || type === 'cta') && (
           <Section title="כפתור">
@@ -110,6 +114,16 @@ function ToggleRow({ label, value, onChange }) {
       <button onClick={() => onChange(!value)} className={`w-10 h-6 rounded-full transition-colors relative ${value ? 'bg-teal-500' : 'bg-slate-300'}`}>
         <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all ${value ? 'right-0.5' : 'right-4'}`} />
       </button>
+    </div>
+  );
+}
+function FontFamilyRow({ value, onChange }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-sm text-slate-600">משפחת גופן</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="px-3 py-1.5 border rounded-lg text-sm bg-white max-w-[170px]" style={{ fontFamily: value }}>
+        {FONT_FAMILIES.map(f => <option key={f.value} value={f.value} style={{ fontFamily: f.value }}>{f.label}</option>)}
+      </select>
     </div>
   );
 }

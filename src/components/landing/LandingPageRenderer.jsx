@@ -1,5 +1,6 @@
 import React from 'react';
 import BlockRenderer from './BlockRenderers';
+import FontLoader from './FontLoader';
 
 export default function LandingPageRenderer({ config, business, isEditing = false, onUpdateBlock = null, selectedBlockId = null }) {
   if (!config?.blocks?.length) {
@@ -12,6 +13,7 @@ export default function LandingPageRenderer({ config, business, isEditing = fals
 
   return (
     <div className="landing-page" dir="rtl">
+      <FontLoader config={config} />
       {config.blocks.map((block) => (
         <BlockRenderer
           key={block.id}

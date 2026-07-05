@@ -10,10 +10,16 @@ const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
 };
 
+const ff = (s) => s.font_family || "'Assistant', sans-serif";
+const fs = (s, mult = 1) => {
+  const base = parseFloat(s.font_size) || 16;
+  return `${Math.round(base * mult)}px`;
+};
+
 function HeroBlockView({ block, business, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
-    <div className={`relative ${HEIGHT_MAP[s.height] || 'min-h-[400px] flex items-center'} ${ALIGN_MAP[s.align] || 'text-center'}`} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+    <div className={`relative ${HEIGHT_MAP[s.height] || 'min-h-[400px] flex items-center'} ${ALIGN_MAP[s.align] || 'text-center'}`} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       {p.bg_image && (
         <div className="absolute inset-0 overflow-hidden">
           <EditableImage src={p.bg_image} isEditing={isEditing} onChange={(url) => onUpdate({ bg_image: url })} className="w-full h-full" alt="רקע" />
@@ -21,16 +27,16 @@ function HeroBlockView({ block, business, isEditing, onUpdate }) {
         </div>
       )}
       <div className={`relative z-10 max-w-4xl mx-auto ${PADDING_MAP[s.padding] || PADDING_MAP.large}`}>
-        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h1" className="text-4xl md:text-6xl font-black mb-4" placeholder="כותרת" />
-        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-2xl mb-8 opacity-90" placeholder="תת כותרת" />
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h1" className="font-black mb-4" style={{ fontSize: fs(s, 2.5) }} placeholder="כותרת" />
+        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="mb-8 opacity-90" style={{ fontSize: fs(s, 1.15) }} placeholder="תת כותרת" />
         {p.button_text && (
           <div className="relative inline-block group/btn">
             <a
               href={isEditing ? undefined : (p.button_link || undefined)}
               target={isEditing || !p.button_link || p.button_link.startsWith('tel:') ? undefined : '_blank'}
               rel={p.button_link && !p.button_link.startsWith('tel:') ? 'noopener noreferrer' : undefined}
-              className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer"
-              style={{ backgroundColor: s.button_color, color: s.text_color }}
+              className="inline-block px-8 py-4 rounded-xl font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              style={{ backgroundColor: s.button_color, color: s.text_color, fontSize: fs(s, 1.1) }}
               onClick={(e) => isEditing && e.preventDefault()}
             >
               <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
@@ -54,8 +60,8 @@ function HeroBlockView({ block, business, isEditing, onUpdate }) {
 function TextBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
-      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
         <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
       </div>
     </div>
@@ -65,7 +71,7 @@ function TextBlockView({ block, isEditing, onUpdate }) {
 function ImageBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }}>
       <div className="max-w-5xl mx-auto">
         <EditableImage src={p.image_url} isEditing={isEditing} onChange={(url) => onUpdate({ image_url: url })} className={p.rounded ? 'rounded-2xl' : ''} alt="תמונה" />
       </div>
@@ -80,7 +86,7 @@ function GalleryBlockView({ block, isEditing, onUpdate }) {
   const removeImage = (idx) => onUpdate({ images: p.images.filter((_, i) => i !== idx) });
 
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }}>
       <div className="max-w-5xl mx-auto">
         <div className={`grid ${cols} gap-3 md:gap-4`}>
           {(p.images || []).map((img, idx) => (
@@ -107,9 +113,9 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
   const removeItem = (idx) => onUpdate({ items: p.items.filter((_, i) => i !== idx) });
 
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto">
-        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(p.items || []).map((item, idx) => (
             <div key={idx} className="text-center relative group">
@@ -118,8 +124,8 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
                   <Trash2 className="w-3 h-3" />
                 </button>
               )}
-              <EditableText value={item.icon} isEditing={isEditing} onChange={(v) => updateItem(idx, { icon: v })} as="div" className="text-4xl mb-3" placeholder="אייקון" />
-              <EditableText value={item.title} isEditing={isEditing} onChange={(v) => updateItem(idx, { title: v })} as="h3" className="text-xl font-bold mb-2" placeholder="כותרת" />
+              <EditableText value={item.icon} isEditing={isEditing} onChange={(v) => updateItem(idx, { icon: v })} as="div" className="mb-3" style={{ fontSize: fs(s, 2) }} placeholder="אייקון" />
+              <EditableText value={item.title} isEditing={isEditing} onChange={(v) => updateItem(idx, { title: v })} as="h3" className="font-bold mb-2" style={{ fontSize: fs(s, 1.3) }} placeholder="כותרת" />
               <EditableText value={item.desc} isEditing={isEditing} onChange={(v) => updateItem(idx, { desc: v })} as="p" className="opacity-80" placeholder="תיאור" />
             </div>
           ))}
@@ -137,18 +143,18 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
 function CtaBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-3xl mx-auto">
-        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl md:text-4xl font-black mb-4" placeholder="כותרת" />
-        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="text-lg md:text-xl mb-8 opacity-90" placeholder="תת כותרת" />
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-4" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
+        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="mb-8 opacity-90" style={{ fontSize: fs(s, 1.15) }} placeholder="תת כותרת" />
         {p.button_text && (
           <div className="relative inline-block group/btn">
             <a
               href={isEditing ? undefined : (p.button_link || undefined)}
               target={isEditing || !p.button_link || p.button_link.startsWith('tel:') ? undefined : '_blank'}
               rel={p.button_link && !p.button_link.startsWith('tel:') ? 'noopener noreferrer' : undefined}
-              className="inline-block px-8 py-4 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity cursor-pointer"
-              style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color }}
+              className="inline-block px-8 py-4 rounded-xl font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color, fontSize: fs(s, 1.1) }}
               onClick={(e) => isEditing && e.preventDefault()}
             >
               <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
@@ -177,9 +183,9 @@ function ContactBlockView({ block, business, isEditing, onUpdate }) {
   const hours = business?.opening_hours;
 
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-3xl mx-auto">
-        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
         <div className="flex flex-col md:flex-row gap-6 justify-center flex-wrap">
           {p.show_phone && phones.map((ph, idx) => (
             <a key={idx} href={isEditing ? undefined : `tel:${ph.number.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
@@ -218,7 +224,6 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
     return () => { active = false; };
   }, [business?.id, isEditing]);
 
-  // In editing mode, show preview with sample data
   const displayRecs = isEditing
     ? [
         { display_name: 'משה כהן', rating: 5, comment: 'שירות מעולה ומקצועיות ללא פשרות. ממליץ בחום!' },
@@ -231,9 +236,9 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
   const shownRecs = displayRecs.slice(0, maxDisplay);
 
   return (
-    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color }}>
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto">
-        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="text-3xl font-black mb-8" placeholder="כותרת" />
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
         {loading && !isEditing ? (
           <div className="text-center py-8 opacity-60"><p>טוען המלצות...</p></div>
         ) : shownRecs.length === 0 ? (
@@ -252,9 +257,9 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
                     ))}
                   </div>
                 )}
-                <p className="text-sm leading-relaxed mb-3 opacity-90" style={{ color: s.text_color }}>{rec.comment}</p>
+                <p className="leading-relaxed mb-3 opacity-90" style={{ color: s.text_color }}>{rec.comment}</p>
                 {p.show_name && rec.display_name && (
-                  <p className="text-sm font-bold" style={{ color: s.text_color }}>— {rec.display_name}</p>
+                  <p className="font-bold" style={{ color: s.text_color }}>— {rec.display_name}</p>
                 )}
               </div>
             ))}
@@ -267,7 +272,7 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
 
 function SpacerBlockView({ block }) {
   const { style: s } = block;
-  return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color }} />;
+  return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }} />;
 }
 
 const BLOCK_VIEWS = {

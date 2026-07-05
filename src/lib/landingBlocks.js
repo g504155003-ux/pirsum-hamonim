@@ -28,6 +28,45 @@ export const ANIMATION_VARIANTS = {
   flip: { hidden: { opacity: 0, rotateY: 90 }, visible: { opacity: 1, rotateY: 0 } },
 };
 
+export const FONT_FAMILIES = [
+  { value: "'Assistant', sans-serif", label: 'Assistant', googleFont: 'Assistant:wght@200;300;400;600;700;800' },
+  { value: "'Heebo', sans-serif", label: 'Heebo', googleFont: 'Heebo:wght@300;400;500;700;800;900' },
+  { value: "'Rubik', sans-serif", label: 'Rubik', googleFont: 'Rubik:wght@300;400;500;700;800;900' },
+  { value: "'Noto Sans Hebrew', sans-serif", label: 'Noto Sans Hebrew', googleFont: 'Noto+Sans+Hebrew:wght@300;400;500;700;900' },
+  { value: "'Noto Serif Hebrew', serif", label: 'Noto Serif Hebrew', googleFont: 'Noto+Serif+Hebrew:wght@300;400;500;700;900' },
+  { value: "'Noto Rashi Hebrew', serif", label: 'Noto Rashi Hebrew', googleFont: 'Noto+Rashi+Hebrew:wght@400;500;600;700' },
+  { value: "'Frank Ruhl Libre', serif", label: 'Frank Ruhl Libre', googleFont: 'Frank+Ruhl+Libre:wght@300;400;500;700;900' },
+  { value: "'David Libre', serif", label: 'David Libre', googleFont: 'David+Libre:wght@400;500;700' },
+  { value: "'Secular One', sans-serif", label: 'Secular One', googleFont: 'Secular+One' },
+  { value: "'Alef', sans-serif", label: 'Alef', googleFont: 'Alef' },
+  { value: "'Bellefair', serif", label: 'Bellefair', googleFont: 'Bellefair' },
+  { value: "'Gveret Levin', cursive", label: 'Gveret Levin', googleFont: 'Gveret+Levin' },
+  { value: "'Hadassah Friedlaender', sans-serif", label: 'Hadassah Friedlaender', googleFont: 'Hadassah+Friedlaender' },
+  { value: "'Miriam', cursive", label: 'Miriam', googleFont: 'Miriam' },
+  { value: "'Miriam Libre', sans-serif", label: 'Miriam Libre', googleFont: 'Miriam+Libre:wght@400;700' },
+  { value: "'Suez One', serif", label: 'Suez One', googleFont: 'Suez+One' },
+  { value: "'Vazirmatn', sans-serif", label: 'Vazirmatn', googleFont: 'Vazirmatn:wght@300;400;500;700;900' },
+  { value: "'Arimo', sans-serif", label: 'Arimo', googleFont: 'Arimo:wght@400;500;600;700' },
+  { value: "'Tinos', serif", label: 'Tinos', googleFont: 'Tinos:wght@400;700' },
+  { value: "'Open Sans', sans-serif", label: 'Open Sans', googleFont: 'Open+Sans:wght@300;400;500;600;700;800' },
+  { value: "'Poppins', sans-serif", label: 'Poppins (לועזית)', googleFont: 'Poppins:wght@300;400;500;600;700;800' },
+  { value: "'Montserrat', sans-serif", label: 'Montserrat (לועזית)', googleFont: 'Montserrat:wght@300;400;500;600;700;800' },
+  { value: "'Playfair Display', serif", label: 'Playfair Display (לועזית)', googleFont: 'Playfair+Display:wght@400;500;600;700;800;900' },
+  { value: "'Lato', sans-serif", label: 'Lato (לועזית)', googleFont: 'Lato:wght@300;400;700;900' },
+  { value: "'Raleway', sans-serif", label: 'Raleway (לועזית)', googleFont: 'Raleway:wght@300;400;500;600;700;800;900' },
+  { value: "'Oswald', sans-serif", label: 'Oswald (לועזית)', googleFont: 'Oswald:wght@300;400;500;600;700' },
+];
+
+export const FONT_SIZE_PRESETS = [
+  { value: '12px', label: 'קטן מאוד' },
+  { value: '14px', label: 'קטן' },
+  { value: '16px', label: 'רגיל' },
+  { value: '18px', label: 'בינוני' },
+  { value: '20px', label: 'גדול' },
+  { value: '24px', label: 'גדול מאוד' },
+  { value: '32px', label: 'ענק' },
+];
+
 export const PADDING_MAP = {
   none: 'py-0 px-0',
   small: 'py-4 px-4 md:px-6',
@@ -70,6 +109,8 @@ export const BLOCK_TYPES = [
       align: 'center',
       height: 'large',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -84,6 +125,8 @@ export const BLOCK_TYPES = [
       align: 'right',
       height: 'auto',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -91,14 +134,14 @@ export const BLOCK_TYPES = [
     label: 'תמונה',
     icon: 'Image',
     defaultProps: { image_url: '', rounded: true },
-    defaultStyle: { bg_color: '#ffffff', padding: 'medium', height: 'auto', animation: 'none' },
+    defaultStyle: { bg_color: '#ffffff', padding: 'medium', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
   },
   {
     type: 'gallery',
     label: 'גלריית תמונות',
     icon: 'Images',
     defaultProps: { images: [], columns: 3 },
-    defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto', animation: 'none' },
+    defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
   },
   {
     type: 'features',
@@ -118,6 +161,8 @@ export const BLOCK_TYPES = [
       align: 'center',
       height: 'auto',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -139,6 +184,8 @@ export const BLOCK_TYPES = [
       align: 'center',
       height: 'auto',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -159,6 +206,8 @@ export const BLOCK_TYPES = [
       align: 'center',
       height: 'auto',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -178,6 +227,8 @@ export const BLOCK_TYPES = [
       align: 'center',
       height: 'auto',
       animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
     },
   },
   {
@@ -185,7 +236,7 @@ export const BLOCK_TYPES = [
     label: 'מפריד',
     icon: 'Minus',
     defaultProps: {},
-    defaultStyle: { bg_color: '#ffffff', padding: 'small', height: 'small', animation: 'none' },
+    defaultStyle: { bg_color: '#ffffff', padding: 'small', height: 'small', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
   },
 ];
 
@@ -261,6 +312,8 @@ export function generateDefaultConfig(business, palette) {
           align: 'center',
           height: 'large',
           animation: 'none',
+          font_family: "'Assistant', sans-serif",
+          font_size: '16px',
         },
       },
       {
@@ -269,13 +322,13 @@ export function generateDefaultConfig(business, palette) {
         props: {
           content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
         },
-        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto', animation: 'none' },
+        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
       },
       {
         id: generateId(),
         type: 'gallery',
         props: { images: business.image_urls || [], columns: 3 },
-        style: { bg_color: bgLight, padding: 'medium', height: 'auto', animation: 'none' },
+        style: { bg_color: bgLight, padding: 'medium', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
       },
       {
         id: generateId(),
@@ -287,7 +340,7 @@ export function generateDefaultConfig(business, palette) {
           show_address: !!addrStr,
           show_hours: false,
         },
-        style: { bg_color: bgDark, text_color: textOnDark, padding: 'large', align: 'center', height: 'auto', animation: 'none' },
+        style: { bg_color: bgDark, text_color: textOnDark, padding: 'large', align: 'center', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
       },
     ],
   };
