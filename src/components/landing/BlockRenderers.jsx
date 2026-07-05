@@ -11,6 +11,19 @@ const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
 };
 
+// HOC wrapper: applies a 2-column layout to any block's inner content
+// Blocks that handle their own 2-col grid (features) skip this wrapper.
+const COL_SELF_HANDLED = new Set(['features', 'text']);
+const withColumns = (View, blockType) => ({ block, ...rest }) => {
+  const cols = block.style?.columns === 2 ? 2 : 1;
+  if (cols !== 2 || COL_SELF_HANDLED.has(blockType)) return <View block={block} {...rest} />;
+  return (
+    <div style={{ columnCount: 2, columnGap: '2rem' }}>
+      <View block={block} {...rest} />
+    </div>
+  );
+};
+
 const ff = (s) => s.font_family || "'Assistant', sans-serif";
 const fs = (s, mult = 1) => {
   const base = parseFloat(s.font_size) || 16;
@@ -310,16 +323,16 @@ function SpacerBlockView({ block }) {
 }
 
 const BLOCK_VIEWS = {
-  hero: HeroBlockView,
-  text: TextBlockView,
-  image: ImageBlockView,
-  gallery: GalleryBlockView,
-  features: FeaturesBlockView,
-  cta: CtaBlockView,
-  contact: ContactBlockView,
-  recommendations: RecommendationsBlockView,
-  icon: IconBlockView,
-  spacer: SpacerBlockView,
+  hero: withColumns(HeroBlockView, 'hero'),
+  text: withColumns(TextBlockView, 'text'),
+  image: withColumns(ImageBlockView, 'image'),
+  gallery: withColumns(GalleryBlockView, 'gallery'),
+  features: withColumns(FeaturesBlockView, 'features'),
+  cta: withColumns(CtaBlockView, 'cta'),
+  contact: withColumns(ContactBlockView, 'contact'),
+  recommendations: withColumns(RecommendationsBlockView, 'recommendations'),
+  icon: withColumns(IconBlockView, 'icon'),
+  spacer: withColumns(SpacerBlockView, 'spacer'),
 };
 
 export default function BlockRenderer({ block, business, isEditing, onUpdate }) {

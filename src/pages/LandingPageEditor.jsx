@@ -93,7 +93,7 @@ export default function LandingPageEditor() {
     if (selectedBlockId === blockId) setSelectedBlockId(null);
   };
 
-  const canToggleColumns = (block) => block.type === 'text' || block.type === 'features';
+  const canToggleColumns = () => true;
 
   const toggleColumns = (blockId) => {
     const idx = config.blocks.findIndex(b => b.id === blockId);
