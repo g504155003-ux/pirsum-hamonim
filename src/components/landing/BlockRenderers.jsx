@@ -18,10 +18,11 @@ const parseRatio = (r) => {
   if (parts.length !== 2 || !parts[0] || !parts[1]) return [1, 1];
   return parts;
 };
-const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onSelectColumn, ...rest }) => {
+const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onSelectColumn, selectedBlockId, ...rest }) => {
   const cols = block.style?.columns === 2 ? 2 : 1;
   if (cols !== 2) return <View {...rest} block={block} isEditing={isEditing} onUpdate={onUpdate} />;
   const [right, left] = parseRatio(block.style?.column_ratio);
+  const isThisBlockSelected = isEditing && selectedBlockId && selectedBlockId === block.id;
 
   const rightBlock = { ...block, style: { ...block.style, columns: 1 } };
   const leftBlock = {
@@ -35,7 +36,7 @@ const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onS
   const LeftView = BLOCK_VIEWS[leftBlock.type] || View;
 
   const renderColumn = (column, colBlock, ColView) => {
-    const isSelected = isEditing && selectedColumn === column;
+    const isSelected = isThisBlockSelected && selectedColumn === column;
     return (
       <div
         className={isEditing ? `relative rounded-lg transition-all min-h-[60px] ${isSelected ? 'ring-2 ring-teal-500 ring-offset-1' : 'ring-1 ring-transparent hover:ring-2 hover:ring-teal-300'}` : ''}
@@ -367,7 +368,7 @@ export default function BlockRenderer({ block, business, isEditing, onUpdate, se
   const isThisSelected = isEditing && selectedBlockId && selectedBlockId === blockId;
   return (
     <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
-      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} onSelectColumn={onSelectColumn} />
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} selectedBlockId={selectedBlockId} onSelectColumn={onSelectColumn} />
     </AnimatedBlockWrapper>
   );
 }

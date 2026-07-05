@@ -35,9 +35,13 @@ export default function LandingPageEditor() {
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
   const [selectedColumn, setSelectedColumn] = useState('right');
 
-  useEffect(() => {
-    setSelectedColumn('right');
-  }, [selectedBlockId]);
+  // Only reset column selection when switching to a different block
+  const handleSelectBlock = useCallback((blockId) => {
+    setSelectedBlockId(prev => {
+      if (prev !== blockId) setSelectedColumn('right');
+      return blockId;
+    });
+  }, []);
 
   useEffect(() => {
     if (business && editorState.history.length === 0) {
@@ -265,7 +269,7 @@ export default function LandingPageEditor() {
                                 index={index}
                                 total={config.blocks.length}
                                 isSelected={selectedBlockId === block.id}
-                                onSelect={() => setSelectedBlockId(block.id)}
+                                onSelect={() => handleSelectBlock(block.id)}
                                 onDuplicate={() => duplicateBlock(block.id)}
                                 onDelete={() => deleteBlock(block.id)}
                                 onMoveUp={() => moveBlock(index, index - 1)}
