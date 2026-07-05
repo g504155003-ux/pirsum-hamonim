@@ -13,11 +13,18 @@ const getContainerClass = (style) => {
 
 // HOC wrapper: when columns===2, renders a 2-column grid where ALL existing
 // content stays in the right column (first in RTL) and the left column is empty.
+const parseRatio = (r) => {
+  const parts = String(r || '1:1').split(':').map(Number);
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return [1, 1];
+  return parts;
+};
 const withColumns = (View) => ({ block, ...rest }) => {
   const cols = block.style?.columns === 2 ? 2 : 1;
   if (cols !== 2) return <View block={block} {...rest} />;
+  const [right, left] = parseRatio(block.style?.column_ratio);
+  // In RTL grid, the first child appears on the right. So first column = right (content), second = left (empty).
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div style={{ display: 'grid', gridTemplateColumns: `${right}fr ${left}fr`, gap: '2rem' }}>
       <View block={block} {...rest} />
       <div />
     </div>

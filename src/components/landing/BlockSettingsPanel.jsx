@@ -4,7 +4,7 @@ import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS } from '
 import IconPickerModal from './IconPickerModal';
 import { ICON_MAP } from './IconPickerModal';
 
-export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
+export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onChangeType, onClose, onSave, isSaving }) {
   const [showIconPicker, setShowIconPicker] = useState(false);
   if (!block) return null;
   const { props: p, style: s, type } = block;
@@ -38,6 +38,9 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           שמירת שינויים
         </button>
+        <Section title="סוג מקטע">
+          <SelectRow label="המר לסוג" value={type} options={BLOCK_TYPES.map(b => [b.type, b.label])} onChange={(v) => { if (v !== type && onChangeType) onChangeType(v); }} />
+        </Section>
         <Section title="צבעים">
           <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
           <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />
@@ -52,6 +55,9 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           <SelectRow label="ריווח" value={s.padding} options={PADDING_OPTS} onChange={(v) => onUpdateStyle({ padding: v })} />
           {has('align') && <SelectRow label="יישור" value={s.align} options={ALIGN_OPTS} onChange={(v) => onUpdateStyle({ align: v })} />}
           <SelectRow label="גובה" value={s.height} options={HEIGHT_OPTS} onChange={(v) => onUpdateStyle({ height: v })} />
+          {s.columns === 2 && (
+            <SelectRow label="יחס עמודות (ימין:שמאל)" value={String(s.column_ratio || '1:1')} options={COLUMN_RATIO_OPTS} onChange={(v) => onUpdateStyle({ column_ratio: v })} />
+          )}
         </Section>
         <Section title="הנפשה">
           <SelectRow label="סוג" value={s.animation || 'none'} options={ANIMATION_TYPES.map(a => [a.value, a.label])} onChange={(v) => onUpdateStyle({ animation: v })} />
@@ -128,6 +134,7 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
 const PADDING_OPTS = [['none','ללא'],['small','קטן'],['medium','בינוני'],['large','גדול'],['xlarge','גדול מאוד']];
 const ALIGN_OPTS = [['right','ימין'],['center','מרכז'],['left','שמאל']];
 const HEIGHT_OPTS = [['auto','אוטומטי'],['small','קטן'],['medium','בינוני'],['large','גדול'],['full','מסך מלא']];
+const COLUMN_RATIO_OPTS = [['1:1','שווה (1:1)'],['2:1','רחב ימין (2:1)'],['3:1','רחב ימין (3:1)'],['3:2','רחב ימין (3:2)'],['1:2','רחב שמאל (1:2)'],['1:3','רחב שמאל (1:3)'],['2:3','רחב שמאל (2:3)']];
 
 function Section({ title, children }) {
   return <div className="space-y-3"><h4 className="text-sm font-bold text-slate-700">{title}</h4>{children}</div>;

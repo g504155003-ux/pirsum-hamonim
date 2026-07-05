@@ -93,6 +93,23 @@ export default function LandingPageEditor() {
     if (selectedBlockId === blockId) setSelectedBlockId(null);
   };
 
+  const changeBlockType = (blockId, newType) => {
+    const bt = BLOCK_TYPES.find(b => b.type === newType);
+    if (!bt) return;
+    const idx = config.blocks.findIndex(b => b.id === blockId);
+    const block = config.blocks[idx];
+    const updated = {
+      ...block,
+      type: newType,
+      props: JSON.parse(JSON.stringify(bt.defaultProps)),
+      style: { ...bt.defaultStyle, columns: block.style?.columns, column_ratio: block.style?.column_ratio },
+    };
+    const blocks = [...config.blocks];
+    blocks[idx] = updated;
+    pushHistory({ ...config, blocks });
+    toast.success(`המקטע הומר ל${bt.label}`);
+  };
+
   const canToggleColumns = () => true;
 
   const toggleColumns = (blockId) => {
@@ -279,6 +296,7 @@ export default function LandingPageEditor() {
           block={selectedBlock}
           onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
           onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
+          onChangeType={(newType) => changeBlockType(selectedBlock.id, newType)}
           onClose={() => setSelectedBlockId(null)}
           onSave={handleSave}
           isSaving={isSaving}
