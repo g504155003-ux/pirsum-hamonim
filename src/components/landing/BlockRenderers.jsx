@@ -40,7 +40,7 @@ const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, sel
     return (
       <div
         className={isEditing ? `relative z-0 rounded-lg transition-all min-h-[60px] ${isSelected ? 'ring-2 ring-teal-500 ring-offset-1' : 'ring-1 ring-transparent hover:ring-2 hover:ring-teal-300'}` : ''}
-        onClick={isEditing ? (e) => { e.stopPropagation(); onSelectBlock?.(block.id, column); } : undefined}
+        onClick={isEditing ? () => onSelectBlock?.(block.id, column) : undefined}
       >
         <ColView {...rest} block={colBlock} isEditing={isEditing} onUpdate={onUpdate} />
       </div>

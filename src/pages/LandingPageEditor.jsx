@@ -35,10 +35,19 @@ export default function LandingPageEditor() {
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
   const [selectedColumn, setSelectedColumn] = useState('right');
 
-  // Selects a block and optionally a column within it (defaults to 'right')
-  const handleSelectBlock = useCallback((blockId, column = 'right') => {
+  // Selects a block and optionally a column. When column is omitted (e.g. from
+  // BlockEditorWrapper click), keep the current column for the same block, but
+  // reset to 'right' when switching to a different block.
+  const prevBlockRef = useRef(null);
+  const handleSelectBlock = useCallback((blockId, column) => {
+    const isDifferentBlock = prevBlockRef.current !== blockId;
     setSelectedBlockId(blockId);
-    setSelectedColumn(column);
+    if (column !== undefined) {
+      setSelectedColumn(column);
+    } else if (isDifferentBlock) {
+      setSelectedColumn('right');
+    }
+    prevBlockRef.current = blockId;
   }, []);
 
   useEffect(() => {
