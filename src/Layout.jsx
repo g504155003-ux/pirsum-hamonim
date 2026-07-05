@@ -57,8 +57,15 @@ export default function Layout({ children }) {
     }, []);
 
     useEffect(() => {
-        const isBusinessPage = window.location.pathname.startsWith('/b/') || window.location.pathname.includes('Business');
-        if (!isBusinessPage) {
+        const path = window.location.pathname;
+        const segments = path.split('/').filter(Boolean);
+        const isSeoManagedPage =
+            path === '/' ||                           // Home
+            path.startsWith('/b/') ||                 // BusinessClean
+            path.startsWith('/c/') ||                 // CategoryCity
+            path.startsWith('/JoinUs') ||             // JoinUs
+            (segments.length === 3 && !path.startsWith('/api') && !path.startsWith('/AllReviews') && !path.startsWith('/SiteIndex')); // BusinessSeoPage
+        if (!isSeoManagedPage) {
             document.title = 'פרסום המונים - עסקים חרדיים | הפלטפורמה המובילה לקהילה';
             
             const setMeta = (name, content, property = false) => {

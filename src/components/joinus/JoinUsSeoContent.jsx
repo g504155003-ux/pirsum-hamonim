@@ -158,7 +158,7 @@ export default function JoinUsSeoContent({ category, city }) {
                         {relatedLocations.map((loc, i) => (
                             <Link
                                 key={i}
-                                to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(category)}&city=${encodeURIComponent(loc)}`}
+                                to={`/JoinUs/${encodeURIComponent(category.replace(/\s+/g, '-'))}/${encodeURIComponent(loc.replace(/\s+/g, '-'))}`}
                                 className="bg-teal-50 hover:bg-teal-100 text-teal-700 hover:text-teal-800 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border border-teal-100"
                             >
                                 {category} ב{loc}

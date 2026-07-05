@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,11 @@ const BENEFITS = [
 
 export default function JoinUs() {
     const navigate = useNavigate();
+    const routeParams = useParams();
     const urlParams = new URLSearchParams(window.location.search);
-    const categoryParam = urlParams.get('category') || '';
-    const cityParam = urlParams.get('city') || '';
+    // Support clean URLs (/JoinUs/:category/:city) with fallback to query params
+    const categoryParam = routeParams.category || urlParams.get('category') || '';
+    const cityParam = routeParams.city || urlParams.get('city') || '';
 
     const [stats, setStats] = useState({ businesses: 0, categories: 0 });
 
@@ -73,12 +75,14 @@ export default function JoinUs() {
         setOg('og:title', title);
         setOg('og:description', desc);
         setOg('og:type', 'website');
+        setOg('og:url', canonicalUrl);
 
-        // Canonical ייחודי לכל שילוב קטגוריה×עיר
-        const canonicalParams = new URLSearchParams();
-        if (categoryParam) canonicalParams.set('category', categoryParam);
-        if (cityParam) canonicalParams.set('city', cityParam);
-        const canonicalUrl = `https://pirsum-hamonim.com/JoinUs${canonicalParams.toString() ? '?' + canonicalParams.toString() : ''}`;
+        // Canonical ייחודי לכל שילוב קטגוריה×עיר — תמיד מצביע על הכתובת הנקייה
+        const catSlug = categoryParam.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+        const citySlug = cityParam.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+        const canonicalUrl = categoryParam && cityParam
+            ? `https://pirsum-hamonim.com/JoinUs/${encodeURIComponent(catSlug)}/${encodeURIComponent(citySlug)}`
+            : `https://pirsum-hamonim.com/JoinUs`;
         setLink('canonical', canonicalUrl);
 
         base44.entities.Business.filter({ is_active: true })

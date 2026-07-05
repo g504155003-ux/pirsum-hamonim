@@ -22,6 +22,7 @@ import AdminAnalytics from './pages/AdminAnalytics';
 import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
 import LandingPageEditor from './pages/LandingPageEditor';
+import JoinUsPage from './pages/JoinUs';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -93,6 +94,7 @@ const AuthenticatedApp = () => {
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />
       <Route path="/SearchConsole" element={<LayoutWrapper currentPageName="SearchConsole"><SearchConsole /></LayoutWrapper>} />
       <Route path="/SyncDashboard" element={<LayoutWrapper currentPageName="SyncDashboard"><SyncDashboard /></LayoutWrapper>} />
+      <Route path="/JoinUs/:category/:city" element={<LayoutWrapper currentPageName="JoinUs"><JoinUsPage /></LayoutWrapper>} />
       <Route path="/:businessSlug/:categorySlug/:citySlug" element={<LayoutWrapper currentPageName="BusinessSeoPage"><BusinessSeoPage /></LayoutWrapper>} />
       <Route path="/Home" element={<Navigate to="/" replace />} />
       <Route path="*" element={<PageNotFound />} />

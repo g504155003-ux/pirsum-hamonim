@@ -265,7 +265,9 @@ Deno.serve(async (req) => {
 
             let xml = urlsetOpen();
             chunk.forEach(({ category, city }) => {
-                const loc = `${baseUrl}/JoinUs?category=${encodeURIComponent(category)}&amp;city=${encodeURIComponent(city)}`;
+                const catSlug = category.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+                const citySlug = city.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+                const loc = `${baseUrl}/JoinUs/${encodeURIComponent(catSlug)}/${encodeURIComponent(citySlug)}`;
                 xml += urlEntry(loc, null, 'weekly', 0.7);
             });
             xml += `\n</urlset>`;

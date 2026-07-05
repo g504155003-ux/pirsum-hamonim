@@ -293,7 +293,7 @@ export default function CategoryCity() {
                                 </ul>
                             )}
                             <div className="flex flex-wrap gap-3">
-                                <Link to={`${createPageUrl("JoinUs")}?category=${encodeURIComponent(pageData.category)}&city=${encodeURIComponent(parentCity || pageData.city)}`}>
+                                <Link to={`/JoinUs/${encodeURIComponent(pageData.category.replace(/\s+/g, '-'))}/${encodeURIComponent((parentCity || pageData.city).replace(/\s+/g, '-'))}`}>
                                     <Button className="bg-teal-500 hover:bg-teal-400 text-white font-bold px-8 h-12 text-base shadow-md">
                                         <Plus className="w-5 h-5 ml-1" />
                                         הצטרף ב{parentCity || pageData.city}
