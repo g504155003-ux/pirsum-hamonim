@@ -188,13 +188,14 @@ Deno.serve(async (req) => {
             let xml = urlsetOpen();
             list.forEach(b => {
                 const lastMod = b.updated_date ? new Date(b.updated_date).toISOString() : new Date(b.created_date).toISOString();
-                const cleanSlug = (b.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + b.id;
+                const shortId = (b.id || '').slice(0, 8);
+                const cleanSlug = (b.name || '').trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '') + '-' + shortId;
                 const hasImage = (b.image_urls || []).length > 0;
                 const hasDesc = !!b.description;
                 const hasPhone = (b.phone_numbers || []).length > 0;
                 const completeness = [hasImage, hasDesc, hasPhone].filter(Boolean).length;
                 const priority = completeness === 3 ? 0.9 : completeness === 2 ? 0.8 : 0.7;
-                xml += urlEntry(`${baseUrl}/Business?slug=${encodeURIComponent(cleanSlug)}`, lastMod, 'weekly', priority);
+                xml += urlEntry(`${baseUrl}/b/${encodeURIComponent(cleanSlug)}`, lastMod, 'weekly', priority);
             });
             xml += `\n</urlset>`;
             return new Response(xml, { headers: xmlHeaders() });
