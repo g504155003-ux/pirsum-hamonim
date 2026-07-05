@@ -72,10 +72,6 @@ export default function JoinUs() {
             ].filter(Boolean).join(', ');
             setMeta('keywords', keywords);
         }
-        setOg('og:title', title);
-        setOg('og:description', desc);
-        setOg('og:type', 'website');
-        setOg('og:url', canonicalUrl);
 
         // Canonical ייחודי לכל שילוב קטגוריה×עיר — תמיד מצביע על הכתובת הנקייה
         const catSlug = categoryParam.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
@@ -83,6 +79,11 @@ export default function JoinUs() {
         const canonicalUrl = categoryParam && cityParam
             ? `https://pirsum-hamonim.com/JoinUs/${encodeURIComponent(catSlug)}/${encodeURIComponent(citySlug)}`
             : `https://pirsum-hamonim.com/JoinUs`;
+
+        setOg('og:title', title);
+        setOg('og:description', desc);
+        setOg('og:type', 'website');
+        setOg('og:url', canonicalUrl);
         setLink('canonical', canonicalUrl);
 
         base44.entities.Business.filter({ is_active: true })
