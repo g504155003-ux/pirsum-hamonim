@@ -26,8 +26,7 @@ export default function LandingPageEditor() {
     staleTime: 0,
   });
 
-  const [history, setHistory] = useState([]);
-  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [editorState, setEditorState] = useState({ history: [], index: -1 });
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [showPalette, setShowPalette] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -36,7 +35,7 @@ export default function LandingPageEditor() {
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
 
   useEffect(() => {
-    if (business && history.length === 0) {
+    if (business && editorState.history.length === 0) {
       (async () => {
         let config;
         try { config = business.landing_page_config ? JSON.parse(business.landing_page_config) : null; } catch {}
@@ -46,33 +45,28 @@ export default function LandingPageEditor() {
           config = generateDefaultConfig(business, palette);
           setIsGeneratingColors(false);
         }
-        setHistory([config]);
-        setHistoryIndex(0);
+        setEditorState({ history: [config], index: 0 });
         setIsActive(!!business.is_landing_page_active);
       })();
     }
   }, [business]);
 
+  const history = editorState.history;
+  const historyIndex = editorState.index;
   const config = history[historyIndex];
 
-  const historyIndexRef = useRef(historyIndex);
-  historyIndexRef.current = historyIndex;
-
   const pushHistory = useCallback((newConfigOrFn) => {
-    setHistory(prev => {
-      const idx = historyIndexRef.current;
-      const current = prev[idx];
+    setEditorState(prev => {
+      const current = prev.history[prev.index];
       const newConfig = typeof newConfigOrFn === 'function' ? newConfigOrFn(current) : newConfigOrFn;
-      const h = prev.slice(0, idx + 1);
+      const h = prev.history.slice(0, prev.index + 1);
       h.push(newConfig);
-      historyIndexRef.current = h.length - 1;
-      return h;
+      return { history: h, index: h.length - 1 };
     });
-    setHistoryIndex(historyIndexRef.current);
   }, []);
 
-  const undo = () => historyIndex > 0 && setHistoryIndex(historyIndex - 1);
-  const redo = () => historyIndex < history.length - 1 && setHistoryIndex(historyIndex + 1);
+  const undo = () => setEditorState(prev => prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev);
+  const redo = () => setEditorState(prev => prev.index < prev.history.length - 1 ? { ...prev, index: prev.index + 1 } : prev);
 
   const updateBlockProps = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) }));
   const updateBlockStyle = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) }));
