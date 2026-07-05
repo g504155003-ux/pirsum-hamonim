@@ -33,6 +33,11 @@ export default function LandingPageEditor() {
   const [previewMode, setPreviewMode] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
+  const [selectedColumn, setSelectedColumn] = useState('right');
+
+  useEffect(() => {
+    setSelectedColumn('right');
+  }, [selectedBlockId]);
 
   useEffect(() => {
     if (business && editorState.history.length === 0) {
@@ -68,7 +73,10 @@ export default function LandingPageEditor() {
   const undo = () => setEditorState(prev => prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev);
   const redo = () => setEditorState(prev => prev.index < prev.history.length - 1 ? { ...prev, index: prev.index + 1 } : prev);
 
-  const updateBlockProps = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) }));
+  const updateBlockProps = (blockId, updates) => {
+    const propsKey = selectedColumn === 'left' ? 'props_left' : 'props';
+    pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, [propsKey]: { ...(b[propsKey] || {}), ...updates } } : b) }));
+  };
   const updateBlockStyle = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) }));
 
   const moveBlock = (from, to) => {
@@ -102,6 +110,7 @@ export default function LandingPageEditor() {
       ...block,
       type: newType,
       props: JSON.parse(JSON.stringify(bt.defaultProps)),
+      props_left: block.style?.columns === 2 ? JSON.parse(JSON.stringify(bt.defaultProps)) : block.props_left,
       style: { ...bt.defaultStyle, columns: block.style?.columns, column_ratio: block.style?.column_ratio },
     };
     const blocks = [...config.blocks];
@@ -118,9 +127,14 @@ export default function LandingPageEditor() {
     const currentCols = block.style.columns || 1;
     const newCols = currentCols === 1 ? 2 : 1;
     const updated = { ...block, style: { ...block.style, columns: newCols } };
+    if (newCols === 2 && !block.props_left) {
+      const bt = BLOCK_TYPES.find(b => b.type === block.type);
+      updated.props_left = bt ? JSON.parse(JSON.stringify(bt.defaultProps)) : {};
+    }
     const blocks = [...config.blocks];
     blocks[idx] = updated;
     pushHistory({ ...config, blocks });
+    setSelectedColumn('right');
     toast.success(newCols === 2 ? 'המקטע חולק לשתי עמודות' : 'חזר לעמודה אחת');
   };
 
@@ -242,6 +256,8 @@ export default function LandingPageEditor() {
                                   business={business}
                                   isEditing={true}
                                   onUpdateBlock={updateBlockProps}
+                                  selectedColumn={selectedColumn}
+                                  onSelectColumn={setSelectedColumn}
                                 />
                               </BlockEditorWrapper>
                             )}
@@ -293,13 +309,15 @@ export default function LandingPageEditor() {
       {/* Settings Panel */}
       {!previewMode && selectedBlock && (
         <BlockSettingsPanel
-          block={selectedBlock}
+          block={{ ...selectedBlock, props: selectedColumn === 'left' ? { ...(BLOCK_TYPES.find(t => t.type === selectedBlock.type)?.defaultProps || {}), ...(selectedBlock.props_left || {}) } : selectedBlock.props }}
           onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
           onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
           onChangeType={(newType) => changeBlockType(selectedBlock.id, newType)}
           onClose={() => setSelectedBlockId(null)}
           onSave={handleSave}
           isSaving={isSaving}
+          selectedColumn={selectedColumn}
+          onSelectColumn={setSelectedColumn}
         />
       )}
     </div>

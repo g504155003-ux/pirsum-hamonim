@@ -4,7 +4,7 @@ import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS } from '
 import IconPickerModal from './IconPickerModal';
 import { ICON_MAP } from './IconPickerModal';
 
-export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onChangeType, onClose, onSave, isSaving }) {
+export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onChangeType, onClose, onSave, isSaving, selectedColumn, onSelectColumn }) {
   const [showIconPicker, setShowIconPicker] = useState(false);
   if (!block) return null;
   const { props: p, style: s, type } = block;
@@ -38,6 +38,24 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           שמירת שינויים
         </button>
+        {s.columns === 2 && (
+          <Section title="עריכת עמודה">
+            <div className="flex gap-2">
+              <button
+                onClick={() => onSelectColumn?.('right')}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${selectedColumn === 'left' ? 'bg-slate-100 text-slate-500 hover:bg-slate-200' : 'bg-teal-600 text-white'}`}
+              >
+                עמודה ימנית
+              </button>
+              <button
+                onClick={() => onSelectColumn?.('left')}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${selectedColumn === 'left' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+              >
+                עמודה שמאלית
+              </button>
+            </div>
+          </Section>
+        )}
         <Section title="סוג מקטע">
           <SelectRow label="המר לסוג" value={type} options={BLOCK_TYPES.map(b => [b.type, b.label])} onChange={(v) => { if (v !== type && onChangeType) onChangeType(v); }} />
         </Section>

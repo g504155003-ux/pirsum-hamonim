@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
+import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, BLOCK_TYPES } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
@@ -18,15 +18,28 @@ const parseRatio = (r) => {
   if (parts.length !== 2 || !parts[0] || !parts[1]) return [1, 1];
   return parts;
 };
-const withColumns = (View) => ({ block, ...rest }) => {
+const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onSelectColumn, ...rest }) => {
   const cols = block.style?.columns === 2 ? 2 : 1;
-  if (cols !== 2) return <View block={block} {...rest} />;
+  if (cols !== 2) return <View {...rest} block={block} isEditing={isEditing} onUpdate={onUpdate} />;
   const [right, left] = parseRatio(block.style?.column_ratio);
-  // In RTL grid, the first child appears on the right. So first column = right (content), second = left (empty).
+  const bt = BLOCK_TYPES.find(b => b.type === block.type);
+  const defaultProps = bt ? JSON.parse(JSON.stringify(bt.defaultProps)) : {};
+  const leftProps = { ...defaultProps, ...(block.props_left || {}) };
+  const renderColumn = (column, propsValue) => {
+    const isSelected = isEditing && selectedColumn === column;
+    return (
+      <div
+        className={isEditing ? `relative rounded-lg transition-all min-h-[60px] ${isSelected ? 'ring-2 ring-teal-500 ring-offset-1' : 'ring-1 ring-transparent hover:ring-2 hover:ring-teal-300'}` : ''}
+        onClick={isEditing ? () => onSelectColumn?.(column) : undefined}
+      >
+        <View {...rest} block={{ ...block, props: propsValue }} isEditing={isEditing} onUpdate={onUpdate} />
+      </div>
+    );
+  };
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `${right}fr ${left}fr`, gap: '2rem' }}>
-      <View block={block} {...rest} />
-      <div />
+      {renderColumn('right', block.props)}
+      {renderColumn('left', leftProps)}
     </div>
   );
 };
@@ -339,12 +352,12 @@ const BLOCK_VIEWS = {
   spacer: withColumns(SpacerBlockView),
 };
 
-export default function BlockRenderer({ block, business, isEditing, onUpdate }) {
+export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedColumn, onSelectColumn }) {
   const View = BLOCK_VIEWS[block.type];
   if (!View) return null;
   return (
     <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
-      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} />
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={selectedColumn} onSelectColumn={onSelectColumn} />
     </AnimatedBlockWrapper>
   );
 }
