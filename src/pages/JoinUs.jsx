@@ -213,7 +213,7 @@ export default function JoinUs() {
                                 ))}
                             </div>
                             <div className="mt-6 bg-amber-400/20 border border-amber-400/30 rounded-xl p-3 text-center">
-                                <span className="text-amber-300 text-sm font-bold">🎁 200 הראשונים: 2 חודשים חינם!</span>
+                                <span className="text-amber-300 text-sm font-bold">🎁 3 חודשים חינם!</span>
                             </div>
                         </div>
 
