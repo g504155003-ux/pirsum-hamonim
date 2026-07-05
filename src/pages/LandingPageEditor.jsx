@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -55,10 +55,18 @@ export default function LandingPageEditor() {
 
   const config = history[historyIndex];
 
+  const historyIndexRef = useRef(historyIndex);
+  historyIndexRef.current = historyIndex;
+
   const pushHistory = useCallback((newConfig) => {
-    setHistory(prev => { const h = prev.slice(0, historyIndex + 1); h.push(newConfig); return h; });
+    setHistory(prev => {
+      const idx = historyIndexRef.current;
+      const h = prev.slice(0, idx + 1);
+      h.push(newConfig);
+      return h;
+    });
     setHistoryIndex(i => i + 1);
-  }, [historyIndex]);
+  }, []);
 
   const undo = () => historyIndex > 0 && setHistoryIndex(historyIndex - 1);
   const redo = () => historyIndex < history.length - 1 && setHistoryIndex(historyIndex + 1);
