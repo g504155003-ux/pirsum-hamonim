@@ -17,14 +17,8 @@ export default function BlockEditorWrapper({ block, index, total, isSelected, on
       }`}
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
     >
-      {/* Persistent label badge when selected */}
-      {isSelected && (
-        <div className="absolute -top-px right-0 z-40 bg-teal-500 text-white px-2.5 py-0.5 rounded-bl-lg text-xs font-bold shadow-md">
-          {blockTypeLabel} · נבחר
-        </div>
-      )}
-      {/* Floating toolbar */}
-      <div className="absolute top-0 left-0 z-50 flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
+      {/* Floating toolbar - visible when selected or hovered */}
+      <div className={`absolute top-0 left-0 z-50 flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg transition-opacity shadow-lg ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
         <button {...dragHandleProps} className="cursor-grab active:cursor-grabbing px-1.5 py-1 hover:bg-slate-700 rounded" title="גרור">
           <GripVertical className="w-4 h-4" />
         </button>
