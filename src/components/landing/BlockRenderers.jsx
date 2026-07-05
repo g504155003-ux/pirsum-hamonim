@@ -11,15 +11,15 @@ const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
 };
 
-// HOC wrapper: applies a 2-column layout to any block's inner content
-// Blocks that handle their own 2-col grid (features) skip this wrapper.
-const COL_SELF_HANDLED = new Set(['features', 'text']);
-const withColumns = (View, blockType) => ({ block, ...rest }) => {
+// HOC wrapper: when columns===2, renders a 2-column grid where ALL existing
+// content stays in the right column (first in RTL) and the left column is empty.
+const withColumns = (View) => ({ block, ...rest }) => {
   const cols = block.style?.columns === 2 ? 2 : 1;
-  if (cols !== 2 || COL_SELF_HANDLED.has(blockType)) return <View block={block} {...rest} />;
+  if (cols !== 2) return <View block={block} {...rest} />;
   return (
-    <div style={{ columnCount: 2, columnGap: '2rem' }}>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <View block={block} {...rest} />
+      <div />
     </div>
   );
 };
@@ -73,13 +73,10 @@ function HeroBlockView({ block, business, isEditing, onUpdate }) {
 
 function TextBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
-  const cols = s.columns === 2 ? 2 : 1;
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
-        <div style={cols === 2 ? { columnCount: 2, columnGap: '2rem' } : undefined}>
-          <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
-        </div>
+        <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
       </div>
     </div>
   );
@@ -133,7 +130,7 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto">
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
-        <div className={`grid gap-6 ${s.columns === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(p.items || []).map((item, idx) => (
             <div key={idx} className="text-center relative group">
               {isEditing && (
@@ -323,16 +320,16 @@ function SpacerBlockView({ block }) {
 }
 
 const BLOCK_VIEWS = {
-  hero: withColumns(HeroBlockView, 'hero'),
-  text: withColumns(TextBlockView, 'text'),
-  image: withColumns(ImageBlockView, 'image'),
-  gallery: withColumns(GalleryBlockView, 'gallery'),
-  features: withColumns(FeaturesBlockView, 'features'),
-  cta: withColumns(CtaBlockView, 'cta'),
-  contact: withColumns(ContactBlockView, 'contact'),
-  recommendations: withColumns(RecommendationsBlockView, 'recommendations'),
-  icon: withColumns(IconBlockView, 'icon'),
-  spacer: withColumns(SpacerBlockView, 'spacer'),
+  hero: withColumns(HeroBlockView),
+  text: withColumns(TextBlockView),
+  image: withColumns(ImageBlockView),
+  gallery: withColumns(GalleryBlockView),
+  features: withColumns(FeaturesBlockView),
+  cta: withColumns(CtaBlockView),
+  contact: withColumns(ContactBlockView),
+  recommendations: withColumns(RecommendationsBlockView),
+  icon: withColumns(IconBlockView),
+  spacer: withColumns(SpacerBlockView),
 };
 
 export default function BlockRenderer({ block, business, isEditing, onUpdate }) {
