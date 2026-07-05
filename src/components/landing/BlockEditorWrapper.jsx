@@ -18,7 +18,7 @@ export default function BlockEditorWrapper({ block, index, total, isSelected, on
       onClick={(e) => { e.stopPropagation(); onSelect(); }}
     >
       {/* Floating toolbar - visible when selected or hovered */}
-      <div className={`absolute top-0 left-0 z-50 flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg transition-opacity shadow-lg ${isSelected ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto'}`}>
+      <div className={`absolute top-0 left-0 z-[100] flex items-center gap-0.5 bg-slate-900 text-white px-1 py-0.5 rounded-br-lg transition-opacity shadow-lg ${isSelected ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto'}`}>
         <button {...dragHandleProps} className="cursor-grab active:cursor-grabbing px-1.5 py-1 hover:bg-slate-700 rounded" title="גרור">
           <GripVertical className="w-4 h-4" />
         </button>
