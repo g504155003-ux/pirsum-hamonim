@@ -31,7 +31,7 @@ export default function BlockEditorWrapper({ block, index, total, isSelected, on
           <ChevronDown className="w-4 h-4" />
         </button>
         {canSplit && (
-          <button onClick={(e) => { e.stopPropagation(); onSplit(); }} className="hover:bg-teal-600 rounded p-1" title="פצל לשני מקטעים">
+          <button onClick={(e) => { e.stopPropagation(); onSplit(); }} className="hover:bg-teal-600 rounded p-1" title="חלק לשתי עמודות">
             <SplitSquareHorizontal className="w-4 h-4" />
           </button>
         )}

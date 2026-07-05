@@ -60,10 +60,13 @@ function HeroBlockView({ block, business, isEditing, onUpdate }) {
 
 function TextBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
+  const cols = s.columns === 2 ? 2 : 1;
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
-      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
-        <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
+      <div className="max-w-5xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
+        <div style={cols === 2 ? { columnCount: 2, columnGap: '2rem' } : undefined}>
+          <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
+        </div>
       </div>
     </div>
   );
@@ -117,7 +120,7 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto">
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`grid gap-6 ${s.columns === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
           {(p.items || []).map((item, idx) => (
             <div key={idx} className="text-center relative group">
               {isEditing && (

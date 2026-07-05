@@ -93,59 +93,18 @@ export default function LandingPageEditor() {
     if (selectedBlockId === blockId) setSelectedBlockId(null);
   };
 
-  const canSplitBlock = (block) => {
-    if (block.type === 'text' && block.props.content) {
-      const temp = document.createElement('div');
-      temp.innerHTML = block.props.content;
-      return temp.children.length >= 2;
-    }
-    if (block.type === 'features') return (block.props.items?.length || 0) >= 2;
-    if (block.type === 'gallery') return (block.props.images?.length || 0) >= 2;
-    return false;
-  };
+  const canToggleColumns = (block) => block.type === 'text' || block.type === 'features';
 
-  const splitBlock = (blockId) => {
+  const toggleColumns = (blockId) => {
     const idx = config.blocks.findIndex(b => b.id === blockId);
     const block = config.blocks[idx];
-    const updatedOriginal = { ...block, props: { ...block.props } };
-    const newBlock = { ...block, id: generateId(), props: JSON.parse(JSON.stringify(block.props)), style: { ...block.style } };
-    let didSplit = false;
-
-    if (block.type === 'text' && block.props.content) {
-      const temp = document.createElement('div');
-      temp.innerHTML = block.props.content;
-      const children = Array.from(temp.children);
-      if (children.length >= 2) {
-        const mid = Math.ceil(children.length / 2);
-        updatedOriginal.props.content = children.slice(0, mid).map(n => n.outerHTML).join('');
-        newBlock.props.content = children.slice(mid).map(n => n.outerHTML).join('');
-        didSplit = true;
-      }
-    } else if (block.type === 'features' && (block.props.items?.length || 0) >= 2) {
-      const items = block.props.items;
-      const mid = Math.ceil(items.length / 2);
-      updatedOriginal.props.items = items.slice(0, mid);
-      newBlock.props.items = items.slice(mid);
-      didSplit = true;
-    } else if (block.type === 'gallery' && (block.props.images?.length || 0) >= 2) {
-      const images = block.props.images;
-      const mid = Math.ceil(images.length / 2);
-      updatedOriginal.props.images = images.slice(0, mid);
-      newBlock.props.images = images.slice(mid);
-      didSplit = true;
-    }
-
-    if (!didSplit) {
-      toast.info('לא ניתן לפצל מקטע זה — יש לו תוכן אחד בלבד או שאינו ניתן לחלוקה');
-      return;
-    }
-
+    const currentCols = block.style.columns || 1;
+    const newCols = currentCols === 1 ? 2 : 1;
+    const updated = { ...block, style: { ...block.style, columns: newCols } };
     const blocks = [...config.blocks];
-    blocks[idx] = updatedOriginal;
-    blocks.splice(idx + 1, 0, newBlock);
+    blocks[idx] = updated;
     pushHistory({ ...config, blocks });
-    setSelectedBlockId(newBlock.id);
-    toast.success('המקטע פוצל לשניים');
+    toast.success(newCols === 2 ? 'המקטע חולק לשתי עמודות' : 'חזר לעמודה אחת');
   };
 
   const addBlock = (type) => {
@@ -257,8 +216,8 @@ export default function LandingPageEditor() {
                                 onDelete={() => deleteBlock(block.id)}
                                 onMoveUp={() => moveBlock(index, index - 1)}
                                 onMoveDown={() => moveBlock(index, index + 1)}
-                                onSplit={() => splitBlock(block.id)}
-                                canSplit={canSplitBlock(block)}
+                                onSplit={() => toggleColumns(block.id)}
+                                canSplit={canToggleColumns(block)}
                                 dragHandleProps={dragProvided.dragHandleProps}
                               >
                                 <LandingPageRenderer
