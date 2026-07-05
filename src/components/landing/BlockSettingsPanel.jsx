@@ -16,10 +16,14 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
       </div>
       <div className="p-4 space-y-6">
         <Section title="צבעים">
-          <ColorRow label="רקע" value={s.bg_color} onChange={(v) => onUpdateStyle({ bg_color: v })} />
-          {has('text_color') && <ColorRow label="טקסט" value={s.text_color} onChange={(v) => onUpdateStyle({ text_color: v })} />}
-          {has('button_color') && <ColorRow label="כפתור" value={s.button_color} onChange={(v) => onUpdateStyle({ button_color: v })} />}
-          {has('button_text_color') && <ColorRow label="טקסט כפתור" value={s.button_text_color} onChange={(v) => onUpdateStyle({ button_text_color: v })} />}
+          <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
+          <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />
+          {(type === 'hero' || type === 'cta') && (
+            <>
+              <ColorRow label="כפתור" value={s.button_color || '#0d9488'} onChange={(v) => onUpdateStyle({ button_color: v })} />
+              <ColorRow label="טקסט כפתור" value={s.button_text_color || s.text_color || '#ffffff'} onChange={(v) => onUpdateStyle({ button_text_color: v })} />
+            </>
+          )}
         </Section>
         <Section title="פריסה">
           <SelectRow label="ריווח" value={s.padding} options={PADDING_OPTS} onChange={(v) => onUpdateStyle({ padding: v })} />
