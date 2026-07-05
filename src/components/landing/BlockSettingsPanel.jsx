@@ -1,8 +1,8 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { X, Save, Loader2 } from 'lucide-react';
 import { BLOCK_TYPES } from '@/lib/landingBlocks';
 
-export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose }) {
+export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
   if (!block) return null;
   const { props: p, style: s, type } = block;
   const bt = BLOCK_TYPES.find(b => b.type === type);
@@ -15,6 +15,14 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5" /></button>
       </div>
       <div className="p-4 space-y-6">
+        <button
+          onClick={onSave}
+          disabled={isSaving}
+          className="w-full flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-4 py-2.5 text-sm transition-colors disabled:opacity-50"
+        >
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          שמירת שינויים
+        </button>
         <Section title="צבעים">
           <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
           <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />

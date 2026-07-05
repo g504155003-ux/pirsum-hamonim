@@ -259,6 +259,8 @@ export default function LandingPageEditor() {
           onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
           onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
           onClose={() => setSelectedBlockId(null)}
+          onSave={handleSave}
+          isSaving={isSaving}
         />
       )}
     </div>
