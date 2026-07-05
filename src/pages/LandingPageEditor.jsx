@@ -58,21 +58,24 @@ export default function LandingPageEditor() {
   const historyIndexRef = useRef(historyIndex);
   historyIndexRef.current = historyIndex;
 
-  const pushHistory = useCallback((newConfig) => {
+  const pushHistory = useCallback((newConfigOrFn) => {
     setHistory(prev => {
       const idx = historyIndexRef.current;
+      const current = prev[idx];
+      const newConfig = typeof newConfigOrFn === 'function' ? newConfigOrFn(current) : newConfigOrFn;
       const h = prev.slice(0, idx + 1);
       h.push(newConfig);
+      historyIndexRef.current = h.length - 1;
       return h;
     });
-    setHistoryIndex(i => i + 1);
+    setHistoryIndex(historyIndexRef.current);
   }, []);
 
   const undo = () => historyIndex > 0 && setHistoryIndex(historyIndex - 1);
   const redo = () => historyIndex < history.length - 1 && setHistoryIndex(historyIndex + 1);
 
-  const updateBlockProps = (blockId, updates) => pushHistory({ ...config, blocks: config.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) });
-  const updateBlockStyle = (blockId, updates) => pushHistory({ ...config, blocks: config.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) });
+  const updateBlockProps = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) }));
+  const updateBlockStyle = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) }));
 
   const moveBlock = (from, to) => {
     const blocks = [...config.blocks];
