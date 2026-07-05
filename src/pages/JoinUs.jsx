@@ -117,7 +117,7 @@ export default function JoinUs() {
                     )}
 
                     <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-4 py-2 text-amber-300 text-sm font-bold mb-6">
-                        🎁 מבצע השקה: 200 העסקים הראשונים - 2 חודשים חינם!
+                        🎁 מבצע השקה: הצטרפו לפרסם את העסק אצלנו וקבלו - 3 חודשים חינם!
                     </div>
 
                     <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
