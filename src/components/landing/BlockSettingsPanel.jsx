@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Save, Loader2 } from 'lucide-react';
-import { BLOCK_TYPES } from '@/lib/landingBlocks';
+import { BLOCK_TYPES, ANIMATION_TYPES } from '@/lib/landingBlocks';
 
 export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
   if (!block) return null;
@@ -37,6 +37,9 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           <SelectRow label="ריווח" value={s.padding} options={PADDING_OPTS} onChange={(v) => onUpdateStyle({ padding: v })} />
           {has('align') && <SelectRow label="יישור" value={s.align} options={ALIGN_OPTS} onChange={(v) => onUpdateStyle({ align: v })} />}
           <SelectRow label="גובה" value={s.height} options={HEIGHT_OPTS} onChange={(v) => onUpdateStyle({ height: v })} />
+        </Section>
+        <Section title="הנפשה">
+          <SelectRow label="סוג" value={s.animation || 'none'} options={ANIMATION_TYPES.map(a => [a.value, a.label])} onChange={(v) => onUpdateStyle({ animation: v })} />
         </Section>
         {(type === 'hero' || type === 'cta') && (
           <Section title="כפתור">

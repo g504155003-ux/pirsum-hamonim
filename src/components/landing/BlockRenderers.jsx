@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
+import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
 
 const getContainerClass = (style) => {
@@ -284,5 +285,9 @@ const BLOCK_VIEWS = {
 export default function BlockRenderer({ block, business, isEditing, onUpdate }) {
   const View = BLOCK_VIEWS[block.type];
   if (!View) return null;
-  return <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} />;
+  return (
+    <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} />
+    </AnimatedBlockWrapper>
+  );
 }

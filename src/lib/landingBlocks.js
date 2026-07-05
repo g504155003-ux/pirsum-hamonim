@@ -1,3 +1,33 @@
+export const ANIMATION_TYPES = [
+  { value: 'none', label: 'ללא' },
+  { value: 'fade', label: 'עמעום' },
+  { value: 'fadeUp', label: 'עמעום + עלייה' },
+  { value: 'fadeDown', label: 'עמעום + ירידה' },
+  { value: 'fadeLeft', label: 'עמעום + שמאלה' },
+  { value: 'fadeRight', label: 'עמעום + ימינה' },
+  { value: 'zoom', label: 'זום פנימה' },
+  { value: 'slideRight', label: 'החלקה ימינה' },
+  { value: 'slideLeft', label: 'החלקה שמאלה' },
+  { value: 'slideUp', label: 'החלקה למעלה' },
+  { value: 'bounce', label: 'קפיצה' },
+  { value: 'flip', label: 'היפוך' },
+];
+
+export const ANIMATION_VARIANTS = {
+  none: null,
+  fade: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
+  fadeUp: { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0 } },
+  fadeDown: { hidden: { opacity: 0, y: -40 }, visible: { opacity: 1, y: 0 } },
+  fadeLeft: { hidden: { opacity: 0, x: 40 }, visible: { opacity: 1, x: 0 } },
+  fadeRight: { hidden: { opacity: 0, x: -40 }, visible: { opacity: 1, x: 0 } },
+  zoom: { hidden: { opacity: 0, scale: 0.8 }, visible: { opacity: 1, scale: 1 } },
+  slideRight: { hidden: { opacity: 0, x: -60 }, visible: { opacity: 1, x: 0 } },
+  slideLeft: { hidden: { opacity: 0, x: 60 }, visible: { opacity: 1, x: 0 } },
+  slideUp: { hidden: { opacity: 0, y: 60 }, visible: { opacity: 1, y: 0 } },
+  bounce: { hidden: { opacity: 0, y: -50 }, visible: { opacity: 1, y: 0, transition: { type: 'spring', bounce: 0.6 } } },
+  flip: { hidden: { opacity: 0, rotateY: 90 }, visible: { opacity: 1, rotateY: 0 } },
+};
+
 export const PADDING_MAP = {
   none: 'py-0 px-0',
   small: 'py-4 px-4 md:px-6',
@@ -39,6 +69,7 @@ export const BLOCK_TYPES = [
       padding: 'large',
       align: 'center',
       height: 'large',
+      animation: 'none',
     },
   },
   {
@@ -52,6 +83,7 @@ export const BLOCK_TYPES = [
       padding: 'medium',
       align: 'right',
       height: 'auto',
+      animation: 'none',
     },
   },
   {
@@ -59,14 +91,14 @@ export const BLOCK_TYPES = [
     label: 'תמונה',
     icon: 'Image',
     defaultProps: { image_url: '', rounded: true },
-    defaultStyle: { bg_color: '#ffffff', padding: 'medium', height: 'auto' },
+    defaultStyle: { bg_color: '#ffffff', padding: 'medium', height: 'auto', animation: 'none' },
   },
   {
     type: 'gallery',
     label: 'גלריית תמונות',
     icon: 'Images',
     defaultProps: { images: [], columns: 3 },
-    defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto' },
+    defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto', animation: 'none' },
   },
   {
     type: 'features',
@@ -85,6 +117,7 @@ export const BLOCK_TYPES = [
       padding: 'large',
       align: 'center',
       height: 'auto',
+      animation: 'none',
     },
   },
   {
@@ -105,6 +138,7 @@ export const BLOCK_TYPES = [
       padding: 'large',
       align: 'center',
       height: 'auto',
+      animation: 'none',
     },
   },
   {
@@ -124,6 +158,7 @@ export const BLOCK_TYPES = [
       padding: 'large',
       align: 'center',
       height: 'auto',
+      animation: 'none',
     },
   },
   {
@@ -142,6 +177,7 @@ export const BLOCK_TYPES = [
       padding: 'large',
       align: 'center',
       height: 'auto',
+      animation: 'none',
     },
   },
   {
@@ -149,7 +185,7 @@ export const BLOCK_TYPES = [
     label: 'מפריד',
     icon: 'Minus',
     defaultProps: {},
-    defaultStyle: { bg_color: '#ffffff', padding: 'small', height: 'small' },
+    defaultStyle: { bg_color: '#ffffff', padding: 'small', height: 'small', animation: 'none' },
   },
 ];
 
@@ -224,6 +260,7 @@ export function generateDefaultConfig(business, palette) {
           padding: 'large',
           align: 'center',
           height: 'large',
+          animation: 'none',
         },
       },
       {
@@ -232,13 +269,13 @@ export function generateDefaultConfig(business, palette) {
         props: {
           content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
         },
-        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto' },
+        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto', animation: 'none' },
       },
       {
         id: generateId(),
         type: 'gallery',
         props: { images: business.image_urls || [], columns: 3 },
-        style: { bg_color: bgLight, padding: 'medium', height: 'auto' },
+        style: { bg_color: bgLight, padding: 'medium', height: 'auto', animation: 'none' },
       },
       {
         id: generateId(),
@@ -250,7 +287,7 @@ export function generateDefaultConfig(business, palette) {
           show_address: !!addrStr,
           show_hours: false,
         },
-        style: { bg_color: bgDark, text_color: textOnDark, padding: 'large', align: 'center', height: 'auto' },
+        style: { bg_color: bgDark, text_color: textOnDark, padding: 'large', align: 'center', height: 'auto', animation: 'none' },
       },
     ],
   };
