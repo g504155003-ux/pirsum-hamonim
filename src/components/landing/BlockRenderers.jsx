@@ -23,12 +23,12 @@ const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onS
   if (cols !== 2) return <View {...rest} block={block} isEditing={isEditing} onUpdate={onUpdate} />;
   const [right, left] = parseRatio(block.style?.column_ratio);
 
-  const rightBlock = { ...block, style: block.style };
+  const rightBlock = { ...block, style: { ...block.style, columns: 1 } };
   const leftBlock = {
     ...block,
     type: block.type_left || 'spacer',
     props: block.props_left || {},
-    style: block.style_left || { ...block.style },
+    style: { ...(block.style_left || { ...block.style }), columns: 1 },
   };
 
   const RightView = BLOCK_VIEWS[rightBlock.type] || View;
