@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, BLOCK_TYPES } from '@/lib/landingBlocks';
+import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
@@ -9,49 +9,6 @@ import { ICON_MAP } from './IconPickerModal';
 
 const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
-};
-
-// HOC wrapper: when columns===2, renders a 2-column grid where ALL existing
-// content stays in the right column (first in RTL) and the left column is empty.
-const parseRatio = (r) => {
-  const parts = String(r || '1:1').split(':').map(Number);
-  if (parts.length !== 2 || !parts[0] || !parts[1]) return [1, 1];
-  return parts;
-};
-const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, selectedBlockId, onSelectBlock, ...rest }) => {
-  const cols = block.style?.columns === 2 ? 2 : 1;
-  if (cols !== 2) return <View {...rest} block={block} isEditing={isEditing} onUpdate={onUpdate} />;
-  const [right, left] = parseRatio(block.style?.column_ratio);
-  const isThisBlockSelected = isEditing && selectedBlockId && selectedBlockId === block.id;
-
-  const rightBlock = { ...block, style: { ...block.style, columns: 1 } };
-  const leftBlock = {
-    ...block,
-    type: block.type_left || 'spacer',
-    props: block.props_left || {},
-    style: { ...(block.style_left || { ...block.style }), columns: 1 },
-  };
-
-  const RightView = BLOCK_VIEWS[rightBlock.type] || View;
-  const LeftView = BLOCK_VIEWS[leftBlock.type] || View;
-
-  const renderColumn = (column, colBlock, ColView) => {
-    const isSelected = isThisBlockSelected && selectedColumn === column;
-    return (
-      <div
-        className={isEditing ? `relative z-0 rounded-lg transition-all min-h-[60px] ${isSelected ? 'ring-2 ring-teal-500 ring-offset-1' : 'ring-1 ring-transparent hover:ring-2 hover:ring-teal-300'}` : ''}
-        onClick={isEditing ? () => onSelectBlock?.(block.id, column) : undefined}
-      >
-        <ColView {...rest} block={colBlock} isEditing={isEditing} onUpdate={onUpdate} />
-      </div>
-    );
-  };
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: `${right}fr ${left}fr`, gap: '2rem' }}>
-      {renderColumn('right', rightBlock, RightView)}
-      {renderColumn('left', leftBlock, LeftView)}
-    </div>
-  );
 };
 
 const ff = (s) => s.font_family || "'Assistant', sans-serif";
@@ -105,7 +62,7 @@ function TextBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
-      <div className="max-w-5xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
+      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
         <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
       </div>
     </div>
@@ -350,25 +307,24 @@ function SpacerBlockView({ block }) {
 }
 
 const BLOCK_VIEWS = {
-  hero: withColumns(HeroBlockView),
-  text: withColumns(TextBlockView),
-  image: withColumns(ImageBlockView),
-  gallery: withColumns(GalleryBlockView),
-  features: withColumns(FeaturesBlockView),
-  cta: withColumns(CtaBlockView),
-  contact: withColumns(ContactBlockView),
-  recommendations: withColumns(RecommendationsBlockView),
-  icon: withColumns(IconBlockView),
-  spacer: withColumns(SpacerBlockView),
+  hero: HeroBlockView,
+  text: TextBlockView,
+  image: ImageBlockView,
+  gallery: GalleryBlockView,
+  features: FeaturesBlockView,
+  cta: CtaBlockView,
+  contact: ContactBlockView,
+  recommendations: RecommendationsBlockView,
+  icon: IconBlockView,
+  spacer: SpacerBlockView,
 };
 
-export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedBlockId, blockId, selectedColumn, onSelectBlock }) {
+export default function BlockRenderer({ block, business, isEditing, onUpdate }) {
   const View = BLOCK_VIEWS[block.type];
   if (!View) return null;
-  const isThisSelected = isEditing && selectedBlockId && selectedBlockId === blockId;
   return (
     <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
-      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} selectedBlockId={selectedBlockId} onSelectBlock={onSelectBlock} />
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} />
     </AnimatedBlockWrapper>
   );
 }

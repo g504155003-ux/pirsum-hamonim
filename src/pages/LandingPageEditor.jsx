@@ -33,22 +33,6 @@ export default function LandingPageEditor() {
   const [previewMode, setPreviewMode] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
-  const [selectedColumn, setSelectedColumn] = useState('right');
-
-  // Selects a block and optionally a column. When column is omitted (e.g. from
-  // BlockEditorWrapper click), keep the current column for the same block, but
-  // reset to 'right' when switching to a different block.
-  const prevBlockRef = useRef(null);
-  const handleSelectBlock = useCallback((blockId, column) => {
-    const isDifferentBlock = prevBlockRef.current !== blockId;
-    setSelectedBlockId(blockId);
-    if (column !== undefined) {
-      setSelectedColumn(column);
-    } else if (isDifferentBlock) {
-      setSelectedColumn('right');
-    }
-    prevBlockRef.current = blockId;
-  }, []);
 
   useEffect(() => {
     if (business && editorState.history.length === 0) {
@@ -84,16 +68,8 @@ export default function LandingPageEditor() {
   const undo = () => setEditorState(prev => prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev);
   const redo = () => setEditorState(prev => prev.index < prev.history.length - 1 ? { ...prev, index: prev.index + 1 } : prev);
 
-  const updateBlockProps = (blockId, updates) => {
-    const propsKey = selectedColumn === 'left' ? 'props_left' : 'props';
-    pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, [propsKey]: { ...(b[propsKey] || {}), ...updates } } : b) }));
-  };
-  const updateBlockStyle = (blockId, updates) => {
-    const block = config.blocks.find(b => b.id === blockId);
-    const isLeft = selectedColumn === 'left' && block?.style?.columns === 2;
-    const styleKey = isLeft ? 'style_left' : 'style';
-    pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, [styleKey]: { ...(b[styleKey] || b.style || {}), ...updates } } : b) }));
-  };
+  const updateBlockProps = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, props: { ...b.props, ...updates } } : b) }));
+  const updateBlockStyle = (blockId, updates) => pushHistory(prev => ({ ...prev, blocks: prev.blocks.map(b => b.id === blockId ? { ...b, style: { ...b.style, ...updates } } : b) }));
 
   const moveBlock = (from, to) => {
     const blocks = [...config.blocks];
@@ -115,61 +91,6 @@ export default function LandingPageEditor() {
   const deleteBlock = (blockId) => {
     pushHistory({ ...config, blocks: config.blocks.filter(b => b.id !== blockId) });
     if (selectedBlockId === blockId) setSelectedBlockId(null);
-  };
-
-  const changeBlockType = (blockId, newType) => {
-    const bt = BLOCK_TYPES.find(b => b.type === newType);
-    if (!bt) return;
-    const idx = config.blocks.findIndex(b => b.id === blockId);
-    const block = config.blocks[idx];
-    const isLeft = selectedColumn === 'left' && block.style?.columns === 2;
-    let updated;
-    if (isLeft) {
-      updated = {
-        ...block,
-        type_left: newType,
-        props_left: JSON.parse(JSON.stringify(bt.defaultProps)),
-        style_left: { ...bt.defaultStyle },
-      };
-    } else {
-      updated = {
-        ...block,
-        type: newType,
-        props: JSON.parse(JSON.stringify(bt.defaultProps)),
-        style: { ...bt.defaultStyle, columns: block.style?.columns, column_ratio: block.style?.column_ratio },
-        style_left: block.style_left ? { ...bt.defaultStyle } : undefined,
-      };
-      if (!block.style_left) delete updated.style_left;
-    }
-    const blocks = [...config.blocks];
-    blocks[idx] = updated;
-    pushHistory({ ...config, blocks });
-    toast.success(`המקטע הומר ל${bt.label}`);
-  };
-
-  const canToggleColumns = () => true;
-
-  const toggleColumns = (blockId) => {
-    const idx = config.blocks.findIndex(b => b.id === blockId);
-    const block = config.blocks[idx];
-    const currentCols = block.style.columns || 1;
-    const newCols = currentCols === 1 ? 2 : 1;
-    const updated = { ...block, style: { ...block.style, columns: newCols } };
-    if (newCols === 2) {
-      const spacerBt = BLOCK_TYPES.find(b => b.type === 'spacer');
-      updated.type_left = 'spacer';
-      updated.props_left = spacerBt ? JSON.parse(JSON.stringify(spacerBt.defaultProps)) : {};
-      updated.style_left = { ...block.style };
-    } else {
-      delete updated.type_left;
-      delete updated.props_left;
-      delete updated.style_left;
-    }
-    const blocks = [...config.blocks];
-    blocks[idx] = updated;
-    pushHistory({ ...config, blocks });
-    setSelectedColumn('right');
-    toast.success(newCols === 2 ? 'המקטע חולק לשתי עמודות' : 'חזר לעמודה אחת');
   };
 
   const addBlock = (type) => {
@@ -276,13 +197,11 @@ export default function LandingPageEditor() {
                                 index={index}
                                 total={config.blocks.length}
                                 isSelected={selectedBlockId === block.id}
-                                onSelect={() => handleSelectBlock(block.id)}
+                                onSelect={() => setSelectedBlockId(block.id)}
                                 onDuplicate={() => duplicateBlock(block.id)}
                                 onDelete={() => deleteBlock(block.id)}
                                 onMoveUp={() => moveBlock(index, index - 1)}
                                 onMoveDown={() => moveBlock(index, index + 1)}
-                                onSplit={() => toggleColumns(block.id)}
-                                canSplit={canToggleColumns(block)}
                                 dragHandleProps={dragProvided.dragHandleProps}
                               >
                                 <LandingPageRenderer
@@ -290,9 +209,6 @@ export default function LandingPageEditor() {
                                   business={business}
                                   isEditing={true}
                                   onUpdateBlock={updateBlockProps}
-                                  selectedBlockId={selectedBlockId}
-                                  selectedColumn={selectedColumn}
-                                  onSelectBlock={handleSelectBlock}
                                 />
                               </BlockEditorWrapper>
                             )}
@@ -344,20 +260,12 @@ export default function LandingPageEditor() {
       {/* Settings Panel */}
       {!previewMode && selectedBlock && (
         <BlockSettingsPanel
-          block={{
-            ...selectedBlock,
-            type: selectedColumn === 'left' ? (selectedBlock.type_left || 'spacer') : selectedBlock.type,
-            props: selectedColumn === 'left' ? (selectedBlock.props_left || {}) : selectedBlock.props,
-            style: selectedColumn === 'left' ? (selectedBlock.style_left || selectedBlock.style) : selectedBlock.style,
-          }}
+          block={selectedBlock}
           onUpdateStyle={(updates) => updateBlockStyle(selectedBlock.id, updates)}
           onUpdateProps={(updates) => updateBlockProps(selectedBlock.id, updates)}
-          onChangeType={(newType) => changeBlockType(selectedBlock.id, newType)}
           onClose={() => setSelectedBlockId(null)}
           onSave={handleSave}
           isSaving={isSaving}
-          selectedColumn={selectedColumn}
-          onSelectColumn={setSelectedColumn}
         />
       )}
     </div>
