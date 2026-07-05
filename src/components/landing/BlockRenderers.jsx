@@ -5,6 +5,7 @@ import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
+import { ICON_MAP } from './IconPickerModal';
 
 const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
@@ -270,6 +271,36 @@ function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
   );
 }
 
+function IconBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const size = parseInt(s.icon_size) || 48;
+
+  let content = null;
+  if (p.mode === 'stock_image' && p.image_url) {
+    content = (
+      <img
+        src={p.image_url}
+        alt={p.image_desc || 'תמונה'}
+        className="rounded-2xl shadow-sm"
+        style={{ width: 'auto', height: size * 4, maxWidth: '100%', objectFit: 'contain' }}
+      />
+    );
+  } else if (p.mode === 'emoji' && p.emoji) {
+    content = <span style={{ fontSize: `${size}px`, lineHeight: 1, display: 'inline-block' }}>{p.emoji}</span>;
+  } else {
+    const Cmp = ICON_MAP[p.icon_name] || Star;
+    content = <Cmp style={{ width: size, height: size, color: s.icon_color || '#0d9488' }} strokeWidth={2} />;
+  }
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }}>
+      <div className="max-w-3xl mx-auto flex items-center justify-center">
+        {content}
+      </div>
+    </div>
+  );
+}
+
 function SpacerBlockView({ block }) {
   const { style: s } = block;
   return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }} />;
@@ -284,6 +315,7 @@ const BLOCK_VIEWS = {
   cta: CtaBlockView,
   contact: ContactBlockView,
   recommendations: RecommendationsBlockView,
+  icon: IconBlockView,
   spacer: SpacerBlockView,
 };
 

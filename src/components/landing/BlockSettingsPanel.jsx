@@ -1,12 +1,27 @@
-import React from 'react';
-import { X, Save, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Save, Loader2, Smile } from 'lucide-react';
 import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS } from '@/lib/landingBlocks';
+import IconPickerModal from './IconPickerModal';
+import { ICON_MAP } from './IconPickerModal';
 
 export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
+  const [showIconPicker, setShowIconPicker] = useState(false);
   if (!block) return null;
   const { props: p, style: s, type } = block;
   const bt = BLOCK_TYPES.find(b => b.type === type);
   const has = (key) => s[key] !== undefined;
+
+  const handleIconSelect = ({ mode, icon_name, emoji, image_url, image_desc }) => {
+    const updates = { mode };
+    if (icon_name) updates.icon_name = icon_name;
+    if (emoji) updates.emoji = emoji;
+    if (image_url) { updates.image_url = image_url; updates.image_desc = image_desc || ''; }
+    onUpdateProps(updates);
+    setShowIconPicker(false);
+  };
+
+  const currentMode = p.mode || 'icon';
+  const currentValue = currentMode === 'icon' ? p.icon_name : currentMode === 'emoji' ? p.emoji : p.image_url;
 
   return (
     <div className="fixed left-0 top-28 md:top-32 h-[calc(100%-7rem)] md:h-[calc(100%-8rem)] w-80 bg-white shadow-2xl z-30 overflow-y-auto border-r border-slate-200" dir="rtl" onClick={(e) => e.stopPropagation()}>
@@ -67,12 +82,43 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           </Section>
         )}
         {type === 'image' && <ToggleRow label="פינות מעוגלות" value={!!p.rounded} onChange={(v) => onUpdateProps({ rounded: v })} />}
+        {type === 'icon' && (
+          <>
+            <Section title="בחירת אלמנט">
+              <button
+                onClick={() => setShowIconPicker(true)}
+                className="w-full flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-teal-400 hover:bg-teal-50 rounded-lg py-3 text-sm font-medium text-slate-600 hover:text-teal-600 transition-colors"
+              >
+                <Smile className="w-4 h-4" /> בחר / החלף אייקון, אמוג'י או תמונה
+              </button>
+              <div className="mt-3 flex items-center justify-center p-3 bg-slate-50 rounded-lg">
+                <IconPreview mode={currentMode} icon_name={p.icon_name} emoji={p.emoji} image_url={p.image_url} color={s.icon_color} size={parseInt(s.icon_size) || 48} />
+              </div>
+            </Section>
+            {currentMode === 'icon' && (
+              <Section title="צבע אייקון">
+                <ColorRow label="צבע" value={s.icon_color || '#0d9488'} onChange={(v) => onUpdateStyle({ icon_color: v })} />
+              </Section>
+            )}
+            <Section title="גודל">
+              <RangeRow label="גודל (px)" value={parseInt(s.icon_size) || 48} min={16} max={200} step={2} onChange={(v) => onUpdateStyle({ icon_size: String(v) })} />
+            </Section>
+          </>
+        )}
         {type === 'recommendations' && (
           <Section title="תצוגת המלצות">
             <ToggleRow label="הצג דירוג כוכבים" value={!!p.show_rating} onChange={(v) => onUpdateProps({ show_rating: v })} />
             <ToggleRow label="הצג שם" value={!!p.show_name} onChange={(v) => onUpdateProps({ show_name: v })} />
             <SelectRow label="מספר המלצות" value={String(p.max_display)} options={[['3','3'],['6','6'],['9','9'],['12','12']]} onChange={(v) => onUpdateProps({ max_display: parseInt(v) })} />
           </Section>
+        )}
+        {showIconPicker && type === 'icon' && (
+          <IconPickerModal
+            currentMode={currentMode}
+            currentValue={currentValue}
+            onSelect={handleIconSelect}
+            onClose={() => setShowIconPicker(false)}
+          />
         )}
       </div>
     </div>
@@ -126,4 +172,25 @@ function FontFamilyRow({ value, onChange }) {
       </select>
     </div>
   );
+}
+function RangeRow({ label, value, min, max, step, onChange }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-slate-600">{label}</span>
+        <span className="text-xs text-slate-400 font-mono">{value}px</span>
+      </div>
+      <input type="range" value={value} min={min} max={max} step={step} onChange={(e) => onChange(parseInt(e.target.value))} className="w-full accent-teal-600" />
+    </div>
+  );
+}
+function IconPreview({ mode, icon_name, emoji, image_url, color, size }) {
+  if (mode === 'stock_image' && image_url) {
+    return <img src={image_url} alt="תצוגה" className="rounded-lg" style={{ height: size * 2, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} />;
+  }
+  if (mode === 'emoji' && emoji) {
+    return <span style={{ fontSize: `${size * 1.5}px`, lineHeight: 1 }}>{emoji}</span>;
+  }
+  const Cmp = ICON_MAP[icon_name] || ICON_MAP.Star;
+  return <Cmp style={{ width: size * 1.5, height: size * 1.5, color: color || '#0d9488' }} />;
 }

@@ -232,6 +232,28 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: 'icon',
+    label: 'אייקון / אמוג\'י / תמונה',
+    icon: 'Smile',
+    defaultProps: {
+      mode: 'icon',
+      icon_name: 'Star',
+      emoji: '⭐',
+      image_url: '',
+    },
+    defaultStyle: {
+      bg_color: '#ffffff',
+      icon_color: '#0d9488',
+      icon_size: '48',
+      padding: 'medium',
+      align: 'center',
+      height: 'auto',
+      animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
+    },
+  },
+  {
     type: 'spacer',
     label: 'מפריד',
     icon: 'Minus',
