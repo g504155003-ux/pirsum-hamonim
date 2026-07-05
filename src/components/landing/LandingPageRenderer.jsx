@@ -2,7 +2,7 @@ import React from 'react';
 import BlockRenderer from './BlockRenderers';
 import FontLoader from './FontLoader';
 
-export default function LandingPageRenderer({ config, business, isEditing = false, onUpdateBlock = null, selectedBlockId = null, selectedColumn = null, onSelectColumn = null }) {
+export default function LandingPageRenderer({ config, business, isEditing = false, onUpdateBlock = null, selectedBlockId = null, selectedColumn = null, onSelectBlock = null }) {
   if (!config?.blocks?.length) {
     return (
       <div className="py-20 text-center text-slate-400">
@@ -24,7 +24,7 @@ export default function LandingPageRenderer({ config, business, isEditing = fals
           onUpdate={isEditing && onUpdateBlock ? (updates) => onUpdateBlock(block.id, updates) : undefined}
           selectedBlockId={selectedBlockId}
           selectedColumn={selectedColumn}
-          onSelectColumn={onSelectColumn}
+          onSelectBlock={onSelectBlock}
         />
       ))}
     </div>

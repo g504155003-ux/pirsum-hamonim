@@ -35,12 +35,10 @@ export default function LandingPageEditor() {
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
   const [selectedColumn, setSelectedColumn] = useState('right');
 
-  // Only reset column selection when switching to a different block
-  const handleSelectBlock = useCallback((blockId) => {
-    setSelectedBlockId(prev => {
-      if (prev !== blockId) setSelectedColumn('right');
-      return blockId;
-    });
+  // Selects a block and optionally a column within it (defaults to 'right')
+  const handleSelectBlock = useCallback((blockId, column = 'right') => {
+    setSelectedBlockId(blockId);
+    setSelectedColumn(column);
   }, []);
 
   useEffect(() => {
@@ -285,7 +283,7 @@ export default function LandingPageEditor() {
                                   onUpdateBlock={updateBlockProps}
                                   selectedBlockId={selectedBlockId}
                                   selectedColumn={selectedColumn}
-                                  onSelectColumn={setSelectedColumn}
+                                  onSelectBlock={handleSelectBlock}
                                 />
                               </BlockEditorWrapper>
                             )}

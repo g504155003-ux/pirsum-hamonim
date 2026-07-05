@@ -18,7 +18,7 @@ const parseRatio = (r) => {
   if (parts.length !== 2 || !parts[0] || !parts[1]) return [1, 1];
   return parts;
 };
-const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onSelectColumn, selectedBlockId, ...rest }) => {
+const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, selectedBlockId, onSelectBlock, ...rest }) => {
   const cols = block.style?.columns === 2 ? 2 : 1;
   if (cols !== 2) return <View {...rest} block={block} isEditing={isEditing} onUpdate={onUpdate} />;
   const [right, left] = parseRatio(block.style?.column_ratio);
@@ -40,7 +40,7 @@ const withColumns = (View) => ({ block, isEditing, onUpdate, selectedColumn, onS
     return (
       <div
         className={isEditing ? `relative z-0 rounded-lg transition-all min-h-[60px] ${isSelected ? 'ring-2 ring-teal-500 ring-offset-1' : 'ring-1 ring-transparent hover:ring-2 hover:ring-teal-300'}` : ''}
-        onClick={isEditing ? () => onSelectColumn?.(column) : undefined}
+        onClick={isEditing ? (e) => { e.stopPropagation(); onSelectBlock?.(block.id, column); } : undefined}
       >
         <ColView {...rest} block={colBlock} isEditing={isEditing} onUpdate={onUpdate} />
       </div>
@@ -362,13 +362,13 @@ const BLOCK_VIEWS = {
   spacer: withColumns(SpacerBlockView),
 };
 
-export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedBlockId, blockId, selectedColumn, onSelectColumn }) {
+export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedBlockId, blockId, selectedColumn, onSelectBlock }) {
   const View = BLOCK_VIEWS[block.type];
   if (!View) return null;
   const isThisSelected = isEditing && selectedBlockId && selectedBlockId === blockId;
   return (
     <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
-      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} selectedBlockId={selectedBlockId} onSelectColumn={onSelectColumn} />
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} selectedBlockId={selectedBlockId} onSelectBlock={onSelectBlock} />
     </AnimatedBlockWrapper>
   );
 }
