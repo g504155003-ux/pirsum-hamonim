@@ -279,6 +279,7 @@ export default function LandingPageEditor() {
                                   business={business}
                                   isEditing={true}
                                   onUpdateBlock={updateBlockProps}
+                                  selectedBlockId={selectedBlockId}
                                   selectedColumn={selectedColumn}
                                   onSelectColumn={setSelectedColumn}
                                 />

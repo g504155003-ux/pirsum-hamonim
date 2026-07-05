@@ -18,9 +18,11 @@ export default function LandingPageRenderer({ config, business, isEditing = fals
         <BlockRenderer
           key={block.id}
           block={block}
+          blockId={block.id}
           business={business}
           isEditing={isEditing}
           onUpdate={isEditing && onUpdateBlock ? (updates) => onUpdateBlock(block.id, updates) : undefined}
+          selectedBlockId={selectedBlockId}
           selectedColumn={selectedColumn}
           onSelectColumn={onSelectColumn}
         />

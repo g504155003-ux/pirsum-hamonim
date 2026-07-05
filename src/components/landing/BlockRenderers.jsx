@@ -361,12 +361,13 @@ const BLOCK_VIEWS = {
   spacer: withColumns(SpacerBlockView),
 };
 
-export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedColumn, onSelectColumn }) {
+export default function BlockRenderer({ block, business, isEditing, onUpdate, selectedBlockId, blockId, selectedColumn, onSelectColumn }) {
   const View = BLOCK_VIEWS[block.type];
   if (!View) return null;
+  const isThisSelected = isEditing && selectedBlockId && selectedBlockId === blockId;
   return (
     <AnimatedBlockWrapper animation={block.style?.animation} isEditing={isEditing}>
-      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={selectedColumn} onSelectColumn={onSelectColumn} />
+      <View block={block} business={business} isEditing={isEditing} onUpdate={onUpdate} selectedColumn={isThisSelected ? selectedColumn : null} onSelectColumn={onSelectColumn} />
     </AnimatedBlockWrapper>
   );
 }
