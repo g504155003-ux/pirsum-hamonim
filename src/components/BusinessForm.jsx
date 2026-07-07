@@ -822,9 +822,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
-                                            <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 hidden" onClick={() => handleAiGenerate('description')} disabled={isAiGenerating['description']}>
-                                                {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}AI נסח עבורי עם
-                                            </Button>
+                                            
+
+                        
                                             <Label htmlFor="description" className="text-base md:text-2xl font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
                                         <Textarea id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
