@@ -10,19 +10,19 @@ import { Loader2, Plus, Trash2, Upload, ArrowUp, ArrowDown, Search, CheckCircle,
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger } from
+"@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  DialogFooter } from
+"@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import ReactQuill from 'react-quill';
@@ -36,641 +36,641 @@ import { createPageUrl } from '@/utils';
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
 export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin, isWizardDraft }) {
-    // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
-    const effectiveBusiness = React.useMemo(() => {
-        if (!business) return null;
-        if (business.has_pending_changes && business.pending_changes) {
-            try {
-                const pending = typeof business.pending_changes === 'string' 
-                    ? JSON.parse(business.pending_changes) 
-                    : business.pending_changes;
-                return { ...business, ...pending };
-            } catch (e) {
-                return business;
-            }
-        }
+  // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
+  const effectiveBusiness = React.useMemo(() => {
+    if (!business) return null;
+    if (business.has_pending_changes && business.pending_changes) {
+      try {
+        const pending = typeof business.pending_changes === 'string' ?
+        JSON.parse(business.pending_changes) :
+        business.pending_changes;
+        return { ...business, ...pending };
+      } catch (e) {
         return business;
-    }, [business]);
+      }
+    }
+    return business;
+  }, [business]);
 
-    // Load draft from localStorage if exists (only for brand new businesses with no id)
-    const loadDraft = () => {
-        if (business) return null;
-        if (isAdmin) return null;
-        const saved = localStorage.getItem('businessFormDraft');
-        return saved ? JSON.parse(saved) : null;
-    };
+  // Load draft from localStorage if exists (only for brand new businesses with no id)
+  const loadDraft = () => {
+    if (business) return null;
+    if (isAdmin) return null;
+    const saved = localStorage.getItem('businessFormDraft');
+    return saved ? JSON.parse(saved) : null;
+  };
 
-    const draft = loadDraft();
-    const sourceData = draft || effectiveBusiness;
+  const draft = loadDraft();
+  const sourceData = draft || effectiveBusiness;
 
-    const [formData, setFormData] = useState({
-        name: sourceData?.name || '',
-        description: sourceData?.description || '',
-        detailed_description: sourceData?.detailed_description || '',
-        locations: sourceData?.locations || [],
-        addresses: sourceData?.addresses || [],
-        categories: sourceData?.categories || [],
-        main_category: sourceData?.main_category || (sourceData?.categories?.[0] || ''),
-        sub_category: sourceData?.sub_category || '',
-        image_urls: sourceData?.image_urls || [],
-        hidden_image_urls: sourceData?.hidden_image_urls || [],
-        temporary_image_url: sourceData?.temporary_image_url || null,
-        temporary_image_hidden: sourceData?.temporary_image_hidden || false,
-        temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date 
-            ? Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) 
-            : 7,
-        pdf_files: sourceData?.pdf_files || [],
-        website_url: sourceData?.website_url || '',
-        phone_numbers: (() => {
-            const phones = sourceData?.phone_numbers || [{ number: '', has_whatsapp: false }];
-            return phones.map(p => 
-                typeof p === 'string' ? { number: p, has_whatsapp: false } : p
-            );
-        })(),
-        accept_contact_from_website: sourceData?.accept_contact_from_website ?? true,
-        referral_source: sourceData?.referral_source || ''
-    });
-    const [availableCategories, setAvailableCategories] = useState([]);
-    const [superCategories, setSuperCategories] = useState([]);
-    // יאותחל ל-ID הנכון אחרי טעינת superCategories (ראה useEffect למטה)
-    const [selectedSuperCategory, setSelectedSuperCategory] = useState(null);
-    const [newCategoryName, setNewCategoryName] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [isUploading, setIsUploading] = useState(false);
-    const [isTempImageUploading, setIsTempImageUploading] = useState(false);
-    const [error, setError] = useState('');
-    const [successMessage, setSuccessMessage] = useState('');
-    const [categorySearch, setCategorySearch] = useState('');
-    const [lastSaved, setLastSaved] = useState(null);
-    const [activeTab, setActiveTab] = useState("general");
-    
-    const [showPendingApprovalDialog, setShowPendingApprovalDialog] = useState(false);
-    const [savedBusinessData, setSavedBusinessData] = useState(null);
+  const [formData, setFormData] = useState({
+    name: sourceData?.name || '',
+    description: sourceData?.description || '',
+    detailed_description: sourceData?.detailed_description || '',
+    locations: sourceData?.locations || [],
+    addresses: sourceData?.addresses || [],
+    categories: sourceData?.categories || [],
+    main_category: sourceData?.main_category || sourceData?.categories?.[0] || '',
+    sub_category: sourceData?.sub_category || '',
+    image_urls: sourceData?.image_urls || [],
+    hidden_image_urls: sourceData?.hidden_image_urls || [],
+    temporary_image_url: sourceData?.temporary_image_url || null,
+    temporary_image_hidden: sourceData?.temporary_image_hidden || false,
+    temporary_image_expiry_days: sourceData?.temporary_image_url && sourceData?.temporary_image_expiry_date ?
+    Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) :
+    7,
+    pdf_files: sourceData?.pdf_files || [],
+    website_url: sourceData?.website_url || '',
+    phone_numbers: (() => {
+      const phones = sourceData?.phone_numbers || [{ number: '', has_whatsapp: false }];
+      return phones.map((p) =>
+      typeof p === 'string' ? { number: p, has_whatsapp: false } : p
+      );
+    })(),
+    accept_contact_from_website: sourceData?.accept_contact_from_website ?? true,
+    referral_source: sourceData?.referral_source || ''
+  });
+  const [availableCategories, setAvailableCategories] = useState([]);
+  const [superCategories, setSuperCategories] = useState([]);
+  // יאותחל ל-ID הנכון אחרי טעינת superCategories (ראה useEffect למטה)
+  const [selectedSuperCategory, setSelectedSuperCategory] = useState(null);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isTempImageUploading, setIsTempImageUploading] = useState(false);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [categorySearch, setCategorySearch] = useState('');
+  const [lastSaved, setLastSaved] = useState(null);
+  const [activeTab, setActiveTab] = useState("general");
 
-    const [showHelpRequest, setShowHelpRequest] = useState(false);
-    const [helpRequest, setHelpRequest] = useState({ name: '', email: '', phone: '', timeSlot: '', reason: '' });
-    const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
-    const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
-    const [draftNotificationSent, setDraftNotificationSent] = useState(false);
-    const [isAiGenerating, setIsAiGenerating] = useState({});
-    const [aiMessages, setAiMessages] = useState({});
-    const [isGeneratingTags, setIsGeneratingTags] = useState(false);
-    const [tagsMessage, setTagsMessage] = useState(null);
-    const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
-    const [privacyConsent, setPrivacyConsent] = useState(false);
-    const [draftBusinessId, setDraftBusinessId] = useState(null);
-    const [lightboxUrl, setLightboxUrl] = useState(null);
-    const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
+  const [showPendingApprovalDialog, setShowPendingApprovalDialog] = useState(false);
+  const [savedBusinessData, setSavedBusinessData] = useState(null);
 
-    const handleDownload = (url, filename) => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename || 'download';
-        a.target = '_blank';
-        a.click();
-    };
+  const [showHelpRequest, setShowHelpRequest] = useState(false);
+  const [helpRequest, setHelpRequest] = useState({ name: '', email: '', phone: '', timeSlot: '', reason: '' });
+  const [isSubmittingHelp, setIsSubmittingHelp] = useState(false);
+  const [helpSubmitSuccess, setHelpSubmitSuccess] = useState(false);
+  const [draftNotificationSent, setDraftNotificationSent] = useState(false);
+  const [isAiGenerating, setIsAiGenerating] = useState({});
+  const [aiMessages, setAiMessages] = useState({});
+  const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+  const [tagsMessage, setTagsMessage] = useState(null);
+  const [isGeneratingLogo, setIsGeneratingLogo] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [draftBusinessId, setDraftBusinessId] = useState(null);
+  const [lightboxUrl, setLightboxUrl] = useState(null);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
 
-    const [dragOverTemp, setDragOverTemp] = useState(false);
+  const handleDownload = (url, filename) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || 'download';
+    a.target = '_blank';
+    a.click();
+  };
 
-    const handlePdfDragToTemp = (e, pdfUrl) => {
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', pdfUrl);
-        e.dataTransfer.setData('pdfUrl', pdfUrl);
-    };
+  const [dragOverTemp, setDragOverTemp] = useState(false);
 
-    const handleTempDropFromPdf = async (e) => {
-        e.preventDefault();
-        setDragOverTemp(false);
-        const pdfUrl = e.dataTransfer.getData('pdfUrl');
-        if (pdfUrl) {
-            handleChange('temporary_image_url', pdfUrl);
-            handleChange('temporary_image_expiry_days', 7);
+  const handlePdfDragToTemp = (e, pdfUrl) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', pdfUrl);
+    e.dataTransfer.setData('pdfUrl', pdfUrl);
+  };
+
+  const handleTempDropFromPdf = async (e) => {
+    e.preventDefault();
+    setDragOverTemp(false);
+    const pdfUrl = e.dataTransfer.getData('pdfUrl');
+    if (pdfUrl) {
+      handleChange('temporary_image_url', pdfUrl);
+      handleChange('temporary_image_expiry_days', 7);
+    }
+  };
+
+  const [dragOverPdf, setDragOverPdf] = useState(false);
+  const [dragOverImages, setDragOverImages] = useState(false);
+
+  const handleTempDragToPdf = (e) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('tempUrl', formData.temporary_image_url || '');
+    e.dataTransfer.setData('text/plain', formData.temporary_image_url || '');
+  };
+
+  const handlePdfDropFromTemp = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverPdf(false);
+    const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
+    if (tempUrl && (formData.pdf_files || []).length < 3) {
+      const newPdfs = [...(formData.pdf_files || []), { url: tempUrl, name: '', original_filename: 'קובץ מהמבצע הזמני' }];
+      handleChange('pdf_files', newPdfs);
+      handleChange('temporary_image_url', null);
+    }
+  };
+
+  const handleImagesDropFromTemp = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverImages(false);
+    const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
+    if (tempUrl && !tempUrl.toLowerCase().includes('.pdf')) {
+      handleChange('image_urls', [...(formData.image_urls || []), tempUrl]);
+      handleChange('temporary_image_url', null);
+    }
+  };
+
+  const handleGenerateLogo = async () => {
+    if (!formData.name) {setError('נא להזין שם עסק לפני יצירת לוגו');return;}
+    setIsGeneratingLogo(true);
+    try {
+      const res = await base44.functions.invoke('generateBusinessLogo', { name: formData.name, description: formData.description });
+      if (res.data?.url) {
+        handleChange('image_urls', [res.data.url, ...formData.image_urls]);
+        setSuccessMessage('לוגו נוצר והוסף בהצלחה!');
+      } else throw new Error("No URL returned");
+    } catch (err) {
+      setError('שגיאה ביצירת לוגו');
+    } finally {
+      setIsGeneratingLogo(false);
+    }
+  };
+
+  const handleAiGenerate = async (field) => {
+    setAiMessages((prev) => ({ ...prev, [field]: null }));
+    if (!formData.name) {
+      setAiMessages((prev) => ({ ...prev, [field]: { type: 'error', text: 'נא להזין שם עסק לפני השימוש ב-AI' } }));
+      return;
+    }
+    const baseInput = field === 'description' ? formData.description : formData.detailed_description;
+    setIsAiGenerating((prev) => ({ ...prev, [field]: true }));
+    try {
+      const res = await base44.functions.invoke('generateBusinessContent', { name: formData.name, base_description: baseInput, type: field === 'description' ? 'short' : 'detailed' });
+      if (res.data?.content) {
+        let content = res.data.content;
+        if (content.startsWith('"') && content.endsWith('"')) content = content.slice(1, -1);
+        handleChange(field, content);
+        setAiMessages((prev) => ({ ...prev, [field]: { type: 'success', text: 'התוכן נוצר בהצלחה ע"י AI!' } }));
+      }
+    } catch (err) {
+      setAiMessages((prev) => ({ ...prev, [field]: { type: 'error', text: 'שגיאה ביצירת תוכן AI' } }));
+    } finally {
+      setIsAiGenerating((prev) => ({ ...prev, [field]: false }));
+    }
+  };
+
+  const handleGenerateTags = async () => {
+    if (!formData.name?.trim() || !formData.description?.trim() || !formData.detailed_description?.trim()) {
+      setTagsMessage({ type: 'error', text: 'כדי ליצור תגיות עם AI, יש למלא קודם את שם העסק, התיאור הקצר והתיאור המפורט' });
+      return;
+    }
+    setTagsMessage(null);
+    setIsGeneratingTags(true);
+    try {
+      const res = await base44.functions.invoke('generateBusinessTags', {
+        name: formData.name,
+        description: formData.description,
+        detailed_description: formData.detailed_description,
+        existing_categories: availableCategories
+      });
+      if (res.data?.tags) {
+        const newTags = res.data.tags;
+        const currentCats = formData.categories || [];
+        const merged = [...currentCats];
+        for (const tag of newTags) {
+          if (!merged.includes(tag)) merged.push(tag);
         }
-    };
+        handleChange('categories', merged);
+        setAvailableCategories((prev) => {
+          const set = new Set(prev);
+          for (const tag of newTags) set.add(tag);
+          return Array.from(set).sort();
+        });
+        setTagsMessage({ type: 'success', text: `נוספו ${newTags.length} תגיות על ידי AI!` });
+      } else {
+        setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
+      }
+    } catch (err) {
+      setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
+    } finally {
+      setIsGeneratingTags(false);
+    }
+  };
 
-    const [dragOverPdf, setDragOverPdf] = useState(false);
-    const [dragOverImages, setDragOverImages] = useState(false);
+  const quillModules = {
+    toolbar: [
+    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+    [{ 'font': [] }],
+    [{ 'size': ['small', false, 'large', 'huge'] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ 'color': [] }, { 'background': [] }],
+    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+    [{ 'align': [] }],
+    ['link'],
+    ['clean']]
 
-    const handleTempDragToPdf = (e) => {
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('tempUrl', formData.temporary_image_url || '');
-        e.dataTransfer.setData('text/plain', formData.temporary_image_url || '');
-    };
+  };
 
-    const handlePdfDropFromTemp = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDragOverPdf(false);
-        const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
-        if (tempUrl && (formData.pdf_files || []).length < 3) {
-            const newPdfs = [...(formData.pdf_files || []), { url: tempUrl, name: '', original_filename: 'קובץ מהמבצע הזמני' }];
-            handleChange('pdf_files', newPdfs);
-            handleChange('temporary_image_url', null);
+  const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'color', 'background', 'list', 'bullet', 'align', 'link'];
+
+  // Auto-save draft on every change (only for truly new businesses with no id)
+  useEffect(() => {
+    if (business) return;
+    if (isAdmin) return;
+    localStorage.setItem('businessFormDraft', JSON.stringify(formData));
+    setLastSaved(new Date());
+  }, [formData, business, isAdmin]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [cats, supers] = await Promise.all([
+        base44.entities.Category.list().catch(() => []),
+        base44.entities.SuperCategory.list('order', 100).catch(() => [])]
+        );
+        setAvailableCategories((cats || []).map((c) => c.name).filter(Boolean).sort());
+        setSuperCategories(supers || []);
+
+        // אם עסק קיים עם main_category — מצא ואתחל את הסופר-קטגוריה המתאימה
+        if (effectiveBusiness?.main_category && supers?.length > 0) {
+          const matchingSc = supers.find((sc) =>
+          sc.sub_categories?.some((sub) => sub.name === effectiveBusiness.main_category) ||
+          sc.name === effectiveBusiness.main_category
+          );
+          if (matchingSc) setSelectedSuperCategory(matchingSc.id);
         }
-    };
-
-    const handleImagesDropFromTemp = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDragOverImages(false);
-        const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
-        if (tempUrl && !tempUrl.toLowerCase().includes('.pdf')) {
-            handleChange('image_urls', [...(formData.image_urls || []), tempUrl]);
-            handleChange('temporary_image_url', null);
-        }
-    };
-
-    const handleGenerateLogo = async () => {
-        if (!formData.name) { setError('נא להזין שם עסק לפני יצירת לוגו'); return; }
-        setIsGeneratingLogo(true);
         try {
-            const res = await base44.functions.invoke('generateBusinessLogo', { name: formData.name, description: formData.description });
-            if (res.data?.url) {
-                handleChange('image_urls', [res.data.url, ...formData.image_urls]);
-                setSuccessMessage('לוגו נוצר והוסף בהצלחה!');
-            } else throw new Error("No URL returned");
-        } catch (err) {
-            setError('שגיאה ביצירת לוגו');
-        } finally {
-            setIsGeneratingLogo(false);
-        }
+          const user = await base44.auth.me();
+          if (user) setHelpRequest((prev) => ({ ...prev, name: user.full_name || '', email: user.email || '' }));
+        } catch (err) {}
+      } catch (err) {
+        setError("שגיאה בטעינת נתונים.");
+      }
     };
+    fetchData();
+  }, []);
 
-    const handleAiGenerate = async (field) => {
-        setAiMessages(prev => ({ ...prev, [field]: null }));
-        if (!formData.name) {
-            setAiMessages(prev => ({ ...prev, [field]: { type: 'error', text: 'נא להזין שם עסק לפני השימוש ב-AI' } }));
-            return;
-        }
-        const baseInput = field === 'description' ? formData.description : formData.detailed_description;
-        setIsAiGenerating(prev => ({ ...prev, [field]: true }));
-        try {
-            const res = await base44.functions.invoke('generateBusinessContent', { name: formData.name, base_description: baseInput, type: field === 'description' ? 'short' : 'detailed' });
-            if (res.data?.content) {
-                let content = res.data.content;
-                if (content.startsWith('"') && content.endsWith('"')) content = content.slice(1, -1);
-                handleChange(field, content);
-                setAiMessages(prev => ({ ...prev, [field]: { type: 'success', text: 'התוכן נוצר בהצלחה ע"י AI!' } }));
-            }
-        } catch (err) {
-            setAiMessages(prev => ({ ...prev, [field]: { type: 'error', text: 'שגיאה ביצירת תוכן AI' } }));
-        } finally {
-            setIsAiGenerating(prev => ({ ...prev, [field]: false }));
-        }
-    };
-
-    const handleGenerateTags = async () => {
-        if (!formData.name?.trim() || !formData.description?.trim() || !formData.detailed_description?.trim()) {
-            setTagsMessage({ type: 'error', text: 'כדי ליצור תגיות עם AI, יש למלא קודם את שם העסק, התיאור הקצר והתיאור המפורט' });
-            return;
-        }
-        setTagsMessage(null);
-        setIsGeneratingTags(true);
-        try {
-            const res = await base44.functions.invoke('generateBusinessTags', {
-                name: formData.name,
-                description: formData.description,
-                detailed_description: formData.detailed_description,
-                existing_categories: availableCategories
-            });
-            if (res.data?.tags) {
-                const newTags = res.data.tags;
-                const currentCats = formData.categories || [];
-                const merged = [...currentCats];
-                for (const tag of newTags) {
-                    if (!merged.includes(tag)) merged.push(tag);
-                }
-                handleChange('categories', merged);
-                setAvailableCategories(prev => {
-                    const set = new Set(prev);
-                    for (const tag of newTags) set.add(tag);
-                    return Array.from(set).sort();
-                });
-                setTagsMessage({ type: 'success', text: `נוספו ${newTags.length} תגיות על ידי AI!` });
-            } else {
-                setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
-            }
-        } catch (err) {
-            setTagsMessage({ type: 'error', text: 'שגיאה ביצירת תגיות AI' });
-        } finally {
-            setIsGeneratingTags(false);
-        }
-    };
-
-    const quillModules = {
-        toolbar: [
-            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
-            [{ 'font': [] }],
-            [{ 'size': ['small', false, 'large', 'huge'] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            [{ 'color': [] }, { 'background': [] }],
-            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-            [{ 'align': [] }],
-            ['link'],
-            ['clean']
-        ]
-    };
-
-    const quillFormats = ['header', 'font', 'size', 'bold', 'italic', 'underline', 'strike', 'color', 'background', 'list', 'bullet', 'align', 'link'];
-
-    // Auto-save draft on every change (only for truly new businesses with no id)
-    useEffect(() => {
-        if (business) return;
-        if (isAdmin) return;
-        localStorage.setItem('businessFormDraft', JSON.stringify(formData));
-        setLastSaved(new Date());
-    }, [formData, business, isAdmin]);
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [cats, supers] = await Promise.all([
-                    base44.entities.Category.list().catch(() => []),
-                    base44.entities.SuperCategory.list('order', 100).catch(() => []),
-                ]);
-                setAvailableCategories((cats || []).map(c => c.name).filter(Boolean).sort());
-                setSuperCategories(supers || []);
-
-                // אם עסק קיים עם main_category — מצא ואתחל את הסופר-קטגוריה המתאימה
-                if (effectiveBusiness?.main_category && supers?.length > 0) {
-                    const matchingSc = supers.find(sc =>
-                        sc.sub_categories?.some(sub => sub.name === effectiveBusiness.main_category) ||
-                        sc.name === effectiveBusiness.main_category
-                    );
-                    if (matchingSc) setSelectedSuperCategory(matchingSc.id);
-                }
-                try {
-                    const user = await base44.auth.me();
-                    if (user) setHelpRequest(prev => ({ ...prev, name: user.full_name || '', email: user.email || '' }));
-                } catch (err) {}
-            } catch (err) {
-                setError("שגיאה בטעינת נתונים.");
-            }
-        };
-        fetchData();
-    }, []);
-
-    // סנכרון categories מהעסק כשהוא נטען או כשמגיעים נתונים מלאים יותר
-    useEffect(() => {
-        if (business && effectiveBusiness) {
-            const newCategories = effectiveBusiness.categories || [];
-            if (JSON.stringify(newCategories) !== JSON.stringify(formData.categories)) {
-                setFormData(prev => ({
-                    ...prev,
-                    categories: newCategories,
-                    main_category: effectiveBusiness.main_category || (newCategories[0] || ''),
-                    sub_category: effectiveBusiness.sub_category || prev.sub_category || '',
-                }));
-            }
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [JSON.stringify(effectiveBusiness?.categories)]);
-
-    useEffect(() => {
-        if (business) {
-            const currentAddressesInFormData = formData.addresses;
-            if (business.addresses && business.addresses.length > 0) {
-                const needsConversion = business.addresses.some(addr => addr.street === undefined || addr.number === undefined);
-                if (needsConversion) {
-                    const convertedAddresses = business.addresses.map(addr => {
-                        if (addr.street !== undefined && addr.number !== undefined) return addr;
-                        let street = '', number = '';
-                        if (addr.address) {
-                            const parts = addr.address.trim().split(/\s+/);
-                            const lastPart = parts[parts.length - 1];
-                            const isNumberLike = /^\d+(\D*)$/.test(lastPart);
-                            if (isNumberLike && parts.length > 1) { street = parts.slice(0, -1).join(' '); number = lastPart; }
-                            else street = addr.address;
-                        }
-                        return { city: addr.city, street, number };
-                    });
-                    if (JSON.stringify(convertedAddresses) !== JSON.stringify(currentAddressesInFormData)) {
-                        setFormData(prev => ({ ...prev, addresses: convertedAddresses }));
-                    }
-                } else {
-                    if (JSON.stringify(business.addresses) !== JSON.stringify(currentAddressesInFormData)) {
-                        setFormData(prev => ({ ...prev, addresses: business.addresses }));
-                    }
-                }
-            } else if (business.addresses && business.addresses.length === 0) {
-                if (currentAddressesInFormData.length > 0) setFormData(prev => ({ ...prev, addresses: [] }));
-            }
-        } else {
-            if (formData.addresses.length > 0) setFormData(prev => ({ ...prev, addresses: [] }));
-        }
-    }, [business]);
-
-    const handleChange = (field, value) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-        setSuccessMessage('');
-        setError('');
-    };
-
-    const handleMultiSelectToggle = (field, value, isChecked) => {
-        let currentSelection = [...(formData[field] || [])];
-        if (isChecked) {
-            if (!currentSelection.includes(value)) {
-                currentSelection.push(value);
-                if (field === 'categories' && currentSelection.length === 1) handleChange('main_category', value);
-            }
-        } else {
-            currentSelection = currentSelection.filter(item => item !== value);
-            if (field === 'locations') {
-                const updatedAddresses = (formData.addresses || []).filter(addr => addr.city !== value);
-                handleChange('addresses', updatedAddresses);
-            }
-            if (field === 'categories' && formData.main_category === value) {
-                handleChange('main_category', currentSelection.length > 0 ? currentSelection[0] : '');
-            }
-        }
-        handleChange(field, currentSelection);
-    };
-
-    const handleAddNewItem = async (type, name, setName, getItems, setItems, onSelect) => {
-        const trimmedName = name.trim();
-        if (!trimmedName) { setError(`שם ${type} לא יכול להיות ריק`); return; }
-        const currentItems = getItems();
-        if (currentItems.includes(trimmedName)) { setError(`${type} זו כבר קיימת`); return; }
-        try {
-            await base44.entities.Category.create({ name: trimmedName });
-            setItems(prev => [...prev, trimmedName].sort());
-            onSelect(trimmedName, true);
-            setName('');
-            setError('');
-        } catch (err) {
-            setError(`שגיאה בהוספת ה${type} החדשה`);
-        }
-    };
-    
-    const handlePhoneChange = (index, field, value) => {
-        const newPhones = [...formData.phone_numbers];
-        newPhones[index] = { ...newPhones[index], [field]: value };
-        handleChange('phone_numbers', newPhones);
-    };
-
-    const addPhone = () => handleChange('phone_numbers', [...formData.phone_numbers, { number: '', has_whatsapp: false }]);
-    const removePhone = (index) => handleChange('phone_numbers', formData.phone_numbers.filter((_, i) => i !== index));
-
-    const addAddress = () => handleChange('addresses', [...(formData.addresses || []), { city: '', street: '', number: '' }]);
-    const removeAddress = (index) => handleChange('addresses', (formData.addresses || []).filter((_, i) => i !== index));
-    const handleAddressChange = (index, field, value) => {
-        const newAddresses = [...(formData.addresses || [])];
-        newAddresses[index] = { ...newAddresses[index], [field]: value };
-        handleChange('addresses', newAddresses);
-    };
-
-    const handleImageUpload = async (e) => {
-        const files = Array.from(e.target.files);
-        if (files.length === 0) return;
-        setIsUploading(true);
-        const uploadedUrls = [...formData.image_urls];
-        for (const file of files) {
-            try {
-                const result = await base44.integrations.Core.UploadFile({ file });
-                uploadedUrls.push(result.file_url);
-            } catch (err) {
-                setError("אחת מהעלאות התמונות נכשלה.");
-            }
-        }
-        handleChange('image_urls', uploadedUrls);
-        setIsUploading(false);
-        e.target.value = '';
-    };
-
-    const moveImageUp = (index) => {
-        if (index === 0) return;
-        const newUrls = [...formData.image_urls];
-        [newUrls[index], newUrls[index - 1]] = [newUrls[index - 1], newUrls[index]];
-        handleChange('image_urls', newUrls);
-    };
-
-    const moveImageDown = (index) => {
-        if (index === formData.image_urls.length - 1) return;
-        const newUrls = [...formData.image_urls];
-        [newUrls[index], newUrls[index + 1]] = [newUrls[index + 1], newUrls[index]];
-        handleChange('image_urls', newUrls);
-    };
-    
-    const handleRemoveImage = (indexToRemove) => {
-        const urlToRemove = formData.image_urls[indexToRemove];
-        handleChange('image_urls', formData.image_urls.filter((_, index) => index !== indexToRemove));
-        handleChange('hidden_image_urls', (formData.hidden_image_urls || []).filter(u => u !== urlToRemove));
-    };
-
-    const toggleImageVisibility = (url) => {
-        const hidden = formData.hidden_image_urls || [];
-        if (hidden.includes(url)) handleChange('hidden_image_urls', hidden.filter(u => u !== url));
-        else handleChange('hidden_image_urls', [...hidden, url]);
-    };
-
-    const handlePdfUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (!file.type.includes('pdf')) { setError('ניתן להעלות רק קבצי PDF'); return; }
-        if ((formData.pdf_files || []).length >= 3) { setError('ניתן להעלות עד 3 קבצי PDF'); return; }
-        setIsUploading(true);
-        try {
-            const result = await base44.integrations.Core.UploadFile({ file });
-            handleChange('pdf_files', [...(formData.pdf_files || []), { url: result.file_url, name: '', original_filename: file.name }]);
-        } catch (err) {
-            setError("העלאת הקובץ נכשלה.");
-        } finally {
-            setIsUploading(false);
-            e.target.value = '';
-        }
-    };
-
-    const handlePdfNameChange = (index, name) => {
-        const newPdfs = [...formData.pdf_files];
-        newPdfs[index] = { ...newPdfs[index], name };
-        handleChange('pdf_files', newPdfs);
-    };
-
-    const togglePdfVisibility = (index) => {
-        const newPdfs = [...formData.pdf_files];
-        newPdfs[index] = { ...newPdfs[index], hidden: !newPdfs[index].hidden };
-        handleChange('pdf_files', newPdfs);
-    };
-
-    const handleRemovePdf = (index) => handleChange('pdf_files', formData.pdf_files.filter((_, i) => i !== index));
-
-    // בונה את ה-payload לשמירה — שדות הטופס בלבד, ללא שדות פנימיים
-    const buildSavePayload = () => {
-        const cleanedAddresses = (formData.addresses || []).filter(addr => addr.city && addr.street && addr.street.trim() !== '');
-        const formattedAddresses = cleanedAddresses.map(addr => ({
-            city: addr.city,
-            address: addr.number && addr.number.trim() !== '' ? `${addr.street} ${addr.number}` : addr.street
+  // סנכרון categories מהעסק כשהוא נטען או כשמגיעים נתונים מלאים יותר
+  useEffect(() => {
+    if (business && effectiveBusiness) {
+      const newCategories = effectiveBusiness.categories || [];
+      if (JSON.stringify(newCategories) !== JSON.stringify(formData.categories)) {
+        setFormData((prev) => ({
+          ...prev,
+          categories: newCategories,
+          main_category: effectiveBusiness.main_category || newCategories[0] || '',
+          sub_category: effectiveBusiness.sub_category || prev.sub_category || ''
         }));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(effectiveBusiness?.categories)]);
 
-        // רק שדות שמשתמשי הטופס יכולים לשנות — ללא שדות פנימיים שלא מוצגים בטופס
-        return {
-            name: formData.name,
-            description: formData.description,
-            detailed_description: formData.detailed_description,
-            locations: formData.locations,
-            addresses: formattedAddresses,
-            categories: formData.categories,
-            main_category: formData.main_category,
-            sub_category: formData.sub_category,
-            image_urls: formData.image_urls,
-            hidden_image_urls: formData.hidden_image_urls,
-            temporary_image_url: formData.temporary_image_url || null,
-            temporary_image_hidden: formData.temporary_image_hidden || false,
-            temporary_image_expiry_date: formData.temporary_image_url ? (() => {
-                const expiryDate = new Date();
-                expiryDate.setDate(expiryDate.getDate() + (formData.temporary_image_expiry_days || 7));
-                return expiryDate.toISOString();
-            })() : null,
-            pdf_files: formData.pdf_files,
-            website_url: formData.website_url,
-            phone_numbers: (formData.phone_numbers || [])
-                .filter(p => p && typeof p === 'object' && p.number && String(p.number).trim() !== '')
-                .map(p => ({ number: String(p.number).trim(), has_whatsapp: !!p.has_whatsapp })),
-            accept_contact_from_website: formData.accept_contact_from_website,
-            referral_source: formData.referral_source,
-        };
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsLoading(true);
-        setError('');
-        setSuccessMessage('');
-        
-        if (!formData.name || formData.name.trim() === '') {
-            setError('השדה "שם העסק" הוא שדה חובה ויש למלא אותו');
-            setIsLoading(false);
-            return;
-        }
-
-        if (!business && !privacyConsent && !isWizardDraft) {
-            setError('יש לאשר את מדיניות הפרטיות לפני שמירת העסק.');
-            setIsLoading(false);
-            return;
-        }
-
-        // בדיקת כפילות שם עסק
-        try {
-            const existingBusinesses = await base44.entities.Business.list();
-            const duplicate = existingBusinesses.find(b => {
-                if (business && b.id === business.id) return false;
-                if (draftBusinessId && b.id === draftBusinessId) return false;
-                if (b.is_draft) return false;
-                return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
-            });
-            if (duplicate) {
-                setError(`עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.`);
-                setActiveTab("general");
-                setIsLoading(false);
-                return;
+  useEffect(() => {
+    if (business) {
+      const currentAddressesInFormData = formData.addresses;
+      if (business.addresses && business.addresses.length > 0) {
+        const needsConversion = business.addresses.some((addr) => addr.street === undefined || addr.number === undefined);
+        if (needsConversion) {
+          const convertedAddresses = business.addresses.map((addr) => {
+            if (addr.street !== undefined && addr.number !== undefined) return addr;
+            let street = '',number = '';
+            if (addr.address) {
+              const parts = addr.address.trim().split(/\s+/);
+              const lastPart = parts[parts.length - 1];
+              const isNumberLike = /^\d+(\D*)$/.test(lastPart);
+              if (isNumberLike && parts.length > 1) {street = parts.slice(0, -1).join(' ');number = lastPart;} else
+              street = addr.address;
             }
-        } catch (err) {
-            console.error("Failed to check duplicate business name", err);
+            return { city: addr.city, street, number };
+          });
+          if (JSON.stringify(convertedAddresses) !== JSON.stringify(currentAddressesInFormData)) {
+            setFormData((prev) => ({ ...prev, addresses: convertedAddresses }));
+          }
+        } else {
+          if (JSON.stringify(business.addresses) !== JSON.stringify(currentAddressesInFormData)) {
+            setFormData((prev) => ({ ...prev, addresses: business.addresses }));
+          }
         }
-        
-        const finalData = buildSavePayload();
+      } else if (business.addresses && business.addresses.length === 0) {
+        if (currentAddressesInFormData.length > 0) setFormData((prev) => ({ ...prev, addresses: [] }));
+      }
+    } else {
+      if (formData.addresses.length > 0) setFormData((prev) => ({ ...prev, addresses: [] }));
+    }
+  }, [business]);
 
-        try {
-            if (business) {
-                // אם זה אשף יצירת עסק — מחזיר ישירות ל-NewBusinessWizard שמטפל בשמירה
-                if (isWizardDraft) {
-                    onSave(finalData);
-                    return;
-                }
-                // אם העסק כבר פעיל וזה לא מנהל - השינויים נשמרים בהמתנה לאישור
-                if (business.is_active && !isAdmin) {
-                    const updatedBusiness = await base44.functions.invoke('updateOwnBusiness', {
-                        businessId: business.id,
-                        data: { has_pending_changes: true, pending_changes: JSON.stringify(finalData) }
-                    });
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setSuccessMessage('');
+    setError('');
+  };
 
-                    const updateBody = `<div dir="rtl"><h3>עסק מאושר עודכן על ידי בעל העסק וממתין לאישור השינויים</h3><p><strong>שם העסק:</strong> ${business.name}</p><p><strong>בעל העסק:</strong> ${business.created_by}</p><p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p></div>`;
-                    const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
-                    const adminEmailsList = await getAdminNotificationEmails();
-                    for (const adminEmail of adminEmailsList) {
-                        await base44.integrations.Core.SendEmail({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, body: updateBody, from_name: 'מערכת פרסום המונים' }).catch(() => {});
-                    }
-                    setSavedBusinessData(updatedBusiness);
-                    setShowPendingApprovalDialog(true);
-                } else {
-                    // עסק לא פעיל או עריכת מנהל - עדכון ישיר
-                    // מיזוג עם נתוני העסק הקיים כדי לא לדרוס שדות שלא נגע בהם הטופס
-                    const updatePayload = { ...finalData };
-                    if (isAdmin) { updatePayload.has_pending_changes = false; updatePayload.pending_changes = null; }
-                    const savedBusiness = await base44.functions.invoke('updateOwnBusiness', { businessId: business.id, data: updatePayload });
-                    setSuccessMessage('השינויים נשמרו בהצלחה!');
-                    onSave(savedBusiness);
-                }
-            } else {
-                localStorage.removeItem('businessFormDraft');
-                setSuccessMessage('פרטי העסק נשמרו בהצלחה! המשך לשלב הפרסום.');
-                onSave(finalData, draftBusinessId);
-            }
-        } catch (err) {
-            setError('אירעה שגיאה בשמירת העסק: ' + (err.message || JSON.stringify(err)));
-        } finally {
-            setIsLoading(false);
+  const handleMultiSelectToggle = (field, value, isChecked) => {
+    let currentSelection = [...(formData[field] || [])];
+    if (isChecked) {
+      if (!currentSelection.includes(value)) {
+        currentSelection.push(value);
+        if (field === 'categories' && currentSelection.length === 1) handleChange('main_category', value);
+      }
+    } else {
+      currentSelection = currentSelection.filter((item) => item !== value);
+      if (field === 'locations') {
+        const updatedAddresses = (formData.addresses || []).filter((addr) => addr.city !== value);
+        handleChange('addresses', updatedAddresses);
+      }
+      if (field === 'categories' && formData.main_category === value) {
+        handleChange('main_category', currentSelection.length > 0 ? currentSelection[0] : '');
+      }
+    }
+    handleChange(field, currentSelection);
+  };
+
+  const handleAddNewItem = async (type, name, setName, getItems, setItems, onSelect) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) {setError(`שם ${type} לא יכול להיות ריק`);return;}
+    const currentItems = getItems();
+    if (currentItems.includes(trimmedName)) {setError(`${type} זו כבר קיימת`);return;}
+    try {
+      await base44.entities.Category.create({ name: trimmedName });
+      setItems((prev) => [...prev, trimmedName].sort());
+      onSelect(trimmedName, true);
+      setName('');
+      setError('');
+    } catch (err) {
+      setError(`שגיאה בהוספת ה${type} החדשה`);
+    }
+  };
+
+  const handlePhoneChange = (index, field, value) => {
+    const newPhones = [...formData.phone_numbers];
+    newPhones[index] = { ...newPhones[index], [field]: value };
+    handleChange('phone_numbers', newPhones);
+  };
+
+  const addPhone = () => handleChange('phone_numbers', [...formData.phone_numbers, { number: '', has_whatsapp: false }]);
+  const removePhone = (index) => handleChange('phone_numbers', formData.phone_numbers.filter((_, i) => i !== index));
+
+  const addAddress = () => handleChange('addresses', [...(formData.addresses || []), { city: '', street: '', number: '' }]);
+  const removeAddress = (index) => handleChange('addresses', (formData.addresses || []).filter((_, i) => i !== index));
+  const handleAddressChange = (index, field, value) => {
+    const newAddresses = [...(formData.addresses || [])];
+    newAddresses[index] = { ...newAddresses[index], [field]: value };
+    handleChange('addresses', newAddresses);
+  };
+
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+    setIsUploading(true);
+    const uploadedUrls = [...formData.image_urls];
+    for (const file of files) {
+      try {
+        const result = await base44.integrations.Core.UploadFile({ file });
+        uploadedUrls.push(result.file_url);
+      } catch (err) {
+        setError("אחת מהעלאות התמונות נכשלה.");
+      }
+    }
+    handleChange('image_urls', uploadedUrls);
+    setIsUploading(false);
+    e.target.value = '';
+  };
+
+  const moveImageUp = (index) => {
+    if (index === 0) return;
+    const newUrls = [...formData.image_urls];
+    [newUrls[index], newUrls[index - 1]] = [newUrls[index - 1], newUrls[index]];
+    handleChange('image_urls', newUrls);
+  };
+
+  const moveImageDown = (index) => {
+    if (index === formData.image_urls.length - 1) return;
+    const newUrls = [...formData.image_urls];
+    [newUrls[index], newUrls[index + 1]] = [newUrls[index + 1], newUrls[index]];
+    handleChange('image_urls', newUrls);
+  };
+
+  const handleRemoveImage = (indexToRemove) => {
+    const urlToRemove = formData.image_urls[indexToRemove];
+    handleChange('image_urls', formData.image_urls.filter((_, index) => index !== indexToRemove));
+    handleChange('hidden_image_urls', (formData.hidden_image_urls || []).filter((u) => u !== urlToRemove));
+  };
+
+  const toggleImageVisibility = (url) => {
+    const hidden = formData.hidden_image_urls || [];
+    if (hidden.includes(url)) handleChange('hidden_image_urls', hidden.filter((u) => u !== url));else
+    handleChange('hidden_image_urls', [...hidden, url]);
+  };
+
+  const handlePdfUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.includes('pdf')) {setError('ניתן להעלות רק קבצי PDF');return;}
+    if ((formData.pdf_files || []).length >= 3) {setError('ניתן להעלות עד 3 קבצי PDF');return;}
+    setIsUploading(true);
+    try {
+      const result = await base44.integrations.Core.UploadFile({ file });
+      handleChange('pdf_files', [...(formData.pdf_files || []), { url: result.file_url, name: '', original_filename: file.name }]);
+    } catch (err) {
+      setError("העלאת הקובץ נכשלה.");
+    } finally {
+      setIsUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handlePdfNameChange = (index, name) => {
+    const newPdfs = [...formData.pdf_files];
+    newPdfs[index] = { ...newPdfs[index], name };
+    handleChange('pdf_files', newPdfs);
+  };
+
+  const togglePdfVisibility = (index) => {
+    const newPdfs = [...formData.pdf_files];
+    newPdfs[index] = { ...newPdfs[index], hidden: !newPdfs[index].hidden };
+    handleChange('pdf_files', newPdfs);
+  };
+
+  const handleRemovePdf = (index) => handleChange('pdf_files', formData.pdf_files.filter((_, i) => i !== index));
+
+  // בונה את ה-payload לשמירה — שדות הטופס בלבד, ללא שדות פנימיים
+  const buildSavePayload = () => {
+    const cleanedAddresses = (formData.addresses || []).filter((addr) => addr.city && addr.street && addr.street.trim() !== '');
+    const formattedAddresses = cleanedAddresses.map((addr) => ({
+      city: addr.city,
+      address: addr.number && addr.number.trim() !== '' ? `${addr.street} ${addr.number}` : addr.street
+    }));
+
+    // רק שדות שמשתמשי הטופס יכולים לשנות — ללא שדות פנימיים שלא מוצגים בטופס
+    return {
+      name: formData.name,
+      description: formData.description,
+      detailed_description: formData.detailed_description,
+      locations: formData.locations,
+      addresses: formattedAddresses,
+      categories: formData.categories,
+      main_category: formData.main_category,
+      sub_category: formData.sub_category,
+      image_urls: formData.image_urls,
+      hidden_image_urls: formData.hidden_image_urls,
+      temporary_image_url: formData.temporary_image_url || null,
+      temporary_image_hidden: formData.temporary_image_hidden || false,
+      temporary_image_expiry_date: formData.temporary_image_url ? (() => {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + (formData.temporary_image_expiry_days || 7));
+        return expiryDate.toISOString();
+      })() : null,
+      pdf_files: formData.pdf_files,
+      website_url: formData.website_url,
+      phone_numbers: (formData.phone_numbers || []).
+      filter((p) => p && typeof p === 'object' && p.number && String(p.number).trim() !== '').
+      map((p) => ({ number: String(p.number).trim(), has_whatsapp: !!p.has_whatsapp })),
+      accept_contact_from_website: formData.accept_contact_from_website,
+      referral_source: formData.referral_source
+    };
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+    setSuccessMessage('');
+
+    if (!formData.name || formData.name.trim() === '') {
+      setError('השדה "שם העסק" הוא שדה חובה ויש למלא אותו');
+      setIsLoading(false);
+      return;
+    }
+
+    if (!business && !privacyConsent && !isWizardDraft) {
+      setError('יש לאשר את מדיניות הפרטיות לפני שמירת העסק.');
+      setIsLoading(false);
+      return;
+    }
+
+    // בדיקת כפילות שם עסק
+    try {
+      const existingBusinesses = await base44.entities.Business.list();
+      const duplicate = existingBusinesses.find((b) => {
+        if (business && b.id === business.id) return false;
+        if (draftBusinessId && b.id === draftBusinessId) return false;
+        if (b.is_draft) return false;
+        return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
+      });
+      if (duplicate) {
+        setError(`עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.`);
+        setActiveTab("general");
+        setIsLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.error("Failed to check duplicate business name", err);
+    }
+
+    const finalData = buildSavePayload();
+
+    try {
+      if (business) {
+        // אם זה אשף יצירת עסק — מחזיר ישירות ל-NewBusinessWizard שמטפל בשמירה
+        if (isWizardDraft) {
+          onSave(finalData);
+          return;
         }
-    };
+        // אם העסק כבר פעיל וזה לא מנהל - השינויים נשמרים בהמתנה לאישור
+        if (business.is_active && !isAdmin) {
+          const updatedBusiness = await base44.functions.invoke('updateOwnBusiness', {
+            businessId: business.id,
+            data: { has_pending_changes: true, pending_changes: JSON.stringify(finalData) }
+          });
 
-    const calculateProgress = () => {
-        let filled = 0;
-        const total = 8;
-        if (formData.name) filled++;
-        if (formData.description) filled++;
-        if (formData.detailed_description) filled++;
-        if (formData.locations?.length > 0) filled++;
-        if (formData.categories?.length > 0) filled++;
-        if (formData.image_urls?.length > 0) filled++;
-        if (formData.phone_numbers?.some(p => p.number && p.number.trim())) filled++;
-        if (formData.website_url) filled++;
-        return Math.round((filled / total) * 100);
-    };
-
-    const progress = calculateProgress();
-    
-    const handleNameBlur = async (name) => {
-        if (business || isAdmin || draftNotificationSent || !name || name.trim().length < 2) return;
-        setDraftNotificationSent(true);
-        try {
-            let userEmail = 'לא ידוע';
-            try { const u = await base44.auth.me(); userEmail = u?.email || 'לא ידוע'; } catch (_) {}
-            const createdDraft = await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => null);
-            if (createdDraft?.id) setDraftBusinessId(createdDraft.id);
-            const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
-            const admins = await getAdminNotificationEmails();
-            const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p></div>`;
-            for (const a of admins) { await base44.integrations.Core.SendEmail({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, body, from_name: 'מערכת פרסום המונים' }).catch(() => {}); }
-        } catch (_) {}
-    };
-
-    const handleHelpRequestSubmit = async (e) => {
-        e.preventDefault();
-        if (!helpRequest.name || !helpRequest.email || !helpRequest.phone || !helpRequest.timeSlot) {
-            alert('נא למלא את כל השדות');
-            return;
+          const updateBody = `<div dir="rtl"><h3>עסק מאושר עודכן על ידי בעל העסק וממתין לאישור השינויים</h3><p><strong>שם העסק:</strong> ${business.name}</p><p><strong>בעל העסק:</strong> ${business.created_by}</p><p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p></div>`;
+          const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
+          const adminEmailsList = await getAdminNotificationEmails();
+          for (const adminEmail of adminEmailsList) {
+            await base44.integrations.Core.SendEmail({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, body: updateBody, from_name: 'מערכת פרסום המונים' }).catch(() => {});
+          }
+          setSavedBusinessData(updatedBusiness);
+          setShowPendingApprovalDialog(true);
+        } else {
+          // עסק לא פעיל או עריכת מנהל - עדכון ישיר
+          // מיזוג עם נתוני העסק הקיים כדי לא לדרוס שדות שלא נגע בהם הטופס
+          const updatePayload = { ...finalData };
+          if (isAdmin) {updatePayload.has_pending_changes = false;updatePayload.pending_changes = null;}
+          const savedBusiness = await base44.functions.invoke('updateOwnBusiness', { businessId: business.id, data: updatePayload });
+          setSuccessMessage('השינויים נשמרו בהצלחה!');
+          onSave(savedBusiness);
         }
-        setIsSubmittingHelp(true);
-        try {
-            const timeSlotText = helpRequest.timeSlot === '10-12' ? '10:00-12:00 בבוקר' : helpRequest.timeSlot === '12-14' ? '12:00-14:00 בצהריים' : '14:00-16:00 אחר הצהריים';
-            const emailBody = `<div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;"><h2 style="color: #8b5cf6;">בקשה חדשה לעזרה במילוי טופס עסק</h2><p><strong>שם:</strong> ${helpRequest.name}</p><p><strong>מייל:</strong> ${helpRequest.email}</p><p><strong>טלפון:</strong> ${helpRequest.phone}</p><p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>${helpRequest.reason ? `<div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;"><p style="margin: 0; font-weight: bold; color: #374151;">סיבת הבקשה:</p><p style="margin: 5px 0 0 0; color: #4b5563;">${helpRequest.reason}</p></div>` : ''}</div>`;
-            await sendEmailViaResend({ to: 'perli.ga@gmail.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
-            await sendEmailViaResend({ to: 'info@pirsum-hamonim.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
-            setHelpSubmitSuccess(true);
-            setShowHelpRequest(false);
-        } catch (err) {
-            alert('אירעה שגיאה בשליחת הבקשה. אנא נסו שוב.');
-        } finally {
-            setIsSubmittingHelp(false);
-        }
-    };
+      } else {
+        localStorage.removeItem('businessFormDraft');
+        setSuccessMessage('פרטי העסק נשמרו בהצלחה! המשך לשלב הפרסום.');
+        onSave(finalData, draftBusinessId);
+      }
+    } catch (err) {
+      setError('אירעה שגיאה בשמירת העסק: ' + (err.message || JSON.stringify(err)));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    return (
-        <TooltipProvider>
+  const calculateProgress = () => {
+    let filled = 0;
+    const total = 8;
+    if (formData.name) filled++;
+    if (formData.description) filled++;
+    if (formData.detailed_description) filled++;
+    if (formData.locations?.length > 0) filled++;
+    if (formData.categories?.length > 0) filled++;
+    if (formData.image_urls?.length > 0) filled++;
+    if (formData.phone_numbers?.some((p) => p.number && p.number.trim())) filled++;
+    if (formData.website_url) filled++;
+    return Math.round(filled / total * 100);
+  };
+
+  const progress = calculateProgress();
+
+  const handleNameBlur = async (name) => {
+    if (business || isAdmin || draftNotificationSent || !name || name.trim().length < 2) return;
+    setDraftNotificationSent(true);
+    try {
+      let userEmail = 'לא ידוע';
+      try {const u = await base44.auth.me();userEmail = u?.email || 'לא ידוע';} catch (_) {}
+      const createdDraft = await base44.entities.Business.create({ name: name.trim(), is_active: false, is_draft: true, draft_started_at: new Date().toISOString(), owner_email: userEmail, current_month_recipients_count: 0, total_recipients_sent: 0, recipients_history: [], pending_recipients_to_send: [] }).catch(() => null);
+      if (createdDraft?.id) setDraftBusinessId(createdDraft.id);
+      const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
+      const admins = await getAdminNotificationEmails();
+      const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p></div>`;
+      for (const a of admins) {await base44.integrations.Core.SendEmail({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, body, from_name: 'מערכת פרסום המונים' }).catch(() => {});}
+    } catch (_) {}
+  };
+
+  const handleHelpRequestSubmit = async (e) => {
+    e.preventDefault();
+    if (!helpRequest.name || !helpRequest.email || !helpRequest.phone || !helpRequest.timeSlot) {
+      alert('נא למלא את כל השדות');
+      return;
+    }
+    setIsSubmittingHelp(true);
+    try {
+      const timeSlotText = helpRequest.timeSlot === '10-12' ? '10:00-12:00 בבוקר' : helpRequest.timeSlot === '12-14' ? '12:00-14:00 בצהריים' : '14:00-16:00 אחר הצהריים';
+      const emailBody = `<div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;"><h2 style="color: #8b5cf6;">בקשה חדשה לעזרה במילוי טופס עסק</h2><p><strong>שם:</strong> ${helpRequest.name}</p><p><strong>מייל:</strong> ${helpRequest.email}</p><p><strong>טלפון:</strong> ${helpRequest.phone}</p><p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>${helpRequest.reason ? `<div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;"><p style="margin: 0; font-weight: bold; color: #374151;">סיבת הבקשה:</p><p style="margin: 5px 0 0 0; color: #4b5563;">${helpRequest.reason}</p></div>` : ''}</div>`;
+      await sendEmailViaResend({ to: 'perli.ga@gmail.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
+      await sendEmailViaResend({ to: 'info@pirsum-hamonim.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
+      setHelpSubmitSuccess(true);
+      setShowHelpRequest(false);
+    } catch (err) {
+      alert('אירעה שגיאה בשליחת הבקשה. אנא נסו שוב.');
+    } finally {
+      setIsSubmittingHelp(false);
+    }
+  };
+
+  return (
+    <TooltipProvider>
         <div dir="rtl" className="w-full text-right">
             {/* Progress Indicator - only for new businesses */}
-            {!business && (
-                <>
+            {!business &&
+        <>
                     <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4 mb-6">
                         <div className="flex justify-between items-center mb-2">
                             <span className="text-sm font-bold text-slate-700">התקדמות מילוי הטופס</span>
@@ -679,29 +679,29 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="w-full bg-slate-200 rounded-full h-3">
                             <div className="bg-teal-600 h-3 rounded-full transition-all duration-500 shadow-sm" style={{ width: `${progress}%` }} />
                         </div>
-                        {lastSaved && (
-                            <p className="text-xs text-green-600 mt-3 flex items-center gap-1">
+                        {lastSaved &&
+            <p className="text-xs text-green-600 mt-3 flex items-center gap-1">
                                 <CheckCircle className="w-3 h-3" />
                                 הטופס נשמר אוטומטית ב-{lastSaved.toLocaleTimeString('he-IL')}
                             </p>
-                        )}
+            }
                     </div>
                     <div className="md:hidden mb-6 flex gap-2 justify-between">
-                        {['general', 'location', 'media', 'contact'].map((tab) => (
-                            <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all ${activeTab === tab ? 'bg-teal-600 text-white shadow-md' : 'bg-slate-100 text-slate-600'}`}>
+                        {['general', 'location', 'media', 'contact'].map((tab) =>
+            <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all ${activeTab === tab ? 'bg-teal-600 text-white shadow-md' : 'bg-slate-100 text-slate-600'}`}>
                                 {tab === 'general' && '1️⃣'}{tab === 'location' && '2️⃣'}{tab === 'media' && '3️⃣'}{tab === 'contact' && '4️⃣'}
                             </button>
-                        ))}
+            )}
                     </div>
                 </>
-            )}
+        }
             
             {/* Header for existing business */}
-            {business && !isWizardDraft && (
-                <div className="mb-6">
+            {business && !isWizardDraft &&
+        <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">ערוך את העסק שלך</h2>
-                    {business.has_pending_changes && (
-                        <div className="bg-blue-50 border-r-4 border-blue-500 p-4 mt-3 rounded-lg shadow-sm">
+                    {business.has_pending_changes &&
+          <div className="bg-blue-50 border-r-4 border-blue-500 p-4 mt-3 rounded-lg shadow-sm">
                             <div className="flex items-start">
                                 <Info className="w-5 h-5 text-blue-600 ml-3 mt-0.5" />
                                 <div>
@@ -710,16 +710,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </div>
                             </div>
                         </div>
-                    )}
+          }
                 </div>
-            )}
+        }
             
-            {!business && !submitButtonText && (
-                <div className="mb-6">
+            {!business && !submitButtonText &&
+        <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
                     <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
                 </div>
-            )}
+        }
             
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
@@ -733,17 +733,17 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <AccordionContent className="pt-1 pb-0">
                                     <div className="space-y-1 pr-2">
                                         {[
-                                            { id: 'name', label: 'שם העסק', field: 'name', selector: '#name' },
-                                            { id: 'description', label: 'תיאור קצר', field: 'description', selector: '#description' },
-                                            { id: 'detailed', label: 'תיאור מפורט', field: 'detailed_description', selector: '.ql-container' },
-                                            { id: 'categories', label: 'קטגוריות', field: 'categories', selector: '[placeholder="חפש או צור תגית חדשה..."]' },
-                                            { id: 'referral', label: 'מקור הגעה', field: 'referral_source', selector: '[placeholder="איך שמעת עלינו?"]' },
-                                        ].map(item => (
-                                            <button key={item.id} type="button" onClick={() => { setActiveTab("general"); setTimeout(() => document.querySelector(item.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${item.field === 'categories' ? (formData.categories?.length > 0 ? 'bg-green-500' : 'bg-slate-300') : (formData[item.field] ? 'bg-green-500' : 'bg-slate-300')}`} />
+                      { id: 'name', label: 'שם העסק', field: 'name', selector: '#name' },
+                      { id: 'description', label: 'תיאור קצר', field: 'description', selector: '#description' },
+                      { id: 'detailed', label: 'תיאור מפורט', field: 'detailed_description', selector: '.ql-container' },
+                      { id: 'categories', label: 'קטגוריות', field: 'categories', selector: '[placeholder="חפש או צור תגית חדשה..."]' },
+                      { id: 'referral', label: 'מקור הגעה', field: 'referral_source', selector: '[placeholder="איך שמעת עלינו?"]' }].
+                      map((item) =>
+                      <button key={item.id} type="button" onClick={() => {setActiveTab("general");setTimeout(() => document.querySelector(item.selector)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                                <div className={`w-1.5 h-1.5 rounded-full ${item.field === 'categories' ? formData.categories?.length > 0 ? 'bg-green-500' : 'bg-slate-300' : formData[item.field] ? 'bg-green-500' : 'bg-slate-300'}`} />
                                                 {item.label}
                                             </button>
-                                        ))}
+                      )}
                                     </div>
                                 </AccordionContent>
                             </AccordionItem>
@@ -753,11 +753,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
                                     <div className="space-y-1 pr-2">
-                                        <button type="button" onClick={() => { setActiveTab("location"); setTimeout(() => document.querySelector('[placeholder="חפש עיר או אזור..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("location");setTimeout(() => document.querySelector('[placeholder="חפש עיר או אזור..."]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.locations?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />אזורי פעילות וערים
                                         </button>
-                                        <button type="button" onClick={() => { setActiveTab("location"); setTimeout(() => document.querySelector('[placeholder="בחר עיר"]')?.closest('.border.rounded-lg')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
-                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.addresses?.some(a => a.street) ? 'bg-green-500' : 'bg-slate-300'}`} />כתובות פיזיות
+                                        <button type="button" onClick={() => {setActiveTab("location");setTimeout(() => document.querySelector('[placeholder="בחר עיר"]')?.closest('.border.rounded-lg')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.addresses?.some((a) => a.street) ? 'bg-green-500' : 'bg-slate-300'}`} />כתובות פיזיות
                                         </button>
                                     </div>
                                 </AccordionContent>
@@ -768,13 +768,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
                                     <div className="space-y-1 pr-2">
-                                        <button type="button" onClick={() => { setActiveTab("media"); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.image_urls?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />תמונות העסק
                                         </button>
-                                        <button type="button" onClick={() => { setActiveTab("media"); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.pdf_files?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />קבצי PDF
                                         </button>
-                                        <button type="button" onClick={() => { setActiveTab("media"); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.temporary_image_url ? 'bg-green-500' : 'bg-slate-300'}`} />תמונה זמנית למבצע
                                         </button>
                                     </div>
@@ -786,13 +786,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </AccordionTrigger>
                                 <AccordionContent className="pt-1 pb-0">
                                     <div className="space-y-1 pr-2">
-                                        <button type="button" onClick={() => { setActiveTab("contact"); setTimeout(() => document.querySelector('[placeholder="050-1234567"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
-                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.phone_numbers?.some(p => p.number) ? 'bg-green-500' : 'bg-slate-300'}`} />מספרי טלפון
+                                        <button type="button" onClick={() => {setActiveTab("contact");setTimeout(() => document.querySelector('[placeholder="050-1234567"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.phone_numbers?.some((p) => p.number) ? 'bg-green-500' : 'bg-slate-300'}`} />מספרי טלפון
                                         </button>
-                                        <button type="button" onClick={() => { setActiveTab("contact"); setTimeout(() => document.getElementById('website_url')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("contact");setTimeout(() => document.getElementById('website_url')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.website_url ? 'bg-green-500' : 'bg-slate-300'}`} />אתר אינטרנט
                                         </button>
-                                        <button type="button" onClick={() => { setActiveTab("contact"); setTimeout(() => document.getElementById('accept_contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                        <button type="button" onClick={() => {setActiveTab("contact");setTimeout(() => document.getElementById('accept_contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.accept_contact_from_website ? 'bg-green-500' : 'bg-slate-300'}`} />קבלת פניות מהאתר
                                         </button>
                                     </div>
@@ -818,22 +818,22 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
                                             <Label htmlFor="name" className="text-base md:text-2xl font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange('name', e.target.value)} onBlur={e => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-sm md:text-xl text-right" dir="rtl" />
+                                        <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} onBlur={(e) => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-sm md:text-xl text-right" dir="rtl" />
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
-                                            <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => handleAiGenerate('description')} disabled={isAiGenerating['description']}>
+                                            <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 hidden" onClick={() => handleAiGenerate('description')} disabled={isAiGenerating['description']}>
                                                 {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}AI נסח עבורי עם
                                             </Button>
                                             <Label htmlFor="description" className="text-base md:text-2xl font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
-                                        <Textarea id="description" value={formData.description} onChange={e => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
-                                        {aiMessages['description'] && (
-                                            <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${aiMessages['description'].type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                                        <Textarea id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
+                                        {aiMessages['description'] &&
+                      <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${aiMessages['description'].type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {aiMessages['description'].type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}
                                                 <span className="flex-1">{aiMessages['description'].text}</span>
                                             </div>
-                                        )}
+                      }
                                     </div>
                                     <div>
                                         <div className="flex justify-between items-center mb-2">
@@ -845,12 +845,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <div className="border rounded-md" dir="rtl" translate="no">
                                             <ReactQuill theme="snow" value={formData.detailed_description} onChange={(value) => handleChange('detailed_description', value)} modules={quillModules} formats={quillFormats} placeholder="הוסף מידע מפורט על העסק..." style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl' }} className="[direction:rtl] [&_.ql-container]:text-right [&_.ql-editor]:text-right" />
                                         </div>
-                                        {aiMessages['detailed_description'] && (
-                                            <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${aiMessages['detailed_description'].type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                                        {aiMessages['detailed_description'] &&
+                      <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${aiMessages['detailed_description'].type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {aiMessages['detailed_description'].type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}
                                                 <span className="flex-1">{aiMessages['detailed_description'].text}</span>
                                             </div>
-                                        )}
+                      }
                                     </div>
                                 </CardContent>
                             </Card>
@@ -863,69 +863,69 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <CardContent className="space-y-6">
                                     {/* שלב 1+2: קטגוריות ותת-קטגוריות — מוצג בהיררכיה */}
                                     <div>
-                                        {!selectedSuperCategory ? (
-                                            <>
+                                        {!selectedSuperCategory ?
+                      <>
                                                 <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
                                                     1. בחר קטגוריה ראשית <span className="text-red-500">*</span>
                                                 </Label>
                                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                                    {[...superCategories].sort((a,b)=>(a.name||'').localeCompare(b.name||'','he')).map(sc => (
-                                                        <button
-                                                            key={sc.id}
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setSelectedSuperCategory(sc.id);
-                                                                handleChange('sub_category', '');
-                                                            }}
-                                                            className="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-300 text-slate-700 text-sm font-medium text-right transition-all"
-                                                        >
+                                                    {[...superCategories].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'he')).map((sc) =>
+                          <button
+                            key={sc.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSuperCategory(sc.id);
+                              handleChange('sub_category', '');
+                            }}
+                            className="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-300 text-slate-700 text-sm font-medium text-right transition-all">
+                            
                                                             {sc.name}
                                                         </button>
-                                                    ))}
+                          )}
                                                 </div>
-                                            </>
-                                        ) : (() => {
-                                            const sc = superCategories.find(s => s.id === selectedSuperCategory);
-                                            const subs = sc?.sub_categories || [];
-                                            return (
-                                                <div>
+                                            </> :
+                      (() => {
+                        const sc = superCategories.find((s) => s.id === selectedSuperCategory);
+                        const subs = sc?.sub_categories || [];
+                        return (
+                          <div>
                                                     <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setSelectedSuperCategory(null);
-                                                            handleChange('sub_category', '');
-                                                        }}
-                                                        className="flex items-center gap-2 text-sm font-medium text-teal-700 hover:text-teal-900 mb-3 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 transition-all hover:bg-teal-100"
-                                                    >
+                              type="button"
+                              onClick={() => {
+                                setSelectedSuperCategory(null);
+                                handleChange('sub_category', '');
+                              }}
+                              className="flex items-center gap-2 text-sm font-medium text-teal-700 hover:text-teal-900 mb-3 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 transition-all hover:bg-teal-100">
+                              
                                                         <ChevronRight className="w-4 h-4" />
                                                         חזור לקטגוריות ראשיות
                                                         <span className="text-slate-500 font-normal">| נבחר: {sc?.name}</span>
                                                     </button>
-                                                    {subs.length > 0 && (
-                                                        <>
+                                                    {subs.length > 0 &&
+                            <>
                                                             <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
                                                                 2. בחר תת-קטגוריה <span className="text-red-500">*</span>
                                                             </Label>
                                                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
-                                                                {[...subs].sort((a,b)=>(a.name||'').localeCompare(b.name||'','he')).map((sub, idx) => (
-                                                                    <button
-                                                                        key={idx}
-                                                                        type="button"
-                                                                        onClick={() => {
-                                                                            handleChange('sub_category', sub.name);
-                                                                            handleChange('main_category', sc.name);
-                                                                        }}
-                                                                        className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}
-                                                                    >
+                                                                {[...subs].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'he')).map((sub, idx) =>
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => {
+                                    handleChange('sub_category', sub.name);
+                                    handleChange('main_category', sc.name);
+                                  }}
+                                  className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}>
+                                  
                                                                         {sub.name}
                                                                     </button>
-                                                                ))}
+                                )}
                                                             </div>
                                                         </>
-                                                    )}
-                                                </div>
-                                            );
-                                        })()}
+                            }
+                                                </div>);
+
+                      })()}
                                     </div>
 
                                     {/* שלב 2: תגיות */}
@@ -944,65 +944,65 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </Label>
                                         </div>
                                         <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
-                                        {tagsMessage && (
-                                            <div dir="rtl" className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 flex-row-reverse ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                                        {tagsMessage &&
+                      <div dir="rtl" className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 flex-row-reverse ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {tagsMessage.type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}{tagsMessage.text}
                                             </div>
-                                        )}
+                      }
                                         <div className="relative mb-2">
                                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                             <Input
-                                                placeholder="חפש או צור תגית חדשה..."
-                                                value={categorySearch}
-                                                onChange={e => setCategorySearch(e.target.value)}
-                                                onKeyDown={async (e) => {
-                                                    if (e.key === 'Enter') {
-                                                        e.preventDefault();
-                                                        const trimmed = categorySearch.trim();
-                                                        if (!trimmed) return;
-                                                        if (!availableCategories.includes(trimmed)) {
-                                                            await base44.entities.Category.create({ name: trimmed }).catch(() => {});
-                                                            setAvailableCategories(prev => [...prev, trimmed].sort());
-                                                        }
-                                                        handleMultiSelectToggle('categories', trimmed, true);
-                                                        setCategorySearch('');
-                                                    }
-                                                }}
-                                                className="pr-10 text-sm text-right"
-                                                dir="rtl"
-                                            />
+                          placeholder="חפש או צור תגית חדשה..."
+                          value={categorySearch}
+                          onChange={(e) => setCategorySearch(e.target.value)}
+                          onKeyDown={async (e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              const trimmed = categorySearch.trim();
+                              if (!trimmed) return;
+                              if (!availableCategories.includes(trimmed)) {
+                                await base44.entities.Category.create({ name: trimmed }).catch(() => {});
+                                setAvailableCategories((prev) => [...prev, trimmed].sort());
+                              }
+                              handleMultiSelectToggle('categories', trimmed, true);
+                              setCategorySearch('');
+                            }
+                          }}
+                          className="pr-10 text-sm text-right"
+                          dir="rtl" />
+                        
                                         </div>
-                                        {categorySearch.trim() && (
-                                            <div className="border rounded-xl bg-white shadow-sm max-h-48 overflow-y-auto mb-2" dir="rtl">
-                                                {availableCategories.filter(item => item.includes(categorySearch.trim()) && !(formData.categories||[]).includes(item)).length === 0 ? (
-                                                    <div className="p-3 text-sm text-slate-500 flex items-center gap-2">
+                                        {categorySearch.trim() &&
+                      <div className="border rounded-xl bg-white shadow-sm max-h-48 overflow-y-auto mb-2" dir="rtl">
+                                                {availableCategories.filter((item) => item.includes(categorySearch.trim()) && !(formData.categories || []).includes(item)).length === 0 ?
+                        <div className="p-3 text-sm text-slate-500 flex items-center gap-2">
                                                         <Plus className="w-4 h-4 text-teal-600" />
                                                         לחץ Enter ליצירת תגית: <strong className="text-teal-700">{categorySearch.trim()}</strong>
-                                                    </div>
-                                                ) : (
-                                                    availableCategories.filter(item => item.includes(categorySearch.trim()) && !(formData.categories||[]).includes(item)).map(item => (
-                                                        <button
-                                                            key={item}
-                                                            type="button"
-                                                            onClick={() => { handleMultiSelectToggle('categories', item, true); setCategorySearch(''); }}
-                                                            className="w-full text-right px-4 py-2.5 text-sm hover:bg-teal-50 hover:text-teal-800 transition-colors border-b border-slate-50 last:border-0"
-                                                        >
+                                                    </div> :
+
+                        availableCategories.filter((item) => item.includes(categorySearch.trim()) && !(formData.categories || []).includes(item)).map((item) =>
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {handleMultiSelectToggle('categories', item, true);setCategorySearch('');}}
+                          className="w-full text-right px-4 py-2.5 text-sm hover:bg-teal-50 hover:text-teal-800 transition-colors border-b border-slate-50 last:border-0">
+                          
                                                             {item}
                                                         </button>
-                                                    ))
-                                                )}
+                        )
+                        }
                                             </div>
-                                        )}
-                                        {formData.categories && formData.categories.length > 0 && (
-                                            <div className="flex flex-wrap gap-2 mt-2">
-                                                {formData.categories.map((cat, i) => (
-                                                    <Badge key={i} variant="outline" className="bg-teal-50 text-teal-800 border-teal-200 flex items-center gap-1 py-1 px-2">
+                      }
+                                        {formData.categories && formData.categories.length > 0 &&
+                      <div className="flex flex-wrap gap-2 mt-2">
+                                                {formData.categories.map((cat, i) =>
+                        <Badge key={i} variant="outline" className="bg-teal-50 text-teal-800 border-teal-200 flex items-center gap-1 py-1 px-2">
                                                         <Tag className="w-3 h-3" />{cat}
                                                         <button type="button" onClick={() => handleMultiSelectToggle('categories', cat, false)} className="mr-1 hover:text-red-500"><X className="w-3 h-3" /></button>
                                                     </Badge>
-                                                ))}
+                        )}
                                             </div>
-                                        )}
+                      }
                                     </div>
                                 </CardContent>
                             </Card>
@@ -1030,10 +1030,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent>
                                     <CityAutocomplete selectedLocations={formData.locations} onChange={(newLocations) => {
-                                        handleChange('locations', newLocations);
-                                        const updatedAddresses = (formData.addresses || []).filter(addr => newLocations.includes(addr.city));
-                                        if (updatedAddresses.length !== (formData.addresses || []).length) handleChange('addresses', updatedAddresses);
-                                    }} />
+                      handleChange('locations', newLocations);
+                      const updatedAddresses = (formData.addresses || []).filter((addr) => newLocations.includes(addr.city));
+                      if (updatedAddresses.length !== (formData.addresses || []).length) handleChange('addresses', updatedAddresses);
+                    }} />
                                 </CardContent>
                             </Card>
 
@@ -1043,24 +1043,24 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <CardDescription className="text-sm md:text-lg">הוסף כתובת מדויקת (רחוב ומספר) עבור הערים שנבחרו</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                    {(!formData.locations || formData.locations.length === 0) && (
-                                        <div className="bg-pink-50 border border-pink-300 rounded-lg p-3 text-sm text-pink-800">💡 בחר תחילה עיר או מיקום בשדה למעלה</div>
-                                    )}
-                                    {formData.locations && formData.locations.length > 0 && (
-                                        <>
-                                            {formData.locations.every(loc => REGIONS.includes(loc)) && (
-                                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700"><p>💡 ניתן להוסיף כתובות רק עבור ערים ספציפיות, לא אזורים כלליים.</p></div>
-                                            )}
-                                            {formData.addresses && formData.addresses.length > 0 && (
-                                                <div className="space-y-3">
-                                                    {formData.addresses.map((address, index) => (
-                                                        <div key={index} className="border rounded-lg p-4 bg-gray-50 flex flex-col md:flex-row gap-4 items-start md:items-center">
+                                    {(!formData.locations || formData.locations.length === 0) &&
+                    <div className="bg-pink-50 border border-pink-300 rounded-lg p-3 text-sm text-pink-800">💡 בחר תחילה עיר או מיקום בשדה למעלה</div>
+                    }
+                                    {formData.locations && formData.locations.length > 0 &&
+                    <>
+                                            {formData.locations.every((loc) => REGIONS.includes(loc)) &&
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700"><p>💡 ניתן להוסיף כתובות רק עבור ערים ספציפיות, לא אזורים כלליים.</p></div>
+                      }
+                                            {formData.addresses && formData.addresses.length > 0 &&
+                      <div className="space-y-3">
+                                                    {formData.addresses.map((address, index) =>
+                        <div key={index} className="border rounded-lg p-4 bg-gray-50 flex flex-col md:flex-row gap-4 items-start md:items-center">
                                                             <div className="flex-1 w-full md:w-auto">
                                                                 <Label className="text-sm md:text-xl font-semibold text-gray-700">עיר</Label>
                                                                 <Select value={address.city} onValueChange={(value) => handleAddressChange(index, 'city', value)}>
                                                                     <SelectTrigger className="bg-white text-sm md:text-xl"><SelectValue placeholder="בחר עיר" /></SelectTrigger>
                                                                     <SelectContent>
-                                                                        {formData.locations.filter(loc => !REGIONS.includes(loc)).map((city) => (<SelectItem key={city} value={city}>{city}</SelectItem>))}
+                                                                        {formData.locations.filter((loc) => !REGIONS.includes(loc)).map((city) => <SelectItem key={city} value={city}>{city}</SelectItem>)}
                                                                     </SelectContent>
                                                                 </Select>
                                                             </div>
@@ -1074,16 +1074,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                             </div>
                                                             <Button type="button" variant="ghost" size="icon" onClick={() => removeAddress(index)} className="text-red-500 hover:text-red-700 mt-4 md:mt-0"><Trash2 className="w-4 h-4" /></Button>
                                                         </div>
-                                                    ))}
+                        )}
                                                 </div>
-                                            )}
-                                            {formData.locations.some(loc => !REGIONS.includes(loc)) && (
-                                                <Button type="button" variant="outline" size="sm" onClick={addAddress} className="w-full border-dashed">
+                      }
+                                            {formData.locations.some((loc) => !REGIONS.includes(loc)) &&
+                      <Button type="button" variant="outline" size="sm" onClick={addAddress} className="w-full border-dashed">
                                                     <Plus className="w-4 h-4 ml-2" />הוסף כתובת חדשה
                                                 </Button>
-                                            )}
+                      }
                                         </>
-                                    )}
+                    }
                                 </CardContent>
                             </Card>
                             
@@ -1115,18 +1115,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    {isUploading && (
-                                        <div className="flex flex-col items-center justify-center gap-3 bg-teal-50 border-2 border-teal-300 rounded-xl p-6 mb-4 text-center">
+                                    {isUploading &&
+                    <div className="flex flex-col items-center justify-center gap-3 bg-teal-50 border-2 border-teal-300 rounded-xl p-6 mb-4 text-center">
                                             <Loader2 className="w-10 h-10 text-teal-600 animate-spin" />
                                             <p className="text-teal-800 font-bold text-base">מעלה את התמונה לשרת...</p>
                                             <p className="text-teal-600 text-sm">זה עשוי לקחת מספר שניות — נא להמתין ולא לסגור את הדף</p>
                                         </div>
-                                    )}
-                                    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`} onDragOver={(e) => { e.preventDefault(); setDragOverImages(true); }} onDragEnter={(e) => { e.preventDefault(); setDragOverImages(true); }} onDragLeave={() => setDragOverImages(false)} onDrop={handleImagesDropFromTemp}>
+                    }
+                                    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`} onDragOver={(e) => {e.preventDefault();setDragOverImages(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverImages(true);}} onDragLeave={() => setDragOverImages(false)} onDrop={handleImagesDropFromTemp}>
                                         {(formData.image_urls || []).map((url, index) => {
-                                            const isHidden = (formData.hidden_image_urls || []).includes(url);
-                                            return (
-                                                <div key={index} className={`relative group aspect-square rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
+                        const isHidden = (formData.hidden_image_urls || []).includes(url);
+                        return (
+                          <div key={index} className={`relative group aspect-square rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
                                                     <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
                                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
                                                         <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הזז שמאלה</TooltipContent></Tooltip>
@@ -1137,9 +1137,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     </div>
                                                     <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">{index === 0 ? 'ראשי' : index + 1}</div>
                                                     {isHidden && <div className="absolute bottom-1 right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-2.5 h-2.5" /> מוסתר</div>}
-                                                </div>
-                                            );
-                                        })}
+                                                </div>);
+
+                      })}
                                         <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
                                             <Upload className="w-8 h-8 text-slate-400 mb-2" />
                                             <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
@@ -1155,9 +1155,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <CardDescription className="text-sm md:text-lg text-right" dir="rtl">עד 3 קבצים</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
-                                    <div onDragOver={(e) => { e.preventDefault(); setDragOverPdf(true); }} onDragEnter={(e) => { e.preventDefault(); setDragOverPdf(true); }} onDragLeave={() => setDragOverPdf(false)} onDrop={handlePdfDropFromTemp} className={`space-y-2 rounded-lg transition-colors ${dragOverPdf ? 'outline-dashed outline-2 outline-blue-400 bg-blue-50/50 p-1' : ''}`}>
-                                        {(formData.pdf_files || []).map((pdf, index) => (
-                                            <div key={index} draggable="true" onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)} onMouseDown={(e) => { e.currentTarget.setAttribute('draggable', 'true'); }} className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}>
+                                    <div onDragOver={(e) => {e.preventDefault();setDragOverPdf(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverPdf(true);}} onDragLeave={() => setDragOverPdf(false)} onDrop={handlePdfDropFromTemp} className={`space-y-2 rounded-lg transition-colors ${dragOverPdf ? 'outline-dashed outline-2 outline-blue-400 bg-blue-50/50 p-1' : ''}`}>
+                                        {(formData.pdf_files || []).map((pdf, index) =>
+                      <div key={index} draggable="true" onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)} onMouseDown={(e) => {e.currentTarget.setAttribute('draggable', 'true');}} className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}>
                                                 <div className="flex-1 text-right" onMouseDown={(e) => e.stopPropagation()}>
                                                     <Input value={pdf.name} onChange={(e) => handlePdfNameChange(index, e.target.value)} placeholder="שם לקובץ (חובה)" className="bg-white h-8 text-sm md:text-xl" dir="rtl" onMouseDown={(e) => e.stopPropagation()} />
                                                     <div className="flex items-center gap-2 mt-1">
@@ -1171,23 +1171,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" onClick={() => togglePdfVisibility(index)} className={pdf.hidden ? 'text-orange-500 hover:text-orange-700' : 'text-slate-400 hover:text-slate-600'}>{pdf.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</Button></TooltipTrigger><TooltipContent side="top">{pdf.hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
                                                 <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" onClick={() => handleRemovePdf(index)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="top">מחק קובץ</TooltipContent></Tooltip>
                                             </div>
-                                        ))}
+                      )}
                                     </div>
-                                    {(formData.pdf_files || []).length < 3 && (
-                                        <div className="flex justify-center">
-                                            {isUploading ? (
-                                                <div className="flex flex-col items-center gap-2 bg-blue-50 border-2 border-blue-300 rounded-xl px-6 py-4 text-center">
+                                    {(formData.pdf_files || []).length < 3 &&
+                    <div className="flex justify-center">
+                                            {isUploading ?
+                      <div className="flex flex-col items-center gap-2 bg-blue-50 border-2 border-blue-300 rounded-xl px-6 py-4 text-center">
                                                     <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
                                                     <p className="text-blue-800 font-bold text-sm">מעלה את הקובץ לשרת...</p>
-                                                </div>
-                                            ) : (
-                                                <Label className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
+                                                </div> :
+
+                      <Label className="cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
                                                     <Upload className="w-4 h-4 ml-2" /> העלה PDF
                                                     <Input type="file" accept="application/pdf" className="hidden" onChange={handlePdfUpload} disabled={isUploading} />
                                                 </Label>
-                                            )}
+                      }
                                         </div>
-                                    )}
+                    }
                                 </CardContent>
                             </Card>
 
@@ -1197,20 +1197,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <CardDescription className="text-sm md:text-lg">מיועד למבצעים, הנחות או הודעות מיוחדות בלבד. הקובץ יוצג בכפתור בולט בדף העסק, וישלח לנרשמי הניוזלטר של פרסום המונים. מוסר אוטומטית בתום הזמן שתבחר.</CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    {formData.temporary_image_url ? (
-                                        <div className="space-y-3">
+                                    {formData.temporary_image_url ?
+                    <div className="space-y-3">
                                             <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-grab active:cursor-grabbing" draggable onDragStart={handleTempDragToPdf} title="גרור לאזור תמונות העסק או לאזור קבצי PDF">
-                                                {formData.temporary_image_url.includes('.pdf') ? (
-                                                    <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center gap-2"><FileText className="w-16 h-16 text-blue-400" /><span className="text-sm text-blue-600 font-medium">קובץ PDF</span></div>
-                                                ) : (
-                                                    <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
-                                                )}
+                                                {formData.temporary_image_url.includes('.pdf') ?
+                        <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center gap-2"><FileText className="w-16 h-16 text-blue-400" /><span className="text-sm text-blue-600 font-medium">קובץ PDF</span></div> :
+
+                        <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
+                        }
                                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 flex-wrap p-2">
-                                                    {!formData.temporary_image_url.includes('.pdf') && (<Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}><ZoomIn className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>)}
-                                                    {formData.temporary_image_url.includes('.pdf') && (<Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}><Eye className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">צפה בקובץ</TooltipContent></Tooltip>)}
+                                                    {!formData.temporary_image_url.includes('.pdf') && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}><ZoomIn className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>}
+                                                    {formData.temporary_image_url.includes('.pdf') && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}><Eye className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">צפה בקובץ</TooltipContent></Tooltip>}
                                                     <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}><Download className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד קובץ</TooltipContent></Tooltip>
                                                     <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" className={`${formData.temporary_image_hidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`} onClick={() => handleChange('temporary_image_hidden', !formData.temporary_image_hidden)}>{formData.temporary_image_hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</Button></TooltipTrigger><TooltipContent side="bottom">{formData.temporary_image_hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
-                                                    <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" onClick={() => { handleChange('temporary_image_url', null); handleChange('temporary_image_expiry_days', 7); handleChange('temporary_image_hidden', false); }}><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הסר תמונה זמנית</TooltipContent></Tooltip>
+                                                    <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" onClick={() => {handleChange('temporary_image_url', null);handleChange('temporary_image_expiry_days', 7);handleChange('temporary_image_hidden', false);}}><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הסר תמונה זמנית</TooltipContent></Tooltip>
                                                 </div>
                                                 <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">תמונת מבצע</div>
                                                 {formData.temporary_image_hidden && <div className="absolute bottom-2 right-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-3 h-3" /> מוסתר מדף העסק</div>}
@@ -1221,38 +1221,38 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <Select value={String(formData.temporary_image_expiry_days)} onValueChange={(value) => handleChange('temporary_image_expiry_days', Number(value))}>
                                                     <SelectTrigger className="w-32 bg-white text-sm md:text-xl"><SelectValue /></SelectTrigger>
                                                     <SelectContent>
-                                                        {[...Array(10)].map((_, i) => (<SelectItem key={i + 1} value={String(i + 1)}>{i + 1} {i === 0 ? 'יום' : 'ימים'}</SelectItem>))}
+                                                        {[...Array(10)].map((_, i) => <SelectItem key={i + 1} value={String(i + 1)}>{i + 1} {i === 0 ? 'יום' : 'ימים'}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
                                             </div>
-                                        </div>
-                                    ) : (
-                                        <>
+                                        </div> :
+
+                    <>
                                             <input id="temp-image-file-input" type="file" accept="image/*,application/pdf" className="hidden" disabled={isTempImageUploading} onChange={async (e) => {
-                                                const file = e.target.files[0];
-                                                if (!file) return;
-                                                setIsTempImageUploading(true);
-                                                try {
-                                                    const result = await base44.integrations.Core.UploadFile({ file });
-                                                    handleChange('temporary_image_url', result.file_url);
-                                                    handleChange('temporary_image_expiry_days', 7);
-                                                } catch (err) { setError("העלאת תמונה זמנית נכשלה."); }
-                                                finally { setIsTempImageUploading(false); e.target.value = ''; }
-                                            }} />
-                                            {isTempImageUploading ? (
-                                                <div className="aspect-video flex flex-col items-center justify-center gap-3 bg-orange-50 border-2 border-orange-300 rounded-xl text-center">
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        setIsTempImageUploading(true);
+                        try {
+                          const result = await base44.integrations.Core.UploadFile({ file });
+                          handleChange('temporary_image_url', result.file_url);
+                          handleChange('temporary_image_expiry_days', 7);
+                        } catch (err) {setError("העלאת תמונה זמנית נכשלה.");} finally
+                        {setIsTempImageUploading(false);e.target.value = '';}
+                      }} />
+                                            {isTempImageUploading ?
+                      <div className="aspect-video flex flex-col items-center justify-center gap-3 bg-orange-50 border-2 border-orange-300 rounded-xl text-center">
                                                     <Loader2 className="w-10 h-10 text-orange-500 animate-spin" />
                                                     <p className="text-orange-800 font-bold text-base">מעלה את הקובץ לשרת...</p>
-                                                </div>
-                                            ) : (
-                                                <div className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`} onClick={() => document.getElementById('temp-image-file-input').click()} onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(true); }} onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(true); }} onDragLeave={(e) => { e.stopPropagation(); setDragOverTemp(false); }} onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setDragOverTemp(false); const pdfUrl = e.dataTransfer.getData('pdfUrl') || e.dataTransfer.getData('text/plain'); if (pdfUrl) { handleChange('temporary_image_url', pdfUrl); handleChange('temporary_image_expiry_days', 7); } }}>
+                                                </div> :
+
+                      <div className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`} onClick={() => document.getElementById('temp-image-file-input').click()} onDragOver={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(true);}} onDragEnter={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(true);}} onDragLeave={(e) => {e.stopPropagation();setDragOverTemp(false);}} onDrop={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(false);const pdfUrl = e.dataTransfer.getData('pdfUrl') || e.dataTransfer.getData('text/plain');if (pdfUrl) {handleChange('temporary_image_url', pdfUrl);handleChange('temporary_image_expiry_days', 7);}}}>
                                                     <Upload className="w-8 h-8 text-orange-500 mb-2" />
                                                     <span className="text-sm text-orange-700 font-medium">הוסף תמונה/מסמך זמני למבצע</span>
                                                     <span className="text-xs text-slate-500 mt-1">העלה קובץ תמונה או מסמך</span>
                                                 </div>
-                                            )}
+                      }
                                         </>
-                                    )}
+                    }
                                 </CardContent>
                             </Card>
 
@@ -1272,10 +1272,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">
                                         <Label className="text-base md:text-2xl font-bold text-slate-800">מספרי טלפון</Label>
-                                        {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) => (
-                                            <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
+                                        {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) =>
+                      <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
                                                 <div className="flex-1 min-w-[200px]">
-                                                    <Input type="tel" value={phone.number} onChange={e => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl text-right [direction:ltr]" />
+                                                    <Input type="tel" value={phone.number} onChange={(e) => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl text-right [direction:ltr]" />
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-row-reverse">
                                                     <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer">וואטסאפ<MessageCircle className="w-3 h-3 text-green-600" /></Label>
@@ -1283,12 +1283,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 </div>
                                                 {formData.phone_numbers.length > 1 && <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button>}
                                             </div>
-                                        ))}
-                                        <Button type="button" variant="outline" size="sm" onClick={addPhone}><Plus className="w-4 h-4 ml-2"/> הוסף טלפון</Button>
+                      )}
+                                        <Button type="button" variant="outline" size="sm" onClick={addPhone}><Plus className="w-4 h-4 ml-2" /> הוסף טלפון</Button>
                                     </div>
                                     <div className="pt-4 border-t border-slate-100">
                                         <Label htmlFor="website_url" className="text-base md:text-2xl font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={e => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-sm md:text-2xl text-right [direction:ltr]" />
+                                        <Input id="website_url" value={formData.website_url} onChange={(e) => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-sm md:text-2xl text-right [direction:ltr]" />
                                     </div>
                                     <div className="pt-4 border-t border-slate-100">
                                         <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 flex-row-reverse">
@@ -1309,41 +1309,41 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                     {/* Action Bar */}
                     <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-sm border-t border-slate-200 p-4 -mx-4 md:mx-0 md:rounded-xl md:border md:shadow-sm mt-6">
-                        {error && (
-                            <div className="mb-4 bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-start gap-2">
+                        {error &&
+              <div className="mb-4 bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-start gap-2">
                                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />{error}
                             </div>
-                        )}
-                        {successMessage && (
-                            <div className="mb-4 bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg text-sm flex items-start gap-2">
+              }
+                        {successMessage &&
+              <div className="mb-4 bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg text-sm flex items-start gap-2">
                                 <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />{successMessage}
                             </div>
-                        )}
+              }
                         
                         {/* Privacy Consent - only for new businesses without wizard, only on contact tab */}
-                        {!business && !isWizardDraft && activeTab === 'contact' && (
-                            <div className="flex items-start gap-3 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                        {!business && !isWizardDraft && activeTab === 'contact' &&
+              <div className="flex items-start gap-3 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
                                 <Checkbox id="business-privacy-consent" checked={privacyConsent} onCheckedChange={setPrivacyConsent} className="mt-0.5 flex-shrink-0" />
                                 <label htmlFor="business-privacy-consent" className="text-sm text-slate-600 leading-relaxed cursor-pointer">
                                     קראתי ואני מסכים/ה ל<Link to={createPageUrl("PrivacyPolicy")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">מדיניות הפרטיות</Link> ול<Link to={createPageUrl("TermsOfService")} className="text-teal-600 underline underline-offset-2 hover:text-teal-700" target="_blank">תקנון האתר</Link>. אני מאשר/ת שמסרתי את הפרטים מרצון חופשי לצורך פרסום העסק בלבד.
                                 </label>
                             </div>
-                        )}
+              }
 
                         <div className="flex gap-3 items-center justify-end">
                             {onCancel && <Button type="button" variant="ghost" onClick={onCancel} className="text-lg md:text-xl px-6 py-3 h-auto">ביטול</Button>}
-                            {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') && (
-                                <Button onClick={handleSubmit} disabled={isLoading || isUploading || (!business && !privacyConsent && !isWizardDraft)} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
+                            {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') &&
+                <Button onClick={handleSubmit} disabled={isLoading || isUploading || !business && !privacyConsent && !isWizardDraft} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
                                     {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
                                     {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
                                 </Button>
-                            )}
+                }
                         </div>
                     </div>
                 </div>
             </form>
 
-            <Dialog open={showPendingApprovalDialog} onOpenChange={(open) => { if (!open) { setShowPendingApprovalDialog(false); if (savedBusinessData) onSave(savedBusinessData); } }}>
+            <Dialog open={showPendingApprovalDialog} onOpenChange={(open) => {if (!open) {setShowPendingApprovalDialog(false);if (savedBusinessData) onSave(savedBusinessData);}}}>
                 <DialogContent dir="rtl" className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="text-xl font-bold flex items-center gap-2 text-teal-700"><CheckCircle className="w-6 h-6" />השינויים נשמרו בהצלחה!</DialogTitle>
@@ -1353,24 +1353,24 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter className="sm:justify-start">
-                        <Button type="button" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto" onClick={() => { setShowPendingApprovalDialog(false); if (savedBusinessData) onSave(savedBusinessData); }}>הבנתי, תודה</Button>
+                        <Button type="button" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto" onClick={() => {setShowPendingApprovalDialog(false);if (savedBusinessData) onSave(savedBusinessData);}}>הבנתי, תודה</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            {showHelpRequest && (
-                <Dialog open={showHelpRequest} onOpenChange={setShowHelpRequest}>
+            {showHelpRequest &&
+        <Dialog open={showHelpRequest} onOpenChange={setShowHelpRequest}>
                     <DialogContent dir="rtl">
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2"><PhoneCall className="w-5 h-5 text-teal-600" />בקשה לעזרה טלפונית</DialogTitle>
                             <DialogDescription>השאר פרטים ונחזור אליך בהקדם לעזרה במילוי הטופס</DialogDescription>
                         </DialogHeader>
                         <form onSubmit={handleHelpRequestSubmit} className="space-y-4 py-4">
-                            <div><Label>שם מלא</Label><Input value={helpRequest.name} onChange={(e) => setHelpRequest({...helpRequest, name: e.target.value})} required /></div>
-                            <div><Label>טלפון לחזרה</Label><Input type="tel" value={helpRequest.phone} onChange={(e) => setHelpRequest({...helpRequest, phone: e.target.value})} required /></div>
+                            <div><Label>שם מלא</Label><Input value={helpRequest.name} onChange={(e) => setHelpRequest({ ...helpRequest, name: e.target.value })} required /></div>
+                            <div><Label>טלפון לחזרה</Label><Input type="tel" value={helpRequest.phone} onChange={(e) => setHelpRequest({ ...helpRequest, phone: e.target.value })} required /></div>
                             <div>
                                 <Label>זמן נוח</Label>
-                                <Select value={helpRequest.timeSlot} onValueChange={(value) => setHelpRequest({...helpRequest, timeSlot: value})}>
+                                <Select value={helpRequest.timeSlot} onValueChange={(value) => setHelpRequest({ ...helpRequest, timeSlot: value })}>
                                     <SelectTrigger className="text-xl"><SelectValue placeholder="מתי לחזור אליך?" /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="10-12">10:00 - 12:00</SelectItem>
@@ -1385,19 +1385,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         </form>
                     </DialogContent>
                 </Dialog>
-            )}
+        }
         </div>
 
-        {lightboxUrl && (
-            <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4" onClick={() => setLightboxUrl(null)}>
+        {lightboxUrl &&
+      <div className="fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4" onClick={() => setLightboxUrl(null)}>
                 <button className="absolute top-4 left-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors" onClick={() => setLightboxUrl(null)}><X className="w-6 h-6" /></button>
-                <button className="absolute top-4 right-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors" onClick={(e) => { e.stopPropagation(); handleDownload(lightboxUrl, 'image.jpg'); }}><Download className="w-6 h-6" /></button>
+                <button className="absolute top-4 right-4 text-white bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors" onClick={(e) => {e.stopPropagation();handleDownload(lightboxUrl, 'image.jpg');}}><Download className="w-6 h-6" /></button>
                 <img src={lightboxUrl} alt="תצוגה מלאה" className="max-w-full max-h-full object-contain rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()} />
             </div>
-        )}
+      }
 
-        {pdfPreviewUrl && (
-            <div className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4" onClick={() => setPdfPreviewUrl(null)}>
+        {pdfPreviewUrl &&
+      <div className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4" onClick={() => setPdfPreviewUrl(null)}>
                 <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-between p-3 border-b border-slate-200">
                         <div className="flex gap-2">
@@ -1409,7 +1409,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     <iframe src={`https://docs.google.com/gview?url=${encodeURIComponent(pdfPreviewUrl)}&embedded=true`} className="flex-1 w-full rounded-b-xl" title="PDF Preview" />
                 </div>
             </div>
-        )}
-        </TooltipProvider>
-    );
+      }
+        </TooltipProvider>);
+
 }
