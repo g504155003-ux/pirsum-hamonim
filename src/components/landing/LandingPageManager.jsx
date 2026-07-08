@@ -1,0 +1,213 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { toast } from 'sonner';
+import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import TemplatePickerModal from './TemplatePickerModal';
+
+export default function LandingPageManager({ business, open, onClose }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+
+  const { data: landingPages = [], isLoading } = useQuery({
+    queryKey: ['landing-pages', business?.id],
+    queryFn: async () => {
+      if (!business?.id) return [];
+      return await base44.entities.LandingPage.filter({ business_id: business.id }, '-created_date', 50);
+    },
+    enabled: !!business?.id && open,
+  });
+
+  const hasLegacyConfig = !isLoading && landingPages.length === 0 && business?.landing_page_config;
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['landing-pages', business?.id] });
+    queryClient.invalidateQueries({ queryKey: ['active-landing-page', business?.id] });
+  };
+
+  const handleActivate = async (landingPageId) => {
+    try {
+      await base44.entities.LandingPage.updateMany({ business_id: business.id }, { $set: { is_active: false } });
+      await base44.entities.LandingPage.update(landingPageId, { is_active: true });
+      invalidate();
+      toast.success('דף הנחיתה הופעל ומוצג לגולשים');
+    } catch (err) {
+      toast.error('שגיאה בהפעלת דף הנחיתה');
+    }
+  };
+
+  const handleDeactivate = async (landingPageId) => {
+    try {
+      await base44.entities.LandingPage.update(landingPageId, { is_active: false });
+      invalidate();
+      toast.success('דף הנחיתה כובה');
+    } catch (err) {
+      toast.error('שגיאה בכיבוי דף הנחיתה');
+    }
+  };
+
+  const handleDelete = async (landingPageId) => {
+    try {
+      await base44.entities.LandingPage.delete(landingPageId);
+      invalidate();
+      toast.success('דף הנחיתה נמחק');
+    } catch (err) {
+      toast.error('שגיאה במחיקה');
+    }
+  };
+
+  const handleImportLegacy = async () => {
+    try {
+      await base44.entities.LandingPage.create({
+        business_id: business.id,
+        owner_email: business.owner_email || '',
+        name: 'דף קיים (מיובא)',
+        config: business.landing_page_config,
+        is_active: business.is_landing_page_active || false,
+        template_source: null,
+      });
+      invalidate();
+      toast.success('הדף הקיים יובא בהצלחה');
+    } catch (err) {
+      toast.error('שגיאה בייבוא הדף');
+    }
+  };
+
+  const handleEdit = (landingPageId) => {
+    onClose();
+    navigate(`/LandingPageEditor/${business.id}/${landingPageId}`);
+  };
+
+  const handleCreated = (landingPageId) => {
+    setShowTemplatePicker(false);
+    onClose();
+    navigate(`/LandingPageEditor/${business.id}/${landingPageId}`);
+  };
+
+  if (!open) return null;
+
+  return (
+    <>
+      <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
+        <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()} dir="rtl">
+          <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">דפי נחיתה</h2>
+              <p className="text-sm text-slate-500 mt-0.5">{business?.name} — נהלו דפי נחיתה מרובים</p>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg"><X className="w-5 h-5" /></button>
+          </div>
+
+          <div className="p-6">
+            <div className="flex justify-end mb-4">
+              <Button onClick={() => setShowTemplatePicker(true)} className="bg-teal-600 hover:bg-teal-700 text-white">
+                <Plus className="w-4 h-4 ml-1" /> דף נחיתה חדש
+              </Button>
+            </div>
+
+            {isLoading ? (
+              <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>
+            ) : landingPages.length === 0 ? (
+              <div className="text-center py-12">
+                {hasLegacyConfig ? (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+                    <FileText className="w-10 h-10 mx-auto mb-3 text-amber-500" />
+                    <p className="font-bold text-slate-700 mb-1">נמצא דף נחיתה קיים</p>
+                    <p className="text-sm text-slate-500 mb-4">יש לכם דף נחיתה ישן. ייבאו אותו למערכת החדשה כדי לנהל אותו כאן.</p>
+                    <Button onClick={handleImportLegacy} variant="outline" className="border-amber-300 text-amber-700 hover:bg-amber-100">
+                      <Download className="w-4 h-4 ml-1" /> ייבא דף קיים
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-slate-400 mb-2">אין עדיין דפי נחיתה</p>
+                    <p className="text-sm text-slate-500">צרו דף נחיתה חדש מתבנית מוכנה או מדף ריק</p>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {landingPages.map((page) => (
+                  <div key={page.id} className={`border-2 rounded-xl p-4 transition-colors ${page.is_active ? 'border-teal-400 bg-teal-50/50' : 'border-slate-200 bg-white'}`}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-bold text-slate-900 truncate">{page.name || 'דף נחיתה'}</h3>
+                          {page.is_active && (
+                            <span className="bg-teal-100 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full">פעיל</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          {page.template_source ? `תבנית: ${page.template_source}` : 'מותאם אישית'}
+                          {page.created_date && ` · נוצר ${new Date(page.created_date).toLocaleDateString('he-IL')}`}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(page.id)} className="text-slate-600 hover:bg-slate-100">
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        {page.is_active ? (
+                          <Button variant="ghost" size="sm" onClick={() => handleDeactivate(page.id)} className="text-orange-600 hover:bg-orange-50">
+                            <Power className="w-4 h-4" />
+                          </Button>
+                        ) : (
+                          <Button variant="ghost" size="sm" onClick={() => handleActivate(page.id)} className="text-teal-600 hover:bg-teal-50">
+                            <Power className="w-4 h-4" />
+                          </Button>
+                        )}
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent dir="rtl">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>מחיקת דף נחיתה</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                האם למחוק את "{page.name}"? פעולה זו אינה הפיכה.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>ביטול</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(page.id)} className="bg-red-600 hover:bg-red-700">מחק</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="text-center text-xs text-slate-400 mt-6">
+              רק דף אחד יכול להיות פעיל בכל עת. הדף הפעיל מוצג לגולשים בדף העסק.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {showTemplatePicker && (
+        <TemplatePickerModal
+          business={business}
+          onCreated={handleCreated}
+          onClose={() => setShowTemplatePicker(false)}
+        />
+      )}
+    </>
+  );
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { generateDefaultConfig, extractBusinessPalette, generateId, createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
+import { createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
@@ -14,42 +14,45 @@ import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phon
 
 const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile };
 
+const EMPTY_CONFIG = { blocks: [] };
+
 export default function LandingPageEditor() {
-  const { businessId } = useParams();
+  const { businessId, landingPageId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: business, isLoading } = useQuery({
-    queryKey: ['landing-editor', businessId],
-    queryFn: async () => { const r = await base44.entities.Business.filter({ id: businessId }); return r[0]; },
-    enabled: !!businessId,
+  const { data, isLoading } = useQuery({
+    queryKey: ['landing-editor', businessId, landingPageId],
+    queryFn: async () => {
+      const [businesses, landingPages] = await Promise.all([
+        base44.entities.Business.filter({ id: businessId }),
+        base44.entities.LandingPage.filter({ id: landingPageId }),
+      ]);
+      return { business: businesses[0], landingPage: landingPages[0] };
+    },
+    enabled: !!businessId && !!landingPageId,
     staleTime: 0,
   });
+
+  const business = data?.business;
+  const landingPage = data?.landingPage;
 
   const [editorState, setEditorState] = useState({ history: [], index: -1 });
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [showPalette, setShowPalette] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
-  const [isActive, setIsActive] = useState(false);
-  const [isGeneratingColors, setIsGeneratingColors] = useState(false);
+  const [pageName, setPageName] = useState('');
 
   useEffect(() => {
-    if (business && editorState.history.length === 0) {
-      (async () => {
-        let config;
-        try { config = business.landing_page_config ? JSON.parse(business.landing_page_config) : null; } catch {}
-        if (!config?.blocks) {
-          setIsGeneratingColors(true);
-          const palette = await extractBusinessPalette(business);
-          config = generateDefaultConfig(business, palette);
-          setIsGeneratingColors(false);
-        }
-        setEditorState({ history: [config], index: 0 });
-        setIsActive(!!business.is_landing_page_active);
-      })();
+    if (landingPage && editorState.history.length === 0) {
+      let config;
+      try { config = landingPage.config ? JSON.parse(landingPage.config) : null; } catch {}
+      if (!config?.blocks) config = EMPTY_CONFIG;
+      setEditorState({ history: [config], index: 0 });
+      setPageName(landingPage.name || 'דף נחיתה');
     }
-  }, [business]);
+  }, [landingPage]);
 
   const history = editorState.history;
   const historyIndex = editorState.index;
@@ -81,7 +84,7 @@ export default function LandingPageEditor() {
   const duplicateBlock = (blockId) => {
     const idx = config.blocks.findIndex(b => b.id === blockId);
     const block = config.blocks[idx];
-    const newBlock = { ...block, id: generateId(), props: JSON.parse(JSON.stringify(block.props)), style: { ...block.style } };
+    const newBlock = { ...block, id: `block-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, props: JSON.parse(JSON.stringify(block.props)), style: { ...block.style } };
     const blocks = [...config.blocks];
     blocks.splice(idx + 1, 0, newBlock);
     pushHistory({ ...config, blocks });
@@ -104,8 +107,12 @@ export default function LandingPageEditor() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await base44.entities.Business.update(businessId, { landing_page_config: JSON.stringify(config) });
-      queryClient.invalidateQueries({ queryKey: ['business', businessId] });
+      await base44.entities.LandingPage.update(landingPageId, {
+        config: JSON.stringify(config),
+        name: pageName,
+      });
+      queryClient.invalidateQueries({ queryKey: ['landing-pages', businessId] });
+      queryClient.invalidateQueries({ queryKey: ['active-landing-page', businessId] });
       queryClient.invalidateQueries({ queryKey: ['business-clean'] });
       toast.success('דף הנחיתה נשמר בהצלחה');
     } catch (err) {
@@ -116,11 +123,17 @@ export default function LandingPageEditor() {
   };
 
   const handleToggleActive = async () => {
-    const newValue = !isActive;
+    const newValue = !landingPage.is_active;
     try {
-      await base44.entities.Business.update(businessId, { is_landing_page_active: newValue });
-      setIsActive(newValue);
-      queryClient.invalidateQueries({ queryKey: ['business', businessId] });
+      if (newValue) {
+        await base44.entities.LandingPage.updateMany({ business_id: businessId }, { $set: { is_active: false } });
+        await base44.entities.LandingPage.update(landingPageId, { is_active: true });
+      } else {
+        await base44.entities.LandingPage.update(landingPageId, { is_active: false });
+      }
+      queryClient.invalidateQueries({ queryKey: ['landing-pages', businessId] });
+      queryClient.invalidateQueries({ queryKey: ['active-landing-page', businessId] });
+      queryClient.invalidateQueries({ queryKey: ['landing-editor', businessId, landingPageId] });
       queryClient.invalidateQueries({ queryKey: ['business-clean'] });
       toast.success(newValue ? 'דף הנחיתה הופעל ומוצג לגולשים' : 'דף הנחיתה כובה');
     } catch (err) {
@@ -136,6 +149,10 @@ export default function LandingPageEditor() {
     return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-500">העסק לא נמצא</p></div>;
   }
 
+  if (!landingPage) {
+    return <div className="min-h-screen flex items-center justify-center"><p className="text-slate-500">דף הנחיתה לא נמצא</p></div>;
+  }
+
   if (!config) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>;
   }
@@ -149,11 +166,16 @@ export default function LandingPageEditor() {
       {/* Top Toolbar */}
       <div className="sticky top-16 md:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
         <div className="flex items-center justify-between px-4 py-2.5 gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600 flex-shrink-0">
               <ArrowRight className="w-4 h-4 ml-1" /> חזרה
             </Button>
-            <span className="font-bold text-slate-900 text-sm md:text-base">{business.name}</span>
+            <input
+              value={pageName}
+              onChange={(e) => setPageName(e.target.value)}
+              className="font-bold text-slate-900 text-sm md:text-base bg-transparent border-none outline-none focus:bg-slate-50 rounded px-2 py-1 flex-1 min-w-0 max-w-[200px]"
+              onClick={(e) => e.stopPropagation()}
+            />
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} className="text-slate-600 disabled:opacity-30">
@@ -167,8 +189,8 @@ export default function LandingPageEditor() {
               {previewMode ? <><Pencil className="w-4 h-4 ml-1" /> עריכה</> : <><Eye className="w-4 h-4 ml-1" /> תצוגה</>}
             </Button>
             <div className="w-px h-6 bg-slate-200 mx-1" />
-            <Button size="sm" onClick={handleToggleActive} variant={isActive ? "default" : "outline"} className={isActive ? "bg-teal-600 hover:bg-teal-700 text-white" : "text-teal-600 border-teal-300"}>
-              <Power className="w-4 h-4 ml-1" /> {isActive ? 'פעיל' : 'מכובה'}
+            <Button size="sm" onClick={handleToggleActive} variant={landingPage.is_active ? "default" : "outline"} className={landingPage.is_active ? "bg-teal-600 hover:bg-teal-700 text-white" : "text-teal-600 border-teal-300"}>
+              <Power className="w-4 h-4 ml-1" /> {landingPage.is_active ? 'פעיל' : 'מכובה'}
             </Button>
             <Button size="sm" onClick={handleSave} disabled={isSaving} className="bg-slate-900 hover:bg-slate-800 text-white">
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 ml-1" />} שמירה

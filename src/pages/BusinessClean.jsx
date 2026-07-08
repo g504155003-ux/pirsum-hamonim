@@ -5,6 +5,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
+import { base44 } from '@/api/base44Client';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
@@ -27,6 +28,17 @@ export default function BusinessClean() {
         },
         enabled: !!shortId,
         staleTime: 1000 * 60 * 5,
+    });
+
+    const { data: activeLandingPage } = useQuery({
+        queryKey: ['active-landing-page', business?.id],
+        queryFn: async () => {
+            if (!business?.id) return null;
+            const pages = await base44.entities.LandingPage.filter({ business_id: business.id, is_active: true });
+            return pages[0] || null;
+        },
+        enabled: !!business?.id,
+        staleTime: 1000 * 60,
     });
 
     if (isLoading) {
@@ -52,9 +64,10 @@ export default function BusinessClean() {
         );
     }
 
-    const hasLandingPage = business.is_landing_page_active && business.landing_page_config;
     let landingConfig = null;
-    if (hasLandingPage) {
+    if (activeLandingPage?.config) {
+        try { landingConfig = JSON.parse(activeLandingPage.config); } catch { landingConfig = null; }
+    } else if (business.is_landing_page_active && business.landing_page_config) {
         try { landingConfig = JSON.parse(business.landing_page_config); } catch { landingConfig = null; }
     }
 

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate } from 'lucide-react';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import PromoImageModal from './PromoImageModal';
+import LandingPageManager from '@/components/landing/LandingPageManager';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
@@ -29,6 +30,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
     const [showPayment, setShowPayment] = useState(false);
     const [showInsights, setShowInsights] = useState(false);
     const [showPromoModal, setShowPromoModal] = useState(false);
+    const [showLandingManager, setShowLandingManager] = useState(false);
 
     const { data: currentUser } = useQuery({
         queryKey: ['currentUser'],
@@ -134,16 +136,17 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 {currentUser?.role === 'admin' && (
-                    <Link
-                        to={`/LandingPageEditor/${businessId}`}
+                    <Button
+                        onClick={() => setShowLandingManager(true)}
+                        variant="outline"
                         className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
                     >
                         <LayoutTemplate className="w-5 h-5" />
                         <div className="text-right">
-                            <div className="font-bold">עריכת דף נחיתה</div>
-                            <div className="text-xs text-slate-400 font-normal">בניית דף עיצוב אישי</div>
+                            <div className="font-bold">ניהול דפי נחיתה</div>
+                            <div className="text-xs text-slate-400 font-normal">תבניות מוכנות ודפים מרובים</div>
                         </div>
-                    </Link>
+                    </Button>
                 )}
 
                 <Button
@@ -166,6 +169,12 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     queryClient.invalidateQueries(['business', businessId]);
                     queryClient.invalidateQueries(['userBusinesses']);
                 }}
+            />
+
+            <LandingPageManager
+                business={business}
+                open={showLandingManager}
+                onClose={() => setShowLandingManager(false)}
             />
 
             <BusinessInsightsModal
