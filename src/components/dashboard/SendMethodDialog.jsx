@@ -9,7 +9,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
     const [copied, setCopied] = useState(null);
 
     const businessUrl = business
-        ? `${window.location.origin}${createBusinessUrl(business.id, business.name)}`
+        ? `${window.location.origin}/b/${business.id.slice(0, 8)}`
         : '';
 
     const buildWhatsAppMessage = (type) => {
