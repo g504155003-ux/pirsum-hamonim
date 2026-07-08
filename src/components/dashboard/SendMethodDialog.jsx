@@ -15,8 +15,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
     const buildWhatsAppMessage = (type) => {
         if (!business) return '';
         const description = business.description || '';
-        const linkText = 'לחץ כאן';
-        const link = `[${linkText}](${businessUrl})`;
+        const link = businessUrl;
 
         if (type === 'recommendation') {
             return [
@@ -27,7 +26,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
                 '',
                 '💜 נשמח מאוד להמלצה שלך — ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות',
                 '',
-                `👉 להמלצה: ${link}`,
+                `👉 להמלצה לחץ כאן: ${link}`,
                 '',
                 '💬 יש לך שאלות? תשובה להודעה זו תגיע ישירות אליי.'
             ].join('\n');
@@ -43,7 +42,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
             lines.push(description);
         }
         lines.push('');
-        lines.push(`📌 לפרטים נוספים וצפייה בעסק: ${link}`);
+        lines.push(`📌 לפרטים נוספים וצפייה בעסק לחץ כאן: ${link}`);
         lines.push('');
         lines.push('🌟 "פרסום המונים" — הקהילה של העסקים החרדיים');
         return lines.join('\n');
@@ -117,6 +116,11 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
                     </div>
                 ) : (
                     <div className="space-y-4 mt-4">
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 text-right">
+                            <p className="font-bold mb-1">📊 חשוב לדעת: ספירת חשיפות</p>
+                            <p>המערכת סופרת רק נמענים ייחודיים — כל מכשיר שנכנס לדף העסק דרך הקישור נספר פעם אחת, גם אם אותו אדם ילחץ מספר פעמים. כך תקבל ספירה אמיתית של כמה אנשים שונים נחשפו לעסק שלך.</p>
+                        </div>
+
                         <div className="border-2 border-slate-100 rounded-2xl p-4 hover:border-teal-300 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
                                 <div className="bg-teal-100 p-2 rounded-lg">
