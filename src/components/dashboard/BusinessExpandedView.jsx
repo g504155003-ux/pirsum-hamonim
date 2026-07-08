@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate } from 'lucide-react';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import PromoImageModal from './PromoImageModal';
+import SendMethodDialog from './SendMethodDialog';
 import LandingPageManager from '@/components/landing/LandingPageManager';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PlanSelectionStep from '@/components/PlanSelectionStep';
@@ -31,6 +32,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
     const [showInsights, setShowInsights] = useState(false);
     const [showPromoModal, setShowPromoModal] = useState(false);
     const [showLandingManager, setShowLandingManager] = useState(false);
+    const [showSendMethod, setShowSendMethod] = useState(false);
 
     const { data: currentUser } = useQuery({
         queryKey: ['currentUser'],
@@ -101,7 +103,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => onPromote(business)}
+                    onClick={() => setShowSendMethod(true)}
                     className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
                 >
                     <Send className="w-5 h-5" />
@@ -160,6 +162,13 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     </div>
                 </Button>
             </div>
+
+            <SendMethodDialog
+                open={showSendMethod}
+                onOpenChange={setShowSendMethod}
+                business={business}
+                onChooseEmail={() => onPromote(business)}
+            />
 
             <PromoImageModal
                 open={showPromoModal}
