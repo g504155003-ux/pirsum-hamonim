@@ -15,46 +15,37 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
     const buildWhatsAppMessage = (type) => {
         if (!business) return '';
         const description = business.description || '';
-        const locations = business.locations && business.locations.length > 0
-            ? business.locations.join(', ')
-            : '';
+        const linkText = 'לחץ כאן';
+        const link = `[${linkText}](${businessUrl})`;
 
         if (type === 'recommendation') {
             return [
-                'שלום יקר/ה!',
+                '✨ שלום יקר/ה! ✨',
                 '',
                 `אני בעל/ת העסק "${business.name}".`,
                 'שמחתי מאוד לשרת אותך ומקווה שהשירות עמד בציפיותיך!',
                 '',
-                '💜 נשמח מאוד להמלצה שלך',
-                'ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות',
+                '💜 נשמח מאוד להמלצה שלך — ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות',
                 '',
-                '👉 לחץ כאן להמליץ:',
-                businessUrl,
+                `👉 להמלצה: ${link}`,
                 '',
                 '💬 יש לך שאלות? תשובה להודעה זו תגיע ישירות אליי.'
             ].join('\n');
         }
 
-        // promotion
         const lines = [
-            'המלצה חמה בשבילך ✨',
+            '✨ המלצה חמה בשבילך ✨',
             '',
-            `${business.name} חושב/ת שהעסק הזה בדיוק בשבילך:`
+            `🌟 ${business.name} — העסק הזה בדיוק בשבילך!`
         ];
         if (description) {
             lines.push('');
             lines.push(description);
         }
-        if (locations) {
-            lines.push('');
-            lines.push(`📍 ${locations}`);
-        }
         lines.push('');
-        lines.push('לפרטים נוספים וצפייה בעסק:');
-        lines.push(businessUrl);
+        lines.push(`📌 לפרטים נוספים וצפייה בעסק: ${link}`);
         lines.push('');
-        lines.push('"פרסום המונים" - הקהילה של העסקים החרדיים');
+        lines.push('🌟 "פרסום המונים" — הקהילה של העסקים החרדיים');
         return lines.join('\n');
     };
 
@@ -126,11 +117,6 @@ export default function SendMethodDialog({ open, onOpenChange, business, onChoos
                     </div>
                 ) : (
                     <div className="space-y-4 mt-4">
-                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800 text-right">
-                            <p className="font-bold mb-1">📊 איך נספרים הנמענים?</p>
-                            <p>המערכת סופרת לפי נמענים ייחודיים בלבד — כל מכשיר שלוחץ על הקישור לדף העסק נספר פעם אחת, גם אם אותו אדם ילחץ מספר פעמים. בכך מתקבלת ספירה אמיתית של כמה אנשים שונים נחשפו לעסק שלך דרך השיתוף.</p>
-                        </div>
-
                         <div className="border-2 border-slate-100 rounded-2xl p-4 hover:border-teal-300 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
                                 <div className="bg-teal-100 p-2 rounded-lg">
