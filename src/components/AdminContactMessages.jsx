@@ -43,7 +43,7 @@ export default function AdminContactMessages() {
     const handleApprove = async (message) => {
         try {
             // שליחת המייל לבעל העסק
-            await sendEmailViaResend({
+            const response = await sendEmailViaResend({
                 to: message.business_owner_email,
                 subject: `הודעה חדשה מלקוח פוטנציאלי - ${message.business_name}`,
                 html: `
@@ -66,7 +66,17 @@ export default function AdminContactMessages() {
                 reply_to: message.sender_email
             });
 
-            // עדכון סטטוס ההודעה
+            const result = response?.data || response;
+
+            // בדיקה שהשליחה הצליחה באמת
+            if (!result || result.success === false) {
+                const errMsg = result?.error || 'שגיאה לא ידועה משרת האימייל';
+                console.error("Email sending failed:", errMsg);
+                alert(`שליחת המייל נכשלה: ${errMsg}`);
+                return;
+            }
+
+            // עדכון סטטוס ההודעה — רק אחרי שהשליחה הצליחה
             await base44.entities.ContactMessage.update(message.id, {
                 status: 'approved',
                 approved_date: new Date().toISOString()
@@ -75,7 +85,7 @@ export default function AdminContactMessages() {
             await loadMessages();
         } catch (error) {
             console.error("Failed to approve message:", error);
-            alert("שגיאה באישור ההודעה.");
+            alert("שגיאה באישור ההודעה: " + (error?.message || error));
         }
     };
 

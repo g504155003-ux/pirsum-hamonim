@@ -68,7 +68,15 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to, subject, html, from_name = 'פרסום המונים', business_email, reply_to, hide_automated_message, raw_html } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html } = await req.json();
+        
+        // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
+        // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
+        const stripBidi = (str) => (typeof str === 'string') ? str.replace(/[\u202a\u202b\u202c\u202d\u202e\u200e\u200f\u2066\u2067\u2068\u2069]/g, '').trim() : str;
+        
+        const to = stripBidi(rawTo);
+        const business_email = stripBidi(rawBusinessEmail);
+        const reply_to = stripBidi(rawReplyTo);
         
         if (!to || !subject || !html) {
             return Response.json(
