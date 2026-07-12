@@ -59,6 +59,9 @@ export default function AdminMessageForm({ business, onSent }) {
                     subject: `הודעה ממנהל האתר: ${subject}`,
                     email_type: 'message',
                     resend_email_id: result?.data?.messageId || null,
+                    html_body: body,
+                    from_name: 'מנהל - פרסום המונים',
+                    reply_to: 'info@pirsum-hamonim.com',
                     sent_at: new Date().toISOString(),
                 });
             } catch (e) { /* נכשל בשמירה - לא עוצר את הזרימה */ }

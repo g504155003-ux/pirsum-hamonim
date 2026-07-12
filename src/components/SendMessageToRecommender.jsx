@@ -29,20 +29,8 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
 
         try {
             // שמור את ההודעה במסד הנתונים
-            await base44.entities.RecommendationMessage.create({
-                recommendation_id: recommendation.id,
-                recipient_email: recommendation.user_email,
-                sender_name: user.full_name || user.email,
-                sender_email: user.email,
-                message: message.trim(),
-                sent_date: new Date().toISOString()
-            });
-
-            // שלח מייל לממליץ
-            await sendEmailViaResend({
-                to: recommendation.user_email,
-                subject: `הודעה חדשה בנוגע להמלצה שלך על ${recommendation.business_name}`,
-                html: `
+            const emailSubject = `הודעה חדשה בנוגע להמלצה שלך על ${recommendation.business_name}`;
+            const emailHtml = `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #8b5cf6;">קיבלת הודעה חדשה!</h2>
                         <p>שלום ${recommendation.display_name},</p>
@@ -62,9 +50,30 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
                             קיבלת מייל זה כי אישרת לקבל הודעות בנוגע להמלצה שלך באתר פרסום המונים.
                         </p>
                     </div>
-                `,
-                from_name: 'פרסום המונים - הודעה מהממליצים',
-                reply_to: user.email
+                `;
+            const emailFromName = 'פרסום המונים - הודעה מהממליצים';
+            const emailReplyTo = user.email;
+
+            await base44.entities.RecommendationMessage.create({
+                recommendation_id: recommendation.id,
+                recipient_email: recommendation.user_email,
+                sender_name: user.full_name || user.email,
+                sender_email: user.email,
+                message: message.trim(),
+                sent_date: new Date().toISOString(),
+                sent_html: emailHtml,
+                sent_subject: emailSubject,
+                sent_from_name: emailFromName,
+                sent_reply_to: emailReplyTo
+            });
+
+            // שלח מייל לממליץ
+            await sendEmailViaResend({
+                to: recommendation.user_email,
+                subject: emailSubject,
+                html: emailHtml,
+                from_name: emailFromName,
+                reply_to: emailReplyTo
             });
 
             setSuccess(true);

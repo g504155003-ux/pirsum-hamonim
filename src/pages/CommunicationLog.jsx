@@ -175,18 +175,33 @@ export default function CommunicationLog() {
         if (!confirm(`לשלוח מחדש את המייל "${item.subject}" ל-${item.recipient}?`)) return;
         setActionLoading(item.id);
         try {
-            await sendEmailViaResend({
+            const htmlBody = item.raw.html_body;
+            if (!htmlBody) {
+                alert('לא נשמר תוכן HTML מקורי עבור מייל זה. לא ניתן לשלוח מחדש.');
+                return;
+            }
+            const result = await sendEmailViaResend({
                 to: item.recipient,
                 subject: item.subject,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;"><p>שליחה חוזרת של הודעה מהמערכת:</p><p><strong>${item.subject}</strong></p><p>${item.raw.description || ''}</p></div>`,
-                from_name: 'פרסום המונים - מערכת',
+                html: htmlBody,
+                from_name: item.raw.from_name || 'פרסום המונים',
+                ...(item.raw.reply_to ? { reply_to: item.raw.reply_to } : {}),
             });
+            const res = result?.data || result;
+            if (!res || res.success === false) {
+                alert('שליחה חוזרת נכשלה: ' + (res?.error || 'שגיאה לא ידועה'));
+                return;
+            }
             await base44.entities.AdminEmail.create({
                 business_id: item.raw.business_id,
                 business_name: item.raw.business_name,
                 to_email: item.recipient,
-                subject: `[שליחה חוזרת] ${item.subject}`,
+                subject: item.subject,
                 email_type: item.raw.email_type,
+                html_body: htmlBody,
+                from_name: item.raw.from_name || null,
+                reply_to: item.raw.reply_to || null,
+                resend_email_id: res?.messageId || null,
                 sent_at: new Date().toISOString(),
             });
             await loadAll();
@@ -229,20 +244,20 @@ export default function CommunicationLog() {
     };
 
     const handleResendRecommendation = async (item) => {
-        if (!confirm(`לשלוח מחדש את בקשת ההמלצה ל-${item.recipient}?`)) return;
+        if (!confirm(`לשלוח מחדש את ההודעה ל-${item.recipient}?`)) return;
         setActionLoading(item.id);
         try {
+            const htmlBody = item.raw.sent_html;
+            if (!htmlBody) {
+                alert('לא נשמר תוכן HTML מקורי עבור הודעה זו. לא ניתן לשלוח מחדש.');
+                return;
+            }
             const result = await sendEmailViaResend({
                 to: item.raw.recipient_email,
-                subject: `⭐ בקשת המלצה מ-${item.raw.sender_name}`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2>בקשת המלצה חדשה</h2>
-                    <p><strong>שולח:</strong> ${item.raw.sender_name} (${item.raw.sender_email})</p>
-                    <p><strong>תוכן:</strong></p>
-                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:12px 0;">${item.raw.message}</div>
-                </div>`,
-                from_name: 'פרסום המונים',
-                reply_to: item.raw.sender_email,
+                subject: item.raw.sent_subject || `הודעה חדשה מ-${item.raw.sender_name}`,
+                html: htmlBody,
+                from_name: item.raw.sent_from_name || 'פרסום המונים',
+                reply_to: item.raw.sent_reply_to || item.raw.sender_email,
             });
             const res = result?.data || result;
             if (!res || res.success === false) {
@@ -250,7 +265,7 @@ export default function CommunicationLog() {
                 return;
             }
             await loadAll();
-            alert('✅ בקשת ההמלצה נשלחה מחדש בהצלחה!');
+            alert('✅ ההודעה נשלחה מחדש בהצלחה!');
         } catch (e) {
             alert('שגיאה בשליחה חוזרת: ' + e.message);
         } finally {

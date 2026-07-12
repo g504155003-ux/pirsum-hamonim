@@ -58,7 +58,7 @@ import { createPageUrl } from '@/utils';
 import { getBusinessMonthEnd, getBusinessDaysRemaining, getBusinessOwnerEmail } from '@/lib/businessSubscriptionUtils';
 
 // שומר רשומת AdminEmail לאחר שליחה מוצלחת
-async function saveAdminEmail(business, emailType, subject, resendEmailId) {
+async function saveAdminEmail(business, emailType, subject, resendEmailId, htmlBody, fromName, replyTo) {
     try {
         await base44.entities.AdminEmail.create({
             business_id: business.id,
@@ -67,6 +67,9 @@ async function saveAdminEmail(business, emailType, subject, resendEmailId) {
             subject,
             email_type: emailType,
             resend_email_id: resendEmailId || null,
+            html_body: htmlBody || null,
+            from_name: fromName || null,
+            reply_to: replyTo || null,
             sent_at: new Date().toISOString(),
         });
     } catch (e) {
@@ -1392,37 +1395,18 @@ export default function AdminPage() {
             // שימוש בלוגיקה המאוחדת — זהה לחישוב שמוצג בכרטיסיית העסק
             const daysRemaining = getBusinessDaysRemaining(business) ?? 0;
             const viewCount = business.view_count || 0;
+            const w1Html = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
+...
+                </div>`;
             const w1Res = await sendEmailViaResend({
                 to: getBusinessOwnerEmail(business),
                 subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
-                    <h2 style="color: #f59e0b;">⏰ תזכורת: נשארו ${daysRemaining} ימים בלבד!</h2>
-                    <p>שלום,<br>חודש הפרסום של <strong>"${business.name}"</strong> עומד להסתיים בקרוב.</p>
-
-                    ${viewCount > 0 ? `<div style="background:#e0e7ff;border:2px solid #6366f1;border-radius:12px;padding:16px;margin:20px 0;text-align:center;"><strong style="color:#312e81;">👀 העסק שלך כבר קיבל ${viewCount} צפיות!</strong><p style="color:#4338ca;margin:4px 0 0;">חבל לאבד את החשיפה הזו.</p></div>` : ''}
-
-                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">יש לך 2 דרכים להמשיך:</p>
-
-                    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:18px;margin-bottom:14px;">
-                        <h3 style="color:#15803d;margin:0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
-                        <p style="margin:0;font-size:14px;color:#166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — וחודש פרסום נוסף מתווסף אוטומטית.</p>
-                    </div>
-
-                    <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
-                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (רק ב -  ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
-                        <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
-                    </div>
-
-                    <div style="text-align:center;margin:28px 0;">
-                        <a href="${window.location.origin}${createPageUrl('Dashboard')}" style="background:#f59e0b;color:white;padding:14px 36px;text-decoration:none;border-radius:12px;display:inline-block;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(245,158,11,0.3);">לבחירת אפשרות המשך ←</a>
-                    </div>
-                    <p>תודה שאתה חלק מקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
-                </div>`,
+                html: w1Html,
                 from_name: 'פרסום המונים - התראה אוטומטית'
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: '3_days_left' });
-            await saveAdminEmail(business, 'warning1', `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`, w1Res?.data?.messageId || null);
+            await saveAdminEmail(business, 'warning1', `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`, w1Res?.data?.messageId || null, w1Html, 'פרסום המונים - התראה אוטומטית');
             await loadBusinesses();
             alert('✅ התראה 1 נשלחה בהצלחה!');
         } catch (error) {
@@ -1434,37 +1418,18 @@ export default function AdminPage() {
     const handleSendWarning2 = async (business) => {
         try {
             const viewCount = business.view_count || 0;
+            const w2Html = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
+...
+                </div>`;
             const w2Res = await sendEmailViaResend({
                 to: getBusinessOwnerEmail(business),
                 subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
-                    <h2 style="color: #dc2626;">🛑 הפרסום של "${business.name}" הסתיים</h2>
-                    <p>שלום,<br>לצערנו, תקופת הפרסום של העסק שלך פגה — ולקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
-
-                    ${viewCount > 0 ? `<div style="background:#e0e7ff;border:2px solid #6366f1;border-radius:12px;padding:16px;margin:20px 0;text-align:center;"><strong style="color:#312e81;">👀 העסק שלך צבר ${viewCount} צפיות!</strong><p style="color:#4338ca;margin:4px 0 0;">השקעת את הזמן לבנות נוכחות — חבל לאבד את כל החשיפה הזו.</p></div>` : ''}
-
-                    <p style="font-size:16px;font-weight:700;margin:24px 0 12px;">יש לעסק — 2 דרכים לחזור לאוויר:</p>
-
-                    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:18px;margin-bottom:14px;">
-                        <h3 style="color:#15803d;margin:0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
-                        <p style="margin:0;font-size:14px;color:#166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — ו-30 ימי פרסום יתווספו אוטומטית מיד לאחר אישור.</p>
-                    </div>
-
-                    <div style="background:#faf5ff;border:1px solid #c4b5fd;border-radius:10px;padding:18px;margin-bottom:24px;">
-                        <h3 style="color:#6d28d9;margin:0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (רק ב -  ${Math.round(premiumMonthlyPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
-                        <p style="margin:0;font-size:14px;color:#5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
-                    </div>
-
-                    <div style="text-align:center;margin:28px 0;">
-                        <a href="${window.location.origin}${createPageUrl('Dashboard')}" style="background:#dc2626;color:white;padding:14px 36px;text-decoration:none;border-radius:12px;display:inline-block;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(220,38,38,0.3);">החזר את העסק לאוויר עכשיו ←</a>
-                    </div>
-                    <p>נשמח לראות אותך חוזר!<br>צוות פרסום המונים</p>
-                </div>`,
+                html: w2Html,
                 from_name: 'פרסום המונים - התראה חשובה'
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
-            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, w2Res?.data?.messageId || null);
+            await saveAdminEmail(business, 'warning2', `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`, w2Res?.data?.messageId || null, w2Html, 'פרסום המונים - התראה חשובה');
             await loadBusinesses();
             alert('✅ התראה 2 נשלחה בהצלחה!');
         } catch (error) {
@@ -1570,7 +1535,7 @@ export default function AdminPage() {
             });
             
             await base44.entities.Business.update(business.id, { last_inquiry_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, inquiryRes?.data?.messageId || null);
+            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, inquiryRes?.data?.messageId || null, html, 'צוות פרסום המונים - שירות לקוחות', 'info@pirsum-hamonim.com');
             await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
@@ -1620,7 +1585,7 @@ export default function AdminPage() {
                 reply_to: 'info@pirsum-hamonim.com'
             });
             await base44.entities.Business.update(business.id, { last_push_email_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, 'push', subject, pushRes?.data?.messageId || null);
+            await saveAdminEmail(business, 'push', subject, pushRes?.data?.messageId || null, body, 'צוות פרסום המונים - דחוף', 'info@pirsum-hamonim.com');
             await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {
