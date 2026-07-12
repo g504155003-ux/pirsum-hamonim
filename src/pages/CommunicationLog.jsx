@@ -198,6 +198,66 @@ export default function CommunicationLog() {
         }
     };
 
+    const handleResendContactMessage = async (item) => {
+        if (!confirm(`לשלוח מחדש את ההודעה מ-${item.raw.sender_name} ל-${item.recipient}?`)) return;
+        setActionLoading(item.id);
+        try {
+            const result = await sendEmailViaResend({
+                to: item.raw.business_owner_email,
+                subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2>הודעה חדשה מאת ${item.raw.sender_name}</h2>
+                    <p><strong>מייל השולח:</strong> ${item.raw.sender_email}</p>
+                    <p><strong>תוכן ההודעה:</strong></p>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:12px 0;">${item.raw.message}</div>
+                </div>`,
+                from_name: 'פרסום המונים',
+                reply_to: item.raw.sender_email,
+            });
+            const res = result?.data || result;
+            if (!res || res.success === false) {
+                alert('שליחה חוזרת נכשלה: ' + (res?.error || 'שגיאה לא ידועה'));
+                return;
+            }
+            await loadAll();
+            alert('✅ ההודעה נשלחה מחדש בהצלחה!');
+        } catch (e) {
+            alert('שגיאה בשליחה חוזרת: ' + e.message);
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const handleResendRecommendation = async (item) => {
+        if (!confirm(`לשלוח מחדש את בקשת ההמלצה ל-${item.recipient}?`)) return;
+        setActionLoading(item.id);
+        try {
+            const result = await sendEmailViaResend({
+                to: item.raw.recipient_email,
+                subject: `⭐ בקשת המלצה מ-${item.raw.sender_name}`,
+                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                    <h2>בקשת המלצה חדשה</h2>
+                    <p><strong>שולח:</strong> ${item.raw.sender_name} (${item.raw.sender_email})</p>
+                    <p><strong>תוכן:</strong></p>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:12px 0;">${item.raw.message}</div>
+                </div>`,
+                from_name: 'פרסום המונים',
+                reply_to: item.raw.sender_email,
+            });
+            const res = result?.data || result;
+            if (!res || res.success === false) {
+                alert('שליחה חוזרת נכשלה: ' + (res?.error || 'שגיאה לא ידועה'));
+                return;
+            }
+            await loadAll();
+            alert('✅ בקשת ההמלצה נשלחה מחדש בהצלחה!');
+        } catch (e) {
+            alert('שגיאה בשליחה חוזרת: ' + e.message);
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
     const handleApproveContactMessage = async (item) => {
         if (!confirm(`לאשר את ההודעה מ-${item.raw.sender_name} ולשלוח לבעל העסק?`)) return;
         setActionLoading(item.id);
@@ -418,6 +478,30 @@ export default function CommunicationLog() {
                                                                 >
                                                                     {actionLoading === item.id ? <Loader2 className="w-4 h-4 ml-1 animate-spin" /> : <CheckCircle className="w-4 h-4 ml-1" />}
                                                                     אשר ושלח
+                                                                </Button>
+                                                            )}
+                                                            {item.type === 'contact_message' && item.raw.status === 'approved' && (
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    onClick={(e) => { e.stopPropagation(); handleResendContactMessage(item); }}
+                                                                    disabled={actionLoading === item.id}
+                                                                    className="border-teal-200 text-teal-700 hover:bg-teal-50"
+                                                                >
+                                                                    {actionLoading === item.id ? <Loader2 className="w-4 h-4 ml-1 animate-spin" /> : <Send className="w-4 h-4 ml-1" />}
+                                                                    שלח מחדש
+                                                                </Button>
+                                                            )}
+                                                            {item.type === 'recommendation' && (
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    onClick={(e) => { e.stopPropagation(); handleResendRecommendation(item); }}
+                                                                    disabled={actionLoading === item.id}
+                                                                    className="border-teal-200 text-teal-700 hover:bg-teal-50"
+                                                                >
+                                                                    {actionLoading === item.id ? <Loader2 className="w-4 h-4 ml-1 animate-spin" /> : <Send className="w-4 h-4 ml-1" />}
+                                                                    שלח מחדש
                                                                 </Button>
                                                             )}
                                                             <Button
