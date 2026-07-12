@@ -18,6 +18,7 @@ import ShoppingList from './pages/ShoppingList';
 import Alephon from './pages/Alephon';
 import VerifyEmail from './pages/VerifyEmail';
 import VerifyNewsletter from './pages/VerifyNewsletter';
+import WhatsAppTrack from './pages/WhatsAppTrack';
 import AdminAnalytics from './pages/AdminAnalytics';
 import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
@@ -86,6 +87,7 @@ const AuthenticatedApp = () => {
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
+      <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
