@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Loader2, Play, Pause, Trash2, Mail, Megaphone } from 'lucide-react';
+import { Loader2, Play, Pause, Trash2, Mail, Megaphone, Edit, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import CampaignBuilder from './CampaignBuilder';
@@ -15,6 +15,7 @@ const STATUS_LABELS = {
 export default function AdminEmailCampaigns() {
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editingCampaign, setEditingCampaign] = useState(null);
 
   const loadCampaigns = useCallback(async () => {
     setLoading(true);
@@ -36,6 +37,25 @@ export default function AdminEmailCampaigns() {
   const handleDelete = async (campaign) => {
     if (!confirm(`למחוק את הקמפיין "${campaign.campaign_name}"?`)) return;
     await base44.entities.EmailCampaign.delete(campaign.id);
+    loadCampaigns();
+  };
+
+  const handleDuplicate = async (campaign) => {
+    await base44.entities.EmailCampaign.create({
+      campaign_name: `${campaign.campaign_name} (העתק)`,
+      subject: campaign.subject,
+      body_html: campaign.body_html,
+      conditions: campaign.conditions,
+      status: 'active',
+      total_recipients: campaign.total_recipients || 0,
+      sent_count: 0,
+      per_day: campaign.per_day || 50,
+      send_days: campaign.send_days || [0, 1, 2, 3, 4],
+      sent_business_ids: [],
+      from_name: campaign.from_name || 'פרסום המונים',
+      reply_to: campaign.reply_to || null,
+      started_at: new Date().toISOString(),
+    });
     loadCampaigns();
   };
 
@@ -83,6 +103,12 @@ export default function AdminEmailCampaigns() {
                         {c.status === 'active' ? <><Pause className="w-3 h-3 ml-1" />השהה</> : <><Play className="w-3 h-3 ml-1" />הפעל</>}
                       </Button>
                     )}
+                    <Button size="sm" variant="ghost" onClick={() => { setEditingCampaign(c); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="h-7 text-xs" title="עריכה">
+                      <Edit className="w-3 h-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => handleDuplicate(c)} className="h-7 text-xs" title="שכפל ושלח שוב">
+                      <Copy className="w-3 h-3" />
+                    </Button>
                     <Button size="sm" variant="ghost" onClick={() => handleDelete(c)} className="h-7 text-xs text-red-500 hover:bg-red-50">
                       <Trash2 className="w-3 h-3" />
                     </Button>
@@ -97,7 +123,7 @@ export default function AdminEmailCampaigns() {
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 text-slate-300 animate-spin" /></div>
       ) : (
-        <CampaignBuilder onCreated={loadCampaigns} />
+        <CampaignBuilder onCreated={() => { loadCampaigns(); setEditingCampaign(null); }} editCampaign={editingCampaign} />
       )}
     </div>
   );

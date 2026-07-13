@@ -61,7 +61,7 @@ function countMatching(businesses, conditions, sentIds = []) {
   });
 }
 
-export default function CampaignBuilder({ onCreated }) {
+export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -93,6 +93,19 @@ export default function CampaignBuilder({ onCreated }) {
     const t = setTimeout(refreshCount, 400);
     return () => clearTimeout(t);
   }, [refreshCount]);
+
+  useEffect(() => {
+    if (editCampaign) {
+      setName(editCampaign.campaign_name || '');
+      setSubject(editCampaign.subject || '');
+      setBody(editCampaign.body_html || '');
+      try { setConditions(JSON.parse(editCampaign.conditions || '[]')); } catch { setConditions([{ field: 'is_active', operator: 'equals', value: 'true' }]); }
+      setPerDay(editCampaign.per_day || 50);
+      setSendDays(editCampaign.send_days || [0, 1, 2, 3, 4]);
+      setFromName(editCampaign.from_name || 'פרסום המונים');
+      setReplyTo(editCampaign.reply_to || 'info@pirsum-hamonim.com');
+    }
+  }, [editCampaign]);
 
   const handleAiRewrite = async () => {
     if (!body.trim()) return;
@@ -133,21 +146,28 @@ export default function CampaignBuilder({ onCreated }) {
     try {
       const all = await base44.entities.Business.list('-created_date', 1000);
       const matching = countMatching(all, conditions);
-      await base44.entities.EmailCampaign.create({
+      const campaignData = {
         campaign_name: name,
         subject,
         body_html: body,
         conditions: JSON.stringify(conditions),
-        status: 'active',
-        total_recipients: matching.length,
-        sent_count: 0,
         per_day: perDay,
         send_days: sendDays,
-        sent_business_ids: [],
         from_name: fromName,
         reply_to: replyTo,
-        started_at: new Date().toISOString(),
-      });
+      };
+      if (editCampaign) {
+        await base44.entities.EmailCampaign.update(editCampaign.id, campaignData);
+      } else {
+        await base44.entities.EmailCampaign.create({
+          ...campaignData,
+          status: 'active',
+          total_recipients: matching.length,
+          sent_count: 0,
+          sent_business_ids: [],
+          started_at: new Date().toISOString(),
+        });
+      }
       setName(''); setSubject(''); setBody('');
       onCreated?.();
     } catch (e) { alert('שגיאה: ' + e.message); }
@@ -168,7 +188,14 @@ export default function CampaignBuilder({ onCreated }) {
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-      <h3 className="text-lg font-bold text-slate-900">קמפיין חדש</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-bold text-slate-900">{editCampaign ? 'עריכת קמפיין' : 'קמפיין חדש'}</h3>
+        {editCampaign && (
+          <Button size="sm" variant="ghost" onClick={() => onCreated?.()} className="text-xs text-slate-500">
+            ביטול עריכה
+          </Button>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -274,7 +301,7 @@ export default function CampaignBuilder({ onCreated }) {
         </Button>
         <Button onClick={handleCreate} disabled={creating || !name.trim() || !subject.trim() || !body.trim()} className="text-sm bg-teal-600 hover:bg-teal-700 text-white">
           {creating ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Send className="w-4 h-4 ml-2" />}
-          צור והתחל קמפיין
+          {editCampaign ? 'שמור שינויים' : 'צור והתחל קמפיין'}
         </Button>
       </div>
 
