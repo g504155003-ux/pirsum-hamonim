@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Loader2, Sparkles, Eye, Send, Mail, Play, Pause, Trash2, RefreshCw, Users, Plus } from 'lucide-react';
+import { Loader2, Sparkles, Eye, Send, Mail, RefreshCw, Users, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import EmailConditionBuilder, { DYNAMIC_FIELDS } from './EmailConditionBuilder';
 import CampaignPreview from './CampaignPreview';
+import BusinessSelector from './BusinessSelector';
 
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
@@ -53,9 +54,8 @@ function matchCondition(business, cond) {
   }
 }
 
-function countMatching(businesses, conditions, sentIds = []) {
+function countMatching(businesses, conditions) {
   return businesses.filter(b => {
-    if (sentIds.includes(b.id)) return false;
     if (!b.owner_email) return false;
     return conditions.every(cond => matchCondition(b, cond));
   });
@@ -66,6 +66,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [conditions, setConditions] = useState([{ field: 'is_active', operator: 'equals', value: 'true' }]);
+  const [targetType, setTargetType] = useState('conditions');
+  const [manualBusinessIds, setManualBusinessIds] = useState([]);
   const [perDay, setPerDay] = useState(50);
   const [sendDays, setSendDays] = useState([0, 1, 2, 3, 4]);
   const [fromName, setFromName] = useState('פרסום המונים');
@@ -73,21 +75,35 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [linkPage, setLinkPage] = useState('/Dashboard');
   const [linkText, setLinkText] = useState('');
 
+  const [allBusinesses, setAllBusinesses] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
   const [recipientCount, setRecipientCount] = useState(null);
   const [loadingCount, setLoadingCount] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [testEmailTarget, setTestEmailTarget] = useState('self');
+  const [testEmailRecipients, setTestEmailRecipients] = useState([]);
+
+  useEffect(() => {
+    base44.entities.User.filter({ role: 'admin' }).then(setAdminUsers).catch(() => {});
+  }, []);
 
   const refreshCount = useCallback(async () => {
     setLoadingCount(true);
     try {
-      const all = await base44.entities.Business.list('-created_date', 1000);
-      setRecipientCount(countMatching(all, conditions).length);
+      const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+      setAllBusinesses(all);
+      if (targetType === 'manual') {
+        setRecipientCount(all.filter(b => manualBusinessIds.includes(b.id) && b.owner_email).length);
+      } else {
+        setRecipientCount(countMatching(all, conditions).length);
+      }
     } catch { setRecipientCount(null); }
     finally { setLoadingCount(false); }
-  }, [conditions]);
+  }, [conditions, targetType, manualBusinessIds, allBusinesses]);
 
   useEffect(() => {
     const t = setTimeout(refreshCount, 400);
@@ -100,6 +116,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       setSubject(editCampaign.subject || '');
       setBody(editCampaign.body_html || '');
       try { setConditions(JSON.parse(editCampaign.conditions || '[]')); } catch { setConditions([{ field: 'is_active', operator: 'equals', value: 'true' }]); }
+      setTargetType(editCampaign.target_type || 'conditions');
+      setManualBusinessIds(editCampaign.manual_business_ids || []);
       setPerDay(editCampaign.per_day || 50);
       setSendDays(editCampaign.send_days || [0, 1, 2, 3, 4]);
       setFromName(editCampaign.from_name || 'פרסום המונים');
@@ -128,41 +146,77 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     if (!subject.trim() || !body.trim()) return;
     setSendingTest(true);
     try {
-      const user = await base44.auth.me();
-      await sendEmailViaResend({
-        to: user.email,
-        subject,
-        html: body,
-        from_name: fromName,
-      });
-      alert('מייל ניסיון נשלח לכתובת שלך');
+      let recipients = [];
+      if (testEmailTarget === 'self') {
+        const user = await base44.auth.me();
+        recipients = [user.email];
+      } else if (testEmailTarget === 'all') {
+        recipients = adminUsers.map(a => a.email).filter(Boolean);
+      } else {
+        recipients = testEmailRecipients;
+      }
+      if (recipients.length === 0) { alert('לא נבחרו נמענים'); return; }
+      for (const email of recipients) {
+        await sendEmailViaResend({ to: email, subject, html: body, from_name: fromName });
+      }
+      alert(`מייל ניסיון נשלח ל-${recipients.length} נמענים`);
     } catch (e) { alert('שגיאה: ' + e.message); }
     finally { setSendingTest(false); }
+  };
+
+  const buildCampaignData = () => ({
+    campaign_name: name,
+    subject,
+    body_html: body,
+    conditions: JSON.stringify(conditions),
+    target_type: targetType,
+    manual_business_ids: manualBusinessIds,
+    per_day: perDay,
+    send_days: sendDays,
+    from_name: fromName,
+    reply_to: replyTo,
+  });
+
+  const handleSaveDraft = async () => {
+    if (!name.trim()) return;
+    setSavingDraft(true);
+    try {
+      const data = buildCampaignData();
+      if (editCampaign) {
+        await base44.entities.EmailCampaign.update(editCampaign.id, { ...data, status: 'draft' });
+      } else {
+        await base44.entities.EmailCampaign.create({
+          ...data,
+          status: 'draft',
+          total_recipients: targetType === 'manual' ? manualBusinessIds.length : 0,
+          sent_count: 0,
+          sent_business_ids: [],
+        });
+      }
+      onCreated?.();
+    } catch (e) { alert('שגיאה: ' + e.message); }
+    finally { setSavingDraft(false); }
   };
 
   const handleCreate = async () => {
     if (!name.trim() || !subject.trim() || !body.trim()) return;
     setCreating(true);
     try {
-      const all = await base44.entities.Business.list('-created_date', 1000);
-      const matching = countMatching(all, conditions);
-      const campaignData = {
-        campaign_name: name,
-        subject,
-        body_html: body,
-        conditions: JSON.stringify(conditions),
-        per_day: perDay,
-        send_days: sendDays,
-        from_name: fromName,
-        reply_to: replyTo,
-      };
+      let totalRecipients = 0;
+      if (targetType === 'manual') {
+        totalRecipients = manualBusinessIds.length;
+      } else {
+        const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+        totalRecipients = countMatching(all, conditions).length;
+      }
+      const data = buildCampaignData();
       if (editCampaign) {
-        await base44.entities.EmailCampaign.update(editCampaign.id, campaignData);
+        await base44.entities.EmailCampaign.update(editCampaign.id, { ...data, status: 'active', total_recipients: totalRecipients });
       } else {
         await base44.entities.EmailCampaign.create({
-          ...campaignData,
+          ...data,
           status: 'active',
-          total_recipients: matching.length,
+          total_recipients: totalRecipients,
           sent_count: 0,
           sent_business_ids: [],
           started_at: new Date().toISOString(),
@@ -246,8 +300,19 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       </div>
 
       <div>
-        <Label className="block mb-2 text-sm font-semibold">סינון נמענים</Label>
-        <EmailConditionBuilder conditions={conditions} onChange={setConditions} />
+        <div className="flex gap-2 mb-3">
+          <button onClick={() => setTargetType('conditions')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${targetType === 'conditions' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            סינון לפי תנאים
+          </button>
+          <button onClick={() => setTargetType('manual')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${targetType === 'manual' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            בחירה ידנית של עסקים
+          </button>
+        </div>
+        {targetType === 'conditions' ? (
+          <EmailConditionBuilder conditions={conditions} onChange={setConditions} />
+        ) : (
+          <BusinessSelector businesses={allBusinesses} selectedIds={manualBusinessIds} onChange={setManualBusinessIds} />
+        )}
         <div className="mt-2 flex items-center gap-2 text-sm">
           <Button size="sm" variant="ghost" onClick={refreshCount} disabled={loadingCount} className="text-xs">
             {loadingCount ? <Loader2 className="w-3 h-3 ml-1 animate-spin" /> : <RefreshCw className="w-3 h-3 ml-1" />}
@@ -281,27 +346,49 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
         <Label className="block mb-2 text-sm font-semibold">ימי שליחה</Label>
         <div className="flex gap-2 flex-wrap">
           {DAYS.map((day, idx) => (
-            <button
-              key={idx}
-              onClick={() => toggleDay(idx)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                sendDays.includes(idx) ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-              }`}
-            >
+            <button key={idx} onClick={() => toggleDay(idx)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${sendDays.includes(idx) ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
               {day}
             </button>
           ))}
         </div>
       </div>
 
+      <div className="border border-slate-100 rounded-lg p-3 bg-slate-50 space-y-2">
+        <Label className="block text-sm font-semibold">מייל ניסיון</Label>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select value={testEmailTarget} onChange={(e) => setTestEmailTarget(e.target.value)} className="border rounded px-2 py-1.5 text-sm bg-white">
+            <option value="self">רק לעצמי</option>
+            <option value="all">לכל המנהלים ({adminUsers.length})</option>
+            <option value="custom">למנהלים נבחרים</option>
+          </select>
+          <Button variant="outline" onClick={handleTestEmail} disabled={sendingTest || !subject.trim() || !body.trim()} className="text-sm">
+            {sendingTest ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Mail className="w-4 h-4 ml-2" />}
+            שלח מייל ניסיון
+          </Button>
+        </div>
+        {testEmailTarget === 'custom' && (
+          <div className="flex gap-2 flex-wrap">
+            {adminUsers.map(a => (
+              <label key={a.id} className="flex items-center gap-1 text-sm bg-white border border-slate-200 rounded px-2 py-1 cursor-pointer">
+                <input type="checkbox" checked={testEmailRecipients.includes(a.email)} onChange={(e) => {
+                  if (e.target.checked) setTestEmailRecipients(prev => [...prev, a.email]);
+                  else setTestEmailRecipients(prev => prev.filter(em => em !== a.email));
+                }} />
+                {a.full_name || a.email}
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="flex gap-2 pt-2 border-t border-slate-100">
-        <Button variant="outline" onClick={handleTestEmail} disabled={sendingTest || !subject.trim() || !body.trim()} className="text-sm">
-          {sendingTest ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Mail className="w-4 h-4 ml-2" />}
-          מייל ניסיון לעצמי
+        <Button variant="outline" onClick={handleSaveDraft} disabled={savingDraft || !name.trim()} className="text-sm">
+          {savingDraft ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Save className="w-4 h-4 ml-2" />}
+          שמור כטיוטה
         </Button>
-        <Button onClick={handleCreate} disabled={creating || !name.trim() || !subject.trim() || !body.trim()} className="text-sm bg-teal-600 hover:bg-teal-700 text-white">
+        <Button onClick={handleCreate} disabled={creating || !name.trim() || !subject.trim() || !body.trim() || (targetType === 'manual' && manualBusinessIds.length === 0)} className="text-sm bg-teal-600 hover:bg-teal-700 text-white">
           {creating ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Send className="w-4 h-4 ml-2" />}
-          {editCampaign ? 'שמור שינויים' : 'צור והתחל קמפיין'}
+          {editCampaign ? 'שמור והפעל' : 'צור והתחל קמפיין'}
         </Button>
       </div>
 

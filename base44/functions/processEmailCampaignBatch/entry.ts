@@ -84,15 +84,25 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      const conditions = JSON.parse(campaign.conditions || '[]');
       const sentIds = campaign.sent_business_ids || [];
 
       const allBusinesses = await base44.asServiceRole.entities.Business.list('-created_date', 1000);
-      const matching = allBusinesses.filter(b => {
-        if (sentIds.includes(b.id)) return false;
-        if (!b.owner_email) return false;
-        return conditions.every(cond => matchCondition(b, cond));
-      });
+      let matching;
+      if (campaign.target_type === 'manual') {
+        const manualIds = campaign.manual_business_ids || [];
+        matching = allBusinesses.filter(b => {
+          if (sentIds.includes(b.id)) return false;
+          if (!b.owner_email) return false;
+          return manualIds.includes(b.id);
+        });
+      } else {
+        const conditions = JSON.parse(campaign.conditions || '[]');
+        matching = allBusinesses.filter(b => {
+          if (sentIds.includes(b.id)) return false;
+          if (!b.owner_email) return false;
+          return conditions.every(cond => matchCondition(b, cond));
+        });
+      }
 
       const toSend = matching.slice(0, campaign.per_day);
       let sentThisBatch = 0;

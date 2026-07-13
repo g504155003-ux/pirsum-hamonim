@@ -18,6 +18,23 @@
       "type": "string",
       "description": "\u05ea\u05e0\u05d0\u05d9 \u05e1\u05d9\u05e0\u05d5\u05df \u05e2\u05e1\u05e7\u05d9\u05dd (JSON array)"
     },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "conditions",
+        "manual"
+      ],
+      "default": "conditions",
+      "description": "\u05e1\u05d5\u05d2 \u05d1\u05d7\u05d9\u05e8\u05ea \u05e0\u05de\u05e2\u05e0\u05d9\u05dd: \u05ea\u05e0\u05d0\u05d9\u05dd \u05d0\u05d5 \u05d9\u05d3\u05e0\u05d9"
+    },
+    "manual_business_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "\u05de\u05d6\u05d4\u05d9 \u05e2\u05e1\u05e7\u05d9\u05dd \u05e9\u05e0\u05d1\u05d7\u05e8\u05d5 \u05d9\u05d3\u05e0\u05d9\u05ea (\u05db\u05d0\u05e9\u05e8 target_type = manual)"
+    },
     "status": {
       "type": "string",
       "enum": [
