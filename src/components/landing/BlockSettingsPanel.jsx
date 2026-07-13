@@ -41,7 +41,7 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         <Section title="צבעים">
           <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
           <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />
-          {(type === 'hero' || type === 'cta') && (
+          {(type === 'hero' || type === 'cta' || type === 'contact_form') && (
             <>
               <ColorRow label="כפתור" value={s.button_color || '#0d9488'} onChange={(v) => onUpdateStyle({ button_color: v })} />
               <ColorRow label="טקסט כפתור" value={s.button_text_color || s.text_color || '#ffffff'} onChange={(v) => onUpdateStyle({ button_text_color: v })} />
@@ -71,6 +71,11 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         {type === 'gallery' && (
           <Section title="גלריה">
             <SelectRow label="עמודות" value={String(p.columns)} options={[['2','2'],['3','3'],['4','4']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />
+          </Section>
+        )}
+        {type === 'contact_form' && (
+          <Section title="תצוגת טופס">
+            <ToggleRow label="שדה טלפון" value={p.show_phone} onChange={(v) => onUpdateProps({ show_phone: v })} />
           </Section>
         )}
         {type === 'contact' && (

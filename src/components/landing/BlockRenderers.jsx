@@ -210,6 +210,70 @@ function ContactBlockView({ block, business, isEditing, onUpdate }) {
   );
 }
 
+function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
+  const [status, setStatus] = useState('idle');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isEditing) return;
+    setStatus('submitting');
+    try {
+      await base44.entities.ContactMessage.create({
+        business_id: business?.id || '',
+        business_name: business?.name || '',
+        business_owner_email: business?.owner_email || '',
+        sender_name: formData.name,
+        sender_email: formData.email,
+        message: formData.message + (formData.phone ? `\n\nטלפון: ${formData.phone}` : ''),
+        sent_date: new Date().toISOString(),
+        status: 'pending',
+      });
+      setStatus('success');
+      setFormData({ name: '', phone: '', email: '', message: '' });
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  const inputClass = "w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 outline-none focus:border-teal-500 transition-colors";
+
+  if (status === 'success') {
+    return (
+      <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="text-5xl mb-4">✓</div>
+          <p className="font-bold text-lg">{p.success_message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+      <div className="max-w-2xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-2" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
+        <EditableText value={p.subtitle} isEditing={isEditing} onChange={(v) => onUpdate({ subtitle: v })} as="p" className="opacity-80 mb-6" style={{ fontSize: fs(s, 1.1) }} placeholder="תת כותרת" />
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" required placeholder={p.name_label} value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputClass} style={{ fontSize: fs(s, 1) }} disabled={isEditing} />
+            {p.show_phone && (
+              <input type="tel" placeholder={p.phone_label} value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={inputClass} style={{ fontSize: fs(s, 1) }} disabled={isEditing} />
+            )}
+          </div>
+          <input type="email" required placeholder={p.email_label} value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} style={{ fontSize: fs(s, 1) }} disabled={isEditing} />
+          <textarea required placeholder={p.message_label} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} rows={4} className={inputClass} style={{ fontSize: fs(s, 1) }} disabled={isEditing} />
+          {status === 'error' && <p className="text-red-500 text-sm">שגיאה בשליחת הטופס. נסו שנית מאוחר יותר.</p>}
+          <button type="submit" disabled={isEditing || status === 'submitting'} className="px-8 py-4 rounded-xl font-bold hover:opacity-90 transition-opacity cursor-pointer w-full md:w-auto disabled:opacity-50" style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color, fontSize: fs(s, 1.1) }}>
+            {status === 'submitting' ? 'שולח...' : p.button_text}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function RecommendationsBlockView({ block, business, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   const [recs, setRecs] = useState([]);
@@ -314,6 +378,7 @@ const BLOCK_VIEWS = {
   features: FeaturesBlockView,
   cta: CtaBlockView,
   contact: ContactBlockView,
+  contact_form: ContactFormBlockView,
   recommendations: RecommendationsBlockView,
   icon: IconBlockView,
   spacer: SpacerBlockView,

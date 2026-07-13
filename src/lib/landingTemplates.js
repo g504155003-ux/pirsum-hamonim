@@ -63,6 +63,7 @@ const TEMPLATES = {
         content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
       }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
       makeBlock('gallery', { images: business.image_urls || [], columns: 3 }, { bg_color: p.secondary }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: false }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -96,6 +97,7 @@ const TEMPLATES = {
         button_text: phone ? 'חייגו עכשיו' : 'צרו קשר',
         button_link: phone ? `tel:${phone.replace(/\s/g, '')}` : '',
       }, { bg_color: p.accent, text_color: p.text, button_color: '#ffffff', button_text_color: p.accent, padding: 'large', align: 'center' }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: true }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -129,6 +131,7 @@ const TEMPLATES = {
         button_text: phone ? 'חייגו עכשיו' : 'צרו קשר',
         button_link: phone ? `tel:${phone.replace(/\s/g, '')}` : '',
       }, { bg_color: p.accent, text_color: p.text, button_color: '#ffffff', button_text_color: p.accent, padding: 'large', align: 'center' }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'בואו לבקר אותנו', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: true }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -162,6 +165,7 @@ const TEMPLATES = {
         button_text: phone ? 'חייגו עכשיו' : 'צרו קשר',
         button_link: phone ? `tel:${phone.replace(/\s/g, '')}` : '',
       }, { bg_color: p.accent, text_color: p.text, button_color: '#ffffff', button_text_color: p.accent, padding: 'large', align: 'center' }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: false }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -189,6 +193,7 @@ const TEMPLATES = {
         ],
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('gallery', { images: business.image_urls || [], columns: 3 }, { bg_color: p.secondary }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: true }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -222,6 +227,7 @@ const TEMPLATES = {
         button_text: phone ? 'חייגו עכשיו' : 'צרו קשר',
         button_link: phone ? `tel:${phone.replace(/\s/g, '')}` : '',
       }, { bg_color: p.accent, text_color: p.text, button_color: '#ffffff', button_text_color: p.accent, padding: 'large', align: 'center' }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: true }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
@@ -249,6 +255,7 @@ const TEMPLATES = {
         ],
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('recommendations', { title: 'המלצות לקוחות', show_rating: true, show_name: true, max_display: 6 }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'large', align: 'center' }),
+      makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: true }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
     ]};
   },
