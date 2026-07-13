@@ -24,6 +24,7 @@ import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
 import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
+import StandaloneLandingPage from './pages/StandaloneLandingPage';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -88,6 +89,7 @@ const AuthenticatedApp = () => {
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
       <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
+      <Route path="/פרטי/:landingPageId" element={<StandaloneLandingPage />} />
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />

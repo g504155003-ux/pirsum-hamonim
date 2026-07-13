@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText } from 'lucide-react';
+import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -157,6 +157,19 @@ export default function LandingPageManager({ business, open, onClose }) {
                         </p>
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          title="העתק קישור ייחודי (ללא כותרת האתר)"
+                          onClick={() => {
+                            const url = window.location.origin + '/פרטי/' + page.id;
+                            navigator.clipboard.writeText(url);
+                            toast.success('הקישור הייחודי הועתק ללוח');
+                          }}
+                          className="text-teal-600 hover:bg-teal-50"
+                        >
+                          <Link2 className="w-4 h-4" />
+                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => handleEdit(page.id)} className="text-slate-600 hover:bg-slate-100">
                           <Edit className="w-4 h-4" />
                         </Button>
