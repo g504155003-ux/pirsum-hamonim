@@ -61,6 +61,17 @@ function countMatching(businesses, conditions) {
   });
 }
 
+function replaceFields(html, business) {
+  if (!business) return html;
+  return html.replace(/\[\[(\w+)\]\]/g, (match, field) => {
+    const val = business[field];
+    if (val == null) return '';
+    if (Array.isArray(val)) return val.join(', ');
+    if (typeof val === 'object') return '';
+    return String(val);
+  });
+}
+
 export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
@@ -146,6 +157,16 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     if (!subject.trim() || !body.trim()) return;
     setSendingTest(true);
     try {
+      const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+      if (allBusinesses.length === 0) setAllBusinesses(all);
+      let firstBusiness = null;
+      if (targetType === 'manual') {
+        firstBusiness = all.find(b => manualBusinessIds.includes(b.id) && b.owner_email);
+      } else {
+        firstBusiness = all.find(b => b.owner_email && conditions.every(cond => matchCondition(b, cond)));
+      }
+      const filledBody = replaceFields(body, firstBusiness);
+
       let recipients = [];
       if (testEmailTarget === 'self') {
         const user = await base44.auth.me();
@@ -157,9 +178,9 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       }
       if (recipients.length === 0) { alert('לא נבחרו נמענים'); return; }
       for (const email of recipients) {
-        await sendEmailViaResend({ to: email, subject, html: body, from_name: fromName });
+        await sendEmailViaResend({ to: email, subject, html: filledBody, from_name: fromName });
       }
-      alert(`מייל ניסיון נשלח ל-${recipients.length} נמענים`);
+      alert(`מייל ניסיון נשלח ל-${recipients.length} נמענים${firstBusiness ? ` (עם נתוני: ${firstBusiness.name})` : ''}`);
     } catch (e) { alert('שגיאה: ' + e.message); }
     finally { setSendingTest(false); }
   };
