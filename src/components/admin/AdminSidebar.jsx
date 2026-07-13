@@ -2,7 +2,7 @@ import React from 'react';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
-    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch
+    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -39,6 +39,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         { id: 'category-manager', label: 'ניהול קטגוריות', icon: Layers },
         { id: 'notification-recipients', label: 'נמענים להתראות מנהל', icon: Bell },
         { id: 'update-sender', label: 'עדכון שדרוג מערכת', icon: ArrowUpCircle },
+        { id: 'email-campaigns', label: 'קמפייני מיילים', icon: Megaphone },
         { id: 'newsletter-manager', label: 'ניוזלטר מבצעים', icon: Newspaper },
         { id: 'hero-carousel', label: 'קרוסלת עסקים בבית', icon: SlidersHorizontal },
         { id: 'bulk-category-pages', label: 'עמודי קטגוריה-עיר לגוגל', icon: Globe },

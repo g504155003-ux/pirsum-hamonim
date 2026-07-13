@@ -1,0 +1,252 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Loader2, Sparkles, Eye, Send, Mail, Play, Pause, Trash2, RefreshCw, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import EmailConditionBuilder, { DYNAMIC_FIELDS } from './EmailConditionBuilder';
+import CampaignPreview from './CampaignPreview';
+
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+function matchCondition(business, cond) {
+  const val = business[cond.field];
+  switch (cond.operator) {
+    case 'equals':
+      if (typeof val === 'boolean') return val === (cond.value === 'true');
+      if (Array.isArray(val)) return val.includes(cond.value);
+      return String(val) === String(cond.value);
+    case 'not_equals':
+      if (typeof val === 'boolean') return val !== (cond.value === 'true');
+      return String(val) !== String(cond.value);
+    case 'contains':
+      if (Array.isArray(val)) return val.some(v => String(v).toLowerCase().includes(String(cond.value).toLowerCase()));
+      if (typeof val === 'string') return val.toLowerCase().includes(String(cond.value).toLowerCase());
+      return false;
+    case 'is_empty':
+      if (val == null) return true;
+      if (Array.isArray(val)) return val.length === 0;
+      if (typeof val === 'string') return val.trim() === '';
+      return false;
+    case 'is_not_empty':
+      if (val == null) return false;
+      if (Array.isArray(val)) return val.length > 0;
+      if (typeof val === 'string') return val.trim() !== '';
+      return true;
+    case 'gt': return Number(val) > Number(cond.value);
+    case 'lt': return Number(val) < Number(cond.value);
+    case 'gte': return Number(val) >= Number(cond.value);
+    case 'lte': return Number(val) <= Number(cond.value);
+    default: return true;
+  }
+}
+
+function countMatching(businesses, conditions, sentIds = []) {
+  return businesses.filter(b => {
+    if (sentIds.includes(b.id)) return false;
+    if (!b.owner_email) return false;
+    return conditions.every(cond => matchCondition(b, cond));
+  });
+}
+
+export default function CampaignBuilder({ onCreated }) {
+  const [name, setName] = useState('');
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [conditions, setConditions] = useState([{ field: 'is_active', operator: 'equals', value: 'true' }]);
+  const [perDay, setPerDay] = useState(50);
+  const [sendDays, setSendDays] = useState([0, 1, 2, 3, 4]);
+  const [fromName, setFromName] = useState('פרסום המונים');
+  const [replyTo, setReplyTo] = useState('info@pirsum-hamonim.com');
+
+  const [recipientCount, setRecipientCount] = useState(null);
+  const [loadingCount, setLoadingCount] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const refreshCount = useCallback(async () => {
+    setLoadingCount(true);
+    try {
+      const all = await base44.entities.Business.list('-created_date', 1000);
+      setRecipientCount(countMatching(all, conditions).length);
+    } catch { setRecipientCount(null); }
+    finally { setLoadingCount(false); }
+  }, [conditions]);
+
+  useEffect(() => {
+    const t = setTimeout(refreshCount, 400);
+    return () => clearTimeout(t);
+  }, [refreshCount]);
+
+  const handleAiRewrite = async () => {
+    if (!body.trim()) return;
+    setAiLoading(true);
+    try {
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `אתה כותב תוכן שיווקי מקצועי למגזר החרדי. ערוך ושפר את הטקסט הבא שנועד להישלח כמייל לבעלי עסקים.
+הפוך אותו למקצועי, מזמין וברור. הוסף אימוג'ים מתאימים במקומות הנכונים (לא יותר מדי).
+עצב את הטקסט עם כותרות (h2/h3), הדגשות (strong) ופסקאות נפרדות ב-HTML.
+החזר רק את תוכן ה-HTML הפנימי (ללא תגיות html/body/head/style).
+שמור על שדות דינמיים בפורמט [[שם_שדה]] בדיוק כפי שהם מופיעים במקור.
+טקסט מקורי: ${body}`,
+      });
+      setBody(typeof result === 'string' ? result : body);
+    } catch (e) { console.error(e); }
+    finally { setAiLoading(false); }
+  };
+
+  const handleTestEmail = async () => {
+    if (!subject.trim() || !body.trim()) return;
+    setSendingTest(true);
+    try {
+      const user = await base44.auth.me();
+      await sendEmailViaResend({
+        to: user.email,
+        subject,
+        html: body,
+        from_name: fromName,
+      });
+      alert('מייל ניסיון נשלח לכתובת שלך');
+    } catch (e) { alert('שגיאה: ' + e.message); }
+    finally { setSendingTest(false); }
+  };
+
+  const handleCreate = async () => {
+    if (!name.trim() || !subject.trim() || !body.trim()) return;
+    setCreating(true);
+    try {
+      const all = await base44.entities.Business.list('-created_date', 1000);
+      const matching = countMatching(all, conditions);
+      await base44.entities.EmailCampaign.create({
+        campaign_name: name,
+        subject,
+        body_html: body,
+        conditions: JSON.stringify(conditions),
+        status: 'active',
+        total_recipients: matching.length,
+        sent_count: 0,
+        per_day: perDay,
+        send_days: sendDays,
+        sent_business_ids: [],
+        from_name: fromName,
+        reply_to: replyTo,
+        started_at: new Date().toISOString(),
+      });
+      setName(''); setSubject(''); setBody('');
+      onCreated?.();
+    } catch (e) { alert('שגיאה: ' + e.message); }
+    finally { setCreating(false); }
+  };
+
+  const toggleDay = (day) => {
+    setSendDays(prev => prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]);
+  };
+
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+      <h3 className="text-lg font-bold text-slate-900">קמפיין חדש</h3>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <Label className="block mb-1 text-sm">שם הקמפיין</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="לדוגמה: תזכורת עדכון פרטים" />
+        </div>
+        <div>
+          <Label className="block mb-1 text-sm">נושא המייל</Label>
+          <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="נושא" />
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <Label className="text-sm">תוכן המייל</Label>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={handleAiRewrite} disabled={aiLoading || !body.trim()} className="text-xs">
+              {aiLoading ? <Loader2 className="w-3 h-3 ml-1 animate-spin" /> : <Sparkles className="w-3 h-3 ml-1" />}
+              שיפור AI
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setShowPreview(true)} disabled={!body.trim()} className="text-xs">
+              <Eye className="w-3 h-3 ml-1" /> תצוגה מקדימה
+            </Button>
+          </div>
+        </div>
+        <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={8} placeholder="כתוב את תוכן המייל כאן... ניתן להשתמש ב-HTML" />
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          <span className="text-xs text-slate-400">שדות דינמיים:</span>
+          {DYNAMIC_FIELDS.map(f => (
+            <button key={f.key} onClick={() => setBody(prev => `${prev}[[${f.key}]]`)} className="text-xs bg-slate-100 hover:bg-slate-200 rounded px-1.5 py-0.5 text-slate-600 transition-colors">
+              [[{f.key}]] — {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Label className="block mb-2 text-sm font-semibold">סינון נמענים</Label>
+        <EmailConditionBuilder conditions={conditions} onChange={setConditions} />
+        <div className="mt-2 flex items-center gap-2 text-sm">
+          <Button size="sm" variant="ghost" onClick={refreshCount} disabled={loadingCount} className="text-xs">
+            {loadingCount ? <Loader2 className="w-3 h-3 ml-1 animate-spin" /> : <RefreshCw className="w-3 h-3 ml-1" />}
+            עדכן ספירה
+          </Button>
+          {recipientCount !== null && (
+            <Badge variant="secondary" className="text-xs">
+              <Users className="w-3 h-3 ml-1" />
+              {recipientCount} עסקים תואמים
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <Label className="block mb-1 text-sm">מיילים ביום</Label>
+          <Input type="number" value={perDay} onChange={(e) => setPerDay(parseInt(e.target.value) || 1)} min={1} max={200} />
+        </div>
+        <div>
+          <Label className="block mb-1 text-sm">שם שולח</Label>
+          <Input value={fromName} onChange={(e) => setFromName(e.target.value)} />
+        </div>
+        <div>
+          <Label className="block mb-1 text-sm">כתובת תגובה</Label>
+          <Input value={replyTo} onChange={(e) => setReplyTo(e.target.value)} placeholder="info@pirsum-hamonim.com" />
+        </div>
+      </div>
+
+      <div>
+        <Label className="block mb-2 text-sm font-semibold">ימי שליחה</Label>
+        <div className="flex gap-2 flex-wrap">
+          {DAYS.map((day, idx) => (
+            <button
+              key={idx}
+              onClick={() => toggleDay(idx)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                sendDays.includes(idx) ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+              }`}
+            >
+              {day}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex gap-2 pt-2 border-t border-slate-100">
+        <Button variant="outline" onClick={handleTestEmail} disabled={sendingTest || !subject.trim() || !body.trim()} className="text-sm">
+          {sendingTest ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Mail className="w-4 h-4 ml-2" />}
+          מייל ניסיון לעצמי
+        </Button>
+        <Button onClick={handleCreate} disabled={creating || !name.trim() || !subject.trim() || !body.trim()} className="text-sm bg-teal-600 hover:bg-teal-700 text-white">
+          {creating ? <Loader2 className="w-4 h-4 ml-2 animate-spin" /> : <Send className="w-4 h-4 ml-2" />}
+          צור והתחל קמפיין
+        </Button>
+      </div>
+
+      <CampaignPreview open={showPreview} onClose={() => setShowPreview(false)} subject={subject} bodyHtml={body} />
+    </div>
+  );
+}

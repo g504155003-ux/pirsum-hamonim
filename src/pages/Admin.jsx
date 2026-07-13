@@ -29,6 +29,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminEmailHistory from '@/components/admin/AdminEmailHistory';
 import AdminNotificationRecipients from '@/components/admin/AdminNotificationRecipients';
 import AdminNewsletterManager from '@/components/admin/AdminNewsletterManager';
+import AdminEmailCampaigns from '@/components/admin/AdminEmailCampaigns';
 import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import AdminQuickActions from '@/components/admin/AdminQuickActions';
 import AdminDraftBusinesses from '@/components/admin/AdminDraftBusinesses';
@@ -1689,7 +1690,7 @@ export default function AdminPage() {
             {activeSection === 'designer-invites' && <div id="designer-invites"><AdminDesignerInviteSender /></div>}
             {activeSection === 'contact-messages' && <div id="contact-messages"><AdminContactMessages /></div>}
             {activeSection === 'pending-recommendations' && <div id="pending-recommendations"><AdminPendingRecommendations /></div>}
-            {activeSection === 'newsletter-manager' && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
+            {false && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
             {activeSection === 'featured-banners' && <div id="featured-banners"><AdminFeaturedBanners /></div>}
             {activeSection === 'boost-businesses' && <div id="boost-businesses"><AdminBoostBusinesses /></div>}
             {activeSection === 'hero-carousel' && <div id="hero-carousel"><AdminHeroCarousel /></div>}
@@ -1846,6 +1847,7 @@ export default function AdminPage() {
 
             {activeSection === 'menu-config' && <div id="menu-config"><AdminMenuConfig /></div>}
             {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
+            {activeSection === 'email-campaigns' && <div id="email-campaigns"><AdminEmailCampaigns /></div>}
             </div>
             </div>
             
