@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Loader2, Sparkles, Eye, Send, Mail, Play, Pause, Trash2, RefreshCw, Users } from 'lucide-react';
+import { Loader2, Sparkles, Eye, Send, Mail, Play, Pause, Trash2, RefreshCw, Users, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,6 +11,15 @@ import EmailConditionBuilder, { DYNAMIC_FIELDS } from './EmailConditionBuilder';
 import CampaignPreview from './CampaignPreview';
 
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+const PAGES = [
+  { path: '/Dashboard', label: 'האיזור האישי (לוח הבקרה)' },
+  { path: '/', label: 'עמוד הבית' },
+  { path: '/About', label: 'אודות' },
+  { path: '/FAQ', label: 'שאלות ותשובות' },
+  { path: '/Contact', label: 'צור קשר' },
+  { path: '/AllReviews', label: 'כל ההמלצות' },
+];
 
 function matchCondition(business, cond) {
   const val = business[cond.field];
@@ -61,6 +70,8 @@ export default function CampaignBuilder({ onCreated }) {
   const [sendDays, setSendDays] = useState([0, 1, 2, 3, 4]);
   const [fromName, setFromName] = useState('פרסום המונים');
   const [replyTo, setReplyTo] = useState('info@pirsum-hamonim.com');
+  const [linkPage, setLinkPage] = useState('/Dashboard');
+  const [linkText, setLinkText] = useState('');
 
   const [recipientCount, setRecipientCount] = useState(null);
   const [loadingCount, setLoadingCount] = useState(false);
@@ -143,6 +154,14 @@ export default function CampaignBuilder({ onCreated }) {
     finally { setCreating(false); }
   };
 
+  const insertLink = () => {
+    if (!linkText.trim()) return;
+    const url = `https://pirsum-hamonim.com${linkPage}`;
+    const linkHtml = `<div style="text-align:center;margin:24px 0;"><a href="${url}" style="display:inline-block;background:#14b8a6;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px;">${linkText}</a></div>`;
+    setBody(prev => `${prev}\n${linkHtml}`);
+    setLinkText('');
+  };
+
   const toggleDay = (day) => {
     setSendDays(prev => prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]);
   };
@@ -183,6 +202,19 @@ export default function CampaignBuilder({ onCreated }) {
               [[{f.key}]] — {f.label}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="border border-slate-100 rounded-lg p-3 bg-slate-50">
+        <Label className="block mb-2 text-sm font-semibold">הוספת קישור לדף באתר</Label>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select value={linkPage} onChange={(e) => setLinkPage(e.target.value)} className="border rounded px-2 py-1.5 text-sm bg-white">
+            {PAGES.map(p => <option key={p.path} value={p.path}>{p.label}</option>)}
+          </select>
+          <Input value={linkText} onChange={(e) => setLinkText(e.target.value)} placeholder="כיתוב הקישור (לדוגמה: לחץ כאן)" className="h-8 w-48 text-sm" />
+          <Button size="sm" variant="outline" onClick={insertLink} disabled={!linkText.trim()} className="text-xs">
+            <Plus className="w-3 h-3 ml-1" /> הוסף קישור
+          </Button>
         </div>
       </div>
 
