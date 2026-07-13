@@ -86,9 +86,44 @@ export default function JoinUs() {
         setOg('og:url', canonicalUrl);
         setLink('canonical', canonicalUrl);
 
+        // BreadcrumbList JSON-LD — כתובות נקיות (ללא query params) בהתאמה ל-canonical
+        const breadcrumbSchema = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "דף הבית",
+                    "item": "https://pirsum-hamonim.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": categoryParam && cityParam
+                        ? `פרסום ${categoryParam} ב${fullLocationLabel}`
+                        : "הצטרף אלינו",
+                    "item": canonicalUrl
+                }
+            ]
+        };
+        let breadcrumbScript = document.getElementById('breadcrumb-schema');
+        if (!breadcrumbScript) {
+            breadcrumbScript = document.createElement('script');
+            breadcrumbScript.id = 'breadcrumb-schema';
+            breadcrumbScript.type = 'application/ld+json';
+            document.head.appendChild(breadcrumbScript);
+        }
+        breadcrumbScript.textContent = JSON.stringify(breadcrumbSchema);
+
         base44.entities.Business.filter({ is_active: true })
             .then(businesses => setStats({ businesses: businesses.length, categories: new Set(businesses.flatMap(b => b.categories || [])).size }))
             .catch(() => {});
+
+        return () => {
+            const oldScript = document.getElementById('breadcrumb-schema');
+            if (oldScript) oldScript.remove();
+        };
     }, [categoryParam, cityParam]);
 
     return (
