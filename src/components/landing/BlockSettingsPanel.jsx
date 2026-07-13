@@ -68,6 +68,11 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
             </div>
           </Section>
         )}
+        {type === 'features' && (
+          <Section title="פריסה">
+            <SelectRow label="עמודות" value={String(p.columns || 3)} options={[['1','1 (במרכז)'],['2','2'],['3','3']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />
+          </Section>
+        )}
         {type === 'gallery' && (
           <Section title="גלריה">
             <SelectRow label="עמודות" value={String(p.columns)} options={[['2','2'],['3','3'],['4','4']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />

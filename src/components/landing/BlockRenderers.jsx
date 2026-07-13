@@ -131,7 +131,7 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
       <div className="max-w-5xl mx-auto">
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`grid grid-cols-1 gap-6 ${p.columns === 1 ? 'max-w-md mx-auto' : p.columns === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
           {(p.items || []).map((item, idx) => (
             <div key={idx} className="text-center relative group">
               {isEditing && (

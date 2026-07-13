@@ -149,6 +149,7 @@ export const BLOCK_TYPES = [
     icon: 'List',
     defaultProps: {
       title: 'היתרונות שלנו',
+      columns: 3,
       items: [
         { icon: '✓', title: 'יתרון ראשון', desc: 'תיאור קצר' },
         { icon: '★', title: 'יתרון שני', desc: 'תיאור קצר' },
