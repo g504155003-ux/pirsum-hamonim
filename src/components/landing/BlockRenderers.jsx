@@ -5,7 +5,7 @@ import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
-import { ICON_MAP } from './IconPickerModal';
+import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 
 const getContainerClass = (style) => {
   return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
@@ -109,9 +109,23 @@ function GalleryBlockView({ block, isEditing, onUpdate }) {
 
 function FeaturesBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
+  const [pickerIdx, setPickerIdx] = useState(null);
   const updateItem = (idx, updates) => onUpdate({ items: p.items.map((it, i) => i === idx ? { ...it, ...updates } : it) });
   const addItem = () => onUpdate({ items: [...(p.items || []), { icon: '✓', title: 'יתרון חדש', desc: 'תיאור' }] });
   const removeItem = (idx) => onUpdate({ items: p.items.filter((_, i) => i !== idx) });
+
+  const iconPx = Math.round((parseFloat(s.font_size) || 16) * 2);
+
+  const renderIcon = (item) => {
+    if (item.icon_mode === 'icon' && item.icon) {
+      const Cmp = ICON_MAP[item.icon] || Star;
+      return <Cmp style={{ width: iconPx, height: iconPx, color: s.icon_color || s.text_color }} strokeWidth={2} />;
+    }
+    if (item.icon_mode === 'stock_image' && item.icon_image) {
+      return <img src={item.icon_image} alt="" className="rounded-xl mx-auto" style={{ height: iconPx * 2, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} />;
+    }
+    return <span style={{ fontSize: fs(s, 2), lineHeight: 1, display: 'inline-block' }}>{item.icon || '⭐'}</span>;
+  };
 
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
@@ -125,7 +139,16 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
                   <Trash2 className="w-3 h-3" />
                 </button>
               )}
-              <EditableText value={item.icon} isEditing={isEditing} onChange={(v) => updateItem(idx, { icon: v })} as="div" className="mb-3" style={{ fontSize: fs(s, 2) }} placeholder="אייקון" />
+              <div className="mb-3 flex items-center justify-center">
+                {isEditing ? (
+                  <button onClick={() => setPickerIdx(idx)} className="hover:opacity-70 transition-opacity cursor-pointer relative" title="בחר אייקון / אמוג'י / תמונה">
+                    {renderIcon(item)}
+                    <span className="absolute -bottom-1 -left-1 bg-teal-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Plus className="w-3 h-3" />
+                    </span>
+                  </button>
+                ) : renderIcon(item)}
+              </div>
               <EditableText value={item.title} isEditing={isEditing} onChange={(v) => updateItem(idx, { title: v })} as="h3" className="font-bold mb-2" style={{ fontSize: fs(s, 1.3) }} placeholder="כותרת" />
               <EditableText value={item.desc} isEditing={isEditing} onChange={(v) => updateItem(idx, { desc: v })} as="p" className="opacity-80" placeholder="תיאור" />
             </div>
@@ -137,6 +160,21 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
           )}
         </div>
       </div>
+      {pickerIdx !== null && p.items?.[pickerIdx] && (
+        <IconPickerModal
+          currentMode={p.items[pickerIdx].icon_mode || 'emoji'}
+          currentValue={p.items[pickerIdx].icon_mode === 'stock_image' ? p.items[pickerIdx].icon_image : p.items[pickerIdx].icon}
+          onSelect={({ mode, icon_name, emoji, image_url }) => {
+            const updates = { icon_mode: mode };
+            if (mode === 'icon') { updates.icon = icon_name || 'Star'; updates.icon_image = ''; }
+            else if (mode === 'emoji') { updates.icon = emoji || '⭐'; updates.icon_image = ''; }
+            else if (mode === 'stock_image') { updates.icon_image = image_url || ''; }
+            updateItem(pickerIdx, updates);
+            setPickerIdx(null);
+          }}
+          onClose={() => setPickerIdx(null)}
+        />
+      )}
     </div>
   );
 }
