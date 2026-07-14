@@ -119,7 +119,7 @@ const CATEGORY_TO_SCHEMA_TYPE = {
     "ספרים": "BookStore",
     "יודאיקה": "Store",
     "צעצועים": "ToyStore",
-    "מתנות": "GiftShop",
+    "מתנות": "Store",
     "פרחים": "Florist",
     "ריהוט": "FurnitureStore",
     
