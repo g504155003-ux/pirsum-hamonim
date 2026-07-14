@@ -497,58 +497,69 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         const schemaType = getBusinessSchemaType(effectiveBusiness.main_category, categories);
         const supportsReviews = LOCAL_BUSINESS_TYPES.has(schemaType);
 
+        const openingHoursList = effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
+            const dayMap = {
+                sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
+            };
+            return hours ? `${dayMap[day]} ${hours}` : null;
+        }).filter(Boolean) : [];
+
         const schemaData = {
-            "@context": "https://schema.org",
             "@type": schemaType,
             "name": effectiveBusiness.name,
-            "image": effectiveBusiness.image_urls || [],
             "description": description,
-            "address": addresses.length > 0 ? addresses.map(a => ({
-                "@type": "PostalAddress",
-                "streetAddress": a.address || "",
-                "addressLocality": a.city || "",
-                "addressCountry": "IL"
-            })) : {
-                "@type": "PostalAddress",
-                "streetAddress": "",
-                "addressLocality": locations[0] || "",
-                "addressCountry": "IL"
-            },
-            "areaServed": allCities.map(city => ({ "@type": "City", "name": city })),
-            "keywords": categories.join(', '),
-            "telephone": phoneNumbers[0]?.number || "",
             "url": canonicalUrl,
-            "openingHours": effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
-                const dayMap = {
-                    sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
-                };
-                return hours ? `${dayMap[day]} ${hours}` : null;
-            }).filter(Boolean) : [],
-            ...(supportsReviews && approvedReviews.length > 0 ? {
-                "review": approvedReviews.map(r => ({
-                    "@type": "Review",
-                    "author": { "@type": "Person", "name": r.display_name },
-                    "reviewRating": {
-                        "@type": "Rating",
-                        "ratingValue": r.rating,
-                        "bestRating": 5,
-                        "worstRating": 1
-                    },
-                    "reviewBody": r.comment,
-                    "datePublished": r.admin_approved_date ? r.admin_approved_date.split('T')[0] : r.created_date?.split('T')[0]
-                })),
-                "aggregateRating": {
-                    "@type": "AggregateRating",
-                    "ratingValue": (approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length).toFixed(1),
-                    "reviewCount": approvedReviews.length,
-                    "bestRating": 5,
-                    "worstRating": 1
-                }
-            } : {})
         };
 
+        if (effectiveBusiness.image_urls?.length > 0) {
+            schemaData.image = effectiveBusiness.image_urls;
+        }
+        if (phoneNumbers[0]?.number) {
+            schemaData.telephone = phoneNumbers[0].number;
+        }
+        if (addresses.length > 0) {
+            schemaData.address = {
+                "@type": "PostalAddress",
+                "streetAddress": addresses[0].address || "",
+                "addressLocality": addresses[0].city || "",
+                "addressCountry": "IL"
+            };
+        } else if (locations.length > 0) {
+            schemaData.address = {
+                "@type": "PostalAddress",
+                "addressLocality": locations[0],
+                "addressCountry": "IL"
+            };
+        }
+        if (allCities.length > 0) {
+            schemaData.areaServed = allCities.map(city => ({ "@type": "City", "name": city }));
+        }
+        if (openingHoursList.length > 0) {
+            schemaData.openingHours = openingHoursList;
+        }
+        if (supportsReviews && approvedReviews.length > 0) {
+            schemaData.review = approvedReviews.map(r => ({
+                "@type": "Review",
+                "author": { "@type": "Person", "name": r.display_name },
+                "reviewRating": {
+                    "@type": "Rating",
+                    "ratingValue": r.rating,
+                    "bestRating": 5,
+                    "worstRating": 1
+                },
+                "reviewBody": r.comment,
+                "datePublished": r.admin_approved_date ? r.admin_approved_date.split('T')[0] : r.created_date?.split('T')[0]
+            }));
+            schemaData.aggregateRating = {
+                "@type": "AggregateRating",
+                "ratingValue": (approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length).toFixed(1),
+                "reviewCount": approvedReviews.length,
+                "bestRating": 5,
+                "worstRating": 1
+            };
+        }
+
         const breadcrumbSchema = {
-            "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {
