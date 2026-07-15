@@ -144,6 +144,9 @@ export default function BusinessSeoPage() {
             <BusinessSeoLinks
                 businessId={business.business.id}
                 currentSlug={`${businessSlug}/${categorySlug}/${citySlug}`}
+                category={seoCategory}
+                city={seoCity}
+                businessName={business.business.name}
             />
         </>
     );
