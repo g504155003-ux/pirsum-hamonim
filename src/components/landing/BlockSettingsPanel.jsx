@@ -101,7 +101,21 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         )}
         {type === 'gallery' && (
           <Section title="גלריה">
-            <SelectRow label="עמודות" value={String(p.columns)} options={[['2','2'],['3','3'],['4','4']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />
+            <SelectRow label="תצורה" value={p.layout || 'grid'} options={[['grid','רשת תמונות'],['slider','סליידר נע']]} onChange={(v) => onUpdateProps({ layout: v })} />
+            {(p.layout || 'grid') === 'grid' ? (
+              <SelectRow label="עמודות" value={String(p.columns)} options={[['2','2'],['3','3'],['4','4']]} onChange={(v) => onUpdateProps({ columns: parseInt(v) })} />
+            ) : (
+              <>
+                <SelectRow label="תמונות במסך" value={String(p.slides_to_show || 1)} options={[['1','1'],['2','2'],['3','3']]} onChange={(v) => onUpdateProps({ slides_to_show: parseInt(v) })} />
+                <ToggleRow label="הפעלה אוטומטית" value={!!p.autoplay} onChange={(v) => onUpdateProps({ autoplay: v })} />
+                {p.autoplay && (
+                  <SelectRow label="מהירות החלפה" value={String(p.slider_interval || 4000)} options={[['2000','מהיר (2 שניות)'],['4000','רגיל (4 שניות)'],['6000','איטי (6 שניות)']]} onChange={(v) => onUpdateProps({ slider_interval: parseInt(v) })} />
+                )}
+                <ToggleRow label="לולאה אינסופית" value={p.loop !== false} onChange={(v) => onUpdateProps({ loop: v })} />
+                <ToggleRow label="חצי ניווט" value={p.show_arrows !== false} onChange={(v) => onUpdateProps({ show_arrows: v })} />
+                <ToggleRow label="נקודות ניווט" value={p.show_dots !== false} onChange={(v) => onUpdateProps({ show_dots: v })} />
+              </>
+            )}
           </Section>
         )}
         {type === 'contact_form' && (

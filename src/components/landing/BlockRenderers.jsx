@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
 import { base44 } from '@/api/base44Client';
 import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, STYLE_PRESETS } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
-import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
+import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 
 const getPresetClasses = (style) => {
@@ -88,6 +89,11 @@ function ImageBlockView({ block, isEditing, onUpdate }) {
 
 function GalleryBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
+
+  if (p.layout === 'slider') {
+    return <GallerySliderView block={block} isEditing={isEditing} onUpdate={onUpdate} />;
+  }
+
   const cols = p.columns === 2 ? 'grid-cols-2' : p.columns === 4 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3';
   const addImage = (url) => onUpdate({ images: [...(p.images || []), url] });
   const removeImage = (idx) => onUpdate({ images: p.images.filter((_, i) => i !== idx) });
@@ -108,6 +114,135 @@ function GalleryBlockView({ block, isEditing, onUpdate }) {
             </label>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function GallerySliderView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const images = p.images || [];
+  const slidesToShow = p.slides_to_show || 1;
+  const slideFlex = `0 0 ${100 / slidesToShow}%`;
+  const gap = slidesToShow > 1 ? '1rem' : '0';
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: p.loop !== false && images.length > slidesToShow,
+    align: 'start',
+    direction: 'rtl',
+    containScroll: 'trimSnaps',
+  });
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [snapCount, setSnapCount] = useState(0);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    setSnapCount(emblaApi.scrollSnapList().length);
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+
+    let interval;
+    if (p.autoplay && !isEditing && images.length > 1) {
+      interval = setInterval(() => {
+        emblaApi.scrollNext();
+      }, p.slider_interval || 4000);
+    }
+
+    return () => {
+      emblaApi.off('select', onSelect);
+      emblaApi.off('reInit', onSelect);
+      if (interval) clearInterval(interval);
+    };
+  }, [emblaApi, p.autoplay, p.slider_interval, isEditing, images.length, onSelect]);
+
+  const addImage = (url) => onUpdate({ images: [...images, url] });
+  const removeImage = (idx) => onUpdate({ images: images.filter((_, i) => i !== idx) });
+
+  const showArrows = p.show_arrows !== false;
+  const showDots = p.show_dots !== false;
+  const canNavigate = images.length > 1;
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }}>
+      <div className="max-w-5xl mx-auto">
+        {images.length > 0 ? (
+          <div className="relative">
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex" style={{ marginLeft: slidesToShow > 1 ? `-${gap}` : '0' }}>
+                {images.map((img, idx) => (
+                  <div
+                    key={idx}
+                    className="flex-shrink-0 relative"
+                    style={{ flex: slideFlex, paddingLeft: slidesToShow > 1 ? gap : '0' }}
+                  >
+                    <div className="rounded-xl overflow-hidden relative aspect-[4/3] bg-slate-50">
+                      <img src={img} alt={`תמונה ${idx + 1}`} className="w-full h-full object-cover" />
+                      {isEditing && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); removeImage(idx); }}
+                          className="absolute top-2 left-2 bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-full z-10 shadow-lg"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {showArrows && canNavigate && (
+              <>
+                <button
+                  onClick={() => emblaApi?.scrollPrev()}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 p-2 rounded-full shadow-lg z-10 transition-all hover:scale-110"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+                <button
+                  onClick={() => emblaApi?.scrollNext()}
+                  className="absolute top-1/2 left-2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 p-2 rounded-full shadow-lg z-10 transition-all hover:scale-110"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+              </>
+            )}
+
+            {showDots && snapCount > 1 && (
+              <div className="flex justify-center gap-2 mt-4">
+                {Array.from({ length: snapCount }).map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => emblaApi?.scrollTo(i)}
+                    className={`h-2.5 rounded-full transition-all ${i === selectedIndex ? 'bg-teal-600 w-6' : 'bg-slate-300 hover:bg-slate-400 w-2.5'}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="text-center py-12 text-slate-400">
+            <Plus className="w-10 h-10 mx-auto mb-2 opacity-40" />
+            <p className="text-sm">הוסיפו תמונות לגלריה</p>
+          </div>
+        )}
+
+        {isEditing && (
+          <div className="mt-4 flex justify-center">
+            <label className="min-h-[80px] w-full max-w-xs rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors">
+              <Plus className="w-6 h-6 text-slate-400 ml-2" />
+              <span className="text-sm text-slate-500">הוסף תמונה</span>
+              <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const { file_url } = await base44.integrations.Core.UploadFile({ file: f }); addImage(file_url); } }} />
+            </label>
+          </div>
+        )}
       </div>
     </div>
   );

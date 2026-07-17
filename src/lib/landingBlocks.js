@@ -163,7 +163,7 @@ export const BLOCK_TYPES = [
     type: 'gallery',
     label: 'גלריית תמונות',
     icon: 'Images',
-    defaultProps: { images: [], columns: 3 },
+    defaultProps: { images: [], columns: 3, layout: 'grid', autoplay: false, slider_interval: 4000, loop: true, show_arrows: true, show_dots: true, slides_to_show: 1 },
     defaultStyle: { bg_color: '#f8fafc', padding: 'medium', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
   },
   {
