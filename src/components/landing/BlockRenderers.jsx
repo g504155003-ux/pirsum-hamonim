@@ -432,10 +432,10 @@ function CountdownBlockView({ block, isEditing, onUpdate }) {
 
   const units = timeLeft
     ? [
-        { label: 'ימים', value: timeLeft.days },
-        { label: 'שעות', value: timeLeft.hours },
-        { label: 'דקות', value: timeLeft.minutes },
         { label: 'שניות', value: timeLeft.seconds },
+        { label: 'דקות', value: timeLeft.minutes },
+        { label: 'שעות', value: timeLeft.hours },
+        { label: 'ימים', value: timeLeft.days },
       ]
     : null;
 
