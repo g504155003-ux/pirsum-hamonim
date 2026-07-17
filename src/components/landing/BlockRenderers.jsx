@@ -94,21 +94,25 @@ function GalleryBlockView({ block, isEditing, onUpdate }) {
     return <GallerySliderView block={block} isEditing={isEditing} onUpdate={onUpdate} />;
   }
 
-  const cols = p.columns === 2 ? 'grid-cols-2' : p.columns === 4 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3';
+  const colFlex = p.columns === 2
+    ? 'flex-[0_0_calc(50%_-_0.375rem)] md:flex-[0_0_calc(50%_-_0.5rem)]'
+    : p.columns === 4
+      ? 'flex-[0_0_calc(50%_-_0.375rem)] md:flex-[0_0_calc(25%_-_0.75rem)]'
+      : 'flex-[0_0_calc(50%_-_0.375rem)] md:flex-[0_0_calc(33.333%_-_0.667rem)]';
   const addImage = (url) => onUpdate({ images: [...(p.images || []), url] });
   const removeImage = (idx) => onUpdate({ images: p.images.filter((_, i) => i !== idx) });
 
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }}>
       <div className="max-w-5xl mx-auto">
-        <div className={`grid ${cols} gap-3 md:gap-4`}>
+        <div className="flex flex-wrap justify-center gap-3 md:gap-4">
           {(p.images || []).map((img, idx) => (
-            <div key={idx} className="rounded-xl overflow-hidden relative group bg-slate-50">
+            <div key={idx} className={`${colFlex} rounded-xl overflow-hidden relative group bg-slate-50`}>
               <EditableImage src={img} isEditing={isEditing} onChange={(url) => onUpdate({ images: p.images.map((im, i) => i === idx ? url : im) })} className={p.rounded ? 'rounded-2xl' : ''} alt={`תמונה ${idx + 1}`} showRemove={isEditing} onRemove={() => removeImage(idx)} />
             </div>
           ))}
           {isEditing && (
-            <label className="min-h-[120px] rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors">
+            <label className={`${colFlex} min-h-[120px] rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors`}>
               <Plus className="w-8 h-8 text-slate-400" />
               <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const { file_url } = await base44.integrations.Core.UploadFile({ file: f }); addImage(file_url); } }} />
             </label>
