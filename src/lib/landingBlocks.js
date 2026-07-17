@@ -306,6 +306,27 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: 'countdown',
+    label: 'טיימר ספירה לאחור',
+    icon: 'Timer',
+    defaultProps: {
+      title: 'המבצע מסתיים בעוד:',
+      end_date: '',
+      expired_message: 'פג תוקף המבצע!',
+    },
+    defaultStyle: {
+      bg_color: '#0f172a',
+      text_color: '#ffffff',
+      accent_color: '#fbbf24',
+      padding: 'large',
+      align: 'center',
+      height: 'auto',
+      animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
+    },
+  },
+  {
     type: 'spacer',
     label: 'מפריד',
     icon: 'Minus',

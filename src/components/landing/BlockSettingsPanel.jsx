@@ -69,6 +69,9 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
               <ColorRow label="טקסט כפתור" value={s.button_text_color || s.text_color || '#ffffff'} onChange={(v) => onUpdateStyle({ button_text_color: v })} />
             </>
           )}
+          {type === 'countdown' && (
+            <ColorRow label="צבע מספרים" value={s.accent_color || '#fbbf24'} onChange={(v) => onUpdateStyle({ accent_color: v })} />
+          )}
         </Section>
         <Section title="פריסה">
           <SelectRow label="ריווח" value={s.padding} options={PADDING_OPTS} onChange={(v) => onUpdateStyle({ padding: v })} />
@@ -115,6 +118,29 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           </Section>
         )}
         {type === 'image' && <ToggleRow label="פינות מעוגלות" value={!!p.rounded} onChange={(v) => onUpdateProps({ rounded: v })} />}
+        {type === 'countdown' && (
+          <Section title="הגדרות טיימר">
+            <div>
+              <label className="text-xs text-slate-500">תאריך ושעת סיום</label>
+              <input
+                type="datetime-local"
+                value={p.end_date || ''}
+                onChange={(e) => onUpdateProps({ end_date: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+                dir="ltr"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">הודעה לאחר פקיעת המבצע</label>
+              <input
+                type="text"
+                value={p.expired_message || ''}
+                onChange={(e) => onUpdateProps({ expired_message: e.target.value })}
+                className="w-full mt-1 px-3 py-2 border rounded-lg text-sm"
+              />
+            </div>
+          </Section>
+        )}
         {type === 'icon' && (
           <>
             <Section title="בחירת אלמנט">

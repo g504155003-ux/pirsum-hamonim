@@ -409,6 +409,67 @@ function IconBlockView({ block, isEditing, onUpdate }) {
   );
 }
 
+function CountdownBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const [timeLeft, setTimeLeft] = useState(null);
+
+  useEffect(() => {
+    if (!p.end_date) { setTimeLeft(null); return; }
+    const calc = () => {
+      const diff = new Date(p.end_date).getTime() - Date.now();
+      if (diff <= 0) { setTimeLeft(null); return; }
+      setTimeLeft({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+        seconds: Math.floor((diff % 60000) / 1000),
+      });
+    };
+    calc();
+    const timer = setInterval(calc, 1000);
+    return () => clearInterval(timer);
+  }, [p.end_date]);
+
+  const units = timeLeft
+    ? [
+        { label: 'ימים', value: timeLeft.days },
+        { label: 'שעות', value: timeLeft.hours },
+        { label: 'דקות', value: timeLeft.minutes },
+        { label: 'שניות', value: timeLeft.seconds },
+      ]
+    : null;
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+      <div className="max-w-3xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-6" style={{ fontSize: fs(s, 1.5) }} placeholder="כותרת" />
+        {isEditing && !p.end_date && (
+          <p className="text-sm opacity-60 mb-4">בחרו תאריך ושעת סיום בהגדרות מימין ←</p>
+        )}
+        {units ? (
+          <div className="flex justify-center gap-3 md:gap-6">
+            {units.map((u, i) => (
+              <div key={i} className="flex flex-col items-center">
+                <div
+                  className="text-3xl md:text-5xl font-black rounded-2xl px-4 py-2 md:px-6 md:py-4 min-w-[70px] md:min-w-[100px] text-center tabular-nums"
+                  style={{ backgroundColor: s.accent_color || '#fbbf24', color: s.bg_color || '#0f172a' }}
+                >
+                  {String(u.value).padStart(2, '0')}
+                </div>
+                <span className="text-xs md:text-sm font-medium mt-2 opacity-80">{u.label}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-2xl md:text-3xl font-bold py-8" style={{ color: s.accent_color || '#fbbf24' }}>
+            {p.expired_message || 'פג תוקף המבצע!'}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function SpacerBlockView({ block }) {
   const { style: s } = block;
   return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }} />;
@@ -425,6 +486,7 @@ const BLOCK_VIEWS = {
   contact_form: ContactFormBlockView,
   recommendations: RecommendationsBlockView,
   icon: IconBlockView,
+  countdown: CountdownBlockView,
   spacer: SpacerBlockView,
 };
 
