@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP } from '@/lib/landingBlocks';
+import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, STYLE_PRESETS } from '@/lib/landingBlocks';
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 
+const getPresetClasses = (style) => {
+  if (!style.stylePreset || style.stylePreset === 'default') return '';
+  const preset = STYLE_PRESETS.find(p => p.id === style.stylePreset);
+  return preset?.classes || '';
+};
+
 const getContainerClass = (style) => {
-  return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''}`;
+  return `${PADDING_MAP[style.padding] || PADDING_MAP.medium} ${HEIGHT_MAP[style.height] || ''} ${ALIGN_MAP[style.align] || ''} ${getPresetClasses(style)}`;
 };
 
 const ff = (s) => s.font_family || "'Assistant', sans-serif";
@@ -62,7 +68,7 @@ function TextBlockView({ block, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
-      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1) }}>
+      <div className="max-w-4xl mx-auto prose prose-lg" style={{ color: s.text_color, fontSize: fs(s, 1), fontWeight: s.font_weight || '400' }}>
         <EditableText value={p.content} isEditing={isEditing} onChange={(v) => onUpdate({ content: v })} as="div" className="leading-relaxed" placeholder="כתבו טקסט כאן..." />
       </div>
     </div>

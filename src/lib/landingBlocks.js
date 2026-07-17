@@ -67,6 +67,28 @@ export const FONT_SIZE_PRESETS = [
   { value: '32px', label: 'ענק' },
 ];
 
+export const FONT_WEIGHT_PRESETS = [
+  { value: '400', label: 'רגיל' },
+  { value: '500', label: 'בינוני' },
+  { value: '600', label: 'חצי מודגש' },
+  { value: '700', label: 'מודגש' },
+  { value: '800', label: 'מודגש מאוד' },
+  { value: '900', label: 'שחור' },
+];
+
+export const STYLE_PRESETS = [
+  { id: 'default', label: 'ברירת מחדל', icon: 'Square', style: {}, classes: '' },
+  { id: 'luxury', label: 'יוקרתי', icon: 'Crown', style: { bg_color: '#0f172a', text_color: '#fbbf24', button_color: '#fbbf24', button_text_color: '#0f172a' }, classes: 'border border-amber-500/20' },
+  { id: 'modern', label: 'מודרני', icon: 'Zap', style: { bg_color: '#ffffff', text_color: '#0f172a' }, classes: 'shadow-xl' },
+  { id: 'glass', label: 'זכוכית', icon: 'Droplet', style: { bg_color: 'rgba(30,41,59,0.7)', text_color: '#f1f5f9' }, classes: 'backdrop-blur-md border border-white/20' },
+  { id: 'bold', label: 'נועז', icon: 'Flame', style: { bg_color: '#7c3aed', text_color: '#ffffff', button_color: '#ffffff', button_text_color: '#7c3aed' }, classes: 'shadow-lg' },
+  { id: 'minimal', label: 'מינימליסטי', icon: 'Minus', style: { bg_color: '#ffffff', text_color: '#334155' }, classes: 'border border-slate-100' },
+  { id: 'elegant', label: 'אלגנטי', icon: 'Sparkles', style: { bg_color: '#fafaf9', text_color: '#44403c' }, classes: 'border border-stone-200' },
+  { id: 'vibrant', label: 'תוסס', icon: 'Palette', style: { bg_color: '#0ea5e9', text_color: '#ffffff', button_color: '#0c4a6e', button_text_color: '#ffffff' }, classes: 'shadow-lg' },
+  { id: 'soft', label: 'רך', icon: 'Heart', style: { bg_color: '#fdf2f8', text_color: '#831843' }, classes: 'shadow-md' },
+  { id: 'dark', label: 'כהה', icon: 'Moon', style: { bg_color: '#18181b', text_color: '#fafafa', button_color: '#fafafa', button_text_color: '#18181b' }, classes: 'border border-zinc-700' },
+];
+
 export const PADDING_MAP = {
   none: 'py-0 px-0',
   small: 'py-4 px-4 md:px-6',
@@ -122,11 +144,12 @@ export const BLOCK_TYPES = [
       bg_color: '#ffffff',
       text_color: '#1e293b',
       padding: 'medium',
-      align: 'right',
+      align: 'center',
       height: 'auto',
       animation: 'none',
       font_family: "'Assistant', sans-serif",
-      font_size: '16px',
+      font_size: '20px',
+      font_weight: '700',
     },
   },
   {
@@ -373,7 +396,7 @@ export function generateDefaultConfig(business, palette) {
         props: {
           content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
         },
-        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'right', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '16px' },
+        style: { bg_color: bgLight, text_color: textOnLight, padding: 'medium', align: 'center', height: 'auto', animation: 'none', font_family: "'Assistant', sans-serif", font_size: '20px', font_weight: '700' },
       },
       {
         id: generateId(),

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { X, Save, Loader2, Smile } from 'lucide-react';
-import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS } from '@/lib/landingBlocks';
+import { X, Save, Loader2, Smile, Square, Crown, Zap, Droplet, Flame, Minus, Sparkles, Palette, Heart, Moon } from 'lucide-react';
+import { BLOCK_TYPES, ANIMATION_TYPES, FONT_FAMILIES, FONT_SIZE_PRESETS, FONT_WEIGHT_PRESETS, STYLE_PRESETS } from '@/lib/landingBlocks';
 import IconPickerModal from './IconPickerModal';
 import { ICON_MAP } from './IconPickerModal';
+
+const PRESET_ICONS = { Square, Crown, Zap, Droplet, Flame, Minus, Sparkles, Palette, Heart, Moon };
 
 export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps, onClose, onSave, isSaving }) {
   const [showIconPicker, setShowIconPicker] = useState(false);
@@ -38,6 +40,26 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           שמירת שינויים
         </button>
+        <Section title="סגנון עיצוב">
+          <div className="grid grid-cols-2 gap-2">
+            {STYLE_PRESETS.map(preset => {
+              const Icon = PRESET_ICONS[preset.icon] || PRESET_ICONS.Square;
+              const isActive = (s.stylePreset || 'default') === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  onClick={() => onUpdateStyle({ ...preset.style, stylePreset: preset.id })}
+                  className={`flex items-center gap-2 p-2.5 rounded-lg border-2 transition-all text-xs font-medium ${
+                    isActive ? 'border-teal-500 bg-teal-50 text-teal-700' : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <span>{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
         <Section title="צבעים">
           <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
           <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />
@@ -59,6 +81,7 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         <Section title="גופן וגודל כיתוב">
           <FontFamilyRow value={s.font_family || "'Assistant', sans-serif"} onChange={(v) => onUpdateStyle({ font_family: v })} />
           <SelectRow label="גודל בסיס" value={s.font_size || '16px'} options={FONT_SIZE_PRESETS.map(f => [f.value, f.label])} onChange={(v) => onUpdateStyle({ font_size: v })} />
+          <SelectRow label="עובי גופן" value={s.font_weight || '400'} options={FONT_WEIGHT_PRESETS.map(f => [f.value, f.label])} onChange={(v) => onUpdateStyle({ font_weight: v })} />
         </Section>
         {(type === 'hero' || type === 'cta') && (
           <Section title="כפתור">

@@ -1,6 +1,7 @@
 import { generateId } from './landingBlocks';
 
 function makeBlock(type, props, styleOverrides = {}) {
+  const isText = type === 'text';
   return {
     id: generateId(),
     type,
@@ -9,11 +10,12 @@ function makeBlock(type, props, styleOverrides = {}) {
       bg_color: '#ffffff',
       text_color: '#1e293b',
       padding: 'medium',
-      align: 'right',
+      align: 'center',
       height: 'auto',
       animation: 'none',
       font_family: "'Assistant', sans-serif",
-      font_size: '16px',
+      font_size: isText ? '20px' : '16px',
+      font_weight: isText ? '700' : '400',
       ...styleOverrides,
     },
   };
@@ -61,7 +63,7 @@ const TEMPLATES = {
       }, { bg_color: p.primary, text_color: p.text, button_color: p.accent, padding: 'large', align: 'center', height: 'large' }),
       makeBlock('text', {
         content: business.detailed_description || business.description || `<h2>אודות ${business.name || ''}</h2><p>תיאור העסק יופיע כאן. ניתן לערוך טקסט זה.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('gallery', { images: business.image_urls || [], columns: 3 }, { bg_color: p.secondary }),
       makeBlock('contact_form', { title: 'השאירו פרטים', subtitle: 'מלאו את הטופס ונחזור אליכם בהקדם', button_text: 'שלח', name_label: 'שם מלא', phone_label: 'טלפון', email_label: 'אימייל', message_label: 'הודעה', show_phone: true, success_message: 'תודה! הפרטים נשלחו בהצלחה.' }, { bg_color: p.secondary, text_color: '#1e293b', button_color: p.accent, button_text_color: p.text, padding: 'large', align: 'center' }),
       makeBlock('contact', { title: 'צרו קשר', show_phone: !!phone, show_whatsapp: !!phone, show_address: true, show_hours: false }, { bg_color: p.primary, text_color: p.text, padding: 'large', align: 'center' }),
@@ -90,7 +92,7 @@ const TEMPLATES = {
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור המסעדה והמנות שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('cta', {
         title: 'מוכנים להזמין?',
         subtitle: 'הזמינו עכשיו ותהנו מארוחה בלתי נשכחת',
@@ -124,7 +126,7 @@ const TEMPLATES = {
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור החנות והמוצרים שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('cta', {
         title: 'מבצע מיוחד!',
         subtitle: 'כעת במבצע — מחירים שאי אפשר לפספס',
@@ -157,7 +159,7 @@ const TEMPLATES = {
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור הניסיון והמומחיות שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('recommendations', { title: 'מה הלקוחות אומרים', show_rating: true, show_name: true, max_display: 6 }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('cta', {
         title: 'צריכים שירות?',
@@ -183,7 +185,7 @@ const TEMPLATES = {
       }, { bg_color: p.primary, text_color: p.text, button_color: p.accent, padding: 'large', align: 'center', height: 'large' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור המוסד, הגישה החינוכית והצוות שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('features', {
         title: 'תחומי לימוד',
         items: [
@@ -220,7 +222,7 @@ const TEMPLATES = {
       }, { bg_color: '#ffffff', text_color: '#1e293b', padding: 'large', align: 'center' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור המכון והשירותים שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('cta', {
         title: 'קבעו תור עכשיו',
         subtitle: 'אל תחכו — התקבצו לתור מבעוד מועד',
@@ -245,7 +247,7 @@ const TEMPLATES = {
       }, { bg_color: p.primary, text_color: p.text, button_color: p.accent, padding: 'large', align: 'center', height: 'large' }),
       makeBlock('text', {
         content: business.detailed_description || `<h2>אודות ${business.name || ''}</h2><p>תיאור המומחיות והניסיון המקצועי שלנו יופיעו כאן.</p>`,
-      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'right' }),
+      }, { bg_color: p.secondary, text_color: '#1e293b', padding: 'medium', align: 'center' }),
       makeBlock('features', {
         title: 'תחומי התמחות',
         items: [
