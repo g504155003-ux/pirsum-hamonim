@@ -63,9 +63,11 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const now = new Date();
+    const nowUtc = new Date();
+    const now = new Date(nowUtc.toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
     const dayOfWeek = now.getDay();
-    const todayStr = now.toISOString().split('T')[0];
+    const currentHour = now.getHours();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
     // בדוק ימי איסור שליחה
     const restrictedDates = await base44.asServiceRole.entities.RestrictedDate.list();
@@ -81,6 +83,13 @@ Deno.serve(async (req) => {
       const sendDays = campaign.send_days || [];
       if (!sendDays.includes(dayOfWeek)) {
         results.push({ campaign: campaign.campaign_name, skipped: 'not a send day' });
+        continue;
+      }
+
+      const sendTime = campaign.send_time || '07:00';
+      const sendHour = parseInt(sendTime.split(':')[0], 10);
+      if (currentHour !== sendHour) {
+        results.push({ campaign: campaign.campaign_name, skipped: `not send time (now ${currentHour}, set ${sendHour})` });
         continue;
       }
 

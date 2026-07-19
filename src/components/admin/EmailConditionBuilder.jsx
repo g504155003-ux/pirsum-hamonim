@@ -21,6 +21,7 @@ export const FIELDS = [
   { key: 'total_recipients_sent', label: 'נמענים שנשלחו', type: 'number' },
   { key: 'locations', label: 'מיקומים', type: 'array' },
   { key: 'categories', label: 'קטגוריות', type: 'array' },
+  { key: 'image_urls', label: 'תמונות העסק', type: 'array' },
 ];
 
 export const OPERATORS_BY_TYPE = {

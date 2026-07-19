@@ -51,6 +51,7 @@ export default function AdminEmailCampaigns() {
       sent_count: 0,
       per_day: campaign.per_day || 50,
       send_days: campaign.send_days || [0, 1, 2, 3, 4],
+      send_time: campaign.send_time || '07:00',
       sent_business_ids: [],
       from_name: campaign.from_name || 'פרסום המונים',
       reply_to: campaign.reply_to || null,
@@ -96,7 +97,7 @@ export default function AdminEmailCampaigns() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-400">{c.per_day} מיילים/יום</span>
+                  <span className="text-xs text-slate-400">{c.per_day} מיילים/יום · {c.send_time || '07:00'}</span>
                   <div className="flex gap-1">
                     {c.status !== 'completed' && (
                       <Button size="sm" variant="ghost" onClick={() => handleToggleStatus(c)} className="h-7 text-xs">

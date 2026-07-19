@@ -81,6 +81,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [manualBusinessIds, setManualBusinessIds] = useState([]);
   const [perDay, setPerDay] = useState(50);
   const [sendDays, setSendDays] = useState([0, 1, 2, 3, 4]);
+  const [sendTime, setSendTime] = useState('07:00');
   const [fromName, setFromName] = useState('פרסום המונים');
   const [replyTo, setReplyTo] = useState('info@pirsum-hamonim.com');
   const [linkPage, setLinkPage] = useState('/Dashboard');
@@ -131,6 +132,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       setManualBusinessIds(editCampaign.manual_business_ids || []);
       setPerDay(editCampaign.per_day || 50);
       setSendDays(editCampaign.send_days || [0, 1, 2, 3, 4]);
+      setSendTime(editCampaign.send_time || '07:00');
       setFromName(editCampaign.from_name || 'פרסום המונים');
       setReplyTo(editCampaign.reply_to || 'info@pirsum-hamonim.com');
     }
@@ -194,6 +196,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     manual_business_ids: manualBusinessIds,
     per_day: perDay,
     send_days: sendDays,
+    send_time: sendTime,
     from_name: fromName,
     reply_to: replyTo,
   });
@@ -364,7 +367,18 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       </div>
 
       <div>
-        <Label className="block mb-2 text-sm font-semibold">ימי שליחה</Label>
+        <div className="flex items-center justify-between mb-2">
+          <Label className="text-sm font-semibold">ימי שליחה</Label>
+          <div className="flex items-center gap-2">
+            <Label className="text-sm text-slate-500">שעת שליחה</Label>
+            <input
+              type="time"
+              value={sendTime}
+              onChange={(e) => setSendTime(e.target.value)}
+              className="border rounded px-2 py-1.5 text-sm bg-white"
+            />
+          </div>
+        </div>
         <div className="flex gap-2 flex-wrap">
           {DAYS.map((day, idx) => (
             <button key={idx} onClick={() => toggleDay(idx)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${sendDays.includes(idx) ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
