@@ -1,0 +1,41 @@
+{
+  "name": "Weekly Shufersal Branches Sync",
+  "description": "\u05d1\u05d3\u05d9\u05e7\u05d4 \u05e9\u05d1\u05d5\u05e2\u05d9\u05ea \u05d0\u05dd \u05e7\u05d5\u05d1\u05e5 \u05d4-Stores \u05e9\u05dc \u05e9\u05d5\u05e4\u05e8\u05e1\u05dc \u05d4\u05e9\u05ea\u05e0\u05d4 \u05d5\u05e2\u05d3\u05db\u05d5\u05df \u05e1\u05e0\u05d9\u05e4\u05d9\u05dd \u05d1\u05d4\u05ea\u05d0\u05dd",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * 1",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "weekly_shufersal_branches_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "syncShufersalBranchesFromStores",
+            "args": {}
+          },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}
