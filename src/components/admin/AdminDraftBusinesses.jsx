@@ -47,8 +47,24 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
             if (ownerEmail) {
                 try {
                     const approvalHtml = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-...
-                        </div>`;
+                        <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${b.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                        <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 24px 0;">
+                            <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🎨 עריכת דף נחיתה לעסק שלך</h3>
+                            <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — בחר מ<strong>תבניות מוכנות</strong> או בנה מהתחלה. ניתן גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר. כנס ללוח הבקרה ← "ניהול דפי נחיתה".</p>
+                        </div>
+                        <div style="background-color: #f8fafc; border: 2px solid #0d9488; border-radius: 12px; padding: 22px; margin: 24px 0;">
+                            <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🚀 מה הלאה?</h3>
+                            <p style="color: #334155; margin: 8px 0 14px;">מעכשיו לוח הבקרה האישי שלך הוא מרכז הפעילות — נכנסים אליו בלחיצה אחת ומקבלים שליטה מלאה על העסק:</p>
+                            <ul style="list-style: none; padding: 0; margin: 0; color: #1e293b; line-height: 1.9;">
+                                <li style="margin-bottom: 10px;">✅ <strong>עריכה ועדכון מלאים</strong> של פרטי העסק, התמונות, הקטלוגים, מיקום העסק ודרכי יצירת הקשר — בכל זמן ובאופן עצמאי.</li>
+                                <li style="margin-bottom: 10px;">✅ <strong>הארכה ועדכון של תקופת הפרסום</strong> באתר — מעבר לתקופה שכבר קיבלת, כדי להישאר חשופים לקהל שלך לאורך זמן.</li>
+                                <li>✅ <strong>חידוש משמעותי:</strong> שליחת <strong>מיילים פרסומיים מעוצבים</strong> על העסק שלך, וכן <strong>מיילים מעוצבים לבקשת המלצות</strong> מלקוחות מרוצים — ישירות מתוך האתר.</li>
+                            </ul>
+                        </div>
+                        <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
+                        <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                    </div>`;
                     await sendEmailViaResend({
                         to: ownerEmail,
                         subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,

@@ -1053,6 +1053,10 @@ export default function AdminPage() {
                             </ul>
                         </div>
                         ` : `${pendingRecipientsCount > 0 ? `<div style="background-color: #d1fae5; border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin: 20px 0;"><h3 style="color: #065f46; margin-top: 0;">✅ המיילים הפרסומיים נשלחו!</h3><p>שלחנו ${pendingRecipientsCount} מיילים פרסומיים לנמענים שהזנת.</p></div>` : ''}`}
+                        <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 24px 0;">
+                            <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🎨 עריכת דף נחיתה לעסק שלך</h3>
+                            <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — בחר מ<strong>תבניות מוכנות</strong> או בנה מהתחלה. ניתן גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר. כנס ללוח הבקרה ← "ניהול דפי נחיתה".</p>
+                        </div>
                         <div style="background-color: #f8fafc; border: 2px solid #0d9488; border-radius: 12px; padding: 22px; margin: 24px 0;">
                             <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🚀 מה הלאה?</h3>
                             <p style="color: #334155; margin: 8px 0 14px;">מעכשיו לוח הבקרה האישי שלך הוא מרכז הפעילות — נכנסים אליו בלחיצה אחת ומקבלים שליטה מלאה על העסק:</p>
