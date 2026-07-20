@@ -33,6 +33,7 @@ import AdminEmailCampaigns from '@/components/admin/AdminEmailCampaigns';
 import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import AdminQuickActions from '@/components/admin/AdminQuickActions';
 import AdminDraftBusinesses from '@/components/admin/AdminDraftBusinesses';
+import AdminLandingPages from '@/components/admin/AdminLandingPages';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1852,6 +1853,7 @@ export default function AdminPage() {
             {activeSection === 'menu-config' && <div id="menu-config"><AdminMenuConfig /></div>}
             {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
             {activeSection === 'email-campaigns' && <div id="email-campaigns"><AdminEmailCampaigns /></div>}
+            {activeSection === 'landing-pages' && <div id="landing-pages"><AdminLandingPages /></div>}
             </div>
             </div>
             
