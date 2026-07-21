@@ -3,6 +3,7 @@ import { ChevronsUpDown, X, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { getIconByKey } from '@/lib/iconMap';
 
 /**
  * CategoryFilterDropdown
@@ -12,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
  *   onChange: (values: string[]) => void
  *   className?: string
  */
-export default function CategoryFilterDropdown({ mainCategoryMap, selectedValues, onChange, className }) {
+export default function CategoryFilterDropdown({ mainCategoryMap, iconMap, selectedValues, onChange, className }) {
     const [open, setOpen] = useState(false);
     const [hoveredMain, setHoveredMain] = useState(null);
 
@@ -95,7 +96,10 @@ export default function CategoryFilterDropdown({ mainCategoryMap, selectedValues
                                                 : 'text-slate-600 hover:bg-white hover:text-teal-700'
                                     )}
                                 >
-                                    <span className="truncate">{cat}</span>
+                                    <span className="truncate flex items-center gap-1.5">
+                                        {(() => { const Ic = getIconByKey(iconMap?.[cat]); return Ic ? <Ic className="w-3.5 h-3.5 shrink-0" /> : null; })()}
+                                        {cat}
+                                    </span>
                                     <div className="flex items-center gap-1 shrink-0">
                                         {isMainSelected && (
                                             <div className={cn("w-1.5 h-1.5 rounded-full", hoveredMain === cat ? "bg-white" : "bg-teal-500")} />

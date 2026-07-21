@@ -155,6 +155,13 @@ export default function HomePage() {
     });
     const hideBusinessCounts = hideBusinessCountsSettings?.[0]?.is_enabled === true;
 
+    const { data: superCategoriesData = [] } = useQuery({
+        queryKey: ['superCategories'],
+        queryFn: () => base44.entities.SuperCategory.list('order', 100),
+        staleTime: 1000 * 60 * 10,
+        placeholderData: [],
+    });
+
     // הצג loading רק כשאין שום data (טעינה ראשונה ללא cache)
     const isLoading = isBusinessesLoading && !activeBusinesses;
 
@@ -165,7 +172,7 @@ export default function HomePage() {
     const [showWithWebsite, setShowWithWebsite] = useState(false);
     const [showOnSale, setShowOnSale] = useState(false);
 
-    const { businesses, recommendationCounts, mainCategoryMap, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
+    const { businesses, recommendationCounts, mainCategoryMap, superCategoryIcons, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
         // Guard: if data not yet arrived, return empty (isLoading above will hide results anyway)
         if (!activeBusinesses) {
             return { businesses: [], recommendationCounts: {}, mainCategoryMap: {}, allCities: [], hasNewBusinesses: false, hasBusinessesOnSale: false };
@@ -187,29 +194,33 @@ export default function HomePage() {
 
         // Extract Categories & Cities
         const businessCities = new Set();
-        // mainCategoryMap: { [mainCat]: string[] }
-        const mainCategoryMap = {};
-
+        // mainCategoryMap: built from SuperCategory entities — only categories/sub-categories with active businesses
+        const activeSuperNames = new Set();
+        const activeSubMap = {};
         validBusinesses.forEach(business => {
             const main = business.main_category?.trim();
-            if (main) {
-                if (!mainCategoryMap[main]) mainCategoryMap[main] = new Set();
-                (business.categories || []).forEach(c => {
-                    const cc = c?.trim();
-                    if (cc && cc !== main) mainCategoryMap[main].add(cc);
-                });
-            } else if (Array.isArray(business.categories) && business.categories.length > 0) {
-                // fallback: use first category as main
-                const fallbackMain = business.categories[0]?.trim();
-                if (fallbackMain) {
-                    if (!mainCategoryMap[fallbackMain]) mainCategoryMap[fallbackMain] = new Set();
-                    business.categories.slice(1).forEach(c => {
-                        const cc = c?.trim();
-                        if (cc) mainCategoryMap[fallbackMain].add(cc);
-                    });
-                }
+            if (!main) return;
+            activeSuperNames.add(main);
+            const sub = business.sub_category?.trim();
+            if (sub) {
+                if (!activeSubMap[main]) activeSubMap[main] = new Set();
+                activeSubMap[main].add(sub);
             }
+        });
 
+        const mainCategoryMap = {};
+        const superCategoryIcons = {};
+        (superCategoriesData || []).forEach(sc => {
+            const name = sc.name.trim();
+            if (!activeSuperNames.has(name)) return;
+            superCategoryIcons[name] = sc.icon;
+            const activeSubs = activeSubMap[name] || new Set();
+            mainCategoryMap[name] = (sc.sub_categories || [])
+                .filter(sub => activeSubs.has(sub.name.trim()))
+                .map(sub => sub.name);
+        });
+
+        validBusinesses.forEach(business => {
             if (business.locations && Array.isArray(business.locations)) {
                 business.locations.forEach(l => businessCities.add(l));
             }
@@ -243,21 +254,23 @@ export default function HomePage() {
             businesses: validBusinesses,
             recommendationCounts: counts,
             mainCategoryMap: mainCategoryMapSorted,
+            superCategoryIcons,
             allCities: Array.from(businessCities).sort(),
             hasNewBusinesses: hasNew,
             hasBusinessesOnSale: hasOnSale
         };
-    }, [activeBusinesses, allRecommendations]);
+    }, [activeBusinesses, allRecommendations, superCategoriesData]);
 
     // Filter Logic for Local Discovery
     const filteredBusinesses = useMemo(() => {
         let result = businesses;
 
-        // Filter by Category - בדוק גם main_category וגם categories
+        // Filter by Category - check main_category, sub_category, and categories tags
         if (selectedCategories.length > 0 && !selectedCategories.includes('all')) {
             result = result.filter(business => {
                 const main = business.main_category?.trim();
                 if (main && selectedCategories.includes(main)) return true;
+                if (business.sub_category && selectedCategories.includes(business.sub_category.trim())) return true;
                 return business.categories?.some(cat => selectedCategories.includes(cat));
             });
         }
@@ -446,6 +459,7 @@ export default function HomePage() {
             <HeroSection />
             <CategoryTabs 
                 mainCategoryMap={mainCategoryMap}
+                superCategoryIcons={superCategoryIcons}
                 cities={allCities}
                 selectedCategories={selectedCategories} 
                 selectedCities={selectedCities}

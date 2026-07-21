@@ -29,6 +29,7 @@ import NewsletterSignupModal from "@/components/home/NewsletterSignupModal";
 
 export default function CategoryTabs({ 
     mainCategoryMap,
+    superCategoryIcons,
     cities,
     selectedCategories, 
     selectedCities,
@@ -232,6 +233,7 @@ export default function CategoryTabs({
                         <div className="w-[200px] shrink-0">
                             <CategoryFilterDropdown
                                 mainCategoryMap={mainCategoryMap || {}}
+                                iconMap={superCategoryIcons || {}}
                                 selectedValues={selectedCategories}
                                 onChange={onSelectCategory}
                             />
