@@ -110,8 +110,7 @@ export default function CategoryFilterDropdown({ mainCategoryMap, iconMap, selec
                                 return (
                                     <button
                                         key={cat}
-                                        onMouseEnter={() => setHoveredMain(cat)}
-                                        onClick={() => toggleValue(cat)}
+                                        onClick={() => { setHoveredMain(cat); toggleValue(cat); }}
                                         className={`flex flex-col items-center gap-2 p-3 rounded-xl text-center transition-all duration-200 ${
                                             isHovered
                                                 ? isMainSelected
