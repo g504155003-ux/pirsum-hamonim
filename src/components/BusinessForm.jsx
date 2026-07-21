@@ -549,23 +549,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       return;
     }
 
-    // בדיקת כפילות שם עסק
-    try {
-      const existingBusinesses = await base44.entities.Business.list();
-      const duplicate = existingBusinesses.find((b) => {
-        if (business && b.id === business.id) return false;
-        if (draftBusinessId && b.id === draftBusinessId) return false;
-        if (b.is_draft) return false;
-        return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
-      });
-      if (duplicate) {
-        setError(`עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.`);
-        setActiveTab("general");
-        setIsLoading(false);
-        return;
+    // בדיקת כפילות שם עסק — נעשית רק לבעלי עסקים, לא למנהלים
+    // מנהל רשאי לערוך ולשמור עסק גם אם קיימים עסקים נוספים עם אותו שם
+    if (!isAdmin) {
+      try {
+        const existingBusinesses = await base44.entities.Business.list();
+        const duplicate = existingBusinesses.find((b) => {
+          if (business && b.id === business.id) return false;
+          if (draftBusinessId && b.id === draftBusinessId) return false;
+          if (b.is_draft) return false;
+          return b.name.trim().toLowerCase() === formData.name.trim().toLowerCase();
+        });
+        if (duplicate) {
+          setError(`עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.`);
+          setActiveTab("general");
+          setIsLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to check duplicate business name", err);
       }
-    } catch (err) {
-      console.error("Failed to check duplicate business name", err);
     }
 
     const finalData = buildSavePayload();
