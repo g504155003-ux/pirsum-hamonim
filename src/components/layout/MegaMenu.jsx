@@ -7,11 +7,12 @@ import {
     Search, ArrowLeft, Map, Sparkles, ChevronLeft, LayoutGrid
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
+import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
 
 export default function MegaMenu() {
-    const [superCategories, setSuperCategories] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const [hoveredIndex, setHoveredIndex] = useState(0);
     const menuRef = useRef(null);
@@ -31,17 +32,34 @@ export default function MegaMenu() {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const supers = await base44.entities.SuperCategory.list('order', 50);
-                setSuperCategories(supers || []);
-            } catch (e) {
-                console.error(e);
-            }
-        };
-        fetchData();
-    }, []);
+    const { data: superCategoriesRaw = [] } = useQuery({
+        queryKey: ['megaMenuSuperCats'],
+        queryFn: () => base44.entities.SuperCategory.list('order', 50),
+        staleTime: 60000,
+    });
+
+    const { data: activeBusinesses = [] } = useQuery({
+        queryKey: ['megaMenuActiveBusinesses'],
+        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+        staleTime: 60000,
+    });
+
+    // בניית מפה של קטגוריות-על ותתי-קטגוריות שיש תחתיהן לפחות עסק פעיל אחד
+    const activeSuperNames = new Set();
+    const activeSubMap = {};
+    activeBusinesses.filter(isBusinessSubscriptionActive).forEach(b => {
+        const main = b.main_category?.trim();
+        if (!main) return;
+        activeSuperNames.add(main);
+        const sub = b.sub_category?.trim();
+        if (sub) {
+            if (!activeSubMap[main]) activeSubMap[main] = new Set();
+            activeSubMap[main].add(sub);
+        }
+    });
+
+    // סינון: רק קטגוריות-על עם עסקים פעילים מקושרים יוצגו
+    const superCategories = (superCategoriesRaw || []).filter(sc => activeSuperNames.has(sc.name.trim()));
 
     const handleSuperClick = (sc) => {
         setIsOpen(false);
@@ -53,8 +71,10 @@ export default function MegaMenu() {
         navigate(`/category/${toSlug(sc.name)}/${encodeURIComponent(toSlug(subName))}`);
     };
 
-    const hovered = superCategories[hoveredIndex];
-    const subs = hovered?.sub_categories || [];
+    const safeIndex = Math.max(0, Math.min(hoveredIndex, Math.max(0, superCategories.length - 1)));
+    const hovered = superCategories[safeIndex];
+    const activeSubs = hovered ? (activeSubMap[hovered.name.trim()] || new Set()) : new Set();
+    const subs = (hovered?.sub_categories || []).filter(sub => activeSubs.has(sub.name.trim()));
 
     return (
         <div className="relative" dir="rtl" style={{ position: 'static' }}>
@@ -105,7 +125,7 @@ export default function MegaMenu() {
                                 </div>
                                 <div>
                                     <p className="text-white font-bold text-sm">כל הקטגוריות</p>
-                                    <p className="text-slate-400 text-xs">{superCategories.length} קטגוריות על</p>
+                                    <p className="text-slate-400 text-xs">{superCategories.length} קטגוריות על פעילות</p>
                                 </div>
                             </div>
                             <Link
@@ -127,7 +147,7 @@ export default function MegaMenu() {
                                     {superCategories.map((sc, idx) => {
                                         const Icon = getIconByKey(sc.icon);
                                         const isActive = hoveredIndex === idx;
-                                        const subCount = (sc.sub_categories || []).length;
+                                        const subCount = (activeSubMap[sc.name.trim()] || new Set()).size;
                                         return (
                                             <button
                                                 key={sc.id}
