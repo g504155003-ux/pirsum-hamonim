@@ -42,7 +42,12 @@ Deno.serve(async (req) => {
       { business_id: targetId }, undefined, 1000
     );
     for (const page of existingPages) {
-      await base44.asServiceRole.entities.BusinessSeoPage.delete(page.id);
+      try {
+        await base44.asServiceRole.entities.BusinessSeoPage.delete(page.id);
+      } catch (e) {
+        // ייתכן שהדף כבר נמחק על ידי ריצה מקבילה — נתעלם ונמשיך
+        console.log(`דף ${page.id} כבר לא קיים, מדלג`);
+      }
     }
 
     // צור את כל הצירופים
