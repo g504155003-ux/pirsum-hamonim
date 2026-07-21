@@ -63,6 +63,7 @@ export default function Layout({ children }) {
             path === '/' ||                           // Home
             path.startsWith('/b/') ||                 // BusinessClean
             path.startsWith('/c/') ||                 // CategoryCity
+            path.startsWith('/category/') ||          // CategoryBrowse
             path.startsWith('/JoinUs') ||             // JoinUs
             (segments.length === 3 && !path.startsWith('/api') && !path.startsWith('/AllReviews') && !path.startsWith('/SiteIndex')); // BusinessSeoPage
         if (!isSeoManagedPage) {

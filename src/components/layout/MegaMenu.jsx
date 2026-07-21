@@ -1,38 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { getIconByKey } from '@/lib/iconMap';
 import { createPageUrl } from '@/utils';
-import { 
-    Briefcase, HeartPulse, Home, Wrench, Car, Utensils, Music, 
-    GraduationCap, Laptop, ShoppingCart, LayoutGrid, Hammer, Truck,
-    Search, ArrowLeft, Map, Sparkles, ChevronLeft
+import {
+    Search, ArrowLeft, Map, Sparkles, ChevronLeft, LayoutGrid
 } from 'lucide-react';
-import { differenceInDays, addDays } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const getIconForCategory = (categoryName) => {
-    const map = {
-        'בריאות': HeartPulse, 'רפואה': HeartPulse, 'בניה': Home, 'נדל"ן': Home,
-        'שיפוצים': Hammer, 'רכב': Car, 'הסעות': Truck, 'מזון': Utensils, 'אוכל': Utensils,
-        'אירועים': Music, 'לימודים': GraduationCap, 'מחשבים': Laptop, 'דיגיטל': Laptop,
-        'קניות': ShoppingCart, 'שירותי משרד': Briefcase,
-    };
-    const key = Object.keys(map).find(k => categoryName?.includes(k));
-    return key ? map[key] : Briefcase;
-};
-
-const isBusinessActive = (b) => {
-    if (!b.is_active) return false;
-    if (!b.current_month_start_date) return (b.total_recipients_sent || 0) > 0;
-    const end = addDays(new Date(b.current_month_start_date), 30 + Math.floor((b.saved_recipients_for_next_month || 0) / 7) * 30);
-    return differenceInDays(end, new Date()) > 0;
-};
+const toSlug = (name) => name.trim().replace(/\s+/g, '-');
 
 export default function MegaMenu() {
-    // mainCategoryMap: { [mainCat]: Set<subCat> }
-    const [mainCategoryMap, setMainCategoryMap] = useState({});
+    const [superCategories, setSuperCategories] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
-    const [hoveredMain, setHoveredMain] = useState(null);
+    const [hoveredIndex, setHoveredIndex] = useState(0);
     const menuRef = useRef(null);
     const triggerRef = useRef(null);
     const navigate = useNavigate();
@@ -53,20 +34,8 @@ export default function MegaMenu() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const businesses = await base44.entities.Business.filter({ is_active: true }, undefined, 1000);
-                const map = {};
-                businesses.filter(isBusinessActive).forEach(b => {
-                    const main = b.main_category?.trim();
-                    if (!main) return;
-                    if (!map[main]) map[main] = new Set();
-                    (b.categories || []).forEach(cat => {
-                        const c = cat?.trim();
-                        if (c && c !== main) map[main].add(c);
-                    });
-                });
-                setMainCategoryMap(map);
-                const keys = Object.keys(map).sort();
-                if (keys.length > 0) setHoveredMain(keys[0]);
+                const supers = await base44.entities.SuperCategory.list('order', 50);
+                setSuperCategories(supers || []);
             } catch (e) {
                 console.error(e);
             }
@@ -74,22 +43,18 @@ export default function MegaMenu() {
         fetchData();
     }, []);
 
-    const mainCategories = Object.keys(mainCategoryMap).sort();
-    const subCategories = hoveredMain ? Array.from(mainCategoryMap[hoveredMain] || []).sort() : [];
-
-    const handleMainClick = (cat) => {
+    const handleSuperClick = (sc) => {
         setIsOpen(false);
-        navigate(`${createPageUrl("Home")}?category=${encodeURIComponent(cat)}`);
+        navigate(`/category/${toSlug(sc.name)}`);
     };
 
-    const handleSubClick = (cat) => {
+    const handleSubClick = (sc, subName) => {
         setIsOpen(false);
-        navigate(`${createPageUrl("Home")}?category=${encodeURIComponent(cat)}`);
+        navigate(`/category/${toSlug(sc.name)}/${encodeURIComponent(toSlug(subName))}`);
     };
 
-    // Split into columns
-    const columns = [[], [], []];
-    mainCategories.forEach((cat, i) => columns[i % 3].push(cat));
+    const hovered = superCategories[hoveredIndex];
+    const subs = hovered?.sub_categories || [];
 
     return (
         <div className="relative" dir="rtl" style={{ position: 'static' }}>
@@ -97,8 +62,8 @@ export default function MegaMenu() {
                 ref={triggerRef}
                 onClick={() => setIsOpen(v => !v)}
                 className={`group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-all duration-200 ${
-                    isOpen 
-                        ? 'bg-teal-50 text-teal-700' 
+                    isOpen
+                        ? 'bg-teal-50 text-teal-700'
                         : 'text-slate-600 hover:text-teal-600 hover:bg-teal-50'
                 }`}
             >
@@ -123,10 +88,10 @@ export default function MegaMenu() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="fixed mt-3 z-[999] w-[800px] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
+                        className="fixed mt-3 z-[999] w-[900px] max-w-[95vw] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
                         style={{
                             top: triggerRef.current ? triggerRef.current.getBoundingClientRect().bottom + 12 : 80,
-                            left: 'calc(50vw - 400px)',
+                            left: 'calc(50vw - 450px)',
                             right: 'auto',
                             transform: 'none',
                             boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)'
@@ -140,7 +105,7 @@ export default function MegaMenu() {
                                 </div>
                                 <div>
                                     <p className="text-white font-bold text-sm">כל הקטגוריות</p>
-                                    <p className="text-slate-400 text-xs">{mainCategories.length} קטגוריות ראשיות</p>
+                                    <p className="text-slate-400 text-xs">{superCategories.length} קטגוריות על</p>
                                 </div>
                             </div>
                             <Link
@@ -153,82 +118,97 @@ export default function MegaMenu() {
                             </Link>
                         </div>
 
-                        {/* Body: שמאל = ראשיות, ימין = משניות */}
-                        <div className="flex bg-white" style={{ minHeight: 340 }}>
-                            {/* רשימת קטגוריות ראשיות */}
-                            <div className="w-52 flex-shrink-0 bg-slate-50 border-l border-slate-100 p-3 overflow-y-auto" style={{ maxHeight: 380 }}>
-                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">קטגוריות ראשיות</p>
-                                {mainCategories.map(cat => {
-                                    const Icon = getIconForCategory(cat);
-                                    const subCount = mainCategoryMap[cat]?.size || 0;
-                                    return (
-                                        <button
-                                            key={cat}
-                                            onMouseEnter={() => setHoveredMain(cat)}
-                                            onClick={() => handleMainClick(cat)}
-                                            className={`w-full flex items-center justify-between gap-2 px-2 py-2 rounded-lg text-xs font-medium transition-all duration-150 text-right ${
-                                                hoveredMain === cat
-                                                    ? 'bg-teal-600 text-white shadow-sm'
-                                                    : 'text-slate-600 hover:bg-white hover:text-teal-700 hover:shadow-sm'
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-2 min-w-0">
-                                                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
-                                                <span className="truncate">{cat}</span>
-                                            </div>
-                                            <div className="flex items-center gap-1 flex-shrink-0">
-                                                {subCount > 0 && (
-                                                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${hoveredMain === cat ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-500'}`}>
-                                                        {subCount}
-                                                    </span>
-                                                )}
-                                                <ChevronLeft className="w-3 h-3 opacity-50" />
-                                            </div>
-                                        </button>
-                                    );
-                                })}
+                        {/* Body: ימין = קטגוריות על (כרטיסיות גדולות), שמאל = תתי קטגוריות */}
+                        <div className="flex bg-white" style={{ minHeight: 380 }}>
+                            {/* רשימת קטגוריות על — כרטיסיות גדולות ומרשימות */}
+                            <div className="w-[340px] flex-shrink-0 bg-slate-50 border-l border-slate-100 p-3 overflow-y-auto" style={{ maxHeight: 420 }}>
+                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">קטגוריות על</p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {superCategories.map((sc, idx) => {
+                                        const Icon = getIconByKey(sc.icon);
+                                        const isActive = hoveredIndex === idx;
+                                        const subCount = (sc.sub_categories || []).length;
+                                        return (
+                                            <button
+                                                key={sc.id}
+                                                onMouseEnter={() => setHoveredIndex(idx)}
+                                                onClick={() => handleSuperClick(sc)}
+                                                className={`flex flex-col items-center gap-2 p-4 rounded-xl text-center transition-all duration-200 ${
+                                                    isActive
+                                                        ? 'bg-teal-600 text-white shadow-lg scale-105'
+                                                        : 'bg-white text-slate-600 hover:bg-teal-50 hover:text-teal-700 hover:shadow-md border border-slate-100'
+                                                }`}
+                                            >
+                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
+                                                    isActive ? 'bg-white/20' : 'bg-teal-50 text-teal-600'
+                                                }`}>
+                                                    <Icon className="w-6 h-6" />
+                                                </div>
+                                                <div>
+                                                    <span className="text-sm font-bold block leading-tight">{sc.name}</span>
+                                                    {subCount > 0 && (
+                                                        <span className={`text-[10px] mt-0.5 block ${isActive ? 'text-white/70' : 'text-slate-400'}`}>
+                                                            {subCount} תת-קטגוריות
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
 
-                            {/* קטגוריות משניות של הקטגוריה הראשית שמרחפים עליה */}
-                            <div className="flex-1 p-5 overflow-y-auto" style={{ maxHeight: 380 }}>
-                                {hoveredMain ? (
+                            {/* תתי קטגוריות של קטגוריית העל הנבחרת */}
+                            <div className="flex-1 p-5 overflow-y-auto" style={{ maxHeight: 420 }}>
+                                {hovered ? (
                                     <>
-                                        <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1">
-                                            תחת: <span className="text-teal-600 normal-case">{hoveredMain}</span>
-                                        </p>
-                                        <button
-                                            onClick={() => handleMainClick(hoveredMain)}
-                                            className="mb-3 text-xs text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1 hover:underline"
-                                        >
-                                            <ArrowLeft className="w-3 h-3" />
-                                            הצג כל העסקים תחת "{hoveredMain}"
-                                        </button>
-                                        {subCategories.length > 0 ? (
-                                            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                                                {subCategories.map(sub => {
-                                                    const Icon = getIconForCategory(sub);
+                                        <div className="flex items-center justify-between mb-3">
+                                            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
+                                                תחת: <span className="text-teal-600 normal-case">{hovered.name}</span>
+                                            </p>
+                                            <button
+                                                onClick={() => handleSuperClick(hovered)}
+                                                className="text-xs text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1 hover:underline"
+                                            >
+                                                <ArrowLeft className="w-3 h-3" />
+                                                הצג את כל העסקים
+                                            </button>
+                                        </div>
+                                        {subs.length > 0 ? (
+                                            <div className="grid grid-cols-2 gap-2">
+                                                {subs.map((sub, i) => {
+                                                    const SubIcon = getIconByKey(hovered.icon);
                                                     return (
                                                         <button
-                                                            key={sub}
-                                                            onClick={() => handleSubClick(sub)}
-                                                            className="group flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-teal-50 transition-all duration-150 text-right w-full"
+                                                            key={i}
+                                                            onClick={() => handleSubClick(hovered, sub.name)}
+                                                            className="group flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-teal-50 transition-all duration-150 text-right w-full border border-transparent hover:border-teal-100"
                                                         >
-                                                            <div className="w-6 h-6 flex items-center justify-center rounded-md bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-600 transition-all flex-shrink-0">
-                                                                <Icon className="w-3 h-3" />
+                                                            <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-600 transition-all flex-shrink-0">
+                                                                <SubIcon className="w-4 h-4" />
                                                             </div>
-                                                            <span className="text-xs text-slate-600 group-hover:text-teal-700 font-medium truncate transition-colors">
-                                                                {sub}
+                                                            <span className="text-sm text-slate-700 group-hover:text-teal-700 font-medium transition-colors">
+                                                                {sub.name}
                                                             </span>
                                                         </button>
                                                     );
                                                 })}
                                             </div>
                                         ) : (
-                                            <p className="text-xs text-slate-400 mt-4">אין קטגוריות משניות לקטגוריה זו</p>
+                                            <div className="text-center py-8">
+                                                <p className="text-sm text-slate-400 mb-3">אין תתי קטגוריות מוגדרות</p>
+                                                <button
+                                                    onClick={() => handleSuperClick(hovered)}
+                                                    className="text-xs text-teal-600 hover:text-teal-800 font-semibold inline-flex items-center gap-1 hover:underline"
+                                                >
+                                                    <ArrowLeft className="w-3 h-3" />
+                                                    הצג את כל העסקים ב"{hovered.name}"
+                                                </button>
+                                            </div>
                                         )}
                                     </>
                                 ) : (
-                                    <p className="text-xs text-slate-400 mt-8 text-center">רחף על קטגוריה ראשית לצפייה בתתי הקטגוריות</p>
+                                    <p className="text-xs text-slate-400 mt-8 text-center">רחף על קטגוריית על לצפייה בתתי הקטגוריות</p>
                                 )}
                             </div>
                         </div>
