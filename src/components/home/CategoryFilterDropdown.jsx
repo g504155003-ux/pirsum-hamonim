@@ -187,19 +187,38 @@ export default function CategoryFilterDropdown({ mainCategoryMap, iconMap, selec
                     </div>
                 </div>
 
-                {/* Footer */}
-                <div className="bg-gradient-to-l from-teal-600 to-teal-700 px-5 py-2.5 flex items-center justify-between">
+                {/* Footer — selected chips */}
+                <div className="bg-white border-t border-slate-100 px-4 py-3">
                     {selectedValues.length > 0 ? (
-                        <span className="text-teal-100 text-xs">{selectedValues.length} נבחרו</span>
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                            {selectedValues.map(val => (
+                                <span key={val} className="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                                    {val}
+                                    <button
+                                        onClick={() => toggleValue(val)}
+                                        className="text-teal-400 hover:text-teal-700 transition-colors"
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </button>
+                                </span>
+                            ))}
+                        </div>
                     ) : (
-                        <span className="text-teal-100 text-xs">בחר קטגוריות לסינון העסקים</span>
+                        <p className="text-xs text-slate-400 mb-2">טרם נבחרו קטגוריות</p>
                     )}
-                    <button
-                        onClick={() => setOpen(false)}
-                        className="text-xs font-bold text-white hover:text-teal-100 transition-colors"
-                    >
-                        סיום
-                    </button>
+                    <div className="flex items-center justify-between">
+                        {selectedValues.length > 0 ? (
+                            <button onClick={() => onChange([])} className="text-xs text-red-500 font-semibold hover:text-red-700 transition-colors">
+                                נקה הכל
+                            </button>
+                        ) : <span />}
+                        <button
+                            onClick={() => setOpen(false)}
+                            className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-4 py-1.5 rounded-lg transition-colors"
+                        >
+                            סיום
+                        </button>
+                    </div>
                 </div>
             </PopoverContent>
         </Popover>
