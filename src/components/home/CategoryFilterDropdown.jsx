@@ -29,9 +29,15 @@ export default function CategoryFilterDropdown({ mainCategoryMap, iconMap, selec
     const subCategories = hoveredMain ? (mainCategoryMap[hoveredMain] || []).sort() : [];
 
     const toggleValue = (val) => {
+        // אם בוחרים תת-קטגוריה, יש להסיר את קטגוריית העל שמכילה אותה מהבחירה
+        // כדי שהסינון יתבצע רק לפי תת-הקטגוריה הספציפית
+        const parentMain = Object.entries(mainCategoryMap || {}).find(
+            ([, subs]) => Array.isArray(subs) && subs.includes(val)
+        )?.[0];
+
         const next = selectedValues.includes(val)
             ? selectedValues.filter(v => v !== val)
-            : [...selectedValues, val];
+            : [...selectedValues.filter(v => v !== parentMain), val];
         onChange(next);
     };
 
