@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronsUpDown, X, ChevronLeft } from 'lucide-react';
+import { ChevronsUpDown, X, ChevronLeft, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -72,103 +72,130 @@ export default function CategoryFilterDropdown({ mainCategoryMap, iconMap, selec
                     </div>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="p-0 w-auto" align="start" dir="rtl">
-                <div className="flex" style={{ minHeight: 260, minWidth: 420 }}>
-                    {/* Main categories */}
-                    <div className="w-44 flex-shrink-0 bg-slate-50 border-l border-slate-100 p-2 overflow-y-auto" style={{ maxHeight: 340 }}>
-                        <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">קטגוריות ראשיות</p>
-                        {mainCategories.map(cat => {
-                            const subCount = (mainCategoryMap[cat] || []).length;
-                            const isMainSelected = isSelected(cat);
-                            return (
-                                <button
-                                    key={cat}
-                                    onMouseEnter={() => setHoveredMain(cat)}
-                                    onClick={() => toggleValue(cat)}
-                                    className={cn(
-                                        "w-full flex items-center justify-between gap-1 px-2 py-2 rounded-lg text-xs font-medium transition-all text-right",
-                                        hoveredMain === cat
-                                            ? isMainSelected
-                                                ? 'bg-teal-600 text-white'
-                                                : 'bg-teal-50 text-teal-700'
-                                            : isMainSelected
-                                                ? 'bg-teal-100 text-teal-800'
-                                                : 'text-slate-600 hover:bg-white hover:text-teal-700'
-                                    )}
-                                >
-                                    <span className="truncate flex items-center gap-1.5">
-                                        {(() => { const Ic = getIconByKey(iconMap?.[cat]); return Ic ? <Ic className="w-3.5 h-3.5 shrink-0" /> : null; })()}
-                                        {cat}
-                                    </span>
-                                    <div className="flex items-center gap-1 shrink-0">
-                                        {isMainSelected && (
-                                            <div className={cn("w-1.5 h-1.5 rounded-full", hoveredMain === cat ? "bg-white" : "bg-teal-500")} />
-                                        )}
-                                        {subCount > 0 && (
-                                            <span className={cn("text-[10px] px-1 py-0.5 rounded-full", hoveredMain === cat ? "bg-white/20 text-white" : "bg-slate-200 text-slate-500")}>
-                                                {subCount}
-                                            </span>
-                                        )}
-                                        <ChevronLeft className="w-3 h-3 opacity-40" />
-                                    </div>
-                                </button>
-                            );
-                        })}
+            <PopoverContent className="p-0 w-[700px] max-w-[95vw] rounded-2xl overflow-hidden shadow-2xl border border-slate-100" align="start" dir="rtl" sideOffset={8} style={{ boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)' }}>
+                {/* Header */}
+                <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-5 py-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-teal-500/20 p-1.5 rounded-lg">
+                            <LayoutGrid className="w-4 h-4 text-teal-400" />
+                        </div>
+                        <div>
+                            <p className="text-white font-bold text-sm">כל הקטגוריות</p>
+                            <p className="text-slate-400 text-xs">{mainCategories.length} קטגוריות על פעילות</p>
+                        </div>
+                    </div>
+                    {selectedValues.length > 0 && (
+                        <button onClick={() => onChange([])} className="text-xs text-red-400 hover:text-red-300 font-semibold transition-colors">
+                            נקה הכל
+                        </button>
+                    )}
+                </div>
+
+                {/* Body */}
+                <div className="flex bg-white" style={{ minHeight: 320 }}>
+                    {/* Main categories grid */}
+                    <div className="w-[300px] flex-shrink-0 bg-slate-50 border-l border-slate-100 p-3 overflow-y-auto" style={{ maxHeight: 360 }}>
+                        <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">קטגוריות על</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            {mainCategories.map(cat => {
+                                const Icon = getIconByKey(iconMap?.[cat]);
+                                const isHovered = hoveredMain === cat;
+                                const isMainSelected = isSelected(cat);
+                                return (
+                                    <button
+                                        key={cat}
+                                        onMouseEnter={() => setHoveredMain(cat)}
+                                        onClick={() => toggleValue(cat)}
+                                        className={`flex flex-col items-center gap-2 p-3 rounded-xl text-center transition-all duration-200 ${
+                                            isHovered
+                                                ? isMainSelected
+                                                    ? 'bg-teal-600 text-white shadow-lg scale-105'
+                                                    : 'bg-teal-50 text-teal-700 shadow-md border border-teal-100'
+                                                : isMainSelected
+                                                    ? 'bg-teal-100 text-teal-800 border border-teal-200'
+                                                    : 'bg-white text-slate-600 hover:bg-teal-50 hover:text-teal-700 border border-slate-100'
+                                        }`}
+                                    >
+                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                                            isHovered && !isMainSelected ? 'bg-teal-100 text-teal-600'
+                                            : isMainSelected ? 'bg-white/20'
+                                            : 'bg-teal-50 text-teal-600'
+                                        }`}>
+                                            {Icon ? <Icon className="w-5 h-5" /> : <LayoutGrid className="w-5 h-5" />}
+                                        </div>
+                                        <span className="text-xs font-bold block leading-tight">{cat}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     {/* Sub categories */}
-                    <div className="flex-1 p-3 overflow-y-auto" style={{ maxHeight: 340 }}>
+                    <div className="flex-1 p-4 overflow-y-auto" style={{ maxHeight: 360 }}>
                         {hoveredMain ? (
                             <>
-                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-2">
-                                    תחת: <span className="text-teal-600 normal-case">{hoveredMain}</span>
-                                </p>
+                                <div className="flex items-center justify-between mb-3">
+                                    <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
+                                        תחת: <span className="text-teal-600 normal-case">{hoveredMain}</span>
+                                    </p>
+                                </div>
                                 {subCategories.length > 0 ? (
-                                    <div className="space-y-0.5">
-                                        {subCategories.map(sub => (
-                                            <button
-                                                key={sub}
-                                                onClick={() => toggleValue(sub)}
-                                                className={cn(
-                                                    "w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-all text-right",
-                                                    isSelected(sub)
-                                                        ? "bg-teal-50 text-teal-700 font-semibold"
-                                                        : "text-slate-600 hover:bg-slate-50 hover:text-teal-700"
-                                                )}
-                                            >
-                                                <div className={cn(
-                                                    "w-3.5 h-3.5 rounded-sm border flex items-center justify-center shrink-0 transition-all",
-                                                    isSelected(sub) ? "bg-teal-600 border-teal-600" : "border-slate-300"
-                                                )}>
-                                                    {isSelected(sub) && (
-                                                        <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 text-white" fill="currentColor">
-                                                            <path d="M1 5l3 3 5-5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                                                        </svg>
-                                                    )}
-                                                </div>
-                                                <span className="truncate">{sub}</span>
-                                            </button>
-                                        ))}
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {subCategories.map(sub => {
+                                            const SubIcon = getIconByKey(iconMap?.[hoveredMain]);
+                                            const isSel = isSelected(sub);
+                                            return (
+                                                <button
+                                                    key={sub}
+                                                    onClick={() => toggleValue(sub)}
+                                                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 text-right w-full border ${
+                                                        isSel
+                                                            ? 'bg-teal-50 border-teal-200 text-teal-700'
+                                                            : 'border-transparent hover:bg-teal-50 hover:border-teal-100 text-slate-700'
+                                                    }`}
+                                                >
+                                                    <div className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all flex-shrink-0 ${
+                                                        isSel ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-600'
+                                                    }`}>
+                                                        {isSel ? (
+                                                            <svg viewBox="0 0 10 10" className="w-3 h-3 text-white" fill="currentColor">
+                                                                <path d="M1 5l3 3 5-5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                                                            </svg>
+                                                        ) : (
+                                                            SubIcon ? <SubIcon className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />
+                                                        )}
+                                                    </div>
+                                                    <span className="text-sm font-medium truncate">{sub}</span>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 ) : (
-                                    <p className="text-xs text-slate-400 mt-4">אין קטגוריות משניות</p>
+                                    <div className="text-center py-8">
+                                        <p className="text-sm text-slate-400">אין תתי קטגוריות מוגדרות</p>
+                                    </div>
                                 )}
                             </>
                         ) : (
-                            <p className="text-xs text-slate-400 mt-8 text-center">רחף על קטגוריה ראשית</p>
+                            <p className="text-xs text-slate-400 mt-8 text-center">רחף על קטגוריית על לצפייה בתתי הקטגוריות</p>
                         )}
                     </div>
                 </div>
 
                 {/* Footer */}
-                {selectedValues.length > 0 && (
-                    <div className="border-t border-slate-100 px-3 py-2 flex items-center justify-between bg-slate-50">
-                        <span className="text-xs text-slate-500">{selectedValues.length} נבחרו</span>
-                        <button onClick={() => onChange([])} className="text-xs text-red-500 font-semibold hover:text-red-700 transition-colors">
-                            נקה הכל
-                        </button>
-                    </div>
-                )}
+                <div className="bg-gradient-to-l from-teal-600 to-teal-700 px-5 py-2.5 flex items-center justify-between">
+                    {selectedValues.length > 0 ? (
+                        <span className="text-teal-100 text-xs">{selectedValues.length} נבחרו</span>
+                    ) : (
+                        <span className="text-teal-100 text-xs">בחר קטגוריות לסינון העסקים</span>
+                    )}
+                    <button
+                        onClick={() => setOpen(false)}
+                        className="text-xs font-bold text-white hover:text-teal-100 transition-colors"
+                    >
+                        סיום
+                    </button>
+                </div>
             </PopoverContent>
         </Popover>
     );
