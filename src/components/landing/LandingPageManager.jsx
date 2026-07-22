@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -156,52 +157,78 @@ export default function LandingPageManager({ business, open, onClose }) {
                           {page.created_date && ` · נוצר ${new Date(page.created_date).toLocaleDateString('he-IL')}`}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          title="העתק קישור ייחודי (ללא כותרת האתר)"
-                          onClick={() => {
-                            const url = window.location.origin + '/פרטי/' + page.id;
-                            navigator.clipboard.writeText(url);
-                            toast.success('הקישור הייחודי הועתק ללוח');
-                          }}
-                          className="text-teal-600 hover:bg-teal-50"
-                        >
-                          <Link2 className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(page.id)} className="text-slate-600 hover:bg-slate-100">
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        {page.is_active ? (
-                          <Button variant="ghost" size="sm" onClick={() => handleDeactivate(page.id)} className="text-orange-600 hover:bg-orange-50">
-                            <Power className="w-4 h-4" />
-                          </Button>
-                        ) : (
-                          <Button variant="ghost" size="sm" onClick={() => handleActivate(page.id)} className="text-teal-600 hover:bg-teal-50">
-                            <Power className="w-4 h-4" />
-                          </Button>
-                        )}
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent dir="rtl">
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>מחיקת דף נחיתה</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                האם למחוק את "{page.name}"? פעולה זו אינה הפיכה.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>ביטול</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDelete(page.id)} className="bg-red-600 hover:bg-red-700">מחק</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
+                      <TooltipProvider delayDuration={200}>
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const url = window.location.origin + '/פרטי/' + page.id;
+                                  navigator.clipboard.writeText(url);
+                                  toast.success('הקישור הייחודי הועתק ללוח');
+                                }}
+                                className="text-teal-600 hover:bg-teal-50"
+                              >
+                                <Link2 className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">העתק קישור ייחודי (ללא כותרת האתר)</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button variant="ghost" size="sm" onClick={() => handleEdit(page.id)} className="text-slate-600 hover:bg-slate-100">
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">ערוך את דף הנחיתה</TooltipContent>
+                          </Tooltip>
+                          {page.is_active ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button variant="ghost" size="sm" onClick={() => handleDeactivate(page.id)} className="text-orange-600 hover:bg-orange-50">
+                                  <Power className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom">כבה את דף הנחיתה (לא יוצג לגולשים)</TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button variant="ghost" size="sm" onClick={() => handleActivate(page.id)} className="text-teal-600 hover:bg-teal-50">
+                                  <Power className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom">הפעל את דף הנחיתה (יוצג לגולשים)</TooltipContent>
+                            </Tooltip>
+                          )}
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">מחק את דף הנחיתה לצמיתות</TooltipContent>
+                              </Tooltip>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent dir="rtl">
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>מחיקת דף נחיתה</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  האם למחוק את "{page.name}"? פעולה זו אינה הפיכה.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDelete(page.id)} className="bg-red-600 hover:bg-red-700">מחק</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
+                      </TooltipProvider>
                     </div>
                   </div>
                 ))}
