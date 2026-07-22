@@ -37,8 +37,15 @@ export default function PendingRecommendations({ userEmail }) {
                 business_owner_approved: true,
                 business_owner_approved_date: new Date().toISOString()
             });
+        } catch (error) {
+            console.error('Failed to approve recommendation:', error);
+            alert('שגיאה באישור ההמלצה. נסה שוב.');
+            setProcessingId(null);
+            return;
+        }
 
-            // שלח מייל למנהל
+        // שלח מייל למנהל — כישלון כאן לא יחזיר את האישור
+        try {
             await sendEmailViaResend({
                 to: 'info@pirsum-hamonim.com',
                 subject: `המלצה על "${recommendation.business_name}" אושרה על ידי בעל העסק - ממתינה לאישורך`,
@@ -69,15 +76,13 @@ export default function PendingRecommendations({ userEmail }) {
                 `,
                 from_name: 'מערכת פרסום המונים'
             });
-
-            alert('✅ ההמלצה אושרה ונשלחה למנהל האתר לאישור סופי');
-            loadPendingRecommendations();
-        } catch (error) {
-            console.error('Failed to approve recommendation:', error);
-            alert('שגיאה באישור ההמלצה. נסה שוב.');
-        } finally {
-            setProcessingId(null);
+        } catch (emailError) {
+            console.error('Failed to send notification email (approval still saved):', emailError);
         }
+
+        alert('✅ ההמלצה אושרה ונשלחה למנהל האתר לאישור סופי');
+        loadPendingRecommendations();
+        setProcessingId(null);
     };
 
     const handleReject = async (recommendation) => {
