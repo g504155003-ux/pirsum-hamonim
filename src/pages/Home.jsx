@@ -14,6 +14,7 @@ import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -347,9 +348,9 @@ export default function HomePage() {
                     return (hashA % 1000) - (hashB % 1000);
                 });
 
-                // שאר העסקים מסודרים לפי דירוג רגיל
+                // שאר העסקים מסודרים לפי נקודות קידום פעילות (שליחות/לחיצות ב-30 ימים האחרונים)
                 const sortedOthers = [...otherBusinesses].sort((a, b) => 
-                    (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0)
+                    getActivePromotionPointsCount(b) - getActivePromotionPointsCount(a)
                 );
 
                 // מערך בסיס — שאר העסקים לפי הסדר הטבעי (פרמיום ואז רגילים)

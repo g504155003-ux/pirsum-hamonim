@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trophy, TrendingUp, Target, Crown, Medal, Award, Star } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays, addDays } from 'date-fns';
+import { getActivePromotionPointsCount, isPublishingActive } from '@/lib/promotionUtils';
 
 export default function BusinessRankingBoard() {
     const [rankings, setRankings] = useState([]);
@@ -13,20 +14,7 @@ export default function BusinessRankingBoard() {
 
     // פונקציה לבדוק אם עסק פעיל - זהה ללוגיקה של עמוד הבית
     const isBusinessActive = (business) => {
-        if (!business.is_active) return false;
-        
-        // אם אין תאריך התחלה, בודקים אם המנהל הזין מיילים ידנית
-        if (!business.current_month_start_date) {
-            return (business.total_recipients_sent || 0) > 0;
-        }
-
-        const monthStart = new Date(business.current_month_start_date);
-        const savedRecipients = business.saved_recipients_for_next_month || 0;
-        const extraDays = Math.floor(savedRecipients / 7) * 30;
-        const monthEnd = addDays(monthStart, 30 + extraDays);
-        const daysRemaining = differenceInDays(monthEnd, new Date());
-
-        return daysRemaining > 0;
+        return isPublishingActive(business);
     };
 
     useEffect(() => {
@@ -43,7 +31,7 @@ export default function BusinessRankingBoard() {
                     .filter(isBusinessActive);
 
                 const sortedBusinesses = activeBusinesses
-                    .sort((a, b) => (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0));
+                    .sort((a, b) => getActivePromotionPointsCount(b) - getActivePromotionPointsCount(a));
                 
                 setRankings(sortedBusinesses);
                 
@@ -97,9 +85,9 @@ export default function BusinessRankingBoard() {
                         </div>
                     </div>
                 </div>
-                <Badge className={`${business.total_recipients_sent > 0 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"} border-0 px-3 py-1 rounded-lg`}>
+                <Badge className={`${getActivePromotionPointsCount(business) > 0 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"} border-0 px-3 py-1 rounded-lg`}>
                     <TrendingUp className="w-3 h-3 ml-1" />
-                    {business.total_recipients_sent || 0}
+                    {getActivePromotionPointsCount(business)}
                 </Badge>
             </div>
         )

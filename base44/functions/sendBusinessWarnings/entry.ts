@@ -28,14 +28,16 @@ Deno.serve(async (req) => {
         let sentWarnings = 0;
         
         for (const business of businesses) {
-            // חישוב תאריך סיום אחיד (זהה ל-lib/businessSubscriptionUtils.js)
-            let monthEnd;
-            if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
-                // עסק פרמיום ששילם
+            // חישוב תאריך סיום תקופת הפרסום — מקור האמת הוא publishing_end_date
+            let monthEnd = null;
+            if (business.publishing_end_date) {
+                monthEnd = new Date(business.publishing_end_date);
+            } else if (business.payment_plan === 'premium' && business.payment_status === 'paid' && business.payment_date && business.payment_months) {
+                // מורשת: עסק פרמיום ששילם
                 monthEnd = new Date(business.payment_date);
                 monthEnd.setMonth(monthEnd.getMonth() + parseInt(business.payment_months));
             } else if (business.current_month_start_date) {
-                // עסק קהילתי - סופר רק רשומות מאז current_month_start_date
+                // מורשת: עסק קהילתי
                 const monthStart = new Date(business.current_month_start_date);
                 const historyFromStart = (business.recipients_history || []).filter(r => {
                     if (!r.sent_date) return false;
@@ -44,7 +46,7 @@ Deno.serve(async (req) => {
                 const monthsEarned = Math.floor(historyFromStart.length / 7);
                 monthEnd = addDays(monthStart, (monthsEarned * 30) + 1);
             } else {
-                // אין תאריך התחלה ולא פרמיום - דלג
+                // אין נתון — דלג
                 continue;
             }
             
@@ -75,12 +77,12 @@ Deno.serve(async (req) => {
                                 <p style="font-size: 16px; font-weight: 700; margin: 24px 0 12px;">יש לך 2 דרכים להמשיך:</p>
 
                                 <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 18px; margin-bottom: 14px;">
-                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
-                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — וחודש פרסום נוסף מתווסף אוטומטית.</p>
+                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת מיילים לחברים (חינם)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק לחברים ומכרים — כל שליחה מקדמת את העסק בדירוג למשך חודש.</p>
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
+                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרמיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
 
                                 <div style="text-align: center;">
@@ -126,8 +128,8 @@ Deno.serve(async (req) => {
                                 <p style="font-size: 16px; font-weight: 700; margin: 24px 0 12px;">הטמינה בפני — 2 דרכים לחזור לאוויר:</p>
 
                                 <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 18px; margin-bottom: 14px;">
-                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת 7 מיילים (חינם)</h3>
-                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק ל-7 חברים, מכרים או לקוחות — ו-30 ימי פרסום יתווספו אוטומטית מיד לאחר אישור.</p>
+                                    <h3 style="color: #15803d; margin: 0 0 8px;">✉️ אפשרות 1 — שליחת מיילים לחברים (חינם)</h3>
+                                    <p style="margin: 0; font-size: 14px; color: #166534;">שלח את כרטיס הביקור של העסק לחברים ומכרים — כל שליחה מקדמת את העסק בדירוג למשך חודש.</p>
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">

@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
+import { getPublishingEndDate, getPublishingDaysRemaining } from '@/lib/promotionUtils';
 
 const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
@@ -756,12 +757,18 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             const newMonthRecipients = currentCredits + creditsToAdd;
             const currentSaved = businessToUpdate.saved_recipients_for_next_month || 0;
             
+            // הוספת נקודות קידום — כל מייל שנשלח בהצלחה מעניק נקודה אחת (תקפה 30 ימים)
+            const nowIso = new Date().toISOString();
+            const existingPoints = Array.isArray(businessToUpdate.promotion_points) ? businessToUpdate.promotion_points : [];
+            const newPromotionPoints = Array.from({ length: successCount }, () => nowIso);
+
             const updateData = {
                 recipients_history: updatedHistory,
                 current_month_recipients_count: newMonthRecipients,
                 total_recipients_sent: (businessToUpdate.total_recipients_sent || 0) + successCount,
                 promotion_recipients_count: (businessToUpdate.promotion_recipients_count || 0) + recipientsForPromotion,
-                saved_recipients_for_next_month: currentSaved + recipientsToSave
+                saved_recipients_for_next_month: currentSaved + recipientsToSave,
+                promotion_points: [...existingPoints, ...newPromotionPoints]
             };
 
             if (extraChoice === 'use_now' && extraCount > 0) {
@@ -855,20 +862,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const remainingForMonth = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
 
     const getMonthEndDate = () => {
-        if (!business?.current_month_start_date) return null;
-        const startDate = new Date(business.current_month_start_date);
-        // סופרים רק רשומות מאז תאריך תחילת החודש הנוכחי - עקבי עם לוח הניהול
-        const historyFromStart = (business.recipients_history || []).filter(r => 
-            r.sent_date && new Date(r.sent_date) >= startDate
-        );
-        const monthsEarned = Math.floor(historyFromStart.length / 7);
-        return addDays(startDate, (monthsEarned * 30) + 1);
+        return getPublishingEndDate(business);
     };
 
     const getDaysRemaining = () => {
-        const endDate = getMonthEndDate();
-        if (!endDate) return null;
-        return differenceInDays(endDate, new Date());
+        return getPublishingDaysRemaining(business);
     };
 
     const monthEndDate = getMonthEndDate();

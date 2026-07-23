@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
+import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
     AlertDialog,
@@ -236,6 +237,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     )}
                 </DialogContent>
             </Dialog>
+
+            <PromotionStatusCard business={business} />
 
             <div className="bg-white border border-slate-100 rounded-xl p-6 mb-8">
                 <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">

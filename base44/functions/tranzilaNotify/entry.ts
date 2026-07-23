@@ -82,6 +82,17 @@ Deno.serve(async (req) => {
         const ownerEmail = ownerEmailFromUrl || business.owner_email || business.created_by || '';
         const businessName = business.name || '';
 
+        // חישוב תאריך סיום פרסום חדש — מאריך מהתאריך הנוכחי או מהיום (המאוחר מביניהם)
+        let newPublishingEndDate = null;
+        if (isSuccess) {
+            const now = new Date();
+            const baseDate = business.publishing_end_date && new Date(business.publishing_end_date) > now
+                ? new Date(business.publishing_end_date)
+                : now;
+            newPublishingEndDate = new Date(baseDate);
+            newPublishingEndDate.setMonth(newPublishingEndDate.getMonth() + paymentMonths);
+        }
+
         // עדכון העסק
         await base44.asServiceRole.entities.Business.update(business.id, {
             payment_status: isSuccess ? 'paid' : 'failed',
@@ -91,6 +102,7 @@ Deno.serve(async (req) => {
             payment_date: isSuccess ? new Date().toISOString() : business.payment_date,
             tranzila_confirmation_code: confirmationCode,
             tranzila_token: tranzilaToken,
+            ...(newPublishingEndDate ? { publishing_end_date: newPublishingEndDate.toISOString() } : {}),
             is_active: false, // ממתין לאישור מנהל
         });
 

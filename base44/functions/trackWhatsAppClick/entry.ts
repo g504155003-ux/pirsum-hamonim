@@ -70,21 +70,11 @@ Deno.serve(async (req) => {
             clicked_at: new Date().toISOString()
         });
 
-        // קידום העסק בנקודה אחת — כמו הזנת מייל נוסף
+        // הוספת נקודת קידום אחת (תקפה 30 ימים) — אינה מאריכה את תקופת הפרסום
         const now = new Date();
-        const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-        const newRecipientsHistory = [...(business.recipients_history || []), {
-            email: `wa_${clickIdentifier.slice(0, 16)}`,
-            sent_date: now.toISOString(),
-            month: monthKey,
-            type: 'promotion'
-        }];
-
+        const existingPoints = Array.isArray(business.promotion_points) ? business.promotion_points : [];
         await base44.asServiceRole.entities.Business.update(business.id, {
-            total_recipients_sent: (business.total_recipients_sent || 0) + 1,
-            current_month_recipients_count: (business.current_month_recipients_count || 0) + 1,
-            recipients_history: newRecipientsHistory
+            promotion_points: [...existingPoints, now.toISOString()]
         });
 
         return Response.json({ counted: true });

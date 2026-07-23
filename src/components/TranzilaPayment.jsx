@@ -243,7 +243,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     <ul className="text-green-800 text-xs space-y-1">
                         <li>• שלח מיילים לבקשת המלצות מלקוחות</li>
                         <li>• שלח מיילים פרסומיים לחברים ומכרים</li>
-                        <li>• כל 7 מיילים = חודש פרסום נוסף!</li>
+                        <li>• כל שליחה מקדמת את העסק בדירוג למשך חודש!</li>
                     </ul>
                 </div>
                 <p className="text-sm text-slate-500">מייל אישור נשלח אליך לכתובת <strong>{userEmail}</strong></p>

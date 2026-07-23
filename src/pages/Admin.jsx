@@ -267,9 +267,9 @@ function AdminBusinessList({
     
     const getBusinessStatus = (business) => {
         if (!business.is_active) return { type: 'pending', text: 'ממתין לאישור' };
-        if (!business.current_month_start_date) return { type: 'new', text: 'טרם פורסם' };
-
         const monthEnd = getBusinessMonthEnd(business);
+        if (!monthEnd) return { type: 'new', text: 'טרם פורסם' };
+
         const daysRemaining = differenceInDays(monthEnd, new Date());
 
         if (daysRemaining <= 0) {
@@ -1140,40 +1140,20 @@ export default function AdminPage() {
     };
 
     const handleExtendMonthWithoutEmails = async (business) => {
-        if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (מתנה - ללא שליחת מיילים בפועל)`)) return;
+        if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (מתנה)`)) return;
 
         try {
-            // מוסיפים 7 רשומות פיקטיביות מסוג 'gift' - כל 7 = חודש אחד
-            // רשומות gift נספרות לחישוב תאריך הסיום, אך לא לדירוג (total_recipients_sent לא משתנה)
-            const today = new Date().toISOString().split('T')[0];
-            const currentHistory = business.recipients_history || [];
-            const giftEntries = Array.from({ length: 7 }, (_, i) => ({
-                email: `gift-${Date.now()}-${i}@system`,
-                sent_date: today,
-                month: today.substring(0, 7),
-                type: 'gift'
-            }));
-
-            // בדיקה אם החודש הנוכחי פג — אם כן, מאפסים את תאריך תחילת החודש
-            const existingStartDate = business.current_month_start_date;
-            let newStartDate = existingStartDate;
-            if (!existingStartDate) {
-                newStartDate = today;
-            } else {
-                const monthStartDate = new Date(existingStartDate);
-                // סופרים רק רשומות מאז תאריך תחילת החודש הנוכחי (עקבי עם getBusinessStatus)
-                const historyFromStart = (business.recipients_history || []).filter(r => r.sent_date && new Date(r.sent_date) >= monthStartDate);
-                const monthsEarned = Math.floor(historyFromStart.length / 7);
-                const existingMonthEnd = addDays(monthStartDate, monthsEarned * 30);
-                if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
-                    newStartDate = today;
-                }
-            }
+            // הארכת תאריך הסיום בחודש נוסף — מהתאריך הנוכחי או מהיום (המאוחר מביניהם)
+            const now = new Date();
+            const baseDate = business.publishing_end_date && new Date(business.publishing_end_date) > now
+                ? new Date(business.publishing_end_date)
+                : now;
+            const newEndDate = new Date(baseDate);
+            newEndDate.setMonth(newEndDate.getMonth() + 1);
 
             await base44.entities.Business.update(business.id, {
                 is_active: true,
-                current_month_start_date: newStartDate,
-                recipients_history: [...currentHistory, ...giftEntries],
+                publishing_end_date: newEndDate.toISOString(),
                 last_warning_sent_date: null,
                 last_warning_type: null
             });

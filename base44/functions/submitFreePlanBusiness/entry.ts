@@ -34,19 +34,12 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden — not the business owner' }, { status: 403 });
         }
 
-        const today = new Date().toISOString().split('T')[0];
-        const currentMonth = today.substring(0, 7);
-        const virtualRecipients = Array.from({ length: 21 }, (_, i) => ({
-            email: `free-virtual-${Date.now()}-${i}@system`,
-            sent_date: today,
-            month: currentMonth,
-            type: 'promotion'
-        }));
+        // מסלול חינמי: 3 חודשי פרסום — נקבע את תאריך הסיום ישירות
+        const endDate = new Date();
+        endDate.setMonth(endDate.getMonth() + 3);
 
         const updated = await base44.asServiceRole.entities.Business.update(businessId, {
-            current_month_recipients_count: 21,
-            total_recipients_sent: 21,
-            recipients_history: [...(business.recipients_history || []), ...virtualRecipients],
+            publishing_end_date: endDate.toISOString(),
             pending_recipients_to_send: [],
             is_draft: false
         });
