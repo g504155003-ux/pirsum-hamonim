@@ -628,7 +628,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                             {(() => {
                                 const premiumBonus = (business.payment_plan === 'premium' && business.payment_status === 'paid') ? (business.payment_months || 0) * 14 : 0;
                                 const totalScore = premiumBonus + (business.total_recipients_sent || 0);
-                                return totalScore > 0 ? (
+                                return (
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-teal-400 text-sm font-bold border border-slate-700 cursor-help">
@@ -640,21 +640,19 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                             <p>ציון פרסום כולל{premiumBonus > 0 ? ` (כולל ${premiumBonus} נקודות פרמיום)` : ''}</p>
                                         </TooltipContent>
                                     </Tooltip>
-                                ) : null;
+                                );
                             })()}
-                            {business.view_count > 0 && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-purple-400 text-sm font-bold border border-slate-700 cursor-help">
-                                            <Eye className="w-3.5 h-3.5" />
-                                            <span>{business.view_count}</span>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>מספר צפיות בעסק</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            )}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="bg-slate-900/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-purple-400 text-sm font-bold border border-slate-700 cursor-help">
+                                        <Eye className="w-3.5 h-3.5" />
+                                        <span>{business.view_count || 0}</span>
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>מספר צפיות בעסק</p>
+                                </TooltipContent>
+                            </Tooltip>
                         </div>
                     </TooltipProvider>
 
