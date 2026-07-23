@@ -105,8 +105,8 @@ export function isPublishingActive(business) {
 export function getPublishingDaysRemaining(business) {
     const endDate = getPublishingEndDate(business);
     if (!endDate) return null;
-    const diff = endDate.getTime() - Date.now();
-    return Math.ceil(diff / (24 * 60 * 60 * 1000));
+    // שימוש ב-differenceInDays (מקצץ) — עקבי עם חישוב הכרטיס בעמוד הניהול
+    return differenceInDays(endDate, new Date());
 }
 
 /**
