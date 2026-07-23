@@ -133,7 +133,7 @@ export default function AdminLandingPages() {
                             className="pr-9"
                         />
                     </div>
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                         <Button
                             size="sm"
                             variant={filterMode === 'all' ? 'default' : 'outline'}
