@@ -178,7 +178,7 @@ export default function LandingPageEditor() {
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center">
           <p className="text-sm text-amber-800">
             <Info className="w-3.5 h-3.5 inline ml-1" />
-            דף זה אינו מוצג לגולשים. לחצו על כפתור "מכובה" למעלה כדי להפוך אותו לדף העסק המוצג באתר — הפעלה תכבה אוטומטית את שאר דפי הנחיתה של העסק.
+            דף זה אינו מוצג לגולשים. לחצו על כפתור "מכובה" למעלה כדי להפוך אותו לדף העסק המוצג באתר — הפעלה תכבה אוטומטית דף נחיתה אחר אם נבחר להיות מוצג כדף העסק.
           </p>
         </div>
       )}
