@@ -56,34 +56,24 @@ const StatusBadge = ({ business }) => {
         );
     }
 
-    // עסק מאושר אבל טרם פרסם
-    if (!business.current_month_start_date) {
+    // עסק מאושר — שימוש בלוגיקה המאוחדת (זהה ללוח הניהול)
+    const monthEnd = getBusinessMonthEnd(business);
+    if (!monthEnd) {
         return (
             <div className="flex items-center gap-2 text-yellow-600 border border-yellow-200 px-3 py-1 rounded-full text-sm">
                 <span className="w-2 h-2 bg-yellow-600 rounded-full"></span>
-                פרסום ראשוני
+                טרם פורסם
             </div>
         );
     }
 
-    // עסק מאושר ופעיל - שימוש בלוגיקה המאוחדת (זהה ללוח הניהול)
-    const monthEnd = getBusinessMonthEnd(business);
     const daysRemaining = differenceInDays(monthEnd, new Date());
 
-    if (daysRemaining < 0) {
+    if (daysRemaining <= 0) {
         return (
             <div className="flex items-center gap-2 text-red-600 border border-red-200 px-3 py-1 rounded-full text-sm">
                 <span className="w-2 h-2 bg-red-600 rounded-full"></span>
-                לא פעיל
-            </div>
-        );
-    }
-
-    if (daysRemaining === 0) {
-        return (
-            <div className="flex items-center gap-2 text-orange-600 border border-orange-200 px-3 py-1 rounded-full text-sm">
-                <span className="w-2 h-2 bg-orange-600 rounded-full animate-pulse"></span>
-                מסתיים היום
+                פג תוקפו
             </div>
         );
     }
