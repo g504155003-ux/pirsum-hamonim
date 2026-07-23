@@ -106,13 +106,13 @@ Deno.serve(async (req) => {
                     }
                 }
                 
-                // כיבוי עסק שפג תוקפו
-                if (daysRemaining < 0 && business.is_active) {
+                // כיבוי עסק שפג תוקפו — כולל היום שבו תוקפו פג (daysRemaining === 0)
+                if (daysRemaining <= 0 && business.is_active) {
                     await base44.asServiceRole.entities.Business.update(business.id, { is_active: false });
                 }
 
-                // התראה: העסק פג תוקפו (רק כשהימים שליליים - כלומר עבר התאריך)
-                if (daysRemaining < 0 && business.last_warning_type !== 'expired') {
+                // התראה: העסק פג תוקפו (כולל היום שבו תוקף הפרסום פג)
+                if (daysRemaining <= 0 && business.last_warning_type !== 'expired') {
                     const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                         to: business.owner_email || business.created_by,
                         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,

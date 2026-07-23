@@ -3,7 +3,7 @@
  * כל נקודת קידום תקפה 30 ימים ממועד הפעולה.
  */
 
-import { addDays } from 'date-fns';
+import { addDays, differenceInDays } from 'date-fns';
 
 const PROMOTION_POINT_VALIDITY_DAYS = 30;
 
@@ -94,7 +94,9 @@ export function isPublishingActive(business) {
     if (!business?.is_active) return false;
     const endDate = getPublishingEndDate(business);
     if (!endDate) return false;
-    return endDate.getTime() > Date.now();
+    // השוואה ברמת ימים (לא מילישניות) — עקבי עם עמוד הניהול.
+    // כאשר daysRemaining <= 0 העסק פג תוקפו ויש להסתירו מהאתר.
+    return differenceInDays(endDate, new Date()) > 0;
 }
 
 /**
