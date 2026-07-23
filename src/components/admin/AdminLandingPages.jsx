@@ -12,7 +12,7 @@ export default function AdminLandingPages() {
     const [businesses, setBusinesses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
-    const [filterMode, setFilterMode] = useState('all'); // all | active_as_business | standalone_only
+    const [filterMode, setFilterMode] = useState('all'); // all | active_as_business | standalone_only | business_no_active | business_has_active
 
     const loadData = async () => {
         setLoading(true);
@@ -38,6 +38,13 @@ export default function AdminLandingPages() {
         return map;
     }, [businesses]);
 
+    // Determine which businesses have at least one active landing page (page.is_active === true)
+    const businessHasActivePage = useMemo(() => {
+        const set = new Set();
+        landingPages.forEach(p => { if (p.is_active) set.add(p.business_id); });
+        return set;
+    }, [landingPages]);
+
     // Group landing pages by business — a business may have multiple pages
     const rows = useMemo(() => {
         const result = [];
@@ -48,7 +55,7 @@ export default function AdminLandingPages() {
             result.push({
                 page,
                 business,
-                isUsedAsBusinessPage: business.is_landing_page_active === true,
+                isUsedAsBusinessPage: page.is_active === true,
             });
         }
         return result;
@@ -60,6 +67,12 @@ export default function AdminLandingPages() {
             list = list.filter(r => r.isUsedAsBusinessPage);
         } else if (filterMode === 'standalone_only') {
             list = list.filter(r => !r.isUsedAsBusinessPage);
+        } else if (filterMode === 'business_no_active') {
+            // Businesses that have landing pages but none is set as the business page
+            list = list.filter(r => !businessHasActivePage.has(r.business.id));
+        } else if (filterMode === 'business_has_active') {
+            // Businesses that have a landing page connected as the business page
+            list = list.filter(r => businessHasActivePage.has(r.business.id));
         }
         if (search.trim()) {
             const q = search.trim().toLowerCase();
@@ -70,13 +83,24 @@ export default function AdminLandingPages() {
             );
         }
         return list;
-    }, [rows, search, filterMode]);
+    }, [rows, search, filterMode, businessHasActivePage]);
 
-    const stats = useMemo(() => ({
-        total: rows.length,
-        asBusinessPage: rows.filter(r => r.isUsedAsBusinessPage).length,
-        standalone: rows.filter(r => !r.isUsedAsBusinessPage).length,
-    }), [rows]);
+    const stats = useMemo(() => {
+        const businessIds = new Set(rows.map(r => r.business.id));
+        const businessesWithActive = new Set();
+        const businessesWithoutActive = new Set();
+        businessIds.forEach(bid => {
+            if (businessHasActivePage.has(bid)) businessesWithActive.add(bid);
+            else businessesWithoutActive.add(bid);
+        });
+        return {
+            total: rows.length,
+            asBusinessPage: rows.filter(r => r.isUsedAsBusinessPage).length,
+            standalone: rows.filter(r => !r.isUsedAsBusinessPage).length,
+            businessesNoActive: businessesWithoutActive.size,
+            businessesHasActive: businessesWithActive.size,
+        };
+    }, [rows, businessHasActivePage]);
 
     return (
         <Card>
@@ -130,6 +154,22 @@ export default function AdminLandingPages() {
                             onClick={() => setFilterMode('standalone_only')}
                         >
                             עצמאיים ({stats.standalone})
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={filterMode === 'business_no_active' ? 'default' : 'outline'}
+                            onClick={() => setFilterMode('business_no_active')}
+                            title="עסקים שיש להם דפי נחיתה אך אף אחד מהם לא מוגדר כדף העסק"
+                        >
+                            ללא דף פעיל ({stats.businessesNoActive})
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant={filterMode === 'business_has_active' ? 'default' : 'outline'}
+                            onClick={() => setFilterMode('business_has_active')}
+                            title="עסקים שיש להם דף נחיתה שמוצג כדף העסק"
+                        >
+                            עם דף פעיל ({stats.businessesHasActive})
                         </Button>
                     </div>
                 </div>
