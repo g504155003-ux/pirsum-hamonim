@@ -61,6 +61,18 @@ function countMatching(businesses, conditions) {
   });
 }
 
+async function loadEnrichedBusinesses() {
+  const [businesses, landingPages] = await Promise.all([
+    base44.entities.Business.list('-created_date', 1000),
+    base44.entities.LandingPage.list('-updated_date', 500).catch(() => []),
+  ]);
+  const lpBusinessIds = new Set((landingPages || []).map(p => p.business_id).filter(Boolean));
+  return businesses.map(b => ({
+    ...b,
+    has_standalone_landing_page: lpBusinessIds.has(b.id) && !b.is_landing_page_active,
+  }));
+}
+
 function replaceFields(html, business) {
   if (!business) return html;
   return html.replace(/\[\[(\w+)\]\]/g, (match, field) => {
@@ -106,7 +118,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const refreshCount = useCallback(async () => {
     setLoadingCount(true);
     try {
-      const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+      const all = allBusinesses.length > 0 ? allBusinesses : await loadEnrichedBusinesses();
       setAllBusinesses(all);
       if (targetType === 'manual') {
         setRecipientCount(all.filter(b => manualBusinessIds.includes(b.id) && b.owner_email).length);
@@ -159,7 +171,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     if (!subject.trim() || !body.trim()) return;
     setSendingTest(true);
     try {
-      const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+      const all = allBusinesses.length > 0 ? allBusinesses : await loadEnrichedBusinesses();
       if (allBusinesses.length === 0) setAllBusinesses(all);
       let firstBusiness = null;
       if (targetType === 'manual') {
@@ -230,7 +242,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       if (targetType === 'manual') {
         totalRecipients = manualBusinessIds.length;
       } else {
-        const all = allBusinesses.length > 0 ? allBusinesses : await base44.entities.Business.list('-created_date', 1000);
+        const all = allBusinesses.length > 0 ? allBusinesses : await loadEnrichedBusinesses();
         totalRecipients = countMatching(all, conditions).length;
       }
       const data = buildCampaignData();

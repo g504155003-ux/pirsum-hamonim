@@ -95,7 +95,15 @@ Deno.serve(async (req) => {
 
       const sentIds = campaign.sent_business_ids || [];
 
-      const allBusinesses = await base44.asServiceRole.entities.Business.list('-created_date', 1000);
+      const [rawBusinesses, landingPages] = await Promise.all([
+        base44.asServiceRole.entities.Business.list('-created_date', 1000),
+        base44.asServiceRole.entities.LandingPage.list('-updated_date', 500).catch(() => []),
+      ]);
+      const lpBusinessIds = new Set((landingPages || []).map(p => p.business_id).filter(Boolean));
+      const allBusinesses = rawBusinesses.map(b => ({
+        ...b,
+        has_standalone_landing_page: lpBusinessIds.has(b.id) && !b.is_landing_page_active,
+      }));
       let matching;
       if (campaign.target_type === 'manual') {
         const manualIds = campaign.manual_business_ids || [];

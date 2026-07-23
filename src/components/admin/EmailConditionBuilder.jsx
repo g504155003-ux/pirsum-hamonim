@@ -8,6 +8,8 @@ export const FIELDS = [
   { key: 'is_draft', label: 'טיוטה', type: 'boolean' },
   { key: 'email_verified', label: 'מייל מאומת', type: 'boolean' },
   { key: 'has_pending_changes', label: 'שינויים ממתינים', type: 'boolean' },
+  { key: 'has_standalone_landing_page', label: 'דף נחיתה עצמאי (לא כדף עסק)', type: 'boolean' },
+  { key: 'is_landing_page_active', label: 'דף נחיתה מוצג כדף העסק', type: 'boolean' },
   { key: 'payment_plan', label: 'מסלול', type: 'enum', options: ['community', 'premium'] },
   { key: 'payment_status', label: 'סטטוס תשלום', type: 'enum', options: ['pending', 'paid', 'failed'] },
   { key: 'banner_type', label: 'סוג באנר', type: 'enum', options: ['none', 'primary', 'secondary'] },
