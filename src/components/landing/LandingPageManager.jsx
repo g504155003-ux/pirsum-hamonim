@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2 } from 'lucide-react';
+import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -114,6 +114,15 @@ export default function LandingPageManager({ business, open, onClose }) {
           </div>
 
           <div className="p-6">
+            <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-5">
+              <p className="text-sm text-slate-700 leading-relaxed">
+                <span className="font-bold text-teal-700">איך זה עובד?</span> ניתן ליצור כמה דפי נחיתה שתרצו לעסק — למשל גרסאות שונות לעונות או קמפיינים שונים. עם זאת, <span className="font-bold">רק דף אחד יכול להיות מוצג כדף העסק הרשמי</span> בתוך האתר לגולשים.
+              </p>
+              <p className="text-sm text-slate-600 leading-relaxed mt-2">
+                כדי להפוך דף נחיתה לדף העסק המוצג באתר, לחצו על כפתור ההפעלה <Power className="w-3.5 h-3.5 inline text-teal-600" /> ליד הדף הרצוי. הפעלת דף חדש תכבה אוטומטית את הדף הקודם שהיה פעיל.
+              </p>
+            </div>
+
             <div className="flex justify-end mb-4">
               <Button onClick={() => setShowTemplatePicker(true)} className="bg-teal-600 hover:bg-teal-700 text-white">
                 <Plus className="w-4 h-4 ml-1" /> דף נחיתה חדש

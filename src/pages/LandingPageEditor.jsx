@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play } from 'lucide-react';
+import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
@@ -165,6 +165,24 @@ export default function LandingPageEditor() {
 
   return (
     <div className="min-h-screen bg-slate-100" dir="rtl" onClick={() => setSelectedBlockId(null)}>
+      {/* Active Page Info Banner */}
+      {landingPage.is_active && (
+        <div className="bg-teal-50 border-b border-teal-200 px-4 py-2 text-center">
+          <p className="text-sm text-teal-800">
+            <Power className="w-3.5 h-3.5 inline ml-1" />
+            דף זה מוצג כעת כדף העסק הרשמי באתר. כל גולש שנכנס לדף העסק יראה את התוכן הזה.
+          </p>
+        </div>
+      )}
+      {!landingPage.is_active && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center">
+          <p className="text-sm text-amber-800">
+            <Info className="w-3.5 h-3.5 inline ml-1" />
+            דף זה אינו מוצג לגולשים. לחצו על כפתור "מכובה" למעלה כדי להפוך אותו לדף העסק המוצג באתר — הפעלה תכבה אוטומטית את שאר דפי הנחיתה של העסק.
+          </p>
+        </div>
+      )}
+
       {/* Top Toolbar */}
       <div className="sticky top-16 md:top-20 z-40 bg-white border-b border-slate-200 shadow-sm">
         <div className="flex items-center justify-between px-4 py-2.5 gap-2 flex-wrap">
