@@ -131,6 +131,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   };
 
   const [dragOverTemp, setDragOverTemp] = useState(false);
+  const [shortDescLimitError, setShortDescLimitError] = useState(false);
 
   const handlePdfDragToTemp = (e, pdfUrl) => {
     e.dataTransfer.effectAllowed = 'move';
@@ -830,7 +831,26 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </Button>
                                             <Label htmlFor="description" className="text-base md:text-2xl font-bold text-slate-800">תיאור קצר (יוצג בכרטיס)</Label>
                                         </div>
-                                        <Textarea id="description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
+                                        <p className="text-xs text-slate-500 mb-2">התיאור הקצר מיועד להסביר בקצרה את מהות העסק. לתיאור מפורט ומלא השתמשו בשדה 'תיאור העסק' – ללא הגבלת אורך.</p>
+                                        <Textarea id="description" value={formData.description} onChange={(e) => {
+                                          const MAX_WORDS = 13;
+                                          const words = e.target.value.trim().split(/\s+/).filter(Boolean);
+                                          if (words.length > MAX_WORDS) {
+                                            handleChange('description', words.slice(0, MAX_WORDS).join(' '));
+                                            setShortDescLimitError(true);
+                                            setTimeout(() => setShortDescLimitError(false), 3000);
+                                          } else {
+                                            handleChange('description', e.target.value);
+                                          }
+                                        }} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
+                                        <div className="flex items-center justify-between mt-1">
+                                          <span className={`text-xs font-medium ${(formData.description || '').trim().split(/\s+/).filter(Boolean).length >= 13 ? 'text-red-600' : 'text-slate-400'}`}>
+                                            {(formData.description || '').trim().split(/\s+/).filter(Boolean).length}/13 מילים
+                                          </span>
+                                          {shortDescLimitError && (
+                                            <span className="text-xs font-medium text-red-600">הגעת למקסימום 13 מילים – לא ניתן להוסיף מילים נוספות.</span>
+                                          )}
+                                        </div>
                                         {aiMessages['description'] &&
                       <div dir="rtl" className={`mt-2 p-3 rounded-lg text-sm flex items-start gap-2 text-right ${aiMessages['description'].type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {aiMessages['description'].type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}
