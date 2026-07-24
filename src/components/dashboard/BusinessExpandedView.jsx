@@ -15,87 +15,87 @@ import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger } from
+"@/components/ui/alert-dialog";
 
 export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, freeWithoutEmailsEnabled = false }) {
-    const queryClient = useQueryClient();
-    const [showPlanDialog, setShowPlanDialog] = useState(false);
-    const [showPayment, setShowPayment] = useState(false);
-    const [showInsights, setShowInsights] = useState(false);
-    const [showPromoModal, setShowPromoModal] = useState(false);
-    const [showLandingManager, setShowLandingManager] = useState(false);
-    const [showSendMethod, setShowSendMethod] = useState(false);
+  const queryClient = useQueryClient();
+  const [showPlanDialog, setShowPlanDialog] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showInsights, setShowInsights] = useState(false);
+  const [showPromoModal, setShowPromoModal] = useState(false);
+  const [showLandingManager, setShowLandingManager] = useState(false);
+  const [showSendMethod, setShowSendMethod] = useState(false);
 
-    const { data: currentUser } = useQuery({
-        queryKey: ['currentUser'],
-        queryFn: () => base44.auth.me(),
-        staleTime: 60000,
-    });
+  const { data: currentUser } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+    staleTime: 60000
+  });
 
-    const { data: paymentSettings } = useQuery({
-        queryKey: ['systemSettings', 'enable_payment_plan'],
-        queryFn: async () => {
-            const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
-            return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
-        },
-        staleTime: 60000,
-    });
-    const paymentEnabled = paymentSettings?.is_enabled === true;
+  const { data: paymentSettings } = useQuery({
+    queryKey: ['systemSettings', 'enable_payment_plan'],
+    queryFn: async () => {
+      const settings = await base44.entities.SystemSetting.filter({ key: 'enable_payment_plan' });
+      return settings && settings.length > 0 ? settings[0] : { is_enabled: false };
+    },
+    staleTime: 60000
+  });
+  const paymentEnabled = paymentSettings?.is_enabled === true;
 
-    const { data: business, isLoading } = useQuery({
-        queryKey: ['business', businessId],
-        queryFn: async () => {
-            const results = await base44.entities.Business.filter({ id: businessId });
-            return results[0];
-        },
-        initialData: initialData,
-        staleTime: 0, // תמיד טען מחדש מהשרת — מבטיח שינויים של מנהל יופיעו מיידית
-        refetchOnWindowFocus: true,
-    });
+  const { data: business, isLoading } = useQuery({
+    queryKey: ['business', businessId],
+    queryFn: async () => {
+      const results = await base44.entities.Business.filter({ id: businessId });
+      return results[0];
+    },
+    initialData: initialData,
+    staleTime: 0, // תמיד טען מחדש מהשרת — מבטיח שינויים של מנהל יופיעו מיידית
+    refetchOnWindowFocus: true
+  });
 
-    const handleDeactivateBusiness = async () => {
-        try {
-            await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
-            queryClient.invalidateQueries(['userBusinesses']);
-            queryClient.invalidateQueries(['business', businessId]);
-        } catch (error) {
-            console.error("Failed to deactivate business:", error);
-            alert("שגיאה בהסרת העסק מהפרסום.");
-        }
-    };
-
-    const handleDeleteBusiness = async () => {
-        try {
-            await base44.entities.Business.delete(businessId);
-            queryClient.invalidateQueries(['userBusinesses']);
-        } catch (error) {
-            console.error("Failed to delete business:", error);
-            alert("שגיאה במחיקת העסק.");
-        }
-    };
-
-    if (isLoading) {
-        return <div className="p-8 flex justify-center"><LoadingSpinner /></div>;
+  const handleDeactivateBusiness = async () => {
+    try {
+      await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
+      queryClient.invalidateQueries(['userBusinesses']);
+      queryClient.invalidateQueries(['business', businessId]);
+    } catch (error) {
+      console.error("Failed to deactivate business:", error);
+      alert("שגיאה בהסרת העסק מהפרסום.");
     }
+  };
 
-    if (!business) return null;
+  const handleDeleteBusiness = async () => {
+    try {
+      await base44.entities.Business.delete(businessId);
+      queryClient.invalidateQueries(['userBusinesses']);
+    } catch (error) {
+      console.error("Failed to delete business:", error);
+      alert("שגיאה במחיקת העסק.");
+    }
+  };
 
-    return (
-        <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
+  if (isLoading) {
+    return <div className="p-8 flex justify-center"><LoadingSpinner /></div>;
+  }
+
+  if (!business) return null;
+
+  return (
+    <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                 <Button
-                    onClick={() => { setShowPayment(false); setShowPlanDialog(true); }}
-                    className="h-auto py-6 px-6 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2"
-                >
+          onClick={() => {setShowPayment(false);setShowPlanDialog(true);}}
+          className="h-auto py-6 px-6 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
+          
                     <CreditCard className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">בחירת מסלול פרסום</div>
@@ -104,9 +104,9 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => setShowSendMethod(true)}
-                    className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                >
+          onClick={() => setShowSendMethod(true)}
+          className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          
                     <Send className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">שליחת פרסום / בקשת המלצה</div>
@@ -115,10 +115,10 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => onEdit({ ...business })}
-                    variant="outline"
-                    className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                >
+          onClick={() => onEdit({ ...business })}
+          variant="outline"
+          className="h-auto py-6 px-6 hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 bg-[#bc7676]">
+          
                     <Edit className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">עריכת פרטים</div>
@@ -127,10 +127,10 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => setShowInsights(true)}
-                    variant="outline"
-                    className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                >
+          onClick={() => setShowInsights(true)}
+          variant="outline"
+          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          
                     <BarChart2 className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">נתוני חשיפה</div>
@@ -139,10 +139,10 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => setShowLandingManager(true)}
-                    variant="outline"
-                    className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5"
-                >
+          onClick={() => setShowLandingManager(true)}
+          variant="outline"
+          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          
                     <LayoutTemplate className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">ניהול דפי נחיתה</div>
@@ -151,9 +151,9 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-                    onClick={() => setShowPromoModal(true)}
-                    className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2"
-                >
+          onClick={() => setShowPromoModal(true)}
+          className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
+          
                     <Flame className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
@@ -163,78 +163,78 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             </div>
 
             <SendMethodDialog
-                open={showSendMethod}
-                onOpenChange={setShowSendMethod}
-                business={business}
-                onChooseEmail={() => onPromote(business)}
-            />
+        open={showSendMethod}
+        onOpenChange={setShowSendMethod}
+        business={business}
+        onChooseEmail={() => onPromote(business)} />
+      
 
             <PromoImageModal
-                open={showPromoModal}
-                onClose={() => setShowPromoModal(false)}
-                business={business}
-                onSaved={() => {
-                    queryClient.invalidateQueries(['business', businessId]);
-                    queryClient.invalidateQueries(['userBusinesses']);
-                }}
-            />
+        open={showPromoModal}
+        onClose={() => setShowPromoModal(false)}
+        business={business}
+        onSaved={() => {
+          queryClient.invalidateQueries(['business', businessId]);
+          queryClient.invalidateQueries(['userBusinesses']);
+        }} />
+      
 
             <LandingPageManager
-                business={business}
-                open={showLandingManager}
-                onClose={() => setShowLandingManager(false)}
-            />
+        business={business}
+        open={showLandingManager}
+        onClose={() => setShowLandingManager(false)} />
+      
 
             <BusinessInsightsModal
-                open={showInsights}
-                onClose={() => setShowInsights(false)}
-                businessId={business.id}
-                businessName={business.name}
-                viewCount={business.view_count || 0}
-            />
+        open={showInsights}
+        onClose={() => setShowInsights(false)}
+        businessId={business.id}
+        businessName={business.name}
+        viewCount={business.view_count || 0} />
+      
 
-            <Dialog open={showPlanDialog} onOpenChange={(open) => { setShowPlanDialog(open); if (!open) setShowPayment(false); }}>
+            <Dialog open={showPlanDialog} onOpenChange={(open) => {setShowPlanDialog(open);if (!open) setShowPayment(false);}}>
                 <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
                     <DialogHeader>
                         <DialogTitle>בחירת מסלול פרסום — {business?.name}</DialogTitle>
                     </DialogHeader>
-                    {!showPayment ? (
-                        <PlanSelectionStep
-                            paymentEnabled={paymentEnabled}
-                            freeWithoutEmails={freeWithoutEmailsEnabled}
-                            lockedToPremium={true}
-                            onSelectPlan={(plan) => {
-                                if (plan === 'premium') {
-                                    setShowPayment(true);
-                                } else {
-                                    // community — reset payment plan
-                                    base44.entities.Business.update(businessId, { payment_plan: 'community', payment_status: null });
-                                    queryClient.invalidateQueries(['userBusinesses']);
-                                    queryClient.invalidateQueries(['business', businessId]);
-                                    setShowPlanDialog(false);
-                                }
-                            }}
-                            onBack={() => setShowPlanDialog(false)}
-                        />
-                    ) : (
-                        <TranzilaPayment
-                            business={business}
-                            user={currentUser}
-                            onPaymentComplete={async ({ months, price }) => {
-                                const existingMonths = business.payment_months || 0;
-                                await base44.entities.Business.update(businessId, {
-                                    payment_plan: 'premium',
-                                    payment_months: existingMonths + months,
-                                    payment_amount: price,
-                                    payment_date: new Date().toISOString(),
-                                    payment_status: 'paid',
-                                });
-                                queryClient.invalidateQueries(['userBusinesses']);
-                                queryClient.invalidateQueries(['business', businessId]);
-                            }}
-                            onCancel={() => setShowPayment(false)}
-                        />
-                    )}
+                    {!showPayment ?
+          <PlanSelectionStep
+            paymentEnabled={paymentEnabled}
+            freeWithoutEmails={freeWithoutEmailsEnabled}
+            lockedToPremium={true}
+            onSelectPlan={(plan) => {
+              if (plan === 'premium') {
+                setShowPayment(true);
+              } else {
+                // community — reset payment plan
+                base44.entities.Business.update(businessId, { payment_plan: 'community', payment_status: null });
+                queryClient.invalidateQueries(['userBusinesses']);
+                queryClient.invalidateQueries(['business', businessId]);
+                setShowPlanDialog(false);
+              }
+            }}
+            onBack={() => setShowPlanDialog(false)} /> :
+
+
+          <TranzilaPayment
+            business={business}
+            user={currentUser}
+            onPaymentComplete={async ({ months, price }) => {
+              const existingMonths = business.payment_months || 0;
+              await base44.entities.Business.update(businessId, {
+                payment_plan: 'premium',
+                payment_months: existingMonths + months,
+                payment_amount: price,
+                payment_date: new Date().toISOString(),
+                payment_status: 'paid'
+              });
+              queryClient.invalidateQueries(['userBusinesses']);
+              queryClient.invalidateQueries(['business', businessId]);
+            }}
+            onCancel={() => setShowPayment(false)} />
+
+          }
                 </DialogContent>
             </Dialog>
 
@@ -295,6 +295,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     </AlertDialog>
                 </div>
             </div>
-        </div>
-    );
+        </div>);
+
 }
