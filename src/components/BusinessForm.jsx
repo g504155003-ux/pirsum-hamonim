@@ -833,7 +833,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div>
                                         <p className="text-xs text-slate-500 mb-2">התיאור הקצר מיועד להסביר בקצרה את מהות העסק. לתיאור מפורט ומלא השתמשו בשדה 'תיאור העסק' – ללא הגבלת אורך.</p>
                                         <Textarea id="description" value={formData.description} onChange={(e) => {
-                                          const MAX_WORDS = 13;
+                                          const MAX_WORDS = 10;
                                           const words = e.target.value.trim().split(/\s+/).filter(Boolean);
                                           if (words.length > MAX_WORDS) {
                                             handleChange('description', words.slice(0, MAX_WORDS).join(' '));
@@ -843,12 +843,12 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             handleChange('description', e.target.value);
                                           }
                                         }} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
-                                        <div className="flex items-center justify-between mt-1">
-                                          <span className={`text-xs font-medium ${(formData.description || '').trim().split(/\s+/).filter(Boolean).length >= 13 ? 'text-red-600' : 'text-slate-400'}`}>
-                                            {(formData.description || '').trim().split(/\s+/).filter(Boolean).length}/13 מילים
+                                        <div className="flex items-center justify-between mt-2">
+                                          <span className={`text-base md:text-lg font-bold px-3 py-1 rounded-lg ${(formData.description || '').trim().split(/\s+/).filter(Boolean).length >= 10 ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`}>
+                                            {(formData.description || '').trim().split(/\s+/).filter(Boolean).length}/10 מילים
                                           </span>
                                           {shortDescLimitError && (
-                                            <span className="text-xs font-medium text-red-600">הגעת למקסימום 13 מילים – לא ניתן להוסיף מילים נוספות.</span>
+                                            <span className="text-base md:text-lg font-bold text-red-600 bg-red-50 border-2 border-red-300 px-3 py-1 rounded-lg animate-pulse">⚠ הגעת למקסימום 10 מילים – לא ניתן להוסיף מילים נוספות.</span>
                                           )}
                                         </div>
                                         {aiMessages['description'] &&
