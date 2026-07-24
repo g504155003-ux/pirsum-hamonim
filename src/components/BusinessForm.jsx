@@ -838,9 +838,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                           if (words.length > MAX_WORDS) {
                                             handleChange('description', words.slice(0, MAX_WORDS).join(' '));
                                             setShortDescLimitError(true);
-                                            setTimeout(() => setShortDescLimitError(false), 3000);
                                           } else {
                                             handleChange('description', e.target.value);
+                                            if (shortDescLimitError) setShortDescLimitError(false);
                                           }
                                         }} placeholder="תיאור קצר ומושך..." rows={2} className="text-sm md:text-2xl text-right" dir="rtl" />
                                         <div className="flex items-center justify-between mt-2">
@@ -848,7 +848,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             {(formData.description || '').trim().split(/\s+/).filter(Boolean).length}/10 מילים
                                           </span>
                                           {shortDescLimitError && (
-                                            <span className="text-base md:text-lg font-bold text-red-600 bg-red-50 border-2 border-red-300 px-3 py-1 rounded-lg animate-pulse">⚠ הגעת למקסימום 10 מילים – לא ניתן להוסיף מילים נוספות.</span>
+                                            <span className="text-base md:text-lg font-bold text-red-600 bg-red-50 border-2 border-red-300 px-3 py-1 rounded-lg animate-pulse">⚠ הגעת למקסימום 10 מילים – לא ניתן להוסיף מילים נוספות. לתיאור מפורט השתמשו בשדה 'תיאור מפורט'.</span>
                                           )}
                                         </div>
                                         {aiMessages['description'] &&
