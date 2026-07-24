@@ -16,9 +16,12 @@ export default function DocumentPreview({ file }) {
     const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(file.url);
     
     // For all other files (PDF, DOC, etc), use Google Docs Viewer for reliable preview
+    // This avoids direct PDF loading which triggers auto-download in some browsers
     const viewerUrl = isImage 
         ? file.url 
         : `https://docs.google.com/gview?url=${encodeURIComponent(file.url)}&embedded=true`;
+    // Thumbnail uses the same viewer to show the first page without triggering a download
+    const thumbnailViewerUrl = viewerUrl;
 
     const handlePrint = () => {
         const printWindow = window.open(file.url, '_blank');
@@ -41,10 +44,12 @@ export default function DocumentPreview({ file }) {
                                 className="absolute inset-0 w-full h-full object-contain"
                             />
                         ) : (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
-                                <FileText className="w-12 h-12 mb-2" />
-                                <span className="text-xs font-medium px-2 text-center">מסמך PDF</span>
-                            </div>
+                            <iframe
+                                src={thumbnailViewerUrl}
+                                className="absolute inset-0 w-full h-full border-0 pointer-events-none"
+                                title={file.name || 'מסמך'}
+                                loading="lazy"
+                            />
                         )}
                         <div className="absolute inset-0 bg-teal-600/0 group-hover:bg-teal-600/10 transition-colors flex items-center justify-center">
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full px-3 py-1.5 text-xs font-bold text-teal-700 shadow-md">
