@@ -58,6 +58,7 @@ import { format, differenceInDays, addDays } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { createPageUrl } from '@/utils';
 import { getBusinessMonthEnd, getBusinessDaysRemaining, getBusinessOwnerEmail } from '@/lib/businessSubscriptionUtils';
+import { getBusinessCompletenessWarning } from '@/lib/businessCompletenessWarning';
 
 // שומר רשומת AdminEmail לאחר שליחה מוצלחת
 async function saveAdminEmail(business, emailType, subject, resendEmailId, htmlBody, fromName, replyTo) {
@@ -1040,6 +1041,7 @@ export default function AdminPage() {
                     html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
                         <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                        ${getBusinessCompletenessWarning(businessToApprove)}
                         ${isPremium ? `
                         <div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-radius: 12px; padding: 20px; margin: 20px 0; color: white;">
                             <h3 style="margin-top: 0; color: white;">✨ מסלול פרמיום — פעיל!</h3>
@@ -1113,6 +1115,7 @@ export default function AdminPage() {
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                     <h2 style="color: #10b981;">השינויים אושרו בהצלחה!</h2>
                     <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו.</p>
+                    ${getBusinessCompletenessWarning({ ...business, ...pendingChangesObj })}
                     <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Business")}?id=${businessId}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">צפה בעסק המעודכן</a></div>
                     <p>בהצלחה,<br>צוות פרסום המונים</p>
                 </div>`,
