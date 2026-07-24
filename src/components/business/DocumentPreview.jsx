@@ -29,9 +29,6 @@ export default function DocumentPreview({ file }) {
         }
     };
 
-    // PDF first-page preview: Chrome PDF viewer params hide toolbar/nav, fit page width
-    const pdfPreviewUrl = file.url + '#toolbar=0&navpanes=0&view=FitH&page=1&scrollbar=0';
-
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -44,12 +41,10 @@ export default function DocumentPreview({ file }) {
                                 className="absolute inset-0 w-full h-full object-contain"
                             />
                         ) : (
-                            <iframe
-                                src={pdfPreviewUrl}
-                                className="absolute inset-0 w-full h-full border-0 pointer-events-none"
-                                title={file.name || 'מסמך'}
-                                loading="lazy"
-                            />
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+                                <FileText className="w-12 h-12 mb-2" />
+                                <span className="text-xs font-medium px-2 text-center">מסמך PDF</span>
+                            </div>
                         )}
                         <div className="absolute inset-0 bg-teal-600/0 group-hover:bg-teal-600/10 transition-colors flex items-center justify-center">
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full px-3 py-1.5 text-xs font-bold text-teal-700 shadow-md">
