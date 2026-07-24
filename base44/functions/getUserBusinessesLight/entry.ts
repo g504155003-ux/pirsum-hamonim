@@ -34,6 +34,8 @@ Deno.serve(async (req) => {
             has_pending_changes: b.has_pending_changes,
             pending_changes: null, // Don't send pending changes data (can be large)
             recipients_history: b.recipients_history || [], // Needed for accurate subscription expiry calculation
+            publishing_end_date: b.publishing_end_date, // נדרש לחישוב תוקף פרסום מדויק
+            promotion_points: b.promotion_points || [], // נדרש לחישוב נקודות קידום
             payment_plan: b.payment_plan,
             payment_status: b.payment_status,
             payment_date: b.payment_date,
