@@ -1031,7 +1031,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             </Card>
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
-                                <CardHeader><CardTitle className="text-lg md:text-3xl font-bold">מקור הגעה (אופציונלי)</CardTitle></CardHeader>
+                                <CardHeader><CardTitle className="text-lg md:text-3xl font-bold">איך שמעתם על האתר שלנו ? (אופציונלי)</CardTitle></CardHeader>
                                 <CardContent>
                                     <Textarea placeholder="איך שמעת עלינו?" value={formData.referral_source || ''} onChange={(e) => handleChange('referral_source', e.target.value)} rows={2} className="text-2xl text-right" dir="rtl" />
                                 </CardContent>
