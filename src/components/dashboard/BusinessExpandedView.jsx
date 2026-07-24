@@ -117,7 +117,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 <Button
           onClick={() => onEdit({ ...business })}
           variant="outline"
-          className="h-auto py-6 px-6 hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 bg-[#bc7676]">
+          className="h-auto py-6 px-6 hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 bg-[#eab3b3]">
           
                     <Edit className="w-5 h-5" />
                     <div className="text-right">
