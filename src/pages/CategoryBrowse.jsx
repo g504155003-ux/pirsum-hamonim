@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import BusinessCard from '@/components/BusinessCard';
 import { Loader2, ChevronLeft, Home as HomeIcon, ArrowLeft } from 'lucide-react';
 
@@ -44,7 +45,7 @@ export default function CategoryBrowse() {
                 if (effectiveSubName) {
                     filtered = filtered.filter(b => b.sub_category === effectiveSubName);
                 }
-                setBusinesses(filtered);
+                setBusinesses(sortBusinessesImagesFirst(filtered));
 
                 const siteUrl = 'https://pirsum-hamonim.com';
                 const canonicalPath = effectiveSubName

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NEIGHBORHOOD_TO_CITY, CITY_NEIGHBORHOODS, MAIN_CITIES, businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
 import BusinessCard from '@/components/BusinessCard';
+import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import CategoryCitySeoContent from '@/components/category/CategoryCitySeoContent';
 
 function FaqItem({ question, answer }) {
@@ -138,7 +139,7 @@ export default function CategoryCity() {
 
                 // Use shared logic — same as CategoryCityLinks menu
                 const filtered = allBusinesses.filter(b => businessMatchesCategoryCity(b, page.category, page.city));
-                setBusinesses(filtered);
+                setBusinesses(sortBusinessesImagesFirst(filtered));
 
             } catch (err) {
                 console.error(err);

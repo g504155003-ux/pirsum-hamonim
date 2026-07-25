@@ -116,3 +116,24 @@ export function getPublishingDaysRemaining(business) {
 export function isEligibleForPromotionBoost(business) {
     return isPublishingActive(business);
 }
+
+/**
+ * מיון עסקים — עסקים ללא תמונות (image_urls) מוצבים בתחתית הרשימה.
+ * שומר על הסדר המקורי בתוך כל קבוצה (עם תמונות / בלי תמונות).
+ * קידום ידני (admin_boost_rank) אינו מושפע — יש להפריד עסקים מקודמים ידנית לפני הקריאה.
+ * @param {Array} businesses - מערך עסקים
+ * @returns {Array} מערך ממוין — עסקים עם תמונות ראשונים, ללא תמונות בסוף
+ */
+export function sortBusinessesImagesFirst(businesses) {
+    if (!Array.isArray(businesses)) return [];
+    const hasImages = [];
+    const noImages = [];
+    for (const b of businesses) {
+        if (b && Array.isArray(b.image_urls) && b.image_urls.length > 0) {
+            hasImages.push(b);
+        } else {
+            noImages.push(b);
+        }
+    }
+    return [...hasImages, ...noImages];
+}

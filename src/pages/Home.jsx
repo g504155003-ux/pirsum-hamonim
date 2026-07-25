@@ -14,7 +14,7 @@ import HomePreloader from '@/components/layout/HomePreloader';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
-import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
+import { getActivePromotionPointsCount, sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -354,7 +354,8 @@ export default function HomePage() {
                 );
 
                 // מערך בסיס — שאר העסקים לפי הסדר הטבעי (פרמיום ואז רגילים)
-                const baseList = [...shuffledPremium, ...sortedOthers];
+                // עסקים ללא תמונות מוצבים בתחתית — גם אם צברו נקודות קידום
+                const baseList = sortBusinessesImagesFirst([...shuffledPremium, ...sortedOthers]);
 
                 // הזרקה של עסקים מקודמים למיקומים האבסולוטיים שנקבעו
                 // אם רנק > אורך המערך, מציבים בסוף.

@@ -31,6 +31,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import BusinessCard from '@/components/BusinessCard';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 
 // Simple List Item Component for List View
 const BusinessListItem = ({ business, recommendationCount }) => {
@@ -231,7 +232,7 @@ export default function SearchPage() {
             result = result.filter(b => (recommendationCounts[b.id] || 0) > 0);
         }
 
-        setFilteredBusinesses(result);
+        setFilteredBusinesses(sortBusinessesImagesFirst(result));
         }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId]);
 
         const activeFiltersCount = [
