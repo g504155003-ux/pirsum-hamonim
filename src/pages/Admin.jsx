@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign, RefreshCw, BarChart2 } from 'lucide-react';
+import { Loader2, AlertCircle, Shield, Check, Trash2, Mail, Pencil, EyeOff, Eye, Zap, Plus, Minus, FileText, Printer, FileDown, Search, MessageSquare, DollarSign, RefreshCw, BarChart2, Clock } from 'lucide-react';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -1142,6 +1142,32 @@ export default function AdminPage() {
         }
     };
 
+    const handleExtendMonthBulk = async (businesses) => {
+        if (businesses.length === 0) return;
+        if (!confirm(`האם להאריך את תוקף הפרסום של כל ${businesses.length} העסקים שפג תוקפו בחודש נוסף? (מתנה)`)) return;
+        try {
+            const now = new Date();
+            await Promise.all(businesses.map(business => {
+                const baseDate = business.publishing_end_date && new Date(business.publishing_end_date) > now
+                    ? new Date(business.publishing_end_date)
+                    : now;
+                const newEndDate = new Date(baseDate);
+                newEndDate.setMonth(newEndDate.getMonth() + 1);
+                return base44.entities.Business.update(business.id, {
+                    is_active: true,
+                    publishing_end_date: newEndDate.toISOString(),
+                    last_warning_sent_date: null,
+                    last_warning_type: null
+                });
+            }));
+            await loadBusinesses();
+            alert(`תוקף הפרסום של ${businesses.length} העסקים הוארך בחודש בהצלחה! ✅`);
+        } catch (error) {
+            console.error("Failed to bulk extend business months:", error);
+            alert("שגיאה בהארכת התוקף הקבוצתית.");
+        }
+    };
+
     const handleExtendMonthWithoutEmails = async (business) => {
         if (!confirm(`האם להאריך את תוקף העסק "${business.name}" בחודש נוסף? (מתנה)`)) return;
 
@@ -1733,7 +1759,10 @@ export default function AdminPage() {
                                 
                                 {needWarning2.length > 0 && (
                                     <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4">
-                                        <h4 className="font-bold text-red-900 mb-2">🚨 התראה 2 - העסק פג תוקפו ({needWarning2.length})</h4>
+                                        <div className="flex justify-between items-center gap-2 mb-2">
+                                            <h4 className="font-bold text-red-900">🚨 התראה 2 - העסק פג תוקפו ({needWarning2.length})</h4>
+                                            <Button size="sm" variant="outline" onClick={() => handleExtendMonthBulk(needWarning2)} className="h-7 text-xs border-red-400 text-red-700 hover:bg-red-100 px-3 bg-white whitespace-nowrap"><Clock className="w-3.5 h-3.5 ml-1" />הארך את כולם בחודש</Button>
+                                        </div>
                                         <ul className="space-y-2 text-red-800">
                                             {needWarning2.map(b => (
                                                 <li key={b.id} className="flex justify-between items-center gap-2 p-1 hover:bg-red-100/50 rounded">
