@@ -72,25 +72,70 @@ Deno.serve(async (req) => {
 
             if (blocked.length > 0) {
                 const uniqueBlocked = Array.from(new Set(blocked));
-                return Response.json({
-                    error: 'blocked_duplicate_emails',
-                    message: `המיילים הבאים כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים ולא ניתן לשלוח אליהם שוב: ${uniqueBlocked.join(', ')}`,
-                    blocked_emails: uniqueBlocked
-                }, { status: 409 });
+                const blockedSet = new Set(uniqueBlocked.map(e => String(e).toLowerCase().trim()));
+                const blockedCount = uniqueBlocked.length;
+
+                // 🔄 במקום לחסום את כל השמירה — נדלג על המיילים הכפולים ונשמור את השאר.
+                // כך שמירה מצטברת של 10 מיילים לא תאבד 9 מיילים תקינים בגלל אחד כפול.
+
+                // סנן את המיילים החסומים מ-recipients_history
+                let filteredHistory = updateData.recipients_history.filter(entry => {
+                    const e = String(entry?.email || '').toLowerCase().trim();
+                    return !blockedSet.has(e);
+                });
+
+                // התאם את נקודות הקידום — הסר נקודות שמתאימות למיילים החסומים
+                const existingPointsArr = Array.isArray(business.promotion_points) ? business.promotion_points : [];
+                const newPointsCount = Math.max(0, (Array.isArray(updateData.promotion_points) ? updateData.promotion_points.length : 0) - existingPointsArr.length);
+                const pointsToRemove = Math.min(blockedCount, newPointsCount);
+
+                let adjustedUpdateData = { ...updateData, recipients_history: filteredHistory };
+
+                if (pointsToRemove > 0 && Array.isArray(updateData.promotion_points)) {
+                    adjustedUpdateData.promotion_points = updateData.promotion_points.slice(0, updateData.promotion_points.length - pointsToRemove);
+                }
+
+                // התאם את total_recipients_sent
+                if (typeof adjustedUpdateData.total_recipients_sent === 'number') {
+                    adjustedUpdateData.total_recipients_sent = Math.max(0, adjustedUpdateData.total_recipients_sent - blockedCount);
+                }
+
+                // התאם את current_month_recipients_count אם נכלל בעדכון
+                if (typeof adjustedUpdateData.current_month_recipients_count === 'number') {
+                    adjustedUpdateData.current_month_recipients_count = Math.max(0, adjustedUpdateData.current_month_recipients_count - Math.min(blockedCount, newPointsCount));
+                }
+
+                safeUpdateData = adjustedUpdateData;
+
+                // אם כל המיילים בשמירה זו כפולים — החזר אזהרה (לא שגיאה)
+                const remainingNewCount = filteredHistory.filter(entry => {
+                    const e = String(entry?.email || '').toLowerCase().trim();
+                    const key = `${e}|${entry?.sent_date || ''}`;
+                    return !existingKeys.has(key);
+                }).length;
+
+                if (remainingNewCount <= 0) {
+                    return Response.json({
+                        success: true,
+                        business: business,
+                        warning: `כל המיילים בשמירה זו כבר נשלחו ב-${MONTHS_TO_BLOCK} החודשים האחרונים`,
+                        skipped_emails: uniqueBlocked
+                    });
+                }
             }
 
             // 🔒 בטיחות נוספת: אם הלקוח שולח recipients_history קצרה מהקיימת בשרת
             // (כי הוא קיבל light data), לא נמחק רשומות. נמזג: existing + רשומות חדשות.
-            if (updateData.recipients_history.length < existingHistory.length) {
+            if (safeUpdateData.recipients_history && Array.isArray(safeUpdateData.recipients_history) && safeUpdateData.recipients_history.length < existingHistory.length) {
                 const merged = [...existingHistory];
-                for (const entry of updateData.recipients_history) {
+                for (const entry of safeUpdateData.recipients_history) {
                     const e = String(entry?.email || '').toLowerCase().trim();
                     const key = `${e}|${entry?.sent_date || ''}`;
                     if (!existingKeys.has(key)) {
                         merged.push(entry);
                     }
                 }
-                safeUpdateData = { ...updateData, recipients_history: merged };
+                safeUpdateData = { ...safeUpdateData, recipients_history: merged };
             }
         }
 

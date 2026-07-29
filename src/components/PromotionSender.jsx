@@ -41,6 +41,7 @@ const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
 const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
+const SAVE_BATCH_SIZE = 10; // שמירה מצטברת כל 10 מיילים — מונעת אובדן נתונים אם התהליך מופסק
 
 export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false }) {
     // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
@@ -578,6 +579,98 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         setExtraRecipientsChoice(null);
     };
 
+    // שמירת מצטברת של מיילים שנשלחו בהצלחה — נקראת כל SAVE_BATCH_SIZE מיילים
+    // וגם בסוף התהליך. מבטיחה שנתונים לא יאבדו אם התהליך מופסק או מיילים נכשלים.
+    const savePromotionBatch = async (batchEmails, extraChoice) => {
+        if (!batchEmails || batchEmails.length === 0) return null;
+
+        const today = new Date().toISOString().split('T')[0];
+        const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
+        const nowIso = new Date().toISOString();
+
+        // תמיד מביא נתונים טריים כדי לא לדרוס היסטוריה/נקודות משמירות קודמות
+        const freshBusiness = await base44.entities.Business.get(business.id);
+        const businessToUpdate = (freshBusiness && freshBusiness.id === business.id) ? freshBusiness : business;
+
+        const batchSuccessCount = batchEmails.length;
+        const currentCredits = businessToUpdate?.current_month_recipients_count || 0;
+        const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
+
+        let creditsToAdd = Math.min(batchSuccessCount, remainingNeeded);
+        let recipientsForPromotion = 0;
+        let recipientsToSave = 0;
+        const extraCount = batchSuccessCount - creditsToAdd;
+
+        if (extraCount > 0) {
+            if (extraChoice === 'use_now') {
+                recipientsForPromotion = extraCount;
+            } else if (extraChoice === 'save_for_next') {
+                recipientsToSave = extraCount;
+            } else {
+                creditsToAdd = batchSuccessCount;
+            }
+        }
+
+        const newHistory = batchEmails.map(email => ({
+            email: (email || '').toLowerCase(),
+            sent_date: today,
+            month: currentMonth,
+            type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
+        }));
+
+        const currentHistory = businessToUpdate.recipients_history || [];
+        const existingPoints = Array.isArray(businessToUpdate.promotion_points) ? businessToUpdate.promotion_points : [];
+        const newPromotionPoints = Array.from({ length: batchSuccessCount }, () => nowIso);
+
+        const updateData = {
+            recipients_history: [...currentHistory, ...newHistory],
+            current_month_recipients_count: currentCredits + creditsToAdd,
+            total_recipients_sent: (businessToUpdate.total_recipients_sent || 0) + batchSuccessCount,
+            promotion_recipients_count: (businessToUpdate.promotion_recipients_count || 0) + recipientsForPromotion,
+            saved_recipients_for_next_month: (businessToUpdate.saved_recipients_for_next_month || 0) + recipientsToSave,
+            promotion_points: [...existingPoints, ...newPromotionPoints]
+        };
+
+        if (extraChoice === 'use_now' && extraCount > 0) {
+            updateData.promotion_choice_locked = true;
+        }
+
+        const existingStartDate = businessToUpdate.current_month_start_date;
+        if (!existingStartDate) {
+            updateData.current_month_start_date = today;
+        } else {
+            const existingHistoryLen = (businessToUpdate.recipients_history || []).length;
+            const monthsEarned = Math.floor(existingHistoryLen / 7);
+            const existingMonthEnd = addDays(new Date(existingStartDate), monthsEarned * 30);
+            if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
+                updateData.current_month_start_date = today;
+            }
+        }
+
+        try {
+            const result = await updateBusinessRecipients({
+                businessId: business.id,
+                updateData: updateData
+            });
+            const updatedBusiness = result?.data?.business;
+            if (updatedBusiness) {
+                setLocalBusiness(updatedBusiness);
+            }
+            return updatedBusiness;
+        } catch (updateErr) {
+            const errorData = updateErr?.response?.data || updateErr?.data;
+            if (errorData?.error === 'blocked_duplicate_emails') {
+                // מיילים כפולים בשרת — נטען היסטוריה טרייה ונמשיך (לא נכשיל את כל התהליך)
+                try {
+                    const freshAgain = await base44.entities.Business.get(business.id);
+                    if (freshAgain && freshAgain.id === business.id) setLocalBusiness(freshAgain);
+                } catch (_) { /* ignore */ }
+            }
+            // נזרוק כדי שהלולאה תיתפס ב-catch החיצוני
+            throw updateErr;
+        }
+    };
+
     const sendPromotionEmails = async (validEmails, extraChoice) => {
         setIsLoading(true);
         setError('');
@@ -585,15 +678,13 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         setSendingProgress({ current: 0, total: validEmails.length, phase: 'שולח ומאמת מיילים...' });
 
         try {
-            const today = new Date().toISOString().split('T')[0];
-            const currentMonth = format(new Date(), 'yyyy-MM', { locale: he });
-
             const businessUrl = `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
             const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
             const emailResults = {};
             const deliveredEmails = [];
             const bouncedEmails = [];
+            const batchDelivered = []; // מיילים שנשלחו בהצלחה וממתינים לשמירה מצטברת
 
             const unsubscribedEmails = [];
             
@@ -692,6 +783,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     } else if (result?.data?.success && result?.data?.status !== 'bounced') {
                         emailResults[email] = 'delivered';
                         deliveredEmails.push(email);
+                        batchDelivered.push(email);
                         setEmailStatuses(prev => ({ ...prev, [email]: 'delivered' }));
                     } else {
                         emailResults[email] = 'bounced';
@@ -705,118 +797,46 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     bouncedEmails.push(email);
                     setEmailStatuses(prev => ({ ...prev, [email]: 'bounced' }));
                 }
+
+                // שמירה מצטברת כל SAVE_BATCH_SIZE מיילים — מונעת אובדן נתונים אם התהליך מופסק
+                if (batchDelivered.length >= SAVE_BATCH_SIZE) {
+                    setSendingProgress(prev => ({ ...prev, phase: 'שומר נתונים (מצטבר)...' }));
+                    try {
+                        await savePromotionBatch(batchDelivered.splice(0), extraChoice);
+                    } catch (batchErr) {
+                        console.error('Incremental batch save failed:', batchErr);
+                        // לא נעצור את השליחה — המיילים כבר נשלחו
+                    }
+                }
             }
 
-            setSendingProgress({ current: validEmails.length, total: validEmails.length, phase: 'מסיים...' });
+            setSendingProgress({ current: validEmails.length, total: validEmails.length, phase: 'מסיים ושומר נתונים...' });
 
             // רק מיילים שהגיעו בהצלחה נחשבים
-            const successfulEmails = deliveredEmails;
-            const successCount = successfulEmails.length;
+            const successCount = deliveredEmails.length;
+
+            // שמירת שארית המיילים שטרם נשמרו מצטברית
+            if (batchDelivered.length > 0) {
+                try {
+                    await savePromotionBatch(batchDelivered.splice(0), extraChoice);
+                } catch (finalBatchErr) {
+                    console.error('Final batch save failed:', finalBatchErr);
+                }
+            }
 
             if (successCount === 0) {
-                setError('לא נשלחו מיילים בהצלחה. אנא בדוק את כתובות המייל ונסה שוב.');
+                let errMsg = `לא נשלחו מיילים בהצלחה מתוך ${validEmails.length} כתובות שהוזנו.`;
+                if (bouncedEmails.length > 0) {
+                    errMsg += `\n❌ ${bouncedEmails.length} נכשלו - ייתכן שהכתובות אינן תקינות או ששירות המייל דחה אותן.`;
+                }
+                setError(errMsg);
                 setIsLoading(false);
+                setSendingProgress({ current: 0, total: 0, phase: '' });
                 return;
             }
 
-            // Fetch fresh business data to ensure history is not overwritten with stale/light data
-            // ⚠️ get(id) ולא filter({id}) — בטוח יותר כשלמשתמש יש כמה עסקים.
-            const freshBusiness = await base44.entities.Business.get(business.id);
-            const businessToUpdate = (freshBusiness && freshBusiness.id === business.id) ? freshBusiness : business;
-
-            // חישוב זיכויים רק לפי מיילים מוצלחים
-            const currentCredits = businessToUpdate?.current_month_recipients_count || 0;
-            const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
-            
-            let creditsToAdd = Math.min(successCount, remainingNeeded);
-            let recipientsForPromotion = 0;
-            let recipientsToSave = 0;
-
-            const extraCount = successCount - creditsToAdd;
-            
-            if (extraCount > 0) {
-                if (extraChoice === 'use_now') {
-                    recipientsForPromotion = extraCount;
-                } else if (extraChoice === 'save_for_next') {
-                    recipientsToSave = extraCount;
-                } else {
-                    creditsToAdd = successCount;
-                }
-            }
-
-            const newHistory = successfulEmails.map(email => ({
-                email: (email || '').toLowerCase(),
-                sent_date: today,
-                month: currentMonth,
-                type: emailType === 'recommendation' ? 'recommendation' : 'promotion'
-            }));
-
-            const currentHistory = businessToUpdate.recipients_history || [];
-            const updatedHistory = [...currentHistory, ...newHistory];
-
-            const newMonthRecipients = currentCredits + creditsToAdd;
-            const currentSaved = businessToUpdate.saved_recipients_for_next_month || 0;
-            
-            // הוספת נקודות קידום — כל מייל שנשלח בהצלחה מעניק נקודה אחת (תקפה 30 ימים)
-            const nowIso = new Date().toISOString();
-            const existingPoints = Array.isArray(businessToUpdate.promotion_points) ? businessToUpdate.promotion_points : [];
-            const newPromotionPoints = Array.from({ length: successCount }, () => nowIso);
-
-            const updateData = {
-                recipients_history: updatedHistory,
-                current_month_recipients_count: newMonthRecipients,
-                total_recipients_sent: (businessToUpdate.total_recipients_sent || 0) + successCount,
-                promotion_recipients_count: (businessToUpdate.promotion_recipients_count || 0) + recipientsForPromotion,
-                saved_recipients_for_next_month: currentSaved + recipientsToSave,
-                promotion_points: [...existingPoints, ...newPromotionPoints]
-            };
-
-            if (extraChoice === 'use_now' && extraCount > 0) {
-                updateData.promotion_choice_locked = true;
-            }
-
-            // אם תאריך תחילת החודש לא קיים, או אם פג תוקפו (חודש חדש) — נאפס לתאריך היום
-            const existingStartDate = businessToUpdate.current_month_start_date;
-            if (!existingStartDate) {
-                updateData.current_month_start_date = today;
-            } else {
-                // בדיקה אם החודש הקיים כבר פג — אם כן, זה חודש חדש ויש לאפס
-                const existingHistory = businessToUpdate.recipients_history || [];
-                const monthsEarned = Math.floor(existingHistory.length / 7);
-                const existingMonthEnd = addDays(new Date(existingStartDate), monthsEarned * 30);
-                if (differenceInDays(existingMonthEnd, new Date()) <= 0) {
-                    updateData.current_month_start_date = today;
-                }
-            }
-
-            let result;
-            try {
-                result = await updateBusinessRecipients({
-                    businessId: business.id,
-                    updateData: updateData
-                });
-            } catch (updateErr) {
-                // השרת זיהה מיילים כפולים בהיסטוריה (3 חודשים) — נטען היסטוריה טרייה ונציג שגיאה
-                const errorData = updateErr?.response?.data || updateErr?.data;
-                if (errorData?.error === 'blocked_duplicate_emails') {
-                    try {
-                        const freshAgain = await base44.entities.Business.get(business.id);
-                        if (freshAgain && freshAgain.id === business.id) setLocalBusiness(freshAgain);
-                    } catch (_) { /* ignore */ }
-                    setError(errorData.message || 'חלק מהמיילים כבר קיבלו פרסום ב-3 החודשים האחרונים. אנא רענן ונסה שוב.');
-                    setIsLoading(false);
-                    setSendingProgress({ current: 0, total: 0, phase: '' });
-                    return;
-                }
-                throw updateErr;
-            }
-            const updatedBusiness = result.data.business;
-
-            // עדכון מיידי של ה-state המקומי כדי שחסימת מיילים תופעל מיד בשליחה הבאה
-            // (גם אם ה-prop טרם התעדכן)
-            if (updatedBusiness) {
-                setLocalBusiness(updatedBusiness);
-            }
+            // העסק כבר עודכן בשמירות המצטברות — נשתמש ב-localBusiness המעודכן
+            const updatedBusiness = localBusiness;
 
             let successMsg = `✅ נשלחו בהצלחה ${successCount} מיילים`;
             if (unsubscribedEmails.length > 0) {
@@ -824,15 +844,6 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             }
             if (bouncedEmails.length > 0) {
                 successMsg += `\n❌ ${bouncedEmails.length} נכשלו - כתובות לא תקינות`;
-            }
-            if (creditsToAdd > 0) {
-                successMsg += ` | ${creditsToAdd} זיכויים`;
-            }
-            if (recipientsForPromotion > 0) {
-                successMsg += ` | ${recipientsForPromotion} לקידום`;
-            }
-            if (recipientsToSave > 0) {
-                successMsg += ` | ${recipientsToSave} נשמרו לחודש הבא`;
             }
 
             setSuccessMessage(successMsg);
