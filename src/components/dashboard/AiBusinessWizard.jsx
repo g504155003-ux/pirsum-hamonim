@@ -5,6 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Bot, Send, User, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getAdminNotificationEmails } from '@/lib/adminRecipients';
+
+const MAX_DESC_WORDS = 10;
 
 export default function AiBusinessWizard({ onComplete, onCancel }) {
     const [messages, setMessages] = useState([
@@ -77,17 +80,54 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
     const handleCreateBusiness = async () => {
         try {
             setIsLoading(true);
-            await base44.entities.Business.create({
+
+            // 🔒 הגבלת תיאור קצר ל-10 מילים — זהה למנגנון ב-BusinessForm
+            const descWords = (businessData.description || '').trim().split(/\s+/).filter(Boolean);
+            const truncatedDescription = descWords.length > MAX_DESC_WORDS
+                ? descWords.slice(0, MAX_DESC_WORDS).join(' ')
+                : businessData.description;
+
+            const createdBusiness = await base44.entities.Business.create({
                 name: businessData.name,
-                description: businessData.description,
+                description: truncatedDescription,
                 main_category: businessData.main_category,
-                categories: [businessData.main_category], // Add main as a tag too
-                addresses: [{ city: businessData.city, address: businessData.city }], // Simplify for now
+                categories: [businessData.main_category],
+                addresses: [{ city: businessData.city, address: businessData.city }],
                 locations: [businessData.city],
                 phone_numbers: [{ number: businessData.phone, has_whatsapp: false }],
                 is_active: false,
                 current_month_start_date: null // Pending state
             });
+
+            // 📧 שליחת הודעה למנהל על עסק חדש שממתין לאישור
+            try {
+                const currentUser = await base44.auth.me().catch(() => null);
+                const ownerName = currentUser?.full_name || 'משתמש';
+                const ownerEmail = currentUser?.email || 'לא ידוע';
+
+                const notifyBody = `<div dir="rtl">
+                    <h3>עסק חדש ממתין לאישור (נוצר דרך אשף ה-AI)</h3>
+                    <p><strong>שם העסק:</strong> ${businessData.name}</p>
+                    <p><strong>קטגוריה:</strong> ${businessData.main_category || 'לא צוין'}</p>
+                    <p><strong>עיר:</strong> ${businessData.city || 'לא צוין'}</p>
+                    <p><strong>תיאור:</strong> ${truncatedDescription}</p>
+                    <p><strong>נוצר על ידי:</strong> ${ownerName} (${ownerEmail})</p>
+                    <p style="color: #d97706; font-weight: bold;">⏳ העסק ממתין לאישור המנהל.</p>
+                </div>`;
+
+                const adminEmailsList = await getAdminNotificationEmails();
+                for (const adminEmail of adminEmailsList) {
+                    await base44.integrations.Core.SendEmail({
+                        to: adminEmail,
+                        subject: `🔔 עסק חדש ממתין לאישור (AI): ${businessData.name}`,
+                        body: notifyBody,
+                        from_name: 'מערכת פרסום המונים'
+                    }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
+                }
+            } catch (notifyErr) {
+                console.error('Failed to send admin notification:', notifyErr);
+            }
+
             onComplete();
         } catch (error) {
             console.error("Create error:", error);
