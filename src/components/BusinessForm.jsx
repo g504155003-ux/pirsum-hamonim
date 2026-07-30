@@ -32,6 +32,8 @@ import StreetAutocomplete from './StreetAutocomplete';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import OpeningHoursEditor from '@/components/business/OpeningHoursEditor';
+import { normalizeOpeningHours, DEFAULT_OPENING_HOURS } from '@/lib/openingHoursUtils';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
@@ -88,7 +90,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       );
     })(),
     accept_contact_from_website: sourceData?.accept_contact_from_website ?? true,
-    referral_source: sourceData?.referral_source || ''
+    referral_source: sourceData?.referral_source || '',
+    opening_hours: sourceData?.opening_hours ? normalizeOpeningHours(sourceData.opening_hours) : { ...DEFAULT_OPENING_HOURS }
   });
   const [availableCategories, setAvailableCategories] = useState([]);
   const [superCategories, setSuperCategories] = useState([]);
@@ -528,7 +531,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       filter((p) => p && typeof p === 'object' && p.number && String(p.number).trim() !== '').
       map((p) => ({ number: String(p.number).trim(), has_whatsapp: !!p.has_whatsapp })),
       accept_contact_from_website: formData.accept_contact_from_website,
-      referral_source: formData.referral_source
+      referral_source: formData.referral_source,
+      opening_hours: formData.opening_hours
     };
   };
 
@@ -798,6 +802,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </button>
                                         <button type="button" onClick={() => {setActiveTab("contact");setTimeout(() => document.getElementById('accept_contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.accept_contact_from_website ? 'bg-green-500' : 'bg-slate-300'}`} />קבלת פניות מהאתר
+                                        </button>
+                                        <button type="button" onClick={() => {setActiveTab("contact");setTimeout(() => document.getElementById('opening_hours_section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.opening_hours ? 'bg-green-500' : 'bg-slate-300'}`} />שעות פתיחה ושירות
                                         </button>
                                     </div>
                                 </AccordionContent>
@@ -1321,6 +1328,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             </div>
                                             <Checkbox id="accept_contact" checked={formData.accept_contact_from_website} onCheckedChange={(checked) => handleChange('accept_contact_from_website', checked)} className="mt-1" />
                                         </div>
+                                    </div>
+                                    <div id="opening_hours_section" className="pt-4 border-t border-slate-100">
+                                        <div className="flex items-center gap-2 mb-1 flex-row-reverse">
+                                            <Clock className="w-4 h-4 text-teal-600" />
+                                            <Label className="text-base md:text-2xl font-bold text-slate-800">שעות פתיחה ושירות</Label>
+                                        </div>
+                                        <p className="text-sm text-gray-500 mb-3">ברירת המחדל: א'-ה' 08:00–17:00, ו' 08:00–13:00, שבת סגור. ניתן לערוך כל יום, להוסיף עד שני טווחי שעות ולסמן יום כסגור.</p>
+                                        <OpeningHoursEditor value={formData.opening_hours} onChange={(val) => handleChange('opening_hours', val)} />
                                     </div>
                                 </CardContent>
                             </Card>

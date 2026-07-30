@@ -27,6 +27,8 @@ import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
 import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
+import OpeningHoursDisplay from '@/components/business/OpeningHoursDisplay';
+import { buildOpeningHoursSchema, hasOpeningHours } from '@/lib/openingHoursUtils';
 
 const trackEvent = (businessId, eventType) => {
     base44.entities.BusinessAnalyticsEvent.create({
@@ -498,12 +500,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         const schemaType = getBusinessSchemaType(effectiveBusiness.main_category, categories);
         const supportsReviews = LOCAL_BUSINESS_TYPES.has(schemaType);
 
-        const openingHoursList = effectiveBusiness.opening_hours ? Object.entries(effectiveBusiness.opening_hours).map(([day, hours]) => {
-            const dayMap = {
-                sunday: "Su", monday: "Mo", tuesday: "Tu", wednesday: "We", thursday: "Th", friday: "Fr", saturday: "Sa"
-            };
-            return hours ? `${dayMap[day]} ${hours}` : null;
-        }).filter(Boolean) : [];
+        const openingHoursSpecs = buildOpeningHoursSchema(effectiveBusiness.opening_hours);
 
         const schemaData = {
             "@type": schemaType,
@@ -535,8 +532,8 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         if (allCities.length > 0) {
             schemaData.areaServed = allCities.map(city => ({ "@type": "City", "name": city }));
         }
-        if (openingHoursList.length > 0) {
-            schemaData.openingHours = openingHoursList;
+        if (openingHoursSpecs.length > 0) {
+            schemaData.openingHoursSpecification = openingHoursSpecs;
         }
         if (supportsReviews && approvedReviews.length > 0) {
             schemaData.review = approvedReviews.map(r => ({
@@ -911,34 +908,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                             <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
                             
                             <div className="space-y-4">
-                                {effectiveBusiness.opening_hours && Object.keys(effectiveBusiness.opening_hours).length > 0 && (
-                                    <div className="bg-slate-50 p-4 rounded-2xl mb-4 border border-slate-100">
-                                        <div className="flex items-center gap-2 mb-3 text-slate-900 font-bold">
-                                            <Clock className="w-4 h-4 text-teal-600" />
-                                            <span>שעות פעילות</span>
-                                        </div>
-                                        <div className="space-y-2 text-sm">
-                                            {[
-                                                { k: 'sunday', l: 'ראשון' },
-                                                { k: 'monday', l: 'שני' },
-                                                { k: 'tuesday', l: 'שלישי' },
-                                                { k: 'wednesday', l: 'רביעי' },
-                                                { k: 'thursday', l: 'חמישי' },
-                                                { k: 'friday', l: 'שישי' },
-                                                { k: 'saturday', l: 'שבת' },
-                                            ].map(day => {
-                                                const hours = effectiveBusiness.opening_hours[day.k];
-                                                if (!hours) return null;
-                                                return (
-                                                    <div key={day.k} className="flex justify-between items-center text-slate-600">
-                                                        <span>{day.l}</span>
-                                                        <span className="font-medium dir-ltr">{hours}</span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
                                 {phoneNumbers.map((phone, i) => (
                                     <div key={i} className="space-y-2">
                                         <div className="flex items-center gap-3">
@@ -1056,6 +1025,12 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                 <ExternalLink className="w-4 h-4" />
                                             </Button>
                                         </a>
+                                    </div>
+                                )}
+
+                                {hasOpeningHours(effectiveBusiness) && (
+                                    <div className="pt-4 border-t border-slate-100">
+                                        <OpeningHoursDisplay openingHours={effectiveBusiness.opening_hours} />
                                     </div>
                                 )}
 
