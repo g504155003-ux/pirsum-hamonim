@@ -906,6 +906,12 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                         {/* Contact Card */}
                         <div className="bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 sticky top-24">
                             <h3 className="text-lg font-bold text-slate-900 mb-6">פרטי התקשרות</h3>
+
+                            {hasOpeningHours(effectiveBusiness) && (
+                                <div className="mb-6">
+                                    <OpeningHoursDisplay openingHours={effectiveBusiness.opening_hours} />
+                                </div>
+                            )}
                             
                             <div className="space-y-4">
                                 {phoneNumbers.map((phone, i) => (
@@ -1025,12 +1031,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                 <ExternalLink className="w-4 h-4" />
                                             </Button>
                                         </a>
-                                    </div>
-                                )}
-
-                                {hasOpeningHours(effectiveBusiness) && (
-                                    <div className="pt-4 border-t border-slate-100">
-                                        <OpeningHoursDisplay openingHours={effectiveBusiness.opening_hours} />
                                     </div>
                                 )}
 
