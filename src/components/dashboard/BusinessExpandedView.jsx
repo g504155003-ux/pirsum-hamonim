@@ -155,21 +155,10 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowPromoModal(true)}
-          className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
-          
-                    <Flame className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
-                        <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
-                    </div>
-                </Button>
-
-                <Button
           onClick={() => setShowMessages(true)}
           variant="outline"
           className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-          
+
                     <Mail className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">הודעות מלקוחות</div>
@@ -181,11 +170,22 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
           onClick={() => setShowRecommendations(true)}
           variant="outline"
           className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-          
+
                     <Star className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">המלצות העסק</div>
                         <div className="text-xs text-slate-400 font-normal">אשר או דחה המלצות</div>
+                    </div>
+                </Button>
+
+                <Button
+          onClick={() => setShowPromoModal(true)}
+          className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
+
+                    <Flame className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
+                        <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
                     </div>
                 </Button>
             </div>
