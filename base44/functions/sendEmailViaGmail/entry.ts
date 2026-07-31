@@ -31,10 +31,25 @@ Deno.serve(async (req) => {
         msg.setSender({ name: from_name || 'פרסום המונים', addr: senderEmail });
         msg.setRecipient(to);
         msg.setSubject(subject);
-        msg.setHeader('Reply-To', reply_to || senderEmail);
+        // NOTE: mimetext v3 blocks setHeader('Reply-To', ...) — inject it manually below.
         msg.addMessage({ contentType: 'text/html', data: html });
 
-        const rawMessage = btoa(msg.asRaw())
+        let raw = msg.asRaw();
+        // Body may contain UTF-8 Hebrew; mimetext declares 7bit, switch to 8bit so Gmail treats it as UTF-8.
+        raw = raw.replace('Content-Transfer-Encoding: 7bit', 'Content-Transfer-Encoding: 8bit');
+        // Inject Reply-To header before the header/body separator (mimetext reserves Reply-To).
+        const replyToAddr = reply_to || senderEmail;
+        if (replyToAddr) {
+            raw = raw.replace(/(\r?\n\r?\n)/, `\nReply-To: <${replyToAddr}>$1`);
+        }
+        // base64url-encode the UTF-8 bytes (btoa alone fails on non-Latin1 Hebrew bytes).
+        const bytes = new TextEncoder().encode(raw);
+        let binStr = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            binStr += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        }
+        const rawMessage = btoa(binStr)
             .replace(/\+/g, '-')
             .replace(/\//g, '_')
             .replace(/=+$/, '');
