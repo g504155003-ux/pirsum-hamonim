@@ -633,8 +633,8 @@ function FaqBlockView({ block, isEditing, onUpdate }) {
             return (
               <div key={idx} className="bg-white rounded-2xl border border-slate-200 overflow-hidden relative group" style={{ color: s.text_color }}>
                 {isEditing && (
-                  <button onClick={(e) => { e.stopPropagation(); removeItem(idx); }} className="absolute -top-2 -left-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10" title="מחק שאלה">
-                    <Trash2 className="w-3 h-3" />
+                  <button onClick={(e) => { e.stopPropagation(); removeItem(idx); }} className="absolute -top-3 -left-3 bg-red-500 text-white p-1.5 rounded-full shadow-lg hover:bg-red-600 transition-colors z-30" title="מחק שאלה">
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <div
