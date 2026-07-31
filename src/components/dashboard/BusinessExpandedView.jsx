@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate } from 'lucide-react';
+import { Send, Edit, Activity, Trash2, CreditCard, BarChart2, Flame, LayoutTemplate, Mail, Star } from 'lucide-react';
+import BusinessMessagesModal from './BusinessMessagesModal';
+import BusinessRecommendationsModal from './BusinessRecommendationsModal';
 import BusinessInsightsModal from '@/components/analytics/BusinessInsightsModal';
 import PromoImageModal from './PromoImageModal';
 import SendMethodDialog from './SendMethodDialog';
@@ -34,6 +36,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const [showPromoModal, setShowPromoModal] = useState(false);
   const [showLandingManager, setShowLandingManager] = useState(false);
   const [showSendMethod, setShowSendMethod] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
+  const [showRecommendations, setShowRecommendations] = useState(false);
 
   const { data: currentUser } = useQuery({
     queryKey: ['currentUser'],
@@ -160,6 +164,30 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
                     </div>
                 </Button>
+
+                <Button
+          onClick={() => setShowMessages(true)}
+          variant="outline"
+          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          
+                    <Mail className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">הודעות מלקוחות</div>
+                        <div className="text-xs text-slate-400 font-normal">פניות שהתקבלו דרך האתר</div>
+                    </div>
+                </Button>
+
+                <Button
+          onClick={() => setShowRecommendations(true)}
+          variant="outline"
+          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          
+                    <Star className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">המלצות העסק</div>
+                        <div className="text-xs text-slate-400 font-normal">אשר או דחה המלצות</div>
+                    </div>
+                </Button>
             </div>
 
             <SendMethodDialog
@@ -167,6 +195,16 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
         onOpenChange={setShowSendMethod}
         business={business}
         onChooseEmail={() => onPromote(business)} />
+
+            <BusinessMessagesModal
+        open={showMessages}
+        onClose={() => setShowMessages(false)}
+        business={business} />
+
+            <BusinessRecommendationsModal
+        open={showRecommendations}
+        onClose={() => setShowRecommendations(false)}
+        business={business} />
       
 
             <PromoImageModal
