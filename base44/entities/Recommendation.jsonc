@@ -97,17 +97,10 @@
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}}",
-          "disallowed_fields": [
-            "admin_approved",
-            "business_owner_approved"
-          ]
+          "created_by_id": "{{user.id}}"
         },
         {
-          "data.business_owner_email": "{{user.email}}",
-          "disallowed_fields": [
-            "admin_approved"
-          ]
+          "data.business_owner_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -120,6 +113,9 @@
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.business_owner_email": "{{user.email}}"
         },
         {
           "user_condition": {
