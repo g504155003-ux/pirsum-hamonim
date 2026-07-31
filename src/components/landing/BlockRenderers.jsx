@@ -5,7 +5,7 @@ import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, STYLE_PRESETS } from '@/lib/landing
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
-import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 
 const getPresetClasses = (style) => {
@@ -609,6 +609,68 @@ function CountdownBlockView({ block, isEditing, onUpdate }) {
   );
 }
 
+function FaqBlockView({ block, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const [openIdx, setOpenIdx] = useState(null);
+  const isAlwaysOpen = p.expand_mode === 'always_open';
+
+  const items = p.items || [];
+  const updateItem = (idx, updates) => onUpdate({ items: items.map((it, i) => i === idx ? { ...it, ...updates } : it) });
+  const addItem = () => onUpdate({ items: [...items, { question: 'שאלה חדשה', answer: 'תשובה' }] });
+  const removeItem = (idx) => onUpdate({ items: items.filter((_, i) => i !== idx) });
+  const toggle = (idx) => {
+    if (isEditing) return;
+    setOpenIdx(openIdx === idx ? null : idx);
+  };
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+      <div className="max-w-3xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
+        <div className="space-y-3">
+          {items.map((item, idx) => {
+            const isOpen = isAlwaysOpen || openIdx === idx || (isEditing && openIdx === idx);
+            return (
+              <div key={idx} className="bg-white rounded-2xl border border-slate-200 overflow-hidden relative group" style={{ color: s.text_color }}>
+                {isEditing && (
+                  <button onClick={(e) => { e.stopPropagation(); removeItem(idx); }} className="absolute -top-2 -left-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10" title="מחק שאלה">
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+                <div
+                  className="flex items-start justify-between gap-3 px-5 py-4 cursor-pointer"
+                  onClick={() => !isAlwaysOpen && toggle(idx)}
+                >
+                  <EditableText value={item.question} isEditing={isEditing} onChange={(v) => updateItem(idx, { question: v })} as="h3" className="font-bold flex-1" style={{ fontSize: fs(s, 1.15), color: s.text_color }} placeholder="שאלה" />
+                  {!isAlwaysOpen && !isEditing && (
+                    <div className="flex-shrink-0 mt-0.5 transition-transform duration-300" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+                      <ChevronDown className="w-5 h-5 opacity-60" style={{ color: s.text_color }} />
+                    </div>
+                  )}
+                  {!isAlwaysOpen && isEditing && (
+                    <div className="flex-shrink-0 mt-0.5 text-2xl font-light opacity-50" style={{ color: s.text_color }}>+</div>
+                  )}
+                </div>
+                {(isAlwaysOpen || isOpen) && (
+                  <div className="px-5 pb-4 -mt-1">
+                    <EditableText value={item.answer} isEditing={isEditing} onChange={(v) => updateItem(idx, { answer: v })} as="p" className="opacity-80 leading-relaxed" style={{ fontSize: fs(s, 1), color: s.text_color }} placeholder="תשובה" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {isEditing && (
+            <button onClick={addItem} className="w-full border-2 border-dashed border-slate-300 rounded-2xl flex items-center justify-center py-4 hover:bg-slate-50 transition-colors text-slate-500">
+              <Plus className="w-5 h-5 ml-2" />
+              <span className="text-sm font-medium">הוסף שאלה</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SpacerBlockView({ block }) {
   const { style: s } = block;
   return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }} />;
@@ -626,6 +688,7 @@ const BLOCK_VIEWS = {
   recommendations: RecommendationsBlockView,
   icon: IconBlockView,
   countdown: CountdownBlockView,
+  faq: FaqBlockView,
   spacer: SpacerBlockView,
 };
 

@@ -185,6 +185,16 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
             <SelectRow label="מספר המלצות" value={String(p.max_display)} options={[['3','3'],['6','6'],['9','9'],['12','12']]} onChange={(v) => onUpdateProps({ max_display: parseInt(v) })} />
           </Section>
         )}
+        {type === 'faq' && (
+          <Section title="תצוגת שאלות ותשובות">
+            <SelectRow label="מצב פתיחה" value={p.expand_mode || 'accordion'} options={[['accordion','פתיחה בלחיצה (+)'],['always_open','תמיד פתוח']]} onChange={(v) => onUpdateProps({ expand_mode: v })} />
+            <p className="text-xs text-slate-400 leading-relaxed pt-1">
+              במצב "פתיחה בלחיצה" כל שאלה מקופלת ונפתחת בלחיצה על ה-+. במצב "תמיד פתוח" כל התשובות מוצגות תמיד.
+              <br />
+              השאלות והתשובות עצמן נערכות ישירות בתצוגה המקדימה - לחצו על הטקסט כדי לערוך.
+            </p>
+          </Section>
+        )}
         {showIconPicker && type === 'icon' && (
           <IconPickerModal
             currentMode={currentMode}

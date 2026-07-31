@@ -327,6 +327,29 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: 'faq',
+    label: 'שאלות ותשובות',
+    icon: 'HelpCircle',
+    defaultProps: {
+      title: 'שאלות נפוצות',
+      expand_mode: 'accordion',
+      items: [
+        { question: 'מה השעות שלכם?', answer: 'אנחנו עובדים בימים א-ה 09:00-18:00.' },
+        { question: 'האם ניתן לשלם באשראי?', answer: 'כן, אנו מקבלים כל כרטיסי האשראי.' },
+      ],
+    },
+    defaultStyle: {
+      bg_color: '#f8fafc',
+      text_color: '#1e293b',
+      padding: 'large',
+      align: 'center',
+      height: 'auto',
+      animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
+    },
+  },
+  {
     type: 'spacer',
     label: 'מפריד',
     icon: 'Minus',
