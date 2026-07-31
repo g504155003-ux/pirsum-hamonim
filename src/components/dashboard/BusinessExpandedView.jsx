@@ -66,6 +66,29 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
     refetchOnWindowFocus: true
   });
 
+  const { data: messagesList = [] } = useQuery({
+    queryKey: ['businessMessages', businessId],
+    queryFn: async () => {
+      const all = await base44.entities.ContactMessage.list('-sent_date');
+      return (all || []).filter(m => m.business_id === businessId);
+    },
+    staleTime: 0,
+    refetchOnWindowFocus: true
+  });
+  const messagesCount = messagesList.length;
+
+  const { data: recsList = [] } = useQuery({
+    queryKey: ['businessRecommendations', businessId],
+    queryFn: async () => {
+      const all = await base44.entities.Recommendation.list('-created_date');
+      return (all || []).filter(r => r.business_id === businessId);
+    },
+    staleTime: 0,
+    refetchOnWindowFocus: true
+  });
+  const recsCount = recsList.length;
+  const pendingRecsCount = recsList.filter(r => !r.business_owner_approved && !r.admin_approved).length;
+
   const handleDeactivateBusiness = async () => {
     try {
       await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
@@ -161,7 +184,12 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                     <Mail className="w-5 h-5" />
                     <div className="text-right">
-                        <div className="font-bold">הודעות מלקוחות</div>
+                        <div className="font-bold flex items-center gap-2">
+                            הודעות מלקוחות
+                            {messagesCount > 0 && (
+                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-teal-600 text-white">{messagesCount}</span>
+                            )}
+                        </div>
                         <div className="text-xs text-slate-400 font-normal">פניות שהתקבלו דרך האתר</div>
                     </div>
                 </Button>
@@ -173,7 +201,15 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                     <Star className="w-5 h-5" />
                     <div className="text-right">
-                        <div className="font-bold">המלצות העסק</div>
+                        <div className="font-bold flex items-center gap-2">
+                            המלצות העסק
+                            {recsCount > 0 && (
+                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-teal-600 text-white">{recsCount}</span>
+                            )}
+                            {pendingRecsCount > 0 && (
+                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-orange-500 text-white">{pendingRecsCount} ממתינות</span>
+                            )}
+                        </div>
                         <div className="text-xs text-slate-400 font-normal">אשר או דחה המלצות</div>
                     </div>
                 </Button>
