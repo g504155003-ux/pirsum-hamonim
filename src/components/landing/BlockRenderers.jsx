@@ -651,7 +651,7 @@ function FaqBlockView({ block, isEditing, onUpdate }) {
                     <div className="flex-shrink-0 mt-0.5 text-2xl font-light opacity-50" style={{ color: s.text_color }}>+</div>
                   )}
                 </div>
-                {(isAlwaysOpen || isOpen) && (
+                {(isAlwaysOpen || isOpen || isEditing) && (
                   <div className="px-5 pb-4 -mt-1">
                     <EditableText value={item.answer} isEditing={isEditing} onChange={(v) => updateItem(idx, { answer: v })} as="p" className="opacity-80 leading-relaxed" style={{ fontSize: fs(s, 1), color: s.text_color }} placeholder="תשובה" />
                   </div>
