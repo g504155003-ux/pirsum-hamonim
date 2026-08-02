@@ -92,12 +92,12 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const recsCount = recsList.length;
   const pendingRecsCount = recsList.filter(r => !r.business_owner_approved && !r.admin_approved).length;
 
-  // דפי נחיתה פעילים של העסק — לבחירת יעד הקישור המצורף למייל/WhatsApp
+  // דפי נחיתה של העסק — לבחירת יעד הקישור המצורף למייל/WhatsApp
   const { data: landingPages = [] } = useQuery({
     queryKey: ['businessLandingPages', businessId],
     queryFn: async () => {
       const res = await base44.entities.LandingPage.filter({ business_id: businessId });
-      return (res || []).filter(p => p.is_active);
+      return res || [];
     },
     enabled: !!businessId,
     staleTime: 30000
@@ -132,7 +132,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   // האם להציג את חלון בחירת יעד הקישור — רק אם יש לפחות דף נחיתה אחד,
   // ולא מדובר בדף נחיתה יחיד שכבר מוגדר כדף העסק (פעיל יחיד)
-  const shouldShowLinkPicker = landingPages.length > 0 && !(landingPages.length === 1 && landingPages[0].is_active);
+  const hasLandingChoice = landingPages.length > 0 && !(landingPages.length === 1 && landingPages[0].is_active);
+  const shouldShowLinkPicker = hasLandingChoice;
 
   const handleSendClick = () => {
     if (shouldShowLinkPicker) {

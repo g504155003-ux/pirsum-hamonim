@@ -18,7 +18,7 @@ export default function LinkTargetPickerDialog({ open, onClose, business, onSele
         queryKey: ['businessLandingPages', business?.id],
         queryFn: async () => {
             const res = await base44.entities.LandingPage.filter({ business_id: business.id });
-            return (res || []).filter(p => p.is_active);
+            return res || [];
         },
         enabled: !!business?.id && open,
         staleTime: 30000
@@ -85,7 +85,12 @@ export default function LinkTargetPickerDialog({ open, onClose, business, onSele
                                     <LayoutTemplate className="w-6 h-6 text-violet-700" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="font-bold text-slate-900 text-lg truncate">{page.name || 'דף נחיתה'}</div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-slate-900 text-lg truncate">{page.name || 'דף נחיתה'}</span>
+                                        {page.is_active && (
+                                            <span className="bg-teal-100 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0">פעיל</span>
+                                        )}
+                                    </div>
                                     <div className="text-sm text-slate-500">דף נחיתה מותאם אישית</div>
                                 </div>
                                 {selected?.type === 'landing' && selected?.id === page.id && (
