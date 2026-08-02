@@ -109,6 +109,7 @@ export default function Dashboard() {
     const [showAiWizard, setShowAiWizard] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
+    const [promotionLinkTarget, setPromotionLinkTarget] = useState(null);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
 
     const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
@@ -531,7 +532,10 @@ export default function Dashboard() {
                                                      businessId={business.id}
                                                      initialData={business}
                                                      onEdit={setEditingBusiness}
-                                                     onPromote={setPromotingBusiness}
+                                                     onPromote={(biz, linkTarget) => {
+                                                         setPromotionLinkTarget(linkTarget);
+                                                         setPromotingBusiness(biz);
+                                                     }}
                                                      freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                                  />
                                              )}
@@ -563,7 +567,12 @@ export default function Dashboard() {
                     </DialogContent>
                 </Dialog>
                 
-                <Dialog open={!!promotingBusiness} onOpenChange={(open) => !open && setPromotingBusiness(null)}>
+                <Dialog open={!!promotingBusiness} onOpenChange={(open) => {
+                    if (!open) {
+                        setPromotingBusiness(null);
+                        setPromotionLinkTarget(null);
+                    }
+                }}>
                     <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto text-right" dir="rtl">
                         <DialogHeader>
                             <DialogTitle>שליחת פרסום: {promotingBusiness?.name}</DialogTitle>
@@ -573,7 +582,8 @@ export default function Dashboard() {
                                 <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
                                     <PromotionSender 
                                         user={user} 
-                                        business={promotingBusiness} 
+                                        business={promotingBusiness}
+                                        linkUrlOverride={promotionLinkTarget?.type === 'landing' ? `${window.location.origin}/פרטי/${promotionLinkTarget.id}` : null}
                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג

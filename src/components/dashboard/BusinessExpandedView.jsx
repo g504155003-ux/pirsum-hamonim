@@ -15,6 +15,7 @@ import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
+import LinkTargetPickerDialog from '@/components/dashboard/LinkTargetPickerDialog';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
   AlertDialog,
@@ -36,6 +37,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const [showPromoModal, setShowPromoModal] = useState(false);
   const [showLandingManager, setShowLandingManager] = useState(false);
   const [showSendMethod, setShowSendMethod] = useState(false);
+  const [showLinkPicker, setShowLinkPicker] = useState(false);
+  const [linkTarget, setLinkTarget] = useState(null);
   const [showMessages, setShowMessages] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
 
@@ -89,6 +92,17 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const recsCount = recsList.length;
   const pendingRecsCount = recsList.filter(r => !r.business_owner_approved && !r.admin_approved).length;
 
+  // דפי נחיתה פעילים של העסק — לבחירת יעד הקישור המצורף למייל/WhatsApp
+  const { data: landingPages = [] } = useQuery({
+    queryKey: ['businessLandingPages', businessId],
+    queryFn: async () => {
+      const res = await base44.entities.LandingPage.filter({ business_id: businessId });
+      return (res || []).filter(p => p.is_active);
+    },
+    enabled: !!businessId,
+    staleTime: 30000
+  });
+
   const handleDeactivateBusiness = async () => {
     try {
       await base44.entities.Business.update(businessId, { is_active: false, current_month_start_date: null });
@@ -116,6 +130,25 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   if (!business) return null;
 
+  // האם להציג את חלון בחירת יעד הקישור — רק אם יש לפחות דף נחיתה אחד,
+  // ולא מדובר בדף נחיתה יחיד שכבר מוגדר כדף העסק (פעיל יחיד)
+  const shouldShowLinkPicker = landingPages.length > 0 && !(landingPages.length === 1 && landingPages[0].is_active);
+
+  const handleSendClick = () => {
+    if (shouldShowLinkPicker) {
+      setShowLinkPicker(true);
+    } else {
+      setLinkTarget(null);
+      setShowSendMethod(true);
+    }
+  };
+
+  const handleLinkTargetSelected = (target) => {
+    setLinkTarget(target);
+    setShowLinkPicker(false);
+    setShowSendMethod(true);
+  };
+
   return (
     <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
@@ -131,7 +164,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
-          onClick={() => setShowSendMethod(true)}
+          onClick={handleSendClick}
           className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
           
                     <Send className="w-5 h-5" />
@@ -226,7 +259,14 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
         open={showSendMethod}
         onOpenChange={setShowSendMethod}
         business={business}
-        onChooseEmail={() => onPromote(business)} />
+        linkTarget={linkTarget}
+        onChooseEmail={() => onPromote(business, linkTarget)} />
+
+            <LinkTargetPickerDialog
+        open={showLinkPicker}
+        onClose={(open) => setShowLinkPicker(open)}
+        business={business}
+        onSelect={handleLinkTargetSelected} />
 
             <BusinessMessagesModal
         open={showMessages}

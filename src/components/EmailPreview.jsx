@@ -80,7 +80,7 @@ const COLOR_THEMES = [
     }
 ];
 
-export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion' }) {
+export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion', linkUrlOverride = null }) {
     const [showColorPicker, setShowColorPicker] = useState(false);
     const [selectedTheme, setSelectedTheme] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
@@ -94,7 +94,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
 
     if (!business || !user) return null;
 
-    const businessUrl = `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
+    const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
     const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
     const currentTheme = COLOR_THEMES[selectedTheme];

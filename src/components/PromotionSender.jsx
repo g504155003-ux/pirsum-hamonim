@@ -43,7 +43,7 @@ const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 const SAVE_BATCH_SIZE = 10; // שמירה מצטברת כל 10 מיילים — מונעת אובדן נתונים אם התהליך מופסק
 
-export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false }) {
+export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false, linkUrlOverride = null }) {
     // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
     const [localBusiness, setLocalBusiness] = useState(businessProp);
     const business = localBusiness || businessProp;
@@ -678,7 +678,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         setSendingProgress({ current: 0, total: validEmails.length, phase: 'שולח ומאמת מיילים...' });
 
         try {
-            const businessUrl = `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
+            const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
             const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
             const emailResults = {};
@@ -1452,6 +1452,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     user={user}
                     business={business}
                     emailType={emailType}
+                    linkUrlOverride={linkUrlOverride}
                 />
 
                 <EmailExplainDialog
