@@ -333,20 +333,6 @@ export default function Dashboard() {
                     <PendingRecommendations userEmail={user.email} />
                 )}
 
-                {/* === LIHID-ONLY GMAIL TEST SECTION (revert: remove this block) === */}
-                {user?.email === 'lihid@base44.com' && !showNewBusinessWizard && !showAiWizard && (
-                    <div className="bg-purple-50 border-2 border-purple-300 rounded-2xl p-5">
-                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                            <div>
-                                <h3 className="font-bold text-purple-900">🧪 בדיקת Gmail (lihid only)</h3>
-                                <p className="text-sm text-purple-700 mt-1">חבר את חשבון ה-Gmail שלך כדי לבדוק את נתיב השליחה דרך Gmail. שליחות פרסום מהעסקים שלך יעברו אוטומטית דרך Gmail.</p>
-                            </div>
-                            <GmailConnectButton />
-                        </div>
-                    </div>
-                )}
-                {/* === END LIHID-ONLY GMAIL TEST SECTION === */}
-
                 {businesses.length === 0 && !draftBusiness && !showNewBusinessWizard && !showAiWizard && (
                     <div className="bg-slate-50 rounded-3xl p-8 md:p-12 text-center border-2 border-dashed border-slate-200 flex flex-col items-center justify-center space-y-6">
                         <div className="bg-white p-4 rounded-full shadow-sm">
@@ -599,7 +585,6 @@ export default function Dashboard() {
                                         business={promotingBusiness}
                                         linkUrlOverride={promotionLinkTarget?.type === 'landing' ? `${window.location.origin}/פרטי/${promotionLinkTarget.id}` : null}
                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
-                                        forceUseGmail={user?.email === 'lihid@base44.com'}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג
                                             if (savedBusiness?.id) {
