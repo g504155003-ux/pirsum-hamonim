@@ -334,7 +334,7 @@ export default function Dashboard() {
                 )}
 
                 {/* === LIHID-ONLY GMAIL TEST SECTION (revert: remove this block) === */}
-                {user?.email === 'lihid@base44' && !showNewBusinessWizard && !showAiWizard && (
+                {user?.email === 'lihid@base44.com' && !showNewBusinessWizard && !showAiWizard && (
                     <div className="bg-purple-50 border-2 border-purple-300 rounded-2xl p-5">
                         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div>
@@ -599,7 +599,7 @@ export default function Dashboard() {
                                         business={promotingBusiness}
                                         linkUrlOverride={promotionLinkTarget?.type === 'landing' ? `${window.location.origin}/פרטי/${promotionLinkTarget.id}` : null}
                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
-                                        forceUseGmail={user?.email === 'lihid@base44'}
+                                        forceUseGmail={user?.email === 'lihid@base44.com'}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג
                                             if (savedBusiness?.id) {
