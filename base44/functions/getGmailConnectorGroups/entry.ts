@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
-import { GROUP_SIZE, GMAIL_CONNECTORS } from '../../shared/gmailConnectorGroups.ts';
+import { GROUP_SIZE, GMAIL_CONNECTORS, getAllConnectors } from '../../shared/gmailConnectorGroups.ts';
 
 export default async function (req) {
     try {
@@ -64,7 +64,7 @@ export default async function (req) {
                 connector_id: connectorByGroup[g.group_index] || GMAIL_CONNECTORS[g.group_index]?.id || '',
             }));
 
-        return Response.json({ groups, group_size: GROUP_SIZE, connectors: GMAIL_CONNECTORS });
+        return Response.json({ groups, group_size: GROUP_SIZE, connectors: await getAllConnectors(base44) });
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
     }

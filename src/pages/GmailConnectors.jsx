@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getGmailConnectorGroups } from '@/functions/getGmailConnectorGroups';
 import { setGmailConnectorGroup } from '@/functions/setGmailConnectorGroup';
 import GmailConnectorGroupCard from '@/components/admin/GmailConnectorGroupCard';
+import AddGmailConnectorForm from '@/components/admin/AddGmailConnectorForm';
 import { Loader2, Mail } from 'lucide-react';
 import { GMAIL_CONNECTORS, GROUP_SIZE } from '@/lib/gmailConnectors';
 
@@ -44,6 +45,8 @@ export default function GmailConnectors() {
                     ולהוסיף את כתובות המייל של הקבוצה כ-Test Users ב-Google Cloud Console של אותו Client.
                 </p>
             </div>
+
+            <AddGmailConnectorForm onAdded={(list) => list.length && setConnectors(list)} />
 
             {loading ? (
                 <div className="flex items-center justify-center py-20 text-slate-400 gap-2">
