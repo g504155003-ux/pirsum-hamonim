@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
-
-const CONNECTOR_ID = '69dba29beaf889e2fca44c19';
+import { resolveConnectorIdForUser } from '../../shared/gmailConnectorGroups.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -23,7 +22,8 @@ Deno.serve(async (req) => {
         }
 
         // Get the business owner's own Gmail connection
-        const { accessToken, connectionConfig } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
+        const connectorId = await resolveConnectorIdForUser(base44, user.email);
+        const { accessToken, connectionConfig } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(connectorId);
 
         const senderEmail = connectionConfig?.email || user.email;
 

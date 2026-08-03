@@ -22,6 +22,7 @@ import WhatsAppTrack from './pages/WhatsAppTrack';
 import AdminAnalytics from './pages/AdminAnalytics';
 import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
+import GmailConnectors from './pages/GmailConnectors';
 import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
@@ -94,6 +95,7 @@ const AuthenticatedApp = () => {
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
+      <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
 <Route path="/LandingPageEditor/:businessId/:landingPageId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />

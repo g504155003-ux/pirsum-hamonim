@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
+import { getMyGmailConnector } from '@/functions/getMyGmailConnector';
 import { Button } from '@/components/ui/button';
 import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle } from 'lucide-react';
 
-const CONNECTOR_ID = '69dba29beaf889e2fca44c19';
+import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
 
 export default function GmailConnectButton({ showInfoText = true }) {
+    const [connectorId, setConnectorId] = useState(DEFAULT_CONNECTOR_ID);
     const [connected, setConnected] = useState(false);
     const [connectedEmail, setConnectedEmail] = useState('');
     const [loading, setLoading] = useState(true);
@@ -26,6 +28,9 @@ export default function GmailConnectButton({ showInfoText = true }) {
     };
 
     useEffect(() => {
+        getMyGmailConnector({})
+            .then((res) => { if (res?.data?.connector_id) setConnectorId(res.data.connector_id); })
+            .catch(() => {});
         checkConnection();
     }, []);
 
@@ -33,7 +38,7 @@ export default function GmailConnectButton({ showInfoText = true }) {
         setShowConfirm(false);
         setConnecting(true);
         try {
-            const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
+            const url = await base44.connectors.connectAppUser(connectorId);
             const popup = window.open(url, '_blank', 'width=600,height=700,scrollbars=yes');
             const timer = setInterval(() => {
                 if (!popup || popup.closed) {
@@ -49,7 +54,7 @@ export default function GmailConnectButton({ showInfoText = true }) {
     };
 
     const handleDisconnect = async () => {
-        await base44.connectors.disconnectAppUser(CONNECTOR_ID);
+        await base44.connectors.disconnectAppUser(connectorId);
         setConnected(false);
         setConnectedEmail('');
     };
