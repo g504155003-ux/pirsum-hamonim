@@ -38,6 +38,7 @@ import {
 import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { getPublishingEndDate, getPublishingDaysRemaining } from '@/lib/promotionUtils';
+import { renderLandingPageEmailHtml } from '@/lib/landingEmailHtml';
 
 const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
@@ -45,7 +46,7 @@ const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 const SAVE_BATCH_SIZE = 10; // שמירה מצטברת כל 10 מיילים — מונעת אובדן נתונים אם התהליך מופסק
 
-export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false, linkUrlOverride = null }) {
+export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false, linkUrlOverride = null, landingPageIdForEmail = null }) {
     // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
     const [localBusiness, setLocalBusiness] = useState(businessProp);
     const business = localBusiness || businessProp;
@@ -101,6 +102,21 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const [useGmail, setUseGmail] = useState(false);
     const [gmailNotConnected, setGmailNotConnected] = useState(false);
     const [showExplainDialog, setShowExplainDialog] = useState(false);
+    // תוכן דף הנחיתה — נטען כאשר בעל העסק בחר "שליחת הדף נחיתה במייל"
+    const [landingEmailHtml, setLandingEmailHtml] = useState('');
+
+    useEffect(() => {
+        if (!landingPageIdForEmail) { setLandingEmailHtml(''); return; }
+        let cancelled = false;
+        base44.entities.LandingPage.filter({ id: landingPageIdForEmail })
+            .then(([page]) => {
+                if (cancelled || !page?.config) return;
+                const url = linkUrlOverride || `${window.location.origin}/פרטי/${landingPageIdForEmail}`;
+                setLandingEmailHtml(renderLandingPageEmailHtml(page.config, url));
+            })
+            .catch(err => console.error('Failed to load landing page for email:', err));
+        return () => { cancelled = true; };
+    }, [landingPageIdForEmail, linkUrlOverride]);
 
     useEffect(() => {
         base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' })
@@ -718,7 +734,13 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                 try {
                     let emailSubject, emailBody;
                     
-                    if (emailType === 'recommendation') {
+                    if (landingEmailHtml) {
+                        // שליחת דף הנחיתה עצמו במייל — כל התוכן מקושר לדף המלא
+                        emailSubject = emailType === 'recommendation'
+                            ? `${business.name} - נשמח להמלצה שלך!`
+                            : `${business.name} - המלצה על עסק מעולה`;
+                        emailBody = landingEmailHtml;
+                    } else if (emailType === 'recommendation') {
                         // מייל בקשת המלצה
                         emailSubject = `${business.name} - נשמח להמלצה שלך!`;
                         emailBody = `

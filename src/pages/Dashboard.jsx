@@ -584,6 +584,7 @@ export default function Dashboard() {
                                         user={user} 
                                         business={promotingBusiness}
                                         linkUrlOverride={promotionLinkTarget?.type === 'landing' ? `${window.location.origin}/פרטי/${promotionLinkTarget.id}` : null}
+                                        landingPageIdForEmail={promotionLinkTarget?.emailFormat === 'landing' ? promotionLinkTarget.id : null}
                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג

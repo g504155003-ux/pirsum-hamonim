@@ -16,6 +16,7 @@ import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
 import LinkTargetPickerDialog from '@/components/dashboard/LinkTargetPickerDialog';
+import EmailFormatDialog from '@/components/dashboard/EmailFormatDialog';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import {
   AlertDialog,
@@ -38,6 +39,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const [showLandingManager, setShowLandingManager] = useState(false);
   const [showSendMethod, setShowSendMethod] = useState(false);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
+  const [showEmailFormat, setShowEmailFormat] = useState(false);
   const [linkTarget, setLinkTarget] = useState(null);
   const [showMessages, setShowMessages] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
@@ -142,6 +144,20 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
       setLinkTarget(null);
       setShowSendMethod(true);
     }
+  };
+
+  // כשהיעד הוא דף נחיתה — נשאל קודם איך לשלוח את המייל (קישור או הדף עצמו במייל)
+  const handleChooseEmail = () => {
+    if (linkTarget?.type === 'landing') {
+      setShowEmailFormat(true);
+    } else {
+      onPromote(business, linkTarget);
+    }
+  };
+
+  const handleEmailFormatSelected = (emailFormat) => {
+    setShowEmailFormat(false);
+    onPromote(business, { ...linkTarget, emailFormat });
   };
 
   const handleLinkTargetSelected = (target) => {
@@ -261,7 +277,12 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
         onOpenChange={setShowSendMethod}
         business={business}
         linkTarget={linkTarget}
-        onChooseEmail={() => onPromote(business, linkTarget)} />
+        onChooseEmail={handleChooseEmail} />
+
+            <EmailFormatDialog
+        open={showEmailFormat}
+        onOpenChange={setShowEmailFormat}
+        onSelect={handleEmailFormatSelected} />
 
             <LinkTargetPickerDialog
         open={showLinkPicker}
