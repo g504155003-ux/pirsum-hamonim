@@ -37,8 +37,8 @@ export default function LinkTargetPickerDialog({ open, onClose, business, onSele
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-w-md text-right" dir="rtl">
-                <DialogHeader>
+            <DialogContent className="max-w-md text-right max-h-[90vh] flex flex-col p-4 sm:p-6" dir="rtl">
+                <DialogHeader className="flex-shrink-0">
                     <DialogTitle className="text-center text-xl">לאיזה עמוד יפנה הקישור?</DialogTitle>
                     <DialogDescription className="text-center">
                         בחר את העמוד שאליו יגיעו הנמענים בלחיצה על הקישור המצורף
@@ -50,7 +50,7 @@ export default function LinkTargetPickerDialog({ open, onClose, business, onSele
                         <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
                     </div>
                 ) : (
-                    <div className="space-y-3 mt-4">
+                    <div className="space-y-3 mt-4 flex-1 overflow-y-auto min-h-0 -mx-1 px-1">
                         <button
                             onClick={() => setSelected({ type: 'business' })}
                             className={`w-full p-4 rounded-2xl border-2 transition-all flex items-center gap-4 text-right ${
@@ -101,7 +101,7 @@ export default function LinkTargetPickerDialog({ open, onClose, business, onSele
                     </div>
                 )}
 
-                <div className="flex gap-3 mt-6">
+                <div className="flex gap-3 mt-4 flex-shrink-0">
                     <Button
                         variant="outline"
                         onClick={() => handleClose(false)}
