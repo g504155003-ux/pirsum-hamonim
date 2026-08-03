@@ -7,6 +7,7 @@ import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
 import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
+import AddRecommendationBlockView from './AddRecommendationBlockView';
 
 const getPresetClasses = (style) => {
   if (!style.stylePreset || style.stylePreset === 'default') return '';
@@ -686,6 +687,7 @@ const BLOCK_VIEWS = {
   contact: ContactBlockView,
   contact_form: ContactFormBlockView,
   recommendations: RecommendationsBlockView,
+  add_recommendation: (props) => <AddRecommendationBlockView {...props} containerClass={getContainerClass(props.block.style)} ff={ff} fs={fs} />,
   icon: IconBlockView,
   countdown: CountdownBlockView,
   faq: FaqBlockView,

@@ -284,6 +284,28 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: 'add_recommendation',
+    label: 'בקשת המלצה',
+    icon: 'MessageSquarePlus',
+    defaultProps: {
+      title: 'מרוצים מהשירות?',
+      subtitle: 'נשמח אם תשתפו אחרים בחוויה שלכם — ההמלצה שלכם עוזרת לנו מאוד',
+      button_text: 'הוסף המלצה',
+    },
+    defaultStyle: {
+      bg_color: '#ffffff',
+      text_color: '#1e293b',
+      button_color: '#0d9488',
+      button_text_color: '#ffffff',
+      padding: 'large',
+      align: 'center',
+      height: 'auto',
+      animation: 'none',
+      font_family: "'Assistant', sans-serif",
+      font_size: '16px',
+    },
+  },
+  {
     type: 'icon',
     label: 'אייקון / אמוג\'י / תמונה',
     icon: 'Smile',

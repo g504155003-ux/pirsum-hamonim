@@ -11,9 +11,9 @@ import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
 import LandingPagePreview from '@/components/landing/LandingPagePreview';
-import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle } from 'lucide-react';
+import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus } from 'lucide-react';
 
-const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle };
+const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus };
 
 const EMPTY_CONFIG = { blocks: [] };
 
