@@ -5,12 +5,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Copy, Check, Users } from 'lucide-react';
 import { GROUP_SIZE } from '@/lib/gmailConnectors';
 
+const cleanEmail = (raw) => {
+    const match = String(raw || '').match(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/);
+    return match ? match[0] : String(raw || '').trim();
+};
+
 export default function GmailConnectorGroupCard({ group, connectors, onChangeConnector }) {
+    const emails = [...new Set(group.emails.map(cleanEmail))];
     const [copied, setCopied] = useState(false);
     const [saving, setSaving] = useState(false);
 
     const handleCopy = () => {
-        navigator.clipboard.writeText(group.emails.join(', '));
+        navigator.clipboard.writeText(emails.join(', '));
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
@@ -59,7 +65,7 @@ export default function GmailConnectorGroupCard({ group, connectors, onChangeCon
                 </div>
 
                 <div className="max-h-72 overflow-y-auto border border-slate-100 rounded-2xl divide-y divide-slate-100">
-                    {group.emails.map((email) => (
+                    {emails.map((email) => (
                         <div key={email} className="px-4 py-2 text-sm text-slate-700 truncate" style={{ direction: 'ltr', textAlign: 'left' }}>
                             {email}
                         </div>
