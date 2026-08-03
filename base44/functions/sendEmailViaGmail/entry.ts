@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
+import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
 
 const CONNECTOR_ID = '69dba29beaf889e2fca44c19';
 
@@ -9,7 +10,7 @@ Deno.serve(async (req) => {
         const user = await base44.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-        const { to, subject, html, from_name, reply_to } = await req.json();
+        const { to, subject, html, from_name, reply_to, hide_automated_message, raw_html } = await req.json();
 
         if (!to || !subject || !html) {
             return Response.json({ error: 'Missing required parameters' }, { status: 400 });
@@ -32,7 +33,11 @@ Deno.serve(async (req) => {
         msg.setRecipient(to);
         msg.setSubject(subject);
         // NOTE: mimetext v3 blocks setHeader('Reply-To', ...) — inject it manually below.
-        msg.addMessage({ contentType: 'text/html', data: html });
+        // אותה תבנית בדיוק כמו בשליחה דרך Resend — רק ללא שורת ההסרה מרשימת התפוצה
+        const styledHtml = raw_html
+            ? html
+            : generateEmailTemplate(html, '', subject, hide_automated_message, false);
+        msg.addMessage({ contentType: 'text/html', data: styledHtml });
 
         let raw = msg.asRaw();
         // Body may contain UTF-8 Hebrew; mimetext declares 7bit, switch to 8bit so Gmail treats it as UTF-8.
