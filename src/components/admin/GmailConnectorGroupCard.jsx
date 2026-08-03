@@ -12,6 +12,12 @@ const cleanEmail = (raw) => {
 
 export default function GmailConnectorGroupCard({ group, connectors, onChangeConnector }) {
     const emails = [...new Set(group.emails.map(cleanEmail))];
+    const namesByEmail = (group.businesses || []).reduce((acc, b) => {
+        const key = cleanEmail(b.owner_email);
+        if (!acc[key]) acc[key] = [];
+        if (b.name && !acc[key].includes(b.name)) acc[key].push(b.name);
+        return acc;
+    }, {});
     const [copied, setCopied] = useState(false);
     const [saving, setSaving] = useState(false);
 
@@ -66,8 +72,9 @@ export default function GmailConnectorGroupCard({ group, connectors, onChangeCon
 
                 <div className="max-h-72 overflow-y-auto border border-slate-100 rounded-2xl divide-y divide-slate-100">
                     {emails.map((email) => (
-                        <div key={email} className="px-4 py-2 text-sm text-slate-700 truncate" style={{ direction: 'ltr', textAlign: 'left' }}>
-                            {email}
+                        <div key={email} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                            <span className="text-slate-700 truncate" style={{ direction: 'ltr' }}>{email}</span>
+                            <span className="text-slate-500 truncate text-left">{(namesByEmail[email] || []).join(', ')}</span>
                         </div>
                     ))}
                 </div>
