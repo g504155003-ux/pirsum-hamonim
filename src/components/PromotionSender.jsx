@@ -108,15 +108,20 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     useEffect(() => {
         if (!landingPageIdForEmail) { setLandingEmailHtml(''); return; }
         let cancelled = false;
-        base44.entities.LandingPage.filter({ id: landingPageIdForEmail })
-            .then(([page]) => {
+        Promise.all([
+            base44.entities.LandingPage.filter({ id: landingPageIdForEmail }),
+            business?.id
+                ? base44.entities.Recommendation.filter({ business_id: business.id, admin_approved: true }).catch(() => [])
+                : Promise.resolve([]),
+        ])
+            .then(([[page], recommendations]) => {
                 if (cancelled || !page?.config) return;
                 const url = linkUrlOverride || `${window.location.origin}/פרטי/${landingPageIdForEmail}`;
-                setLandingEmailHtml(renderLandingPageEmailHtml(page.config, url));
+                setLandingEmailHtml(renderLandingPageEmailHtml(page.config, url, { business, recommendations }));
             })
             .catch(err => console.error('Failed to load landing page for email:', err));
         return () => { cancelled = true; };
-    }, [landingPageIdForEmail, linkUrlOverride]);
+    }, [landingPageIdForEmail, linkUrlOverride, business?.id]);
 
     useEffect(() => {
         base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' })
