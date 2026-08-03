@@ -190,12 +190,16 @@ export default function LandingPageEditor() {
             <Button variant="ghost" size="sm" onClick={() => navigate(`/Dashboard`)} className="text-slate-600 flex-shrink-0">
               <ArrowRight className="w-4 h-4 ml-1" /> חזרה
             </Button>
-            <input
-              value={pageName}
-              onChange={(e) => setPageName(e.target.value)}
-              className="font-bold text-slate-900 text-sm md:text-base bg-transparent border-none outline-none focus:bg-slate-50 rounded px-2 py-1 flex-1 min-w-0 max-w-[200px]"
-              onClick={(e) => e.stopPropagation()}
-            />
+            <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-[260px]" onClick={(e) => e.stopPropagation()}>
+              <Pencil className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+              <input
+                value={pageName}
+                onChange={(e) => setPageName(e.target.value)}
+                placeholder="שם דף הנחיתה"
+                title="שם דף הנחיתה — נשמר בלחיצה על שמירה"
+                className="font-bold text-slate-900 text-sm md:text-base bg-white border border-slate-200 hover:border-teal-300 focus:border-teal-500 outline-none rounded-lg px-2 py-1 flex-1 min-w-0"
+              />
+            </div>
           </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} className="text-slate-600 disabled:opacity-30">

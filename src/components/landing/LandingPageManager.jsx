@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2, Info } from 'lucide-react';
+import { Loader2, X, Plus, Edit, Power, Trash2, Download, FileText, Link2, Info, Pencil, Check } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -23,6 +24,8 @@ export default function LandingPageManager({ business, open, onClose }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
 
   const { data: landingPages = [], isLoading } = useQuery({
     queryKey: ['landing-pages', business?.id],
@@ -86,6 +89,19 @@ export default function LandingPageManager({ business, open, onClose }) {
     } catch (err) {
       toast.error('שגיאה בייבוא הדף');
     }
+  };
+
+  const handleRename = async (landingPageId) => {
+    const name = renameValue.trim();
+    if (!name) { setRenamingId(null); return; }
+    try {
+      await base44.entities.LandingPage.update(landingPageId, { name });
+      invalidate();
+      toast.success('שם דף הנחיתה עודכן');
+    } catch (err) {
+      toast.error('שגיאה בעדכון השם');
+    }
+    setRenamingId(null);
   };
 
   const handleEdit = (landingPageId) => {
@@ -156,7 +172,34 @@ export default function LandingPageManager({ business, open, onClose }) {
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-bold text-slate-900 truncate">{page.name || 'דף נחיתה'}</h3>
+                          {renamingId === page.id ? (
+                            <>
+                              <Input
+                                autoFocus
+                                value={renameValue}
+                                onChange={(e) => setRenameValue(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') handleRename(page.id);
+                                  if (e.key === 'Escape') setRenamingId(null);
+                                }}
+                                className="h-8 text-sm font-bold max-w-[220px]"
+                              />
+                              <Button size="sm" variant="ghost" onClick={() => handleRename(page.id)} className="text-teal-600 hover:bg-teal-50 h-8 px-2">
+                                <Check className="w-4 h-4" />
+                              </Button>
+                            </>
+                          ) : (
+                            <>
+                              <h3 className="font-bold text-slate-900 truncate">{page.name || 'דף נחיתה'}</h3>
+                              <button
+                                onClick={() => { setRenamingId(page.id); setRenameValue(page.name || 'דף נחיתה'); }}
+                                className="text-slate-400 hover:text-teal-600 flex-shrink-0"
+                                title="שנה שם"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                           {page.is_active && (
                             <span className="bg-teal-100 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full">פעיל</span>
                           )}
