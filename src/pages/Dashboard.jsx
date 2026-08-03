@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
-import AdminGmailConnectCard from '@/components/dashboard/AdminGmailConnectCard';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
 import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
@@ -330,10 +329,6 @@ export default function Dashboard() {
                     )}
                 </div>
                 
-                {user?.role === 'admin' && (
-                    <AdminGmailConnectCard />
-                )}
-
                 {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
                 )}
