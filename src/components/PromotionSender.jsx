@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
+import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
+import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { getBusinessRecipientsHistory } from '@/functions/getBusinessRecipientsHistory';
@@ -97,6 +99,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const [couponApplied, setCouponApplied] = useState(false);
     const [couponError, setCouponError] = useState('');
     const [useGmail, setUseGmail] = useState(false);
+    const [gmailNotConnected, setGmailNotConnected] = useState(false);
     const [showExplainDialog, setShowExplainDialog] = useState(false);
 
     useEffect(() => {
@@ -674,8 +677,26 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const sendPromotionEmails = async (validEmails, extraChoice) => {
         setIsLoading(true);
         setError('');
+        setGmailNotConnected(false);
         setEmailStatuses({});
         setSendingProgress({ current: 0, total: validEmails.length, phase: 'שולח ומאמת מיילים...' });
+
+        // כשהשליחה מתבצעת מה-Gmail האישי — נוודא שהחשבון מחובר לפני שמתחילים
+        if (useGmail) {
+            let isConnected = false;
+            try {
+                const statusRes = await getGmailConnectionStatus({});
+                isConnected = statusRes?.data?.connected === true;
+            } catch (_) {
+                isConnected = false;
+            }
+            if (!isConnected) {
+                setGmailNotConnected(true);
+                setIsLoading(false);
+                setSendingProgress({ current: 0, total: 0, phase: '' });
+                return;
+            }
+        }
 
         try {
             const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
@@ -1330,6 +1351,22 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                 לא ניתן לשלוח מיילים פרסומיים כרגע. שליחת המיילים תתאפשר רק לאחר שהמנהל יאשר את העסק והוא יעלה לאתר.
                             </p>
 
+                        </div>
+                    )}
+
+                    {gmailNotConnected && (
+                        <div className="bg-red-50 border-2 border-red-300 rounded-lg p-4 text-right space-y-3">
+                            <div className="flex items-start gap-3">
+                                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                                <div className="flex-1">
+                                    <h4 className="font-bold text-red-900 mb-1">חשבון ה-Gmail שלך אינו מחובר</h4>
+                                    <p className="text-red-800 text-sm leading-relaxed">
+                                        המיילים נשלחים מכתובת ה-Gmail האישית שלך, ולכן נדרש לחבר אותה פעם אחת לפני השליחה.
+                                        חבר את החשבון בלחיצה על הכפתור למטה ולאחר מכן לחץ שוב על "שלח פרסום" — הכתובות שהזנת נשמרו.
+                                    </p>
+                                </div>
+                            </div>
+                            <GmailConnectButton />
                         </div>
                     )}
 
