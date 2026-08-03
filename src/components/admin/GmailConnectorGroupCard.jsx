@@ -59,10 +59,9 @@ export default function GmailConnectorGroupCard({ group, connectors, onChangeCon
                 </div>
 
                 <div className="max-h-72 overflow-y-auto border border-slate-100 rounded-2xl divide-y divide-slate-100">
-                    {group.businesses.map((b) => (
-                        <div key={b.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                            <span className="font-medium text-slate-800 truncate">{b.name}</span>
-                            <span className="text-slate-500 truncate" style={{ direction: 'ltr' }}>{b.owner_email}</span>
+                    {group.emails.map((email) => (
+                        <div key={email} className="px-4 py-2 text-sm text-slate-700 truncate" style={{ direction: 'ltr', textAlign: 'left' }}>
+                            {email}
                         </div>
                     ))}
                 </div>
