@@ -279,15 +279,15 @@ export default function Dashboard() {
                         {/* Add business buttons */}
                         {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
                             <div className="flex gap-2 flex-shrink-0 flex-wrap">
-                                {aiOnboardingEnabled ? (
+                                {aiOnboardingEnabled && user?.role === 'admin' ? (
                                     <>
                                         <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
                                             <Bot className="w-5 h-5 ml-2" />
                                             <span>הוסף עם נציג AI</span>
                                         </Button>
-                                        <Button onClick={() => setShowNewBusinessWizard(true)} variant="outline" className="h-auto py-3 px-6 border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl transition-all text-base font-bold bg-white">
+                                        <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
                                             <Plus className="w-5 h-5 ml-2" />
-                                            <span>הוספה ידנית</span>
+                                            <span>הוסף עסק בחינם !</span>
                                         </Button>
                                     </>
                                 ) : (
