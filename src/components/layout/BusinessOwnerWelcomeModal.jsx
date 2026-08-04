@@ -26,23 +26,20 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                 
                 if (businesses && businesses.length > 0) {
                     let totalRecommendations = 0;
+                    let totalViews = 0;
                     
-                    // חישוב סך ההמלצות לכל העסקים של המשתמש
-                    // מכיוון שיכולים להיות מספר עסקים, נעבור עליהם
-                    // אופטימיזציה: אם יש הרבה עסקים זה עלול לקחת זמן, אבל לרוב המשתמשים יש עסק אחד
+                    // חישוב סך ההמלצות והצפיות לכל העסקים של המשתמש
                     for (const b of businesses) {
-                         // ספירת המלצות מאושרות
-                         const recs = await base44.entities.Recommendation.filter({ 
-                             business_id: b.id, 
-                             admin_approved: true, 
-                             business_owner_approved: true 
-                         });
-                         totalRecommendations += recs.length;
+                         totalViews += (b.view_count || 0);
+                         // שליפת כל ההמלצות לעסק (בעל העסק רשאי לראותן דרך RLS) וסינון ידני למאושרות
+                         const recs = await base44.entities.Recommendation.filter({ business_id: b.id });
+                         totalRecommendations += recs.filter(r => r.admin_approved && r.business_owner_approved).length;
                     }
 
                     setStats({
                         businessCount: businesses.length,
                         recommendationCount: totalRecommendations,
+                        totalViews,
                         firstBusinessName: businesses[0].name
                     });
                     
@@ -77,15 +74,25 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                 </DialogHeader>
                 
                 <div className="py-4 space-y-6">
-                    {/* סיכום המלצות */}
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-10">
-                            <Star className="w-16 h-16 text-amber-500" />
+                    {/* סיכום המלצות וצפיות */}
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-3 opacity-10">
+                                <Star className="w-12 h-12 text-amber-500" />
+                            </div>
+                            <div className="relative z-10">
+                                <div className="text-3xl font-black text-amber-500 my-1">{stats.recommendationCount}</div>
+                                <p className="text-amber-800 font-medium text-sm">המלצות מאושרות ⭐</p>
+                            </div>
                         </div>
-                        <div className="relative z-10">
-                            <p className="text-amber-800 font-medium mb-1">העסק שלך ({stats.firstBusinessName}) צבר עד כה</p>
-                            <div className="text-4xl font-black text-amber-500 my-2">{stats.recommendationCount}</div>
-                            <p className="text-amber-800 font-medium">המלצות מאושרות! ⭐</p>
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-3 opacity-10">
+                                <TrendingUp className="w-12 h-12 text-blue-500" />
+                            </div>
+                            <div className="relative z-10">
+                                <div className="text-3xl font-black text-blue-500 my-1">{stats.totalViews}</div>
+                                <p className="text-blue-800 font-medium text-sm">צפיות בדף העסק 👁️</p>
+                            </div>
                         </div>
                     </div>
                     
