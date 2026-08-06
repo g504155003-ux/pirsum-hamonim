@@ -69,7 +69,8 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                         <span>👋 ברוך הבא, {user.full_name}!</span>
                     </DialogTitle>
                     <DialogDescription className="text-center pt-2">
-                        שמחים לראות אותך שוב בפרסום המונים
+                        שמחים לראות אותך שוב בפרסום המונים<br />
+                        העסק שלך: <span className="font-bold text-slate-900">{stats.firstBusinessName}</span>
                     </DialogDescription>
                 </DialogHeader>
                 
