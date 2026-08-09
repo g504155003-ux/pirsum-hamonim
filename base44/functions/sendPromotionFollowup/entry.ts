@@ -81,6 +81,9 @@ Deno.serve(async (req) => {
       // דלג אם ברשימת הסרה
       if (unsubscribedEmails.has(ownerEmail.toLowerCase())) continue;
 
+      // כיבוי התראות — אם בעל העסק כיבה תזכורות קידום או את המתג הראשי, דלג
+      if (business.notif_master_enabled === false || business.notif_promotion_reminders === false) continue;
+
       const promoHtml = `<!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>

@@ -28,6 +28,9 @@ Deno.serve(async (req) => {
         let sentWarnings = 0;
         
         for (const business of businesses) {
+            // כיבוי התראות — אם בעל העסק כיבה מיילי ניהול או את המתג הראשי, דלג
+            if (business.notif_master_enabled === false || business.notif_business_management === false) continue;
+
             // חישוב תאריך סיום תקופת הפרסום — מקור האמת הוא publishing_end_date
             let monthEnd = null;
             if (business.publishing_end_date) {
