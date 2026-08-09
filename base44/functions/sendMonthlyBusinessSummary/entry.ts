@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
         const APP_URL = Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app';
         const dashboardUrl = `${APP_URL}/Dashboard`;
 
-        let sentCount = 0;
-        let initializedCount = 0;
+        const initUpdates: Array<{ id: string; monthly_summary_month_index: number; monthly_views_baseline: number }> = [];
+        const sendBusinesses: Array<typeof businesses[number]> = [];
 
         for (const business of businesses) {
             // דלג על טיוטות
@@ -63,16 +63,38 @@ Deno.serve(async (req) => {
             // עסק קיים בן חודשיים ושבוע: monthIndex=2, נאתחל ל-2 ונשלח רק בחודש הבא (monthIndex=3).
             // עסק חדש בן יומיים: monthIndex=0, נאתחל ל-0 ונשלח ביום ה-30 (monthIndex=1).
             if (storedIndex === null) {
-                await base44.asServiceRole.entities.Business.update(business.id, {
+                initUpdates.push({
+                    id: business.id,
                     monthly_summary_month_index: monthIndex,
                     monthly_views_baseline: business.view_count || 0
                 });
-                initializedCount++;
                 continue;
             }
 
             // שלח רק כשעברנו לחודש הבא
-            if (monthIndex <= storedIndex) continue;
+            if (monthIndex > storedIndex) {
+                sendBusinesses.push(business);
+            }
+        }
+
+        // בצע אתחול בכמות אחת (bulkUpdate) כדי למנוע rate limit
+        if (initUpdates.length > 0) {
+            try {
+                await base44.asServiceRole.entities.Business.bulkUpdate(initUpdates);
+            } catch (e) {
+                console.error('bulkUpdate init failed:', e);
+            }
+        }
+
+        let sentCount = 0;
+        const sentUpdates: Array<{ id: string; monthly_summary_month_index: number; monthly_views_baseline: number }> = [];
+        const logRecords: Array<{ business_id: string; business_name: string; to_email: string; subject: string; email_type: string; from_name: string; resend_email_id: string; sent_at: string; description: string }> = [];
+
+        for (const business of sendBusinesses) {
+            const ownerEmail = business.owner_email || business.created_by;
+            const startDate = new Date(business.created_date);
+            const daysSinceStart = Math.floor((now.getTime() - startDate.getTime()) / DAY_MS);
+            const monthIndex = Math.floor(daysSinceStart / 30);
 
             const currentViews = business.view_count || 0;
             const baseline = business.monthly_views_baseline || 0;
@@ -101,14 +123,12 @@ Deno.serve(async (req) => {
                 });
 
                 if (emailResult?.data?.success) {
-                    // עדכן אינדקס ובסיס צפיות
-                    await base44.asServiceRole.entities.Business.update(business.id, {
+                    sentUpdates.push({
+                        id: business.id,
                         monthly_summary_month_index: monthIndex,
                         monthly_views_baseline: currentViews
                     });
-
-                    // לוג ב-AdminEmail
-                    await base44.asServiceRole.entities.AdminEmail.create({
+                    logRecords.push({
                         business_id: business.id,
                         business_name: business.name,
                         to_email: ownerEmail,
@@ -119,19 +139,39 @@ Deno.serve(async (req) => {
                         sent_at: now.toISOString(),
                         description: `סיכום חודשי - חודש ${monthIndex} (צפיות חודש: ${monthlyViews}, צפיות מצטבר: ${totalViews}, המלצות: ${recCount})`
                     });
-
                     sentCount++;
                 }
             } catch (error) {
                 console.error(`Failed to send monthly summary for business ${business.id}:`, error);
             }
+
+            // השהייה קצרה בין שליחות כדי למנוע rate limit
+            await new Promise(r => setTimeout(r, 300));
+        }
+
+        // עדכן עסקים שנשלחו אליהם בכמות אחת
+        if (sentUpdates.length > 0) {
+            try {
+                await base44.asServiceRole.entities.Business.bulkUpdate(sentUpdates);
+            } catch (e) {
+                console.error('bulkUpdate sent failed:', e);
+            }
+        }
+
+        // לוג ב-AdminEmail בכמות אחת
+        if (logRecords.length > 0) {
+            try {
+                await base44.asServiceRole.entities.AdminEmail.bulkCreate(logRecords);
+            } catch (e) {
+                console.error('bulkCreate logs failed:', e);
+            }
         }
 
         return Response.json({
             success: true,
-            message: `נשלחו ${sentCount} מיילי סיכום חודשי, אותחלו ${initializedCount} עסקים`,
+            message: `נשלחו ${sentCount} מיילי סיכום חודשי, אותחלו ${initUpdates.length} עסקים`,
             sentCount,
-            initializedCount,
+            initializedCount: initUpdates.length,
             date: todayStr
         });
 
