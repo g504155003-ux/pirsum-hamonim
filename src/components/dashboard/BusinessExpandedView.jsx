@@ -195,9 +195,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                 <Button
           onClick={() => onEdit({ ...business })}
-          variant="outline"
-          className="h-auto py-6 px-6 hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 bg-[#eab3b3]">
-          
+          className="h-auto py-6 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+
                     <Edit className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">עריכת פרטים</div>
@@ -207,58 +206,65 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                 <Button
           onClick={() => setShowInsights(true)}
-          variant="outline"
-          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-          
+          className="h-auto py-6 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+
                     <BarChart2 className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">נתוני חשיפה</div>
-                        <div className="text-xs text-slate-400 font-normal">צפיות, קליקים וסטטיסטיקות</div>
+                        <div className="text-xs text-emerald-100 font-normal">צפיות, קליקים וסטטיסטיקות</div>
                     </div>
                 </Button>
 
                 <Button
           onClick={() => setShowLandingManager(true)}
-          variant="outline"
-          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-          
+          className="h-auto py-6 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+
                     <LayoutTemplate className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold">ניהול דפי נחיתה</div>
-                        <div className="text-xs text-slate-400 font-normal">תבניות מוכנות ודפים מרובים</div>
+                        <div className="text-xs text-teal-100 font-normal">תבניות מוכנות ודפים מרובים</div>
                     </div>
                 </Button>
 
                 <Button
           onClick={() => setShowMessages(true)}
-          variant="outline"
-          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          className="h-auto py-6 px-6 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <Mail className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold flex items-center gap-2">
                             הודעות מלקוחות
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-teal-600 text-white">{messagesCount}</span>
+                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-amber-600">{messagesCount}</span>
                         </div>
-                        <div className="text-xs text-slate-400 font-normal">פניות שהתקבלו דרך האתר</div>
+                        <div className="text-xs text-amber-100 font-normal">פניות שהתקבלו דרך האתר</div>
                     </div>
                 </Button>
 
                 <Button
           onClick={() => setShowRecommendations(true)}
-          variant="outline"
-          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          className="h-auto py-6 px-6 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 
                     <Star className="w-5 h-5" />
                     <div className="text-right">
                         <div className="font-bold flex items-center gap-2">
                             המלצות העסק
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-teal-600 text-white">{recsCount}</span>
+                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-rose-600">{recsCount}</span>
                             {pendingRecsCount > 0 && (
-                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-orange-500 text-white">{pendingRecsCount} ממתינות</span>
+                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-rose-600">{pendingRecsCount} ממתינות</span>
                             )}
                         </div>
-                        <div className="text-xs text-slate-400 font-normal">אשר או דחה המלצות</div>
+                        <div className="text-xs text-rose-100 font-normal">אשר או דחה המלצות</div>
+                    </div>
+                </Button>
+
+                <Button
+          onClick={() => setShowNotifPrefs(true)}
+          className="h-auto py-6 px-6 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
+
+                    <Bell className="w-5 h-5" />
+                    <div className="text-right">
+                        <div className="font-bold">התראות מערכת</div>
+                        <div className="text-xs text-indigo-100 font-normal">בחר איזה מיילים לקבל מהמערכת</div>
                     </div>
                 </Button>
 
@@ -270,18 +276,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                     <div className="text-right">
                         <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
                         <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowNotifPrefs(true)}
-          variant="outline"
-          className="h-auto py-6 px-6 bg-white hover:bg-white border border-slate-200 hover:border-teal-500 text-slate-700 hover:text-teal-600 rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <Bell className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">התראות מערכת</div>
-                        <div className="text-xs text-slate-400 font-normal">בחר איזה מיילים לקבל</div>
                     </div>
                 </Button>
             </div>
