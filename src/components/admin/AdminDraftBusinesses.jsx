@@ -216,12 +216,32 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                                     <p className="text-sm text-slate-500 mt-1">
                                         <span className="font-medium">מייל:</span> {b.owner_email || b.created_by || 'לא ידוע'}
                                     </p>
-                                    {b.draft_started_at && (
-                                        <p className="text-xs text-amber-600 mt-1">
-                                            ⏱️ נפתח: {new Date(b.draft_started_at).toLocaleString('he-IL')}
-                                            {' '}({Math.round((Date.now() - new Date(b.draft_started_at)) / 60000)} דקות לפני כן)
-                                        </p>
-                                    )}
+                                    {b.draft_started_at && (() => {
+                                        const diffMs = Date.now() - new Date(b.draft_started_at).getTime();
+                                        const minutes = Math.floor(diffMs / 60000);
+                                        const hours = Math.floor(minutes / 60);
+                                        const days = Math.floor(hours / 24);
+                                        const months = Math.floor(days / 30);
+                                        let elapsedText;
+                                        if (months >= 1) {
+                                            const remDays = days % 30;
+                                            elapsedText = months + (months === 1 ? ' חודש' : ' חודשים') + (remDays > 0 ? ` ו-${remDays} ${remDays === 1 ? 'יום' : 'ימים'}` : '');
+                                        } else if (days >= 1) {
+                                            const remHours = hours % 24;
+                                            elapsedText = days + (days === 1 ? ' יום' : ' ימים') + (remHours > 0 ? ` ו-${remHours} שעות` : '');
+                                        } else if (hours >= 1) {
+                                            const remMin = minutes % 60;
+                                            elapsedText = hours + (hours === 1 ? ' שעה' : ' שעות') + (remMin > 0 ? ` ו-${remMin} דקות` : '');
+                                        } else {
+                                            elapsedText = minutes + ' דקות';
+                                        }
+                                        return (
+                                            <p className="text-xs text-amber-600 mt-1">
+                                                ⏱️ נפתח: {new Date(b.draft_started_at).toLocaleString('he-IL')}
+                                                {' '}({elapsedText} לפני כן)
+                                            </p>
+                                        );
+                                    })()}
                                     {(sentIds[b.id] || b.last_inquiry_sent_date) && (
                                         <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                                             <CheckCircle2 className="w-3 h-3" />
