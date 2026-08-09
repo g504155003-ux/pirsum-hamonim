@@ -1,23 +1,40 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle, Mail, AlertCircle, Loader2 } from 'lucide-react';
-import { handleUnsubscribe } from '@/functions/handleUnsubscribe';
+import { base44 } from '@/api/base44Client';
 
 export default function UnsubscribePage() {
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [reason, setReason] = useState('');
     const [status, setStatus] = useState('idle'); // idle, loading, success, error
     const [errorMessage, setErrorMessage] = useState('');
+    const [checkingOwner, setCheckingOwner] = useState(true);
 
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         const emailParam = urlParams.get('email');
         if (emailParam) {
-            setEmail(decodeURIComponent(emailParam));
+            const em = decodeURIComponent(emailParam);
+            setEmail(em);
+            // בעל עסק? הפנה לעמוד העדפות התראות; אחרת — הצג את טופס ההסרה הרגיל
+            base44.functions.invoke('manageNotifPrefsByEmail', { email: em })
+                .then((res) => {
+                    const data = res?.data || res;
+                    if (data?.isOwner) {
+                        navigate(`/notification-preferences?email=${encodeURIComponent(em)}`, { replace: true });
+                    } else {
+                        setCheckingOwner(false);
+                    }
+                })
+                .catch(() => setCheckingOwner(false));
+        } else {
+            setCheckingOwner(false);
         }
-    }, []);
+    }, [navigate]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -25,8 +42,8 @@ export default function UnsubscribePage() {
         setErrorMessage('');
 
         try {
-            const response = await handleUnsubscribe({ email, reason });
-            const data = response.data || response;
+            const response = await base44.functions.invoke('handleUnsubscribe', { email, reason });
+            const data = response?.data || response;
             if (data.success) {
                 setStatus('success');
             } else {
@@ -38,6 +55,14 @@ export default function UnsubscribePage() {
             setErrorMessage(error.message || 'אירעה שגיאה בביטול ההרשמה');
         }
     };
+
+    if (checkingOwner) {
+        return (
+            <div className="container mx-auto py-20 px-4 flex justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+            </div>
+        );
+    }
 
     return (
         <div className="container mx-auto py-12 px-4" dir="rtl">

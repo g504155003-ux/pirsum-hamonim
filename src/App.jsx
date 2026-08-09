@@ -25,6 +25,7 @@ import CommunicationLog from './pages/CommunicationLog';
 import GmailConnectors from './pages/GmailConnectors';
 import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
+import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
 import CategoryBrowse from './pages/CategoryBrowse';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -89,6 +90,7 @@ const AuthenticatedApp = () => {
       <Route path="/c/:slug" element={<LayoutWrapper currentPageName="CategoryCity"><CategoryCity /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/notification-preferences" element={<LayoutWrapper currentPageName="NotificationPreferencesPage"><NotificationPreferencesPage /></LayoutWrapper>} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
       <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
       <Route path="/פרטי/:landingPageId" element={<StandaloneLandingPage />} />

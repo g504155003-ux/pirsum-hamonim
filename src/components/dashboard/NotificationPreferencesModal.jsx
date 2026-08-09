@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Mail, MessageSquare, Star, Bell, Megaphone, BellOff, Loader2 } from 'lucide-react';
 
-const TOGGLES = [
+export const TOGGLES = [
   {
     key: 'accept_contact_from_website',
     icon: MessageSquare,
@@ -36,7 +36,7 @@ const TOGGLES = [
   }
 ];
 
-const colorMap = {
+export const colorMap = {
   blue: { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'bg-blue-100 text-blue-600' },
   amber: { bg: 'bg-amber-50', border: 'border-amber-200', icon: 'bg-amber-100 text-amber-600' },
   slate: { bg: 'bg-slate-50', border: 'border-slate-200', icon: 'bg-slate-100 text-slate-600' },
