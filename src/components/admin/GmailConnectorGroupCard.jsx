@@ -6,8 +6,9 @@ import { Copy, Check, Users } from 'lucide-react';
 import { GROUP_SIZE } from '@/lib/gmailConnectors';
 
 const cleanEmail = (raw) => {
-    const match = String(raw || '').match(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/);
-    return match ? match[0] : String(raw || '').trim();
+    const stripped = String(raw || '').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
+    const match = stripped.match(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/);
+    return match ? match[0] : stripped.trim();
 };
 
 export default function GmailConnectorGroupCard({ group, connectors, onChangeConnector }) {
@@ -22,7 +23,7 @@ export default function GmailConnectorGroupCard({ group, connectors, onChangeCon
     const [saving, setSaving] = useState(false);
 
     const handleCopy = () => {
-        navigator.clipboard.writeText(emails.join(','));
+        navigator.clipboard.writeText(emails.join('\n'));
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
