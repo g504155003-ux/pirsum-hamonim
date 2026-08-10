@@ -5,14 +5,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Copy, Check, Users } from 'lucide-react';
 import { GROUP_SIZE } from '@/lib/gmailConnectors';
 
+const BIDI_RE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0\u2028\u2029]/g;
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
 const cleanEmail = (raw) => {
-    const stripped = String(raw || '').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '');
-    const match = stripped.match(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/);
-    return match ? match[0] : stripped.trim();
+    const ascii = String(raw || '').replace(BIDI_RE, '').replace(/[^\x20-\x7E]/g, '').trim();
+    const match = ascii.match(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/);
+    const candidate = match ? match[0] : '';
+    return EMAIL_RE.test(candidate) ? candidate : '';
 };
 
 export default function GmailConnectorGroupCard({ group, connectors, onChangeConnector }) {
-    const emails = [...new Set(group.emails.map(cleanEmail))];
+    const emails = [...new Set(group.emails.map(cleanEmail))].filter(Boolean);
     const namesByEmail = (group.businesses || []).reduce((acc, b) => {
         const key = cleanEmail(b.owner_email);
         if (!acc[key]) acc[key] = [];
