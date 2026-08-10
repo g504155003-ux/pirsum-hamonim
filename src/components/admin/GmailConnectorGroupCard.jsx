@@ -22,7 +22,7 @@ export default function GmailConnectorGroupCard({ group, connectors, onChangeCon
     const [saving, setSaving] = useState(false);
 
     const handleCopy = () => {
-        navigator.clipboard.writeText(emails.join('\n'));
+        navigator.clipboard.writeText(emails.join(','));
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
