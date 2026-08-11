@@ -59,13 +59,14 @@ Deno.serve(async (req) => {
 
             const storedIndex = business.monthly_summary_month_index ?? null;
 
-            // אתחול — מיישר למחזור החודשי האישי של העסק (ללא שליחה באתחול)
-            // עסק קיים בן חודשיים ושבוע: monthIndex=2, נאתחל ל-2 ונשלח רק בחודש הבא (monthIndex=3).
-            // עסק חדש בן יומיים: monthIndex=0, נאתחל ל-0 ונשלח ביום ה-30 (monthIndex=1).
+            // אתחול — מיישר למחזור החודשי האישי של העסק
+            // עסקים שכבר עברו חודש מלא (monthIndex >= 1) מאותחלים ל-monthIndex-1, כך שיקבלו
+            // סיכום בהרצה הבאה לחודש שזה עתה השלימו (לא מדלגים עליו).
+            // עסק חדש (monthIndex = 0) מאותחל ל-0 ויקבל סיכום רק בסיום החודש הראשון (monthIndex=1).
             if (storedIndex === null) {
                 initUpdates.push({
                     id: business.id,
-                    monthly_summary_month_index: monthIndex,
+                    monthly_summary_month_index: Math.max(0, monthIndex - 1),
                     monthly_views_baseline: business.view_count || 0
                 });
                 continue;
@@ -87,7 +88,6 @@ Deno.serve(async (req) => {
         }
 
         let sentCount = 0;
-        const sentUpdates: Array<{ id: string; monthly_summary_month_index: number; monthly_views_baseline: number }> = [];
         const logRecords: Array<{ business_id: string; business_name: string; to_email: string; subject: string; email_type: string; from_name: string; resend_email_id: string; sent_at: string; description: string }> = [];
 
         for (const business of sendBusinesses) {
@@ -123,8 +123,8 @@ Deno.serve(async (req) => {
                 });
 
                 if (emailResult?.data?.success) {
-                    sentUpdates.push({
-                        id: business.id,
+                    // עדכון מיידי של storedIndex לאחר שליחה מוצלחת — מונע שליחה כפולה במקרה של timeout/הפסקה אמצע
+                    await base44.asServiceRole.entities.Business.update(business.id, {
                         monthly_summary_month_index: monthIndex,
                         monthly_views_baseline: currentViews
                     });
@@ -145,17 +145,6 @@ Deno.serve(async (req) => {
                 console.error(`Failed to send monthly summary for business ${business.id}:`, error);
             }
 
-            // השהייה קצרה בין שליחות כדי למנוע rate limit
-            await new Promise(r => setTimeout(r, 300));
-        }
-
-        // עדכן עסקים שנשלחו אליהם בכמות אחת
-        if (sentUpdates.length > 0) {
-            try {
-                await base44.asServiceRole.entities.Business.bulkUpdate(sentUpdates);
-            } catch (e) {
-                console.error('bulkUpdate sent failed:', e);
-            }
         }
 
         // לוג ב-AdminEmail בכמות אחת
