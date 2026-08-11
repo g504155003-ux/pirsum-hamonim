@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
 
                                 <div style="text-align: center;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
+                                    <a href="https://pirsum-hamonim.com/Dashboard"
                                        style="display: inline-block; background: #f59e0b; color: white; padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 17px; box-shadow: 0 4px 10px rgba(245,158,11,0.3);">
                                         לבחירת אפשרות המשך ←
                                     </a>
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
 
                                 <div style="text-align: center;">
-                                    <a href="${Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app'}/Dashboard"
+                                    <a href="https://pirsum-hamonim.com/Dashboard"
                                        style="display: inline-block; background: #ef4444; color: white; padding: 14px 36px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 17px; box-shadow: 0 4px 10px rgba(239,68,68,0.3);">
                                         החזר את העסק לאוויר עכשיו ←
                                     </a>

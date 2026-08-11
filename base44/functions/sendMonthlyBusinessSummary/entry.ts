@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
             }
         }
 
-        const APP_URL = Deno.env.get('BASE44_APP_URL') || 'https://pirsumhamonim.base44.app';
+        // דומיין פרטי קבוע — לא מסתמכים על BASE44_APP_URL שהכיל כתובת preview פנימית (app.base44.com)
+        const APP_URL = 'https://pirsum-hamonim.com';
         const dashboardUrl = `${APP_URL}/Dashboard`;
 
         const initUpdates: Array<{ id: string; monthly_summary_month_index: number; monthly_views_baseline: number }> = [];
