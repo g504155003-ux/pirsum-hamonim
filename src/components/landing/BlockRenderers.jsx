@@ -5,7 +5,7 @@ import { PADDING_MAP, HEIGHT_MAP, ALIGN_MAP, STYLE_PRESETS } from '@/lib/landing
 import EditableText from './EditableText';
 import EditableImage from './EditableImage';
 import AnimatedBlockWrapper from './AnimatedBlockWrapper';
-import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, ChevronRight, ChevronDown, Link2, Share2, Check } from 'lucide-react';
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
@@ -671,6 +671,76 @@ function FaqBlockView({ block, isEditing, onUpdate }) {
   );
 }
 
+function ShareBlockView({ block, business, isEditing, onUpdate }) {
+  const { props: p, style: s } = block;
+  const [copied, setCopied] = useState(false);
+
+  const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const shareText = p.share_text || 'מזמין אותך לצפות בדף שלי';
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`;
+
+  const handleCopy = async (e) => {
+    e.preventDefault();
+    if (isEditing) return;
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  const handleNative = async (e) => {
+    e.preventDefault();
+    if (isEditing) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: business?.name || document.title, text: shareText, url: pageUrl }); } catch {}
+    } else {
+      try {
+        await navigator.clipboard.writeText(pageUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {}
+    }
+  };
+
+  const btnClass = "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold transition-opacity hover:opacity-90 disabled:opacity-50";
+
+  return (
+    <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
+      <div className="max-w-3xl mx-auto">
+        <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-6" style={{ fontSize: fs(s, 1.6) }} placeholder="כותרת" />
+        <div className="flex flex-wrap gap-3 justify-center">
+          {p.show_whatsapp && (
+            <a
+              href={isEditing ? undefined : waUrl}
+              target={isEditing ? undefined : '_blank'}
+              rel="noopener noreferrer"
+              onClick={(e) => isEditing && e.preventDefault()}
+              className={btnClass}
+              style={{ backgroundColor: '#25D366', color: '#ffffff', fontSize: fs(s, 1.1) }}
+            >
+              <MessageCircle className="w-5 h-5" />
+              {p.whatsapp_text || 'שלח בוואטסאפ'}
+            </a>
+          )}
+          {p.show_copy_link && (
+            <button onClick={handleCopy} disabled={isEditing} className={btnClass} style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color, fontSize: fs(s, 1.1) }}>
+              {copied ? <Check className="w-5 h-5" /> : <Link2 className="w-5 h-5" />}
+              {copied ? 'הקישור הועתק!' : (p.copy_text || 'העתק קישור')}
+            </button>
+          )}
+          {p.show_native_share && (
+            <button onClick={handleNative} disabled={isEditing} className={btnClass} style={{ backgroundColor: s.text_color, color: s.bg_color, fontSize: fs(s, 1.1) }}>
+              <Share2 className="w-5 h-5" />
+              {p.share_btn_text || 'אפשרויות נוספות'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SpacerBlockView({ block }) {
   const { style: s } = block;
   return <div className={HEIGHT_MAP[s.height] || 'min-h-[100px]'} style={{ backgroundColor: s.bg_color, fontFamily: ff(s) }} />;
@@ -690,6 +760,7 @@ const BLOCK_VIEWS = {
   icon: IconBlockView,
   countdown: CountdownBlockView,
   faq: FaqBlockView,
+  share: ShareBlockView,
   spacer: SpacerBlockView,
 };
 

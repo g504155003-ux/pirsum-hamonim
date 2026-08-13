@@ -63,7 +63,7 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
         <Section title="צבעים">
           <ColorRow label="רקע" value={s.bg_color || '#ffffff'} onChange={(v) => onUpdateStyle({ bg_color: v })} />
           <ColorRow label="טקסט" value={s.text_color || '#1e293b'} onChange={(v) => onUpdateStyle({ text_color: v })} />
-          {(type === 'hero' || type === 'cta' || type === 'contact_form') && (
+          {(type === 'hero' || type === 'cta' || type === 'contact_form' || type === 'share') && (
             <>
               <ColorRow label="כפתור" value={s.button_color || '#0d9488'} onChange={(v) => onUpdateStyle({ button_color: v })} />
               <ColorRow label="טקסט כפתור" value={s.button_text_color || s.text_color || '#ffffff'} onChange={(v) => onUpdateStyle({ button_text_color: v })} />
@@ -193,6 +193,29 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
               <br />
               השאלות והתשובות עצמן נערכות ישירות בתצוגה המקדימה - לחצו על הטקסט כדי לערוך.
             </p>
+          </Section>
+        )}
+        {type === 'share' && (
+          <Section title="אפשרויות שיתוף">
+            <ToggleRow label="כפתור וואטסאפ" value={p.show_whatsapp} onChange={(v) => onUpdateProps({ show_whatsapp: v })} />
+            <div>
+              <label className="text-xs text-slate-500">טקסט כפתור וואטסאפ</label>
+              <input value={p.whatsapp_text || ''} onChange={(e) => onUpdateProps({ whatsapp_text: e.target.value })} className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" placeholder="שלח בוואטסאפ" />
+            </div>
+            <ToggleRow label="כפתור העתקת קישור" value={p.show_copy_link} onChange={(v) => onUpdateProps({ show_copy_link: v })} />
+            <div>
+              <label className="text-xs text-slate-500">טקסט כפתור העתקה</label>
+              <input value={p.copy_text || ''} onChange={(e) => onUpdateProps({ copy_text: e.target.value })} className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" placeholder="העתק קישור" />
+            </div>
+            <ToggleRow label="כפתור שיתוף נוסף" value={p.show_native_share} onChange={(v) => onUpdateProps({ show_native_share: v })} />
+            <div>
+              <label className="text-xs text-slate-500">טקסט כפתור שיתוף</label>
+              <input value={p.share_btn_text || ''} onChange={(e) => onUpdateProps({ share_btn_text: e.target.value })} className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" placeholder="אפשרויות נוספות" />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500">טקסט מותאם לשיתוף (מצורף לקישור)</label>
+              <textarea value={p.share_text || ''} onChange={(e) => onUpdateProps({ share_text: e.target.value })} className="w-full mt-1 px-3 py-2 border rounded-lg text-sm" rows={2} placeholder="מזמין אותך לצפות בדף שלי:" />
+            </div>
           </Section>
         )}
         {showIconPicker && type === 'icon' && (
