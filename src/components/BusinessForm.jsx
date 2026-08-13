@@ -1371,10 +1371,23 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="flex gap-3 items-center justify-end">
                             {onCancel && <Button type="button" variant="ghost" onClick={onCancel} className="text-lg md:text-xl px-6 py-3 h-auto">ביטול</Button>}
                             {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') &&
-                <Button onClick={handleSubmit} disabled={isLoading || isUploading || !business && !privacyConsent} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
+                <TooltipProvider delayDuration={100}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <span className="inline-block">
+                                <Button onClick={handleSubmit} disabled={isLoading || isUploading || !business && !privacyConsent} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
                                     {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
                                     {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
                                 </Button>
+                            </span>
+                        </TooltipTrigger>
+                        {!business && !privacyConsent &&
+                            <TooltipContent side="top" className="max-w-xs text-center font-medium">
+                                כדי לשמור, יש לסמן תחילה את תיבת ההסכמה למדיניות הפרטיות ולתקנון האתר
+                            </TooltipContent>
+                        }
+                    </Tooltip>
+                </TooltipProvider>
                 }
                         </div>
                     </div>
