@@ -1359,7 +1359,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
               }
                         
                         {/* Privacy Consent - only for new businesses without wizard, only on contact tab */}
-                        {!business && !isWizardDraft && activeTab === 'contact' &&
+                        {!business && activeTab === 'contact' &&
               <div className="flex items-start gap-3 mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
                                 <Checkbox id="business-privacy-consent" checked={privacyConsent} onCheckedChange={setPrivacyConsent} className="mt-0.5 flex-shrink-0" />
                                 <label htmlFor="business-privacy-consent" className="text-sm text-slate-600 leading-relaxed cursor-pointer">
@@ -1371,7 +1371,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                         <div className="flex gap-3 items-center justify-end">
                             {onCancel && <Button type="button" variant="ghost" onClick={onCancel} className="text-lg md:text-xl px-6 py-3 h-auto">ביטול</Button>}
                             {!(submitButtonText === 'שמור והמשך לשלב הפרסום' && activeTab !== 'contact') &&
-                <Button onClick={handleSubmit} disabled={isLoading || isUploading || !business && !privacyConsent && !isWizardDraft} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
+                <Button onClick={handleSubmit} disabled={isLoading || isUploading || !business && !privacyConsent} className="bg-slate-900 hover:bg-slate-800 text-white shadow-lg font-bold px-8 text-lg md:text-xl py-3 h-auto">
                                     {isLoading ? <Loader2 className="animate-spin w-4 h-4 ml-2" /> : <CheckCircle className="w-4 h-4 ml-2" />}
                                     {submitButtonText || (business ? 'שמור שינויים' : 'שמור והמשך')}
                                 </Button>
