@@ -357,7 +357,7 @@ export default function Dashboard() {
                              ) : (
                                  <Button onClick={() => setShowNewBusinessWizard(true)} className="flex-1 h-14 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 text-lg font-bold">
                                      <Plus className="w-6 h-6 ml-2" />
-                                     <span>הוסף עסק חדש</span>
+                                     <span>הוסף עסק חדש בחינם !</span>
                                  </Button>
                              )}
                         </div>
