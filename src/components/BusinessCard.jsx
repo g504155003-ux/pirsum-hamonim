@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText, Pencil } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText, Pencil, Navigation } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
@@ -19,7 +19,7 @@ const trackEvent = (businessId, eventType) => {
     }).catch(() => {});
 };
 
-export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user }) {
+export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user, distanceKm }) {
     const navigate = useNavigate();
     const [promoModalOpen, setPromoModalOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
@@ -237,6 +237,15 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
                     <span className="truncate">{locationText}</span>
                 </div>
+
+                {distanceKm != null && (
+                    <div className="flex items-center mb-2 sm:mb-3">
+                        <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full border border-teal-100">
+                            <Navigation className="w-3 h-3" />
+                            {distanceKm.toFixed(1)} ק"מ ממך
+                        </span>
+                    </div>
+                )}
 
                 <p className="text-slate-600 text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 mb-2 sm:mb-6 flex-grow">
                     {business.description}

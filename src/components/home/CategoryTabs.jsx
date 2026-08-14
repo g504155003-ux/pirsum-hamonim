@@ -3,6 +3,7 @@ import {
   Search,
   X,
   MapPin,
+  Navigation,
   ListFilter,
   ArrowUpDown,
   Loader2,
@@ -44,7 +45,9 @@ export default function CategoryTabs({
     hasBusinessesOnSale,
     onSelectCategory,
     onSelectCity,
-    onSortChange
+    onSortChange,
+    onSortByDistance,
+    distanceLoading
 }) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -265,6 +268,7 @@ export default function CategoryTabs({
                                         {sortBy === 'newest' && 'חדש באתר'}
                                         {sortBy === 'name' && 'לפי שם (א-ב)'}
                                         {sortBy === 'grouped_categories' && 'לפי קטגוריות'}
+                                        {sortBy === 'distance' && 'לפי מרחק'}
                                     </span>
                                 </div>
                             </SelectTrigger>
@@ -273,6 +277,7 @@ export default function CategoryTabs({
                                 <SelectItem value="newest">חדש באתר</SelectItem>
                                 <SelectItem value="name">לפי שם (א-ב)</SelectItem>
                                 <SelectItem value="grouped_categories">לפי קטגוריות</SelectItem>
+                                <SelectItem value="distance">לפי מרחק</SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -290,6 +295,21 @@ export default function CategoryTabs({
                             className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
                         >
                             לפי קטגוריות
+                        </Button>
+
+                        {/* Sort by Distance Button */}
+                        <Button
+                            variant={sortBy === 'distance' ? "default" : "outline"}
+                            onClick={onSortByDistance}
+                            disabled={distanceLoading}
+                            className={`rounded-full h-11 px-6 font-extrabold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 ${
+                                sortBy === 'distance'
+                                    ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600'
+                                    : 'bg-white border-2 border-teal-400 text-teal-700 hover:bg-teal-50 hover:border-teal-500'
+                            }`}
+                        >
+                            {distanceLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+                            {distanceLoading ? 'מחשב מרחק...' : 'מיין לפי מרחק'}
                         </Button>
 
                         {/* On Sale Button */}

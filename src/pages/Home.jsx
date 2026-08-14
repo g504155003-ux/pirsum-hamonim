@@ -15,6 +15,7 @@ import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { getActivePromotionPointsCount, sortBusinessesImagesFirst } from '@/lib/promotionUtils';
+import { computeBusinessDistances, requestUserLocation } from '@/lib/businessDistance';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -172,6 +173,8 @@ export default function HomePage() {
     const [showNewThisWeek, setShowNewThisWeek] = useState(false);
     const [showWithWebsite, setShowWithWebsite] = useState(false);
     const [showOnSale, setShowOnSale] = useState(false);
+    const [distanceMap, setDistanceMap] = useState({});
+    const [distanceLoading, setDistanceLoading] = useState(false);
 
     const { businesses, recommendationCounts, mainCategoryMap, superCategoryIcons, allCities, hasNewBusinesses, hasBusinessesOnSale } = useMemo(() => {
         // Guard: if data not yet arrived, return empty (isLoading above will hide results anyway)
@@ -324,6 +327,16 @@ export default function HomePage() {
                     return catA.localeCompare(catB, 'he');
                 });
                 break;
+            case 'distance':
+                result = [...result].sort((a, b) => {
+                    const da = distanceMap[a.id];
+                    const db = distanceMap[b.id];
+                    if (da == null && db == null) return 0;
+                    if (da == null) return 1;
+                    if (db == null) return -1;
+                    return da - db;
+                });
+                break;
             case 'recommended':
             default: {
                 // קידום ידני על ידי מנהל — admin_boost_rank קובע את המיקום האבסולוטי בעמוד הבית.
@@ -372,7 +385,23 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite, showOnSale]);
+    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite, showOnSale, distanceMap]);
+
+    const handleSortByDistance = useCallback(async () => {
+        if (distanceLoading) return;
+        setDistanceLoading(true);
+        try {
+            const userCoords = await requestUserLocation();
+            const map = await computeBusinessDistances(filteredBusinesses, userCoords);
+            setDistanceMap(map);
+            setSortBy('distance');
+        } catch (err) {
+            console.error('distance sort failed', err);
+            alert('לא הצלחנו לאתר את מיקומך. אנא אפשר שירותי מיקום ונסה שוב.');
+        } finally {
+            setDistanceLoading(false);
+        }
+    }, [filteredBusinesses, distanceLoading]);
 
     // Reset visible count when category changes
     useEffect(() => {
@@ -499,6 +528,8 @@ export default function HomePage() {
                 }}
                 onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
+                onSortByDistance={handleSortByDistance}
+                distanceLoading={distanceLoading}
             />
 
             <main className="w-full bg-[#F8F9FA]" id="results-section">
@@ -554,7 +585,7 @@ export default function HomePage() {
                                                                 key={business.id} 
                                                                 business={business} 
                                                                 recommendationCount={recommendationCounts[business.id] || 0}
-                                                                showOnSale={showOnSale}
+                                                                showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
                                                                 user={user}
                                                                 onCategoryClick={(cat) => {
                                                                     setSelectedCategories([cat]);
@@ -579,7 +610,7 @@ export default function HomePage() {
                                                       key={business.id} 
                                                       business={business} 
                                                       recommendationCount={recommendationCounts[business.id] || 0}
-                                                      showOnSale={showOnSale}
+                                                      showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
                                                       user={user}
                                                       onCategoryClick={(category) => {
                                                            setSelectedCategories([category]);

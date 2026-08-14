@@ -1,36 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navigation, Locate, Loader2 } from 'lucide-react';
-
-const cacheGet = (key) => {
-    try { const v = JSON.parse(localStorage.getItem('geo_dist_' + key) || 'null'); return v; } catch { return null; }
-};
-const cacheSet = (key, val) => {
-    try { localStorage.setItem('geo_dist_' + key, JSON.stringify(val)); } catch {}
-};
-
-const geocode = async (address) => {
-    const cached = cacheGet('addr_' + address);
-    if (cached) return cached;
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1&countrycodes=il`);
-    const data = await res.json().catch(() => []);
-    if (data && data.length > 0) {
-        const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
-        cacheSet('addr_' + address, coords);
-        return coords;
-    }
-    return null;
-};
-
-const drivingDistanceKm = async (lat1, lon1, lat2, lon2) => {
-    try {
-        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${lon1},${lat1};${lon2},${lat2}?overview=false`);
-        const data = await res.json();
-        if (data && data.routes && data.routes.length > 0) {
-            return data.routes[0].distance / 1000;
-        }
-    } catch {}
-    return null;
-};
+import { geocodeAddress, drivingDistanceKm } from '@/lib/businessDistance';
 
 export default function BusinessDistance({ addresses, locations }) {
     const [geoStatus, setGeoStatus] = useState('idle');
@@ -64,7 +34,7 @@ export default function BusinessDistance({ addresses, locations }) {
         (async () => {
             const results = [];
             for (const addr of addrList) {
-                const coords = await geocode(addr.key);
+                const coords = await geocodeAddress(addr.key);
                 if (cancelled) return;
                 let km = null;
                 if (coords) {
