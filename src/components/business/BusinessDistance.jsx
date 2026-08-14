@@ -1,15 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navigation, Locate, Loader2 } from 'lucide-react';
 
-const haversineKm = (lat1, lon1, lat2, lon2) => {
-    const R = 6371;
-    const toRad = (d) => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-};
-
 const cacheGet = (key) => {
     try { const v = JSON.parse(localStorage.getItem('geo_dist_' + key) || 'null'); return v; } catch { return null; }
 };
@@ -75,14 +66,13 @@ export default function BusinessDistance({ addresses, locations }) {
             for (const addr of addrList) {
                 const coords = await geocode(addr.key);
                 if (cancelled) return;
-                let km = null, driving = false;
+                let km = null;
                 if (coords) {
                     const d = await drivingDistanceKm(userCoords.lat, userCoords.lon, coords.lat, coords.lon);
                     if (cancelled) return;
-                    if (d != null) { km = d; driving = true; }
-                    else { km = haversineKm(userCoords.lat, userCoords.lon, coords.lat, coords.lon); }
+                    if (d != null) km = d;
                 }
-                results.push({ ...addr, km, driving });
+                results.push({ ...addr, km });
             }
             if (!cancelled) { setDistances(results); setComputing(false); }
         })();
@@ -127,7 +117,6 @@ export default function BusinessDistance({ addresses, locations }) {
                     ) : (
                         <span>
                             המרחק שלך מהעסק{multi ? ` (${d.label})` : ''}: {d.km.toFixed(1)} ק"מ
-                            {!d.driving && <span className="font-normal text-teal-600 text-xs"> (קו ישר)</span>}
                         </span>
                     )}
                 </div>
