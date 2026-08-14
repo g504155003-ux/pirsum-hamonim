@@ -1044,16 +1044,26 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                 <div className="flex-1">
                                                     <div className="text-xs text-slate-500 font-medium">{addr.city}</div>
                                                     <div className="text-slate-900 font-medium text-sm mb-1">{addr.address}</div>
-                                                    <button 
-                                                        onClick={() => {
-                                                            const query = encodeURIComponent(`${addr.address}, ${addr.city}`);
-                                                            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
-                                                        }}
-                                                        className="text-xs text-teal-600 font-bold hover:underline flex items-center gap-1"
-                                                    >
-                                                        <Navigation className="w-3 h-3" />
-                                                        נווט עכשיו
-                                                    </button>
+                                                    <div className="flex flex-col gap-2.5 mt-3">
+                                                        <a
+                                                            href={`https://waze.com/ul?q=${encodeURIComponent(`${addr.address}, ${addr.city}`)}&navigate=yes`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="w-full bg-[#33CCFF] hover:bg-[#2bb8e6] text-white font-black py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 text-base shadow-md transition-all hover:scale-[1.02]"
+                                                        >
+                                                            <Navigation className="w-5 h-5" />
+                                                            נווט עכשיו דרך Waze
+                                                        </a>
+                                                        <a
+                                                            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${addr.address}, ${addr.city}`)}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="w-full bg-[#4285F4] hover:bg-[#357ae8] text-white font-black py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 text-base shadow-md transition-all hover:scale-[1.02]"
+                                                        >
+                                                            <MapPin className="w-5 h-5" />
+                                                            נווט עכשיו דרך Google Maps
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
                                         ))}
