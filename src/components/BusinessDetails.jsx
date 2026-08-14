@@ -21,6 +21,7 @@ import RecommendationsList from './RecommendationsList';
 import { motion, AnimatePresence } from 'framer-motion';
 import DocumentPreview from '@/components/business/DocumentPreview';
 import BusinessMap from '@/components/business/BusinessMap';
+import BusinessDistance from '@/components/business/BusinessDistance';
 import FavoriteButton from '@/components/FavoriteButton';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
@@ -1033,6 +1034,10 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                         </a>
                                     </div>
                                 )}
+
+                                <div className="pt-4 border-t border-slate-100">
+                                    <BusinessDistance addresses={addresses} locations={locations} />
+                                </div>
 
                                 {addresses.length > 0 && (
                                     <div className="pt-4 border-t border-slate-100 space-y-3">
