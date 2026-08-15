@@ -1410,18 +1410,46 @@ export default function AdminPage() {
             // שימוש בלוגיקה המאוחדת — זהה לחישוב שמוצג בכרטיסיית העסק
             const daysRemaining = getBusinessDaysRemaining(business) ?? 0;
             const viewCount = business.view_count || 0;
-            const w1Html = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6; max-width: 600px; margin: 0 auto; color: #1e293b;">
-...
+            const isPremium = business.payment_plan === 'premium' && business.payment_status === 'paid';
+            const daysText = daysRemaining === 1 ? 'יום אחד' : daysRemaining === 2 ? 'יומיים' : `${daysRemaining} ימים`;
+            const w1Subject = `⏰ בעוד ${daysText} מסתיימת תקופת הפרסום של "${business.name}"`;
+            const w1Html = isPremium
+                ? `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                    <h2 style="color: #0f766e; border-bottom: 3px solid #ccfbf1; padding-bottom: 12px; margin-top: 0;">⏰ תקופת הפרסום שלך מסתיימת בקרוב</h2>
+                    <p style="font-size: 16px;">שלום,</p>
+                    <p style="font-size: 16px;">בעוד <strong>${daysText}</strong> מסתיימת תקופת הפרסום של העסק <strong>"${business.name}"</strong> באתר "פרסום המונים".</p>
+                    <div style="background: #f0fdfa; border: 2px solid #14b8a6; border-radius: 12px; padding: 18px 20px; margin: 22px 0; text-align: center;">
+                        <p style="margin: 0 0 6px; color: #0f766e; font-size: 14px; font-weight: 700;">📊 מאז שעלית לפרסום, דף העסק שלך צבר</p>
+                        <p style="margin: 0; font-size: 30px; font-weight: 800; color: #0d9488;">${viewCount} צפיות</p>
+                    </div>
+                    <p style="font-size: 16px;">לא רוצים שזה ייפסק? תוכל <strong>להאריך את תקופת הפרסום</strong> ולצבור עוד חשיפה — וכך להגיע לעוד לקוחות מרוצים.</p>
+                    <div style="background: #f8fafc; border-right: 4px solid #0d9488; border-radius: 8px; padding: 16px 18px; margin: 22px 0; font-size: 15px; color: #334155;">
+                        <p style="margin: 0 0 6px; font-weight: 700;">איך מאריכים?</p>
+                        <p style="margin: 0;">כנס ל<strong>לוח הבקרה</strong> ← לחץ על <strong>"בחירת מסלול פרסום"</strong> ובחר תקופת פרסום נוספת. זה הכל.</p>
+                    </div>
+                    <div style="text-align: center; margin: 28px 0;">
+                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(13,148,136,0.25);">כניסה ללוח הבקרה ›</a>
+                    </div>
+                    <p style="font-size: 14px; color: #64748b; margin-top: 24px;">נשמח להמשיך לקדם את העסק שלך גם בתקופה הבאה. 🚀</p>
+                    <p style="font-size: 15px; color: #475569; margin-top: 20px;">צוות פרסום המונים</p>
+                </div>`
+                : `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; max-width: 600px; margin: 0 auto; color: #1e293b;">
+                    <h2 style="color: #0f766e; margin-top: 0;">⏰ תזכורת פרסום</h2>
+                    <p style="font-size: 16px;">שלום,</p>
+                    <p style="font-size: 16px;">בעוד <strong>${daysText}</strong> מסתיימת תקופת הפרסום של <strong>"${business.name}"</strong>. דף העסק צבר <strong>${viewCount} צפיות</strong> עד כה.</p>
+                    <p style="font-size: 16px;">רוצה להמשיך להופיע באתר? כנס ללוח הבקרה והארך את תקופת הפרסום.</p>
+                    <div style="text-align: center; margin: 28px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px;">כניסה ללוח הבקרה ›</a></div>
+                    <p style="font-size: 15px; color: #475569;">צוות פרסום המונים</p>
                 </div>`;
             const w1Res = await sendEmailViaResend({
                 to: getBusinessOwnerEmail(business),
-                subject: `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`,
+                subject: w1Subject,
                 html: w1Html,
                 from_name: 'פרסום המונים - התראה אוטומטית'
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: '3_days_left' });
-            await saveAdminEmail(business, 'warning1', `⏰ התראה: נשארו ${daysRemaining} ימים לסיום הפרסום של "${business.name}"`, w1Res?.data?.messageId || null, w1Html, 'פרסום המונים - התראה אוטומטית');
+            await saveAdminEmail(business, 'warning1', w1Subject, w1Res?.data?.messageId || null, w1Html, 'פרסום המונים - התראה אוטומטית');
             await loadBusinesses();
             alert('✅ התראה 1 נשלחה בהצלחה!');
         } catch (error) {
