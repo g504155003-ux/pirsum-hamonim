@@ -9,16 +9,11 @@ Deno.serve(async (req) => {
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
         const connectorId = await resolveConnectorIdForUser(base44, user.email);
-        const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(connectorId);
+        const { accessToken, connectionConfig } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(connectorId);
 
-        const profileRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile', {
-            headers: { 'Authorization': `Bearer ${accessToken}` }
-        });
+        if (!accessToken) return Response.json({ connected: false });
 
-        if (!profileRes.ok) return Response.json({ connected: false });
-
-        const profile = await profileRes.json();
-        return Response.json({ connected: true, email: profile.emailAddress });
+        return Response.json({ connected: true, email: connectionConfig?.email || user.email });
 
     } catch (error) {
         return Response.json({ connected: false });
