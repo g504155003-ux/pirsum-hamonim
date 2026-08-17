@@ -12,8 +12,11 @@ export default function BusinessDistance({ addresses, locations }) {
         ? addresses.map(a => ({ key: `${a.address}, ${a.city}`, label: a.city }))
         : (locations && locations.length > 0 ? locations.map(l => ({ key: l, label: l })) : []);
 
-    useEffect(() => {
-        if (!navigator.geolocation || addrList.length === 0) return;
+    const requestLocation = () => {
+        if (!navigator.geolocation || addrList.length === 0) {
+            setGeoStatus('unavailable');
+            return;
+        }
         setGeoStatus('loading');
         navigator.geolocation.getCurrentPosition(
             (pos) => {
@@ -25,8 +28,9 @@ export default function BusinessDistance({ addresses, locations }) {
             },
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
         );
-    }, []);
+    };
 
+    // Compute distances once we have user coordinates
     useEffect(() => {
         if (!userCoords || addrList.length === 0) return;
         let cancelled = false;
@@ -50,6 +54,19 @@ export default function BusinessDistance({ addresses, locations }) {
     }, [userCoords]);
 
     if (addrList.length === 0) return null;
+
+    // Initial state: show a button to start the distance-finding process
+    if (geoStatus === 'idle') {
+        return (
+            <button
+                onClick={requestLocation}
+                className="flex items-center gap-2 bg-teal-50 hover:bg-teal-100 text-teal-700 hover:text-teal-800 rounded-lg px-4 py-2.5 text-sm font-bold border border-teal-200 transition-colors w-full sm:w-auto"
+            >
+                <Locate className="w-4 h-4 flex-shrink-0" />
+                איתור המרחק שלך מבית העסק
+            </button>
+        );
+    }
 
     if (geoStatus === 'denied' || geoStatus === 'unavailable') {
         return (
