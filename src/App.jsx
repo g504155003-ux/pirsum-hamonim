@@ -27,6 +27,10 @@ import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
+import EmailDesigner from './pages/EmailDesigner';
+import EmailTemplates from './pages/EmailTemplates';
+import EmailDrafts from './pages/EmailDrafts';
+import EmailSent from './pages/EmailSent';
 import CategoryBrowse from './pages/CategoryBrowse';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
@@ -98,6 +102,10 @@ const AuthenticatedApp = () => {
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
+      <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
+      <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><EmailTemplates /></LayoutWrapper>} />
+      <Route path="/EmailDrafts" element={<LayoutWrapper currentPageName="EmailDrafts"><EmailDrafts /></LayoutWrapper>} />
+      <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><EmailSent /></LayoutWrapper>} />
 <Route path="/LandingPageEditor/:businessId/:landingPageId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />

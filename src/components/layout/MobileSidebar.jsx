@@ -20,7 +20,8 @@ import {
     Menu,
     LayoutGrid,
     Search,
-    Map
+    Map,
+    Mail
 } from 'lucide-react';
 
 export default function MobileSidebar({ isOpen, onOpenChange, user }) {
@@ -110,6 +111,34 @@ export default function MobileSidebar({ isOpen, onOpenChange, user }) {
                                     <Heart className="w-6 h-6 text-rose-500" />
                                     <span className="text-xs font-bold">מועדפים</span>
                                 </Button>
+                            </div>
+                        )}
+
+                        {/* מעצב מיילים */}
+                        {user && (
+                            <div className="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm">
+                                <div className="flex items-center gap-3 p-3 border-b border-slate-100 mb-1">
+                                    <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center text-teal-600">
+                                        <Mail className="w-4 h-4" />
+                                    </div>
+                                    <span className="font-bold text-slate-700 text-sm">מעצב מיילים</span>
+                                </div>
+                                <button onClick={() => handleNavigation('/EmailDesigner?new=1')} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 text-slate-600 text-sm text-right">
+                                    <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
+                                    <span className="flex-grow">מייל חדש</span>
+                                </button>
+                                <button onClick={() => handleNavigation('/EmailDrafts')} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 text-slate-600 text-sm text-right">
+                                    <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
+                                    <span className="flex-grow">הטיוטות שלי</span>
+                                </button>
+                                <button onClick={() => handleNavigation('/EmailTemplates')} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 text-slate-600 text-sm text-right">
+                                    <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
+                                    <span className="flex-grow">התבניות שלי</span>
+                                </button>
+                                <button onClick={() => handleNavigation('/EmailSent')} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-teal-50 text-slate-600 text-sm text-right">
+                                    <ChevronLeft className="w-3.5 h-3.5 text-slate-300" />
+                                    <span className="flex-grow">נשלחו</span>
+                                </button>
                             </div>
                         )}
 
