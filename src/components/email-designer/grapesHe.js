@@ -177,25 +177,24 @@ export const HE_PANEL_TITLES = {
   devices: 'תצוגה',
 };
 
-// כפתורי הפאנל העליון — מיפוי id -> תווית עברית
+// כפתורי הפאנל העליון — מיפוי id (כפי שמוגדר ב-grapesjs-preset-newsletter) -> תווית עברית לכלי עזר (tooltip)
 export const HE_BUTTON_LABELS = {
-  preview: 'תצוגה מקדימה',
-  open: 'קוד',
-  'device-desktop': 'מחשב',
-  'device-tablet': 'טאבלט',
-  'device-mobile': 'נייד',
-  'layer-manager': 'מבנה',
-  'style-manager': 'עיצוב',
-  'open-blocks': 'רכיבים',
-  undo: 'בטל',
-  redo: 'בצע שוב',
-  'clear-canvas': 'נקה',
-  'swatch-manager': 'צבעים',
-  'open-code': 'קוד',
-  'export-template': 'ייצוא',
-  'import-template': 'ייבוא',
+  'set-device-desktop': 'מחשב',
+  'set-device-tablet': 'טאבלט',
+  'set-device-mobile': 'נייד',
+  'sw-visibility': 'הדגש גבולות',
+  'preview': 'תצוגה מקדימה',
   'fullscreen': 'מסך מלא',
-  'toggle-images': 'תמונות',
+  'export-template': 'ייצוא תבנית',
+  'import-template': 'ייבוא תבנית',
+  'open-sm': 'עיצוב',
+  'open-tm': 'מאפיינים',
+  'open-layers': 'מבנה המייל',
+  'open-blocks': 'רכיבי מייל',
+  'undo': 'בטל',
+  'redo': 'בצע שוב',
+  'canvas-clear': 'נקה קנבס',
+  'toggle-images': 'הצג/הסתר תמונות',
 };
 
 // --- תרגום זמן-ריצה של ה-Style Manager ---
@@ -330,6 +329,163 @@ export const STATE_HE = {
   'nth-of-type(2n+1)': 'אי-זוגי',
   visited: 'ביקור',
 };
+
+// מפת מחרוזות טקסט ב-DOM (אנגלית -> עברית) לתרגום שארית ממשק GrapesJS
+// (שמות רכיבים בשכבות, סרגל כלים, בורר מצבים, מודלים, כפתורים)
+const DOM_MAP = {
+  // פאנלים וכותרות
+  'Blocks': 'רכיבי מייל',
+  'Layers': 'מבנה המייל',
+  'Layers Manager': 'מבנה המייל',
+  'Style Manager': 'עיצוב',
+  'Traits': 'מאפיינים',
+  'Open Blocks': 'רכיבי מייל',
+  'Open Layers': 'מבנה המייל',
+  'Open Style Manager': 'עיצוב',
+  'Open Traits': 'מאפיינים',
+  // פאנל אפשרויות
+  'Preview': 'תצוגה מקדימה',
+  'Fullscreen': 'מסך מלא',
+  'Export template': 'ייצוא תבנית',
+  'Import template': 'ייבוא תבנית',
+  'Clear canvas': 'נקה קנבס',
+  'Clear': 'נקה',
+  'Undo': 'בטל',
+  'Redo': 'בצע שוב',
+  'Toggle images': 'הצג/הסתר תמונות',
+  'Show outlines': 'הדגש גבולות',
+  'Show/Hide images': 'הצג/הסתר תמונות',
+  'Desktop': 'מחשב',
+  'Tablet': 'טאבלט',
+  'Mobile': 'נייד',
+  // בורר מצבים / מחלקות בראש העיצוב
+  'State': 'מצב',
+  'Selected': 'נבחר',
+  'Classes': 'מחלקות',
+  'Custom': 'מותאם',
+  'Custom color': 'צבע מותאם',
+  'Apply': 'החל',
+  'Delete': 'מחק',
+  'Add class': 'הוסף מחלקה',
+  // שמות רכיבים בפאנל השכבות
+  'Wrapper': 'מארז',
+  'Section': 'מקטע',
+  'Text': 'טקסט',
+  'Text block': 'בלוק טקסט',
+  'Image': 'תמונה',
+  'Button': 'כפתור',
+  'Link': 'קישור',
+  'Table': 'טבלה',
+  'Row': 'שורה',
+  'Cell': 'תא',
+  'Divider': 'מפריד',
+  'Quote': 'ציטוט',
+  'Heading': 'כותרת',
+  'Paragraph': 'פסקה',
+  'Map': 'מפה',
+  'Video': 'וידאו',
+  'Body': 'גוף',
+  'Label': 'תווית',
+  'Form': 'טופס',
+  'Input': 'שדה',
+  'Textarea': 'אזור טקסט',
+  'Select': 'בחירה',
+  'Checkbox': 'תיבת סימון',
+  'List': 'רשימה',
+  'Grid': 'רשת',
+  'Spacer': 'רווח',
+  // סרגל כלים מעל רכיב נבחר בקנבס
+  'Move': 'הזז',
+  'Copy': 'העתק',
+  'Paste': 'הדבק',
+  'Duplicate': 'שכפל',
+  'Select parent': 'בחר הורה',
+  'Enter/Exit code': 'קוד',
+  'Open code': 'קוד',
+  // מודלים
+  'Save': 'שמור',
+  'Cancel': 'ביטול',
+  'Import': 'ייבוא',
+  'Export': 'ייצוא',
+  'Import HTML': 'ייבוא HTML',
+  'Export HTML': 'ייצוא HTML',
+  'Template': 'תבנית',
+  // יחידות / כללי
+  'Units': 'יחידות',
+  'Options': 'אפשרויות',
+  'Settings': 'הגדרות',
+  'General': 'כללי',
+  'Devices': 'מכשירים',
+  'Device': 'מכשיר',
+};
+
+function normalizeKey(s) {
+  if (!s) return '';
+  return String(s).trim().replace(/[:：]\s*$/, '').trim();
+}
+
+// תרגום מחרוזות טקסט ותכונות בתוך ממשק GrapesJS בלבד (לא נוגע בשאר האפליקציה או בתוכן הקנבס)
+export function translateGrapesUI(root) {
+  if (!root || !root.querySelectorAll) return;
+  const SKIP_TAGS = new Set(['INPUT', 'TEXTAREA', 'SCRIPT', 'STYLE', 'IFRAME']);
+  const ATTRS = ['title', 'placeholder', 'aria-label', 'data-tooltip', 'alt'];
+  const inGrapesjs = (el) => !!(el.closest && el.closest('[class*="gjs-"]'));
+
+  for (const el of root.querySelectorAll('*')) {
+    if (SKIP_TAGS.has(el.tagName)) continue;
+    if (!inGrapesjs(el)) continue;
+    for (const attr of ATTRS) {
+      const v = el.getAttribute(attr);
+      if (v) {
+        const k = normalizeKey(v);
+        if (DOM_MAP[k] !== undefined && DOM_MAP[k] !== v.trim()) el.setAttribute(attr, DOM_MAP[k]);
+      }
+    }
+    for (const child of Array.from(el.childNodes)) {
+      if (child.nodeType !== Node.TEXT_NODE) continue;
+      const t = child.nodeValue;
+      if (!t || !t.trim()) continue;
+      const k = normalizeKey(t);
+      if (DOM_MAP[k] !== undefined && DOM_MAP[k] !== t.trim()) {
+        const lead = t.match(/^\s*/)[0];
+        const trail = t.match(/\s*$/)[0];
+        child.nodeValue = lead + DOM_MAP[k] + trail;
+      }
+    }
+  }
+
+  // תרגום אפשרויות בתוך <select> של ממשק GrapesJS בלבד
+  for (const sel of root.querySelectorAll('select')) {
+    if (!inGrapesjs(sel)) continue;
+    for (const opt of Array.from(sel.options)) {
+      const k = normalizeKey(opt.textContent);
+      if (DOM_MAP[k] !== undefined && DOM_MAP[k] !== opt.textContent.trim()) {
+        opt.textContent = DOM_MAP[k];
+      }
+    }
+  }
+}
+
+// מציב מתרגם DOM עם MutationObserver ומחזיר פונקציית ניתוק
+export function attachDomTranslator() {
+  const run = () => { try { translateGrapesUI(document.body); } catch {} };
+  run();
+  const passes = [200, 600, 1200, 2000];
+  const timers = passes.map((d) => setTimeout(run, d));
+  let debounce = null;
+  const observer = new MutationObserver(() => {
+    if (debounce) return;
+    debounce = setTimeout(() => { debounce = null; run(); }, 200);
+  });
+  try {
+    observer.observe(document.body, { childList: true, subtree: true });
+  } catch {}
+  return () => {
+    timers.forEach(clearTimeout);
+    if (debounce) clearTimeout(debounce);
+    try { observer.disconnect(); } catch {}
+  };
+}
 
 export function translateStates(editor) {
   try {

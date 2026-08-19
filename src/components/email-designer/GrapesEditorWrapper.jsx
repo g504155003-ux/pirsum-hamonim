@@ -3,7 +3,7 @@ import grapesjs from 'grapesjs';
 import 'grapesjs/dist/css/grapes.min.css';
 import presetNewsletter from 'grapesjs-preset-newsletter';
 import { base44 } from '@/api/base44Client';
-import { HE_I18N, HE_BUTTON_LABELS, HE_PANEL_TITLES, translateStyleManager, translateStates } from './grapesHe';
+import { HE_I18N, HE_BUTTON_LABELS, HE_PANEL_TITLES, translateStyleManager, translateStates, attachDomTranslator } from './grapesHe';
 
 // RTL / עברית overrides לממשק העורך
 const RTL_CSS = `
@@ -124,7 +124,7 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
         const title = HE_PANEL_TITLES[panel.id] || panel.id;
         try { panel.set('label', title); } catch {}
       });
-      // כפתורי הפאנל העליון
+      // כפתורי הפאנל העליון — הוספת tooltip בעברית תוך שמירת האייקון
       const allPanels = ed.Panels.panels.models || [];
       allPanels.forEach((p) => {
         const btns = p.get('buttons');
@@ -132,7 +132,10 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
           btns.models.forEach((b) => {
             const id = b.get('id');
             const label = HE_BUTTON_LABELS[id];
-            if (label) b.set('label', label);
+            if (label) {
+              const attrs = b.get('attributes') || {};
+              b.set('attributes', { ...attrs, title: label });
+            }
           });
         }
       });
@@ -194,6 +197,8 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
       // תרגום נוסף לאחר טעינת כל הסקטורים (ה-preset מאפס סקטורים ב-onReady)
       setTimeout(() => { try { translateStyleManager(ed); translateStates(ed); } catch {} }, 0);
     });
+    // תרגום DOM מתמשך ליתר מחרוזות הממשק (שכבות, סרגל כלים, מודלים, בורר מצבים)
+    const detachDomTranslator = attachDomTranslator();
 
     // Asset Manager מותאם — העלאה דרך Base44 UploadFile
     try {
@@ -228,6 +233,7 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
     if (onReady) onReady(ed);
     return () => {
       if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+      try { detachDomTranslator(); } catch {}
       try { ed.destroy(); } catch {}
       editorRef.current = null;
     };
