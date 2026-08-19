@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
         const user = await base44.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-        const { to, subject, html, from_name, reply_to, hide_automated_message, raw_html } = await req.json();
+        const { to, subject, html, from_name, reply_to, hide_automated_message, raw_html, business_id, business_name, email_type } = await req.json();
 
         if (!to || !subject || !html) {
             return Response.json({ error: 'Missing required parameters' }, { status: 400 });
@@ -74,6 +74,29 @@ Deno.serve(async (req) => {
         }
 
         const data = await response.json();
+
+        // רישום המייל ביומן התקשורת (AdminEmail) דרך asServiceRole — כדי שיופיע בלוח הבקרה הניהולי
+        // גם מיילים שנשלחו מה-Gmail הפרטי של בעל העסק. תוכן ה-HTML המדויק שנשלח נשמר לתצוגת "פרטים מלאים".
+        try {
+            if (business_id && email_type) {
+                await base44.asServiceRole.entities.AdminEmail.create({
+                    business_id,
+                    business_name: business_name || null,
+                    to_email: to,
+                    subject,
+                    email_type,
+                    send_method: 'gmail',
+                    html_body: styledHtml,
+                    from_name: from_name || null,
+                    reply_to: reply_to || senderEmail || null,
+                    resend_email_id: data.id || null,
+                    sent_at: new Date().toISOString(),
+                });
+            }
+        } catch (logErr) {
+            console.error('Failed to log Gmail email to AdminEmail:', logErr);
+        }
+
         return Response.json({ success: true, status: 'sent', messageId: data.id, to });
 
     } catch (error) {

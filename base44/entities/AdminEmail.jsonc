@@ -28,16 +28,27 @@
         "inquiry",
         "inquiry_renewal",
         "approval",
-        "monthly_summary"
+        "monthly_summary",
+        "promotion",
+        "recommendation"
       ],
       "description": "\u05e1\u05d5\u05d2 \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05e0\u05e9\u05dc\u05d7"
+    },
+    "send_method": {
+      "type": "string",
+      "enum": [
+        "resend",
+        "gmail"
+      ],
+      "default": "resend",
+      "description": "\u05d3\u05e8\u05da \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4: resend (\u05de\u05e2\u05e8\u05db\u05ea) \u05d0\u05d5 gmail (\u05de\u05d9\u05d9\u05dc \u05e4\u05e8\u05d8\u05d9 \u05e9\u05dc \u05d1\u05e2\u05dc \u05d4\u05e2\u05e1\u05e7)"
     },
     "html_body": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05ea\u05d5\u05db\u05df \u05d4-HTML \u05d4\u05de\u05e7\u05d5\u05e8\u05d9 \u05e9\u05e0\u05e9\u05dc\u05d7 \u2014 \u05dc\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d7\u05d5\u05d6\u05e8\u05ea \u05de\u05d3\u05d5\u05d9\u05e7\u05ea"
+      "description": "\u05ea\u05d5\u05db\u05df \u05d4-HTML \u05d4\u05de\u05e7\u05d5\u05e8\u05d9 \u05e9\u05e0\u05e9\u05dc\u05d7 \u2014 \u05dc\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d7\u05d5\u05d6\u05e8\u05ea \u05de\u05d3\u05d5\u05d9\u05e7\u05ea \u05d5\u05dc\u05ea\u05e6\u05d5\u05d2\u05ea '\u05e4\u05e8\u05d8\u05d9\u05dd \u05de\u05dc\u05d0\u05d9\u05dd'"
     },
     "from_name": {
       "type": [
@@ -55,7 +66,7 @@
     },
     "resend_email_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d9\u05d9\u05dc \u05d1-Resend"
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d9\u05d9\u05dc \u05d1-Resend / Gmail message id"
     },
     "sent_at": {
       "type": "string",

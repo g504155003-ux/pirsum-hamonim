@@ -25,6 +25,9 @@ const ADMIN_EMAIL_TYPES = {
     inquiry: { label: 'בירור', color: 'bg-purple-100 text-purple-700' },
     inquiry_renewal: { label: 'בירור חידוש', color: 'bg-amber-100 text-amber-700' },
     approval: { label: 'אישור עסק', color: 'bg-green-100 text-green-700' },
+    monthly_summary: { label: 'סיכום חודשי', color: 'bg-indigo-100 text-indigo-700' },
+    promotion: { label: 'מייל פרסומי', color: 'bg-teal-100 text-teal-700' },
+    recommendation: { label: 'בקשת המלצה', color: 'bg-purple-100 text-purple-700' },
 };
 
 const CONTACT_STATUS = {
@@ -472,7 +475,7 @@ export default function CommunicationLog() {
                                                         )}
 
                                                         <div className="flex gap-2 pt-2 border-t border-slate-100">
-                                                            {item.type === 'admin_email' && (
+                                                            {item.type === 'admin_email' && item.raw.send_method !== 'gmail' && (
                                                                 <Button
                                                                     size="sm"
                                                                     variant="outline"
@@ -483,6 +486,11 @@ export default function CommunicationLog() {
                                                                     {actionLoading === item.id ? <Loader2 className="w-4 h-4 ml-1 animate-spin" /> : <Send className="w-4 h-4 ml-1" />}
                                                                     שלח מחדש
                                                                 </Button>
+                                                            )}
+                                                            {item.type === 'admin_email' && item.raw.send_method === 'gmail' && (
+                                                                <Badge className="bg-blue-50 text-blue-600 border border-blue-200 gap-1" title="מייל שנשלח דרך ה-Gmail הפרטי של בעל העסק — לא ניתן לשלוח מחדש מהמערכת">
+                                                                    <Mail className="w-3 h-3" /> נשלח מ-Gmail פרטי
+                                                                </Badge>
                                                             )}
                                                             {item.type === 'contact_message' && item.raw.status === 'pending' && (
                                                                 <Button
@@ -540,7 +548,7 @@ export default function CommunicationLog() {
             </div>
 
             <Dialog open={!!detailItem} onOpenChange={(open) => !open && setDetailItem(null)}>
-                <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>פרטי שליחה</DialogTitle>
                         <DialogDescription>{detailItem?.sourceLabel}</DialogDescription>
@@ -553,10 +561,36 @@ export default function CommunicationLog() {
                                 <div><span className="text-slate-400">נושא:</span> <span className="font-medium">{detailItem.subject}</span></div>
                                 {detailItem.businessName && <div><span className="text-slate-400">עסק:</span> <span className="font-medium">{detailItem.businessName}</span></div>}
                                 <div><span className="text-slate-400">תאריך:</span> <span className="font-medium">{detailItem.sentDate ? format(new Date(detailItem.sentDate), 'd בMMMM yyyy, HH:mm', { locale: he }) : '—'}</span></div>
+                                {detailItem.type === 'admin_email' && detailItem.raw.send_method === 'gmail' && (
+                                    <div><span className="text-slate-400">שליחה:</span> <span className="font-medium text-blue-600">Gmail פרטי</span></div>
+                                )}
                             </div>
-                            <pre className="bg-slate-50 p-4 rounded-lg text-xs text-slate-600 overflow-x-auto whitespace-pre-wrap" dir="auto">
-                                {JSON.stringify(detailItem.raw, null, 2)}
-                            </pre>
+                            {(() => {
+                                const htmlBody = detailItem.type === 'admin_email'
+                                    ? detailItem.raw.html_body
+                                    : (detailItem.type === 'recommendation' ? detailItem.raw.sent_html : null);
+                                if (htmlBody) {
+                                    return (
+                                        <div className="space-y-2">
+                                            <p className="text-xs text-slate-400">תצוגת המייל כפי שנשלח:</p>
+                                            <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                                                <iframe
+                                                    title="תצוגת מייל"
+                                                    srcDoc={htmlBody}
+                                                    className="w-full"
+                                                    style={{ minHeight: '420px', border: 0 }}
+                                                    sandbox="allow-same-origin allow-popups"
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                }
+                                return (
+                                    <pre className="bg-slate-50 p-4 rounded-lg text-xs text-slate-600 overflow-x-auto whitespace-pre-wrap" dir="auto">
+                                        {JSON.stringify(detailItem.raw, null, 2)}
+                                    </pre>
+                                );
+                            })()}
                         </div>
                     )}
                 </DialogContent>

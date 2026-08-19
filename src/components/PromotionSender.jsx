@@ -821,7 +821,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                         html: emailBody,
                         from_name: business.name,
                         business_email: user.email,
-                        reply_to: user.email
+                        reply_to: user.email,
+                        // עבור שליחת Gmail — מידע לרישום ביומן התקשורת
+                        business_id: business.id,
+                        business_name: business.name,
+                        email_type: emailType === 'recommendation' ? 'recommendation' : 'promotion',
                     });
 
                     // בדיקה אם המייל ביטל הרשמה
