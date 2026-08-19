@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
+import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
@@ -124,10 +125,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     }, [landingPageIdForEmail, linkUrlOverride, business?.id]);
 
     useEffect(() => {
-        import('@/functions/getGmailPromotionSetting')
-            .then(({ getGmailPromotionSetting }) => getGmailPromotionSetting({}))
+        getGmailPromotionSetting({})
             .then(res => setUseGmail(res?.data?.is_enabled === true))
-            .catch(() => {});
+            .catch(() => setUseGmail(false));
     }, []);
     
     // סטטוס אימות מיילים

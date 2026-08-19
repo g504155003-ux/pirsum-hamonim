@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BusinessRankingBoard from '@/components/BusinessRankingBoard';
 import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
+import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
 import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
@@ -140,7 +141,6 @@ export default function Dashboard() {
             // use_gmail_for_promotion נקרא דרך backend function (עוקף RLS) כדי שכל משתמש יקבל תשובה זהה למנהל
             let gmailPromotionEnabled = false;
             try {
-                const { getGmailPromotionSetting } = await import('@/functions/getGmailPromotionSetting');
                 const res = await getGmailPromotionSetting({});
                 gmailPromotionEnabled = res?.data?.is_enabled === true;
             } catch (_) { gmailPromotionEnabled = false; }
