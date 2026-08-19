@@ -3,7 +3,7 @@ import grapesjs from 'grapesjs';
 import 'grapesjs/dist/css/grapes.min.css';
 import presetNewsletter from 'grapesjs-preset-newsletter';
 import { base44 } from '@/api/base44Client';
-import { HE_I18N, HE_BUTTON_LABELS, HE_PANEL_TITLES } from './grapesHe';
+import { HE_I18N, HE_BUTTON_LABELS, HE_PANEL_TITLES, translateStyleManager, translateStates } from './grapesHe';
 
 // RTL / עברית overrides לממשק העורך
 const RTL_CSS = `
@@ -188,6 +188,12 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
 
     // עדכן i18n אחרי טעינה
     try { ed.I18n.setLocale('he'); } catch {}
+    // תרגום זמן-ריצה של ה-Style Manager (סקטורים, מאפיינים, אפשרויות) לעברית
+    ed.onReady(() => {
+      try { translateStyleManager(ed); translateStates(ed); } catch (e) { console.warn('sm translate', e); }
+      // תרגום נוסף לאחר טעינת כל הסקטורים (ה-preset מאפס סקטורים ב-onReady)
+      setTimeout(() => { try { translateStyleManager(ed); translateStates(ed); } catch {} }, 0);
+    });
 
     // Asset Manager מותאם — העלאה דרך Base44 UploadFile
     try {

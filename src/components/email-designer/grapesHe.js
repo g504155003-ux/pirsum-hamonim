@@ -1,4 +1,5 @@
 // תרגום ממשק GrapesJS לעברית + תוויות בלוקים ופאנלים + RTL.
+// כולל תרגום זמן-ריצה של ה-Style Manager (סקטורים, מאפיינים, אפשרויות רדיו/סלקט).
 
 export const HE_I18N = {
   he: {
@@ -54,18 +55,15 @@ export const HE_I18N = {
     },
     styleManager: {
       sectors: {
-        'מאפיינים כלליים': 'מאפיינים כלליים',
-        'מימדים': 'מימדים',
-        טיפוגרפיה: 'טיפוגרפיה',
-        'רקע': 'רקע',
-        גבולות: 'גבולות',
-        מרווחים: 'מרווחים',
-        'שוליים וריפוד': 'שוליים וריפוד',
-        'שוליים': 'שוליים',
-        'ריפוד': 'ריפוד',
-        חיבורים: 'חיבורים',
-        'פריסה': 'פריסה',
-        'הארה': 'הארה',
+        Dimension: 'מימדים',
+        Typography: 'טיפוגרפיה',
+        Decorations: 'עיצוב',
+        General: 'כללי',
+        Position: 'מיקום',
+        Flex: 'פריסה',
+        Background: 'רקע',
+        Transition: 'מעבר',
+        Extra: 'מאפיינים נוספים',
       },
       labels: {
         float: 'ציפה',
@@ -82,14 +80,14 @@ export const HE_I18N = {
         'min-height': 'גובה מינימלי',
         margin: 'שוליים',
         padding: 'ריפוד',
-        'padding-top': 'ריפוד עליון',
-        'padding-right': 'ריפוד ימין',
-        'padding-bottom': 'ריפוד תחתון',
-        'padding-left': 'ריפוד שמאל',
-        'margin-top': 'שוליים עליון',
-        'margin-right': 'שוליים ימין',
-        'margin-bottom': 'שוליים תחתון',
-        'margin-left': 'שוליים שמאל',
+        'padding-top': 'עליון',
+        'padding-right': 'ימין',
+        'padding-bottom': 'תחתון',
+        'padding-left': 'שמאל',
+        'margin-top': 'עליון',
+        'margin-right': 'ימין',
+        'margin-bottom': 'תחתון',
+        'margin-left': 'שמאל',
         'font-family': 'סוג גופן',
         'font-size': 'גודל גופן',
         'font-weight': 'עובי גופן',
@@ -102,26 +100,26 @@ export const HE_I18N = {
         'letter-spacing': 'ריווח אותיות',
         color: 'צבע טקסט',
         'background-color': 'צבע רקע',
-        'background-image': 'תמונת רקע',
-        'background-repeat': 'חזרת רקע',
-        'background-position': 'מיקום רקע',
-        'background-size': 'גודל רקע',
+        background: 'רקע',
+        'background-image': 'תמונה',
+        'background-repeat': 'חזרה',
+        'background-position': 'מיקום',
+        'background-attachment': 'קיבוע',
+        'background-size': 'גודל',
         border: 'גבול',
-        'border-width': 'עובי גבול',
-        'border-style': 'סגנון גבול',
-        'border-color': 'צבע גבול',
+        'border-width': 'עובי',
+        'border-style': 'סגנון',
+        'border-color': 'צבע',
         'border-radius': 'רדיוס פינות',
-        'border-top': 'גבול עליון',
-        'border-right': 'גבול ימין',
-        'border-bottom': 'גבול תחתון',
-        'border-left': 'גבול שמאל',
-        'border-top-width': 'עובי עליון',
-        'border-top-style': 'סגנון עליון',
-        'border-top-color': 'צבע עליון',
-        'border-radius-top-left': 'רדיוס עליון-שמאל',
-        'border-radius-top-right': 'רדיוס עליון-ימין',
-        'border-radius-bottom-left': 'רדיוס תחתון-שמאל',
-        'border-radius-bottom-right': 'רדיוס תחתון-ימין',
+        'border-collapse': 'מיזוג גבולות',
+        'border-top-left-radius': 'עליון-שמאל',
+        'border-top-right-radius': 'עליון-ימין',
+        'border-bottom-left-radius': 'תחתון-שמאל',
+        'border-bottom-right-radius': 'תחתון-ימין',
+        'text-shadow-h': 'מיקום X',
+        'text-shadow-v': 'מיקום Y',
+        'text-shadow-blur': 'טשטוש',
+        'text-shadow-color': 'צבע',
         'box-shadow': 'צל תיבה',
         transition: 'מעבר',
         perspective: 'פרספקטיבה',
@@ -199,3 +197,178 @@ export const HE_BUTTON_LABELS = {
   'fullscreen': 'מסך מלא',
   'toggle-images': 'תמונות',
 };
+
+// --- תרגום זמן-ריצה של ה-Style Manager ---
+// מפתחות באנגלית (כפי שמוגדרים ב-grapesjs-preset-newsletter) -> עברית
+
+export const SECTOR_HE = {
+  Dimension: 'מימדים',
+  Typography: 'טיפוגרפיה',
+  Decorations: 'עיצוב',
+  General: 'כללי',
+  Position: 'מיקום',
+  Flex: 'פריסה',
+  Background: 'רקע',
+  Transition: 'מעבר',
+  Extra: 'מאפיינים נוספים',
+};
+
+// מאפיינים לפי מזהה ה-CSS (property) -> עברית
+export const PROP_HE = {
+  width: 'רוחב',
+  height: 'גובה',
+  'max-width': 'רוחב מקסימלי',
+  'min-height': 'גובה מינימלי',
+  margin: 'שוליים',
+  padding: 'ריפוד',
+  'margin-top': 'עליון',
+  'margin-right': 'ימין',
+  'margin-bottom': 'תחתון',
+  'margin-left': 'שמאל',
+  'padding-top': 'עליון',
+  'padding-right': 'ימין',
+  'padding-bottom': 'תחתון',
+  'padding-left': 'שמאל',
+  'font-family': 'סוג גופן',
+  'font-size': 'גודל גופן',
+  'font-weight': 'עובי גופן',
+  'font-style': 'סגנון גופן',
+  'letter-spacing': 'ריווח אותיות',
+  color: 'צבע טקסט',
+  'line-height': 'גובה שורה',
+  'text-align': 'יישור טקסט',
+  'text-decoration': 'קישוט טקסט',
+  'text-shadow': 'צל טקסט',
+  'vertical-align': 'יישור אנכי',
+  'text-shadow-h': 'מיקום X',
+  'text-shadow-v': 'מיקום Y',
+  'text-shadow-blur': 'טשטוש',
+  'text-shadow-color': 'צבע',
+  'background-color': 'צבע רקע',
+  background: 'רקע',
+  'border-collapse': 'מיזוג גבולות',
+  'border-radius': 'רדיוס פינות',
+  border: 'גבול',
+  'border-top-left-radius': 'עליון-שמאל',
+  'border-top-right-radius': 'עליון-ימין',
+  'border-bottom-left-radius': 'תחתון-שמאל',
+  'border-bottom-right-radius': 'תחתון-ימין',
+  'border-width': 'עובי',
+  'border-style': 'סגנון',
+  'border-color': 'צבע',
+  'background-image': 'תמונה',
+  'background-repeat': 'חזרה',
+  'background-position': 'מיקום',
+  'background-attachment': 'קיבוע',
+  'background-size': 'גודל',
+};
+
+// אפשרויות רדיו/סלקט לפי ערך (value) -> עברית
+export const OPT_HE = {
+  left: 'שמאל',
+  center: 'מרכז',
+  right: 'ימין',
+  justify: 'מלא',
+  none: 'ללא',
+  underline: 'קו תחתון',
+  'line-through': 'קו חוצה',
+  normal: 'רגיל',
+  italic: 'נטוי',
+  separate: 'לא',
+  collapse: 'כן',
+  baseline: 'בסיס',
+  top: 'עליון',
+  middle: 'אמצע',
+  bottom: 'תחתון',
+  block: 'בלוק',
+  inline: 'שורה',
+  'inline-block': 'שורה-בלוק',
+  flex: 'פלקס',
+  'inline-flex': 'פלקס-שורה',
+  static: 'סטטי',
+  relative: 'יחסי',
+  absolute: 'מוחלט',
+  fixed: 'קבוע',
+  visible: 'גלוי',
+  hidden: 'מוסתר',
+};
+
+function translateProp(prop) {
+  try {
+    const pid = prop.get ? prop.get('property') : prop.property;
+    if (pid && PROP_HE[pid]) {
+      try { prop.set('name', PROP_HE[pid]); } catch {}
+    }
+    // מאפיינים פנימיים (composite)
+    let inner;
+    try { inner = prop.getProperties ? prop.getProperties() : prop.properties; } catch { inner = null; }
+    if (inner) {
+      const items = inner && inner.models ? inner.models : (Array.isArray(inner) ? inner : []);
+      items.forEach((ip) => translateProp(ip));
+    }
+    // אפשרויות רדיו/סלקט
+    let list;
+    try { list = prop.get ? prop.get('list') : prop.list; } catch { list = null; }
+    if (list && list.forEach) {
+      list.forEach((o) => {
+        const v = o.value;
+        if (v && OPT_HE[v] !== undefined) {
+          try { o.name = OPT_HE[v]; } catch {}
+        }
+      });
+    }
+  } catch {}
+}
+
+// מצבים (States) בבורר הסטטוסים של ה-Style Manager
+export const STATE_HE = {
+  hover: 'ריחוף',
+  active: 'לחיצה',
+  focus: 'מיקוד',
+  focused: 'מיקוד',
+  'nth-of-type(2n)': 'זוגי',
+  'nth-of-type(2n+1)': 'אי-זוגי',
+  visited: 'ביקור',
+};
+
+export function translateStates(editor) {
+  try {
+    const sm = editor.SelectorManager;
+    if (!sm || !sm.getStates) return;
+    const states = sm.getStates();
+    if (!states) return;
+    const items = states.models ? states.models : (Array.isArray(states) ? states : []);
+    items.forEach((st) => {
+      try {
+        const nm = st.get('name');
+        if (STATE_HE[nm] !== undefined) st.set('label', STATE_HE[nm]);
+      } catch {}
+    });
+  } catch (e) {
+    console.warn('states translate failed', e);
+  }
+}
+
+// תרגום מלא של ה-Style Manager — סקטורים, מאפיינים ואפשרויות
+export function translateStyleManager(editor) {
+  try {
+    const sectors = editor.StyleManager.getSectors();
+    if (!sectors) return;
+    const list = sectors.models ? sectors.models : (Array.isArray(sectors) ? sectors : []);
+    list.forEach((sector) => {
+      try {
+        const nm = sector.get('name');
+        if (SECTOR_HE[nm]) sector.set('name', SECTOR_HE[nm]);
+      } catch {}
+      try {
+        const props = sector.getProperties ? sector.getProperties() : null;
+        if (props) {
+          const pItems = props.models ? props.models : (Array.isArray(props) ? props : []);
+          pItems.forEach((p) => translateProp(p));
+        }
+      } catch {}
+    });
+  } catch (e) {
+    console.warn('SM translate failed', e);
+  }
+}
