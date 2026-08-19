@@ -124,8 +124,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     }, [landingPageIdForEmail, linkUrlOverride, business?.id]);
 
     useEffect(() => {
-        base44.entities.SystemSetting.filter({ key: 'use_gmail_for_promotion' })
-            .then(settings => setUseGmail(settings?.[0]?.is_enabled === true))
+        import('@/functions/getGmailPromotionSetting')
+            .then(({ getGmailPromotionSetting }) => getGmailPromotionSetting({}))
+            .then(res => setUseGmail(res?.data?.is_enabled === true))
             .catch(() => {});
     }, []);
     

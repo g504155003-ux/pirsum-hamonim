@@ -135,13 +135,20 @@ export default function Dashboard() {
     const { data: systemSettings, isLoading: isSettingsLoading } = useQuery({
         queryKey: ['allSystemSettings'],
         queryFn: async () => {
-            const keys = ['enable_ai_onboarding', 'enable_payment_plan', 'use_gmail_for_promotion', 'enable_free_without_emails'];
+            const keys = ['enable_ai_onboarding', 'enable_payment_plan', 'enable_free_without_emails'];
             const results = await Promise.all(keys.map(key => base44.entities.SystemSetting.filter({ key }).catch(() => [])));
+            // use_gmail_for_promotion נקרא דרך backend function (עוקף RLS) כדי שכל משתמש יקבל תשובה זהה למנהל
+            let gmailPromotionEnabled = false;
+            try {
+                const { getGmailPromotionSetting } = await import('@/functions/getGmailPromotionSetting');
+                const res = await getGmailPromotionSetting({});
+                gmailPromotionEnabled = res?.data?.is_enabled === true;
+            } catch (_) { gmailPromotionEnabled = false; }
             return {
                 ai_onboarding: results[0]?.[0],
                 payment_plan: results[1]?.[0],
-                gmail_promotion: results[2]?.[0],
-                free_without_emails: results[3]?.[0],
+                gmail_promotion: { is_enabled: gmailPromotionEnabled },
+                free_without_emails: results[2]?.[0],
             };
         },
         staleTime: 1000 * 60 * 5,
