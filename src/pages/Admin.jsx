@@ -1157,7 +1157,9 @@ export default function AdminPage() {
                     is_active: true,
                     publishing_end_date: newEndDate.toISOString(),
                     last_warning_sent_date: null,
-                    last_warning_type: null
+                    last_warning_type: null,
+                    payment_plan: business.payment_plan === 'premium' ? 'community' : business.payment_plan,
+                    payment_status: business.payment_plan === 'premium' ? null : business.payment_status
                 });
             }));
             await loadBusinesses();
@@ -1180,11 +1182,14 @@ export default function AdminPage() {
             const newEndDate = new Date(baseDate);
             newEndDate.setMonth(newEndDate.getMonth() + 1);
 
+            const wasPremium = business.payment_plan === 'premium';
             await base44.entities.Business.update(business.id, {
                 is_active: true,
                 publishing_end_date: newEndDate.toISOString(),
                 last_warning_sent_date: null,
-                last_warning_type: null
+                last_warning_type: null,
+                payment_plan: wasPremium ? 'community' : business.payment_plan,
+                payment_status: wasPremium ? null : business.payment_status
             });
             await loadBusinesses();
             alert('תוקף העסק הוארך בחודש בהצלחה! ✅');
