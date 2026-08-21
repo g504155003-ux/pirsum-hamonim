@@ -35,14 +35,14 @@ const OPTIONS = [
 
 function OptionsGrid() {
   return (
-    <div className="flex flex-nowrap gap-4 overflow-x-auto pb-2">
+    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
       {OPTIONS.map((o) => {
         const Icon = o.icon;
         return (
           <Link
             key={o.to}
             to={o.to}
-            className="group relative bg-teal-600 rounded-2xl p-5 flex flex-col items-start gap-3 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all overflow-hidden min-w-[200px] flex-1"
+            className="group relative bg-teal-600 rounded-2xl p-5 flex flex-col items-start gap-3 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all overflow-hidden"
           >
             <span className="absolute inset-0 bg-teal-700 opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className="relative w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center">
