@@ -1,16 +1,21 @@
 // המרה מיטבית של HTML ישן (GrapesJS / תבניות מערכת) למערך בלוקים.
-// המרה היוריסטית — לא מושלמת, אך משמרת את המבנה הנפוץ של תבניות המערכת.
+// מסתמך אך ורק על inline styles (לא getComputedStyle, שמחזיר ריק במסמך מנותק של DOMParser).
+
 const newId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const norm = (el) => (el || '').trim();
 
-function rgbaToHex(v) {
+function normColor(v) {
   if (!v) return null;
+  v = String(v).trim();
+  if (v.startsWith('#')) return v;
   const m = v.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!m) return null;
-  const h = (n) => Number(n).toString(16).padStart(2, '0');
-  return `#${h(m[1])}${h(m[2])}${h(m[3])}`;
+  if (m) {
+    const h = (n) => Number(n).toString(16).padStart(2, '0');
+    return `#${h(m[1])}${h(m[2])}${h(m[3])}`;
+  }
+  return null;
 }
-const colorOf = (el, prop) => rgbaToHex(el?.style?.[prop] || getComputedStyle?.(el)?.[prop]);
+const colorOf = (el, prop) => normColor(el?.style?.[prop]);
 
 function classifyTd(td, idx) {
   const bg = colorOf(td, 'backgroundColor') || '#ffffff';
@@ -23,21 +28,22 @@ function classifyTd(td, idx) {
 
   // כותרת עליונה — שורה ראשונה עם כותרת ורקע צבעוני
   if (idx === 0 && h && bg !== '#ffffff' && bg !== 'transparent') {
-    return { id: newId(), type: 'header', props: { logo_text: norm(h.textContent), logo_url: '' }, style: { bg_color: bg, color: colorOf(h, 'color') || '#ffffff', padding: 'medium', align: 'center' } };
+    return { id: newId(), type: 'header', props: { logo_text: norm(h.textContent), logo_url: '' }, style: { bg_color: bg, color: colorOf(h, 'color') || '#ffffff', padding: 'small', align: 'center' } };
   }
   // כותרת
   if (h && !img && !nestedTable) {
-    return { id: newId(), type: 'heading', props: { text: norm(h.textContent) }, style: { bg_color: bg, color: colorOf(h, 'color') || '#0f172a', font_size: parseInt(getComputedStyle(h).fontSize) || 28, align: 'center', padding: 'medium' } };
+    return { id: newId(), type: 'heading', props: { text: norm(h.textContent) }, style: { bg_color: bg, color: colorOf(h, 'color') || '#0f172a', font_size: 28, align: 'center', padding: 'medium' } };
   }
-  // קו מפריד
+  // שורת תחתית (border-top + טקסט קטן) → footer; אחרת קו מפריד
   if (hr || td.style.borderTop) {
-    return { id: newId(), type: 'divider', props: {}, style: { color: colorOf(hr, 'borderTopColor') || '#e2e8f0', thickness: 1, padding: 'small', bg_color: bg } };
+    if (td.style.borderTop && norm(td.textContent)) {
+      return { id: newId(), type: 'footer', props: { text: norm(td.textContent), show_unsubscribe: false }, style: { bg_color: bg, color: colorOf(td, 'color') || '#64748b', font_size: 13, align: 'right', padding: 'small' } };
+    }
+    return { id: newId(), type: 'divider', props: {}, style: { color: '#e2e8f0', thickness: 1, padding: 'small', bg_color: bg } };
   }
   // כפתור — קישור בודד מעוצב ככפתור
   if (a && !img && a.textContent && (a.style.backgroundColor || a.style.display === 'inline-block' || a.getAttribute('href'))) {
-    const aBg = colorOf(a, 'backgroundColor') || '#0d9488';
-    const aColor = colorOf(a, 'color') || '#ffffff';
-    return { id: newId(), type: 'button', props: { text: norm(a.textContent), url: a.getAttribute('href') || '' }, style: { bg_color: aBg, text_color: aColor, radius: parseInt(a.style.borderRadius) || 10, padding: 'medium', align: 'center', font_size: 16 } };
+    return { id: newId(), type: 'button', props: { text: norm(a.textContent), url: a.getAttribute('href') || '' }, style: { bg_color: colorOf(a, 'backgroundColor') || '#0d9488', text_color: colorOf(a, 'color') || '#ffffff', radius: 8, padding: 'medium', align: 'center', font_size: 16 } };
   }
   // תמונה בלבד
   if (img && !nestedTable && norm(td.textContent) === '') {
@@ -54,7 +60,7 @@ function classifyTd(td, idx) {
   }
   // טקסט ברירת מחדל
   if (norm(inner) && norm(inner) !== '&nbsp;') {
-    return { id: newId(), type: 'text', props: { content: inner }, style: { bg_color: bg, color: colorOf(td, 'color') || '#334155', font_size: parseInt(getComputedStyle(td).fontSize) || 16, align: td.style.textAlign || 'right', padding: 'medium', line_height: 1.7 } };
+    return { id: newId(), type: 'text', props: { content: inner }, style: { bg_color: bg, color: colorOf(td, 'color') || '#334155', font_size: 16, align: td.style.textAlign || 'right', padding: 'medium', line_height: 1.7 } };
   }
   return null;
 }
@@ -66,7 +72,8 @@ export function convertLegacyHtmlToBlocks(html) {
     const tables = Array.from(doc.querySelectorAll('table'));
     const main = tables.find((t) => t.getAttribute('width') === '600' || t.style.width === '600px') || tables[0];
     if (!main) return [];
-    const rows = Array.from(main.querySelectorAll(':scope > tbody > tr, :scope > tr'));
+    // כל השורות ששייכות לטבלה הראשית (לא לטבלאות מקוננות)
+    const rows = Array.from(main.querySelectorAll('tr')).filter((tr) => tr.closest('table') === main);
     const blocks = [];
     rows.forEach((tr, idx) => {
       const td = tr.querySelector('td');

@@ -139,15 +139,14 @@ export default function EmailDesigner() {
     const blocks = convertLegacyHtmlToBlocks(html);
     setSubject(subj || '');
     setTemplateId(null);
+    setInitialBlocks(blocks);
+    setLegacyHtml('');
+    setStage('editing');
     if (blocks.length) {
-      setInitialBlocks(blocks);
-      setLegacyHtml('');
-      setStage('editing');
       toast.success('התבנית נטענה לעורך הבלוקים');
-      return;
+    } else {
+      toast.error('לא הצלחנו להמיר את התבנית — המייל נפתח ריק');
     }
-    setLegacyHtml(html || '');
-    setStage('legacy');
   }
 
   const handlePick = ({ template, html, subject: subj }) => {
