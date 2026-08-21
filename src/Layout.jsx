@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, Sparkles } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
@@ -16,6 +16,7 @@ import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeM
 import CookieBanner from "@/components/layout/CookieBanner";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
+import EmailDesignerPromoBanner from "@/components/layout/EmailDesignerPromoBanner";
 import {
   Popover,
   PopoverContent,
@@ -348,11 +349,13 @@ export default function Layout({ children }) {
               </Link>
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
-              {user?.role === 'admin' && (
-                <Link to="/EmailDesignerHome" className="text-base font-medium transition-colors hover:text-teal-600 text-slate-600 whitespace-nowrap">
-                  מעצב המיילים
-                </Link>
-              )}
+              <Link
+                to="/EmailDesignerHome"
+                className="flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap"
+              >
+                <Sparkles className="w-4 h-4" />
+                מעצב המיילים
+              </Link>
               {navItems.map((item) => (
                   <Link
                     key={item.name}
@@ -492,6 +495,7 @@ export default function Layout({ children }) {
             <BusinessOwnerWelcomeModal user={user} />
             <CookieBanner />
             <WhatsAppFloatingButton />
+            <EmailDesignerPromoBanner user={user} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
