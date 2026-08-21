@@ -60,6 +60,7 @@ export default function CommunicationLog() {
     const [recommendationMessages, setRecommendationMessages] = useState([]);
     const [filter, setFilter] = useState('all');
     const [search, setSearch] = useState('');
+    const [gmailOnly, setGmailOnly] = useState(false);
     const [expandedRow, setExpandedRow] = useState(null);
     const [detailItem, setDetailItem] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
@@ -104,6 +105,8 @@ export default function CommunicationLog() {
             items.push({
                 id: e.id,
                 type: 'admin_email',
+                // מיילי בקשת המלצה מחלון הפרסום (email_type='recommendation') מוצגים תחת לשונית "בקשות המלצה"
+                filterType: e.email_type === 'recommendation' ? 'recommendation' : 'admin_email',
                 source: 'מייל מנהל',
                 sourceLabel: (ADMIN_EMAIL_TYPES[e.email_type]?.label) || e.email_type,
                 sourceColor: (ADMIN_EMAIL_TYPES[e.email_type]?.color) || 'bg-slate-100 text-slate-700',
@@ -120,6 +123,7 @@ export default function CommunicationLog() {
             items.push({
                 id: m.id,
                 type: 'contact_message',
+                filterType: 'contact_message',
                 source: 'הודעת לקוח',
                 sourceLabel: (CONTACT_STATUS[m.status]?.label) || m.status,
                 sourceColor: (CONTACT_STATUS[m.status]?.color) || 'bg-slate-100 text-slate-700',
@@ -136,6 +140,7 @@ export default function CommunicationLog() {
             items.push({
                 id: r.id,
                 type: 'recommendation',
+                filterType: 'recommendation',
                 source: 'בקשת המלצה',
                 sourceLabel: 'בקשת המלצה',
                 sourceColor: 'bg-purple-100 text-purple-700',
@@ -153,7 +158,8 @@ export default function CommunicationLog() {
 
     const filteredList = useMemo(() => {
         return unifiedList.filter(item => {
-            if (filter !== 'all' && item.type !== filter) return false;
+            if (filter !== 'all' && item.filterType !== filter) return false;
+            if (gmailOnly && !(item.type === 'admin_email' && item.raw?.send_method === 'gmail')) return false;
             if (search) {
                 const q = search.toLowerCase();
                 const matches =
@@ -165,14 +171,19 @@ export default function CommunicationLog() {
             }
             return true;
         });
-    }, [unifiedList, filter, search]);
+    }, [unifiedList, filter, search, gmailOnly]);
 
     const counts = useMemo(() => ({
         all: unifiedList.length,
-        admin_email: unifiedList.filter(i => i.type === 'admin_email').length,
-        contact_message: unifiedList.filter(i => i.type === 'contact_message').length,
-        recommendation: unifiedList.filter(i => i.type === 'recommendation').length,
+        admin_email: unifiedList.filter(i => i.filterType === 'admin_email').length,
+        contact_message: unifiedList.filter(i => i.filterType === 'contact_message').length,
+        recommendation: unifiedList.filter(i => i.filterType === 'recommendation').length,
     }), [unifiedList]);
+
+    const gmailCount = useMemo(
+        () => (adminEmails || []).filter(e => e.send_method === 'gmail').length,
+        [adminEmails]
+    );
 
     const handleResendAdminEmail = async (item) => {
         if (!confirm(`לשלוח מחדש את המייל "${item.subject}" ל-${item.recipient}?`)) return;
@@ -358,6 +369,18 @@ export default function CommunicationLog() {
                                 </div>
                                 <Button variant="outline" size="icon" onClick={loadAll} title="רענן">
                                     <RefreshCw className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                    variant={gmailOnly ? 'default' : 'outline'}
+                                    onClick={() => setGmailOnly(v => !v)}
+                                    className={`gap-2 ${gmailOnly ? 'bg-blue-600 text-white hover:bg-blue-700 border-blue-600' : 'border-blue-200 text-blue-700 hover:bg-blue-50'}`}
+                                    title="הצג רק מיילים שנשלחו דרך ה-Gmail הפרטי של בעל העסק"
+                                >
+                                    <Mail className="w-4 h-4" />
+                                    Gmail פרטי
+                                    {gmailCount > 0 && (
+                                        <span className={`text-xs px-1.5 py-0.5 rounded-full ${gmailOnly ? 'bg-blue-500/30' : 'bg-blue-100'}`}>{gmailCount}</span>
+                                    )}
                                 </Button>
                             </div>
                         </div>

@@ -5,7 +5,7 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
         // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
@@ -116,6 +116,30 @@ Deno.serve(async (req) => {
         if (statusResponse.ok) {
             const statusData = await statusResponse.json();
             emailStatus = statusData.last_event || 'sent';
+        }
+
+        // רישום המייל ביומן התקשורת (AdminEmail) דרך asServiceRole — כדי שיופיע בלוח הבקרה הניהולי
+        // גם מיילים פרסומיים/בקשת המלצה שנשלחו דרך Resend. תוכן ה-HTML המדויק שנשלח נשמר לתצוגת "פרטים מלאים".
+        try {
+            if (business_id && email_type) {
+                await base44.asServiceRole.entities.AdminEmail.create({
+                    business_id,
+                    business_name: business_name || null,
+                    to_email: to,
+                    subject,
+                    email_type,
+                    send_method: 'resend',
+                    html_body: styledHtml,
+                    from_name: from_name || null,
+                    reply_to: replyToAddress || null,
+                    resend_email_id: emailId || null,
+                    sent_at: new Date().toISOString(),
+                    ...(emailStatus === 'delivered' ? { delivered_at: new Date().toISOString() } : {}),
+                    ...(emailStatus === 'bounced' ? { bounced_at: new Date().toISOString() } : {}),
+                });
+            }
+        } catch (logErr) {
+            console.error('Failed to log Resend email to AdminEmail:', logErr);
         }
 
         return Response.json({
