@@ -10,7 +10,7 @@ export default function LegacyEmailViewer({ html, onConvert, onConvertAuto }) {
           <FileWarning className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-semibold text-amber-800 text-sm">מייל זה נוצר בעורך הישן (GrapesJS)</p>
-            <p className="text-amber-700 text-xs mt-1">הוא מוצג לתצוגה בלבד. כדי לערוך אותו בעורך הבלוקים החדש, יש להתחיל מחדש — התוכן לא יועתק אוטומטית.</p>
+            <p className="text-amber-700 text-xs mt-1">הוא מוצג לתצוגה בלבד. כדי לערוך אותו בעורך הבלוקים החדש, ניתן להמיר אותו אוטומטית לבלוקים (מומלץ לבדוק ולתקן לאחר ההמרה) או להתחיל מחדש.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onClick={onConvertAuto} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white" size="sm">
                 <Sparkles className="w-4 h-4" /> המר אוטומטית לבלוקים

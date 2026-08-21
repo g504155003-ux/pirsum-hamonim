@@ -104,7 +104,7 @@ export default function EmailDesigner() {
       }
       if (templateParam) {
         const t = EMAIL_TEMPLATES.find((x) => x.id === templateParam);
-        if (t) { setSubject(t.subject); setLegacyHtml(t.html); setStage('legacy'); return; }
+        if (t) { applyTemplateHtml(t.html, t.subject); return; }
       }
       if (editTplParam) {
         try {
@@ -135,12 +135,24 @@ export default function EmailDesigner() {
     setStage('editing');
   };
 
-  const handlePick = ({ template, html, subject: subj }) => {
-    setLegacyHtml(html || '');
+  function applyTemplateHtml(html, subj) {
+    const blocks = convertLegacyHtmlToBlocks(html);
     setSubject(subj || '');
     setTemplateId(null);
-    if (template?.id) setTemplateId(null);
+    if (blocks.length) {
+      setInitialBlocks(blocks);
+      setLegacyHtml('');
+      setStage('editing');
+      toast.success('התבנית נטענה לעורך הבלוקים');
+      return;
+    }
+    setLegacyHtml(html || '');
     setStage('legacy');
+  }
+
+  const handlePick = ({ template, html, subject: subj }) => {
+    if (!template) { startBlank(); return; }
+    applyTemplateHtml(html, subj);
   };
 
   const handleConvertLegacy = () => {
@@ -272,29 +284,12 @@ export default function EmailDesigner() {
     );
   }
 
-  if (stage === 'loading' || stage === 'pick-template') {
-    return (
-      <div className="max-w-3xl mx-auto p-6" dir="rtl">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">מעצב מיילים</h1>
-          <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-3 py-1.5 rounded-full">
-            <Mail className="w-4 h-4" /> <span dir="ltr">{gmailEmail}</span>
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
-          <p className="text-slate-600 mb-4">בחר כיצד להתחיל:</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button onClick={startBlank} className="gap-2 bg-teal-600 hover:bg-teal-700">
-              <Mail className="w-4 h-4" /> מייל ריק (עורך בלוקים)
-            </Button>
-            <Button variant="outline" onClick={() => setStage('pick-template')} className="gap-2">
-              התחל מתבנית מוכנה
-            </Button>
-          </div>
-        </div>
-        <TemplatePicker open={stage === 'pick-template'} onPick={handlePick} onClose={() => setStage('loading')} />
-      </div>
-    );
+  if (stage === 'loading') {
+    return <div className="flex items-center justify-center h-screen" dir="rtl"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>;
+  }
+
+  if (stage === 'pick-template') {
+    return <TemplatePicker gmailEmail={gmailEmail} onPick={handlePick} onBlank={startBlank} />;
   }
 
   // legacy
