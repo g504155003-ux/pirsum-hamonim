@@ -28,6 +28,90 @@ const RTL_CSS = `
 .gjs-cv-canvas .gjs-frame { direction: rtl; }
 `;
 
+// תבנית "טורקיז נקי" — מרכיבה מחדש את ממשק GrapesJS למראה לבן/סלייט/טורקיז תואם אתר.
+// מוגבלת למחלקות gjs- בלבד (קיימות אך ורק בתוך העורך הזה).
+const CLEAN_THEME_CSS = `
+.gjs-editor-cont, .gjs-editor-cont * { font-family: 'Assistant', 'Heebo', sans-serif !important; }
+.gjs-editor-cont { color: #0f172a; background: #f8fafc; }
+
+/* פאנלים */
+.gjs-pn-panels { background: #ffffff !important; border-color: #e2e8f0 !important; }
+.gjs-pn-panel { background: #ffffff !important; border-color: #e2e8f0 !important; color: #334155 !important; }
+.gjs-pn-options { background: #ffffff !important; border-bottom: 1px solid #e2e8f0 !important; }
+.gjs-pn-views { background: #ffffff !important; border-color: #e2e8f0 !important; }
+.gjs-pn-devices { background: #ffffff !important; }
+
+/* כפתורי פאנל */
+.gjs-pn-btn { color: #475569 !important; background: transparent; border-radius: 8px; transition: all .15s ease; }
+.gjs-pn-btn:hover { background: #f0fdfa !important; color: #0d9488 !important; }
+.gjs-pn-btn.gjs-pn-active { background: #f0fdfa !important; color: #0d9488 !important; border-bottom: 2px solid #0d9488; }
+
+/* בלוקים */
+.gjs-blocks-c { background: #ffffff !important; padding: 10px; }
+.gjs-block { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 10px !important; box-shadow: none !important; color: #334155 !important; transition: all .15s ease; }
+.gjs-block:hover { border-color: #0d9488 !important; background: #f0fdfa !important; color: #0d9488 !important; transform: translateY(-1px); }
+.gjs-block-label { color: #475569 !important; font-weight: 600; }
+.gjs-blocks-c .gjs-block-category { color: #64748b; font-weight: 700; }
+
+/* שכבות */
+.gjs-layers { background: #ffffff !important; }
+.gjs-layer { border-color: #f1f5f9 !important; }
+.gjs-layer-name { color: #334155 !important; }
+.gjs-layer-active { background: #f0fdfa !important; }
+.gjs-layer-active .gjs-layer-name { color: #0d9488 !important; font-weight: 700; }
+
+/* Style Manager */
+.gjs-sm-sector { border-color: #e2e8f0 !important; }
+.gjs-sm-sector-title { background: #ffffff !important; color: #0f172a !important; font-weight: 700; }
+.gjs-sm-sector.gjs-sm-open .gjs-sm-sector-title { color: #0d9488 !important; }
+.gjs-sm-properties { background: #ffffff !important; }
+.gjs-sm-property { border-color: #f1f5f9 !important; }
+.gjs-sm-label { color: #475569 !important; }
+.gjs-sm-field { border-color: #e2e8f0 !important; border-radius: 8px !important; background: #ffffff; }
+.gjs-sm-input { color: #0f172a !important; background: #ffffff !important; }
+.gjs-sm-input:focus { border-color: #0d9488 !important; }
+.gjs-sm-btn { color: #0d9488 !important; }
+.gjs-sm-clear { color: #94a3b8 !important; }
+.gjs-sm-header { background: #ffffff !important; border-color: #e2e8f0 !important; }
+.gjs-sm-header label { color: #334155 !important; }
+
+/* Traits */
+.gjs-trt-traits { background: #ffffff !important; }
+.gjs-trt-trait { border-color: #f1f5f9 !important; }
+.gjs-trt-label { color: #475569 !important; }
+.gjs-trt-input { border-color: #e2e8f0 !important; border-radius: 8px !important; color: #0f172a !important; background: #ffffff; }
+.gjs-trt-input:focus { border-color: #0d9488 !important; }
+
+/* קנבס */
+.gjs-cv-canvas { background: #f8fafc !important; }
+.gjs-cv-canvas .gjs-frame { background: #ffffff !important; box-shadow: 0 1px 3px rgba(15,23,42,.08); border-radius: 6px; }
+
+/* סרגל כלים מעל רכיב נבחר */
+.gjs-toolbar { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 10px !important; box-shadow: 0 4px 12px rgba(15,23,42,.12) !important; color: #334155 !important; }
+.gjs-toolbar-item { color: #475569 !important; }
+.gjs-toolbar-item:hover { background: #f0fdfa !important; color: #0d9488 !important; }
+
+/* מודלים / דיאלוגים */
+.gjs-mdl-dialog { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 14px !important; box-shadow: 0 20px 50px rgba(15,23,42,.18) !important; }
+.gjs-mdl-header { background: #ffffff !important; border-bottom: 1px solid #e2e8f0 !important; }
+.gjs-mdl-title { color: #0f172a !important; font-weight: 700; }
+.gjs-mdl-content { color: #334155 !important; }
+.gjs-mdl-btn { color: #475569 !important; border-radius: 8px; }
+.gjs-mdl-btn:hover { background: #f0fdfa !important; color: #0d9488 !important; }
+
+/* שדות / בוררים */
+.gjs-select, .gjs-input, .gjs-fields input, .gjs-fields select { background: #ffffff !important; border-color: #e2e8f0 !important; border-radius: 8px !important; color: #0f172a !important; }
+.gjs-fields input:focus, .gjs-fields select:focus { border-color: #0d9488 !important; }
+
+/* Asset Manager */
+.gjs-am-assets { background: #ffffff !important; }
+.gjs-am-file-uploader { border-color: #e2e8f0 !important; border-radius: 10px !important; background: #f8fafc !important; color: #475569 !important; }
+
+/* הדגשים כלליים */
+.gjs-four-color, .gjs-pn-active, .gjs-pn-active svg { color: #0d9488 !important; }
+.gjs-clm-tag { background: #f0fdfa !important; color: #0d9488 !important; border-color: #ccfbf1 !important; border-radius: 6px; }
+`;
+
 const EMAIL_FONT_FAMILY = `Arial,'Assistant','Heebo','Rubik',sans-serif`;
 
 const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
@@ -113,7 +197,7 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
     try {
       const style = document.createElement('style');
       style.id = 'gjs-rtl-overrides';
-      style.innerHTML = RTL_CSS;
+      style.innerHTML = `${RTL_CSS}\n${CLEAN_THEME_CSS}`;
       document.head.appendChild(style);
     } catch {}
 
