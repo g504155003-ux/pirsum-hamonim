@@ -8,6 +8,7 @@ import { Loader2, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
+import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
 import EmailBlockEditor from '@/components/email-editor/EmailBlockEditor';
 import LegacyEmailViewer from '@/components/email-editor/LegacyEmailViewer';
 import TemplatePicker from '@/components/email-designer/TemplatePicker';
@@ -304,6 +305,7 @@ export default function EmailDesigner() {
           disabledSend={!gmailConnected}
         />
         <div className="flex items-center gap-2 bg-white border-b border-slate-200 px-3 py-2">
+          <EmailDesignerBackButton />
           <Link to="/EmailDrafts" className="flex items-center gap-1 text-slate-500 hover:text-slate-800 text-sm">
             <ArrowRight className="w-4 h-4" /> חזרה
           </Link>
@@ -348,6 +350,7 @@ export default function EmailDesigner() {
         disabledSend={!gmailConnected}
       />
       <div className="flex items-center gap-2 bg-white border-b border-slate-200 px-3 py-2">
+        <EmailDesignerBackButton />
         <Link to="/EmailDrafts" className="flex items-center gap-1 text-slate-500 hover:text-slate-800 text-sm">
           <ArrowRight className="w-4 h-4" /> חזרה
         </Link>

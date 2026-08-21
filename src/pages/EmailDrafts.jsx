@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, FileEdit, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
 
 export default function EmailDrafts() {
   const navigate = useNavigate();
@@ -29,6 +30,9 @@ export default function EmailDrafts() {
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-6" dir="rtl">
+      <div className="mb-4">
+        <EmailDesignerBackButton />
+      </div>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">

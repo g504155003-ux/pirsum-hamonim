@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { Send, Loader2, CheckCircle2, XCircle, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export default function EmailSent() {
@@ -29,6 +30,9 @@ export default function EmailSent() {
 
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-6" dir="rtl">
+      <div className="mb-4">
+        <EmailDesignerBackButton />
+      </div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
           <Send className="w-6 h-6 text-teal-600" /> נשלחו
