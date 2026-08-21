@@ -10,7 +10,8 @@ import {
   Popover, PopoverContent, PopoverTrigger,
 } from '@/components/ui/popover';
 import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
-import { Users, Plus, Trash2, Upload, Search, Loader2, ChevronDown, Check, Lock, LogIn } from 'lucide-react';
+import GmailContactsImportDialog from '@/components/email-contacts/GmailContactsImportDialog';
+import { Users, Plus, Trash2, Upload, Search, Loader2, ChevronDown, Check, Lock, LogIn, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +24,7 @@ export default function EmailContacts() {
   const [importOpen, setImportOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
+  const [gmailImportOpen, setGmailImportOpen] = useState(false);
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -128,6 +130,13 @@ export default function EmailContacts() {
             onChange={handleFile}
             className="hidden"
           />
+          <Button
+            variant="outline"
+            onClick={() => requireAuth(() => setGmailImportOpen(true))}
+            className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-50"
+          >
+            <Mail className="w-4 h-4" /> ייבוא מ-Google
+          </Button>
           <Button variant="outline" onClick={() => requireAuth(() => fileRef.current?.click())} className="gap-2">
             <Upload className="w-4 h-4" /> ייבוא קובץ
           </Button>
@@ -207,6 +216,12 @@ export default function EmailContacts() {
 
       <AddContactDialog open={addOpen} onClose={() => setAddOpen(false)} onSaved={() => { setAddOpen(false); load(); }} />
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} onImport={parseAndImport} />
+      <GmailContactsImportDialog
+        open={gmailImportOpen}
+        onClose={() => setGmailImportOpen(false)}
+        existingEmails={contacts.map((c) => c.email)}
+        onImported={load}
+      />
     </div>
   );
 }
