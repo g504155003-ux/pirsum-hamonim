@@ -32,6 +32,7 @@ import EmailDesignerHome from './pages/EmailDesignerHome';
 import EmailTemplates from './pages/EmailTemplates';
 import EmailDrafts from './pages/EmailDrafts';
 import EmailSent from './pages/EmailSent';
+import EmailContacts from './pages/EmailContacts';
 import CategoryBrowse from './pages/CategoryBrowse';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><EmailTemplates /></LayoutWrapper>} />
       <Route path="/EmailDrafts" element={<LayoutWrapper currentPageName="EmailDrafts"><EmailDrafts /></LayoutWrapper>} />
       <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><EmailSent /></LayoutWrapper>} />
+      <Route path="/EmailContacts" element={<LayoutWrapper currentPageName="EmailContacts"><EmailContacts /></LayoutWrapper>} />
 <Route path="/LandingPageEditor/:businessId/:landingPageId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />

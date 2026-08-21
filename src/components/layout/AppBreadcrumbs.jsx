@@ -32,7 +32,8 @@ const emailDesignerPages = {
     "EmailDesigner": "עורך המיילים",
     "EmailDrafts": "טיוטות",
     "EmailTemplates": "תבניות",
-    "EmailSent": "נשלחו"
+    "EmailSent": "נשלחו",
+    "EmailContacts": "אנשי קשר"
 };
 
 export default function AppBreadcrumbs() {

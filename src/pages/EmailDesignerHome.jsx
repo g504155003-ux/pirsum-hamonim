@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Sparkles, Shield, Lock, FileText, LayoutTemplate, Send, Plus, ArrowLeft } from 'lucide-react';
+import { Mail, Sparkles, Shield, Lock, FileText, LayoutTemplate, Send, Plus, ArrowLeft, Users } from 'lucide-react';
 
 const BENEFITS = [
   {
@@ -30,6 +30,7 @@ const OPTIONS = [
   { to: '/EmailDrafts', icon: FileText, label: 'הטיוטות שלי', desc: 'המשך לערוך מיילים ששמרת' },
   { to: '/EmailTemplates', icon: LayoutTemplate, label: 'התבניות שלי', desc: 'תבניות שמורות לשימוש חוזר' },
   { to: '/EmailSent', icon: Send, label: 'נשלחו', desc: 'היסטוריית המיילים ששלחת' },
+  { to: '/EmailContacts', icon: Users, label: 'אנשי קשר', desc: 'רשימת תפוצה אישית שמורה לשליחה' },
 ];
 
 function OptionsGrid() {

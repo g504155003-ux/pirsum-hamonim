@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, X, Plus } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Loader2, X, Plus, Users, Search } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -14,6 +16,9 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
   const [bcc, setBcc] = useState([]);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [contacts, setContacts] = useState([]);
+  const [contactsLoaded, setContactsLoaded] = useState(false);
+  const [contactQuery, setContactQuery] = useState('');
 
   React.useEffect(() => {
     if (open) {
@@ -24,6 +29,88 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       setError('');
     }
   }, [open, defaultSubject]);
+
+  // טעינת אנשי הקשר השמורים של המשתמש (פעם אחת)
+  useEffect(() => {
+    if (contactsLoaded) return;
+    base44.entities.EmailContact.list('-updated_date', 500)
+      .then((res) => { setContacts(res || []); })
+      .catch(() => { setContacts([]); })
+      .finally(() => setContactsLoaded(true));
+  }, [contactsLoaded]);
+
+  const addEmailTo = (email, targetArr, setArr) => {
+    const clean = email.trim().toLowerCase();
+    const existing = [...to, ...cc, ...bcc].map((e) => e.trim().toLowerCase()).filter(Boolean);
+    if (existing.includes(clean)) return; // מניעת כפילויות
+    if (targetArr.length === 1 && targetArr[0] === '') {
+      setArr([email.trim()]);
+    } else {
+      setArr([...targetArr, email.trim()]);
+    }
+  };
+
+  const filteredContacts = contacts.filter((c) => {
+    const q = contactQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q);
+  });
+
+  const ContactPicker = ({ arr, setArr, label }) => (
+    <div className="mt-2">
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            disabled={!contactsLoaded || contacts.length === 0}
+            className="flex items-center gap-1 text-teal-600 text-sm font-medium hover:text-teal-700 disabled:text-slate-300 disabled:cursor-not-allowed"
+          >
+            <Users className="w-4 h-4" /> בחר מתוך אנשי הקשר השמורים
+            {contacts.length > 0 && <span className="text-xs text-slate-400">({contacts.length})</span>}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 p-2" align="start" sideOffset={4}>
+          <div className="relative mb-2">
+            <Search className="w-4 h-4 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={contactQuery}
+              onChange={(e) => setContactQuery(e.target.value)}
+              placeholder="חיפוש איש קשר"
+              className="pr-8 h-8 text-sm"
+            />
+          </div>
+          <div className="max-h-56 overflow-y-auto space-y-0.5">
+            {filteredContacts.length === 0 ? (
+              <div className="text-center text-sm text-slate-400 py-4">אין תוצאות</div>
+            ) : filteredContacts.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => addEmailTo(c.email, arr, setArr)}
+                className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-teal-50 text-right transition-colors"
+              >
+                <div className="w-7 h-7 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                  {(c.name || c.email).charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  {c.name && <div className="text-sm font-medium text-slate-800 truncate">{c.name}</div>}
+                  <div className="text-xs text-slate-500 truncate" dir="ltr">{c.email}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 pt-2 border-t border-slate-100">
+            <a
+              href="/EmailContacts"
+              className="text-xs text-teal-600 hover:underline"
+            >
+              ניהול אנשי הקשר ←
+            </a>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
 
   const updateAt = (arr, setArr, i, val) => {
     const next = [...arr];
@@ -66,7 +153,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
     }
   };
 
-  const renderRows = (arr, setArr, label, key) => (
+  const renderRows = (arr, setArr, label, key, isFirst = false) => (
     <div className="space-y-2">
       <label className="text-sm font-semibold text-slate-700">{label}</label>
       {arr.map((val, i) => (
@@ -89,6 +176,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       <button onClick={() => addRow(arr, setArr)} className="flex items-center gap-1 text-teal-600 text-sm font-semibold hover:text-teal-700">
         <Plus className="w-4 h-4" /> הוסף עוד
       </button>
+      {isFirst && <ContactPicker arr={arr} setArr={setArr} label={label} />}
     </div>
   );
 
@@ -113,7 +201,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
             <div className="text-sm text-slate-500">הנמען יהיה כתובת ה-Gmail שלך: <span dir="ltr" className="font-semibold">{senderEmail}</span></div>
           ) : (
             <>
-              {renderRows(to, setTo, 'אל', 'to')}
+              {renderRows(to, setTo, 'אל', 'to', true)}
               {renderRows(cc, setCc, 'עותק (cc)', 'cc')}
               {renderRows(bcc, setBcc, 'עותק מוסתר (bcc)', 'bcc')}
             </>
