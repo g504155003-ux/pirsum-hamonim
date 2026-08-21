@@ -10,7 +10,7 @@ import {
   Popover, PopoverContent, PopoverTrigger,
 } from '@/components/ui/popover';
 import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
-import { Users, Plus, Trash2, Upload, Search, Loader2, ChevronDown, Check } from 'lucide-react';
+import { Users, Plus, Trash2, Upload, Search, Loader2, ChevronDown, Check, Lock, LogIn } from 'lucide-react';
 import { toast } from 'sonner';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,7 +21,25 @@ export default function EmailContacts() {
   const [query, setQuery] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const fileRef = useRef(null);
+
+  useEffect(() => {
+    base44.auth.me()
+      .then((u) => { setUser(u); return load(); })
+      .catch(() => { setUser(null); setLoading(false); })
+      .finally(() => setAuthChecking(false));
+  }, []);
+
+  const requireAuth = (action) => {
+    if (!user) {
+      toast.error('כדי לצפות ולהוסיף אנשי קשר יש להתחבר תחילה');
+      base44.auth.redirectToLogin(window.location.href);
+      return;
+    }
+    action();
+  };
 
   const load = async () => {
     setLoading(true);
@@ -34,8 +52,6 @@ export default function EmailContacts() {
       setLoading(false);
     }
   };
-
-  useEffect(() => { load(); }, []);
 
   const filtered = contacts.filter((c) => {
     const q = query.trim().toLowerCase();
@@ -112,59 +128,81 @@ export default function EmailContacts() {
             onChange={handleFile}
             className="hidden"
           />
-          <Button variant="outline" onClick={() => fileRef.current?.click()} className="gap-2">
+          <Button variant="outline" onClick={() => requireAuth(() => fileRef.current?.click())} className="gap-2">
             <Upload className="w-4 h-4" /> ייבוא קובץ
           </Button>
-          <Button variant="outline" onClick={() => setImportOpen(true)} className="gap-2">
+          <Button variant="outline" onClick={() => requireAuth(() => setImportOpen(true))} className="gap-2">
             <Upload className="w-4 h-4" /> הדבקת רשימה
           </Button>
-          <Button onClick={() => setAddOpen(true)} className="gap-2 bg-teal-600 hover:bg-teal-700">
+          <Button onClick={() => requireAuth(() => setAddOpen(true))} className="gap-2 bg-teal-600 hover:bg-teal-700">
             <Plus className="w-4 h-4" /> הוסף איש קשר
           </Button>
         </div>
       </div>
 
-      <div className="relative mb-4">
-        <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="חיפוש לפי שם או כתובת מייל"
-          className="pr-9"
-        />
-      </div>
+      {!authChecking && !user && (
+        <div className="mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <Lock className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <p className="font-bold text-amber-800">נדרשת התחברות</p>
+            <p className="text-sm text-amber-700">כדי לצפות באנשי הקשר שלך ולהוסיף חדשים, יש להתחבר לחשבון שלך תחילה.</p>
+          </div>
+          <Button
+            onClick={() => base44.auth.redirectToLogin(window.location.href)}
+            className="bg-amber-600 hover:bg-amber-700 gap-2"
+          >
+            <LogIn className="w-4 h-4" /> התחבר
+          </Button>
+        </div>
+      )}
 
-      {loading ? (
-        <div className="flex justify-center py-12 text-slate-400">
-          <Loader2 className="w-6 h-6 animate-spin" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-slate-500">
-          <Users className="w-10 h-10 mx-auto mb-3 text-slate-300" />
-          <p className="font-medium">אין אנשי קשר עדיין</p>
-          <p className="text-sm text-slate-400">הוסף אנשי קשר ידנית או ייבא רשימה קיימת.</p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
-          {filtered.map((c) => (
-            <div key={c.id} className="flex items-center gap-3 p-3 hover:bg-slate-50">
-              <div className="w-9 h-9 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm flex-shrink-0">
-                {(c.name || c.email).charAt(0).toUpperCase()}
-              </div>
-              <div className="flex-1 min-w-0">
-                {c.name && <div className="font-semibold text-slate-800 truncate">{c.name}</div>}
-                <div className="text-sm text-slate-500 truncate" dir="ltr">{c.email}</div>
-              </div>
-              <button
-                onClick={() => handleDelete(c.id)}
-                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                title="מחיקה"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+      {user && (
+        <>
+          <div className="relative mb-4">
+            <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="חיפוש לפי שם או כתובת מייל"
+              className="pr-9"
+            />
+          </div>
+
+          {loading ? (
+            <div className="flex justify-center py-12 text-slate-400">
+              <Loader2 className="w-6 h-6 animate-spin" />
             </div>
-          ))}
-        </div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-12 text-slate-500">
+              <Users className="w-10 h-10 mx-auto mb-3 text-slate-300" />
+              <p className="font-medium">אין אנשי קשר עדיין</p>
+              <p className="text-sm text-slate-400">הוסף אנשי קשר ידנית או ייבא רשימה קיימת.</p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+              {filtered.map((c) => (
+                <div key={c.id} className="flex items-center gap-3 p-3 hover:bg-slate-50">
+                  <div className="w-9 h-9 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    {(c.name || c.email).charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    {c.name && <div className="font-semibold text-slate-800 truncate">{c.name}</div>}
+                    <div className="text-sm text-slate-500 truncate" dir="ltr">{c.email}</div>
+                  </div>
+                  <button
+                    onClick={() => handleDelete(c.id)}
+                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    title="מחיקה"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       <AddContactDialog open={addOpen} onClose={() => setAddOpen(false)} onSaved={() => { setAddOpen(false); load(); }} />
