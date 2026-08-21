@@ -27,6 +27,14 @@ const routeNameMap = {
     "Business": "דף עסק"
 };
 
+// עמודים ששייכים למערכת "מעצב המיילים" — הם המשך מעמוד ההסבר ולא מדף הבית
+const emailDesignerPages = {
+    "EmailDesigner": "עורך המיילים",
+    "EmailDrafts": "טיוטות",
+    "EmailTemplates": "תבניות",
+    "EmailSent": "נשלחו"
+};
+
 export default function AppBreadcrumbs() {
     const location = useLocation();
     const [searchParams] = useSearchParams();
@@ -77,15 +85,16 @@ export default function AppBreadcrumbs() {
         }
     }, [currentPage, businessId, slug]);
 
-    // Don't show on home page
-    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home")) {
+    // Don't show on home page or on עמוד ההסבר של מעצב המיילים (הוא השורש של המערכת)
+    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home") || currentPage === "EmailDesignerHome") {
         return null;
     }
 
-    // Build crumbs
-    const crumbs = [
-        { name: "דף הבית", path: createPageUrl("Home"), icon: <Home className="w-4 h-4 ml-1" /> }
-    ];
+    // עמודי מעצב המיילים מקבלים שורש "מעצב המיילים" במקום "דף הבית"
+    const isEmailDesignerPage = Object.keys(emailDesignerPages).includes(currentPage);
+    const crumbs = isEmailDesignerPage
+        ? [{ name: "מעצב המיילים", path: "/EmailDesignerHome", icon: <Home className="w-4 h-4 ml-1" /> }]
+        : [{ name: "דף הבית", path: createPageUrl("Home"), icon: <Home className="w-4 h-4 ml-1" /> }];
 
     if (currentPage === "Business") {
         if (businessName) {
@@ -113,6 +122,8 @@ export default function AppBreadcrumbs() {
         crumbs.push({ name: safeDecode(catSlug), path: createPageUrl("Search") + `?category=${encodeURIComponent(safeDecode(catSlug))}` });
         crumbs.push({ name: safeDecode(citySlug), isPage: false, path: createPageUrl("Search") + `?city=${encodeURIComponent(safeDecode(citySlug))}` });
         crumbs.push({ name: safeDecode(bizSlug), isPage: true });
+    } else if (emailDesignerPages[currentPage]) {
+        crumbs.push({ name: emailDesignerPages[currentPage], isPage: true });
     } else if (routeNameMap[currentPage]) {
         crumbs.push({ name: routeNameMap[currentPage], isPage: true });
     } else if (currentPage) {
