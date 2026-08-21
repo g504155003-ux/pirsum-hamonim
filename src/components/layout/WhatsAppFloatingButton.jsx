@@ -5,9 +5,40 @@ import { motion } from 'framer-motion';
 
 const WHATSAPP_NUMBER = '972535220700'; // 053-522-0700 בפורמט בינלאומי
 
+const PAGE_LABELS = [
+    { match: /^\/$/, label: 'פרסום המונים' },
+    { match: /^\/EmailDesignerHome$/i, label: 'מעצב המיילים' },
+    { match: /^\/EmailDesigner$/i, label: 'מעצב המיילים' },
+    { match: /^\/EmailTemplates$/i, label: 'תבניות המיילים' },
+    { match: /^\/EmailDrafts$/i, label: 'טיוטות המיילים' },
+    { match: /^\/EmailSent$/i, label: 'מיילים שנשלחו' },
+    { match: /^\/EmailContacts$/i, label: 'אנשי הקשר במעצב המיילים' },
+    { match: /^\/About$/i, label: 'אודות פרסום המונים' },
+    { match: /^\/FAQ$/i, label: 'שאלות ותשובות' },
+    { match: /^\/JoinUs/i, label: 'הצטרפות כעסק' },
+    { match: /^\/Dashboard$/i, label: 'האיזור האישי' },
+    { match: /^\/Favorites$/i, label: 'המועדפים שלי' },
+    { match: /^\/AgentSearch$/i, label: 'העוזר החכם' },
+    { match: /^\/SiteIndex$/i, label: 'מפת האתר' },
+    { match: /^\/AllReviews$/i, label: 'ביקורות המשתמשים' },
+    { match: /^\/category\//i, label: 'דף קטגוריה' },
+    { match: /^\/c\//i, label: 'עסקים לפי עיר' },
+    { match: /^\/b\//i, label: 'דף עסק' },
+];
+
+function getPageLabel(pathname) {
+    for (const { match, label } of PAGE_LABELS) {
+        if (match.test(pathname)) return label;
+    }
+    return 'פרסום המונים';
+}
+
 export default function WhatsAppFloatingButton() {
     const [isEnabled, setIsEnabled] = useState(false);
     const location = useLocation();
+
+    const pageLabel = getPageLabel(location.pathname);
+    const message = `שלום, אשמח לשמוע פרטים על ${pageLabel}`;
 
     useEffect(() => {
         let mounted = true;
@@ -28,7 +59,7 @@ export default function WhatsAppFloatingButton() {
 
     return (
         <motion.a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("שלום, אשמח לשמוע פרטים")}`}
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="צור קשר בוואטסאפ"
