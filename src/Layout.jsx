@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, ChevronDown } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
@@ -349,28 +349,9 @@ export default function Layout({ children }) {
               <MegaMenu />
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               {user?.role === 'admin' && (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button className="text-base font-medium transition-colors hover:text-teal-600 text-slate-600 flex items-center gap-1 whitespace-nowrap">
-                      מעצב המיילים
-                      <ChevronDown className="w-4 h-4" />
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="center" className="w-56 p-2">
-                    <Link to="/EmailDesigner?new=1">
-                      <Button variant="ghost" size="sm" className="w-full justify-start mb-0.5 text-slate-700 hover:text-teal-700">מייל חדש</Button>
-                    </Link>
-                    <Link to="/EmailDrafts">
-                      <Button variant="ghost" size="sm" className="w-full justify-start mb-0.5 text-slate-700 hover:text-teal-700">הטיוטות שלי</Button>
-                    </Link>
-                    <Link to="/EmailTemplates">
-                      <Button variant="ghost" size="sm" className="w-full justify-start mb-0.5 text-slate-700 hover:text-teal-700">התבניות שלי</Button>
-                    </Link>
-                    <Link to="/EmailSent">
-                      <Button variant="ghost" size="sm" className="w-full justify-start text-slate-700 hover:text-teal-700">נשלחו</Button>
-                    </Link>
-                  </PopoverContent>
-                </Popover>
+                <Link to="/EmailDesignerHome" className="text-base font-medium transition-colors hover:text-teal-600 text-slate-600 whitespace-nowrap">
+                  מעצב המיילים
+                </Link>
               )}
               {navItems.map((item) => (
                   <Link

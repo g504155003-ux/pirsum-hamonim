@@ -28,6 +28,7 @@ import JoinUsPage from './pages/JoinUs';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
 import EmailDesigner from './pages/EmailDesigner';
+import EmailDesignerHome from './pages/EmailDesignerHome';
 import EmailTemplates from './pages/EmailTemplates';
 import EmailDrafts from './pages/EmailDrafts';
 import EmailSent from './pages/EmailSent';
@@ -103,6 +104,7 @@ const AuthenticatedApp = () => {
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
+      <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><EmailTemplates /></LayoutWrapper>} />
       <Route path="/EmailDrafts" element={<LayoutWrapper currentPageName="EmailDrafts"><EmailDrafts /></LayoutWrapper>} />
       <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><EmailSent /></LayoutWrapper>} />
