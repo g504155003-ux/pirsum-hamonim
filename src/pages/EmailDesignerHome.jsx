@@ -32,6 +32,34 @@ const OPTIONS = [
   { to: '/EmailSent', icon: Send, label: 'נשלחו', desc: 'היסטוריית המיילים ששלחת' },
 ];
 
+function OptionsGrid() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {OPTIONS.map((o) => {
+        const Icon = o.icon;
+        return (
+          <Link
+            key={o.to}
+            to={o.to}
+            className="group bg-white rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:shadow-md transition-all p-5 flex flex-col items-start gap-3"
+          >
+            <div className="w-11 h-11 rounded-xl bg-teal-50 group-hover:bg-teal-100 text-teal-600 flex items-center justify-center transition-colors">
+              <Icon className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5 text-slate-900 font-bold">
+                {o.label}
+                <ArrowLeft className="w-4 h-4 text-teal-500 opacity-0 group-hover:opacity-100 -mr-1 transition-opacity" />
+              </div>
+              <p className="text-slate-500 text-xs mt-1 leading-relaxed">{o.desc}</p>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function EmailDesignerHome() {
   return (
     <div className="min-h-screen bg-slate-50" dir="rtl">
@@ -48,6 +76,10 @@ export default function EmailDesignerHome() {
             כך שהוא מגיע לנמענים באופן אמין ואישי.
           </p>
         </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-6 -mt-6 relative z-10">
+        <OptionsGrid />
       </div>
 
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-12">
@@ -87,29 +119,7 @@ export default function EmailDesignerHome() {
         <div>
           <h2 className="text-xl font-bold text-slate-900 mb-1">בחר כיצד להמשיך</h2>
           <p className="text-slate-500 text-sm mb-6">כל אפשרויות מעצב המיילים במקום אחד.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {OPTIONS.map((o) => {
-              const Icon = o.icon;
-              return (
-                <Link
-                  key={o.to}
-                  to={o.to}
-                  className="group bg-white rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:shadow-md transition-all p-5 flex flex-col items-start gap-3"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-teal-50 group-hover:bg-teal-100 text-teal-600 flex items-center justify-center transition-colors">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-slate-900 font-bold">
-                      {o.label}
-                      <ArrowLeft className="w-4 h-4 text-teal-500 opacity-0 group-hover:opacity-100 -mr-1 transition-opacity" />
-                    </div>
-                    <p className="text-slate-500 text-xs mt-1 leading-relaxed">{o.desc}</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <OptionsGrid />
         </div>
       </div>
     </div>
