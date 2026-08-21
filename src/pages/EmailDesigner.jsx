@@ -274,7 +274,7 @@ export default function EmailDesigner() {
           </div>
           <h1 className="text-2xl font-bold text-slate-900">חיבור Gmail אישי</h1>
           <p className="text-slate-500">כדי לשלוח מיילים ממעצב המיילים, יש לחבר את חשבון ה-Gmail האישי שלך. השליחה תתבצע אך ורק מכתובת זו, והנתונים מבודדים למשתמש שלך.</p>
-          <GmailConnectButton showInfoText={false} />
+          <GmailConnectButton showInfoText={false} onConnected={loadGmail} />
           <div className="flex items-start gap-2 text-xs text-slate-400 bg-slate-50 rounded-lg p-3 text-right">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
             <span>החיבור נעשה ישירות מול Google. האתר אינו שומר את סיסמת ה-Gmail שלך ואינו יכול לגשת לחשבון של משתמש אחר.</span>

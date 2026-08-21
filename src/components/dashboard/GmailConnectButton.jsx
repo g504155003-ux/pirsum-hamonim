@@ -7,7 +7,7 @@ import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle } from 'lucide
 
 import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
 
-export default function GmailConnectButton({ showInfoText = true }) {
+export default function GmailConnectButton({ showInfoText = true, onConnected }) {
     const [connectorId, setConnectorId] = useState(DEFAULT_CONNECTOR_ID);
     const [connected, setConnected] = useState(false);
     const [connectedEmail, setConnectedEmail] = useState('');
@@ -45,7 +45,9 @@ export default function GmailConnectButton({ showInfoText = true }) {
                     clearInterval(timer);
                     setConnecting(false);
                     setLoading(true);
-                    checkConnection();
+                    checkConnection().then(() => {
+                        if (onConnected) onConnected();
+                    });
                 }
             }, 500);
         } catch (e) {
