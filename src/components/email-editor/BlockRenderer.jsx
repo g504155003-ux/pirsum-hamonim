@@ -10,11 +10,18 @@ import DividerBlock from './blocks/DividerBlock';
 import SpacerBlock from './blocks/SpacerBlock';
 import SocialBlock from './blocks/SocialBlock';
 import FooterBlock from './blocks/FooterBlock';
+import ListBlock from './blocks/ListBlock';
+import QuoteBlock from './blocks/QuoteBlock';
+import GalleryBlock from './blocks/GalleryBlock';
+import FaqBlock from './blocks/FaqBlock';
+import CouponBlock from './blocks/CouponBlock';
+import SignatureBlock from './blocks/SignatureBlock';
 
 const BLOCK_COMPONENTS = {
   header: HeaderBlock, heading: HeadingBlock, text: TextBlock, image: ImageBlock,
   button: ButtonBlock, columns: ColumnsBlock, divider: DividerBlock, spacer: SpacerBlock,
-  social: SocialBlock, footer: FooterBlock,
+  social: SocialBlock, footer: FooterBlock, list: ListBlock, quote: QuoteBlock,
+  gallery: GalleryBlock, faq: FaqBlock, coupon: CouponBlock, signature: SignatureBlock,
 };
 
 export default function BlockRenderer({ block, index, total, selected, onSelect, onChange, onDuplicate, onDelete, onMoveUp, onMoveDown, dragHandleProps }) {

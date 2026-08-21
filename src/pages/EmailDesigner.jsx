@@ -17,6 +17,7 @@ import PreviewDialog from '@/components/email-designer/PreviewDialog';
 import SaveTemplateDialog from '@/components/email-designer/SaveTemplateDialog';
 import { EMAIL_TEMPLATES, BLANK_EMAIL } from '@/components/email-designer/emailTemplates';
 import { parseDesign } from '@/lib/emailBlocks';
+import { convertLegacyHtmlToBlocks } from '@/lib/legacyEmailConverter';
 
 export default function EmailDesigner() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -144,6 +145,18 @@ export default function EmailDesigner() {
 
   const handleConvertLegacy = () => {
     setInitialBlocks([]);
+    setLegacyHtml('');
+    setStage('editing');
+  };
+
+  const handleConvertLegacyAuto = () => {
+    const blocks = convertLegacyHtmlToBlocks(legacyHtml);
+    if (!blocks.length) {
+      toast.error('לא הצלחנו להמיר את המייל אוטומטית — התחל מחדש במקום זאת');
+      return;
+    }
+    toast.success('המייל הומר לפורמט בלוקים (מומלץ לבדוק ולתקן פרטים)');
+    setInitialBlocks(blocks);
     setLegacyHtml('');
     setStage('editing');
   };
@@ -312,7 +325,7 @@ export default function EmailDesigner() {
           </div>
         </div>
         <div className="flex-1 min-h-0 bg-slate-50">
-          <LegacyEmailViewer html={legacyHtml} onConvert={handleConvertLegacy} />
+          <LegacyEmailViewer html={legacyHtml} onConvert={handleConvertLegacy} onConvertAuto={handleConvertLegacyAuto} />
         </div>
         <SendEmailDialog open={sendOpen} mode={sendMode} senderEmail={gmailEmail} defaultSubject={subject} onClose={() => setSendOpen(false)} onSend={async (payload) => {
           if (!legacyHtml) { toast.error('תוכן המייל ריק'); throw new Error('ריק'); }

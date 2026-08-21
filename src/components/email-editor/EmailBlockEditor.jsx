@@ -1,15 +1,13 @@
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState, useImperativeHandle } from 'react';
+import { DragDropContext } from '@hello-pangea/dnd';
 import BlocksLibrary from './BlocksLibrary';
 import EmailCanvas from './EmailCanvas';
 import BlockSettingsPanel from './BlockSettingsPanel';
 import { createBlock, serializeDesign } from '@/lib/emailBlocks';
 import { renderBlocksHtml } from '@/lib/emailBlocksHtml';
 
-const cloneBlock = (b) => {
-  const nb = JSON.parse(JSON.stringify(b));
-  nb.id = `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  return nb;
-};
+const newId = () => `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const cloneBlock = (b) => { const nb = JSON.parse(JSON.stringify(b)); nb.id = newId(); return nb; };
 
 const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, onAutoSave }, ref) {
   const [blocks, setBlocks] = useState(initialBlocks || []);
@@ -34,6 +32,17 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
     setSelectedId(nb.id);
   }, []);
 
+  const insertBlockAt = useCallback((type, index) => {
+    const nb = createBlock(type);
+    if (!nb) return;
+    setBlocks((prev) => {
+      const next = [...prev];
+      next.splice(index, 0, nb);
+      return next;
+    });
+    setSelectedId(nb.id);
+  }, []);
+
   const duplicateBlock = useCallback((id) => {
     setBlocks((prev) => {
       const idx = prev.findIndex((b) => b.id === id);
@@ -51,15 +60,6 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
     setSelectedId((cur) => (cur === id ? null : cur));
   }, []);
 
-  const reorder = useCallback((from, to) => {
-    setBlocks((prev) => {
-      const next = [...prev];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      return next;
-    });
-  }, []);
-
   const move = useCallback((i, dir) => {
     setBlocks((prev) => {
       const j = i + dir;
@@ -70,12 +70,28 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
     });
   }, []);
 
+  const handleDragEnd = useCallback((r) => {
+    const { source, destination, draggableId } = r;
+    if (!destination) return;
+    if (source.droppableId === 'library' && destination.droppableId === 'email-canvas') {
+      insertBlockAt(draggableId.replace(/^lib:/, ''), destination.index);
+      return;
+    }
+    if (source.droppableId === 'email-canvas' && destination.droppableId === 'email-canvas' && source.index !== destination.index) {
+      setBlocks((prev) => {
+        const next = [...prev];
+        const [m] = next.splice(source.index, 1);
+        next.splice(destination.index, 0, m);
+        return next;
+      });
+    }
+  }, [insertBlockAt]);
+
   useImperativeHandle(ref, () => ({
     getHtml: () => renderBlocksHtml(blocks),
     getDesignJson: () => serializeDesign(blocks),
   }), [blocks]);
 
-  // שמירה אוטומטית (debounce) — לא בעדכון הראשון שמציין טעינה
   useEffect(() => {
     if (firstSave.current) { firstSave.current = false; return; }
     const t = setTimeout(() => {
@@ -87,27 +103,28 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
   const selectedBlock = useMemo(() => blocks.find((b) => b.id === selectedId) || null, [blocks, selectedId]);
 
   return (
-    <div className="flex h-full" dir="rtl">
-      <aside className="w-56 flex-shrink-0 border-l border-slate-200 bg-white overflow-hidden">
-        <BlocksLibrary onAdd={addBlock} />
-      </aside>
-      <main className="flex-1 min-w-0 min-h-0">
-        <EmailCanvas
-          blocks={blocks}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onChangeBlock={applyPatch}
-          onReorder={reorder}
-          onDuplicate={duplicateBlock}
-          onDelete={deleteBlock}
-          onMoveUp={(i) => move(i, -1)}
-          onMoveDown={(i) => move(i, 1)}
-        />
-      </main>
-      <aside className="w-64 flex-shrink-0 border-r border-slate-200 bg-white overflow-hidden">
-        <BlockSettingsPanel block={selectedBlock} onChange={(patch) => selectedBlock && applyPatch(selectedBlock.id, patch)} />
-      </aside>
-    </div>
+    <DragDropContext onDragEnd={handleDragEnd}>
+      <div className="flex h-full" dir="rtl">
+        <aside className="w-56 flex-shrink-0 border-l border-slate-200 bg-white overflow-hidden">
+          <BlocksLibrary onAdd={addBlock} />
+        </aside>
+        <main className="flex-1 min-w-0 min-h-0">
+          <EmailCanvas
+            blocks={blocks}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onChangeBlock={applyPatch}
+            onDuplicate={duplicateBlock}
+            onDelete={deleteBlock}
+            onMoveUp={(i) => move(i, -1)}
+            onMoveDown={(i) => move(i, 1)}
+          />
+        </main>
+        <aside className="w-64 flex-shrink-0 border-r border-slate-200 bg-white overflow-hidden">
+          <BlockSettingsPanel block={selectedBlock} onChange={(patch) => selectedBlock && applyPatch(selectedBlock.id, patch)} />
+        </aside>
+      </div>
+    </DragDropContext>
   );
 });
 

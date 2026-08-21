@@ -51,6 +51,31 @@ export function renderBlockHtml(block) {
       const unsub = p.show_unsubscribe ? `<div style="margin-top:10px;font-size:${s.font_size || 13}px;opacity:.8;"><a href="#" style="color:${s.color || '#64748b'};text-decoration:none;">לחץ להסרה מהרשימה</a></div>` : '';
       return `${cell(block)}<div style="font-size:${s.font_size || 13}px;color:${s.color || '#64748b'};line-height:1.6;text-align:${s.align || 'center'};">${esc(p.text)}</div>${unsub}</td></tr>`;
     }
+    case 'list': {
+      const Tag = p.ordered ? 'ol' : 'ul';
+      const items = (p.items || []).map((it) => `<li style="margin-bottom:6px;">${it}</li>`).join('');
+      return `${cell(block)}<${Tag} style="margin:0;padding-right:22px;color:${s.color || '#334155'};font-size:${s.font_size || 16}px;line-height:1.7;direction:rtl;">${items}</${Tag}></td></tr>`;
+    }
+    case 'quote':
+      return `${cell(block)}<div style="border-right:4px solid ${s.accent || '#0d9488'};padding-right:16px;color:${s.color || '#0f766e'};font-size:${s.font_size || 18}px;font-style:italic;font-weight:600;line-height:1.6;text-align:${s.align || 'right'};">${p.text || ''}</div>${p.author ? `<div style="margin-top:8px;color:${s.accent || '#0d9488'};font-weight:700;font-size:${(s.font_size || 18) - 2}px;">${p.author}</div>` : ''}</td></tr>`;
+    case 'gallery': {
+      const images = (p.images || []).filter((u) => u);
+      if (!images.length) return '';
+      const cols = p.columns || 2;
+      const width = Math.floor(100 / cols);
+      const cellImg = (u) => `<td width="${width}%" style="padding:4px;"><img src="${u}" alt="" style="width:100%;height:auto;border-radius:${s.rounded ? '8px' : '0'};display:block;border:0;" /></td>`;
+      const rows = [];
+      for (let i = 0; i < images.length; i += cols) rows.push(`<tr>${images.slice(i, i + cols).map(cellImg).join('')}</tr>`);
+      return `${cell(block)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${rows.join('')}</table></td></tr>`;
+    }
+    case 'faq': {
+      const items = (p.items || []).map((it) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #e2e8f0;margin-bottom:12px;"><tr><td style="padding:0 0 12px 0;text-align:right;"><div style="font-weight:800;color:${s.accent || '#0d9488'};font-size:${s.font_size || 16}px;">${it.question || ''}</div><div style="margin-top:4px;color:${s.color || '#334155'};font-size:${s.font_size || 16}px;line-height:1.6;">${it.answer || ''}</div></td></tr></table>`).join('');
+      return `${cell(block)}${items}</td></tr>`;
+    }
+    case 'coupon':
+      return `${cell(block)}<div style="border:2px dashed ${s.accent || '#0d9488'};border-radius:12px;padding:20px;text-align:${s.align || 'center'};"><div style="color:${s.text_color || '#78350f'};font-size:20px;font-weight:800;margin-bottom:6px;">${p.title || ''}</div><div style="color:${s.text_color || '#78350f'};font-size:14px;margin-bottom:10px;line-height:1.5;">${p.description || ''}</div><div style="display:inline-block;background:${s.accent || '#0d9488'};color:#ffffff;padding:8px 20px;border-radius:8px;font-weight:800;font-size:18px;letter-spacing:1px;">${p.code || ''}</div></div></td></tr>`;
+    case 'signature':
+      return `${cell(block)}<div style="font-size:${s.font_size || 14}px;color:${s.color || '#334155'};line-height:1.5;text-align:${s.align || 'right'};"><div style="font-weight:800;">${p.name || ''}</div><div>${p.title || ''}</div><div style="margin-top:6px;">${p.phone || ''}</div><div>${p.email || ''}</div></div></td></tr>`;
     default:
       return '';
   }

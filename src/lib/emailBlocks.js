@@ -2,6 +2,7 @@
 import {
   LayoutTemplate, Heading, Type, Image, MousePointerClick,
   Columns, Minus, MoveVertical, Share2, PanelBottom,
+  List, Quote, Images, HelpCircle, Ticket, PenLine,
 } from 'lucide-react';
 
 export const FORMAT_VERSION = 'blocks-v1';
@@ -34,6 +35,12 @@ export const BLOCK_TYPES = [
   { type: 'spacer', label: 'רווח', icon: MoveVertical, factory: () => base('spacer', {}, { height: 40, bg_color: '#ffffff' }) },
   { type: 'social', label: 'לינקים חברתיים', icon: Share2, factory: () => base('social', { links: [{ platform: 'facebook', url: '' }, { platform: 'instagram', url: '' }, { platform: 'whatsapp', url: '' }] }, { bg_color: '#ffffff', color: '#0d9488', padding: 'medium' }) },
   { type: 'footer', label: 'כותרת תחתונה', icon: PanelBottom, factory: () => base('footer', { text: 'נשלח מפלטפורמת פרסום המונים', show_unsubscribe: true }, { bg_color: '#f1f5f9', color: '#64748b', padding: 'medium', font_size: 13, align: 'center' }) },
+  { type: 'list', label: 'רשימה', icon: List, factory: () => base('list', { items: ['פריט ראשון', 'פריט שני', 'פריט שלישי'], ordered: false }, { bg_color: '#ffffff', color: '#334155', font_size: 16, padding: 'medium' }) },
+  { type: 'quote', label: 'ציטוט', icon: Quote, factory: () => base('quote', { text: 'ציטוט משמעותי שמדגיש את המסר שלך', author: '— מחבר' }, { bg_color: '#f0fdfa', color: '#0f766e', accent: '#0d9488', font_size: 18, padding: 'medium', align: 'right' }) },
+  { type: 'gallery', label: 'גלריית תמונות', icon: Images, factory: () => base('gallery', { images: ['', ''], columns: 2 }, { bg_color: '#ffffff', padding: 'medium', rounded: true }) },
+  { type: 'faq', label: 'שאלות ותשובות', icon: HelpCircle, factory: () => base('faq', { items: [{ question: 'שאלה ראשונה?', answer: 'תשובה לשאלה הראשונה.' }, { question: 'שאלה שנייה?', answer: 'תשובה לשאלה השנייה.' }] }, { bg_color: '#ffffff', color: '#334155', accent: '#0d9488', font_size: 16, padding: 'medium' }) },
+  { type: 'coupon', label: 'קוד הנחה', icon: Ticket, factory: () => base('coupon', { title: 'מבצע מיוחד!', description: 'הזן את הקוד בקופה וקבל 20% הנחה', code: 'SAVE20' }, { bg_color: '#fffbeb', text_color: '#78350f', accent: '#0d9488', padding: 'medium', align: 'center' }) },
+  { type: 'signature', label: 'חתימה', icon: PenLine, factory: () => base('signature', { name: 'שם מלא', title: 'תפקיד / עסק', phone: '050-0000000', email: 'mail@example.com' }, { bg_color: '#ffffff', color: '#334155', font_size: 14, padding: 'medium', align: 'right' }) },
 ];
 
 const BY_TYPE = Object.fromEntries(BLOCK_TYPES.map((b) => [b.type, b]));
@@ -119,6 +126,60 @@ export const SETTINGS_SCHEMA = {
     { group: 'style', key: 'font_size', label: 'גודל גופן', type: 'range', min: 11, max: 18, step: 1, unit: 'px' },
     { group: 'style', key: 'align', label: 'יישור', type: 'select', options: ['right', 'center', 'left'] },
     { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+  ],
+  list: [
+    { group: 'props', key: 'items', label: 'פריטים', type: 'list' },
+    { group: 'props', key: 'ordered', label: 'רשימה ממוספרת', type: 'toggle' },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'color', label: 'צבע טקסט', type: 'color' },
+    { group: 'style', key: 'font_size', label: 'גודל גופן', type: 'range', min: 12, max: 24, step: 1, unit: 'px' },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+  ],
+  quote: [
+    { group: 'props', key: 'text', label: 'טקסט הציטוט', type: 'textarea' },
+    { group: 'props', key: 'author', label: 'מחבר', type: 'text' },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'color', label: 'צבע טקסט', type: 'color' },
+    { group: 'style', key: 'accent', label: 'צבע פס הדגשה', type: 'color' },
+    { group: 'style', key: 'font_size', label: 'גודל גופן', type: 'range', min: 14, max: 26, step: 1, unit: 'px' },
+    { group: 'style', key: 'align', label: 'יישור', type: 'select', options: ['right', 'center', 'left'] },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+  ],
+  gallery: [
+    { group: 'props', key: 'images', label: 'תמונות', type: 'gallery' },
+    { group: 'props', key: 'columns', label: 'עמודות', type: 'select', options: [2, 3] },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+    { group: 'style', key: 'rounded', label: 'פינות מעוגלות', type: 'toggle' },
+  ],
+  faq: [
+    { group: 'props', key: 'items', label: 'שאלות ותשובות', type: 'faq' },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'color', label: 'צבע טקסט', type: 'color' },
+    { group: 'style', key: 'accent', label: 'צבע כותרת שאלה', type: 'color' },
+    { group: 'style', key: 'font_size', label: 'גודל גופן', type: 'range', min: 12, max: 20, step: 1, unit: 'px' },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+  ],
+  coupon: [
+    { group: 'props', key: 'title', label: 'כותרת', type: 'text' },
+    { group: 'props', key: 'description', label: 'תיאור', type: 'textarea' },
+    { group: 'props', key: 'code', label: 'קוד הנחה', type: 'text' },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'text_color', label: 'צבע טקסט', type: 'color' },
+    { group: 'style', key: 'accent', label: 'צבע קוד', type: 'color' },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+    { group: 'style', key: 'align', label: 'יישור', type: 'select', options: ['right', 'center', 'left'] },
+  ],
+  signature: [
+    { group: 'props', key: 'name', label: 'שם', type: 'text' },
+    { group: 'props', key: 'title', label: 'תפקיד', type: 'text' },
+    { group: 'props', key: 'phone', label: 'טלפון', type: 'text' },
+    { group: 'props', key: 'email', label: 'מייל', type: 'text' },
+    { group: 'style', key: 'bg_color', label: 'צבע רקע', type: 'color' },
+    { group: 'style', key: 'color', label: 'צבע טקסט', type: 'color' },
+    { group: 'style', key: 'font_size', label: 'גודל גופן', type: 'range', min: 12, max: 18, step: 1, unit: 'px' },
+    { group: 'style', key: 'padding', label: 'ריווח פנימי', type: 'select', options: ['none', 'small', 'medium', 'large'] },
+    { group: 'style', key: 'align', label: 'יישור', type: 'select', options: ['right', 'center', 'left'] },
   ],
 };
 

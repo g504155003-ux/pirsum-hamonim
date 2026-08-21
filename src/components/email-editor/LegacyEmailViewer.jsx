@@ -2,7 +2,7 @@ import React from 'react';
 import { FileWarning, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export default function LegacyEmailViewer({ html, onConvert }) {
+export default function LegacyEmailViewer({ html, onConvert, onConvertAuto }) {
   return (
     <div className="flex flex-col h-full bg-slate-100" dir="rtl">
       <div className="max-w-[640px] mx-auto w-full py-6 px-3 flex flex-col gap-4 flex-1 min-h-0">
@@ -11,9 +11,12 @@ export default function LegacyEmailViewer({ html, onConvert }) {
           <div className="flex-1">
             <p className="font-semibold text-amber-800 text-sm">מייל זה נוצר בעורך הישן (GrapesJS)</p>
             <p className="text-amber-700 text-xs mt-1">הוא מוצג לתצוגה בלבד. כדי לערוך אותו בעורך הבלוקים החדש, יש להתחיל מחדש — התוכן לא יועתק אוטומטית.</p>
-            <Button onClick={onConvert} className="mt-3 gap-2 bg-teal-600 hover:bg-teal-700 text-white" size="sm">
-              <Sparkles className="w-4 h-4" /> התחל מחדש בפורמט בלוקים
-            </Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button onClick={onConvertAuto} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white" size="sm">
+                <Sparkles className="w-4 h-4" /> המר אוטומטית לבלוקים
+              </Button>
+              <Button onClick={onConvert} variant="outline" size="sm">התחל מחדש (ריק)</Button>
+            </div>
           </div>
         </div>
         <div className="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
