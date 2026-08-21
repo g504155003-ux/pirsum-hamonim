@@ -130,13 +130,15 @@ export default function EmailContacts() {
             onChange={handleFile}
             className="hidden"
           />
-          <Button
-            variant="outline"
-            onClick={() => requireAuth(() => setGmailImportOpen(true))}
-            className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-50"
-          >
-            <Mail className="w-4 h-4" /> ייבוא מ-Google
-          </Button>
+          {user?.role === 'admin' && (
+            <Button
+              variant="outline"
+              onClick={() => requireAuth(() => setGmailImportOpen(true))}
+              className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-50"
+            >
+              <Mail className="w-4 h-4" /> ייבוא מ-Google
+            </Button>
+          )}
           <Button variant="outline" onClick={() => requireAuth(() => fileRef.current?.click())} className="gap-2">
             <Upload className="w-4 h-4" /> ייבוא קובץ
           </Button>
