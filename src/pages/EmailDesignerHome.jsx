@@ -41,17 +41,18 @@ function OptionsGrid() {
           <Link
             key={o.to}
             to={o.to}
-            className="group bg-white rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:shadow-md transition-all p-5 flex flex-col items-start gap-3"
+            className="group relative bg-teal-600 rounded-2xl p-5 flex flex-col items-start gap-3 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all overflow-hidden"
           >
-            <div className="w-11 h-11 rounded-xl bg-teal-50 group-hover:bg-teal-100 text-teal-600 flex items-center justify-center transition-colors">
+            <span className="absolute inset-0 bg-teal-700 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="relative w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <Icon className="w-6 h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-slate-900 font-bold">
+            <div className="relative">
+              <div className="flex items-center gap-1.5 text-white font-bold">
                 {o.label}
-                <ArrowLeft className="w-4 h-4 text-teal-500 opacity-0 group-hover:opacity-100 -mr-1 transition-opacity" />
+                <ArrowLeft className="w-4 h-4 text-white transition-transform group-hover:-translate-x-1" />
               </div>
-              <p className="text-slate-500 text-xs mt-1 leading-relaxed">{o.desc}</p>
+              <p className="text-teal-50 text-xs mt-1 leading-relaxed">{o.desc}</p>
             </div>
           </Link>
         );
