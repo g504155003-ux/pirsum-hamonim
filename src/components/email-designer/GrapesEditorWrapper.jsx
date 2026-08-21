@@ -213,20 +213,27 @@ const GrapesEditorWrapper = forwardRef(function GrapesEditorWrapper(
         const title = HE_PANEL_TITLES[panel.id] || panel.id;
         try { panel.set('label', title); } catch {}
       });
-      // כפתורי הפאנל העליון — הוספת tooltip בעברית תוך שמירת האייקון
+      // כפתורי הפאנלים — הוספת tooltip בעברית לכל הכפתורים (גם ישירות על ה-DOM, כי הכפתורים כבר רונדרו)
       const allPanels = ed.Panels.panels.models || [];
       allPanels.forEach((p) => {
         const btns = p.get('buttons');
-        if (btns && btns.models) {
-          btns.models.forEach((b) => {
-            const id = b.get('id');
-            const label = HE_BUTTON_LABELS[id];
-            if (label) {
-              const attrs = b.get('attributes') || {};
-              b.set('attributes', { ...attrs, title: label });
-            }
-          });
-        }
+        if (!btns || !btns.models) return;
+        btns.models.forEach((b) => {
+          const id = b.get('id');
+          const cmd = b.get('command');
+          const rawLabel = b.get('label');
+          // מקור התווית: מפה ישירה לפי id, לפי command, או תווית טקסט קיימת (ללא HTML)
+          let label = HE_BUTTON_LABELS[id]
+            || (typeof cmd === 'string' && HE_BUTTON_LABELS[cmd])
+            || (typeof rawLabel === 'string' && rawLabel.indexOf('<') === -1 && rawLabel.trim() ? rawLabel.trim() : null);
+          if (!label) return;
+          const attrs = b.get('attributes') || {};
+          b.set('attributes', { ...attrs, title: label });
+          try {
+            const el = b.view && b.view.el;
+            if (el) el.setAttribute('title', label);
+          } catch {}
+        });
       });
     } catch (e) {
       console.warn('panel labels apply failed', e);
