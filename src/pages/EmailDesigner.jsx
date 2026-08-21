@@ -8,13 +8,15 @@ import { Loader2, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
-import GrapesEditorWrapper from '@/components/email-designer/GrapesEditorWrapper';
+import EmailBlockEditor from '@/components/email-editor/EmailBlockEditor';
+import LegacyEmailViewer from '@/components/email-editor/LegacyEmailViewer';
 import TemplatePicker from '@/components/email-designer/TemplatePicker';
 import EmailDesignerToolbar from '@/components/email-designer/EmailDesignerToolbar';
 import SendEmailDialog from '@/components/email-designer/SendEmailDialog';
 import PreviewDialog from '@/components/email-designer/PreviewDialog';
 import SaveTemplateDialog from '@/components/email-designer/SaveTemplateDialog';
 import { EMAIL_TEMPLATES, BLANK_EMAIL } from '@/components/email-designer/emailTemplates';
+import { parseDesign } from '@/lib/emailBlocks';
 
 export default function EmailDesigner() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,10 +27,10 @@ export default function EmailDesigner() {
   const [gmailEmail, setGmailEmail] = useState('');
   const [checkingGmail, setCheckingGmail] = useState(true);
 
-  const [stage, setStage] = useState('loading'); // loading | need-gmail | pick-template | editing
+  const [stage, setStage] = useState('loading'); // loading | need-gmail | pick-template | legacy | editing
   const [subject, setSubject] = useState('');
-  const [initialHtml, setInitialHtml] = useState(null);
-  const [designJson, setDesignJson] = useState(null);
+  const [initialBlocks, setInitialBlocks] = useState([]);
+  const [legacyHtml, setLegacyHtml] = useState('');
   const [draftId, setDraftId] = useState(null);
   const [templateId, setTemplateId] = useState(null);
   const [saveState, setSaveState] = useState('idle');
@@ -86,43 +88,63 @@ export default function EmailDesigner() {
         try {
           const d = await base44.entities.EmailDraft.get(draftParam);
           setSubject(d.subject || '');
-          setDesignJson(d.design_json || null);
-          setInitialHtml(d.html_content || BLANK_EMAIL);
           setDraftId(d.id);
           setTemplateId(d.template_id || null);
-          setStage('editing');
+          const parsed = parseDesign(d.design_json);
+          if (parsed) {
+            setInitialBlocks(parsed.blocks);
+            setStage('editing');
+          } else {
+            setLegacyHtml(d.html_content || BLANK_EMAIL);
+            setStage('legacy');
+          }
         } catch { toast.error('טיוטה לא נמצאה'); setStage('pick-template'); }
         return;
       }
       if (templateParam) {
         const t = EMAIL_TEMPLATES.find((x) => x.id === templateParam);
-        if (t) { setSubject(t.subject); setInitialHtml(t.html); setStage('editing'); return; }
+        if (t) { setSubject(t.subject); setLegacyHtml(t.html); setStage('legacy'); return; }
       }
       if (editTplParam) {
         try {
           const t = await base44.entities.EmailTemplate.get(editTplParam);
           setSubject(t.subject || '');
-          setDesignJson(t.design_json || null);
-          setInitialHtml(t.html_content || BLANK_EMAIL);
           setTemplateId(t.id);
-          setStage('editing');
+          const parsed = parseDesign(t.design_json);
+          if (parsed) {
+            setInitialBlocks(parsed.blocks);
+            setStage('editing');
+          } else {
+            setLegacyHtml(t.html_content || BLANK_EMAIL);
+            setStage('legacy');
+          }
         } catch { toast.error('תבנית לא נמצאה'); setStage('pick-template'); }
         return;
       }
-      if (newParam) {
-        setStage('pick-template');
-        return;
-      }
+      if (newParam) { setStage('pick-template'); return; }
       setStage('pick-template');
     })();
   }, [authLoading, user, gmailConnected, searchParams]);
 
-  const handlePick = ({ template, html, subject: subj }) => {
-    setInitialHtml(html);
-    setSubject(subj);
-    setDesignJson(null);
+  const startBlank = () => {
+    setInitialBlocks([]);
+    setSubject('');
+    setLegacyHtml('');
     setTemplateId(null);
-    if (template?.id) setTemplateId(null); // תבניות מערכת אינן נשמרות כ-template_id
+    setStage('editing');
+  };
+
+  const handlePick = ({ template, html, subject: subj }) => {
+    setLegacyHtml(html || '');
+    setSubject(subj || '');
+    setTemplateId(null);
+    if (template?.id) setTemplateId(null);
+    setStage('legacy');
+  };
+
+  const handleConvertLegacy = () => {
+    setInitialBlocks([]);
+    setLegacyHtml('');
     setStage('editing');
   };
 
@@ -158,10 +180,7 @@ export default function EmailDesigner() {
     saveDraft(design, html);
   }, [saveDraft]);
 
-  const getFinalHtml = () => {
-    if (!editorRef.current) return '';
-    return editorRef.current.getHtml();
-  };
+  const getFinalHtml = () => editorRef.current?.getHtml?.() || '';
 
   const handlePreview = () => {
     const html = getFinalHtml();
@@ -185,12 +204,8 @@ export default function EmailDesigner() {
     const html = getFinalHtml();
     if (!html) { toast.error('תוכן המייל ריק'); throw new Error('תוכן ריק'); }
     const res = await sendDesignerEmail({
-      to: payload.to,
-      cc: payload.cc,
-      bcc: payload.bcc,
-      subject: payload.subject,
-      html,
-      is_test: payload.is_test,
+      to: payload.to, cc: payload.cc, bcc: payload.bcc,
+      subject: payload.subject, html, is_test: payload.is_test,
       template_id: templateIdRef.current || null,
     });
     const data = res?.data || {};
@@ -202,11 +217,7 @@ export default function EmailDesigner() {
     const design = editorRef.current?.getDesignJson?.() || null;
     const html = getFinalHtml();
     await base44.entities.EmailTemplate.create({
-      template_name,
-      subject: subj,
-      design_json: design,
-      html_content: html,
-      thumbnail: null,
+      template_name, subject: subj, design_json: design, html_content: html, thumbnail: null,
     });
     toast.success('התבנית נשמרה');
   };
@@ -260,15 +271,60 @@ export default function EmailDesigner() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
           <p className="text-slate-600 mb-4">בחר כיצד להתחיל:</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button onClick={() => setStage('pick-template')} className="gap-2 bg-teal-600 hover:bg-teal-700">
-              <Mail className="w-4 h-4" /> התחל מתבנית
+            <Button onClick={startBlank} className="gap-2 bg-teal-600 hover:bg-teal-700">
+              <Mail className="w-4 h-4" /> מייל ריק (עורך בלוקים)
             </Button>
-            <Button variant="outline" onClick={() => handlePick({ template: null, html: BLANK_EMAIL, subject: '' })} className="gap-2">
-              התחל ממייל ריק
+            <Button variant="outline" onClick={() => setStage('pick-template')} className="gap-2">
+              התחל מתבנית מוכנה
             </Button>
           </div>
         </div>
         <TemplatePicker open={stage === 'pick-template'} onPick={handlePick} onClose={() => setStage('loading')} />
+      </div>
+    );
+  }
+
+  // legacy
+  if (stage === 'legacy') {
+    return (
+      <div className="flex flex-col h-screen" dir="rtl">
+        <EmailDesignerToolbar
+          saveState={saveState}
+          onPreview={() => { setPreviewHtml(legacyHtml); setPreviewOpen(true); }}
+          onTestSend={handleTestSend}
+          onSend={handleSend}
+          onSaveTemplate={() => setSaveTplOpen(true)}
+          disabledSend={!gmailConnected}
+        />
+        <div className="flex items-center gap-2 bg-white border-b border-slate-200 px-3 py-2">
+          <Link to="/EmailDrafts" className="flex items-center gap-1 text-slate-500 hover:text-slate-800 text-sm">
+            <ArrowRight className="w-4 h-4" /> חזרה
+          </Link>
+          <Input
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="נושא המייל"
+            className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold"
+            dir="rtl"
+          />
+          <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 px-2.5 py-1 rounded-full">
+            <Mail className="w-3.5 h-3.5" /> <span dir="ltr" className="font-medium">{gmailEmail}</span>
+          </div>
+        </div>
+        <div className="flex-1 min-h-0 bg-slate-50">
+          <LegacyEmailViewer html={legacyHtml} onConvert={handleConvertLegacy} />
+        </div>
+        <SendEmailDialog open={sendOpen} mode={sendMode} senderEmail={gmailEmail} defaultSubject={subject} onClose={() => setSendOpen(false)} onSend={async (payload) => {
+          if (!legacyHtml) { toast.error('תוכן המייל ריק'); throw new Error('ריק'); }
+          const res = await sendDesignerEmail({ to: payload.to, cc: payload.cc, bcc: payload.bcc, subject: payload.subject, html: legacyHtml, is_test: payload.is_test, template_id: templateIdRef.current || null });
+          if (res?.data?.success === false) throw new Error(res.data.error || 'השליחה נכשלה');
+          toast.success(payload.is_test ? 'מייל בדיקה נשלח' : 'המייל נשלח בהצלחה');
+        }} />
+        <PreviewDialog open={previewOpen} html={previewHtml} onClose={() => setPreviewOpen(false)} />
+        <SaveTemplateDialog open={saveTplOpen} defaultSubject={subject} onSave={async ({ template_name, subject: subj }) => {
+          await base44.entities.EmailTemplate.create({ template_name, subject: subj, design_json: null, html_content: legacyHtml, thumbnail: null });
+          toast.success('התבנית נשמרה');
+        }} onClose={() => setSaveTplOpen(false)} />
       </div>
     );
   }
@@ -300,14 +356,7 @@ export default function EmailDesigner() {
         </div>
       </div>
       <div className="flex-1 min-h-0 bg-slate-50">
-        {initialHtml !== null && (
-          <GrapesEditorWrapper
-            ref={editorRef}
-            initialHtml={designJson ? null : initialHtml}
-            designJson={designJson}
-            onAutoSave={handleAutoSave}
-          />
-        )}
+        <EmailBlockEditor ref={editorRef} initialBlocks={initialBlocks} onAutoSave={handleAutoSave} />
       </div>
 
       <SendEmailDialog
