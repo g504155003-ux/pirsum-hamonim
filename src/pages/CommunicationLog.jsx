@@ -6,7 +6,7 @@ import { he } from 'date-fns/locale';
 import {
     Mail, MessageSquare, Star, Send, CheckCircle, Clock, AlertTriangle,
     Eye, MousePointerClick, RefreshCw, ChevronDown, ChevronUp, Filter,
-    Search, Loader2, Shield, Inbox
+    Search, Loader2, Shield, Inbox, Sparkles
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,6 +48,7 @@ function RowIcon({ type }) {
     if (type === 'admin_email') return <div className="bg-teal-50 p-2 rounded-lg"><Mail className="w-4 h-4 text-teal-600" /></div>;
     if (type === 'contact_message') return <div className="bg-blue-50 p-2 rounded-lg"><MessageSquare className="w-4 h-4 text-blue-600" /></div>;
     if (type === 'recommendation') return <div className="bg-purple-50 p-2 rounded-lg"><Star className="w-4 h-4 text-purple-600" /></div>;
+    if (type === 'sent_email') return <div className="bg-teal-50 p-2 rounded-lg"><Sparkles className="w-4 h-4 text-teal-600" /></div>;
     return <div className="bg-slate-50 p-2 rounded-lg"><Mail className="w-4 h-4 text-slate-400" /></div>;
 }
 
@@ -58,9 +59,11 @@ export default function CommunicationLog() {
     const [adminEmails, setAdminEmails] = useState([]);
     const [contactMessages, setContactMessages] = useState([]);
     const [recommendationMessages, setRecommendationMessages] = useState([]);
+    const [sentEmails, setSentEmails] = useState([]);
     const [filter, setFilter] = useState('all');
     const [search, setSearch] = useState('');
     const [gmailOnly, setGmailOnly] = useState(false);
+    const [designerOnly, setDesignerOnly] = useState(false);
     const [expandedRow, setExpandedRow] = useState(null);
     const [detailItem, setDetailItem] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
@@ -88,14 +91,16 @@ export default function CommunicationLog() {
     }, []);
 
     const loadAll = async () => {
-        const [emails, contacts, recs] = await Promise.all([
+        const [emails, contacts, recs, sent] = await Promise.all([
             base44.entities.AdminEmail.list('-sent_at', 500).catch(() => []),
             base44.entities.ContactMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.RecommendationMessage.list('-sent_date', 500).catch(() => []),
+            base44.entities.SentEmail.list('-sent_at', 500).catch(() => []),
         ]);
         setAdminEmails(emails || []);
         setContactMessages(contacts || []);
         setRecommendationMessages(recs || []);
+        setSentEmails(sent || []);
     };
 
     const unifiedList = useMemo(() => {
@@ -153,13 +158,40 @@ export default function CommunicationLog() {
             });
         });
 
+        (sentEmails || []).forEach(s => {
+            const recips = Array.isArray(s.recipients) ? s.recipients : [];
+            const recipientSummary = recips.length <= 1
+                ? (recips[0] || '—')
+                : `${recips.length} נמענים`;
+            const statusMeta = s.status === 'error'
+                ? { label: 'שגיאה', color: 'bg-red-100 text-red-700' }
+                : s.status === 'test'
+                ? { label: 'בדיקה', color: 'bg-amber-100 text-amber-700' }
+                : { label: 'נשלח', color: 'bg-teal-100 text-teal-700' };
+            items.push({
+                id: s.id,
+                type: 'sent_email',
+                filterType: 'sent_email',
+                source: 'מעצב המיילים',
+                sourceLabel: 'מעצב המיילים',
+                sourceColor: 'bg-teal-100 text-teal-700',
+                recipient: recipientSummary,
+                subject: s.subject || '—',
+                businessName: null,
+                sentDate: s.sent_at,
+                statusBadge: <Badge className={`${statusMeta.color} gap-1`}><Sparkles className="w-3 h-3" /> {statusMeta.label}</Badge>,
+                raw: s,
+            });
+        });
+
         return items.sort((a, b) => new Date(b.sentDate) - new Date(a.sentDate));
-    }, [adminEmails, contactMessages, recommendationMessages]);
+    }, [adminEmails, contactMessages, recommendationMessages, sentEmails]);
 
     const filteredList = useMemo(() => {
         return unifiedList.filter(item => {
             if (filter !== 'all' && item.filterType !== filter) return false;
             if (gmailOnly && !(item.type === 'admin_email' && item.raw?.send_method === 'gmail')) return false;
+            if (designerOnly && item.type !== 'sent_email') return false;
             if (search) {
                 const q = search.toLowerCase();
                 const matches =
@@ -171,7 +203,7 @@ export default function CommunicationLog() {
             }
             return true;
         });
-    }, [unifiedList, filter, search, gmailOnly]);
+    }, [unifiedList, filter, search, gmailOnly, designerOnly]);
 
     const counts = useMemo(() => ({
         all: unifiedList.length,
@@ -183,6 +215,11 @@ export default function CommunicationLog() {
     const gmailCount = useMemo(
         () => (adminEmails || []).filter(e => e.send_method === 'gmail').length,
         [adminEmails]
+    );
+
+    const designerCount = useMemo(
+        () => (sentEmails || []).length,
+        [sentEmails]
     );
 
     const handleResendAdminEmail = async (item) => {
@@ -382,6 +419,18 @@ export default function CommunicationLog() {
                                         <span className={`text-xs px-1.5 py-0.5 rounded-full ${gmailOnly ? 'bg-blue-500/30' : 'bg-blue-100'}`}>{gmailCount}</span>
                                     )}
                                 </Button>
+                                <Button
+                                    variant={designerOnly ? 'default' : 'outline'}
+                                    onClick={() => setDesignerOnly(v => !v)}
+                                    className={`gap-2 ${designerOnly ? 'bg-teal-600 text-white hover:bg-teal-700 border-teal-600' : 'border-teal-200 text-teal-700 hover:bg-teal-50'}`}
+                                    title="הצג רק מיילים שנשלחו דרך מעצב המיילים"
+                                >
+                                    <Sparkles className="w-4 h-4" />
+                                    מעצב המיילים
+                                    {designerCount > 0 && (
+                                        <span className={`text-xs px-1.5 py-0.5 rounded-full ${designerOnly ? 'bg-teal-500/30' : 'bg-teal-100'}`}>{designerCount}</span>
+                                    )}
+                                </Button>
                             </div>
                         </div>
 
@@ -496,6 +545,23 @@ export default function CommunicationLog() {
                                                                 </div>
                                                             </>
                                                         )}
+                                                        {item.type === 'sent_email' && (
+                                                            <>
+                                                                <div className="flex flex-wrap gap-4 text-xs text-slate-500">
+                                                                    <span>👥 נמענים: {Array.isArray(item.raw.recipients) ? item.raw.recipients.length : 0}</span>
+                                                                    {item.raw.cc && item.raw.cc.length > 0 && <span>מאוסף (CC): {item.raw.cc.length}</span>}
+                                                                    {item.raw.bcc && item.raw.bcc.length > 0 && <span>עותק מוסתר (BCC): {item.raw.bcc.length}</span>}
+                                                                    {item.raw.gmail_message_id && <span>🆔 Gmail ID: {item.raw.gmail_message_id}</span>}
+                                                                    {item.raw.status === 'error' && item.raw.error_message && <span className="text-red-600">❌ {item.raw.error_message}</span>}
+                                                                </div>
+                                                                {Array.isArray(item.raw.recipients) && item.raw.recipients.length > 0 && (
+                                                                    <div>
+                                                                        <p className="text-xs text-slate-400 mb-1">רשימת נמענים:</p>
+                                                                        <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg" dir="ltr" style={{ textAlign: 'right' }}>{item.raw.recipients.join(', ')}</p>
+                                                                    </div>
+                                                                )}
+                                                            </>
+                                                        )}
 
                                                         <div className="flex gap-2 pt-2 border-t border-slate-100">
                                                             {item.type === 'admin_email' && item.raw.send_method !== 'gmail' && (
@@ -591,7 +657,8 @@ export default function CommunicationLog() {
                             {(() => {
                                 const htmlBody = detailItem.type === 'admin_email'
                                     ? detailItem.raw.html_body
-                                    : (detailItem.type === 'recommendation' ? detailItem.raw.sent_html : null);
+                                    : (detailItem.type === 'sent_email' ? detailItem.raw.html_content
+                                    : (detailItem.type === 'recommendation' ? detailItem.raw.sent_html : null));
                                 if (htmlBody) {
                                     return (
                                         <div className="space-y-2">
