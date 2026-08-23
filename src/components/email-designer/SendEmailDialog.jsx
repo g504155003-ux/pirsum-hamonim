@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -55,6 +55,26 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
     if (!q) return true;
     return (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q);
   });
+
+  const groups = useMemo(() => {
+    const set = new Set();
+    contacts.forEach((c) => (c.groups || []).forEach((g) => set.add(g)));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'he'));
+  }, [contacts]);
+
+  const addGroupToRecipients = (group) => {
+    const emails = contacts
+      .filter((c) => (c.groups || []).includes(group))
+      .map((c) => c.email);
+    const existing = new Set([...to, ...cc, ...bcc].map((e) => e.trim().toLowerCase()).filter(Boolean));
+    const fresh = emails.filter((e) => !existing.has(e.trim().toLowerCase()));
+    if (fresh.length === 0) return;
+    if (to.length === 1 && to[0] === '') {
+      setTo(fresh);
+    } else {
+      setTo([...to, ...fresh]);
+    }
+  };
 
   const ContactPicker = ({ arr, setArr, label }) => (
     <div className="mt-2">
@@ -201,6 +221,21 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
             <div className="text-sm text-slate-500">הנמען יהיה כתובת ה-Gmail שלך: <span dir="ltr" className="font-semibold">{senderEmail}</span></div>
           ) : (
             <>
+              {groups.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-slate-500">הוסף לפי קבוצה:</span>
+                  {groups.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => addGroupToRecipients(g)}
+                      className="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors"
+                    >
+                      {g} ({contacts.filter((c) => (c.groups || []).includes(g)).length})
+                    </button>
+                  ))}
+                </div>
+              )}
               {renderRows(to, setTo, 'אל', 'to', true)}
               {renderRows(cc, setCc, 'עותק (cc)', 'cc')}
               {renderRows(bcc, setBcc, 'עותק מוסתר (bcc)', 'bcc')}
