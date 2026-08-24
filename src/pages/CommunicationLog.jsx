@@ -97,7 +97,7 @@ export default function CommunicationLog() {
             base44.entities.ContactMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.RecommendationMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.SentEmail.list('-sent_at', 500).catch(() => []),
-            base44.entities.EmailOpen.list('-last_opened_at', 1000).catch(() => []),
+            base44.entities.EmailOpen.list('-created_date', 1000).catch(() => []),
         ]);
         setAdminEmails(emails || []);
         setContactMessages(contacts || []);
@@ -107,9 +107,11 @@ export default function CommunicationLog() {
         (opens || []).forEach((o) => {
             if (!o.source_id) return;
             const key = `${o.source_type}:${o.source_id}`;
-            if (!map[key]) map[key] = { total: 0, openers: [] };
+            if (!map[key]) map[key] = { total: 0, openers: [], clicks: 0, clickers: [] };
             map[key].total += o.open_count || 0;
             if ((o.open_count || 0) > 0) map[key].openers.push({ email: o.recipient_email, count: o.open_count || 0 });
+            map[key].clicks += o.click_count || 0;
+            if ((o.click_count || 0) > 0) map[key].clickers.push({ email: o.recipient_email, count: o.click_count || 0 });
         });
         setOpensMap(map);
     };
@@ -504,6 +506,18 @@ export default function CommunicationLog() {
                                                 </div>
 
                                                 <div className="flex items-center gap-3 flex-shrink-0">
+                                                    {(() => {
+                                                        const op = opensMap[`${item.type}:${item.id}`];
+                                                        if (op && op.clicks > 0) {
+                                                            return (
+                                                                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200" title={`לחצו: ${op.clickers.map(c => `${c.email} (${c.count})`).join(', ')}`}>
+                                                                    <MousePointerClick className="w-3 h-3" />
+                                                                    {op.clicks} קליקים
+                                                                </span>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    })()}
                                                     {(() => {
                                                         const op = opensMap[`${item.type}:${item.id}`];
                                                         if (op && op.total > 0) {

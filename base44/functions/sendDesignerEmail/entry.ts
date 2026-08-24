@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 import { resolveConnectorIdForUser } from '../../shared/gmailConnectorGroups.ts';
-import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId } from '../../shared/emailTracking.ts';
+import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId, wrapLinksForTracking } from '../../shared/emailTracking.ts';
 
 // מאמת כתובת מייל
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -118,7 +118,7 @@ export default async function (req) {
         let firstError = null;
         for (let i = 0; i < toArr.length; i++) {
             const recip = toArr[i];
-            const perHtml = injectPixel(baseHtml, pixelHtmlForToken(tokens[i]));
+            const perHtml = wrapLinksForTracking(injectPixel(baseHtml, pixelHtmlForToken(tokens[i])), tokens[i]);
             const extraHeaders = [];
             if (i === 0) {
                 if (ccArr.length) extraHeaders.push('Cc: ' + ccArr.join(', '));

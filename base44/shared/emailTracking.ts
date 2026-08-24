@@ -3,6 +3,7 @@
 
 const APP_BASE_URL = 'https://pirsum-hamonim.com';
 const PIXEL_ENDPOINT = `${APP_BASE_URL}/api/functions/trackEmailOpen`;
+const CLICK_ENDPOINT = `${APP_BASE_URL}/api/functions/trackEmailClick`;
 
 function genToken(): string {
   const bytes = new Uint8Array(24);
@@ -61,4 +62,24 @@ export async function linkSourceId(base44: any, token: string, sourceId: string)
   } catch (e) {
     console.error('linkSourceId failed:', e);
   }
+}
+
+/** עוטף קישורי http(s) ב-HTML כדי שיעברו דרך נקודת מעקב הקליקים (trackEmailClick) שתספור את הלחיצות ותפנה ליעד. */
+export function wrapLinksForTracking(html: string, token: string): string {
+  if (!html || !token) return html || '';
+  const wrap = (url: string): string | null => {
+    if (!/^https?:\/\//i.test(url)) return null;            // רק קישורי http/https
+    if (url.includes('trackEmailClick') || url.includes('trackEmailOpen')) return null; // אל תעטוף פעמיים
+    if (url.includes('/unsubscribe')) return null;          // אל תעטוף את הסרת ההרשמה
+    return `${CLICK_ENDPOINT}?t=${encodeURIComponent(token)}&url=${encodeURIComponent(url)}`;
+  };
+  let out = html.replace(/href\s*=\s*"([^"]+)"/gi, (m, url) => {
+    const w = wrap(url);
+    return w ? `href="${w}"` : m;
+  });
+  out = out.replace(/href\s*=\s*'([^']+)'/gi, (m, url) => {
+    const w = wrap(url);
+    return w ? `href="${w}"` : m;
+  });
+  return out;
 }

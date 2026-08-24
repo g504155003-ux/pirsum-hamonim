@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
-import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId } from '../../shared/emailTracking.ts';
+import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId, wrapLinksForTracking } from '../../shared/emailTracking.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
             try {
                 trackingToken = await createOpenToken(base44, trk.source_type, to, trk.owner_email, trk.business_id || null);
                 if (trk.source_id) await linkSourceId(base44, trackingToken, trk.source_id);
-                finalHtml = injectPixel(styledHtml, pixelHtmlForToken(trackingToken));
+                finalHtml = wrapLinksForTracking(injectPixel(styledHtml, pixelHtmlForToken(trackingToken)), trackingToken);
             } catch (e) { console.error('tracking pixel setup failed:', e); }
         }
 
