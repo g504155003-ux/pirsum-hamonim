@@ -28,7 +28,9 @@ Deno.serve(async (req) => {
   return new Response(PNG_BYTES, {
     headers: {
       'Content-Type': 'image/png',
-      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      // 'private' = אותת לפרוקסי משותף (כמו פרוקסי התמונות של Gmail) לא לשמור במטמון —
+      // כך שכל פתיחה חוזרת של המייל תבקש את הפיקסל מחדש ותוסיף פתיחה לספירה.
+      'Cache-Control': 'private, no-store, no-cache, must-revalidate, max-age=0',
       'Pragma': 'no-cache',
       'Expires': '0',
     },
