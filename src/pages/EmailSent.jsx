@@ -90,7 +90,7 @@ export default function EmailSent() {
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           {items.map((m, i) => {
-            const opens = opensMap[m.id] || { total: 0, openers: [] };
+            const opens = opensMap[m.id] || { total: 0, openers: [], clicks: 0, clickers: [] };
             return (
               <div key={m.id} className={`p-4 ${i % 2 ? 'bg-slate-50/50' : ''} border-b border-slate-100 last:border-0`}>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
