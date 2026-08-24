@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 import { resolveConnectorIdForUser } from '../../shared/gmailConnectorGroups.ts';
+import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId } from '../../shared/emailTracking.ts';
 
 // מאמת כתובת מייל
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,6 +19,43 @@ const wrapRtl = (html) => {
     if (/<html[\s>]/i.test(inner)) return inner; // כבר מארז מלא
     return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body dir="rtl" style="direction:rtl;text-align:right;margin:0;padding:0;background:#f4f4f4;font-family:Arial,'Assistant',sans-serif;"><div dir="rtl" style="direction:rtl;text-align:right;">${inner}</div></body></html>`;
 };
+
+// בונה ושולח MIME בודד לנמען יחיד
+async function sendSingleMime(accessToken, senderEmail, senderName, recipient, subject, plainText, htmlContent, extraHeaders) {
+    const msg = createMimeMessage();
+    msg.setSender({ name: senderName, addr: senderEmail });
+    msg.setRecipient([recipient]);
+    msg.setSubject(subject);
+    msg.addMessage({ contentType: 'text/plain', data: plainText });
+    msg.addMessage({ contentType: 'text/html', data: htmlContent });
+
+    let raw = msg.asRaw();
+    raw = raw.replace('Content-Transfer-Encoding: 7bit', 'Content-Transfer-Encoding: 8bit');
+
+    const headers = [...(extraHeaders || []), `Reply-To: <${senderEmail}>`];
+    raw = raw.replace(/(\r?\n\r?\n)/, '\n' + headers.join('\n') + '$1');
+
+    const bytes = new TextEncoder().encode(raw);
+    let binStr = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binStr += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const rawMessage = btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+    const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw: rawMessage })
+    });
+
+    if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        return { ok: false, error: err.error?.message || 'שגיאת Gmail API' };
+    }
+    const data = await response.json();
+    return { ok: true, messageId: data.id };
+}
 
 export default async function (req) {
     try {
@@ -47,6 +85,7 @@ export default async function (req) {
         }
 
         const senderEmail = connectionConfig?.email || user.email;
+        const senderName = user.full_name || 'פרסום המונים';
 
         // תיקוף נמענים
         const toArr = is_test ? [senderEmail] : validate(to);
@@ -63,85 +102,77 @@ export default async function (req) {
             }
         }
 
-        // בניית MIME תקין עם HTML + טקסט רגיל
-        const finalHtml = wrapRtl(html);
+        const baseHtml = wrapRtl(html);
         const plainText = stripHtml(html);
-        const msg = createMimeMessage();
-        msg.setSender({ name: user.full_name || 'פרסום המונים', addr: senderEmail });
-        msg.setRecipient(toArr);
-        msg.setSubject(subject);
-        msg.addMessage({ contentType: 'text/plain', data: plainText });
-        msg.addMessage({ contentType: 'text/html', data: finalHtml });
 
-        let raw = msg.asRaw();
-        raw = raw.replace('Content-Transfer-Encoding: 7bit', 'Content-Transfer-Encoding: 8bit');
-
-        // הזרקת כותרות Cc/Bcc/Reply-To לפני מפריד גוף ההודעה
-        const extraHeaders = [];
-        if (ccArr.length) extraHeaders.push('Cc: ' + ccArr.join(', '));
-        if (bccArr.length) extraHeaders.push('Bcc: ' + bccArr.join(', '));
-        extraHeaders.push('Reply-To: <' + senderEmail + '>');
-        if (extraHeaders.length) {
-            raw = raw.replace(/(\r?\n\r?\n)/, '\n' + extraHeaders.join('\n') + '$1');
+        // יצירת טוקן פתיחה ייחודי לכל נמען עיקרי (למעקב פרטני לפי כתובת מייל מלאה)
+        const tokens = [];
+        for (const recip of toArr) {
+            const token = await createOpenToken(base44, 'sent_email', recip, user.email, null);
+            tokens.push(token);
         }
 
-        // base64url של הבייטים ב-UTF-8
-        const bytes = new TextEncoder().encode(raw);
-        let binStr = '';
-        const chunkSize = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunkSize) {
-            binStr += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        // שליחת MIME נפרד לכל נמען עיקרי — כל אחד מקבל פיקסל אישי משלו.
+        // כותרות Cc/Bcc מוזרקות רק לשליחה הראשונה כדי שנמעני עותק יקבלו עותק אחד בלבד.
+        let lastMessageId = null;
+        let firstError = null;
+        for (let i = 0; i < toArr.length; i++) {
+            const recip = toArr[i];
+            const perHtml = injectPixel(baseHtml, pixelHtmlForToken(tokens[i]));
+            const extraHeaders = [];
+            if (i === 0) {
+                if (ccArr.length) extraHeaders.push('Cc: ' + ccArr.join(', '));
+                if (bccArr.length) extraHeaders.push('Bcc: ' + bccArr.join(', '));
+            }
+            const res = await sendSingleMime(accessToken, senderEmail, senderName, recip, subject, plainText, perHtml, extraHeaders);
+            if (!res.ok) {
+                if (!firstError) firstError = res.error;
+            } else if (!lastMessageId) {
+                lastMessageId = res.messageId;
+            }
         }
-        const rawMessage = btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-        const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ raw: rawMessage })
-        });
-
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            const errMsg = err.error?.message || 'שגיאת Gmail API';
-            // שמירת רשומה עם שגיאה
+        // אם כל השליחות נכשלו — שמירת רשומה עם שגיאה
+        if (firstError && !lastMessageId) {
             try {
                 await base44.entities.SentEmail.create({
                     recipients: toArr,
                     cc: ccArr,
                     bcc: bccArr,
                     subject,
-                    html_content: finalHtml,
+                    html_content: baseHtml,
                     template_id: template_id || null,
                     gmail_message_id: null,
                     status: 'error',
-                    error_message: errMsg,
+                    error_message: firstError,
                     sent_at: new Date().toISOString(),
                 });
             } catch (e) {}
-            return Response.json({ success: false, status: 'error', error: errMsg }, { status: 500 });
+            return Response.json({ success: false, status: 'error', error: firstError }, { status: 500 });
         }
 
-        const data = await response.json();
-
-        // שמירת היסטוריית שליחה (RLS מבודד לפי created_by_id == user.id)
+        // שמירת רשומת SentEmail אחת (עם כל הנמענים) וקישור כל הטוקנים אליה
         try {
-            await base44.entities.SentEmail.create({
+            const sentRec = await base44.entities.SentEmail.create({
                 recipients: toArr,
                 cc: ccArr,
                 bcc: bccArr,
                 subject,
-                html_content: finalHtml,
+                html_content: baseHtml,
                 template_id: template_id || null,
-                gmail_message_id: data.id || null,
+                gmail_message_id: lastMessageId || null,
                 status: is_test ? 'test' : 'sent',
-                error_message: null,
+                error_message: firstError || null,
                 sent_at: new Date().toISOString(),
             });
+            for (const token of tokens) {
+                await linkSourceId(base44, token, sentRec.id);
+            }
         } catch (e) {
             console.error('Failed to save SentEmail:', e);
         }
 
-        return Response.json({ success: true, status: is_test ? 'test' : 'sent', messageId: data.id, sender: senderEmail, to: toArr });
+        return Response.json({ success: true, status: is_test ? 'test' : 'sent', messageId: lastMessageId, sender: senderEmail, to: toArr });
     } catch (error) {
         console.error('sendDesignerEmail error:', error);
         return Response.json({ success: false, status: 'error', error: error.message }, { status: 500 });

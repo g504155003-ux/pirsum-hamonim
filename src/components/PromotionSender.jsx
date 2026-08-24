@@ -826,6 +826,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                         business_id: business.id,
                         business_name: business.name,
                         email_type: emailType === 'recommendation' ? 'recommendation' : 'promotion',
+                        // מעקב פתיחות — פיקסל תחקור (מקושר ל-AdminEmail לאחר היצירה)
+                        tracking: { source_type: 'admin_email', owner_email: user.email, business_id: business.id },
                     });
 
                     // בדיקה אם המייל ביטל הרשמה

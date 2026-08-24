@@ -1,11 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
+import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId } from '../../shared/emailTracking.ts';
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
         // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
@@ -46,6 +47,17 @@ Deno.serve(async (req) => {
         
         // אם raw_html=true - שלח את ה-HTML כמות שהוא (ללא תבנית)
         const styledHtml = raw_html ? html : generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);
+        // מעקב פתיחות — פיקסל תחקור
+        let trackingToken = null;
+        let finalHtml = styledHtml;
+        const trk = tracking || null;
+        if (trk && trk.source_type && trk.owner_email) {
+            try {
+                trackingToken = await createOpenToken(base44, trk.source_type, to, trk.owner_email, trk.business_id || null);
+                if (trk.source_id) await linkSourceId(base44, trackingToken, trk.source_id);
+                finalHtml = injectPixel(styledHtml, pixelHtmlForToken(trackingToken));
+            } catch (e) { console.error('tracking pixel setup failed:', e); }
+        }
 
         // אם יש מייל של בעל העסק - הצג אותו בשם השולח ועדכן את Reply-To
         const displayName = business_email
@@ -61,7 +73,7 @@ Deno.serve(async (req) => {
             from: `${displayName} <info@pirsum-hamonim.com>`,
             to: [to],
             subject: subject,
-            html: styledHtml, 
+            html: finalHtml,
             reply_to: [replyToAddress],
             ...(ccList.length > 0 && { cc: ccList })
         };
@@ -120,9 +132,10 @@ Deno.serve(async (req) => {
 
         // רישום המייל ביומן התקשורת (AdminEmail) דרך asServiceRole — כדי שיופיע בלוח הבקרה הניהולי
         // גם מיילים פרסומיים/בקשת המלצה שנשלחו דרך Resend. תוכן ה-HTML המדויק שנשלח נשמר לתצוגת "פרטים מלאים".
+        let adminRecId = null;
         try {
             if (business_id && email_type) {
-                await base44.asServiceRole.entities.AdminEmail.create({
+                adminRecId = (await base44.asServiceRole.entities.AdminEmail.create({
                     business_id,
                     business_name: business_name || null,
                     to_email: to,
@@ -136,7 +149,10 @@ Deno.serve(async (req) => {
                     sent_at: new Date().toISOString(),
                     ...(emailStatus === 'delivered' ? { delivered_at: new Date().toISOString() } : {}),
                     ...(emailStatus === 'bounced' ? { bounced_at: new Date().toISOString() } : {}),
-                });
+                }))?.id || null;
+            }
+            if (trackingToken && adminRecId && !(tracking && tracking.source_id)) {
+                await linkSourceId(base44, trackingToken, adminRecId);
             }
         } catch (logErr) {
             console.error('Failed to log Resend email to AdminEmail:', logErr);

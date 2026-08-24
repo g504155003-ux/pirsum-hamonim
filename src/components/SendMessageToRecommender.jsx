@@ -54,7 +54,7 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
             const emailFromName = 'פרסום המונים - הודעה מהממליצים';
             const emailReplyTo = user.email;
 
-            await base44.entities.RecommendationMessage.create({
+            const recMsg = await base44.entities.RecommendationMessage.create({
                 recommendation_id: recommendation.id,
                 recipient_email: recommendation.user_email,
                 sender_name: user.full_name || user.email,
@@ -67,13 +67,14 @@ export default function SendMessageToRecommender({ recommendation, user, onClose
                 sent_reply_to: emailReplyTo
             });
 
-            // שלח מייל לממליץ
+            // שלח מייל לממליץ — עם פיקסל מעקב פתיחות המקושר לרשומת ההמלצה
             await sendEmailViaResend({
                 to: recommendation.user_email,
                 subject: emailSubject,
                 html: emailHtml,
                 from_name: emailFromName,
-                reply_to: emailReplyTo
+                reply_to: emailReplyTo,
+                tracking: { source_type: 'recommendation', source_id: recMsg.id, owner_email: user.email, business_id: recommendation.business_id || null }
             });
 
             setSuccess(true);

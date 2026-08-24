@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
 import { resolveConnectorIdForUser } from '../../shared/gmailConnectorGroups.ts';
+import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId } from '../../shared/emailTracking.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -9,7 +10,7 @@ Deno.serve(async (req) => {
         const user = await base44.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-        const { to, subject, html, from_name, reply_to, hide_automated_message, raw_html, business_id, business_name, email_type } = await req.json();
+        const { to, subject, html, from_name, reply_to, hide_automated_message, raw_html, business_id, business_name, email_type, tracking } = await req.json();
 
         if (!to || !subject || !html) {
             return Response.json({ error: 'Missing required parameters' }, { status: 400 });
@@ -37,7 +38,18 @@ Deno.serve(async (req) => {
         const styledHtml = raw_html
             ? html
             : generateEmailTemplate(html, '', subject, hide_automated_message, false);
-        msg.addMessage({ contentType: 'text/html', data: styledHtml });
+        // מעקב פתיחות — פיקסל תחקור
+        let trackingToken = null;
+        let finalHtml = styledHtml;
+        const trk = tracking || null;
+        if (trk && trk.source_type && trk.owner_email) {
+            try {
+                trackingToken = await createOpenToken(base44, trk.source_type, to, trk.owner_email, trk.business_id || null);
+                if (trk.source_id) await linkSourceId(base44, trackingToken, trk.source_id);
+                finalHtml = injectPixel(styledHtml, pixelHtmlForToken(trackingToken));
+            } catch (e) { console.error('tracking pixel setup failed:', e); }
+        }
+        msg.addMessage({ contentType: 'text/html', data: finalHtml });
 
         let raw = msg.asRaw();
         // Body may contain UTF-8 Hebrew; mimetext declares 7bit, switch to 8bit so Gmail treats it as UTF-8.
@@ -77,9 +89,10 @@ Deno.serve(async (req) => {
 
         // רישום המייל ביומן התקשורת (AdminEmail) דרך asServiceRole — כדי שיופיע בלוח הבקרה הניהולי
         // גם מיילים שנשלחו מה-Gmail הפרטי של בעל העסק. תוכן ה-HTML המדויק שנשלח נשמר לתצוגת "פרטים מלאים".
+        let adminRecId = null;
         try {
             if (business_id && email_type) {
-                await base44.asServiceRole.entities.AdminEmail.create({
+                adminRecId = (await base44.asServiceRole.entities.AdminEmail.create({
                     business_id,
                     business_name: business_name || null,
                     to_email: to,
@@ -91,7 +104,10 @@ Deno.serve(async (req) => {
                     reply_to: reply_to || senderEmail || null,
                     resend_email_id: data.id || null,
                     sent_at: new Date().toISOString(),
-                });
+                }))?.id || null;
+            }
+            if (trackingToken && adminRecId && !(tracking && tracking.source_id)) {
+                await linkSourceId(base44, trackingToken, adminRecId);
             }
         } catch (logErr) {
             console.error('Failed to log Gmail email to AdminEmail:', logErr);

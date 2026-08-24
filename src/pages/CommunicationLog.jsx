@@ -67,6 +67,7 @@ export default function CommunicationLog() {
     const [expandedRow, setExpandedRow] = useState(null);
     const [detailItem, setDetailItem] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
+    const [opensMap, setOpensMap] = useState({});
 
     useEffect(() => {
         const init = async () => {
@@ -91,16 +92,26 @@ export default function CommunicationLog() {
     }, []);
 
     const loadAll = async () => {
-        const [emails, contacts, recs, sent] = await Promise.all([
+        const [emails, contacts, recs, sent, opens] = await Promise.all([
             base44.entities.AdminEmail.list('-sent_at', 500).catch(() => []),
             base44.entities.ContactMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.RecommendationMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.SentEmail.list('-sent_at', 500).catch(() => []),
+            base44.entities.EmailOpen.list('-last_opened_at', 1000).catch(() => []),
         ]);
         setAdminEmails(emails || []);
         setContactMessages(contacts || []);
         setRecommendationMessages(recs || []);
         setSentEmails(sent || []);
+        const map = {};
+        (opens || []).forEach((o) => {
+            if (!o.source_id) return;
+            const key = `${o.source_type}:${o.source_id}`;
+            if (!map[key]) map[key] = { total: 0, openers: [] };
+            map[key].total += o.open_count || 0;
+            if ((o.open_count || 0) > 0) map[key].openers.push({ email: o.recipient_email, count: o.open_count || 0 });
+        });
+        setOpensMap(map);
     };
 
     const unifiedList = useMemo(() => {
@@ -493,6 +504,18 @@ export default function CommunicationLog() {
                                                 </div>
 
                                                 <div className="flex items-center gap-3 flex-shrink-0">
+                                                    {(() => {
+                                                        const op = opensMap[`${item.type}:${item.id}`];
+                                                        if (op && op.total > 0) {
+                                                            return (
+                                                                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200" title={`פתחו: ${op.openers.map(o => `${o.email} (${o.count})`).join(', ')}`}>
+                                                                    <Eye className="w-3 h-3" />
+                                                                    {op.total} פתיחות
+                                                                </span>
+                                                            );
+                                                        }
+                                                        return null;
+                                                    })()}
                                                     {item.statusBadge}
                                                     <span className="text-xs text-slate-400 whitespace-nowrap">
                                                         {item.sentDate ? format(new Date(item.sentDate), 'd/M/yy HH:mm', { locale: he }) : '—'}
