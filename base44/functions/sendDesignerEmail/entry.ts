@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 import { createMimeMessage } from 'npm:mimetext@3.0.19';
 import { resolveConnectorIdForUser } from '../../shared/gmailConnectorGroups.ts';
 import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId, wrapLinksForTracking } from '../../shared/emailTracking.ts';
+import { brandSignatureLine } from '../../shared/emailTemplate.ts';
 
 // מאמת כתובת מייל
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -102,7 +103,9 @@ export default async function (req) {
             }
         }
 
-        const baseHtml = wrapRtl(html);
+        // הזרקת חתימת מערכת קבועה בתחתית המייל (לפני </body>) — מצורפת אוטומטית,
+        // אינה ניתנת להסרה, והקישור שבה נספר במעקב הקליקים כמו שאר הקישורים.
+        const baseHtml = wrapRtl(html).replace(/<\/body>/i, brandSignatureLine() + '</body>');
         const plainText = stripHtml(html);
 
         // יצירת טוקן פתיחה ייחודי לכל נמען עיקרי (למעקב פרטני לפי כתובת מייל מלאה)
