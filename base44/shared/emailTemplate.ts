@@ -26,7 +26,7 @@ export const STYLES = {
  * (מוזרקת בצד השרת, לא חלק מהעיצוב הנערך). הקישור נעטף במעקב הקליקים.
  */
 export function brandSignatureLine(): string {
-    return `<div style="margin-top:24px;padding:16px 12px 10px;border-top:1px solid #e2e8f0;background:#f8fafc;text-align:center;font-family:'Assistant','Heebo',Arial,sans-serif;"><p style="margin:0;font-size:12px;color:#94a3b8;direction:rtl;line-height:1.6;">נערך על ידי מערכת <a href="https://pirsum-hamonim.com" target="_blank" rel="noopener noreferrer" style="color:#0d9488;font-weight:700;text-decoration:none;">פרסום המונים</a></p></div>`;
+    return `<div style="margin-top:24px;padding:16px 12px 10px;border-top:1px solid #e2e8f0;background:#f8fafc;text-align:center;font-family:'Assistant','Heebo',Arial,sans-serif;"><p style="margin:0;font-size:12px;color:#94a3b8;direction:rtl;line-height:1.6;">נערך ועוצב במערכת <a href="https://pirsum-hamonim.com" target="_blank" rel="noopener noreferrer" style="color:#0d9488;font-weight:700;text-decoration:none;">פרסום המונים</a></p></div>`;
 }
 
 /**
