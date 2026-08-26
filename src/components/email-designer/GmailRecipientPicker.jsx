@@ -148,7 +148,14 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick, onPi
                   </button>
                 )}
               </div>
-              <span className="text-[11px] text-slate-400">{filtered.length} תוצאות</span>
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                className="text-[11px] font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1 transition-colors"
+                title="נתק את החיבור לחשבון ה-Google"
+              >
+                <Unlink className="w-3.5 h-3.5" /> ניתוק
+              </button>
             </div>
             <div className="max-h-56 overflow-y-auto space-y-0.5">
               {filtered.length === 0 ? (
@@ -181,16 +188,8 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick, onPi
                 );
               })}
             </div>
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div className="mt-2 pt-2 border-t border-slate-100 text-center">
               <span className="text-xs text-slate-400">{contacts.length} אנשי קשר מ-Google</span>
-              <button
-                type="button"
-                onClick={handleDisconnect}
-                className="text-[11px] font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1 transition-colors"
-                title="נתק את החיבור לחשבון ה-Google"
-              >
-                <Unlink className="w-3.5 h-3.5" /> ניתוק חיבור
-              </button>
             </div>
           </>
         )}
