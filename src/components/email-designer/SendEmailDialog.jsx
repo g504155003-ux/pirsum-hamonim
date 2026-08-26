@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Loader2, X, Plus, Users, Search } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import GmailRecipientPicker from './GmailRecipientPicker';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -196,7 +197,15 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       <button onClick={() => addRow(arr, setArr)} className="flex items-center gap-1 text-teal-600 text-sm font-semibold hover:text-teal-700">
         <Plus className="w-4 h-4" /> הוסף עוד
       </button>
-      {isFirst && <ContactPicker arr={arr} setArr={setArr} label={label} />}
+      {isFirst && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <ContactPicker arr={arr} setArr={setArr} label={label} />
+          <GmailRecipientPicker
+            existingEmails={[...to, ...cc, ...bcc]}
+            onPick={(email) => addEmailTo(email, arr, setArr)}
+          />
+        </div>
+      )}
     </div>
   );
 
