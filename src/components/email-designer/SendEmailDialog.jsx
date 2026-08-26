@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Loader2, X, Plus, Users, Search } from 'lucide-react';
+import { Loader2, X, Plus, Users, Search, User } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import GmailRecipientPicker from './GmailRecipientPicker';
 
@@ -20,6 +20,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
   const [contacts, setContacts] = useState([]);
   const [contactsLoaded, setContactsLoaded] = useState(false);
   const [contactQuery, setContactQuery] = useState('');
+  const [recipientNames, setRecipientNames] = useState({}); // email -> name
 
   React.useEffect(() => {
     if (open) {
@@ -28,6 +29,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       setCc([]);
       setBcc([]);
       setError('');
+      setRecipientNames({});
     }
   }, [open, defaultSubject]);
 
@@ -40,15 +42,44 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       .finally(() => setContactsLoaded(true));
   }, [contactsLoaded]);
 
-  const addEmailTo = (email, targetArr, setArr) => {
+  const addEmailTo = (email, targetArr, setArr, name) => {
     const clean = email.trim().toLowerCase();
     const existing = [...to, ...cc, ...bcc].map((e) => e.trim().toLowerCase()).filter(Boolean);
     if (existing.includes(clean)) return; // מניעת כפילויות
+    if (name) setRecipientNames((prev) => ({ ...prev, [clean]: name }));
     if (targetArr.length === 1 && targetArr[0] === '') {
       setArr([email.trim()]);
     } else {
       setArr([...targetArr, email.trim()]);
     }
+  };
+
+  const addContactTo = (c, targetArr, setArr) => addEmailTo(c.email, targetArr, setArr, c.name);
+
+  const addManyContactsTo = (list, targetArr, setArr) => {
+    const existing = new Set([...to, ...cc, ...bcc].map((e) => e.trim().toLowerCase()).filter(Boolean));
+    const names = {};
+    const fresh = [];
+    list.forEach((c) => {
+      const clean = (c.email || '').trim().toLowerCase();
+      if (!clean || existing.has(clean) || fresh.some((x) => x.toLowerCase() === clean)) return;
+      if (c.name) names[clean] = c.name;
+      fresh.push(c.email.trim());
+    });
+    if (fresh.length === 0) return;
+    setRecipientNames((prev) => ({ ...prev, ...names }));
+    if (targetArr.length === 1 && targetArr[0] === '') {
+      setArr(fresh);
+    } else {
+      setArr([...targetArr, ...fresh]);
+    }
+  };
+
+  const clearAllRecipients = () => {
+    setTo(['']);
+    setCc([]);
+    setBcc([]);
+    setRecipientNames({});
   };
 
   const filteredContacts = contacts.filter((c) => {
@@ -107,7 +138,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
               <button
                 key={c.id}
                 type="button"
-                onClick={() => addEmailTo(c.email, arr, setArr)}
+                onClick={() => addContactTo(c, arr, setArr)}
                 className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-teal-50 text-right transition-colors"
               >
                 <div className="w-7 h-7 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
@@ -177,23 +208,32 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
   const renderRows = (arr, setArr, label, key, isFirst = false) => (
     <div className="space-y-2">
       <label className="text-sm font-semibold text-slate-700">{label}</label>
-      {arr.map((val, i) => (
-        <div key={key + i} className="flex items-center gap-2">
-          <Input
-            type="email"
-            value={val}
-            onChange={(e) => updateAt(arr, setArr, i, e.target.value)}
-            placeholder="כתובת מייל"
-            className="flex-1"
-            dir="ltr"
-          />
-          {arr.length > 1 && (
-            <button onClick={() => removeRow(arr, setArr, i)} className="p-2 text-slate-400 hover:text-red-500">
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      ))}
+      {arr.map((val, i) => {
+        const name = val ? recipientNames[val.trim().toLowerCase()] : null;
+        return (
+          <div key={key + i} className="flex items-center gap-2">
+            <Input
+              type="email"
+              value={val}
+              onChange={(e) => updateAt(arr, setArr, i, e.target.value)}
+              placeholder="כתובת מייל"
+              className="flex-1"
+              dir="ltr"
+            />
+            {name && (
+              <span className="flex items-center gap-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-md px-2 py-1 whitespace-nowrap max-w-[40%] truncate">
+                <User className="w-3 h-3 flex-shrink-0" />
+                <span className="truncate">{name}</span>
+              </span>
+            )}
+            {arr.length > 1 && (
+              <button onClick={() => removeRow(arr, setArr, i)} className="p-2 text-slate-400 hover:text-red-500">
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        );
+      })}
       <button onClick={() => addRow(arr, setArr)} className="flex items-center gap-1 text-teal-600 text-sm font-semibold hover:text-teal-700">
         <Plus className="w-4 h-4" /> הוסף עוד
       </button>
@@ -224,7 +264,9 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
             <>
               <GmailRecipientPicker
                 existingEmails={[...to, ...cc, ...bcc]}
-                onPick={(email) => addEmailTo(email, to, setTo)}
+                onPick={(c) => addContactTo(c, to, setTo)}
+                onPickMany={(list) => addManyContactsTo(list, to, setTo)}
+                onClearAll={clearAllRecipients}
               />
               {groups.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">

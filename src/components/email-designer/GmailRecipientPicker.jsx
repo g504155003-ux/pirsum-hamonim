@@ -4,41 +4,29 @@ import { getGmailContacts } from '@/functions/getGmailContacts';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Mail, Search, AlertCircle, Check, CheckCheck, X } from 'lucide-react';
+import { Loader2, Mail, Search, AlertCircle, Check, CheckCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const CONNECTOR_ID = '6a88048fcc2a2d029def3544';
 
 // בורר אנשי קשר ישירות מחשבון ה-Gmail של המשתמש.
 // מוסיף את הכתובות שנבחרו ישירות לרשימת הנמענים (מבלי לשמור בישות EmailContact).
-export default function GmailRecipientPicker({ existingEmails = [], onPick }) {
+export default function GmailRecipientPicker({ existingEmails = [], onPick, onPickMany, onClearAll }) {
   const [status, setStatus] = useState('idle'); // idle | loading | not_connected | ready
   const [contacts, setContacts] = useState([]);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(new Set());
 
   const existingSet = new Set((existingEmails || []).map((e) => (e || '').trim().toLowerCase()).filter(Boolean));
 
-  const toggle = (email) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(email)) next.delete(email); else next.add(email);
-      return next;
-    });
+  const pickOne = (c) => {
+    onPick?.(c);
   };
 
-  const selectAll = () => {
-    setSelected(new Set(filtered.filter((c) => !existingSet.has(c.email.toLowerCase())).map((c) => c.email)));
-  };
-
-  const clearAll = () => setSelected(new Set());
-
-  const addSelected = () => {
-    if (!onPick) { setOpen(false); return; }
-    selected.forEach((email) => onPick(email));
-    clearAll();
-    setOpen(false);
+  const pickAll = () => {
+    const fresh = filtered.filter((c) => !existingSet.has(c.email.toLowerCase()));
+    if (fresh.length === 0) return;
+    onPickMany?.(fresh);
   };
 
   const fetchContacts = useCallback(async () => {
@@ -140,53 +128,50 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick }) {
             </div>
             <div className="flex items-center justify-between gap-2 mb-1 px-1">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={selectAll} className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                <button type="button" onClick={pickAll} className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
                   <CheckCheck className="w-3.5 h-3.5" /> בחר הכל
                 </button>
-                {selected.size > 0 && (
-                  <button type="button" onClick={clearAll} className="text-[11px] font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-1">
-                    <X className="w-3.5 h-3.5" /> נקה הכל
+                {onClearAll && (
+                  <button type="button" onClick={onClearAll} className="text-[11px] font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1">
+                    <Trash2 className="w-3.5 h-3.5" /> נקה הכל
                   </button>
                 )}
               </div>
-              {selected.size > 0 && (
-                <span className="text-[11px] text-slate-500">{selected.size} נבחרו</span>
-              )}
+              <span className="text-[11px] text-slate-400">{filtered.length} תוצאות</span>
             </div>
             <div className="max-h-56 overflow-y-auto space-y-0.5">
               {filtered.length === 0 ? (
                 <div className="text-center text-sm text-slate-400 py-4">אין תוצאות</div>
               ) : filtered.map((c) => {
                 const isExisting = existingSet.has(c.email.toLowerCase());
-                const isSelected = selected.has(c.email);
                 return (
                   <button
                     key={c.email}
                     type="button"
                     disabled={isExisting}
-                    onClick={() => toggle(c.email)}
-                    className={`w-full flex items-center gap-2 p-2 rounded-lg text-right transition-colors ${isExisting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50'} ${isSelected ? 'bg-blue-50 ring-1 ring-blue-200' : ''}`}
+                    onClick={() => pickOne(c)}
+                    className={`w-full flex items-center gap-2 p-2 rounded-lg text-right transition-colors ${isExisting ? 'opacity-60 cursor-default bg-slate-50' : 'hover:bg-blue-50'}`}
                   >
-                    <div className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center border ${isExisting ? 'bg-slate-100 border-slate-200' : isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 bg-white'}`}>
-                      {isExisting ? <Check className="w-3.5 h-3.5 text-slate-400" /> : isSelected ? <Check className="w-3.5 h-3.5" /> : null}
-                    </div>
-                    <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
                       {(c.name || c.email).charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       {c.name && <div className="text-sm font-medium text-slate-800 truncate">{c.name}</div>}
                       <div className="text-xs text-slate-500 truncate" dir="ltr">{c.email}</div>
                     </div>
-                    {isExisting && <span className="text-[11px] text-slate-400">נוסף</span>}
+                    {isExisting ? (
+                      <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-0.5">
+                        <Check className="w-3.5 h-3.5" /> נוסף
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-blue-600 font-medium opacity-0 group-hover:opacity-100">+ הוסף</span>
+                    )}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span className="text-xs text-slate-400">{contacts.length} אנשי קשר מ-Google</span>
-              <Button onClick={addSelected} disabled={selected.size === 0} size="sm" className="bg-blue-600 hover:bg-blue-700 h-8 px-3">
-                הוסף{selected.size > 0 ? ` (${selected.size})` : ''}
-              </Button>
+            <div className="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-400 text-center">
+              {contacts.length} אנשי קשר מ-Google
             </div>
           </>
         )}
