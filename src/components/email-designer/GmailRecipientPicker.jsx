@@ -70,9 +70,16 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1 text-blue-600 text-sm font-medium hover:text-blue-700"
+          className="w-full flex items-center gap-3 rounded-xl border-2 border-blue-200 bg-gradient-to-l from-blue-50 to-white px-4 py-3 text-right hover:from-blue-100 hover:border-blue-300 transition-all shadow-sm hover:shadow-md group"
         >
-          <Mail className="w-4 h-4" /> הוסף מחשבון ה-Gmail שלך
+          <span className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center flex-shrink-0 group-hover:bg-blue-700 transition-colors">
+            <Mail className="w-5 h-5" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-sm font-bold text-blue-800">הוסף נמענים מחשבון ה-Gmail שלך</span>
+            <span className="block text-xs text-blue-500">בחר אנשי קשר ישירות מ-Google בלחיצה אחת</span>
+          </span>
+          <Search className="w-4 h-4 text-blue-400 group-hover:text-blue-600" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-2" align="start" sideOffset={4}>

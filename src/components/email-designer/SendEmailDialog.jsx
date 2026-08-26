@@ -197,15 +197,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       <button onClick={() => addRow(arr, setArr)} className="flex items-center gap-1 text-teal-600 text-sm font-semibold hover:text-teal-700">
         <Plus className="w-4 h-4" /> הוסף עוד
       </button>
-      {isFirst && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <ContactPicker arr={arr} setArr={setArr} label={label} />
-          <GmailRecipientPicker
-            existingEmails={[...to, ...cc, ...bcc]}
-            onPick={(email) => addEmailTo(email, arr, setArr)}
-          />
-        </div>
-      )}
+      {isFirst && <ContactPicker arr={arr} setArr={setArr} label={label} />}
     </div>
   );
 
@@ -230,6 +222,10 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
             <div className="text-sm text-slate-500">הנמען יהיה כתובת ה-Gmail שלך: <span dir="ltr" className="font-semibold">{senderEmail}</span></div>
           ) : (
             <>
+              <GmailRecipientPicker
+                existingEmails={[...to, ...cc, ...bcc]}
+                onPick={(email) => addEmailTo(email, to, setTo)}
+              />
               {groups.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-slate-500">הוסף לפי קבוצה:</span>
