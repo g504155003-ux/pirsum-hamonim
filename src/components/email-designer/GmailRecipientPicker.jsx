@@ -4,7 +4,7 @@ import { getGmailContacts } from '@/functions/getGmailContacts';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Loader2, Mail, Search, AlertCircle, Check, CheckCheck, Trash2 } from 'lucide-react';
+import { Loader2, Mail, Search, AlertCircle, Check, CheckCheck, Trash2, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
 
 const CONNECTOR_ID = '6a88048fcc2a2d029def3544';
@@ -48,6 +48,17 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick, onPi
       }
     }
   }, []);
+
+  const handleDisconnect = async () => {
+    try {
+      await base44.connectors.disconnectAppUser(CONNECTOR_ID);
+      setContacts([]);
+      setStatus('not_connected');
+      toast.success('החיבור ל-Google נותק בהצלחה');
+    } catch (err) {
+      toast.error('הניתוק נכשל');
+    }
+  };
 
   useEffect(() => {
     if (open && status === 'idle') fetchContacts();
@@ -170,8 +181,16 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick, onPi
                 );
               })}
             </div>
-            <div className="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-400 text-center">
-              {contacts.length} אנשי קשר מ-Google
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span className="text-xs text-slate-400">{contacts.length} אנשי קשר מ-Google</span>
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                className="text-[11px] font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1 transition-colors"
+                title="נתק את החיבור לחשבון ה-Google"
+              >
+                <Unlink className="w-3.5 h-3.5" /> ניתוק חיבור
+              </button>
             </div>
           </>
         )}
