@@ -169,6 +169,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const nonEmpty = recipients.filter((r) => r.trim().length > 0);
     if (nonEmpty.length > 0) {
       localStorage.setItem(key, JSON.stringify(recipients));
+    } else {
+      localStorage.removeItem(key);
     }
   }, [recipients, business?.id]);
 
@@ -379,12 +381,25 @@ export default function PromotionSender({ user, business: businessProp, onPromot
       }
   };
 
-  // מחיקת כל כתובות המייל שהוזנו בלחיצה אחת
-  const clearAllRecipients = () => {
+  // מחיקת כל כתובות המייל שהוזנו בלחיצה אחת — כולל ניקוי הטיוטה השמורה
+  // ב-localStorage ובשרת (pending_recipients_to_send) כדי שלא יחזרו אחרי סגירה ופתיחה מחדש
+  const clearAllRecipients = async () => {
       setRecipients(['', '', '', '', '', '', '']);
       setRecipientNames({});
       setError('');
       setSuccessMessage('');
+      clearLocalStorageDraft();
+      // לעסקים חדשים — נקה גם את הטיוטה השמורה בשרת
+      if (isNewBusiness && business?.id) {
+          try {
+              await base44.entities.Business.update(business.id, {
+                  pending_recipients_to_send: []
+              });
+              setLocalBusiness((prev) => prev ? { ...prev, pending_recipients_to_send: [] } : prev);
+          } catch (e) {
+              console.error('Failed to clear pending_recipients_to_send:', e);
+          }
+      }
   };
 
   const validateEmails = (historyOverride = null) => {
