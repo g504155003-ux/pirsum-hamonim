@@ -28,7 +28,7 @@ export function renderBlockHtml(block) {
       return `${cell(block)}${body}</td></tr>`;
     }
     case 'button':
-      return `${cell(block)}<a href="${p.url || '#'}" style="display:inline-block;background-color:${s.bg_color || '#0d9488'};color:${s.text_color || '#ffffff'};text-decoration:none;font-weight:700;font-size:${s.font_size || 16}px;padding:14px 32px;border-radius:${s.radius || 10}px;font-family:${FONT_FAMILY};">${esc(p.text)}</a></td></tr>`;
+      return `<tr><td style="background-color:#ffffff;padding:${pad(s.padding)};text-align:${s.align || 'center'};direction:rtl;"><a href="${p.url || '#'}" style="display:inline-block;background-color:${s.bg_color || '#0d9488'};color:${s.text_color || '#ffffff'};text-decoration:none;font-weight:700;font-size:${s.font_size || 16}px;padding:14px 32px;border-radius:${s.radius || 10}px;font-family:${FONT_FAMILY};">${esc(p.text)}</a></td></tr>`;
     case 'columns': {
       const items = (p.items || []).slice(0, p.count || 2);
       const width = Math.floor(100 / (p.count || 2));
