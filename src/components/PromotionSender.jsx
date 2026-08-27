@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import EmailPreview from '@/components/EmailPreview';
 import EmailExplainDialog from '@/components/EmailExplainDialog';
+import GmailRecipientPicker from '@/components/email-designer/GmailRecipientPicker';
 import { Progress } from '@/components/ui/progress';
 import {
     AlertDialog,
@@ -322,6 +323,42 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
     const addRecipient = () => {
         setRecipients([...recipients, '']);
+    };
+
+    // הוספת נמען יחיד מתוך אנשי הקשר של Gmail — ממלא תיבה ריקה קיימת או מוסיף שורה חדשה
+    const handlePickGmailContact = (contact) => {
+        const email = (contact?.email || '').trim().toLowerCase();
+        if (!email) return;
+        setRecipients((prev) => {
+            if (prev.some((r) => (r || '').trim().toLowerCase() === email)) return prev;
+            const idx = prev.findIndex((r) => !r || !r.trim());
+            if (idx >= 0) {
+                const next = [...prev];
+                next[idx] = email;
+                return next;
+            }
+            return [...prev, email];
+        });
+    };
+
+    // הוספה מרובה של אנשי קשר מ-Gmail
+    const handlePickManyGmailContacts = (contacts) => {
+        const emails = (contacts || [])
+            .map((c) => (c?.email || '').trim().toLowerCase())
+            .filter(Boolean);
+        if (emails.length === 0) return;
+        setRecipients((prev) => {
+            const next = [...prev];
+            const existing = new Set(next.map((r) => (r || '').trim().toLowerCase()).filter(Boolean));
+            for (const email of emails) {
+                if (existing.has(email)) continue;
+                const idx = next.findIndex((r) => !r || !r.trim());
+                if (idx >= 0) next[idx] = email;
+                else next.push(email);
+                existing.add(email);
+            }
+            return next;
+        });
     };
 
     const removeRecipient = (index) => {
@@ -1213,6 +1250,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                             <p className="font-semibold">💡 טיפ: הדבקה מרובה</p>
                             <p>ניתן להעתיק רשימת מיילים מאקסל ולהדביק - כל מייל יתווסף אוטומטית לתיבה נפרדת</p>
                         </div>
+                        <GmailRecipientPicker
+                            existingEmails={recipients}
+                            onPick={handlePickGmailContact}
+                            onPickMany={handlePickManyGmailContacts}
+                        />
                         {recipients.map((recipient, index) => {
                             const emailStatus = emailStatuses[recipient.trim()];
                             const isDuplicate = isEmailDuplicate(recipient.trim());
