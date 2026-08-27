@@ -374,9 +374,17 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   };
 
   const removeRecipient = (index) => {
-    if (recipients.length > 1) {
-      setRecipients(recipients.filter((_, i) => i !== index));
-    }
+      if (recipients.length > 1) {
+          setRecipients(recipients.filter((_, i) => i !== index));
+      }
+  };
+
+  // מחיקת כל כתובות המייל שהוזנו בלחיצה אחת
+  const clearAllRecipients = () => {
+      setRecipients(['', '', '', '', '', '', '']);
+      setRecipientNames({});
+      setError('');
+      setSuccessMessage('');
   };
 
   const validateEmails = (historyOverride = null) => {
@@ -1366,17 +1374,30 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                 </div>);
 
             })}
-                        <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={addRecipient}
-              disabled={isLoading}
-              className="w-full">
-              
-                            <Plus className="w-4 h-4 ml-2" />
-                            הוסף נמען
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={addRecipient}
+                                disabled={isLoading}
+                                className="flex-1">
+                                <Plus className="w-4 h-4 ml-2" />
+                                הוסף נמען
+                            </Button>
+                            {recipients.some((r) => r.trim()) && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={clearAllRecipients}
+                                    disabled={isLoading}
+                                    className="text-red-600 border-red-200 hover:bg-red-50">
+                                    <Trash2 className="w-4 h-4 ml-2" />
+                                    נקה הכל
+                                </Button>
+                            )}
+                        </div>
 
                         {/* קופון הטבה */}
                         {isNewBusiness &&
