@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import EmailPreview from '@/components/EmailPreview';
@@ -88,6 +88,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     }, [businessProp?.id]);
 
     const [recipients, setRecipients] = useState(['', '', '', '', '', '', '']);
+    // מיפוי כתובת מייל -> שם איש קשר (מוצג כתג טורקיז ליד המייל כשמגיע מייבוא Gmail)
+    const [recipientNames, setRecipientNames] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
@@ -329,6 +331,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const handlePickGmailContact = (contact) => {
         const email = (contact?.email || '').trim().toLowerCase();
         if (!email) return;
+        if (contact?.name) {
+            setRecipientNames((prev) => ({ ...prev, [email]: contact.name }));
+        }
         setRecipients((prev) => {
             if (prev.some((r) => (r || '').trim().toLowerCase() === email)) return prev;
             const idx = prev.findIndex((r) => !r || !r.trim());
@@ -343,10 +348,17 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
     // הוספה מרובה של אנשי קשר מ-Gmail
     const handlePickManyGmailContacts = (contacts) => {
-        const emails = (contacts || [])
-            .map((c) => (c?.email || '').trim().toLowerCase())
-            .filter(Boolean);
+        const list = contacts || [];
+        const emails = list.map((c) => (c?.email || '').trim().toLowerCase()).filter(Boolean);
         if (emails.length === 0) return;
+        const names = {};
+        list.forEach((c) => {
+            const clean = (c?.email || '').trim().toLowerCase();
+            if (clean && c?.name) names[clean] = c.name;
+        });
+        if (Object.keys(names).length > 0) {
+            setRecipientNames((prev) => ({ ...prev, ...names }));
+        }
         setRecipients((prev) => {
             const next = [...prev];
             const existing = new Set(next.map((r) => (r || '').trim().toLowerCase()).filter(Boolean));
@@ -1259,6 +1271,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                             const emailStatus = emailStatuses[recipient.trim()];
                             const isDuplicate = isEmailDuplicate(recipient.trim());
                             const isInvalid = isEmailMarkedInvalid(recipient.trim());
+                            const recipientName = recipient.trim() ? recipientNames[recipient.trim().toLowerCase()] : null;
                             return (
                                 <div key={index} className="space-y-1">
                                     <div className="flex items-center gap-2">
@@ -1287,6 +1300,12 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                                 </div>
                                             )}
                                         </div>
+                                        {recipientName && (
+                                            <span className="flex items-center gap-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-md px-2 py-1 whitespace-nowrap max-w-[40%] truncate" title={recipientName}>
+                                                <User className="w-3 h-3 flex-shrink-0" />
+                                                <span className="truncate">{recipientName}</span>
+                                            </span>
+                                        )}
                                         {recipients.length > 1 && (
                                             <Button
                                                 type="button"
