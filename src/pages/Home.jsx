@@ -572,33 +572,89 @@ export default function HomePage() {
                                     </button>
                                 )}
                             </div>
-                            {filteredBusinesses.length > 0 ? (
-                                <>
-                                    {sortBy === 'grouped_categories' ? (
-                                        <div className="space-y-12">
-                                            {Object.entries(
-                                                filteredBusinesses.reduce((acc, business) => {
-                                                    const cat = business.main_category || (business.categories && business.categories[0]) || 'אחר';
-                                                    if (!acc[cat]) acc[cat] = [];
-                                                    acc[cat].push(business);
-                                                    return acc;
-                                                }, {})
-                                            ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
-                                                <div key={category}>
-                                                    <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
-                                                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
-                                                        {items.map(business => (
-                                                            <BusinessCard 
-                                                                key={business.id} 
-                                                                business={business} 
-                                                                recommendationCount={recommendationCounts[business.id] || 0}
-                                                                showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
-                                                                user={user}
-                                                                onCategoryClick={(cat) => {
-                                                                    setSelectedCategories([cat]);
+
+                            {/* מובייל: עמודת הקטגוריות כרשימה אנכית מעל העסקים */}
+                            {categorySidebarOpen && (
+                                <div className="lg:hidden mb-6">
+                                    <CategorySidebar
+                                        mainCategoryMap={mainCategoryMap || {}}
+                                        iconMap={superCategoryIcons || {}}
+                                        selectedValues={selectedCategories}
+                                        onChange={handleSelectCategory}
+                                    />
+                                </div>
+                            )}
+
+                            <div className="lg:flex lg:gap-6">
+                                {/* מחשב: עמודה דביקה מימין (RTL) */}
+                                {categorySidebarOpen && (
+                                    <aside className="hidden lg:block w-60 shrink-0">
+                                        <div className="sticky top-40">
+                                            <CategorySidebar
+                                                mainCategoryMap={mainCategoryMap || {}}
+                                                iconMap={superCategoryIcons || {}}
+                                                selectedValues={selectedCategories}
+                                                onChange={handleSelectCategory}
+                                            />
+                                        </div>
+                                    </aside>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                    {filteredBusinesses.length > 0 ? (
+                                        <>
+                                            {sortBy === 'grouped_categories' ? (
+                                                <div className="space-y-12">
+                                                    {Object.entries(
+                                                        filteredBusinesses.reduce((acc, business) => {
+                                                            const cat = business.main_category || (business.categories && business.categories[0]) || 'אחר';
+                                                            if (!acc[cat]) acc[cat] = [];
+                                                            acc[cat].push(business);
+                                                            return acc;
+                                                        }, {})
+                                                    ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
+                                                        <div key={category}>
+                                                            <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
+                                                            <div className={cn("grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
+                                                                {items.map(business => (
+                                                                    <BusinessCard 
+                                                                        key={business.id} 
+                                                                        business={business} 
+                                                                        recommendationCount={recommendationCounts[business.id] || 0}
+                                                                        showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
+                                                                        user={user}
+                                                                        onCategoryClick={(cat) => {
+                                                                            setSelectedCategories([cat]);
+                                                                            const newUrl = new URL(window.location.href);
+                                                                            newUrl.searchParams.set('category', cat);
+                                                                            window.history.replaceState({}, '', newUrl.toString());
+                                                                            setTimeout(() => {
+                                                                                document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                                                                            }, 100);
+                                                                        }}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <div className={cn("grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
+                                                        {filteredBusinesses.slice(0, visibleCount).map(business => (
+                                                           <BusinessCard 
+                                                              key={business.id} 
+                                                              business={business} 
+                                                              recommendationCount={recommendationCounts[business.id] || 0}
+                                                              showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
+                                                              user={user}
+                                                              onCategoryClick={(category) => {
+                                                                    setSelectedCategories([category]);
+
+                                                                    // Update URL
                                                                     const newUrl = new URL(window.location.href);
-                                                                    newUrl.searchParams.set('category', cat);
+                                                                    newUrl.searchParams.set('category', category);
                                                                     window.history.replaceState({}, '', newUrl.toString());
+
                                                                     setTimeout(() => {
                                                                         document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
                                                                     }, 100);
@@ -606,63 +662,37 @@ export default function HomePage() {
                                                             />
                                                         ))}
                                                     </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
-                                                {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                                   <BusinessCard 
-                                                      key={business.id} 
-                                                      business={business} 
-                                                      recommendationCount={recommendationCounts[business.id] || 0}
-                                                      showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
-                                                      user={user}
-                                                      onCategoryClick={(category) => {
-                                                           setSelectedCategories([category]);
-                                                           
-                                                           // Update URL
-                                                           const newUrl = new URL(window.location.href);
-                                                           newUrl.searchParams.set('category', category);
-                                                           window.history.replaceState({}, '', newUrl.toString());
-                                                           
-                                                           setTimeout(() => {
-                                                               document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
-                                                           }, 100);
-                                                       }}
-                                                   />
-                                                ))}
-                                            </div>
-                                            {filteredBusinesses.length > visibleCount && (
-                                                <div ref={loader} className="flex justify-center mt-12 py-4">
-                                                    <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
-                                                </div>
+                                                    {filteredBusinesses.length > visibleCount && (
+                                                        <div ref={loader} className="flex justify-center mt-12 py-4">
+                                                            <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
+                                                        </div>
+                                                    )}
+                                                </>
                                             )}
                                         </>
+                                    ) : (
+                                        <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                                            <div className="text-6xl mb-4">🔍</div>
+                                            <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
+                                                לא נמצאו עסקים
+                                                <span className="text-teal-600">.</span>
+                                            </h3>
+                                            <p className="text-slate-500 max-w-md mx-auto">
+                                                נסה לבחור קטגוריה אחרת.
+                                            </p>
+                                            <button 
+                                                onClick={() => {
+                                                    setSelectedCategories([]);
+                                                    setSelectedCities([]);
+                                                }}
+                                                className="mt-6 text-teal-600 font-bold hover:underline"
+                                            >
+                                                הצג את כל העסקים
+                                            </button>
+                                        </div>
                                     )}
-                                </>
-                            ) : (
-                                <div className="text-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                                    <div className="text-6xl mb-4">🔍</div>
-                                    <h3 className="text-2xl font-bold text-slate-900 mb-2 tracking-tight">
-                                        לא נמצאו עסקים
-                                        <span className="text-teal-600">.</span>
-                                    </h3>
-                                    <p className="text-slate-500 max-w-md mx-auto">
-                                        נסה לבחור קטגוריה אחרת.
-                                    </p>
-                                    <button 
-                                        onClick={() => {
-                                            setSelectedCategories([]);
-                                            setSelectedCities([]);
-                                        }}
-                                        className="mt-6 text-teal-600 font-bold hover:underline"
-                                    >
-                                        הצג את כל העסקים
-                                    </button>
                                 </div>
-                            )}
+                            </div>
                         </div>
 
                         {selectedCategories.length === 0 && selectedCities.length === 0 && (
