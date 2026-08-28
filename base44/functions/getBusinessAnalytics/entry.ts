@@ -39,23 +39,21 @@ Deno.serve(async (req) => {
         // שליפת הודעות קשר והמלצות
         let contactMessages = [];
         let recommendations = [];
-        let adminEmails = [];
         if (businessId) {
-            [contactMessages, recommendations, adminEmails] = await Promise.all([
+            [contactMessages, recommendations] = await Promise.all([
                 base44.asServiceRole.entities.ContactMessage.filter({ business_id: businessId }).catch(() => []),
                 base44.asServiceRole.entities.Recommendation.filter({ business_id: businessId }).catch(() => []),
-                base44.asServiceRole.entities.AdminEmail.filter({ business_id: businessId }).catch(() => []),
             ]);
         } else {
-            [contactMessages, recommendations, adminEmails] = await Promise.all([
+            [contactMessages, recommendations] = await Promise.all([
                 base44.asServiceRole.entities.ContactMessage.list().catch(() => []),
                 base44.asServiceRole.entities.Recommendation.list().catch(() => []),
-                base44.asServiceRole.entities.AdminEmail.list().catch(() => []),
             ]);
         }
 
-        // ספירת מיילים פרסומיים / בקשת המלצה (כולל Resend ו-Gmail פרטי) — מתוך יומן התקשורת AdminEmail
-        const isPromoEmail = (ae) => ae?.email_type === 'promotion' || ae?.email_type === 'recommendation';
+        // מספר המיילים הפרסומיים / בקשת המלצה שנשלחו מאז פרסום העסק — נספר ב-total_recipients_sent
+        // (מתעדכן ב-savePromotionBatch עבור כל שליחה, גם דרך Resend וגם דרך Gmail פרטי).
+        const promoEmailsFor = (b) => b?.total_recipients_sent || 0;
 
         // חישוב breakdowns
         const now = new Date();
@@ -115,12 +113,6 @@ Deno.serve(async (req) => {
             for (const r of recommendations) {
                 recByBusiness[r.business_id] = (recByBusiness[r.business_id] || 0) + 1;
             }
-            const promoEmailsByBusiness = {};
-            for (const ae of adminEmails) {
-                if (isPromoEmail(ae)) {
-                    promoEmailsByBusiness[ae.business_id] = (promoEmailsByBusiness[ae.business_id] || 0) + 1;
-                }
-            }
             const imageCountFor = (b) => (Array.isArray(b?.image_urls) ? b.image_urls.length : 0) + (b?.temporary_image_url ? 1 : 0);
 
             const perBusiness = Object.entries(byBusiness)
@@ -130,7 +122,7 @@ Deno.serve(async (req) => {
                     business_name: businessMap[bid]?.name || bid,
                     view_count: businessMap[bid]?.view_count || 0,
                     image_count: imageCountFor(businessMap[bid]),
-                    promotion_emails_sent: promoEmailsByBusiness[bid] || 0,
+                    promotion_emails_sent: promoEmailsFor(businessMap[bid]),
                     contact_messages_count: contactByBusiness[bid] || 0,
                     recommendations_count: recByBusiness[bid] || 0,
                     ...summarize(evts),
@@ -147,7 +139,7 @@ Deno.serve(async (req) => {
                         business_name: b.name,
                         view_count: b.view_count || 0,
                         image_count: imageCountFor(b),
-                        promotion_emails_sent: promoEmailsByBusiness[b.id] || 0,
+                        promotion_emails_sent: promoEmailsFor(b),
                         contact_messages_count: contactByBusiness[b.id] || 0,
                         recommendations_count: recByBusiness[b.id] || 0,
                         phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0,
@@ -166,7 +158,7 @@ Deno.serve(async (req) => {
             result.contact_messages_count = contactMessages.length;
             result.recommendations_count = recommendations.length;
             result.image_count = (Array.isArray(business?.image_urls) ? business.image_urls.length : 0) + (business?.temporary_image_url ? 1 : 0);
-            result.promotion_emails_sent = adminEmails.filter(isPromoEmail).length;
+            result.promotion_emails_sent = promoEmailsFor(business);
         }
 
         return Response.json(result);
