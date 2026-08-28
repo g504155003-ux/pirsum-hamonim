@@ -16,6 +16,8 @@ const COLUMNS = [
     { key: 'recommendations_count', label: 'המלצות', icon: Star, color: 'text-amber-600', allOnly: true },
     { key: 'image_count', label: 'תמונות', icon: ImageIcon, color: 'text-pink-600', allOnly: true },
     { key: 'promotion_emails_sent', label: 'מיילים שנשלחו', icon: Send, color: 'text-cyan-600', allOnly: true },
+    { key: 'owner_email', label: 'מייל בעלים', icon: Mail, color: 'text-slate-600', allOnly: true, custom: true },
+    { key: 'phone_numbers', label: 'טלפונים', icon: Phone, color: 'text-slate-600', allOnly: true, custom: true },
 ];
 
 const PERIODS = [
@@ -70,6 +72,8 @@ export default function AdminAnalytics() {
         if (col === 'recommendations_count') return row.recommendations_count || 0;
         if (col === 'image_count') return row.image_count || 0;
         if (col === 'promotion_emails_sent') return row.promotion_emails_sent || 0;
+        if (col === 'owner_email') return row.owner_email || '';
+        if (col === 'phone_numbers') return Array.isArray(row.phone_numbers) ? row.phone_numbers.length : 0;
         if (activePeriod === 'all') return row[col] || 0;
         return row[activePeriod]?.[col] || 0;
     };
@@ -146,7 +150,7 @@ export default function AdminAnalytics() {
                 ) : (
                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="text-sm" style={{ minWidth: '1350px', width: '100%' }}>
+                            <table className="text-sm" style={{ minWidth: '1650px', width: '100%' }}>
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
                                         {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
@@ -202,6 +206,28 @@ export default function AdminAnalytics() {
                                                         <span className={`font-bold ${(row.promotion_emails_sent || 0) > 0 ? 'text-cyan-600' : 'text-slate-300'}`}>
                                                             {row.promotion_emails_sent || 0}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span dir="ltr" className={`text-xs ${row.owner_email ? 'text-slate-600' : 'text-slate-300'}`}>
+                                                            {row.owner_email || '—'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <div className="flex flex-col items-center gap-1">
+                                                            {Array.isArray(row.phone_numbers) && row.phone_numbers.length > 0 ? (
+                                                                row.phone_numbers.map((p, i) => (
+                                                                    <span
+                                                                        key={i}
+                                                                        dir="ltr"
+                                                                        className={`text-xs font-medium ${p.has_whatsapp ? 'text-green-600' : 'text-slate-600'}`}
+                                                                    >
+                                                                        {p.number}
+                                                                    </span>
+                                                                ))
+                                                            ) : (
+                                                                <span className="text-slate-300">—</span>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                 </>
                                             )}

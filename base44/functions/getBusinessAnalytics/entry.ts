@@ -120,6 +120,8 @@ Deno.serve(async (req) => {
                 .map(([bid, evts]) => ({
                     business_id: bid,
                     business_name: businessMap[bid]?.name || bid,
+                    owner_email: businessMap[bid]?.owner_email || '',
+                    phone_numbers: Array.isArray(businessMap[bid]?.phone_numbers) ? businessMap[bid].phone_numbers : [],
                     view_count: businessMap[bid]?.view_count || 0,
                     image_count: imageCountFor(businessMap[bid]),
                     promotion_emails_sent: promoEmailsFor(businessMap[bid]),
@@ -137,6 +139,8 @@ Deno.serve(async (req) => {
                     perBusiness.push({
                         business_id: b.id,
                         business_name: b.name,
+                        owner_email: b.owner_email || '',
+                        phone_numbers: Array.isArray(b.phone_numbers) ? b.phone_numbers : [],
                         view_count: b.view_count || 0,
                         image_count: imageCountFor(b),
                         promotion_emails_sent: promoEmailsFor(b),
