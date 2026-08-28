@@ -84,7 +84,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                             <div key={cat}>
                                 <div className="flex items-stretch rounded-xl overflow-hidden">
                                     <button
-                                        onClick={() => toggleValue(cat)}
+                                        onClick={() => { toggleValue(cat); if (hasSubs) toggleExpand(cat); }}
                                         className={cn(
                                             "flex-1 flex items-center gap-2 px-3 py-2.5 text-right transition-colors",
                                             isMainSelected
