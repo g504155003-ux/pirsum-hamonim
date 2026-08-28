@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
-import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star } from 'lucide-react';
+import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star, Image as ImageIcon, Send } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 const COLUMNS = [
@@ -14,6 +14,8 @@ const COLUMNS = [
     { key: 'total', label: 'סה"כ קליקים', icon: MousePointerClick, color: 'text-slate-600' },
     { key: 'contact_messages_count', label: 'הודעות', icon: Mail, color: 'text-indigo-600', allOnly: true },
     { key: 'recommendations_count', label: 'המלצות', icon: Star, color: 'text-amber-600', allOnly: true },
+    { key: 'image_count', label: 'תמונות', icon: ImageIcon, color: 'text-pink-600', allOnly: true },
+    { key: 'promotion_emails_sent', label: 'מיילים שנשלחו', icon: Send, color: 'text-cyan-600', allOnly: true },
 ];
 
 const PERIODS = [
@@ -66,6 +68,8 @@ export default function AdminAnalytics() {
         if (col === 'view_count') return row.view_count || 0;
         if (col === 'contact_messages_count') return row.contact_messages_count || 0;
         if (col === 'recommendations_count') return row.recommendations_count || 0;
+        if (col === 'image_count') return row.image_count || 0;
+        if (col === 'promotion_emails_sent') return row.promotion_emails_sent || 0;
         if (activePeriod === 'all') return row[col] || 0;
         return row[activePeriod]?.[col] || 0;
     };
@@ -142,7 +146,7 @@ export default function AdminAnalytics() {
                 ) : (
                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="text-sm" style={{ minWidth: '1100px', width: '100%' }}>
+                            <table className="text-sm" style={{ minWidth: '1350px', width: '100%' }}>
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
                                         {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
@@ -187,6 +191,16 @@ export default function AdminAnalytics() {
                                                     <td className="px-4 py-3 text-center">
                                                         <span className={`font-bold ${(row.recommendations_count || 0) > 0 ? 'text-amber-600' : 'text-slate-300'}`}>
                                                             {row.recommendations_count || 0}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`font-bold ${(row.image_count || 0) > 0 ? 'text-pink-600' : 'text-slate-300'}`}>
+                                                            {row.image_count || 0}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`font-bold ${(row.promotion_emails_sent || 0) > 0 ? 'text-cyan-600' : 'text-slate-300'}`}>
+                                                            {row.promotion_emails_sent || 0}
                                                         </span>
                                                     </td>
                                                 </>
