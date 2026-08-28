@@ -7,7 +7,9 @@ import {
   ListFilter,
   ArrowUpDown,
   Loader2,
-  Building2
+  Building2,
+  LayoutGrid,
+  ChevronDown
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -25,7 +27,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
-import CategoryFilterDropdown from "@/components/home/CategoryFilterDropdown";
 import NewsletterSignupModal from "@/components/home/NewsletterSignupModal";
 
 export default function CategoryTabs({ 
@@ -47,7 +48,9 @@ export default function CategoryTabs({
     onSelectCity,
     onSortChange,
     onSortByDistance,
-    distanceLoading
+    distanceLoading,
+    categorySidebarOpen,
+    onToggleCategorySidebar
 }) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -232,15 +235,20 @@ export default function CategoryTabs({
                     <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
-                        {/* Category Filter - ראשיות + משניות */}
-                        <div className="w-[200px] shrink-0">
-                            <CategoryFilterDropdown
-                                mainCategoryMap={mainCategoryMap || {}}
-                                iconMap={superCategoryIcons || {}}
-                                selectedValues={selectedCategories}
-                                onChange={onSelectCategory}
-                            />
-                        </div>
+                        {/* Category Filter - toggle sticky sidebar */}
+                        <Button
+                            variant={categorySidebarOpen ? "default" : "outline"}
+                            onClick={onToggleCategorySidebar}
+                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 shrink-0 ${
+                                categorySidebarOpen
+                                    ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'
+                            }`}
+                        >
+                            <LayoutGrid className="w-4 h-4" />
+                            כל הקטגוריות
+                            <ChevronDown className={`w-4 h-4 transition-transform ${categorySidebarOpen ? 'rotate-180' : ''}`} />
+                        </Button>
 
                         {/* City MultiSelect */}
                         <div className="w-[180px] shrink-0">

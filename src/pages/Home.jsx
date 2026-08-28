@@ -10,7 +10,9 @@ import WhyJoinSection from '@/components/home/WhyJoinSection';
 import CategoryCityLinks from '@/components/home/CategoryCityLinks';
 import AiRecommendations from '@/components/home/AiRecommendations';
 import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
+import CategorySidebar from '@/components/home/CategorySidebar';
 import HomePreloader from '@/components/layout/HomePreloader';
+import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
@@ -62,6 +64,7 @@ export default function HomePage() {
     const categoryFromUrl = urlParams.get('category');
     const [user, setUser] = useState(null);
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
+    const [categorySidebarOpen, setCategorySidebarOpen] = useState(true);
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -467,6 +470,30 @@ export default function HomePage() {
 
 
 
+    const handleSelectCategory = useCallback((categories) => {
+        setSelectedCategories(categories);
+
+        // Update URL (only first category for simplicity or clear if multiple/none)
+        const newUrl = new URL(window.location.href);
+        if (categories.length === 1) {
+            newUrl.searchParams.set('category', categories[0]);
+        } else {
+            newUrl.searchParams.delete('category');
+        }
+        window.history.replaceState({}, '', newUrl.toString());
+
+        if (categories.length > 0) {
+            setTimeout(() => {
+                const resultsEl = document.getElementById('results-section');
+                if (resultsEl) {
+                    const yOffset = -180;
+                    const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({top: y, behavior: 'smooth'});
+                }
+            }, 100);
+        }
+    }, []);
+
     const handleCategoryToggle = (category) => {
         setSelectedCategories(prev => 
             prev.includes(category) 
@@ -503,29 +530,9 @@ export default function HomePage() {
                 showOnSale={showOnSale}
                 onToggleOnSale={() => setShowOnSale(prev => !prev)}
                 hasBusinessesOnSale={hasBusinessesOnSale}
-                onSelectCategory={(categories) => {
-                    setSelectedCategories(categories);
-                    
-                    // Update URL (only first category for simplicity or clear if multiple/none)
-                    const newUrl = new URL(window.location.href);
-                    if (categories.length === 1) {
-                        newUrl.searchParams.set('category', categories[0]);
-                    } else {
-                        newUrl.searchParams.delete('category');
-                    }
-                    window.history.replaceState({}, '', newUrl.toString());
-                    
-                    if (categories.length > 0) {
-                        setTimeout(() => {
-                            const resultsEl = document.getElementById('results-section');
-                            if (resultsEl) {
-                                const yOffset = -180; 
-                                const y = resultsEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                                window.scrollTo({top: y, behavior: 'smooth'});
-                            }
-                        }, 100);
-                    }
-                }}
+                onSelectCategory={handleSelectCategory}
+                categorySidebarOpen={categorySidebarOpen}
+                onToggleCategorySidebar={() => setCategorySidebarOpen(prev => !prev)}
                 onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
                 onSortByDistance={handleSortByDistance}
