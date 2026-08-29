@@ -237,9 +237,9 @@ export default function Layout({ children }) {
       URL.revokeObjectURL(manifestURL);
       if (document.head.contains(fontLink)) {
 
+
         // document.head.removeChild(fontLink); // Keep font persist
-      }};
-  }, []);
+      }};}, []);
 
   // גלילה לראש העמוד בכל מעבר בין דפים
   useEffect(() => {
@@ -445,7 +445,7 @@ export default function Layout({ children }) {
               <Link
                 key={item.name}
                 to={item.path}
-                className={`text-base md:text-xs lg:text-base font-medium transition-colors hover:text-teal-600 ${
+                className={`text-base lg:text-base font-medium transition-colors hover:text-teal-600 md:text-base ${
                 location.pathname === item.path ? "text-slate-900 font-bold" : "text-slate-600"}`
                 }>
                 
@@ -456,7 +456,7 @@ export default function Layout({ children }) {
 
             {/* מועדפים - Row 2 (tablet, logged in only) */}
             {user &&
-            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium text-sm md:text-xs lg:text-sm lg:order-11">
+            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium lg:order-11 text-base md:text-base lg:text-base">
                 מועדפים
               </Link>
             }
@@ -495,10 +495,10 @@ export default function Layout({ children }) {
 
             {/* Logo Re-positioning for Mobile (Left side / End) */}
             {/* Note: In RTL flex, order-1 is Right, order-2 is Left. 
-                 Default: Logo is 1st child. 
-                 We want Logo to be Last visually on mobile (Left side).
-                 So we give Logo 'order-2' and Actions 'order-1'.
-              */}
+                  Default: Logo is 1st child. 
+                  We want Logo to be Last visually on mobile (Left side).
+                  So we give Logo 'order-2' and Actions 'order-1'.
+               */}
             </div>
 
             <MobileSidebar
