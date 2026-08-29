@@ -312,10 +312,10 @@ export default function Layout({ children }) {
         
         {/* Header */}
         <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-100">
-          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-0 lg:py-0">
+          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-6 lg:py-0">
             
-            {/* Logo - Mobile: Left (End -> order-2), Desktop: Right (Start -> order-1) */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 mr-auto md:mr-0 flex-shrink-0">
+            {/* Logo - Row 1 (tablet) / rightmost (desktop) */}
+            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 lg:order-1 mr-auto md:mr-0 flex-shrink-0">
                <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight relative inline-block">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
@@ -328,14 +328,8 @@ export default function Layout({ children }) {
                </h1>
             </Link>
 
-            {/* Desktop Search - New Addition */}
-            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl md:max-w-none md:mx-0 md:order-4 md:min-w-0 lg:max-w-xl lg:mx-8 lg:order-2">
-                <HeaderSearch />
-            </div>
-
-            {/* Desktop Nav */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:min-w-0 md:gap-2 md:order-2 lg:flex-initial lg:gap-6 lg:order-3 lg:flex-shrink-0">
-              <Link to={createPageUrl("AgentSearch")} className="relative group">
+            {/* עוזר חכם - Row 1 (tablet) */}
+            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3">
                 <div className="bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 p-2.5 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
                     <Bot className="w-6 h-6" />
                 </div>
@@ -346,16 +340,107 @@ export default function Layout({ children }) {
                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                   העוזר החכם
                 </div>
-              </Link>
+            </Link>
+
+            {/* מעצב המיילים - Row 1 (tablet) */}
+            <Link
+              to="/EmailDesignerHome"
+              className="hidden md:flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap lg:order-6"
+            >
+              <Sparkles className="w-4 h-4" />
+              מעצב המיילים
+            </Link>
+
+            {/* האיזור האישי - Row 1 (tablet) */}
+            {!isCheckingAuth && (
+              user ? (
+                <button onClick={() => { window.location.href = createPageUrl('Dashboard'); }} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-12">
+                  האיזור האישי
+                </button>
+              ) : (
+                <button
+                  onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                  className="hidden md:block text-slate-600 font-semibold hover:text-slate-900 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-12"
+                >
+                  האיזור האישי
+                </button>
+              )
+            )}
+
+            {/* פרסם עסק בחינם - Row 1 (tablet) */}
+            {!isCheckingAuth && (
+              user ? (
+                <Link to={createPageUrl("Dashboard")} className="hidden md:block lg:order-13">
+                  <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 text-sm md:text-xs whitespace-nowrap">
+                   פרסם עסק בחינם !
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  id="tour-add-business-guest"
+                  onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
+                  className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap lg:order-13"
+                >
+                  פרסם עסק בחינם!
+                </Button>
+              )
+            )}
+
+            {/* Avatar - Row 1 (tablet, logged in only) */}
+            {user && (
+              <Popover>
+                <PopoverTrigger asChild>
+                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors lg:order-14">
+                        {user.full_name?.charAt(0) || <UserIcon className="w-5 h-5" />}
+                    </button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-56 p-2">
+                    <div className="p-2 border-b border-slate-100 mb-2">
+                        <p className="font-bold text-slate-900">{user.full_name}</p>
+                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                    </div>
+                    {user.role === 'admin' && (
+                        <Link to={createPageUrl("Admin")}>
+                            <Button variant="ghost" className="w-full justify-start mb-1">
+                                <Shield className="w-4 h-4 ml-2" />
+                                ניהול
+                            </Button>
+                        </Link>
+                    )}
+                    <Button
+                        variant="ghost"
+                        className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => base44.auth.logout()}
+                    >
+                        התנתק
+                    </Button>
+                </PopoverContent>
+              </Popover>
+            )}
+
+            {/* נגישות - Row 1 (tablet) */}
+            <div className="hidden md:flex lg:order-15">
+              <AccessibilityMenu />
+            </div>
+
+            {/* Break - forces Row 2 on tablet (hidden on mobile + desktop) */}
+            <div className="hidden md:block md:basis-full md:h-0 lg:hidden" aria-hidden="true" />
+
+            {/* Search - Row 2 (tablet) */}
+            <div id="tour-search-desktop" className="hidden md:block flex-1 md:max-w-none md:mx-0 md:min-w-0 lg:max-w-xl lg:order-2">
+                <HeaderSearch />
+            </div>
+
+            {/* קטגוריות (MegaMenu) - Row 2 (tablet) */}
+            <div className="hidden md:block lg:order-4">
               <MegaMenu />
-              <div className="w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2"></div>
-              <Link
-                to="/EmailDesignerHome"
-                className="flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap"
-              >
-                <Sparkles className="w-4 h-4" />
-                מעצב המיילים
-              </Link>
+            </div>
+
+            {/* Divider */}
+            <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
+
+            {/* navItems - Row 2 (tablet) */}
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-2 lg:gap-6 lg:order-7 lg:flex-shrink-0">
               {navItems.map((item) => (
                   <Link
                     key={item.name}
@@ -368,76 +453,13 @@ export default function Layout({ children }) {
                   </Link>
               ))}
             </nav>
-            <div className="hidden md:block md:order-3 md:basis-full md:h-0 lg:hidden" aria-hidden="true" />
-            
-            {/* Actions */}
-            <div className="hidden md:flex items-center md:gap-2 md:order-5 md:mr-0 lg:gap-4 lg:order-4 lg:mr-6">
-               {!isCheckingAuth && (
-                 <>
-                   {user ? (
-                         <div className="flex items-center gap-4">
 
-                           <Link to={createPageUrl("Favorites")} className="text-slate-600 hover:text-slate-900 font-medium">
-                             מועדפים
-                           </Link>
-                           <button onClick={() => { window.location.href = createPageUrl('Dashboard'); }} className="text-slate-600 hover:text-slate-900 font-medium">
-                             האיזור האישי
-                           </button>
-                           <Link to={createPageUrl("Dashboard")}>
-                             <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6">
-                              פרסם עסק בחינם !
-                             </Button>
-                           </Link>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <button className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors">
-                                    {user.full_name?.charAt(0) || <UserIcon className="w-5 h-5" />}
-                                </button>
-                            </PopoverTrigger>
-                            <PopoverContent align="end" className="w-56 p-2">
-                                <div className="p-2 border-b border-slate-100 mb-2">
-                                    <p className="font-bold text-slate-900">{user.full_name}</p>
-                                    <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                                </div>
-                                {user.role === 'admin' && (
-                                    <Link to={createPageUrl("Admin")}>
-                                        <Button variant="ghost" className="w-full justify-start mb-1">
-                                            <Shield className="w-4 h-4 ml-2" />
-                                            ניהול
-                                        </Button>
-                                    </Link>
-                                )}
-                                <Button 
-                                    variant="ghost" 
-                                    className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-                                    onClick={() => base44.auth.logout()}
-                                >
-                                    התנתק
-                                </Button>
-                            </PopoverContent>
-                        </Popover>
-                      </div>
-                   ) : (
-                      <div className="flex items-center gap-4">
-                         <button 
-                            onClick={() => base44.auth.redirectToLogin(window.location.href)}
-                            className="text-slate-600 font-semibold hover:text-slate-900"
-                         >
-                            האיזור האישי
-                         </button>
-                         <Button 
-                            id="tour-add-business-guest" 
-                            onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all"
-                         >
-                             פרסם עסק בחינם!
-                         </Button>
-                      </div>
-                   )}
-                 </>
-                 )}
-                 <AccessibilityMenu />
-                 </div>
+            {/* מועדפים - Row 2 (tablet, logged in only) */}
+            {user && (
+              <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium text-sm md:text-xs lg:text-sm lg:order-11">
+                מועדפים
+              </Link>
+            )}
 
             {/* Mobile Menu Button */}
             <div className="md:hidden flex items-center gap-1 order-1">
