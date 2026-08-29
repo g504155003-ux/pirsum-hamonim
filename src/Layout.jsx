@@ -440,7 +440,7 @@ export default function Layout({ children }) {
             <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
 
             {/* navItems - Row 2 (tablet) */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-2 lg:gap-6 lg:order-7 lg:flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-7 lg:flex-shrink-0">
               {navItems.map((item) =>
               <Link
                 key={item.name}
