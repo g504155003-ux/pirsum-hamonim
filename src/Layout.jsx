@@ -354,13 +354,13 @@ export default function Layout({ children }) {
             {/* האיזור האישי - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-12 text-base md:text-base lg:text-base">
+            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-7 text-base md:text-base lg:text-base">
                   האיזור האישי
                 </button> :
 
             <button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-12">
+              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-7">
 
                   האיזור האישי
                 </button>)
@@ -370,7 +370,7 @@ export default function Layout({ children }) {
             {/* פרסם עסק בחינם - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <Link to={createPageUrl("Dashboard")} className="hidden md:block lg:order-13">
+            <Link to={createPageUrl("Dashboard")} className="hidden md:block lg:order-10">
                   <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 text-sm md:text-xs whitespace-nowrap">
                    פרסם עסק בחינם !
                   </Button>
@@ -379,7 +379,7 @@ export default function Layout({ children }) {
             <Button
               id="tour-add-business-guest"
               onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-              className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap lg:order-13">
+              className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap lg:order-10">
               
                   פרסם עסק בחינם!
                 </Button>)
@@ -390,7 +390,7 @@ export default function Layout({ children }) {
             {user &&
             <Popover>
                 <PopoverTrigger asChild>
-                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors lg:order-14">
+                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors lg:order-11">
                         {user.full_name?.charAt(0) || <UserIcon className="w-5 h-5" />}
                     </button>
                 </PopoverTrigger>
@@ -419,7 +419,7 @@ export default function Layout({ children }) {
             }
 
             {/* נגישות - Row 1 (tablet) */}
-            <div className="hidden md:flex lg:order-15">
+            <div className="hidden md:flex lg:order-12">
               <AccessibilityMenu />
             </div>
 
@@ -440,7 +440,7 @@ export default function Layout({ children }) {
             <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
 
             {/* navItems - Row 2 (tablet) */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-7 lg:flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-9 lg:flex-row-reverse lg:flex-shrink-0">
               {navItems.map((item) =>
               <Link
                 key={item.name}
@@ -456,7 +456,7 @@ export default function Layout({ children }) {
 
             {/* מועדפים - Row 2 (tablet, logged in only) */}
             {user &&
-            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium lg:order-11 text-base md:text-base lg:text-base">
+            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium lg:order-8 text-base md:text-base lg:text-base">
                 מועדפים
               </Link>
             }
