@@ -11,6 +11,7 @@ import CategoryCityLinks from '@/components/home/CategoryCityLinks';
 import AiRecommendations from '@/components/home/AiRecommendations';
 import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
 import CategorySidebar from '@/components/home/CategorySidebar';
+import MobileCategoryRail from '@/components/home/MobileCategoryRail';
 import HomePreloader from '@/components/layout/HomePreloader';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -65,6 +66,12 @@ export default function HomePage() {
     const [user, setUser] = useState(null);
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
     const [categorySidebarOpen, setCategorySidebarOpen] = useState(true);
+    const [mobileRailCollapsed, setMobileRailCollapsed] = useState(false);
+    const mobileRailOpen = categorySidebarOpen && !mobileRailCollapsed;
+
+    useEffect(() => {
+        setMobileRailCollapsed(false);
+    }, [categorySidebarOpen]);
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -573,19 +580,7 @@ export default function HomePage() {
                                 )}
                             </div>
 
-                            {/* מובייל: עמודת הקטגוריות כרשימה אנכית מעל העסקים */}
-                            {categorySidebarOpen && (
-                                <div className="lg:hidden mb-6">
-                                    <CategorySidebar
-                                        mainCategoryMap={mainCategoryMap || {}}
-                                        iconMap={superCategoryIcons || {}}
-                                        selectedValues={selectedCategories}
-                                        onChange={handleSelectCategory}
-                                    />
-                                </div>
-                            )}
-
-                            <div className="lg:flex lg:gap-6">
+                            <div className={cn("lg:flex lg:gap-6", mobileRailOpen && "flex gap-3")}>
                                 {/* מחשב: עמודה דביקה מימין (RTL) */}
                                 {categorySidebarOpen && (
                                     <aside className="hidden lg:block w-60 shrink-0">
@@ -598,6 +593,24 @@ export default function HomePage() {
                                             />
                                         </div>
                                     </aside>
+                                )}
+                                {/* מובייל/טאבלט: פס קטגוריות דביק מימין עם קריסה אוטומטית ללשונית */}
+                                {categorySidebarOpen && (
+                                    <MobileCategoryRail
+                                        mainCategoryMap={mainCategoryMap || {}}
+                                        iconMap={superCategoryIcons || {}}
+                                        selectedValues={selectedCategories}
+                                        onChange={handleSelectCategory}
+                                        collapsed={mobileRailCollapsed}
+                                        onCollapsedChange={setMobileRailCollapsed}
+                                        onReopen={() => {
+                                            const el = document.getElementById('results-section');
+                                            if (el) {
+                                                const y = el.getBoundingClientRect().top + window.pageYOffset - 90;
+                                                window.scrollTo({ top: y, behavior: 'smooth' });
+                                            }
+                                        }}
+                                    />
                                 )}
                                 <div className="flex-1 min-w-0">
                                     {filteredBusinesses.length > 0 ? (
@@ -614,7 +627,7 @@ export default function HomePage() {
                                                     ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
                                                         <div key={category}>
                                                             <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
-                                                            <div className={cn("grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
+                                                            <div className={cn("grid gap-3 md:gap-8", mobileRailOpen ? "grid-cols-1" : "grid-cols-2", "lg:grid-cols-3", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
                                                                 {items.map(business => (
                                                                     <BusinessCard 
                                                                         key={business.id} 
@@ -639,7 +652,7 @@ export default function HomePage() {
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <div className={cn("grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
+                                                    <div className={cn("grid gap-3 md:gap-8", mobileRailOpen ? "grid-cols-1" : "grid-cols-2", "lg:grid-cols-3", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
                                                         {filteredBusinesses.slice(0, visibleCount).map(business => (
                                                            <BusinessCard 
                                                               key={business.id} 
