@@ -268,11 +268,12 @@ export default function VisualEditAgent() {
 		elements.forEach(element => {
 			if (replace) {
 				// For reverts, replace classes completely
-				element.className = classes;
+				// Use setAttribute to support SVG elements (className is read-only on SVGElement)
+				element.setAttribute('class', classes);
 			} else {
 				// For normal updates, merge with existing classes
-				const currentClasses = element.className?.baseVal || element.className || '';
-				element.className = twMerge(currentClasses, classes);
+				const currentClasses = element.getAttribute('class') || '';
+				element.setAttribute('class', twMerge(currentClasses, classes));
 			}
 		});
 
