@@ -62,7 +62,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
             </div>
 
             {/* Body */}
-            <div className="p-2 max-h-[calc(100vh-13rem)] overflow-y-auto">
+            <div className="p-1.5 lg:p-2 max-h-[calc(100vh-13rem)] overflow-y-auto">
                 {selectedValues.length > 0 && (
                     <button
                         onClick={() => onChange([])}
@@ -86,7 +86,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                     <button
                                         onClick={() => { toggleValue(cat); if (hasSubs) toggleExpand(cat); }}
                                         className={cn(
-                                            "flex-1 flex items-center gap-2 px-2 py-2 lg:px-3 lg:py-2.5 text-right transition-colors",
+                                            "flex-1 flex items-center gap-1 lg:gap-2 px-1.5 lg:px-2 py-2 lg:py-2.5 text-right transition-colors",
                                             isMainSelected
                                                 ? "bg-teal-600 text-white"
                                                 : "hover:bg-teal-50 text-slate-700"
