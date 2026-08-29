@@ -354,13 +354,13 @@ export default function Layout({ children }) {
             {/* האיזור האישי - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-7 text-base md:text-base lg:text-base">
+            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-9 text-base md:text-base lg:text-base">
                   האיזור האישי
                 </button> :
 
             <button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-7">
+              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-9">
 
                   האיזור האישי
                 </button>)
@@ -440,7 +440,7 @@ export default function Layout({ children }) {
             <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
 
             {/* navItems - Row 2 (tablet) */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-9 lg:flex-row-reverse lg:flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-7 lg:flex-shrink-0">
               {navItems.map((item) =>
               <Link
                 key={item.name}
