@@ -329,12 +329,12 @@ export default function Layout({ children }) {
             </Link>
 
             {/* Desktop Search - New Addition */}
-            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl md:max-w-none md:mx-0 md:order-3 lg:max-w-xl lg:mx-8 lg:order-2">
+            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl md:max-w-none md:mx-0 md:order-4 md:min-w-0 lg:max-w-xl lg:mx-8 lg:order-2">
                 <HeaderSearch />
             </div>
 
             {/* Desktop Nav */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:flex-1 md:min-w-0 md:gap-2 md:order-2 lg:flex-initial lg:gap-6 lg:order-3 lg:flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:min-w-0 md:gap-2 md:order-2 lg:flex-initial lg:gap-6 lg:order-3 lg:flex-shrink-0">
               <Link to={createPageUrl("AgentSearch")} className="relative group">
                 <div className="bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 p-2.5 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
                     <Bot className="w-6 h-6" />
@@ -368,9 +368,10 @@ export default function Layout({ children }) {
                   </Link>
               ))}
             </nav>
+            <div className="hidden md:block md:order-3 md:basis-full md:h-0 lg:hidden" aria-hidden="true" />
             
             {/* Actions */}
-            <div className="hidden md:flex items-center md:gap-2 md:order-4 md:mr-0 lg:gap-4 lg:order-4 lg:mr-6">
+            <div className="hidden md:flex items-center md:gap-2 md:order-5 md:mr-0 lg:gap-4 lg:order-4 lg:mr-6">
                {!isCheckingAuth && (
                  <>
                    {user ? (
