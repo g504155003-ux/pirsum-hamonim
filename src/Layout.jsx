@@ -354,14 +354,14 @@ export default function Layout({ children }) {
             {/* האיזור האישי - Row 1 (tablet) */}
             {!isCheckingAuth && (
             user ?
-            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium whitespace-nowrap lg:order-12 text-base md:text-base lg:text-base">
+            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-12 text-base md:text-base lg:text-base">
                   האיזור האישי
                 </button> :
 
             <button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="hidden md:block text-slate-600 font-semibold hover:text-slate-900 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-12">
-              
+              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-12">
+
                   האיזור האישי
                 </button>)
 
