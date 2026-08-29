@@ -315,7 +315,7 @@ export default function Layout({ children }) {
           <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-6 lg:py-0">
             
             {/* Logo - Row 1 (tablet) / rightmost (desktop) */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-1 lg:order-1 mr-auto md:mr-0 flex-shrink-0">
+            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-first lg:order-1 mr-auto md:mr-0 flex-shrink-0">
                <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight relative inline-block">
                  פרסום המונים
                  <span className="text-teal-600 text-3xl">.</span>
