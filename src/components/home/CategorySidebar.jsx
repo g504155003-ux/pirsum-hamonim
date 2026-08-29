@@ -68,10 +68,10 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                 <button
                     onClick={() => setView('categories')}
                     className={cn(
-                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all",
+                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all border",
                         view === 'categories'
-                            ? "bg-teal-600 text-white shadow-sm"
-                            : "text-slate-600 hover:bg-slate-100"
+                            ? "bg-teal-600 text-white border-teal-600 shadow-sm"
+                            : "text-slate-600 hover:bg-slate-100 border-slate-200"
                     )}
                 >
                     <LayoutGrid className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
@@ -80,10 +80,10 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                 <button
                     onClick={() => setView('alphabet')}
                     className={cn(
-                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all",
+                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all border",
                         view === 'alphabet'
-                            ? "bg-teal-600 text-white shadow-sm"
-                            : "text-slate-600 hover:bg-slate-100"
+                            ? "bg-teal-600 text-white border-teal-600 shadow-sm"
+                            : "text-slate-600 hover:bg-slate-100 border-slate-200"
                     )}
                 >
                     <Type className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
