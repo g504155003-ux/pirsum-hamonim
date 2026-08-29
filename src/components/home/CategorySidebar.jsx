@@ -93,12 +93,12 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                         )}
                                     >
                                         <div className={cn(
-                                            "w-6 h-6 lg:w-7 lg:h-7 rounded-lg flex items-center justify-center flex-shrink-0",
+                                            "w-5 h-5 lg:w-7 lg:h-7 rounded-lg flex items-center justify-center flex-shrink-0",
                                             isMainSelected ? "bg-white/20 text-white" : "bg-teal-50 text-teal-600"
                                         )}>
-                                            {Icon ? <Icon className="w-3.5 h-3.5 lg:w-4 lg:h-4" /> : <LayoutGrid className="w-3.5 h-3.5 lg:w-4 lg:h-4" />}
+                                            {Icon ? <Icon className="w-3 h-3 lg:w-4 lg:h-4" /> : <LayoutGrid className="w-3 h-3 lg:w-4 lg:h-4" />}
                                         </div>
-                                        <span className="text-xs lg:text-sm font-bold truncate">{cat}</span>
+                                        <span className="text-[11px] lg:text-sm font-bold truncate">{cat}</span>
                                     </button>
                                     {hasSubs && (
                                         <button
@@ -123,7 +123,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                                     key={sub}
                                                     onClick={() => toggleValue(sub)}
                                                     className={cn(
-                                                        "w-full flex items-center gap-2 px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-right text-xs lg:text-sm transition-colors",
+                                                        "w-full flex items-center gap-2 px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-right text-[11px] lg:text-sm transition-colors",
                                                         isSel
                                                             ? "bg-teal-50 text-teal-700 font-bold"
                                                             : "text-slate-600 hover:bg-slate-50"
