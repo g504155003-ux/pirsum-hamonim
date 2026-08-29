@@ -329,12 +329,12 @@ export default function Layout({ children }) {
             </Link>
 
             {/* Desktop Search - New Addition */}
-            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl mx-8 order-2">
+            <div id="tour-search-desktop" className="hidden md:block flex-1 max-w-xl md:max-w-xs lg:max-w-xl mx-4 md:mx-4 lg:mx-8 order-2">
                 <HeaderSearch />
             </div>
 
             {/* Desktop Nav */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-6 order-2 flex-shrink-0">
+            <nav id="tour-nav-desktop" className="hidden md:flex items-center gap-6 md:gap-3 lg:gap-6 order-2 flex-shrink-0">
               <Link to={createPageUrl("AgentSearch")} className="relative group">
                 <div className="bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 p-2.5 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
                     <Bot className="w-6 h-6" />
@@ -351,7 +351,7 @@ export default function Layout({ children }) {
               <div className="w-px h-6 bg-slate-200 mx-2"></div>
               <Link
                 to="/EmailDesignerHome"
-                className="flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap"
+                className="flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" />
                 מעצב המיילים
@@ -360,7 +360,7 @@ export default function Layout({ children }) {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`text-base font-medium transition-colors hover:text-teal-600 ${
+                    className={`text-base md:text-sm lg:text-base font-medium transition-colors hover:text-teal-600 ${
                       location.pathname === item.path ? "text-slate-900 font-bold" : "text-slate-600"
                     }`}
                   >
@@ -370,7 +370,7 @@ export default function Layout({ children }) {
             </nav>
             
             {/* Actions */}
-            <div className="hidden md:flex items-center gap-4 order-3 mr-6">
+            <div className="hidden md:flex items-center gap-4 md:gap-2 lg:gap-4 order-3 mr-6">
                {!isCheckingAuth && (
                  <>
                    {user ? (
