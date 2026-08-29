@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ChevronDown, LayoutGrid, Check } from 'lucide-react';
+import { ChevronDown, LayoutGrid, Check, Type } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getIconByKey } from '@/lib/iconMap';
+import CategoryAlphabetView from '@/components/home/CategoryAlphabetView';
 
 /**
  * CategorySidebar
@@ -14,6 +15,7 @@ import { getIconByKey } from '@/lib/iconMap';
  */
 export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValues, onChange }) {
     const [expanded, setExpanded] = useState(() => new Set());
+    const [view, setView] = useState('categories'); // 'categories' (ברירת מחדל) | 'alphabet'
 
     const mainCategories = Object.keys(mainCategoryMap || {}).sort();
 
@@ -61,6 +63,34 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                 </div>
             </div>
 
+            {/* טאבים: לפי קטגוריות / לפי א-ב */}
+            <div className="grid grid-cols-2 gap-1 p-1 lg:p-2 bg-slate-50 border-b border-slate-100">
+                <button
+                    onClick={() => setView('categories')}
+                    className={cn(
+                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all",
+                        view === 'categories'
+                            ? "bg-teal-600 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-slate-100"
+                    )}
+                >
+                    <LayoutGrid className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                    לפי קטגוריות
+                </button>
+                <button
+                    onClick={() => setView('alphabet')}
+                    className={cn(
+                        "flex items-center justify-center gap-1.5 px-2 py-1.5 lg:py-2 rounded-lg text-[11px] lg:text-xs font-bold transition-all",
+                        view === 'alphabet'
+                            ? "bg-teal-600 text-white shadow-sm"
+                            : "text-slate-600 hover:bg-slate-100"
+                    )}
+                >
+                    <Type className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                    לפי א-ב
+                </button>
+            </div>
+
             {/* Body */}
             <div className="p-1 lg:p-2 max-h-[calc(100vh-13rem)] overflow-y-auto">
                 {selectedValues.length > 0 && (
@@ -72,6 +102,15 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                     </button>
                 )}
 
+                {view === 'alphabet' && (
+                    <CategoryAlphabetView
+                        mainCategoryMap={mainCategoryMap}
+                        selectedValues={selectedValues}
+                        onSelect={toggleValue}
+                    />
+                )}
+
+                {view === 'categories' && (
                 <div className="space-y-1">
                     {mainCategories.map(cat => {
                         const Icon = getIconByKey(iconMap?.[cat]);
@@ -144,6 +183,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                         );
                     })}
                 </div>
+                )}
             </div>
         </div>
     );
