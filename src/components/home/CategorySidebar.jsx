@@ -51,13 +51,13 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
     return (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-4 py-3 flex items-center gap-2">
-                <div className="bg-teal-500/20 p-1.5 rounded-lg">
-                    <LayoutGrid className="w-4 h-4 text-teal-400" />
+            <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-3 py-2 lg:px-4 lg:py-3 flex items-center gap-2">
+                <div className="bg-teal-500/20 p-1 lg:p-1.5 rounded-lg">
+                    <LayoutGrid className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-teal-400" />
                 </div>
                 <div>
-                    <p className="text-white font-bold text-sm">כל הקטגוריות</p>
-                    <p className="text-slate-400 text-[10px]">{mainCategories.length} קטגוריות על פעילות</p>
+                    <p className="text-white font-bold text-xs lg:text-sm">כל הקטגוריות</p>
+                    <p className="text-slate-400 text-[9px] lg:text-[10px]">{mainCategories.length} קטגוריות על פעילות</p>
                 </div>
             </div>
 
@@ -66,7 +66,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                 {selectedValues.length > 0 && (
                     <button
                         onClick={() => onChange([])}
-                        className="w-full text-xs text-red-500 font-semibold hover:text-red-700 hover:bg-red-50 rounded-lg px-3 py-1.5 mb-2 transition-colors text-right"
+                        className="w-full text-[11px] lg:text-xs text-red-500 font-semibold hover:text-red-700 hover:bg-red-50 rounded-lg px-2 py-1 lg:px-3 lg:py-1.5 mb-2 transition-colors text-right"
                     >
                         נקה בחירה ({selectedValues.length})
                     </button>
@@ -86,19 +86,19 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                     <button
                                         onClick={() => { toggleValue(cat); if (hasSubs) toggleExpand(cat); }}
                                         className={cn(
-                                            "flex-1 flex items-center gap-2 px-3 py-2.5 text-right transition-colors",
+                                            "flex-1 flex items-center gap-2 px-2 py-2 lg:px-3 lg:py-2.5 text-right transition-colors",
                                             isMainSelected
                                                 ? "bg-teal-600 text-white"
                                                 : "hover:bg-teal-50 text-slate-700"
                                         )}
                                     >
                                         <div className={cn(
-                                            "w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0",
+                                            "w-6 h-6 lg:w-7 lg:h-7 rounded-lg flex items-center justify-center flex-shrink-0",
                                             isMainSelected ? "bg-white/20 text-white" : "bg-teal-50 text-teal-600"
                                         )}>
-                                            {Icon ? <Icon className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
+                                            {Icon ? <Icon className="w-3.5 h-3.5 lg:w-4 lg:h-4" /> : <LayoutGrid className="w-3.5 h-3.5 lg:w-4 lg:h-4" />}
                                         </div>
-                                        <span className="text-sm font-bold truncate">{cat}</span>
+                                        <span className="text-xs lg:text-sm font-bold truncate">{cat}</span>
                                     </button>
                                     {hasSubs && (
                                         <button
@@ -123,7 +123,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                                     key={sub}
                                                     onClick={() => toggleValue(sub)}
                                                     className={cn(
-                                                        "w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-right text-sm transition-colors",
+                                                        "w-full flex items-center gap-2 px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-right text-xs lg:text-sm transition-colors",
                                                         isSel
                                                             ? "bg-teal-50 text-teal-700 font-bold"
                                                             : "text-slate-600 hover:bg-slate-50"
@@ -134,7 +134,7 @@ export default function CategorySidebar({ mainCategoryMap, iconMap, selectedValu
                                                         isSel ? "bg-teal-600" : "bg-slate-300"
                                                     )} />
                                                     <span className="truncate flex-1">{sub}</span>
-                                                    {isSel && <Check className="w-3.5 h-3.5 text-teal-600 flex-shrink-0" />}
+                                                    {isSel && <Check className="w-3 lg:w-3.5 h-3 lg:h-3.5 text-teal-600 flex-shrink-0" />}
                                                 </button>
                                             );
                                         })}
