@@ -52,7 +52,8 @@ async function sendSingleMime(accessToken, senderEmail, senderName, recipient, s
 
     if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        return { ok: false, error: err.error?.message || 'שגיאת Gmail API' };
+        const errMsg = err.error?.message || 'שגיאת Gmail API';
+        return { ok: false, error: errMsg, insufficientScopes: /insufficient authentication scopes/i.test(errMsg) };
     }
     const data = await response.json();
     return { ok: true, messageId: data.id };
@@ -119,6 +120,7 @@ export default async function (req) {
         // כותרות Cc/Bcc מוזרקות רק לשליחה הראשונה כדי שנמעני עותק יקבלו עותק אחד בלבד.
         let lastMessageId = null;
         let firstError = null;
+        let firstErrorScopes = false;
         for (let i = 0; i < toArr.length; i++) {
             const recip = toArr[i];
             const perHtml = wrapLinksForTracking(injectPixel(baseHtml, pixelHtmlForToken(tokens[i])), tokens[i]);
@@ -129,7 +131,7 @@ export default async function (req) {
             }
             const res = await sendSingleMime(accessToken, senderEmail, senderName, recip, subject, plainText, perHtml, extraHeaders);
             if (!res.ok) {
-                if (!firstError) firstError = res.error;
+                if (!firstError) { firstError = res.error; firstErrorScopes = !!res.insufficientScopes; }
             } else if (!lastMessageId) {
                 lastMessageId = res.messageId;
             }
@@ -151,7 +153,7 @@ export default async function (req) {
                     sent_at: new Date().toISOString(),
                 });
             } catch (e) {}
-            return Response.json({ success: false, status: 'error', error: firstError }, { status: 500 });
+            return Response.json({ success: false, status: firstErrorScopes ? 'insufficient_scopes' : 'error', error: firstError }, { status: 500 });
         }
 
         // שמירת רשומת SentEmail אחת (עם כל הנמענים) וקישור כל הטוקנים אליה

@@ -6,10 +6,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Loader2, X, Plus, Users, Search, User } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import GmailRecipientPicker from './GmailRecipientPicker';
+import GmailReconnectPrompt from '@/components/dashboard/GmailReconnectPrompt';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function SendEmailDialog({ open, onClose, onSend, senderEmail, defaultSubject, mode }) {
+export default function SendEmailDialog({ open, onClose, onSend, senderEmail, defaultSubject, mode, onGmailReconnected }) {
   // mode: 'send' | 'test'
   const [subject, setSubject] = useState(defaultSubject || '');
   const [to, setTo] = useState(['']);
@@ -21,6 +22,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
   const [contactsLoaded, setContactsLoaded] = useState(false);
   const [contactQuery, setContactQuery] = useState('');
   const [recipientNames, setRecipientNames] = useState({}); // email -> name
+  const [insufficientScopes, setInsufficientScopes] = useState(false);
 
   React.useEffect(() => {
     if (open) {
@@ -30,6 +32,7 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       setBcc([]);
       setError('');
       setRecipientNames({});
+      setInsufficientScopes(false);
     }
   }, [open, defaultSubject]);
 
@@ -199,7 +202,12 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
       await onSend(payload);
       onClose();
     } catch (e) {
-      setError(e?.message || 'השליחה נכשלה');
+      if (e?.code === 'insufficient_scopes' || /GMAIL_INSUFFICIENT_SCOPES/i.test(e?.message || '')) {
+        setInsufficientScopes(true);
+        setError('');
+      } else {
+        setError(e?.message || 'השליחה נכשלה');
+      }
     } finally {
       setSending(false);
     }
@@ -289,6 +297,12 @@ export default function SendEmailDialog({ open, onClose, onSend, senderEmail, de
             </>
           )}
           {error && <div className="text-red-600 text-sm font-semibold">{error}</div>}
+          {insufficientScopes && (
+            <GmailReconnectPrompt
+              message="חיבור ה-Gmail שלך אינו כולל הרשאת שליחת מיילים. יש לחבר מחדש כדי לאשר שליחה, ולאחר מכן ניתן יהיה לשלוח שוב."
+              onReconnected={() => { setInsufficientScopes(false); if (onGmailReconnected) onGmailReconnected(); }}
+            />
+          )}
         </div>
         <DialogFooter className="flex-row-reverse gap-2">
           <Button onClick={handleSend} disabled={sending} className="gap-2 bg-teal-600 hover:bg-teal-700">

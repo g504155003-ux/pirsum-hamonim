@@ -234,7 +234,12 @@ export default function EmailDesigner() {
       template_id: templateIdRef.current || null,
     });
     const data = res?.data || {};
-    if (data.success === false) throw new Error(data.error || 'השליחה נכשלה');
+    if (data.success === false) {
+      if (data.status === 'insufficient_scopes') {
+        const err = new Error('GMAIL_INSUFFICIENT_SCOPES'); err.code = 'insufficient_scopes'; throw err;
+      }
+      throw new Error(data.error || 'השליחה נכשלה');
+    }
     toast.success(payload.is_test ? 'מייל בדיקה נשלח לכתובת ה-Gmail שלך' : 'המייל נשלח בהצלחה');
   };
 
@@ -323,10 +328,13 @@ export default function EmailDesigner() {
         <div className="flex-1 min-h-0 bg-slate-50">
           <LegacyEmailViewer html={legacyHtml} onConvert={handleConvertLegacy} onConvertAuto={handleConvertLegacyAuto} />
         </div>
-        <SendEmailDialog open={sendOpen} mode={sendMode} senderEmail={gmailEmail} defaultSubject={subject} onClose={() => setSendOpen(false)} onSend={async (payload) => {
+        <SendEmailDialog open={sendOpen} mode={sendMode} senderEmail={gmailEmail} defaultSubject={subject} onClose={() => setSendOpen(false)} onGmailReconnected={loadGmail} onSend={async (payload) => {
           if (!legacyHtml) { toast.error('תוכן המייל ריק'); throw new Error('ריק'); }
           const res = await sendDesignerEmail({ to: payload.to, cc: payload.cc, bcc: payload.bcc, subject: payload.subject, html: legacyHtml, is_test: payload.is_test, template_id: templateIdRef.current || null });
-          if (res?.data?.success === false) throw new Error(res.data.error || 'השליחה נכשלה');
+          if (res?.data?.success === false) {
+            if (res.data.status === 'insufficient_scopes') { const err = new Error('GMAIL_INSUFFICIENT_SCOPES'); err.code = 'insufficient_scopes'; throw err; }
+            throw new Error(res.data.error || 'השליחה נכשלה');
+          }
           toast.success(payload.is_test ? 'מייל בדיקה נשלח' : 'המייל נשלח בהצלחה');
         }} />
         <PreviewDialog open={previewOpen} html={previewHtml} onClose={() => setPreviewOpen(false)} />
@@ -376,6 +384,7 @@ export default function EmailDesigner() {
         defaultSubject={subject}
         onClose={() => setSendOpen(false)}
         onSend={handleSendConfirm}
+        onGmailReconnected={loadGmail}
       />
       <PreviewDialog open={previewOpen} html={previewHtml} onClose={() => setPreviewOpen(false)} />
       <SaveTemplateDialog

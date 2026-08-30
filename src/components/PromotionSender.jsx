@@ -5,6 +5,7 @@ import { sendEmailViaGmail } from '@/functions/sendEmailViaGmail';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
 import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
+import GmailReconnectPrompt from '@/components/dashboard/GmailReconnectPrompt';
 import { verifyEmail } from '@/functions/verifyEmail';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
 import { getBusinessRecipientsHistory } from '@/functions/getBusinessRecipientsHistory';
@@ -105,6 +106,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   const [couponError, setCouponError] = useState('');
   const [useGmail, setUseGmail] = useState(false);
   const [gmailNotConnected, setGmailNotConnected] = useState(false);
+  const [gmailScopeError, setGmailScopeError] = useState(false);
   const [showExplainDialog, setShowExplainDialog] = useState(false);
   // תוכן דף הנחיתה — נטען כאשר בעל העסק בחר "שליחת הדף נחיתה במייל"
   const [landingEmailHtml, setLandingEmailHtml] = useState('');
@@ -772,6 +774,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     setIsLoading(true);
     setError('');
     setGmailNotConnected(false);
+    setGmailScopeError(false);
     setEmailStatuses({});
     setSendingProgress({ current: 0, total: validEmails.length, phase: 'שולח ומאמת מיילים...' });
 
@@ -902,6 +905,14 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             tracking: { source_type: 'admin_email', owner_email: user.email, business_id: business.id }
           });
 
+          // חיבור ה-Gmail חסר הרשאת שליחה — עצירת השליחה והצגת הודעת חיבור-מחדש
+          if (result?.data?.status === 'insufficient_scopes') {
+            setGmailScopeError(true);
+            bouncedEmails.push(email);
+            setEmailStatuses((prev) => ({ ...prev, [email]: 'bounced' }));
+            break;
+          }
+
           // בדיקה אם המייל ביטל הרשמה
           if (result?.data?.status === 'unsubscribed') {
             emailResults[email] = 'unsubscribed';
@@ -952,6 +963,12 @@ export default function PromotionSender({ user, business: businessProp, onPromot
       }
 
       if (successCount === 0) {
+        if (gmailScopeError) {
+          setError('חיבור ה-Gmail חסר הרשאת שליחה. חבר מחדש בכפתור למטה ולאחר מכן לחץ שוב על "שלח פרסום".');
+          setIsLoading(false);
+          setSendingProgress({ current: 0, total: 0, phase: '' });
+          return;
+        }
         let errMsg = `לא נשלחו מיילים בהצלחה מתוך ${validEmails.length} כתובות שהוזנו.`;
         if (bouncedEmails.length > 0) {
           errMsg += `\n❌ ${bouncedEmails.length} נכשלו - ייתכן שהכתובות אינן תקינות או ששירות המייל דחה אותן.`;
@@ -1499,6 +1516,10 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                             </div>
                             <GmailConnectButton />
                         </div>
+          }
+
+                    {gmailScopeError &&
+          <GmailReconnectPrompt onReconnected={() => setGmailScopeError(false)} />
           }
 
                     {hasBlockedRecipient &&

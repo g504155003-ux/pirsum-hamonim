@@ -82,7 +82,12 @@ Deno.serve(async (req) => {
 
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
-            return Response.json({ success: false, status: 'error', error: err.error?.message || 'Gmail API error' }, { status: 500 });
+            const errMsg = err.error?.message || 'Gmail API error';
+            const isScopeError = /insufficient authentication scopes/i.test(errMsg);
+            return Response.json(
+                { success: false, status: isScopeError ? 'insufficient_scopes' : 'error', error: errMsg },
+                { status: isScopeError ? 403 : 500 }
+            );
         }
 
         const data = await response.json();
