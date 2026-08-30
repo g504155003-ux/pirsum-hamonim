@@ -7,7 +7,7 @@ import { createPageUrl } from '@/utils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { 
     Search, Filter, MapPin, Star, LayoutGrid, List as ListIcon, 
-    ChevronDown, X, Loader2 
+    ChevronDown, X, Loader2, Bot 
 } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
@@ -162,23 +162,28 @@ export default function SearchPage() {
         if (city) setSelectedCity(city);
     }, [location.search]);
 
-    // Smart Search Query
-    const { data: smartSearchResults, isFetching: isSmartSearching } = useQuery({
+    // Smart Search Query (חיפוש עומק — עסקים + דפי תוכן)
+    const { data: smartSearchData, isFetching: isSmartSearching } = useQuery({
         queryKey: ['smartSearch', searchTerm],
         queryFn: async () => {
             if (!searchTerm || searchTerm.length < 2) return null;
             try {
                 const res = await base44.functions.invoke('smartSearch', { query: searchTerm });
-                return res.data?.results || [];
+                return {
+                    results: res.data?.results || [],
+                    contentResults: res.data?.contentResults || []
+                };
             } catch (err) {
                 console.error("Smart search failed", err);
-                return [];
+                return { results: [], contentResults: [] };
             }
         },
         enabled: !!searchTerm && searchTerm.length >= 2,
         staleTime: 1000 * 60 * 5,
         keepPreviousData: true
     });
+    const smartSearchResults = useMemo(() => smartSearchData?.results || [], [smartSearchData]);
+    const contentResults = useMemo(() => smartSearchData?.contentResults || [], [smartSearchData]);
 
     const isLoading = isBusinessesLoading || isRecsLoading || (searchTerm && isSmartSearching);
 
@@ -430,6 +435,38 @@ export default function SearchPage() {
                         <div className="mb-6 text-slate-500">
                             נמצאו {filteredBusinesses.length} עסקים
                         </div>
+
+                        {/* CTA עוזר חכם */}
+                        <Link to={`/AgentSearch?q=${encodeURIComponent(searchTerm)}`} className="mb-6 flex items-center gap-3 bg-gradient-to-l from-teal-50 to-white border border-teal-200 rounded-2xl p-4 hover:shadow-md transition-all group">
+                            <div className="w-11 h-11 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center flex-shrink-0">
+                                <Bot className="w-6 h-6" />
+                            </div>
+                            <div className="flex-1">
+                                <div className="font-bold text-slate-800 group-hover:text-teal-700">לא מצאתם בדיוק את מה שחיפשתם?</div>
+                                <div className="text-sm text-slate-500">העוזר החכם שלנו יחפש עמוק וימצא גם את מה שהחיפוש הרגיל מפספס 🤖</div>
+                            </div>
+                            <div className="text-teal-600 font-bold text-sm whitespace-nowrap">לעוזר החכם ←</div>
+                        </Link>
+
+                        {/* דפי תוכן נוספים מתוך האתר */}
+                        {contentResults.length > 0 && (
+                            <div className="mb-8">
+                                <h2 className="text-lg font-bold text-slate-800 mb-3">דפים נוספים באתר</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    {contentResults.map((c, i) => (
+                                        <Link key={i} to={c.url} className="flex items-center gap-3 bg-white rounded-xl border border-slate-100 p-3 hover:shadow-md hover:border-teal-200 transition-all group">
+                                            <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0">
+                                                <LayoutGrid className="w-4 h-4" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="text-sm font-bold text-slate-800 group-hover:text-teal-600 truncate">{c.title}</div>
+                                                <div className="text-xs text-slate-500 truncate">{c.subtitle} · {c.type}</div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {filteredBusinesses.length > 0 ? (
                             <div className={

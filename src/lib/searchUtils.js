@@ -79,6 +79,18 @@ function getMatchSource(business, queryWords, recTexts) {
     for (const word of queryWords) {
         if (textContainsWord(business.detailed_description, word)) return 'מידע מפורט';
     }
+    for (const word of queryWords) {
+        if (business.phone_numbers?.some(p => textContainsWord(p?.number, word))) return 'טלפון';
+    }
+    for (const word of queryWords) {
+        if (textContainsWord(business.website_url, word)) return 'אתר';
+    }
+    for (const word of queryWords) {
+        if (textContainsWord(business.seo_title, word) || textContainsWord(business.seo_description, word)) return 'SEO';
+    }
+    for (const word of queryWords) {
+        if (business.pdf_files?.some(f => textContainsWord(f?.name, word) || textContainsWord(f?.original_filename, word))) return 'מסמך';
+    }
     if (recTexts?.length) {
         for (const word of queryWords) {
             if (recTexts.some(r => textContainsWord(r, word))) return 'המלצה';
@@ -115,6 +127,11 @@ export function searchBusinesses(businesses, query, recsByBusinessId = {}) {
                 business.addresses?.some(a => textContainsWord(a.city, word) || textContainsWord(a.street, word)) ||
                 textContainsWord(business.description, word) ||
                 textContainsWord(business.detailed_description, word) ||
+                business.phone_numbers?.some(p => textContainsWord(p?.number, word)) ||
+                textContainsWord(business.website_url, word) ||
+                textContainsWord(business.seo_title, word) ||
+                textContainsWord(business.seo_description, word) ||
+                business.pdf_files?.some(f => textContainsWord(f?.name, word) || textContainsWord(f?.original_filename, word)) ||
                 recTexts.some(r => textContainsWord(r, word))
             );
         });
@@ -126,7 +143,7 @@ export function searchBusinesses(businesses, query, recsByBusinessId = {}) {
     }
 
     // מיון: שם העסק קודם, אחר כך קטגוריה, עיר, תיאור, המלצה
-    const priority = { 'שם העסק': 0, 'קטגוריה': 1, 'עיר': 2, 'תיאור': 3, 'מידע מפורט': 4, 'המלצה': 5 };
+    const priority = { 'שם העסק': 0, 'קטגוריה': 1, 'עיר': 2, 'תיאור': 3, 'מידע מפורט': 4, 'טלפון': 5, 'אתר': 5, 'SEO': 6, 'מסמך': 6, 'המלצה': 7 };
     results.sort((a, b) => (priority[a.matchSource] ?? 9) - (priority[b.matchSource] ?? 9));
 
     return results;

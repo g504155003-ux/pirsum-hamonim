@@ -1,24 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { 
-  Search,
   X,
-  MapPin,
   Navigation,
-  ListFilter,
   ArrowUpDown,
   Loader2,
-  Building2,
   LayoutGrid,
   ChevronDown
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import HomeSearchBar from '@/components/home/HomeSearchBar';
 import {
   Select,
   SelectContent,
@@ -52,67 +43,8 @@ export default function CategoryTabs({
     categorySidebarOpen,
     onToggleCategorySidebar
 }) {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [isOpen, setIsOpen] = useState(false);
-    const [results, setResults] = useState([]);
     const [showSaleBanner, setShowSaleBanner] = useState(false);
     const [showNewsletterModal, setShowNewsletterModal] = useState(false);
-    const containerRef = useRef(null);
-    const navigate = useNavigate();
-
-    // Shared query with Home Page - same queryKey & staleTime = single shared cache, no double-fetch
-    const { data: allBusinesses = [], isLoading: isDataLoading } = useQuery({
-        queryKey: ['activeBusinesses'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5, // must match Home page
-    });
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (containerRef.current && !containerRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    useEffect(() => {
-        if (searchTerm.length < 1) {
-            setResults([]);
-            setIsOpen(false);
-            return;
-        }
-
-        // Client-side filtering
-        const lowerQ = searchTerm.toLowerCase();
-        const filtered = allBusinesses.filter(b => {
-             // First check strict active criteria
-             if (!isBusinessSubscriptionActive(b)) return false;
-
-             // Then match search query
-             return (
-                b.name?.toLowerCase().includes(lowerQ) || 
-                b.description?.toLowerCase().includes(lowerQ) ||
-                b.categories?.some(c => c?.toLowerCase().includes(lowerQ))
-             );
-        }).slice(0, 8);
-        
-        setResults(filtered);
-        if (filtered.length > 0) {
-            setIsOpen(true);
-        }
-    }, [searchTerm, allBusinesses]);
-
-    const isLoading = isDataLoading && searchTerm.length >= 1;
-
-    const handleSearch = (e) => {
-        e.preventDefault();
-        if (searchTerm.trim()) {
-            setIsOpen(false);
-            navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(searchTerm)}`);
-        }
-    };
 
     const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek || showWithWebsite || showOnSale;
 
@@ -122,9 +54,6 @@ export default function CategoryTabs({
         if (showOnSale && onToggleOnSale) onToggleOnSale();
         onSelectCategory([]);
         onSelectCity([]);
-        setSearchTerm('');
-        setResults([]);
-        setIsOpen(false);
     };
 
     return (
@@ -133,103 +62,7 @@ export default function CategoryTabs({
                 <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
                     
                     {/* Search Bar */}
-                    <div ref={containerRef} className="relative flex-grow lg:flex-grow-0 lg:w-1/4">
-                        <form onSubmit={handleSearch} className="relative">
-                            <Input
-                                type="text"
-                                placeholder="חיפוש עסק..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                onFocus={() => searchTerm.length >= 2 && setIsOpen(true)}
-                                className="w-full pr-11 pl-5 h-11 rounded-full border-slate-200 bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all shadow-sm hover:shadow-md hover:border-teal-200 text-base"
-                            />
-                            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        </form>
-
-                        <AnimatePresence>
-                            {isOpen && (results.length > 0 || isLoading || searchTerm.length >= 2) && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: 10 }}
-                                    className="absolute top-full mt-2 w-full bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-50"
-                                >
-                                    {isLoading ? (
-                                        <div className="p-4 flex justify-center text-slate-400">
-                                            <Loader2 className="w-5 h-5 animate-spin" />
-                                        </div>
-                                    ) : results.length > 0 ? (
-                                        <div className="py-2 max-h-[300px] overflow-y-auto">
-                                            {results.map((business) => (
-                                                <div
-                                                    key={business.id}
-                                                    onClick={() => {
-                                                        const queryName = business.name ? `&name=${encodeURIComponent(business.name.replace(/\s+/g, '-'))}` : '';
-                                                        navigate(`${createPageUrl("Business")}?id=${business.id}${queryName}`);
-                                                        setIsOpen(false);
-                                                        setSearchTerm('');
-                                                    }}
-                                                    className="px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
-                                                >
-                                                    <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0 text-teal-600">
-                                                        {business.image_urls?.[0] ? (
-                                                            <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
-                                                        ) : (
-                                                            <Building2 className="w-4 h-4" />
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
-                                                        <div className="text-xs text-slate-500 truncate flex items-center gap-1">
-                                                            {business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                            <div className="flex border-t border-slate-100">
-                                                <div 
-                                                    onClick={handleSearch}
-                                                    className="flex-1 px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors border-l border-slate-100"
-                                                >
-                                                    צפה בכל התוצאות
-                                                </div>
-                                                <div 
-                                                    onClick={() => {
-                                                        setIsOpen(false);
-                                                        navigate(`${createPageUrl("AgentSearch")}?q=${encodeURIComponent(searchTerm)}`);
-                                                    }}
-                                                    className="flex-1 px-4 py-2 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors"
-                                                >
-                                                    חיפוש חכם 🤖
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        searchTerm.length >= 2 && (
-                                            <div
-                                                onClick={() => {
-                                                    setIsOpen(false);
-                                                    navigate(`${createPageUrl("AgentSearch")}?q=${encodeURIComponent(searchTerm)}`);
-                                                }}
-                                                className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors"
-                                            >
-                                                <div className="text-sm font-medium text-slate-700 mb-1">
-                                                    לא נמצאו תוצאות ישירות ל-"{searchTerm}"
-                                                </div>
-                                                <div className="flex items-center justify-center gap-2 text-teal-600 text-sm font-bold bg-teal-50 py-2 px-4 rounded-full mx-auto w-fit">
-                                                    <Search className="w-4 h-4" />
-                                                    לחץ לחיפוש חכם 🤖
-                                                </div>
-                                                <div className="text-[10px] text-slate-400 mt-2">
-                                                    נחפש גם בתיאורים, מסמכים ואתרי העסקים
-                                                </div>
-                                            </div>
-                                        )
-                                    )}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
+                    <HomeSearchBar />
 
                     {/* Filters Group */}
                     <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">

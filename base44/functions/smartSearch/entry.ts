@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { differenceInDays, addDays } from 'npm:date-fns@3.6.0';
 
 const isBusinessActiveSubscription = (business) => {
@@ -8,29 +8,56 @@ const isBusinessActiveSubscription = (business) => {
     }
     const monthStart = new Date(business.current_month_start_date);
     const savedRecipients = business.saved_recipients_for_next_month || 0;
-    
     const currentSent = business.current_month_recipients_count || 0;
     const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-
     const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
     const monthEnd = addDays(monthStart, 30 + extraDays);
-    
     return differenceInDays(monthEnd, new Date()) >= 0;
 };
 
-Deno.serve(async (req) => {
+// חילוץ טקסט מתוך קונפיגורציית דף הנחיתה האישי (JSON blocks) לצורך חיפוש
+const extractLandingText = (configStr) => {
+    if (!configStr) return '';
+    try {
+        const cfg = typeof configStr === 'string' ? JSON.parse(configStr) : configStr;
+        if (!cfg || !Array.isArray(cfg.blocks)) return '';
+        return cfg.blocks.map(b => {
+            if (!b) return '';
+            const parts = [];
+            const data = b.data || {};
+            for (const v of Object.values(data)) {
+                if (typeof v === 'string') {
+                    parts.push(v);
+                } else if (Array.isArray(v)) {
+                    parts.push(v.map(x => {
+                        if (typeof x === 'string') return x;
+                        if (x && typeof x === 'object') return x.text || x.content || x.label || x.title || '';
+                        return '';
+                    }).join(' '));
+                }
+            }
+            return parts.join(' ');
+        }).join(' ');
+    } catch {
+        return '';
+    }
+};
+
+export default async function(req) {
     try {
         const base44 = createClientFromRequest(req);
         const { query } = await req.json();
 
         if (!query) {
-            return Response.json({ results: [] });
+            return Response.json({ results: [], contentResults: [], keywords: [] });
         }
 
-        // Start parallel operations for maximum speed
-        const [allActiveBusinesses, indices, llmRes] = await Promise.all([
+        const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
             base44.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.entities.BusinessSearchIndex.filter({}, undefined, 1000),
+            base44.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
+            base44.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
+            base44.entities.CategoryCityPage.filter({}, undefined, 1000),
             base44.integrations.Core.InvokeLLM({
                 prompt: `
                     User Query: "${query}"
@@ -67,35 +94,37 @@ Deno.serve(async (req) => {
             })
         ]);
 
-        // Process Keywords
         let keywords = [query];
         if (llmRes && llmRes.keywords) {
-             const filteredKw = llmRes.keywords.filter(k => k.length > 1);
-             keywords = [...new Set([...keywords, ...filteredKw])];
+            const filteredKw = llmRes.keywords.filter(k => k.length > 1);
+            keywords = [...new Set([...keywords, ...filteredKw])];
         }
         console.log("Search Keywords (Smart):", keywords);
 
-        // Filter Active Businesses
-        const activeBusinesses = allActiveBusinesses.filter(isBusinessActiveSubscription);
+        const activeBusinesses = (allActiveBusinesses || []).filter(isBusinessActiveSubscription);
         const activeBusinessIds = new Set(activeBusinesses.map(b => b.id));
-        const businessMap = new Map(activeBusinesses.map(b => [b.id, b]));
 
-        if (activeBusinesses.length === 0) {
-            return Response.json({ results: [], keywords });
-        }
-        
-        // Build Index Map
         const indexMap = new Map();
         if (indices) {
             indices.forEach(idx => indexMap.set(idx.business_id, idx));
         }
 
-        // 4. Score ALL Active Businesses (Fallback to raw data if index missing)
+        // טקסט המלצות מצטבר לפי עסק
+        const recsByBusiness = new Map();
+        if (recommendations) {
+            recommendations.forEach(r => {
+                if (!r.business_id) return;
+                const arr = recsByBusiness.get(r.business_id) || [];
+                if (r.comment) arr.push(r.comment);
+                recsByBusiness.set(r.business_id, arr);
+            });
+        }
+
+        // ניקוד כל העסקים הפעילים — חיפוש עומק על כל שדות העסק
         const scored = activeBusinesses.map(business => {
             let score = 0;
             const idx = indexMap.get(business.id);
-            
-            // Text Sources
+
             const name = (business.name || '').toLowerCase();
             const description = (business.description || '').toLowerCase();
             const detailedDescription = (business.detailed_description || '').toLowerCase();
@@ -103,52 +132,96 @@ Deno.serve(async (req) => {
             const locations = (business.locations || []).join(' ').toLowerCase();
             const addresses = (business.addresses || []).map(a => `${a.city || ''} ${a.street || ''}`).join(' ').toLowerCase();
             const keywords_field = (business.keywords || []).join(' ').toLowerCase();
-            
+            const phoneNumbers = (business.phone_numbers || []).map(p => p?.number || '').join(' ').toLowerCase();
+            const websiteUrl = (business.website_url || '').toLowerCase();
+            const seoTitle = (business.seo_title || '').toLowerCase();
+            const seoDescription = (business.seo_description || '').toLowerCase();
+            const pdfNames = (business.pdf_files || []).map(f => `${f?.name || ''} ${f?.original_filename || ''}`).join(' ').toLowerCase();
+            const landingText = extractLandingText(business.landing_page_config).toLowerCase();
+
             const indexContent = idx ? (idx.content || '').toLowerCase() : '';
             const indexKeywords = idx ? (idx.keywords || []).join(' ').toLowerCase() : '';
+            const recTexts = (recsByBusiness.get(business.id) || []).join(' ').toLowerCase();
 
             keywords.forEach(kw => {
                 const term = kw.toLowerCase().trim();
                 if (!term) return;
-                
-                // 1. Exact Name Match (Highest Priority)
+
                 if (name.includes(term)) score += 15;
-                
-                // 2. Category Match (High Priority)
                 if (categories.includes(term)) score += 10;
-
-                // 3. Description Match
                 if (description.includes(term)) score += 5;
-
-                // 4. Detailed Description
                 if (detailedDescription.includes(term)) score += 4;
-
-                // 5. Keywords field
                 if (keywords_field.includes(term)) score += 6;
-
-                // 6. Index/Keywords Match
                 if (indexKeywords.includes(term)) score += 5;
                 if (indexContent.includes(term)) score += 1;
-
-                // 7. Location / Address Match
                 if (locations.includes(term)) score += 5;
                 if (addresses.includes(term)) score += 4;
+                // שדות עסק נוספים — חיפוש עומק
+                if (phoneNumbers.includes(term)) score += 6;
+                if (websiteUrl.includes(term)) score += 4;
+                if (seoTitle.includes(term)) score += 5;
+                if (seoDescription.includes(term)) score += 3;
+                if (pdfNames.includes(term)) score += 4;
+                if (landingText.includes(term)) score += 3;
+                if (recTexts.includes(term)) score += 3;
             });
-            
+
             return { business, score };
         });
 
-        // 5. Filter and Sort
         const topResults = scored
             .filter(item => item.score > 0)
             .sort((a, b) => b.score - a.score)
             .slice(0, 50)
             .map(item => item.business);
 
-        return Response.json({ results: topResults, keywords });
+        // דפי תוכן נוספים באתר (לא עסקים)
+        const contentResults = [];
+        const lowerKeywords = keywords.map(k => k.toLowerCase().trim()).filter(k => k);
+        const matchAny = (text) => {
+            if (!text) return false;
+            const t = text.toLowerCase();
+            return lowerKeywords.some(k => t.includes(k));
+        };
 
+        if (seoPages) {
+            seoPages.forEach(p => {
+                if (!activeBusinessIds.has(p.business_id)) return;
+                if (matchAny(`${p.business_name} ${p.h1_title} ${p.meta_title} ${p.meta_description} ${p.category} ${p.city}`)) {
+                    contentResults.push({
+                        type: 'דף עסק',
+                        title: p.business_name,
+                        subtitle: `${p.category} • ${p.city}`,
+                        url: `/${p.slug}`
+                    });
+                }
+            });
+        }
+
+        if (categoryCityPages) {
+            categoryCityPages.forEach(p => {
+                if (matchAny(`${p.category} ${p.city} ${p.h1_title} ${p.meta_title} ${p.meta_description} ${p.intro_paragraph} ${p.why_section_text}`)) {
+                    contentResults.push({
+                        type: 'דף קטגוריה/עיר',
+                        title: p.h1_title || `${p.category} ב${p.city}`,
+                        subtitle: `${p.category} • ${p.city}`,
+                        url: `/c/${p.slug}`
+                    });
+                }
+            });
+        }
+
+        // ביטול כפילויות לפי URL והגבלה
+        const seenUrls = new Set();
+        const dedupedContent = contentResults.filter(c => {
+            if (!c.url || seenUrls.has(c.url)) return false;
+            seenUrls.add(c.url);
+            return true;
+        }).slice(0, 12);
+
+        return Response.json({ results: topResults, contentResults: dedupedContent, keywords });
     } catch (error) {
         console.error('Smart search error:', error);
         return Response.json({ error: error.message }, { status: 500 });
     }
-});
+}
