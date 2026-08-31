@@ -34,6 +34,7 @@ import AdminSystemSettings from '@/components/admin/AdminSystemSettings';
 import AdminQuickActions from '@/components/admin/AdminQuickActions';
 import AdminDraftBusinesses from '@/components/admin/AdminDraftBusinesses';
 import AdminLandingPages from '@/components/admin/AdminLandingPages';
+import AdminDeletionRequests from '@/components/admin/AdminDeletionRequests';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -849,6 +850,7 @@ export default function AdminPage() {
     const [isSavingBannerPrices, setIsSavingBannerPrices] = useState(false);
     const [pendingContactMessages, setPendingContactMessages] = useState(0);
     const [pendingRecommendations, setPendingRecommendations] = useState(0);
+    const [pendingDeletionRequests, setPendingDeletionRequests] = useState(0);
     const [allAdminEmails, setAllAdminEmails] = useState([]);
     const [whatsappFloatingEnabled, setWhatsappFloatingEnabled] = useState(false);
     const [activeSection, setActiveSection] = useState('system-settings');
@@ -871,6 +873,8 @@ export default function AdminPage() {
             setAllAdminEmails(adminEmails || []);
             setPendingContactMessages(contactMsgs.length);
             setPendingRecommendations(recs.length);
+            const delReqs = await base44.entities.BusinessDeletionRequest.filter({ status: 'pending' }).catch(() => []);
+            setPendingDeletionRequests((delReqs || []).length);
             
             if (settings && settings.length > 0) {
                 setAiOnboardingEnabled(settings[0].is_enabled);
@@ -1694,6 +1698,7 @@ export default function AdminPage() {
                                 const days = getBusinessDaysRemaining(b);
                                 return days !== null && days <= 3;
                             }).length,
+                            pendingDeletionRequests: pendingDeletionRequests,
                         }}
                         activeSection={activeSection}
                         onSectionChange={(id) => {
@@ -1899,6 +1904,7 @@ export default function AdminPage() {
             {activeSection === 'category-manager' && <div id="category-manager"><AdminCategoryManager /></div>}
             {activeSection === 'email-campaigns' && <div id="email-campaigns"><AdminEmailCampaigns /></div>}
             {activeSection === 'landing-pages' && <div id="landing-pages"><AdminLandingPages /></div>}
+{activeSection === 'deletion-requests' && <div id="deletion-requests"><AdminDeletionRequests /></div>}
             </div>
             </div>
             

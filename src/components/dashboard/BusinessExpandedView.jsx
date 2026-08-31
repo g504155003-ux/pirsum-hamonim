@@ -19,6 +19,8 @@ import LinkTargetPickerDialog from '@/components/dashboard/LinkTargetPickerDialo
 import EmailFormatDialog from '@/components/dashboard/EmailFormatDialog';
 import NotificationPreferencesModal from '@/components/dashboard/NotificationPreferencesModal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { requestBusinessDeletion } from '@/functions/requestBusinessDeletion';
+import { toast } from 'sonner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -120,11 +122,23 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   const handleDeleteBusiness = async () => {
     try {
-      await base44.entities.Business.delete(businessId);
-      queryClient.invalidateQueries(['userBusinesses']);
+      if (currentUser?.role === 'admin') {
+        await base44.entities.Business.delete(businessId);
+        queryClient.invalidateQueries(['userBusinesses']);
+        toast.success("העסק נמחק בהצלחה");
+      } else {
+        const res = await requestBusinessDeletion({ business_id: businessId });
+        if (res?.data?.alreadyRequested) {
+          toast.info("בקשת מחיקה כבר הוגשה וממתינה לאישור המנהל.");
+        } else {
+          toast.success("הבקשה הועברה למנהל ותטופל בהקדם. העסק סומן כבלתי-פעיל בינתיים.");
+        }
+        queryClient.invalidateQueries(['userBusinesses']);
+        queryClient.invalidateQueries(['business', businessId]);
+      }
     } catch (error) {
       console.error("Failed to delete business:", error);
-      alert("שגיאה במחיקת העסק.");
+      toast.error(error?.response?.data?.error || "שגיאה במחיקת העסק.");
     }
   };
 
