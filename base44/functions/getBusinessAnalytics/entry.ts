@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
             phone_call: evts.filter(e => e.event_type === 'phone_call').length,
             whatsapp_click: evts.filter(e => e.event_type === 'whatsapp_click').length,
             website_click: evts.filter(e => e.event_type === 'website_click').length,
+            contact_form_submit: evts.filter(e => e.event_type === 'contact_form_submit').length,
             total: evts.length,
         });
 
@@ -146,10 +147,10 @@ Deno.serve(async (req) => {
                         promotion_emails_sent: promoEmailsFor(b),
                         contact_messages_count: contactByBusiness[b.id] || 0,
                         recommendations_count: recByBusiness[b.id] || 0,
-                        phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0,
-                        last_24h: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
-                        last_7d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
-                        last_30d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, total: 0 },
+                        phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0,
+                        last_24h: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0 },
+                        last_7d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0 },
+                        last_30d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0 },
                     });
                 }
             }

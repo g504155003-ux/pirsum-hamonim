@@ -2,10 +2,11 @@
  * BusinessClean — דף עסק בכתובת נקייה
  * נתיב: /b/:slug  (פורמט: שם-עסק-XXXXXX)
  */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { recordViewCount } from '@/functions/recordViewCount';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
@@ -40,6 +41,32 @@ export default function BusinessClean() {
         enabled: !!business?.id,
         staleTime: 1000 * 60,
     });
+
+    const hasLandingPage = !!(activeLandingPage?.config || (business?.is_landing_page_active && business?.landing_page_config));
+
+    // כשדף נחיתה פעיל מוצג במקום דף העסק — נספור צפייה למדדי העסק (זהה ל-BusinessDetails)
+    useEffect(() => {
+        if (!business?.id || !hasLandingPage) return;
+        const countView = async () => {
+            try {
+                const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
+                if (stored.includes(business.id)) return;
+            } catch (_) {}
+
+            let fingerprint = null;
+            try {
+                const FingerprintJS = await import('@fingerprintjs/fingerprintjs');
+                const fp = await FingerprintJS.load();
+                const result = await fp.get();
+                fingerprint = result.visitorId;
+            } catch (_) {}
+
+            try {
+                await recordViewCount({ businessId: business.id, fingerprint });
+            } catch (_) {}
+        };
+        countView();
+    }, [business?.id, hasLandingPage]);
 
     if (isLoading) {
         return (

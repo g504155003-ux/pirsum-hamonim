@@ -12,6 +12,16 @@ import CompactOpeningHours from './CompactOpeningHours';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { getAdminNotificationEmails } from '@/lib/adminRecipients';
 
+const trackLandingEvent = (businessId, eventType) => {
+  if (!businessId) return;
+  base44.entities.BusinessAnalyticsEvent.create({
+    business_id: businessId,
+    event_type: eventType,
+    source: 'landing_page',
+    timestamp: new Date().toISOString(),
+  }).catch(() => {});
+};
+
 const getPresetClasses = (style) => {
   if (!style.stylePreset || style.stylePreset === 'default') return '';
   const preset = STYLE_PRESETS.find(p => p.id === style.stylePreset);
@@ -328,7 +338,7 @@ function FeaturesBlockView({ block, isEditing, onUpdate }) {
   );
 }
 
-function CtaBlockView({ block, isEditing, onUpdate }) {
+function CtaBlockView({ block, business, isEditing, onUpdate }) {
   const { props: p, style: s } = block;
   return (
     <div className={getContainerClass(s)} style={{ backgroundColor: s.bg_color, color: s.text_color, fontFamily: ff(s), fontSize: fs(s, 1) }}>
@@ -343,7 +353,13 @@ function CtaBlockView({ block, isEditing, onUpdate }) {
               rel={p.button_link && !p.button_link.startsWith('tel:') ? 'noopener noreferrer' : undefined}
               className="inline-block px-8 py-4 rounded-xl font-bold hover:opacity-90 transition-opacity cursor-pointer"
               style={{ backgroundColor: s.button_color, color: s.button_text_color || s.text_color, fontSize: fs(s, 1.1) }}
-              onClick={(e) => isEditing && e.preventDefault()}
+              onClick={(e) => {
+                if (isEditing) { e.preventDefault(); return; }
+                if (!p.button_link) return;
+                if (p.button_link.startsWith('tel:')) trackLandingEvent(business?.id, 'phone_call');
+                else if (p.button_link.includes('wa.me')) trackLandingEvent(business?.id, 'whatsapp_click');
+                else if (/^https?:\/\//.test(p.button_link)) trackLandingEvent(business?.id, 'website_click');
+              }}
             >
               <EditableText value={p.button_text} isEditing={isEditing} onChange={(v) => onUpdate({ button_text: v })} as="span" placeholder="טקסט כפתור" />
             </a>
@@ -376,12 +392,12 @@ function ContactBlockView({ block, business, isEditing, onUpdate }) {
         <EditableText value={p.title} isEditing={isEditing} onChange={(v) => onUpdate({ title: v })} as="h2" className="font-black mb-8" style={{ fontSize: fs(s, 2) }} placeholder="כותרת" />
         <div className="flex flex-col md:flex-row gap-6 justify-center flex-wrap">
           {p.show_phone && phones.map((ph, idx) => (
-            <a key={idx} href={isEditing ? undefined : `tel:${ph.number.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <a key={idx} href={isEditing ? undefined : `tel:${ph.number.replace(/\s/g, '')}`} onClick={() => { if (!isEditing) trackLandingEvent(business?.id, 'phone_call'); }} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <Phone className="w-5 h-5" /> <span>{ph.number}</span>
             </a>
           ))}
           {p.show_whatsapp && phones.filter(p => p.has_whatsapp).map((ph, idx) => (
-            <a key={`wa-${idx}`} href={isEditing ? undefined : `https://wa.me/972${ph.number.replace(/\D/g, '').replace(/^972/, '')}`} target="_blank" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <a key={`wa-${idx}`} href={isEditing ? undefined : `https://wa.me/972${ph.number.replace(/\D/g, '').replace(/^972/, '')}`} target="_blank" onClick={() => { if (!isEditing) trackLandingEvent(business?.id, 'whatsapp_click'); }} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <MessageCircle className="w-5 h-5" /> <span>WhatsApp</span>
             </a>
           ))}
@@ -416,6 +432,9 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
         sent_date: new Date().toISOString(),
         status: 'pending',
       });
+
+      // רישום אירוע שליחת הודעה מדף הנחיתה למדדי העסק
+      trackLandingEvent(business?.id, 'contact_form_submit');
 
       // שליחת התראה למנהל (בדומה לטופס בדף העסק הרגיל)
       try {

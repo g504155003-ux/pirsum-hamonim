@@ -12,7 +12,8 @@
         "phone_revealed",
         "phone_call",
         "whatsapp_click",
-        "website_click"
+        "website_click",
+        "contact_form_submit"
       ],
       "description": "\u05e1\u05d5\u05d2 \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2"
     },
@@ -20,9 +21,10 @@
       "type": "string",
       "enum": [
         "business_page",
-        "business_card"
+        "business_card",
+        "landing_page"
       ],
-      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 - \u05d3\u05e3 \u05e2\u05e1\u05e7 \u05d0\u05d5 \u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05d9\u05d4 \u05d1\u05e2\u05de\u05d5\u05d3 \u05d4\u05d1\u05d9\u05ea"
+      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 - \u05d3\u05e3 \u05e2\u05e1\u05e7, \u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05d9\u05d4 \u05d1\u05e2\u05de\u05d5\u05d3 \u05d4\u05d1\u05d9\u05ea, \u05d0\u05d5 \u05d3\u05e3 \u05e0\u05d7\u05d9\u05ea\u05d4"
     },
     "timestamp": {
       "type": "string",
