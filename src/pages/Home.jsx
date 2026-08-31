@@ -69,6 +69,11 @@ export default function HomePage() {
     const [mobileRailCollapsed, setMobileRailCollapsed] = useState(false);
     const mobileRailOpen = categorySidebarOpen && !mobileRailCollapsed;
 
+    // זיהוי מצב מחשב (lg+ = 1024px) — משפיע רק על כמות הטעינה בגלילה
+    const isDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+    // 9 כשעמודת הקטגוריות פתוחה במחשב (3×3), אחרת 8 (2×4 או מובייל/טאבלט)
+    const getLoadCount = useCallback(() => (isDesktop() && categorySidebarOpen ? 9 : 8), [categorySidebarOpen]);
+
     useEffect(() => {
         setMobileRailCollapsed(false);
     }, [categorySidebarOpen]);
@@ -106,7 +111,7 @@ export default function HomePage() {
             setSelectedCategories([]);
         }
     }, [location.search]);
-    const [visibleCount, setVisibleCount] = useState(8);
+    const [visibleCount, setVisibleCount] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches && categorySidebarOpen ? 9 : 8));
     const loader = useRef(null);
 
     // SEO for Home Page
@@ -415,15 +420,23 @@ export default function HomePage() {
 
     // Reset visible count when category changes
     useEffect(() => {
-        setVisibleCount(8);
-    }, [selectedCategories]);
+        setVisibleCount(getLoadCount());
+    }, [selectedCategories, getLoadCount]);
+
+    // עדכן visibleCount אם המשתמש פותח/סוגר את עמודת הקטגוריות במחשב — יישור לשורות מלאות
+    useEffect(() => {
+        setVisibleCount((prev) => {
+            const remainder = prev % getLoadCount();
+            return remainder === 0 ? prev : prev + (getLoadCount() - remainder);
+        });
+    }, [getLoadCount]);
 
     const handleObserver = useCallback((entries) => {
         const target = entries[0];
         if (target.isIntersecting) {
-            setVisibleCount((prev) => prev + 8);
+            setVisibleCount((prev) => prev + getLoadCount());
         }
-    }, []);
+    }, [getLoadCount]);
 
     useEffect(() => {
         const option = {
