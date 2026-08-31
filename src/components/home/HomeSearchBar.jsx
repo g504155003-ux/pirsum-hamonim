@@ -95,7 +95,7 @@ export default function HomeSearchBar() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     onFocus={() => { if (searchTerm.trim().length >= 1) setIsOpen(true); }}
-                    className="w-full pr-12 pl-5 h-12 rounded-full border-2 border-slate-200 bg-white focus:ring-4 focus:ring-teal-500/25 focus:border-teal-500 transition-all shadow-md hover:shadow-lg hover:border-teal-300 text-base font-medium"
+                    className="w-full pr-12 pl-5 h-12 rounded-full border-2 border-teal-500 bg-white focus:ring-4 focus:ring-teal-500/25 focus:border-teal-600 transition-all shadow-md hover:shadow-lg hover:border-teal-600 text-base font-medium"
                 />
                 <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-teal-600" />
             </form>
