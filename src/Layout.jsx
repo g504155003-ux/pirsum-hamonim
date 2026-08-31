@@ -445,9 +445,12 @@ export default function Layout({ children }) {
               <Link
                 key={item.name}
                 to={item.path}
-                className={`text-base lg:text-base font-medium transition-colors hover:text-teal-600 md:text-base ${
-                location.pathname === item.path ? "text-slate-900 font-bold" : "text-slate-600"}`
-                }>
+                className={`transition-colors hover:text-teal-700 md:text-base ${
+                  item.name === 'עמוד הבית'
+                    ? `text-teal-600 font-extrabold text-lg lg:text-xl hover:text-teal-700 ${location.pathname === item.path ? 'text-teal-700' : ''}`
+                    : `text-base lg:text-base font-medium hover:text-teal-600 ${
+                      location.pathname === item.path ? "text-slate-900 font-bold" : "text-slate-600"}`
+                }`}>
                 
                     {item.name}
                   </Link>
