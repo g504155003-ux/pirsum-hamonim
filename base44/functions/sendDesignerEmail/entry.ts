@@ -153,7 +153,7 @@ export default async function (req) {
                     sent_at: new Date().toISOString(),
                 });
             } catch (e) {}
-            return Response.json({ success: false, status: firstErrorScopes ? 'insufficient_scopes' : 'error', error: firstError }, { status: 500 });
+            return Response.json({ success: false, status: firstErrorScopes ? 'insufficient_scopes' : 'error', error: firstError }, { status: 200 });
         }
 
         // שמירת רשומת SentEmail אחת (עם כל הנמענים) וקישור כל הטוקנים אליה
