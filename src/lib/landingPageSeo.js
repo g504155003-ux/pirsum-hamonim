@@ -18,11 +18,18 @@ function stripHtml(html) {
 
 const TITLE_BLOCK_TYPES = ['hero', 'heading', 'cta', 'features', 'contact', 'contact_form', 'recommendations', 'faq', 'countdown'];
 
-export function extractSeoFromConfig(config, business) {
+export function extractSeoFromConfig(config, business, seoFields) {
     const blocks = (config && Array.isArray(config.blocks)) ? config.blocks : [];
     let title = '';
     let description = '';
     let image = '';
+
+    // דריסה אופציונלית משדות SEO ייעודיים של הדף
+    if (seoFields) {
+        if (seoFields.seo_title) title = stripHtml(seoFields.seo_title);
+        if (seoFields.seo_description) description = stripHtml(seoFields.seo_description);
+        if (seoFields.seo_image) image = seoFields.seo_image;
+    }
 
     for (const b of blocks) {
         const p = b.props || {};
@@ -87,7 +94,7 @@ export function extractSeoFromConfig(config, business) {
  * מזריק מטא-תגיות SEO ל-<head>. מחזיר פונקציית ניקוי שמסירה את מה שנוצר.
  * תגיות שנוצרו מסומנות ב-data-lp="1" כדי לנקות רק אותן.
  */
-export function injectLandingPageSeo({ title, description, image, url, jsonLd }) {
+export function injectLandingPageSeo({ title, description, image, url, jsonLd, robots }) {
     const prevTitle = document.title;
     document.title = title;
 
@@ -115,7 +122,7 @@ export function injectLandingPageSeo({ title, description, image, url, jsonLd })
     };
 
     ensureMeta('description', 'name', description);
-    ensureMeta('robots', 'name', 'index, follow');
+    ensureMeta('robots', 'name', robots || 'index, follow');
     ensureLink('canonical', url);
     ensureMeta('og:title', 'property', title);
     ensureMeta('og:description', 'property', description);

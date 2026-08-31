@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { makeBusinessSlug, makeLandingPageSlug } from '../../shared/landingPageSlugs.ts';
 
 // רשימת ערים וקטגוריות — אותו נתון כמו ב-bulkCreateCategoryPages
 const MAIN_CITIES = ['ירושלים','בני ברק','בית שמש','מודיעין עילית','ביתר עילית','אלעד','רכסים','עמנואל','קריית יערים','תפרח','אשדוד','פתח תקווה','נתניה','חיפה','צפת','טבריה','נתיבות','אופקים','אשקלון','קריית גת','רחובות','רמלה','לוד','בית שאן','ערד','יבנאל','חריש','גבעת זאב','קריית מלאכי','קריית שמונה','חדרה','רעננה','כפר סבא','הרצליה','תל אביב - יפו','בת ים','חולון','ראשון לציון','רמת גן','גבעתיים','פרדס חנה','זכרון יעקב','טירת כרמל','נהריה','עפולה','נצרת עילית','דימונה','שדרות','אילת','גני מודיעין','כוכב יעקב','כפר חב"ד','יד בנימין','מירון','עמוקה','יסוד המעלה'];
@@ -66,20 +67,7 @@ function makeSlug(category, city) {
     return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
-function makeBusinessSlug(id, name) {
-    if (!id) return '';
-    const shortId = id.slice(0, 8);
-    if (!name) return shortId;
-    const cleanName = name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-    return `${cleanName}-${shortId}`;
-}
 
-function makeLandingPageSlug(pageName, landingPageId) {
-    if (!landingPageId) return '';
-    const baseName = (pageName || 'דף נחיתה').trim() || 'דף נחיתה';
-    const cleanName = baseName.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
-    return `${cleanName}-${landingPageId}`;
-}
 
 function buildAllLocations(extraCities = [], extraNeighborhoods = []) {
     const allCities = [...new Set([...MAIN_CITIES, ...extraCities])];
@@ -176,8 +164,8 @@ export default async function(req) {
             const landingSample = await base44.asServiceRole.entities.LandingPage.list('-created_date', 1).catch(() => []);
             if (Array.isArray(landingSample) && landingSample.length > 0) {
                 const LANDING_PAGE_SIZE = 500;
-                const allLanding = await base44.asServiceRole.entities.LandingPage.list('-created_date', 9999);
-                const totalLanding = Array.isArray(allLanding) ? allLanding.length : 0;
+                const rawLanding = await base44.asServiceRole.entities.LandingPage.list('-created_date', 9999);
+                const totalLanding = (Array.isArray(rawLanding) ? rawLanding : []).filter(lp => lp.is_indexed !== false).length;
                 const landingPageCount = Math.ceil(totalLanding / LANDING_PAGE_SIZE);
                 for (let i = 0; i < landingPageCount; i++) {
                     xml += `
@@ -334,7 +322,7 @@ export default async function(req) {
                 base44.asServiceRole.entities.LandingPage.list('-updated_date', 9999),
                 base44.asServiceRole.entities.Business.list('-updated_date', 5000)
             ]);
-            const landingList = Array.isArray(allLanding) ? allLanding : [];
+            const landingList = (Array.isArray(allLanding) ? allLanding : []).filter(lp => lp.is_indexed !== false);
             const bizMap = new Map();
             (Array.isArray(allBusinesses) ? allBusinesses : []).forEach(b => bizMap.set(b.id, b));
             const start = page * LANDING_PAGE_SIZE;
@@ -344,7 +332,9 @@ export default async function(req) {
                 const biz = bizMap.get(lp.business_id);
                 const bizSlug = makeBusinessSlug(biz?.id || lp.business_id, biz?.name);
                 const lpSlug = makeLandingPageSlug(lp.name, lp.id);
-                const loc = `${baseUrl}/lp/${encodeURIComponent(bizSlug)}/${encodeURIComponent(lpSlug)}`;
+                // נקודת הזחילה מכוונת לפונקציית ה-HTML השרתי כדי שגוגל יקבל את המטא-תגיות מיד;
+                // ה-canonical בתוך ה-HTML מצביע לכתובת הנקייה /lp/...
+                const loc = `${baseUrl}/api/functions/landingPageMeta?b=${encodeURIComponent(bizSlug)}&p=${encodeURIComponent(lpSlug)}`;
                 const lastMod = lp.updated_date ? new Date(lp.updated_date).toISOString() : (lp.created_date ? new Date(lp.created_date).toISOString() : new Date().toISOString());
                 xml += urlEntry(loc, lastMod, 'weekly', 0.7);
             });

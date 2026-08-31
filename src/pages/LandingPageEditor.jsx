@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play, Info } from 'lucide-react';
+import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play, Info, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
 import { createLandingPageSlug } from '@/lib/landingPageSlug';
@@ -12,6 +12,7 @@ import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
 import LandingPagePreview from '@/components/landing/LandingPagePreview';
+import LandingPageSeoPanel from '@/components/landing/LandingPageSeoPanel';
 import { Layout, Type, Image as ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2 } from 'lucide-react';
 
 const BLOCK_ICONS = { Layout, Type, Image: ImageIcon, Images, List, MousePointerClick, Phone, Minus, Star, Smile, Mail, Timer, HelpCircle, MessageSquarePlus, Share2 };
@@ -45,6 +46,7 @@ export default function LandingPageEditor() {
   const [isSaving, setIsSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [showFullPreview, setShowFullPreview] = useState(false);
+  const [showSeoPanel, setShowSeoPanel] = useState(false);
   const [pageName, setPageName] = useState('');
 
   useEffect(() => {
@@ -217,6 +219,9 @@ export default function LandingPageEditor() {
             <Button variant="outline" size="sm" onClick={() => setShowFullPreview(true)} className="text-teal-600 border-teal-300 hover:bg-teal-50" title="תצוגה מקדימה מלאה כפי שיראה הדף לגולשים">
               <Play className="w-4 h-4 ml-1" /> תצוגה מקדימה
             </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowSeoPanel(true)} className="text-teal-600 border-teal-300 hover:bg-teal-50" title="הגדרות SEO וחשיפה בגוגל">
+              <Globe className="w-4 h-4 ml-1" /> SEO
+            </Button>
             <div className="w-px h-6 bg-slate-200 mx-1" />
             <Button size="sm" onClick={handleToggleActive} variant={landingPage.is_active ? "default" : "outline"} className={landingPage.is_active ? "bg-teal-600 hover:bg-teal-700 text-white" : "text-teal-600 border-teal-300"}>
               <Power className="w-4 h-4 ml-1" /> {landingPage.is_active ? 'פעיל' : 'מכובה'}
@@ -326,6 +331,19 @@ export default function LandingPageEditor() {
           config={config}
           business={business}
           onClose={() => setShowFullPreview(false)}
+        />
+      )}
+
+      {/* SEO & Google Exposure Panel */}
+      {landingPage && (
+        <LandingPageSeoPanel
+          open={showSeoPanel}
+          onOpenChange={setShowSeoPanel}
+          landingPage={landingPage}
+          landingPageId={landingPageId}
+          business={business}
+          config={config}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: ['landing-editor', businessId, landingPageId] })}
         />
       )}
     </div>

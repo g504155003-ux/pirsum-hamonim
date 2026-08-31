@@ -39,11 +39,14 @@ export default function StandaloneLandingPage() {
         let parsed;
         try { parsed = JSON.parse(landingPage.config); } catch { return; }
         if (!parsed) return;
-        const seo = extractSeoFromConfig(parsed, business);
+        const seoFields = { seo_title: landingPage.seo_title, seo_description: landingPage.seo_description, seo_image: landingPage.seo_image };
+        const seo = extractSeoFromConfig(parsed, business, seoFields);
+        const isIndexed = landingPage.is_indexed !== false;
+        const robots = isIndexed ? 'index, follow' : 'noindex, nofollow';
         const bSlug = createBusinessSlug(business.id, business.name);
         const pSlug = createLandingPageSlug(landingPage.name, landingPage.id);
         const url = `${window.location.origin}/lp/${encodeURIComponent(bSlug)}/${encodeURIComponent(pSlug)}`;
-        const cleanup = injectLandingPageSeo({ ...seo, url });
+        const cleanup = injectLandingPageSeo({ ...seo, url, robots });
         return cleanup;
     }, [landingPage, business]);
 
