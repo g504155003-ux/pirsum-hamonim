@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import TemplatePickerModal from './TemplatePickerModal';
+import { createLandingPageFullUrl, createLandingPageSlug } from '@/lib/landingPageSlug';
 
 export default function LandingPageManager({ business, open, onClose }) {
   const navigate = useNavigate();
@@ -76,7 +77,7 @@ export default function LandingPageManager({ business, open, onClose }) {
 
   const handleImportLegacy = async () => {
     try {
-      await base44.entities.LandingPage.create({
+      const record = await base44.entities.LandingPage.create({
         business_id: business.id,
         owner_email: business.owner_email || '',
         name: 'דף קיים (מיובא)',
@@ -84,6 +85,7 @@ export default function LandingPageManager({ business, open, onClose }) {
         is_active: business.is_landing_page_active || false,
         template_source: null,
       });
+      await base44.entities.LandingPage.update(record.id, { slug: createLandingPageSlug('דף קיים (מיובא)', record.id) });
       invalidate();
       toast.success('הדף הקיים יובא בהצלחה');
     } catch (err) {
@@ -217,7 +219,7 @@ export default function LandingPageManager({ business, open, onClose }) {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => {
-                                  const url = window.location.origin + '/פרטי/' + page.id;
+                                  const url = createLandingPageFullUrl(business, page.name, page.id);
                                   navigator.clipboard.writeText(url);
                                   toast.success('הקישור הייחודי הועתק ללוח');
                                 }}

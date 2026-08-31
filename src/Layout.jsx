@@ -65,6 +65,8 @@ export default function Layout({ children }) {
     path.startsWith('/b/') || // BusinessClean
     path.startsWith('/c/') || // CategoryCity
     path.startsWith('/category/') || // CategoryBrowse
+    path.startsWith('/lp/') || // StandaloneLandingPage (SEO-managed)
+    path.startsWith('/פרטי/') || // Legacy landing redirect (noindex)
     path.startsWith('/JoinUs') || // JoinUs
     segments.length === 3 && !path.startsWith('/api') && !path.startsWith('/AllReviews') && !path.startsWith('/SiteIndex'); // BusinessSeoPage
     if (!isSeoManagedPage) {

@@ -7,6 +7,7 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { ArrowRight, Undo2, Redo2, Eye, Pencil, Save, Plus, Loader2, Power, X, Play, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createBlock, BLOCK_TYPES } from '@/lib/landingBlocks';
+import { createLandingPageSlug } from '@/lib/landingPageSlug';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import BlockEditorWrapper from '@/components/landing/BlockEditorWrapper';
 import BlockSettingsPanel from '@/components/landing/BlockSettingsPanel';
@@ -112,6 +113,7 @@ export default function LandingPageEditor() {
       await base44.entities.LandingPage.update(landingPageId, {
         config: JSON.stringify(config),
         name: pageName,
+        slug: createLandingPageSlug(pageName, landingPageId),
       });
       queryClient.invalidateQueries({ queryKey: ['landing-pages', businessId] });
       queryClient.invalidateQueries({ queryKey: ['active-landing-page', businessId] });

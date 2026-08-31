@@ -1,16 +1,21 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { extractLandingPageIdFromSlug, createLandingPageSlug } from '@/lib/landingPageSlug';
+import { createBusinessSlug } from '@/components/business/businessSlug';
+import { extractSeoFromConfig, injectLandingPageSeo } from '@/lib/landingPageSeo';
 
 export default function StandaloneLandingPage() {
-    const { landingPageId } = useParams();
+    const { businessSlug: _businessSlug, pageSlug } = useParams();
+    const landingPageId = extractLandingPageIdFromSlug(pageSlug);
 
     const { data, isLoading } = useQuery({
         queryKey: ['standalone-landing', landingPageId],
         queryFn: async () => {
+            if (!landingPageId) return null;
             const pages = await base44.entities.LandingPage.filter({ id: landingPageId });
             const landingPage = pages[0];
             if (!landingPage) return null;
@@ -29,7 +34,20 @@ export default function StandaloneLandingPage() {
         try { config = JSON.parse(landingPage.config); } catch { config = null; }
     }
 
-    if (isLoading) {
+    useEffect(() => {
+        if (!landingPage?.config || !business || !landingPage) return;
+        let parsed;
+        try { parsed = JSON.parse(landingPage.config); } catch { return; }
+        if (!parsed) return;
+        const seo = extractSeoFromConfig(parsed, business);
+        const bSlug = createBusinessSlug(business.id, business.name);
+        const pSlug = createLandingPageSlug(landingPage.name, landingPage.id);
+        const url = `${window.location.origin}/lp/${encodeURIComponent(bSlug)}/${encodeURIComponent(pSlug)}`;
+        const cleanup = injectLandingPageSeo({ ...seo, url });
+        return cleanup;
+    }, [landingPage, business]);
+
+    if (isLoading || !landingPageId) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
                 <LoadingSpinner size="lg" />

@@ -27,6 +27,7 @@ import LandingPageEditor from './pages/LandingPageEditor';
 import JoinUsPage from './pages/JoinUs';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import StandaloneLandingPage from './pages/StandaloneLandingPage';
+import LandingPageLegacyRedirect from './components/landing/LandingPageLegacyRedirect';
 import EmailDesigner from './pages/EmailDesigner';
 import EmailDesignerHome from './pages/EmailDesignerHome';
 import EmailTemplates from './pages/EmailTemplates';
@@ -100,7 +101,8 @@ const AuthenticatedApp = () => {
       <Route path="/notification-preferences" element={<LayoutWrapper currentPageName="NotificationPreferencesPage"><NotificationPreferencesPage /></LayoutWrapper>} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
       <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
-      <Route path="/פרטי/:landingPageId" element={<StandaloneLandingPage />} />
+      <Route path="/פרטי/:landingPageId" element={<LandingPageLegacyRedirect />} />
+      <Route path="/lp/:businessSlug/:pageSlug" element={<StandaloneLandingPage />} />
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />

@@ -66,6 +66,21 @@ function makeSlug(category, city) {
     return `${category}-${city}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
 }
 
+function makeBusinessSlug(id, name) {
+    if (!id) return '';
+    const shortId = id.slice(0, 8);
+    if (!name) return shortId;
+    const cleanName = name.trim().replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+    return `${cleanName}-${shortId}`;
+}
+
+function makeLandingPageSlug(pageName, landingPageId) {
+    if (!landingPageId) return '';
+    const baseName = (pageName || 'דף נחיתה').trim() || 'דף נחיתה';
+    const cleanName = baseName.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
+    return `${cleanName}-${landingPageId}`;
+}
+
 function buildAllLocations(extraCities = [], extraNeighborhoods = []) {
     const allCities = [...new Set([...MAIN_CITIES, ...extraCities])];
     const locs = [];
@@ -80,7 +95,7 @@ function buildAllLocations(extraCities = [], extraNeighborhoods = []) {
     return locs;
 }
 
-Deno.serve(async (req) => {
+export default async function(req) {
     if (req.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
     }
@@ -152,6 +167,22 @@ Deno.serve(async (req) => {
                     xml += `
   <sitemap>
     <loc>${funcBase}?type=business_seo&amp;page=${i}</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>`;
+                }
+            }
+
+            // דפי נחיתה (LandingPage) — כל דפי הנחיתה שנוצרו
+            const landingSample = await base44.asServiceRole.entities.LandingPage.list('-created_date', 1).catch(() => []);
+            if (Array.isArray(landingSample) && landingSample.length > 0) {
+                const LANDING_PAGE_SIZE = 500;
+                const allLanding = await base44.asServiceRole.entities.LandingPage.list('-created_date', 9999);
+                const totalLanding = Array.isArray(allLanding) ? allLanding.length : 0;
+                const landingPageCount = Math.ceil(totalLanding / LANDING_PAGE_SIZE);
+                for (let i = 0; i < landingPageCount; i++) {
+                    xml += `
+  <sitemap>
+    <loc>${funcBase}?type=landing_pages&amp;page=${i}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`;
                 }
@@ -296,12 +327,37 @@ Deno.serve(async (req) => {
             return new Response(xml, { headers: xmlHeaders() });
         }
 
+        // ── LANDING PAGES ──────────────────────────────────────────────
+        if (type === 'landing_pages') {
+            const LANDING_PAGE_SIZE = 500;
+            const [allLanding, allBusinesses] = await Promise.all([
+                base44.asServiceRole.entities.LandingPage.list('-updated_date', 9999),
+                base44.asServiceRole.entities.Business.list('-updated_date', 5000)
+            ]);
+            const landingList = Array.isArray(allLanding) ? allLanding : [];
+            const bizMap = new Map();
+            (Array.isArray(allBusinesses) ? allBusinesses : []).forEach(b => bizMap.set(b.id, b));
+            const start = page * LANDING_PAGE_SIZE;
+            const chunk = landingList.slice(start, start + LANDING_PAGE_SIZE);
+            let xml = urlsetOpen();
+            chunk.forEach(lp => {
+                const biz = bizMap.get(lp.business_id);
+                const bizSlug = makeBusinessSlug(biz?.id || lp.business_id, biz?.name);
+                const lpSlug = makeLandingPageSlug(lp.name, lp.id);
+                const loc = `${baseUrl}/lp/${encodeURIComponent(bizSlug)}/${encodeURIComponent(lpSlug)}`;
+                const lastMod = lp.updated_date ? new Date(lp.updated_date).toISOString() : (lp.created_date ? new Date(lp.created_date).toISOString() : new Date().toISOString());
+                xml += urlEntry(loc, lastMod, 'weekly', 0.7);
+            });
+            xml += `\n</urlset>`;
+            return new Response(xml, { headers: xmlHeaders() });
+        }
+
         return Response.json({ error: 'Unknown type' }, { status: 400 });
 
     } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
     }
-});
+}
 
 function urlsetOpen() {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;

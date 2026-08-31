@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 
 export default function SendMethodDialog({ open, onOpenChange, business, linkTarget, onChooseEmail }) {
     const [whatsappStep, setWhatsappStep] = useState(false);
@@ -10,7 +11,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, linkTar
 
     // אם נבחר דף נחיתה — הקישור יפנה אליו. אחרת — קישור המעקב הרגיל לדף העסק.
     const businessUrl = linkTarget?.type === 'landing'
-        ? `${window.location.origin}/פרטי/${linkTarget.id}`
+        ? createLandingPageFullUrl(business, linkTarget.name, linkTarget.id)
         : (business ? `${window.location.origin}/wa/${business.id.slice(0, 8)}` : '');
 
     const buildWhatsAppMessage = (type) => {

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { createLandingPageUrl } from '@/lib/landingPageSlug';
 import { ExternalLink, Pencil, LayoutTemplate, Search, CheckCircle2, Circle, RefreshCw } from 'lucide-react';
 
 export default function AdminLandingPages() {
@@ -233,7 +234,7 @@ export default function AdminLandingPages() {
                                         <td className="py-3 pr-2">
                                             <div className="flex items-center justify-center gap-1.5">
                                                 <a
-                                                    href={`/פרטי/${page.id}`}
+                                                    href={createLandingPageUrl(business, page.name, page.id)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-teal-600 transition-colors"

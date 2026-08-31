@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 import EmailPreview from '@/components/EmailPreview';
 import EmailExplainDialog from '@/components/EmailExplainDialog';
 import GmailRecipientPicker from '@/components/email-designer/GmailRecipientPicker';
@@ -122,7 +123,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     ).
     then(([[page], recommendations]) => {
       if (cancelled || !page?.config) return;
-      const url = linkUrlOverride || `${window.location.origin}/פרטי/${landingPageIdForEmail}`;
+      const url = linkUrlOverride || createLandingPageFullUrl(business, page.name, page.id);
       setLandingEmailHtml(renderLandingPageEmailHtml(page.config, url, { business, recommendations }));
     }).
     catch((err) => console.error('Failed to load landing page for email:', err));

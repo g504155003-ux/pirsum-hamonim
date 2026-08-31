@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { Loader2, X, FileText, Layout, UtensilsCrossed, ShoppingBag, Wrench, GraduationCap, Scissors, Briefcase } from 'lucide-react';
 import { TEMPLATE_CATEGORIES, generateTemplateConfig } from '@/lib/landingTemplates';
+import { createLandingPageSlug } from '@/lib/landingPageSlug';
 
 const ICON_MAP = { FileText, Layout, UtensilsCrossed, ShoppingBag, Wrench, GraduationCap, Scissors, Briefcase };
 
@@ -14,14 +15,16 @@ export default function TemplatePickerModal({ business, onCreated, onClose }) {
     try {
       const config = generateTemplateConfig(templateId, business, null);
       const templateMeta = TEMPLATE_CATEGORIES.find(t => t.id === templateId);
+      const pageName = templateId === 'blank' ? 'דף חדש' : templateMeta?.label || 'דף נחיתה';
       const record = await base44.entities.LandingPage.create({
         business_id: business.id,
         owner_email: business.owner_email || '',
-        name: templateId === 'blank' ? 'דף חדש' : templateMeta?.label || 'דף נחיתה',
+        name: pageName,
         config: JSON.stringify(config),
         is_active: false,
         template_source: templateId,
       });
+      await base44.entities.LandingPage.update(record.id, { slug: createLandingPageSlug(pageName, record.id) });
       onCreated(record.id);
     } catch (err) {
       toast.error('שגיאה ביצירת דף הנחיתה: ' + (err.message || ''));
