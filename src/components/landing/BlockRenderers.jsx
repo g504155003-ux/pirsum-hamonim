@@ -9,6 +9,8 @@ import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, C
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { getAdminNotificationEmails } from '@/lib/adminRecipients';
 
 const getPresetClasses = (style) => {
   if (!style.stylePreset || style.stylePreset === 'default') return '';
@@ -403,19 +405,55 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
     if (isEditing) return;
     setStatus('submitting');
     try {
+      const fullMessage = formData.message + (formData.phone ? `\n\nטלפון: ${formData.phone}` : '');
       await base44.entities.ContactMessage.create({
         business_id: business?.id || '',
         business_name: business?.name || '',
         business_owner_email: business?.owner_email || '',
         sender_name: formData.name,
         sender_email: formData.email,
-        message: formData.message + (formData.phone ? `\n\nטלפון: ${formData.phone}` : ''),
+        message: fullMessage,
         sent_date: new Date().toISOString(),
         status: 'pending',
       });
+
+      // שליחת התראה למנהל (בדומה לטופס בדף העסק הרגיל)
+      try {
+        const adminEmails = await getAdminNotificationEmails();
+        const adminHtml = `
+          <div dir="rtl" style="font-family: Arial, sans-serif;">
+            <h2>התקבלה הודעה חדשה מתוך דף נחיתה</h2>
+            <p><strong>מאת:</strong> ${formData.name} (${formData.email})</p>
+            <p><strong>אל עסק:</strong> ${business?.name || ''}</p>
+            <p><strong>תוכן ההודעה:</strong></p>
+            <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${fullMessage}</p>
+            <p>
+              <a href="${window.location.origin}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                לחץ כאן לניהול הודעות
+              </a>
+            </p>
+          </div>
+        `;
+        for (const adminEmail of adminEmails) {
+          try {
+            await sendEmailViaResend({
+              to: adminEmail,
+              subject: `הודעה חדשה לעסק "${business?.name || ''}" ממתינה לאישור`,
+              html: adminHtml,
+              from_name: 'מערכת התראות'
+            });
+          } catch (err) {
+            console.error(`Failed to send admin notification to ${adminEmail}`, err);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load admin notification recipients', err);
+      }
+
       setStatus('success');
       setFormData({ name: '', phone: '', email: '', message: '' });
-    } catch {
+    } catch (err) {
+      console.error('Failed to save contact message from landing page', err);
       setStatus('error');
     }
   };
