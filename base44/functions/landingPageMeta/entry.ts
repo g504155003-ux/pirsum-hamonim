@@ -11,8 +11,16 @@ function esc(s) {
 export default async function (req: Request): Promise<Response> {
   try {
     const url = new URL(req.url);
-    const bSlug = url.searchParams.get('b');
-    const pSlug = url.searchParams.get('p');
+    let body = {};
+    try {
+      if (req.method === 'POST' && req.headers.get('content-type')?.includes('application/json')) {
+        body = await req.json();
+      }
+    } catch {
+      body = {};
+    }
+    const bSlug = url.searchParams.get('b') || body.b;
+    const pSlug = url.searchParams.get('p') || body.p;
     if (!bSlug || !pSlug) {
       return new Response('Missing b/p params', { status: 400 });
     }
