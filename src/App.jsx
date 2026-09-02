@@ -34,6 +34,7 @@ import EmailTemplates from './pages/EmailTemplates';
 import EmailDrafts from './pages/EmailDrafts';
 import EmailSent from './pages/EmailSent';
 import EmailContacts from './pages/EmailContacts';
+import DesignerAuthGate from './components/email-designer/DesignerAuthGate';
 import UserGuide from './pages/UserGuide';
 import CategoryBrowse from './pages/CategoryBrowse';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -109,10 +110,10 @@ const AuthenticatedApp = () => {
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
-      <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><EmailTemplates /></LayoutWrapper>} />
-      <Route path="/EmailDrafts" element={<LayoutWrapper currentPageName="EmailDrafts"><EmailDrafts /></LayoutWrapper>} />
-      <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><EmailSent /></LayoutWrapper>} />
-      <Route path="/EmailContacts" element={<LayoutWrapper currentPageName="EmailContacts"><EmailContacts /></LayoutWrapper>} />
+      <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><DesignerAuthGate><EmailTemplates /></DesignerAuthGate></LayoutWrapper>} />
+      <Route path="/EmailDrafts" element={<LayoutWrapper currentPageName="EmailDrafts"><DesignerAuthGate><EmailDrafts /></DesignerAuthGate></LayoutWrapper>} />
+      <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><DesignerAuthGate><EmailSent /></DesignerAuthGate></LayoutWrapper>} />
+      <Route path="/EmailContacts" element={<LayoutWrapper currentPageName="EmailContacts"><DesignerAuthGate><EmailContacts /></DesignerAuthGate></LayoutWrapper>} />
       <Route path="/UserGuide" element={<LayoutWrapper currentPageName="UserGuide"><UserGuide /></LayoutWrapper>} />
 <Route path="/LandingPageEditor/:businessId/:landingPageId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
