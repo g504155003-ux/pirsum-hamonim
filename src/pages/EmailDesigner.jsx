@@ -8,6 +8,7 @@ import { Loader2, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
+import GmailAccountBadge from '@/components/email-designer/GmailAccountBadge';
 import EmailDesignerBackButton from '@/components/email-designer/EmailDesignerBackButton';
 import EmailBlockEditor from '@/components/email-editor/EmailBlockEditor';
 import LegacyEmailViewer from '@/components/email-editor/LegacyEmailViewer';
@@ -321,9 +322,7 @@ export default function EmailDesigner() {
             className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold"
             dir="rtl"
           />
-          <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 px-2.5 py-1 rounded-full">
-            <Mail className="w-3.5 h-3.5" /> <span dir="ltr" className="font-medium">{gmailEmail}</span>
-          </div>
+          <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />
         </div>
         <div className="flex-1 min-h-0 bg-slate-50">
           <LegacyEmailViewer html={legacyHtml} onConvert={handleConvertLegacy} onConvertAuto={handleConvertLegacyAuto} />
