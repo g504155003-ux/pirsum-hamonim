@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
 import { getMyGmailConnector } from '@/functions/getMyGmailConnector';
 import { Button } from '@/components/ui/button';
-import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle } from 'lucide-react';
+import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle, RefreshCw } from 'lucide-react';
 
 import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
 
@@ -79,13 +79,27 @@ export default function GmailConnectButton({ showInfoText = true, onConnected })
                     <p className="text-xs text-green-600 mt-0.5" style={{ direction: 'ltr', textAlign: 'right' }}>{connectedEmail}</p>
                     {showInfoText && <p className="text-xs text-green-500 mt-0.5">מיילים פרסומיים ובקשות המלצה יישלחו מכתובת זו</p>}
                 </div>
-                <button
-                    onClick={handleDisconnect}
-                    className="text-slate-300 hover:text-red-500 transition-colors p-1 rounded"
-                    title="נתק Gmail"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+                <div className="flex flex-col gap-1.5 flex-shrink-0">
+                    <Button
+                        onClick={handleConnect}
+                        disabled={connecting}
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-xs border-green-300 text-green-700 hover:bg-green-100 gap-1.5"
+                    >
+                        {connecting ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+                        החלף חשבון
+                    </Button>
+                    <Button
+                        onClick={handleDisconnect}
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2.5 text-xs text-red-500 hover:bg-red-50 hover:text-red-600 gap-1.5"
+                    >
+                        <X className="w-3 h-3" />
+                        נתק חשבון
+                    </Button>
+                </div>
             </div>
         );
     }

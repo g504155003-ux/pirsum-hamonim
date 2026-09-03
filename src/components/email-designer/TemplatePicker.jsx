@@ -1,8 +1,9 @@
 import React from 'react';
 import { FileText, Mail, Sparkles } from 'lucide-react';
 import { EMAIL_TEMPLATES } from './emailTemplates';
+import GmailAccountBadge from './GmailAccountBadge';
 
-export default function TemplatePicker({ gmailEmail, onPick, onBlank }) {
+export default function TemplatePicker({ gmailEmail, onPick, onBlank, onGmailChanged }) {
   return (
     <div className="max-w-5xl mx-auto p-6" dir="rtl">
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
@@ -11,9 +12,7 @@ export default function TemplatePicker({ gmailEmail, onPick, onBlank }) {
           <p className="text-sm text-slate-500 mt-1">בחר תבנית מוכנה או התחל ממייל ריק — העריכה תתבצע בעורך הבלוקים החדש.</p>
         </div>
         {gmailEmail && (
-          <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-3 py-1.5 rounded-full">
-            <Mail className="w-4 h-4" /> <span dir="ltr">{gmailEmail}</span>
-          </div>
+          <GmailAccountBadge gmailEmail={gmailEmail} onChanged={onGmailChanged} />
         )}
       </div>
 

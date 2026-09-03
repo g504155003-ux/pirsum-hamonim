@@ -295,7 +295,7 @@ export default function EmailDesigner() {
   }
 
   if (stage === 'pick-template') {
-    return <TemplatePicker gmailEmail={gmailEmail} onPick={handlePick} onBlank={startBlank} />;
+    return <TemplatePicker gmailEmail={gmailEmail} onPick={handlePick} onBlank={startBlank} onGmailChanged={loadGmail} />;
   }
 
   // legacy
