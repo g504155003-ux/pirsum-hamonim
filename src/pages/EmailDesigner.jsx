@@ -368,9 +368,7 @@ export default function EmailDesigner() {
           className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold"
           dir="rtl"
         />
-        <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 px-2.5 py-1 rounded-full">
-          <Mail className="w-3.5 h-3.5" /> <span dir="ltr" className="font-medium">{gmailEmail}</span>
-        </div>
+        <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />
       </div>
       <div className="flex-1 min-h-0 bg-slate-50">
         <EmailBlockEditor ref={editorRef} initialBlocks={initialBlocks} onAutoSave={handleAutoSave} />
