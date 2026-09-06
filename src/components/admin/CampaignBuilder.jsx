@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import CampaignFormatToolbar from './CampaignFormatToolbar';
-import { campaignBodyToHtml } from '@/lib/campaignBodyHtml';
+import { campaignBodyToHtml, campaignHtmlToText } from '@/lib/campaignBodyHtml';
 import { Loader2, Sparkles, Eye, Send, Mail, RefreshCw, Users, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -166,7 +166,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
 שמור על שדות דינמיים בפורמט [[שם_שדה]] בדיוק כפי שהם מופיעים במקור.
 טקסט מקורי: ${body}`,
       });
-      setBody(typeof result === 'string' ? result : body);
+      setBody(typeof result === 'string' ? campaignHtmlToText(result) : body);
     } catch (e) { console.error(e); }
     finally { setAiLoading(false); }
   };
