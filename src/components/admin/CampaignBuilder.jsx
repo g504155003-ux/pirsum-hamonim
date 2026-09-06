@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import CampaignFormatToolbar from './CampaignFormatToolbar';
+import { campaignBodyToHtml } from '@/lib/campaignBodyHtml';
 import { Loader2, Sparkles, Eye, Send, Mail, RefreshCw, Users, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,6 +90,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const bodyTextareaRef = useRef(null);
   const [conditions, setConditions] = useState([{ field: 'is_active', operator: 'equals', value: 'true' }]);
   const [targetType, setTargetType] = useState('conditions');
   const [manualBusinessIds, setManualBusinessIds] = useState([]);
@@ -179,7 +182,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       } else {
         firstBusiness = all.find(b => b.owner_email && conditions.every(cond => matchCondition(b, cond)));
       }
-      const filledBody = replaceFields(body, firstBusiness);
+      const filledBody = replaceFields(campaignBodyToHtml(body), firstBusiness);
 
       let recipients = [];
       if (testEmailTarget === 'self') {
@@ -202,7 +205,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const buildCampaignData = () => ({
     campaign_name: name,
     subject,
-    body_html: body,
+    body_html: campaignBodyToHtml(body),
     conditions: JSON.stringify(conditions),
     target_type: targetType,
     manual_business_ids: manualBusinessIds,
@@ -311,7 +314,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
             </Button>
           </div>
         </div>
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={8} placeholder="כתוב את תוכן המייל כאן... ניתן להשתמש ב-HTML" />
+        <CampaignFormatToolbar textareaRef={bodyTextareaRef} value={body} onChange={setBody} />
+        <Textarea ref={bodyTextareaRef} value={body} onChange={(e) => setBody(e.target.value)} rows={8} placeholder="כתוב את תוכן המייל כאן... שורה חדשה = שורה חדשה במייל. ניתן גם להשתמש ב-HTML" className="rounded-t-none" />
         <div className="mt-1 flex flex-wrap gap-1.5">
           <span className="text-xs text-slate-400">שדות דינמיים:</span>
           {DYNAMIC_FIELDS.map(f => (
@@ -439,7 +443,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
         </Button>
       </div>
 
-      <CampaignPreview open={showPreview} onClose={() => setShowPreview(false)} subject={subject} bodyHtml={body} />
+      <CampaignPreview open={showPreview} onClose={() => setShowPreview(false)} subject={subject} bodyHtml={campaignBodyToHtml(body)} />
     </div>
   );
 }
