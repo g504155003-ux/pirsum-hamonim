@@ -101,6 +101,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
   const [replyTo, setReplyTo] = useState('info@pirsum-hamonim.com');
   const [linkPage, setLinkPage] = useState('/Dashboard');
   const [linkText, setLinkText] = useState('');
+  const [externalUrl, setExternalUrl] = useState('');
 
   const [allBusinesses, setAllBusinesses] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
@@ -269,7 +270,14 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
 
   const insertLink = () => {
     if (!linkText.trim()) return;
-    const url = `https://pirsum-hamonim.com${linkPage}`;
+    let url;
+    if (linkPage === 'external') {
+      url = externalUrl.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    } else {
+      url = `https://pirsum-hamonim.com${linkPage}`;
+    }
     const linkHtml = `<div style="text-align:center;margin:24px 0;"><a href="${url}" style="display:inline-block;background:#14b8a6;color:white;padding:12px 32px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px;">${linkText}</a></div>`;
     setBody(prev => `${prev}\n${linkHtml}`);
     setLinkText('');
@@ -327,13 +335,17 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       </div>
 
       <div className="border border-slate-100 rounded-lg p-3 bg-slate-50">
-        <Label className="block mb-2 text-sm font-semibold">הוספת קישור לדף באתר</Label>
+        <Label className="block mb-2 text-sm font-semibold">הוספת קישור לדף באתר או כתובת חיצונית</Label>
         <div className="flex items-center gap-2 flex-wrap">
           <select value={linkPage} onChange={(e) => setLinkPage(e.target.value)} className="border rounded px-2 py-1.5 text-sm bg-white">
             {PAGES.map(p => <option key={p.path} value={p.path}>{p.label}</option>)}
+            <option value="external">קישור חיצוני (כתובת מחוץ לאתר)</option>
           </select>
+          {linkPage === 'external' && (
+            <Input value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} placeholder="https://example.com" dir="ltr" className="h-8 w-56 text-sm" />
+          )}
           <Input value={linkText} onChange={(e) => setLinkText(e.target.value)} placeholder="כיתוב הקישור (לדוגמה: לחץ כאן)" className="h-8 w-48 text-sm" />
-          <Button size="sm" variant="outline" onClick={insertLink} disabled={!linkText.trim()} className="text-xs">
+          <Button size="sm" variant="outline" onClick={insertLink} disabled={!linkText.trim() || (linkPage === 'external' && !externalUrl.trim())} className="text-xs">
             <Plus className="w-3 h-3 ml-1" /> הוסף קישור
           </Button>
         </div>
