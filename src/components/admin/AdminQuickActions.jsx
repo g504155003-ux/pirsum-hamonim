@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Printer, FileDown, Mail, Search, RefreshCw, BarChart2, ScrollText, Users } from 'lucide-react';
+import { Plus, Printer, FileDown, Mail, Search, RefreshCw, BarChart2, ScrollText, Users, Bell } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function AdminQuickActions({ onAddBusiness, onShowPrintForm, onExportToHTML }) {
@@ -54,6 +54,10 @@ export default function AdminQuickActions({ onAddBusiness, onShowPrintForm, onEx
                     <Button onClick={() => window.location.href = '/CommunicationLog'} className="h-auto py-4 bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
                         <div className="bg-white/10 p-2 rounded-lg ml-3"><ScrollText className="w-5 h-5" /></div>
                         <div className="text-right"><div className="font-bold">יומן תקשורת מלא</div><div className="text-xs text-slate-300 opacity-80">כל המיילים וההודעות שנשלחו מהמערכת</div></div>
+                    </Button>
+                    <Button onClick={() => window.location.href = '/AdminNotificationMatrix'} className="h-auto py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
+                        <div className="bg-white/10 p-2 rounded-lg ml-3"><Bell className="w-5 h-5" /></div>
+                        <div className="text-right"><div className="font-bold">מצב התראות מערכת</div><div className="text-xs text-amber-100 opacity-80">מטריצת מתגים לכל העסקים — מי כיבה ומי השאיר דלוק</div></div>
                     </Button>
                 </div>
             </CardContent>
