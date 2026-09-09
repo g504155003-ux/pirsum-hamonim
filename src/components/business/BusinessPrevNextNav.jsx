@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { businessMatchesCategoryCity } from '@/lib/businessLocationUtils';
+import { getExpandedLocations } from '@/lib/businessLocationUtils';
 import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
@@ -17,15 +17,23 @@ export default function BusinessPrevNextNav({ business }) {
         let alive = true;
         if (!business?.id) return undefined;
 
-        const category = business.sub_category || business.main_category || (business.categories || [])[0];
+        const cats = [...new Set([business.sub_category, business.main_category, ...(business.categories || [])].filter(Boolean))];
         const city = (business.addresses || [])[0]?.city || (business.locations || [])[0] || 'ארצי';
-        if (!category || !city) { setNeighbors({}); return undefined; }
+        if (cats.length === 0 || !city) { setNeighbors({}); return undefined; }
 
-        base44.entities.Business.filter({ is_active: true })
+        base44.entities.Business.list('-created_date', 2000)
             .then((list) => {
                 if (!alive) return;
                 const group = sortBusinessesImagesFirst(
-                    (list || []).filter((b) => businessMatchesCategoryCity(b, category, city))
+                    (list || []).filter((b) => {
+                        // העסק הנוכחי תמיד נכלל בקבוצה (גם אם טרם אושר / חסרים שדות)
+                        if (b.id === business.id) return true;
+                        if (!b.is_active) return false;
+                        const bCats = [...new Set([b.sub_category, b.main_category, ...(b.categories || [])].filter(Boolean))];
+                        if (!bCats.some((c) => cats.includes(c))) return false;
+                        if (city === 'ארצי') return true;
+                        return getExpandedLocations(b).has(city);
+                    })
                 );
                 const idx = group.findIndex((b) => b.id === business.id);
                 if (idx === -1 || group.length < 2) { setNeighbors({}); return; }
