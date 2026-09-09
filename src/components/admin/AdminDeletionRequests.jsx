@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { resolveBusinessDeletion } from '@/functions/resolveBusinessDeletion';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { Check, X, Trash2, Clock, Mail } from 'lucide-react';
+import { Check, X, Trash2, Clock, Mail, HelpCircle, Send } from 'lucide-react';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { toast } from 'sonner';
 
 export default function AdminDeletionRequests() {
@@ -13,6 +14,8 @@ export default function AdminDeletionRequests() {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [processingId, setProcessingId] = useState(null);
+  const [inquiryConfirmId, setInquiryConfirmId] = useState(null);
+  const [sendingInquiryId, setSendingInquiryId] = useState(null);
 
   const { data: requests = [], isLoading } = useQuery({
     queryKey: ['businessDeletionRequests'],
@@ -66,6 +69,44 @@ export default function AdminDeletionRequests() {
     }
   };
 
+  const handleSendInquiry = async (req) => {
+    setSendingInquiryId(req.id);
+    try {
+      const subject = `לפני שנמחיק את "${req.business_name}" — נשמח להבין למה`;
+      const html = `
+        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right;">
+          <h2>שלום,</h2>
+          <p>ראינו שהוגשה בקשה למחיקת העסק <strong>${req.business_name}</strong> מהאתר שלנו.</p>
+          <p>לפני שנמחיק, נשמח מאוד להבין את הסיבה. האם היה משהו שלא סיפק אותך? משהו בשירות, בתנאים או באופן הפרסום שהפריע לך?</p>
+          <p>כל מילה ממך תעזור לנו לשפר ולהתאים את עצמנו טוב יותר.</p>
+          <p><strong>אם ברצונך להגיב — פשוט לחץ על כפתור ה"תשובה" במייל זה וספר לנו בכמה מילים, אנחנו קוראים כל תשובה.</strong></p>
+        </div>
+      `;
+      const res = await sendEmailViaResend({
+        to: req.owner_email,
+        subject,
+        html,
+        from_name: 'פרסום המונים',
+        reply_to: 'info@pirsum-hamonim.com',
+        business_id: req.business_id,
+        business_name: req.business_name,
+        email_type: 'inquiry',
+      });
+      if (res?.data?.success === false) {
+        toast.error(res?.data?.error || 'שליחת הבירור נכשלה');
+        return;
+      }
+      await base44.entities.BusinessDeletionRequest.update(req.id, { inquiry_sent_at: new Date().toISOString() });
+      toast.success(`בירור נשלח ל-${req.owner_email}`);
+      setInquiryConfirmId(null);
+      queryClient.invalidateQueries(['businessDeletionRequests']);
+    } catch (e) {
+      toast.error(e?.response?.data?.error || 'שליחת הבירור נכשלה');
+    } finally {
+      setSendingInquiryId(null);
+    }
+  };
+
   if (isLoading) {
     return <div className="flex justify-center py-12"><LoadingSpinner /></div>;
   }
@@ -107,6 +148,7 @@ export default function AdminDeletionRequests() {
                       {req.owner_email}
                     </div>
                     <div className="text-xs text-slate-500">הוגשה: {formatDate(req.requested_at)}</div>
+                    {req.inquiry_sent_at && <div className="text-xs text-teal-600">בירור נשלח: {formatDate(req.inquiry_sent_at)}</div>}
                   </div>
                   <div className="flex flex-col gap-2 min-w-[200px]">
                     <Button
@@ -125,6 +167,15 @@ export default function AdminDeletionRequests() {
                       <X className="w-4 h-4" />
                       דחייה
                     </Button>
+                    <Button
+                      onClick={() => req.inquiry_sent_at ? setInquiryConfirmId(inquiryConfirmId === req.id ? null : req.id) : handleSendInquiry(req)}
+                      variant="outline"
+                      className="border-slate-300"
+                      disabled={sendingInquiryId === req.id}
+                    >
+                      <HelpCircle className="w-4 h-4" />
+                      {req.inquiry_sent_at ? 'שלח בירור שוב' : 'שלח בירור לבעל העסק'}
+                    </Button>
                   </div>
                 </div>
                 {rejectingId === req.id && (
@@ -139,6 +190,20 @@ export default function AdminDeletionRequests() {
                       <Button variant="ghost" onClick={() => { setRejectingId(null); setRejectReason(''); }}>ביטול</Button>
                       <Button onClick={() => handleReject(req)} disabled={processingId === req.id} variant="outline" className="border-slate-400">
                         אשר דחייה
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {inquiryConfirmId === req.id && (
+                  <div className="mt-4 pt-4 border-t border-amber-200 space-y-2">
+                    <p className="text-sm text-slate-700">
+                      בירור כבר נשלח לבעל העסק בתאריך {formatDate(req.inquiry_sent_at)}. האם אתה בטוח שברצונך לשלוח שוב?
+                    </p>
+                    <div className="flex gap-2 justify-end">
+                      <Button variant="ghost" onClick={() => setInquiryConfirmId(null)}>ביטול</Button>
+                      <Button onClick={() => handleSendInquiry(req)} disabled={sendingInquiryId === req.id} variant="outline" className="border-slate-400">
+                        <Send className="w-4 h-4" />
+                        כן, שלח שוב
                       </Button>
                     </div>
                   </div>
