@@ -29,6 +29,7 @@ import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
 import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
 import OpeningHoursDisplay from '@/components/business/OpeningHoursDisplay';
+import BusinessPrevNextNav from '@/components/business/BusinessPrevNextNav';
 import { buildOpeningHoursSchema, hasOpeningHours } from '@/lib/openingHoursUtils';
 
 const trackEvent = (businessId, eventType) => {
@@ -1078,6 +1079,11 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* Prev/Next business navigation */}
+            <div className="container mx-auto px-4 pb-8">
+                <BusinessPrevNextNav business={business} />
             </div>
 
             {/* Mobile Bottom Action Bar */}
