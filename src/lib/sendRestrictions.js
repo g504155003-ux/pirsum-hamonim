@@ -1,5 +1,7 @@
+import { isHebrewYearlyRestricted } from '@/lib/hebrewCalendar';
+
 // לוגיקת ימי איסור שליחה לצד הלקוח — זהה בלוגיקה שלה למודול השרת (base44/shared/sendRestrictions.ts).
-// סוגי איסור: weekday (יום קבוע בשבוע), once (תאריך חד-פעמי), yearly (חוזר מדי שנה לפי חודש-יום).
+// סוגי איסור: weekday (יום קבוע בשבוע), once (תאריך חד-פעמי), yearly (חוזר מדי שנה לפי חודש-יום לועזי), hebrew_yearly (חג חוזר לפי תאריך עברי).
 
 export const WEEKDAYS = [
     { value: 0, label: 'ראשון' },
@@ -17,9 +19,15 @@ export function getIsraelNow() {
 
 function getParts(d) {
     const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return { todayStr: `${y}-${m}-${day}`, monthDay: `${m}-${day}`, weekday: d.getDay() };
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const m = String(month).padStart(2, '0');
+    return {
+        todayStr: `${y}-${m}-${String(day).padStart(2, '0')}`,
+        monthDay: `${m}-${String(day).padStart(2, '0')}`,
+        weekday: d.getDay(),
+        epochDays: Math.floor(Date.UTC(y, month - 1, day) / 86400000)
+    };
 }
 
 export function isDateRestricted(rules, date) {
@@ -30,6 +38,8 @@ export function isDateRestricted(rules, date) {
             if (Number(r.weekday) === parts.weekday) return true;
         } else if (type === 'yearly') {
             if (r.date && String(r.date).slice(5) === parts.monthDay) return true;
+        } else if (type === 'hebrew_yearly') {
+            if (isHebrewYearlyRestricted(r, parts.epochDays)) return true;
         } else {
             if (r.date === parts.todayStr) return true;
         }

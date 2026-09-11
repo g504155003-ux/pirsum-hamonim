@@ -20,6 +20,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { WEEKDAYS, isRestrictedToday, getNextAllowedDate, getIsraelNow } from '@/lib/sendRestrictions';
+import HebrewYearlyDatesCard from '@/components/admin/HebrewYearlyDatesCard';
 
 export default function AdminRestrictedDates() {
     const [rules, setRules] = useState([]);
@@ -139,6 +140,7 @@ export default function AdminRestrictedDates() {
     const yearlyRules = rules
         .filter(r => (r.restriction_type || (r.is_recurring ? 'yearly' : 'once')) === 'yearly')
         .sort((a, b) => String(a.date).slice(5).localeCompare(String(b.date).slice(5)));
+    const hebrewRules = rules.filter(r => r.restriction_type === 'hebrew_yearly');
 
     const todayRestricted = isRestrictedToday(rules);
     const today = getIsraelNow();
@@ -299,6 +301,9 @@ export default function AdminRestrictedDates() {
                     </Button>
                 </form>
 
+                {/* תאריכים עבריים חוזרים */}
+                <HebrewYearlyDatesCard rules={hebrewRules} isSaving={isSaving} onChanged={loadRules} />
+
                 {/* רשימות */}
                 <div className="space-y-5">
                     {yearlyRules.length > 0 && (
@@ -333,6 +338,7 @@ export default function AdminRestrictedDates() {
                     <p className="font-semibold mb-2">ℹ️ איך זה עובד?</p>
                     <p>כל המיילים האוטומטיים של המערכת בודקים את הלוח הזה לפני שליחה.</p>
                     <p className="mt-1">ביום איסור המייל לא נזנח — הוא נשמר ונשלח אוטומטית ביום המותר הבא.</p>
+                    <p className="mt-1">חגים עבריים חוזרים מומרים אוטומטית בכל שנה לתאריך הלועזי המדויק לפי הלוח העברי — בלי צורך לעדכן שוב.</p>
                     <p className="mt-1 text-xs">💡 מיילי אימות כתובת מייל נשלחים תמיד, בכל יום.</p>
                 </div>
             </CardContent>
