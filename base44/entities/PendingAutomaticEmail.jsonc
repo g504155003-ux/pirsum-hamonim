@@ -1,0 +1,116 @@
+{
+  "name": "PendingAutomaticEmail",
+  "type": "object",
+  "properties": {
+    "to_email": {
+      "type": "string",
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05e0\u05de\u05e2\u05df \u05e9\u05dc \u05d4\u05de\u05d9\u05d9\u05dc \u05d4\u05d3\u05d7\u05d5\u05d9"
+    },
+    "subject": {
+      "type": "string",
+      "description": "\u05e0\u05d5\u05e9\u05d0 \u05d4\u05de\u05d9\u05d9\u05dc \u05d4\u05d3\u05d7\u05d5\u05d9"
+    },
+    "html": {
+      "type": "string",
+      "description": "\u05ea\u05d5\u05db\u05df \u05d4-HTML \u05e9\u05dc \u05d4\u05de\u05d9\u05d9\u05dc \u05d4\u05d3\u05d7\u05d5\u05d9"
+    },
+    "from_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e9\u05dd \u05d4\u05e9\u05d5\u05dc\u05d7"
+    },
+    "reply_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea reply_to"
+    },
+    "business_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05e2\u05e1\u05e7 \u05de\u05e7\u05d5\u05e9\u05e8 (\u05d0\u05d5\u05e4\u05e6\u05d9\u05d5\u05e0\u05dc\u05d9)"
+    },
+    "business_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7 \u05de\u05e7\u05d5\u05e9\u05e8 (\u05d0\u05d5\u05e4\u05e6\u05d9\u05d5\u05e0\u05dc\u05d9)"
+    },
+    "email_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05de\u05d9\u05d9\u05dc (approval \u05d5\u05db\u05d5') \u2014 \u05dc\u05e8\u05d9\u05e9\u05d5\u05dd \u05d1\u05d9\u05d5\u05de\u05df \u05d4\u05ea\u05e7\u05e9\u05d5\u05e8\u05ea \u05d1\u05e2\u05ea \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d1\u05e4\u05d5\u05e2\u05dc"
+    },
+    "is_raw_html": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d4-HTML \u05e0\u05e9\u05dc\u05d7 \u05db\u05de\u05d5\u05ea \u05e9\u05d4\u05d5\u05d0 (\u05dc\u05dc\u05d0 \u05ea\u05d1\u05e0\u05d9\u05ea \u05d4\u05de\u05e2\u05e8\u05db\u05ea)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "sent",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "\u05de\u05e6\u05d1 \u05d4\u05de\u05d9\u05d9\u05dc \u05d4\u05d3\u05d7\u05d5\u05d9: pending \u05de\u05de\u05ea\u05d9\u05df \u05dc\u05d9\u05d5\u05dd \u05e9\u05dc\u05d9\u05d7\u05d4 \u05de\u05d5\u05ea\u05e8, sent \u05e0\u05e9\u05dc\u05d7, failed \u05e0\u05db\u05e9\u05dc"
+    },
+    "deferred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05d4\u05de\u05d9\u05d9\u05dc \u05e0\u05d3\u05d7\u05d4"
+    },
+    "sent_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05de\u05ea\u05d9 \u05e0\u05e9\u05dc\u05d7 \u05d1\u05e4\u05d5\u05e2\u05dc"
+    },
+    "error_message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05d4\u05d5\u05d3\u05e2\u05ea \u05e9\u05d2\u05d9\u05d0\u05d4 \u05d0\u05dd \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05e0\u05db\u05e9\u05dc\u05d4"
+    }
+  },
+  "required": [
+    "to_email",
+    "subject",
+    "html",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
