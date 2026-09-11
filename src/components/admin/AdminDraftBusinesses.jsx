@@ -70,7 +70,8 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                         subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,
                         html: approvalHtml,
                         from_name: 'צוות פרסום המונים',
-                        reply_to: 'info@pirsum-hamonim.com'
+                        reply_to: 'info@pirsum-hamonim.com',
+                        defer_if_restricted: true
                     });
 
                     await base44.entities.AdminEmail.create({

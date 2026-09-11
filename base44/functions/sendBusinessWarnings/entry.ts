@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { differenceInDays, addDays } from 'npm:date-fns@3.6.0';
+import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -7,14 +8,11 @@ Deno.serve(async (req) => {
         const now = new Date();
         const todayStr = now.toISOString().split('T')[0];
         
-        // בדוק אם היום הוא יום איסור שליחה
-        const restrictedDates = await base44.asServiceRole.entities.RestrictedDate.list();
-        const isRestricted = restrictedDates.some(rd => rd.date === todayStr);
-        
-        if (isRestricted) {
+        // בדיקה מרכזית של ימי איסור שליחה (ימי שבוע קבועים, תאריכים חד-פעמיים, חגים חוזרים)
+        if (await isSendRestrictedToday(base44)) {
             return Response.json({ 
                 success: true, 
-                message: 'לא נשלחו התראות - יום שישי/שבת/חג/ערב חג',
+                message: 'לא נשלחו התראות - יום איסור שליחה',
                 sentWarnings: 0
             });
         }

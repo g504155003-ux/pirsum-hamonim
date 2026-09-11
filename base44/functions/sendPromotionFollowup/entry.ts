@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -12,9 +13,9 @@ Deno.serve(async (req) => {
     const now = new Date(nowUtc.toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }));
     const dayOfWeek = now.getDay(); // 0=Sun, 5=Fri, 6=Sat
 
-    // אל תשלח ביום שישי או שבת — יידחה ליום ראשון (ה-cron רץ א'-ה' בלבד)
-    if (dayOfWeek === 5 || dayOfWeek === 6) {
-      return Response.json({ success: true, message: 'יום שישי/שבת — לא נשלח', sent: 0 });
+    // בדיקה מרכזית של ימי איסור שליחה — יידחה להרצה הבאה
+    if (await isSendRestrictedToday(base44)) {
+      return Response.json({ success: true, message: 'יום איסור שליחה — לא נשלח', sent: 0 });
     }
 
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

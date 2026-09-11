@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 
 const STYLES = {
   container: `max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
@@ -69,9 +70,8 @@ Deno.serve(async (req) => {
     const currentHour = now.getHours();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    // בדוק ימי איסור שליחה
-    const restrictedDates = await base44.asServiceRole.entities.RestrictedDate.list();
-    if (restrictedDates.some(rd => rd.date === todayStr)) {
+    // בדיקה מרכזית של ימי איסור שליחה (ימי שבוע קבועים, תאריכים חד-פעמיים, חגים חוזרים)
+    if (await isSendRestrictedToday(base44)) {
       return Response.json({ success: true, message: 'יום איסור שליחה - לא נשלח', sent: 0 });
     }
 

@@ -85,7 +85,8 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                     <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
                 </div>`,
                 from_name: 'צוות פרסום המונים',
-                reply_to: 'info@pirsum-hamonim.com'
+                reply_to: 'info@pirsum-hamonim.com',
+                defer_if_restricted: true
             });
 
             onSave(newBusiness);

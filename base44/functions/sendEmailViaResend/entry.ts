@@ -1,12 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
+import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId, wrapLinksForTracking } from '../../shared/emailTracking.ts';
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
         // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
@@ -34,6 +35,34 @@ Deno.serve(async (req) => {
             });
         }
         
+        // דחייה אוטומטית — רק למיילים שסומנו defer_if_restricted (מיילי מערכת אוטומטיים, כמו אישור עסק).
+        // ביום איסור שליחה המייל נשמר ויישלח אוטומטית ביום המותר הבא (dispatchPendingAutomaticEmails).
+        if (defer_if_restricted) {
+            const restricted = await isSendRestrictedToday(base44);
+            if (restricted) {
+                await base44.asServiceRole.entities.PendingAutomaticEmail.create({
+                    to_email: to,
+                    subject,
+                    html,
+                    from_name: from_name || null,
+                    reply_to: reply_to || business_email || null,
+                    business_id: business_id || null,
+                    business_name: business_name || null,
+                    email_type: email_type || null,
+                    is_raw_html: Boolean(raw_html),
+                    status: 'pending',
+                    deferred_at: new Date().toISOString()
+                });
+                return Response.json({
+                    success: true,
+                    deferred: true,
+                    messageId: null,
+                    to: to,
+                    message: 'המייל נשמר ויישלח אוטומטית ביום השליחה המותר הבא'
+                });
+            }
+        }
+
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
         
         if (!RESEND_API_KEY) {
