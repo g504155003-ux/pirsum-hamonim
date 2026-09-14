@@ -18,7 +18,6 @@ export default function HeroSection() {
     const [placeholder, setPlaceholder] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
     const [loopNum, setLoopNum] = useState(0);
-    const [typingSpeed, setTypingSpeed] = useState(150);
     const wrapperRef = useRef(null);
 
     // מצב תצוגת הריבוע ב-Hero — 'join' (ברירת מחדל) או 'carousel'
@@ -57,32 +56,34 @@ export default function HeroSection() {
         } catch { return null; }
     })();
 
-    const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "קייטרינג", "צלם אירועים"];
+    const examples = ["אינסטלטור", "גרפיקאית", "יועץ משכנתאות", "מפתח אתרים", "צלם אירועים"];
+    const PREFIX = "מה מחפשים? (לדוגמה: ";
 
-    // Typing Effect
+    // Typing Effect — לולאה רציפה ללא הפסקה בין 5 כיתובים
     useEffect(() => {
-        const handleTyping = () => {
-            const i = loopNum % examples.length;
-            const fullText = "מה מחפשים? (לדוגמה: " + examples[i] + ")";
-            
-            setPlaceholder(isDeleting 
-                ? fullText.substring(0, placeholder.length - 1) 
+        const fullText = PREFIX + examples[loopNum % examples.length] + ")";
+
+        // הכיתוב הוקלד במלואו — הפסקה קצרה ואז מחיקה
+        if (!isDeleting && placeholder === fullText) {
+            const pause = setTimeout(() => setIsDeleting(true), 2000);
+            return () => clearTimeout(pause);
+        }
+
+        // הכיתוב נמחק במלואו — מעבר לכיתוב הבא
+        if (isDeleting && placeholder === "") {
+            setIsDeleting(false);
+            setLoopNum((n) => n + 1);
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            setPlaceholder(isDeleting
+                ? fullText.substring(0, placeholder.length - 1)
                 : fullText.substring(0, placeholder.length + 1)
             );
-
-            setTypingSpeed(isDeleting ? 30 : 100);
-
-            if (!isDeleting && placeholder === fullText) {
-                setTimeout(() => setIsDeleting(true), 2000);
-            } else if (isDeleting && placeholder === "מה את/ה מחפש/ת? (לדוגמה: ") {
-                setIsDeleting(false);
-                setLoopNum(loopNum + 1);
-            }
-        };
-
-        const timer = setTimeout(handleTyping, typingSpeed);
+        }, isDeleting ? 30 : 100);
         return () => clearTimeout(timer);
-    }, [placeholder, isDeleting, loopNum, typingSpeed]);
+    }, [placeholder, isDeleting, loopNum]);
 
     // Close suggestions on click outside
     useEffect(() => {
