@@ -15,7 +15,6 @@ import PlanSelectionStep from '@/components/PlanSelectionStep';
 import TranzilaPayment from '@/components/TranzilaPayment';
 import RecipientsHistory from '@/components/RecipientsHistory';
 import PromotionStatusCard from '@/components/dashboard/PromotionStatusCard';
-import LinkTargetPickerDialog from '@/components/dashboard/LinkTargetPickerDialog';
 import EmailFormatDialog from '@/components/dashboard/EmailFormatDialog';
 import NotificationPreferencesModal from '@/components/dashboard/NotificationPreferencesModal';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -41,9 +40,9 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const [showPromoModal, setShowPromoModal] = useState(false);
   const [showLandingManager, setShowLandingManager] = useState(false);
   const [showSendMethod, setShowSendMethod] = useState(false);
-  const [showLinkPicker, setShowLinkPicker] = useState(false);
   const [showEmailFormat, setShowEmailFormat] = useState(false);
-  const [linkTarget, setLinkTarget] = useState(null);
+  // יעד דף נחיתה שנבחר לשליחה במייל — ממתין לבחירת פורמט (קישור או עיצוב הדף)
+  const [pendingLandingTarget, setPendingLandingTarget] = useState(null);
   const [showMessages, setShowMessages] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [showNotifPrefs, setShowNotifPrefs] = useState(false);
@@ -148,38 +147,24 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   if (!business) return null;
 
-  // האם להציג את חלון בחירת יעד הקישור — רק אם יש לפחות דף נחיתה אחד,
-  // ולא מדובר בדף נחיתה יחיד שכבר מוגדר כדף העסק (פעיל יחיד)
-  const hasLandingChoice = landingPages.length > 0 && !(landingPages.length === 1 && landingPages[0].is_active);
-  const shouldShowLinkPicker = hasLandingChoice;
-
+  // השליחה נפתחת תמיד בחלון בחירת אמצעי השליחה — יעד הקישור נבחר בתוכו
   const handleSendClick = () => {
-    if (shouldShowLinkPicker) {
-      setShowLinkPicker(true);
-    } else {
-      setLinkTarget(null);
-      setShowSendMethod(true);
-    }
+    setShowSendMethod(true);
   };
 
   // כשהיעד הוא דף נחיתה — נשאל קודם איך לשלוח את המייל (קישור או הדף עצמו במייל)
-  const handleChooseEmail = () => {
-    if (linkTarget?.type === 'landing') {
+  const handleChooseEmail = (target) => {
+    if (target?.type === 'landing') {
+      setPendingLandingTarget(target);
       setShowEmailFormat(true);
     } else {
-      onPromote(business, linkTarget);
+      onPromote(business, target);
     }
   };
 
   const handleEmailFormatSelected = (emailFormat) => {
     setShowEmailFormat(false);
-    onPromote(business, { ...linkTarget, emailFormat });
-  };
-
-  const handleLinkTargetSelected = (target) => {
-    setLinkTarget(target);
-    setShowLinkPicker(false);
-    setShowSendMethod(true);
+    onPromote(business, { ...pendingLandingTarget, emailFormat });
   };
 
   return (
@@ -298,19 +283,13 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
         open={showSendMethod}
         onOpenChange={setShowSendMethod}
         business={business}
-        linkTarget={linkTarget}
+        landingPages={landingPages}
         onChooseEmail={handleChooseEmail} />
 
             <EmailFormatDialog
         open={showEmailFormat}
         onOpenChange={setShowEmailFormat}
         onSelect={handleEmailFormatSelected} />
-
-            <LinkTargetPickerDialog
-        open={showLinkPicker}
-        onClose={(open) => setShowLinkPicker(open)}
-        business={business}
-        onSelect={handleLinkTargetSelected} />
 
             <BusinessMessagesModal
         open={showMessages}
