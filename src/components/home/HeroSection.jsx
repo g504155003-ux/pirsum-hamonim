@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ArrowLeft, MapPin, Building2 } from 'lucide-react';
+import { Search, ArrowLeft, MapPin, Loader2, Hash, Tag, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { createBusinessUrl } from '@/components/business/businessSlug';
-import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+
 import HeroCarousel from './HeroCarousel';
 import DoubleFeaturedBanners from './DoubleFeaturedBanners';
 import NewsletterBanner from './NewsletterBanner';
@@ -14,20 +13,13 @@ import NewsletterBanner from './NewsletterBanner';
 export default function HeroSection() {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState("");
-    const [suggestions, setSuggestions] = useState([]);
-    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const [debounced, setDebounced] = useState("");
     const [placeholder, setPlaceholder] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
     const [loopNum, setLoopNum] = useState(0);
     const [typingSpeed, setTypingSpeed] = useState(150);
     const wrapperRef = useRef(null);
-
-    // Shared cache with Home page
-    const { data: allBusinesses = [] } = useQuery({
-        queryKey: ['activeBusinesses'],
-        queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-        staleTime: 1000 * 60 * 5,
-    });
 
     // מצב תצוגת הריבוע ב-Hero — 'join' (ברירת מחדל) או 'carousel'
     const { data: heroBoxModeSettings = [] } = useQuery({
@@ -96,36 +88,73 @@ export default function HeroSection() {
     useEffect(() => {
         function handleClickOutside(event) {
             if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-                setShowSuggestions(false);
+                setIsOpen(false);
             }
         }
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [wrapperRef]);
 
-    // Live Search Logic - uses cached data, no extra API calls
+    // debounce — כמו בשורת החיפוש בשורת הסינון
     useEffect(() => {
-        if (searchTerm.length < 2) {
-            setSuggestions([]);
-            setShowSuggestions(false);
-            return;
-        }
+        const t = setTimeout(() => setDebounced(searchTerm), 250);
+        return () => clearTimeout(t);
+    }, [searchTerm]);
 
-        const term = searchTerm.toLowerCase();
-        const matches = allBusinesses.filter(b => {
-            if (!isBusinessSubscriptionActive(b)) return false;
-            return b.name?.toLowerCase().includes(term) ||
-                b.categories?.some(c => c?.toLowerCase().includes(term));
-        }).slice(0, 5);
+    useEffect(() => {
+        setIsOpen(searchTerm.trim().length >= 1);
+    }, [searchTerm]);
 
-        setSuggestions(matches);
-        setShowSuggestions(true);
-    }, [searchTerm, allBusinesses]);
+    const { data, isFetching } = useQuery({
+        queryKey: ['searchSuggestions', debounced],
+        queryFn: async () => {
+            const res = await base44.functions.invoke('getSearchSuggestions', { query: debounced });
+            return res?.data || { dbTerms: [], semanticSuggestions: [] };
+        },
+        enabled: debounced.trim().length >= 1,
+        staleTime: 1000 * 60 * 2,
+        keepPreviousData: true,
+    });
+
+    const dbTerms = data?.dbTerms || [];
+    const semantic = data?.semanticSuggestions || [];
+    const hasAny = dbTerms.length > 0 || semantic.length > 0;
+
+    const goToSearch = (term) => {
+        setIsOpen(false);
+        navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(term)}`);
+    };
 
     const handleSearch = (e) => {
         e.preventDefault();
-        setShowSuggestions(false);
-        navigate(`${createPageUrl("Search")}?q=${encodeURIComponent(searchTerm)}`);
+        if (searchTerm.trim()) goToSearch(searchTerm.trim());
+    };
+
+    const selectSuggestion = (label) => {
+        setSearchTerm(label);
+        goToSearch(label);
+    };
+
+    const typeIcon = { 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
+
+    const renderItem = (item, key) => {
+        const Icon = typeIcon[item.type] || Search;
+        const isSmart = item.type === 'הצעה חכמה';
+        return (
+            <div
+                key={key}
+                onClick={() => selectSuggestion(item.label)}
+                className={`px-4 py-2.5 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0 ${isSmart ? 'bg-teal-50/40' : ''}`}
+            >
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${isSmart ? 'bg-teal-100 text-teal-600' : 'bg-slate-100 text-slate-500'}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                    <div className={`text-sm font-semibold truncate ${isSmart ? 'text-teal-700' : 'text-slate-800'}`}>{item.label}</div>
+                </div>
+                <span className="text-[10px] text-slate-400 flex-shrink-0">{item.type}</span>
+            </div>
+        );
     };
 
     return (
@@ -141,7 +170,7 @@ export default function HeroSection() {
                 <DoubleFeaturedBanners />
             </div>
 
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7 md:space-y-8 relative z-10">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7 md:space-y-8 relative z-30">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -235,7 +264,7 @@ export default function HeroSection() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onFocus={() => {
-                                if (searchTerm.length >= 2) setShowSuggestions(true);
+                                if (searchTerm.trim().length >= 1) setIsOpen(true);
                             }}
                             placeholder={placeholder}
                             className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
@@ -248,51 +277,40 @@ export default function HeroSection() {
                         </button>
                     </form>
 
-                    {/* Live Suggestions Dropdown */}
+                    {/* Live Suggestions Dropdown — כמו בשורת הסינון */}
                     <AnimatePresence>
-                        {showSuggestions && suggestions.length > 0 && (
+                        {isOpen && searchTerm.trim().length >= 1 && (
                             <motion.div
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 10 }}
-                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden text-right z-50"
+                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden text-right z-50"
                             >
-                                <div className="p-2">
-                                    <div className="text-xs font-bold text-slate-400 px-3 py-2">תוצאות מובילות</div>
-                                    {suggestions.map((business) => (
-                                        <Link 
-                                            key={business.id}
-                                            to={createBusinessUrl(business.id, business.name)}
-                                            className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-lg group transition-colors"
-                                            onClick={() => setShowSuggestions(false)}
-                                        >
-                                            <div className="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
-                                                {business.image_urls?.[0] ? (
-                                                    <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <div className="w-full h-full flex items-center justify-center text-slate-400">
-                                                        <Building2 className="w-5 h-5" />
-                                                    </div>
-                                                )}
+                                {isFetching && !hasAny ? (
+                                    <div className="p-4 flex justify-center text-slate-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+                                ) : hasAny ? (
+                                    <div className="py-1 max-h-[340px] overflow-y-auto">
+                                        {dbTerms.map((t, i) => renderItem(t, 'db' + i))}
+                                        {semantic.length > 0 && (
+                                            <div className="px-4 pt-2 pb-1 text-[10px] font-bold text-teal-600 bg-teal-50/30 flex items-center gap-1">
+                                                <Sparkles className="w-3 h-3" /> הצעות חכמות
                                             </div>
-                                            <div className="flex-grow min-w-0">
-                                                <div className="font-bold text-slate-900 group-hover:text-teal-600 truncate">{business.name}</div>
-                                                <div className="text-xs text-slate-500 flex items-center gap-1">
-                                                    <MapPin className="w-3 h-3" />
-                                                    {business.locations?.[0] || 'כל הארץ'}
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    ))}
-                                    <div className="border-t border-slate-100 mt-2 pt-2">
-                                        <button 
+                                        )}
+                                        {semantic.map((t, i) => renderItem(t, 'sem' + i))}
+                                        <button
                                             onClick={handleSearch}
-                                            className="w-full text-center py-2 text-sm text-teal-600 font-bold hover:bg-teal-50 rounded-lg transition-colors"
+                                            className="w-full px-4 py-2.5 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors border-t border-slate-100 flex items-center justify-center gap-1.5"
                                         >
-                                            צפה בכל התוצאות עבור "{searchTerm}"
+                                            <Search className="w-3.5 h-3.5" />
+                                            חפש את "{searchTerm.trim()}"
                                         </button>
                                     </div>
-                                </div>
+                                ) : (
+                                    <div className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors" onClick={handleSearch}>
+                                        <div className="text-sm font-medium text-slate-700 mb-1">אין הצעות — חפש את "{searchTerm.trim()}"</div>
+                                        <div className="text-[10px] text-slate-400">Enter לחיפוש מלא</div>
+                                    </div>
+                                )}
                             </motion.div>
                         )}
                     </AnimatePresence>
