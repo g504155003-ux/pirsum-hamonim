@@ -40,7 +40,7 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
                     </div>
                     <div className="text-right min-w-0">
                         <h3 className="text-base md:text-xl font-black">הצטרפות לניוזלטר המבצעים</h3>
-                        <p className="text-xs md:text-sm text-teal-50/90 hidden sm:block">קבלו את המבצעים וההטבות החמים ישר למייל</p>
+                        <p className="text-xs md:text-sm text-teal-50/90 hidden sm:block">קבלו את המבצעים וההטבות החמים של העסקים ישר למייל</p>
                     </div>
                 </div>
                 <span className="relative flex items-center gap-2 bg-white text-teal-700 font-black text-xs md:text-sm px-4 md:px-5 py-2 md:py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0">
