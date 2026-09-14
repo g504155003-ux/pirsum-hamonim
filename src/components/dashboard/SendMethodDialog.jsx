@@ -14,12 +14,13 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
     const waNeedsChoice = landingPages.length > 0 && !waTarget;
 
     const handleWaTargetChange = (value) => {
-        setWaTarget(value === 'business' ? null : landingPages.find((p) => p.id === value) || null);
+        setWaTarget(value === 'business' ? 'business' : (landingPages.find((p) => p.id === value) || null));
     };
 
     // אם נבחר דף נחיתה — הקישור יפנה אליו. אחרת — קישור המעקב הרגיל לדף העסק.
-    const businessUrl = waTarget
-        ? createLandingPageFullUrl(business, waTarget.name, waTarget.id)
+    const selectedLandingPage = waTarget && waTarget !== 'business' ? waTarget : null;
+    const businessUrl = selectedLandingPage
+        ? createLandingPageFullUrl(business, selectedLandingPage.name, selectedLandingPage.id)
         : (business ? `${window.location.origin}/wa/${business.id.slice(0, 8)}` : '');
 
     const buildWhatsAppMessage = (type) => {
@@ -140,7 +141,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                                         {waTarget ? 'מה יישלח? ניתן לשנות בכל עת' : 'שלב ראשון — יש לבחור מתוך הרשימה את העמוד שברצונך לשלוח ב-WhatsApp. רק לאחר הבחירה תיפתח אפשרות ההמשך'}
                                     </p>
                                 </div>
-                                <Select dir="rtl" value={waTarget ? waTarget.id : undefined} onValueChange={handleWaTargetChange}>
+                                <Select dir="rtl" value={waTarget ? (waTarget === 'business' ? 'business' : waTarget.id) : undefined} onValueChange={handleWaTargetChange}>
                                     <SelectTrigger className={`w-full h-14 text-right font-bold text-base transition-all ${!waTarget ? 'border-2 border-green-500 bg-white ring-4 ring-green-500/25 shadow-md' : ''}`}>
                                         <SelectValue placeholder={waTarget ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'לחץ כאן ובחר עכשיו את העמוד שיישלח'} />
                                     </SelectTrigger>
