@@ -80,7 +80,7 @@ const COLOR_THEMES = [
     }
 ];
 
-export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion', linkUrlOverride = null }) {
+export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion', linkUrlOverride = null, landingHtmlOverride = null }) {
     const [showColorPicker, setShowColorPicker] = useState(false);
     const [selectedTheme, setSelectedTheme] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
@@ -119,7 +119,8 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
             <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <div className="flex items-center justify-between">
-                        <DialogTitle>תצוגה מקדימה - {emailType === 'recommendation' ? 'מייל בקשת המלצה' : 'מייל פרסומי'}</DialogTitle>
+                        <DialogTitle>תצוגה מקדימה - {landingHtmlOverride ? 'מייל דף הנחיתה' : (emailType === 'recommendation' ? 'מייל בקשת המלצה' : 'מייל פרסומי')}</DialogTitle>
+                        {!landingHtmlOverride &&
                         <Button
                             onClick={() => setShowColorPicker(!showColorPicker)}
                             variant="outline"
@@ -127,7 +128,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                         >
                             <Palette className="w-4 h-4" />
                             התאמת עיצוב
-                        </Button>
+                        </Button>}
                     </div>
                 </DialogHeader>
                 
@@ -194,7 +195,9 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                         }}>
                             {/* Body - ללא Header */}
                             <div style={{ padding: '40px 30px', color: '#334155', fontSize: '16px', backgroundColor: '#ffffff' }}>
-                                {emailType === 'recommendation' ? (
+                                {landingHtmlOverride ? (
+                                <div dangerouslySetInnerHTML={{ __html: landingHtmlOverride }} />
+                            ) : emailType === 'recommendation' ? (
                             <>
                                 <h1 style={{ color: '#0f172a', fontSize: '28px', fontWeight: 800, margin: '0 0 16px 0', lineHeight: 1.2 }}>שלום יקר/ה!</h1>
                                 <p>אני בעל/ת העסק <strong>"{business.name}"</strong>.</p>

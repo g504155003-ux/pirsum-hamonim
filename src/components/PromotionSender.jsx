@@ -1283,7 +1283,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl h-12 shadow-md hover:shadow-lg transition-all">
           
                     <Eye className="w-5 h-5 ml-2" />
-                    תצוגה מקדימה של המייל {emailType === 'recommendation' ? 'לבקשת המלצה' : 'הפרסומי'}
+                    תצוגה מקדימה של המייל {landingEmailHtml ? 'דף הנחיתה' : (emailType === 'recommendation' ? 'לבקשת המלצה' : 'הפרסומי')}
                 </Button>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -1642,7 +1642,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           user={user}
           business={business}
           emailType={emailType}
-          linkUrlOverride={linkUrlOverride} />
+          linkUrlOverride={linkUrlOverride}
+          landingHtmlOverride={landingEmailHtml || null} />
         
 
                 <EmailExplainDialog
