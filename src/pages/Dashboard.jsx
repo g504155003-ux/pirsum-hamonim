@@ -11,7 +11,6 @@ import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
 import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
-import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -591,8 +590,7 @@ export default function Dashboard() {
                                     <PromotionSender 
                                         user={user} 
                                         business={promotingBusiness}
-                                        linkUrlOverride={promotionLinkTarget?.type === 'landing' ? createLandingPageFullUrl(promotingBusiness, promotionLinkTarget.name, promotionLinkTarget.id) : null}
-                                        landingPageIdForEmail={promotionLinkTarget?.emailFormat === 'landing' ? promotionLinkTarget.id : null}
+                                        linkTarget={promotionLinkTarget}
                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                         onPromotionSent={(savedBusiness) => {
                                             // עדכון ה-state כדי שבדיקת חסימת מיילים כפולים תעבוד גם בשליחות עוקבות באותו דיאלוג

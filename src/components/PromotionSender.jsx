@@ -22,6 +22,7 @@ import EmailPreview from '@/components/EmailPreview';
 import EmailExplainDialog from '@/components/EmailExplainDialog';
 import GmailRecipientPicker from '@/components/email-designer/GmailRecipientPicker';
 import { Progress } from '@/components/ui/progress';
+import PromotionLinkTargetSelect from '@/components/dashboard/PromotionLinkTargetSelect';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -50,7 +51,7 @@ const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 const SAVE_BATCH_SIZE = 10; // שמירה מצטברת כל 10 מיילים — מונעת אובדן נתונים אם התהליך מופסק
 
-export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false, linkUrlOverride = null, landingPageIdForEmail = null }) {
+export default function PromotionSender({ user, business: businessProp, onPromotionSent, isNewBusiness = false, onPromotionSuccess, onCouponApplied, freeWithoutEmailsEnabled = false, linkUrlOverride = null, landingPageIdForEmail = null, linkTarget = null }) {
   // שומרים עותק מקומי של העסק כדי שיתעדכן מיד אחרי שליחה (גם ללא reload של ה-prop)
   const [localBusiness, setLocalBusiness] = useState(businessProp);
   const business = localBusiness || businessProp;
@@ -112,23 +113,61 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   // תוכן דף הנחיתה — נטען כאשר בעל העסק בחר "שליחת הדף נחיתה במייל"
   const [landingEmailHtml, setLandingEmailHtml] = useState('');
 
+  // יעד הקישור — ניתן לשינוי מתוך חלון השליחה עצמו כשהזרימה מעבירה אפשרות בחירה (linkTarget).
+  // כש-linkTarget לא מוסר (זרימת עסק חדש וכו') — ממשיכים לפי ה-props הישירים.
+  const [landingPages, setLandingPages] = useState([]);
+  const [activeTarget, setActiveTarget] = useState(linkTarget || { type: 'business' });
+
+  useEffect(() => {setActiveTarget(linkTarget || { type: 'business' });}, [linkTarget]);
+
   useEffect(() => {
-    if (!landingPageIdForEmail) {setLandingEmailHtml('');return;}
+    if (!business?.id) {setLandingPages([]);return;}
+    let cancelled = false;
+    base44.entities.LandingPage.filter({ business_id: business.id }).
+    then((res) => {if (!cancelled) setLandingPages(res || []);}).
+    catch(() => {});
+    return () => {cancelled = true;};
+  }, [business?.id]);
+
+  const hasTargetControl = !!linkTarget;
+  const effectiveLinkUrlOverride = hasTargetControl ?
+  activeTarget?.type === 'landing' ?
+  createLandingPageFullUrl(business, activeTarget.name, activeTarget.id) :
+  null :
+  linkUrlOverride;
+  const effectiveLandingPageIdForEmail = hasTargetControl ?
+  activeTarget?.type === 'landing' && activeTarget.emailFormat === 'landing' ? activeTarget.id : null :
+  landingPageIdForEmail;
+
+  // הרשימה מוצגת רק כשיש דפי נחיתה — דף נחיתה יחיד שכבר מוגדר כדף העסק (פעיל יחיד) לא נחשב בחירה
+  const showTargetSelect = hasTargetControl && landingPages.length > 0 && !(landingPages.length === 1 && landingPages[0].is_active);
+
+  const handleTargetChange = (value) => {
+    if (value === 'business') {setActiveTarget({ type: 'business' });return;}
+    const page = landingPages.find((p) => p.id === value);
+    if (!page) return;
+    // שינוי עמוד באמצע שליחת הדף במייל שומר על הפורמט שנבחר; מעבר מדף העסק — ברירת מחדל קישור
+    const prevFormat = activeTarget?.type === 'landing' ? activeTarget.emailFormat : 'link';
+    setActiveTarget({ type: 'landing', id: page.id, name: page.name, emailFormat: prevFormat || 'link' });
+  };
+
+  useEffect(() => {
+    if (!effectiveLandingPageIdForEmail) {setLandingEmailHtml('');return;}
     let cancelled = false;
     Promise.all([
-    base44.entities.LandingPage.filter({ id: landingPageIdForEmail }),
+    base44.entities.LandingPage.filter({ id: effectiveLandingPageIdForEmail }),
     business?.id ?
     base44.entities.Recommendation.filter({ business_id: business.id, admin_approved: true }).catch(() => []) :
     Promise.resolve([])]
     ).
     then(([[page], recommendations]) => {
       if (cancelled || !page?.config) return;
-      const url = linkUrlOverride || createLandingPageFullUrl(business, page.name, page.id);
+      const url = effectiveLinkUrlOverride || createLandingPageFullUrl(business, page.name, page.id);
       setLandingEmailHtml(renderLandingPageEmailHtml(page.config, url, { business, recommendations }));
     }).
     catch((err) => console.error('Failed to load landing page for email:', err));
     return () => {cancelled = true;};
-  }, [landingPageIdForEmail, linkUrlOverride, business?.id]);
+  }, [effectiveLandingPageIdForEmail, effectiveLinkUrlOverride, business?.id]);
 
   useEffect(() => {
     getGmailPromotionSetting({}).
@@ -797,7 +836,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     }
 
     try {
-      const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
+      const businessUrl = effectiveLinkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
       const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
 
       const emailResults = {};
@@ -1278,6 +1317,13 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     </>
         }
 
+                {showTargetSelect &&
+        <PromotionLinkTargetSelect
+            value={activeTarget}
+            landingPages={landingPages}
+            onChange={handleTargetChange} />
+        }
+
                 <Button
           onClick={() => setShowEmailPreview(true)}
           className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl h-12 shadow-md hover:shadow-lg transition-all">
@@ -1642,7 +1688,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           user={user}
           business={business}
           emailType={emailType}
-          linkUrlOverride={linkUrlOverride} />
+          linkUrlOverride={effectiveLinkUrlOverride} />
         
 
                 <EmailExplainDialog
