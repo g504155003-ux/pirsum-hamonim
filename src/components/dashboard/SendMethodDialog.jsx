@@ -6,12 +6,13 @@ import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight, Link2 } 
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 
 /**
- * חלון בחירת אמצעי שליחה (מייל / WhatsApp) עם בחירת יעד הקישור בתוכו:
- * דף העסק או אחד מדפי הנחיתה.
+ * חלון בחירת אמצעי שליחה (מייל / WhatsApp).
+ * בחירת יעד הקישור (דף העסק או אחד מדפי הנחיתה) מוצגת רק בשלב השני —
+ * בשלב 'שליחה למייל' או בשלב ה-WhatsApp — ולא במסך בחירת אמצעי השליחה.
  * onChooseEmail(target) — target: { type: 'business' } | { type: 'landing', id, name }
  */
 export default function SendMethodDialog({ open, onOpenChange, business, landingPages = [], onChooseEmail }) {
-    const [whatsappStep, setWhatsappStep] = useState(false);
+    const [step, setStep] = useState('method'); // 'method' | 'email' | 'whatsapp'
     const [copied, setCopied] = useState(null);
     const [linkTarget, setLinkTarget] = useState({ type: 'business' });
     const [targetTouched, setTargetTouched] = useState(false);
@@ -24,7 +25,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
     useEffect(() => {
         if (!open) {
             setTargetTouched(false);
-            setWhatsappStep(false);
+            setStep('method');
             return;
         }
         if (targetTouched) return;
@@ -120,7 +121,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
     };
 
     const handleClose = (open) => {
-        if (!open) setWhatsappStep(false);
+        if (!open) setStep('method');
         onOpenChange(open);
     };
 
@@ -129,23 +130,25 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
             <DialogContent className="max-w-md text-right" dir="rtl">
                 <DialogHeader>
                     <DialogTitle className="text-center text-xl">
-                        {whatsappStep ? 'שליחה דרך WhatsApp' : 'בחר אמצעי שליחה'}
+                        {step === 'whatsapp' ? 'שליחה דרך WhatsApp' : step === 'email' ? 'שליחה למייל' : 'בחר אמצעי שליחה'}
                     </DialogTitle>
-                    {!whatsappStep && (
+                    {step === 'method' && (
                         <DialogDescription className="text-center">
                             בחר כיצד תרצה לשלוח את הפרסום או בקשת ההמלצה עבור {business?.name}
                         </DialogDescription>
                     )}
                 </DialogHeader>
 
-                {!whatsappStep ? (
+                {step === 'method' && (
                     <div className="space-y-3 mt-4">
-                        {showTargetSelect && targetSelect}
-
                         <button
                             onClick={() => {
-                                handleClose(false);
-                                onChooseEmail(linkTarget);
+                                if (showTargetSelect) {
+                                    setStep('email');
+                                } else {
+                                    handleClose(false);
+                                    onChooseEmail(linkTarget);
+                                }
                             }}
                             className="w-full p-5 rounded-2xl border-2 border-transparent bg-white hover:border-blue-300 hover:bg-blue-50/50 shadow-sm transition-all flex items-center gap-4 text-right"
                         >
@@ -160,7 +163,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                         </button>
 
                         <button
-                            onClick={() => setWhatsappStep(true)}
+                            onClick={() => setStep('whatsapp')}
                             className="w-full p-5 rounded-2xl border-2 border-transparent bg-white hover:border-green-400 hover:bg-green-50/50 shadow-sm transition-all flex items-center gap-4 text-right"
                         >
                             <div className="bg-green-100 p-3 rounded-xl flex-shrink-0">
@@ -173,7 +176,33 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                             <ArrowRight className="w-5 h-5 text-slate-300 flex-shrink-0" />
                         </button>
                     </div>
-                ) : (
+                )}
+
+                {step === 'email' && (
+                    <div className="space-y-4 mt-4">
+                        {targetSelect}
+
+                        <Button
+                            onClick={() => {
+                                handleClose(false);
+                                onChooseEmail(linkTarget);
+                            }}
+                            className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white text-base"
+                        >
+                            המשך
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            onClick={() => setStep('method')}
+                            className="w-full text-slate-500"
+                        >
+                            חזרה
+                        </Button>
+                    </div>
+                )}
+
+                {step === 'whatsapp' && (
                     <div className="space-y-4 mt-4">
                         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 text-right">
                             <p className="font-bold mb-1">📊 חשוב לדעת: ספירת חשיפות</p>
@@ -246,7 +275,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
 
                         <Button
                             variant="ghost"
-                            onClick={() => setWhatsappStep(false)}
+                            onClick={() => setStep('method')}
                             className="w-full text-slate-500"
                         >
                             חזרה
