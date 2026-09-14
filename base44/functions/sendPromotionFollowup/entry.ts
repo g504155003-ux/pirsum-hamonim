@@ -1,6 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 
+// תמונת הפתיחה של סרטון ההדרכה המוצגת במייל
+const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -104,6 +107,16 @@ Deno.serve(async (req) => {
 <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 20px 0;">
 <h3 style="color: #0f766e; margin-top: 0;">כל שליחה וכל לחיצה — מקדמת את העסק שלך</h3>
 <p style="color: #334155; margin: 8px 0 0;">כל שליחת מייל או לחיצה של משתמש חדש על הקישור שלך, <strong>מקדמת את העסק למקום גבוה יותר</strong> בעמוד הבית ובעמוד הקטגוריה שלך. ככל שתהיה פעיל יותר בשליחות — כך העסק שלך יקבל <strong>יותר חשיפה ללקוחות פוטנציאליים</strong> שמחפשים בדיוק את השירות שלך.</p>
+</div>
+<h3 style="color: #0f172a; margin: 28px 0 10px;">🎬 צפו בסרטון ההדרכה הקצר</h3>
+<div style="text-align: center; margin: 0 0 30px;">
+<a href="${origin}/VideoGuide" style="text-decoration: none; display: block; max-width: 500px; margin: 0 auto;">
+<div style="position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.15);">
+<img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="500" style="display: block; width: 100%; height: auto; border: 0;">
+<div style="position: absolute; top: 50%; left: 50%; margin-top: -34px; margin-left: -34px; width: 68px; height: 68px; background: #0d9488; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); text-align: center; line-height: 62px; font-size: 24px; color: #ffffff;">▶</div>
+</div>
+</a>
+<p style="color: #475569; font-size: 15px; margin: 12px 0 0;">לחיצה על התמונה תפתח את עמוד ההדרכות באתר</p>
 </div>
 <div style="text-align: center; margin: 30px 0;">
 <a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה ללוח הבקרה</a>

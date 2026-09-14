@@ -37,6 +37,7 @@ import EmailSent from './pages/EmailSent';
 import EmailContacts from './pages/EmailContacts';
 import DesignerAuthGate from './components/email-designer/DesignerAuthGate';
 import UserGuide from './pages/UserGuide';
+import VideoGuide from './pages/VideoGuide';
 import CategoryBrowse from './pages/CategoryBrowse';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
@@ -117,6 +118,7 @@ const AuthenticatedApp = () => {
       <Route path="/EmailSent" element={<LayoutWrapper currentPageName="EmailSent"><DesignerAuthGate><EmailSent /></DesignerAuthGate></LayoutWrapper>} />
       <Route path="/EmailContacts" element={<LayoutWrapper currentPageName="EmailContacts"><DesignerAuthGate><EmailContacts /></DesignerAuthGate></LayoutWrapper>} />
       <Route path="/UserGuide" element={<LayoutWrapper currentPageName="UserGuide"><UserGuide /></LayoutWrapper>} />
+      <Route path="/VideoGuide" element={<LayoutWrapper currentPageName="VideoGuide"><VideoGuide /></LayoutWrapper>} />
 <Route path="/LandingPageEditor/:businessId/:landingPageId" element={<LayoutWrapper currentPageName="LandingPageEditor"><LandingPageEditor /></LayoutWrapper>} />
       <Route path="/PriceComparison" element={<LayoutWrapper currentPageName="PriceComparison"><PriceComparison /></LayoutWrapper>} />
       <Route path="/ShoppingList" element={<LayoutWrapper currentPageName="ShoppingList"><ShoppingList /></LayoutWrapper>} />

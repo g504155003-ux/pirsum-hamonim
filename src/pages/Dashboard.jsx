@@ -8,7 +8,7 @@ import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot } from 'lucide-react';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
@@ -307,6 +307,12 @@ export default function Dashboard() {
                                         <span>הוסף עסק חדש</span>
                                     </Button>
                                 )}
+                                <Button asChild variant="outline" className="h-auto py-3 px-6 rounded-xl text-base font-bold border-2 border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300 transition-all">
+                                    <Link to="/VideoGuide">
+                                        <PlayCircle className="w-5 h-5 ml-2" />
+                                        עמוד ההדרכות
+                                    </Link>
+                                </Button>
                             </div>
                         )}
                     </div>
@@ -372,6 +378,12 @@ export default function Dashboard() {
                                  </Button>
                              )}
                         </div>
+                        <Button asChild variant="outline" className="w-full max-w-md h-14 rounded-xl text-lg font-bold border-2 border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300 transition-all">
+                            <Link to="/VideoGuide">
+                                <PlayCircle className="w-6 h-6 ml-2" />
+                                עמוד ההדרכות
+                            </Link>
+                        </Button>
                     </div>
                 )}
                 
