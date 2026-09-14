@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -31,7 +31,7 @@ import {
   AlertDialogTrigger } from
 "@/components/ui/alert-dialog";
 
-export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, freeWithoutEmailsEnabled = false }) {
+export default function BusinessExpandedView({ businessId, initialData, onEdit, onPromote, reopenSendMethod = 0, freeWithoutEmailsEnabled = false }) {
   const queryClient = useQueryClient();
   const [showPlanDialog, setShowPlanDialog] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
@@ -42,6 +42,11 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const [showMessages, setShowMessages] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [showNotifPrefs, setShowNotifPrefs] = useState(false);
+
+  // פתיחה מחדש של חלון בחירת אופן השליחה כשהמשתמש חוזר מחלון שליחת הפרסום
+  useEffect(() => {
+    if (reopenSendMethod) setShowSendMethod(true);
+  }, [reopenSendMethod]);
 
   const { data: currentUser } = useQuery({
     queryKey: ['currentUser'],

@@ -113,6 +113,8 @@ export default function Dashboard() {
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [sendTarget, setSendTarget] = useState(null);
+    // איתות לפתיחה מחדש של חלון בחירת אופן השליחה (מייל / WhatsApp) בעסק המדובר
+    const [sendMethodSignal, setSendMethodSignal] = useState(0);
     const [expandedBusinesses, setExpandedBusinesses] = useState({});
 
     const { data: user, isLoading: isUserLoading, error: userError } = useQuery({
@@ -542,10 +544,11 @@ export default function Dashboard() {
                                                      initialData={business}
                                                      onEdit={setEditingBusiness}
                                                      onPromote={(biz) => {
-                                                         setSendTarget(null);
-                                                         setPromotingBusiness(biz);
-                                                     }}
-                                                     freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
+                                                             setSendTarget(null);
+                                                             setPromotingBusiness(biz);
+                                                         }}
+                                                         reopenSendMethod={sendMethodSignal}
+                                                         freeWithoutEmailsEnabled={freeWithoutEmailsEnabled}
                                                  />
                                              )}
                                          </div>
@@ -586,6 +589,18 @@ export default function Dashboard() {
                         <DialogHeader>
                             <DialogTitle>שליחת פרסום: {promotingBusiness?.name}</DialogTitle>
                         </DialogHeader>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                setPromotingBusiness(null);
+                                setSendTarget(null);
+                                setSendMethodSignal(s => s + 1);
+                            }}
+                            className="mt-2 gap-2 w-full"
+                        >
+                            <ArrowRight className="w-4 h-4" />
+                            חזרה לבחירת אופן השליחה (מייל / WhatsApp)
+                        </Button>
                         {promotingBusiness && (
                             <div className="mt-4 space-y-8">
                                 <PromotionTargetSelector
@@ -613,7 +628,21 @@ export default function Dashboard() {
                                 <div className="border-t border-slate-100 pt-6">
                                     <BusinessRankingBoard />
                                 </div>
-                            </div>
+                                <div className="border-t border-slate-100 pt-6">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                            setPromotingBusiness(null);
+                                            setSendTarget(null);
+                                            setSendMethodSignal(s => s + 1);
+                                        }}
+                                        className="gap-2 w-full"
+                                    >
+                                        <ArrowRight className="w-4 h-4" />
+                                        חזרה לבחירת אופן השליחה (מייל / WhatsApp)
+                                    </Button>
+                                </div>
+                                </div>
                         )}
                     </DialogContent>
                 </Dialog>
