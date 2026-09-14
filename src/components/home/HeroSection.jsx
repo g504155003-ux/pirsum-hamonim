@@ -267,11 +267,11 @@ export default function HeroSection() {
                                 if (searchTerm.trim().length >= 1) setIsOpen(true);
                             }}
                             placeholder={placeholder}
-                            className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border border-slate-200 bg-white/90 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg shadow-lg shadow-slate-200/50 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
+                            className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border-2 border-teal-200 bg-white/95 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg font-medium shadow-xl shadow-teal-500/20 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
                         />
                         <button 
                             type="submit"
-                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-slate-900 hover:bg-teal-600 text-white px-4 sm:px-6 md:px-8 rounded-full font-bold text-sm md:text-base transition-all duration-300 shadow-md hover:shadow-teal-500/25 hover:scale-[1.02] active:scale-[0.98]"
+                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-gradient-to-l from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white px-4 sm:px-6 md:px-8 rounded-full font-black text-sm md:text-base transition-all duration-300 shadow-lg shadow-teal-600/30 hover:shadow-teal-500/50 hover:scale-[1.02] active:scale-[0.98]"
                         >
                             חפש
                         </button>
@@ -316,7 +316,7 @@ export default function HeroSection() {
                     </AnimatePresence>
 
                     {/* Decorative shadow for the input */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/20 to-slate-500/20 rounded-3xl blur-xl -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="absolute -inset-1.5 bg-gradient-to-r from-teal-500/30 to-emerald-500/30 rounded-3xl blur-xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
                 </motion.div>
                 )
                 }
