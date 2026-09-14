@@ -77,8 +77,8 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
                         <span className="opacity-90 mr-1">ללא התחייבות!</span>
                     </p>
                 </div>
-                <div className="relative flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
-                    <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
+                <div className="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-teal-500/60 bg-teal-500/15 group-hover:border-teal-400 group-hover:bg-teal-500/30 group-hover:scale-110 transition-all flex-shrink-0">
+                    <ArrowLeft className="w-5 h-5 text-teal-300 group-hover:text-teal-100 transition-colors" />
                 </div>
             </div>
         </button>
