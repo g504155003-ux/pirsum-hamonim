@@ -48,7 +48,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
 
             const newBusinessData = {
                 ...businessData,
-                owner_email: businessOwnerEmail.trim(),
+                owner_email: businessOwnerEmail.trim().toLowerCase(),
                 is_active: true,
                 current_month_start_date: today,
                 current_month_recipients_count: 21,
