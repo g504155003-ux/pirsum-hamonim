@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, Gift, ArrowLeft } from 'lucide-react';
+import { Gift, ArrowLeft } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 
@@ -55,21 +55,32 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
         <button
             type="button"
             onClick={handleBusinessJoin}
-            className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-l from-teal-600 to-teal-700 shadow-xl shadow-teal-200/50 px-5 md:px-8 py-4 md:py-5 flex items-center justify-between gap-4 text-white transition-all hover:shadow-2xl hover:shadow-teal-300/60 group"
+            className="w-full block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] text-right"
         >
-            <div className="relative flex items-center gap-4 min-w-0">
-                <div className="flex-shrink-0 w-11 h-11 md:w-12 md:h-12 bg-white/15 rounded-2xl flex items-center justify-center shadow-inner">
-                    <Store className="w-6 h-6" />
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+            <div className="relative flex flex-row items-center gap-4 bg-slate-900/95 backdrop-blur-sm px-5 md:px-8 py-4 md:py-5 rounded-2xl h-full">
+                <div className="flex-shrink-0 relative">
+                    <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
+                    <div className="relative w-11 h-11 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
+                        🎁
+                    </div>
                 </div>
-                <div className="text-right min-w-0">
-                    <h3 className="text-base md:text-xl font-black">בעל עסק? הצטרף אלינו!</h3>
-                    <p className="text-xs md:text-sm text-teal-50/90 hidden sm:block">פרסמו את העסק שלכם בחינם והגיעו לקהל יעד איכותי</p>
+                <div className="text-right flex-grow min-w-0">
+                    <div className="flex flex-wrap items-center justify-start gap-2">
+                        <h3 className="text-base md:text-xl font-bold text-white">בעל עסק? הצטרף אלינו!</h3>
+                        <span className="bg-amber-400 text-amber-950 text-[10px] md:text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
+                            מבצע השקה
+                        </span>
+                    </div>
+                    <p className="text-xs md:text-sm text-slate-300 hidden sm:block">
+                        <span className="text-amber-300 font-bold text-sm md:text-base">3 חודשים חינם!</span>
+                        <span className="opacity-90 mr-1">ללא התחייבות!</span>
+                    </p>
+                </div>
+                <div className="relative flex items-center justify-center w-10 h-10 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
+                    <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
                 </div>
             </div>
-            <span className="relative flex items-center gap-2 bg-white text-teal-700 font-black text-xs md:text-sm px-4 md:px-5 py-2 md:py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0">
-                להצטרפות
-                <ArrowLeft className="w-4 h-4" />
-            </span>
         </button>
     );
 }
