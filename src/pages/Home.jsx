@@ -13,6 +13,9 @@ import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
 import CategorySidebar from '@/components/home/CategorySidebar';
 import MobileCategoryRail from '@/components/home/MobileCategoryRail';
 import HomePreloader from '@/components/layout/HomePreloader';
+import BusinessListPromo from '@/components/home/BusinessListPromo';
+import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
+import useListColumns from '@/hooks/useListColumns';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
@@ -68,6 +71,12 @@ export default function HomePage() {
     const [categorySidebarOpen, setCategorySidebarOpen] = useState(true);
     const [mobileRailCollapsed, setMobileRailCollapsed] = useState(false);
     const mobileRailOpen = categorySidebarOpen && !mobileRailCollapsed;
+
+    // מספר העמודות בפועל בטבלת העסקים — לחישוב מיקום ריבועי ההצטרפות (כל 3 שורות בפועל)
+    const listColumns = useListColumns({ categorySidebarOpen, mobileRailOpen });
+
+    // פתיחת חלונית ההרשמה לניוזלטר המבצעים
+    const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
 
     // זיהוי מצב מחשב (lg+ = 1024px) — משפיע רק על כמות הטעינה בגלילה
     const isDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
@@ -531,6 +540,28 @@ export default function HomePage() {
 
 
 
+    const renderBusinessCard = (business) => (
+        <BusinessCard 
+            key={business.id} 
+            business={business} 
+            recommendationCount={recommendationCounts[business.id] || 0}
+            showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
+            user={user}
+            onCategoryClick={(category) => {
+                setSelectedCategories([category]);
+
+                // Update URL
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('category', category);
+                window.history.replaceState({}, '', newUrl.toString());
+
+                setTimeout(() => {
+                    document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+            }}
+        />
+    );
+
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
             <HomePreloader />
@@ -640,54 +671,29 @@ export default function HomePage() {
                                                     ).sort((a, b) => a[0].localeCompare(b[0], 'he')).map(([category, items]) => (
                                                         <div key={category}>
                                                             <h3 className="text-2xl font-bold text-slate-900 mb-6 border-r-4 border-teal-500 pr-3">{category}</h3>
-                                                            <div className={cn("grid gap-3 md:gap-8", mobileRailOpen ? "grid-cols-1" : "grid-cols-2", "lg:grid-cols-3", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
-                                                                {items.map(business => (
-                                                                    <BusinessCard 
-                                                                        key={business.id} 
-                                                                        business={business} 
-                                                                        recommendationCount={recommendationCounts[business.id] || 0}
-                                                                        showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
-                                                                        user={user}
-                                                                        onCategoryClick={(cat) => {
-                                                                            setSelectedCategories([cat]);
-                                                                            const newUrl = new URL(window.location.href);
-                                                                            newUrl.searchParams.set('category', cat);
-                                                                            window.history.replaceState({}, '', newUrl.toString());
-                                                                            setTimeout(() => {
-                                                                                document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
-                                                                            }, 100);
-                                                                        }}
-                                                                    />
-                                                                ))}
-                                                            </div>
+                                                            <BusinessListPromo
+                                                                items={items}
+                                                                columns={listColumns}
+                                                                categorySidebarOpen={categorySidebarOpen}
+                                                                mobileRailOpen={mobileRailOpen}
+                                                                user={user}
+                                                                onNewsletterOpen={() => setIsNewsletterOpen(true)}
+                                                                renderBusiness={renderBusinessCard}
+                                                            />
                                                         </div>
                                                     ))}
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <div className={cn("grid gap-3 md:gap-8", mobileRailOpen ? "grid-cols-1" : "grid-cols-2", "lg:grid-cols-3", categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
-                                                        {filteredBusinesses.slice(0, visibleCount).map(business => (
-                                                           <BusinessCard 
-                                                              key={business.id} 
-                                                              business={business} 
-                                                              recommendationCount={recommendationCounts[business.id] || 0}
-                                                              showOnSale={showOnSale} distanceKm={sortBy === 'distance' ? distanceMap[business.id] : undefined}
-                                                              user={user}
-                                                              onCategoryClick={(category) => {
-                                                                    setSelectedCategories([category]);
-
-                                                                    // Update URL
-                                                                    const newUrl = new URL(window.location.href);
-                                                                    newUrl.searchParams.set('category', category);
-                                                                    window.history.replaceState({}, '', newUrl.toString());
-
-                                                                    setTimeout(() => {
-                                                                        document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
-                                                                    }, 100);
-                                                                }}
-                                                            />
-                                                        ))}
-                                                    </div>
+                                                    <BusinessListPromo
+                                                        items={filteredBusinesses.slice(0, visibleCount)}
+                                                        columns={listColumns}
+                                                        categorySidebarOpen={categorySidebarOpen}
+                                                        mobileRailOpen={mobileRailOpen}
+                                                        user={user}
+                                                        onNewsletterOpen={() => setIsNewsletterOpen(true)}
+                                                        renderBusiness={renderBusinessCard}
+                                                    />
                                                     {filteredBusinesses.length > visibleCount && (
                                                         <div ref={loader} className="flex justify-center mt-12 py-4">
                                                             <Loader2 className="w-8 h-8 animate-spin text-teal-600" />
@@ -742,6 +748,11 @@ export default function HomePage() {
                     </>
                 )}
             </main>
+
+            <NewsletterSignupModal
+                open={isNewsletterOpen}
+                onClose={() => setIsNewsletterOpen(false)}
+            />
         </div>
     );
 }
