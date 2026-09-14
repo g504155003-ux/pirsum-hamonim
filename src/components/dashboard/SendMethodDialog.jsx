@@ -1,17 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 
-export default function SendMethodDialog({ open, onOpenChange, business, linkTarget, onChooseEmail }) {
+export default function SendMethodDialog({ open, onOpenChange, business, landingPages = [], onChooseEmail }) {
     const [whatsappStep, setWhatsappStep] = useState(false);
     const [copied, setCopied] = useState(null);
+    // יעד הקישור בשליחת WhatsApp — דף נחיתה פעיל כברירת מחדל, אחרת דף העסק
+    const [waTarget, setWaTarget] = useState(null);
+
+    useEffect(() => {
+        if (!open) return;
+        setWaTarget((prev) => {
+            // אל נדרוס בחירה קיימת של המשתמש בעת רענון רשימת הדפים
+            if (prev && landingPages.some((p) => p.id === prev.id)) return prev;
+            return landingPages.find((p) => p.is_active) || null;
+        });
+    }, [open, landingPages]);
+
+    const handleWaTargetChange = (value) => {
+        setWaTarget(value === 'business' ? null : landingPages.find((p) => p.id === value) || null);
+    };
 
     // אם נבחר דף נחיתה — הקישור יפנה אליו. אחרת — קישור המעקב הרגיל לדף העסק.
-    const businessUrl = linkTarget?.type === 'landing'
-        ? createLandingPageFullUrl(business, linkTarget.name, linkTarget.id)
+    const businessUrl = waTarget
+        ? createLandingPageFullUrl(business, waTarget.name, waTarget.id)
         : (business ? `${window.location.origin}/wa/${business.id.slice(0, 8)}` : '');
 
     const buildWhatsAppMessage = (type) => {
@@ -118,6 +134,25 @@ export default function SendMethodDialog({ open, onOpenChange, business, linkTar
                     </div>
                 ) : (
                     <div className="space-y-4 mt-4">
+                        {landingPages.length > 0 &&
+                            <div>
+                                <p className="text-sm font-bold text-slate-900 mb-2 text-right">מה יישלח?</p>
+                                <Select dir="rtl" value={waTarget ? waTarget.id : 'business'} onValueChange={handleWaTargetChange}>
+                                    <SelectTrigger className="w-full h-12 text-right">
+                                        <SelectValue placeholder="בחר את העמוד שאליו יגיעו הנמענים" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="business">דף העסק</SelectItem>
+                                        {landingPages.map((page) =>
+                                            <SelectItem key={page.id} value={page.id}>
+                                                {page.name || 'דף נחיתה'}
+                                                {page.is_active && <span className="bg-teal-100 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full mr-2">פעיל</span>}
+                                            </SelectItem>
+                                        )}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        }
                         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 text-right">
                             <p className="font-bold mb-1">📊 חשוב לדעת: ספירת חשיפות</p>
                             <p>המערכת סופרת רק נמענים ייחודיים — כל מכשיר שנכנס לדף העסק דרך הקישור נספר פעם אחת, גם אם אותו אדם ילחץ מספר פעמים. כך תקבל ספירה אמיתית של כמה אנשים שונים נחשפו לעסק שלך.</p>
