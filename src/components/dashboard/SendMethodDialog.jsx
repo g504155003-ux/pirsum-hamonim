@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight } from 'lucide-react';
+import { Mail, MessageCircle, Megaphone, Star, Copy, Check, ArrowRight, MousePointerClick } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 
@@ -127,13 +127,22 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                 ) : (
                     <div className="space-y-4 mt-4">
                         {landingPages.length > 0 &&
-                            <div>
-                                <p className={`text-sm font-bold mb-2 text-right ${waTarget ? 'text-slate-900' : 'text-teal-700'}`}>
-                                    {waTarget ? 'מה יישלח?' : 'יש לבחור תחילה את העמוד שברצונך לשלוח ב-WhatsApp — רק לאחר הבחירה תוכל להמשיך'}
-                                </p>
+                            <div className={`rounded-2xl p-4 transition-all ${
+                                waTarget
+                                    ? 'border border-slate-200 bg-slate-50'
+                                    : 'bg-gradient-to-l from-green-100 via-green-50 to-white border-2 border-green-500 shadow-lg shadow-green-500/20'
+                            }`}>
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className={`p-2 rounded-xl ${waTarget ? 'bg-slate-200' : 'bg-green-500 animate-pulse shadow-md shadow-green-500/40'}`}>
+                                        <MousePointerClick className="w-5 h-5 text-white" />
+                                    </div>
+                                    <p className={`text-sm font-extrabold text-right flex-1 ${waTarget ? 'text-slate-900' : 'text-green-800'}`}>
+                                        {waTarget ? 'מה יישלח? ניתן לשנות בכל עת' : 'שלב ראשון — יש לבחור מתוך הרשימה את העמוד שברצונך לשלוח ב-WhatsApp. רק לאחר הבחירה תיפתח אפשרות ההמשך'}
+                                    </p>
+                                </div>
                                 <Select dir="rtl" value={waTarget ? waTarget.id : undefined} onValueChange={handleWaTargetChange}>
-                                    <SelectTrigger className={`w-full h-12 text-right ${!waTarget ? 'border-teal-500 ring-2 ring-teal-500/30 bg-white' : ''}`}>
-                                        <SelectValue placeholder={waTarget ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'בחר עכשיו את העמוד שיישלח'} />
+                                    <SelectTrigger className={`w-full h-14 text-right font-bold text-base transition-all ${!waTarget ? 'border-2 border-green-500 bg-white ring-4 ring-green-500/25 shadow-md' : ''}`}>
+                                        <SelectValue placeholder={waTarget ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'לחץ כאן ובחר עכשיו את העמוד שיישלח'} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="business">דף העסק</SelectItem>

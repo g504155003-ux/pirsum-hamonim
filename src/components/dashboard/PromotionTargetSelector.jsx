@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Store, LayoutTemplate } from 'lucide-react';
+import { Store, LayoutTemplate, MousePointerClick } from 'lucide-react';
 
 /**
  * בחירת יעד הקישור ופורמט השליחה בראש חלון 'שליחת פרסום'.
@@ -45,13 +45,22 @@ export default function PromotionTargetSelector({ business, value, onChange }) {
     };
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-            <Label className={`text-sm font-bold mb-3 block text-right ${value ? 'text-slate-900' : 'text-teal-700'}`}>
-                {value ? 'מה יישלח?' : 'יש לבחור תחילה את העמוד שברצונך לשלוח במייל — רק לאחר הבחירה תוכל להמשיך ולמלא את הפרטים'}
-            </Label>
+        <div className={`rounded-2xl p-5 transition-all ${
+            value
+                ? 'bg-slate-50 border border-slate-200'
+                : 'bg-gradient-to-l from-teal-100 via-teal-50 to-white border-2 border-teal-500 shadow-lg shadow-teal-500/20'
+        }`}>
+            <div className="flex items-center gap-3 mb-3">
+                <div className={`p-2 rounded-xl ${value ? 'bg-slate-200' : 'bg-teal-500 animate-pulse shadow-md shadow-teal-500/40'}`}>
+                    <MousePointerClick className="w-5 h-5 text-white" />
+                </div>
+                <Label className={`text-sm font-extrabold block text-right flex-1 ${value ? 'text-slate-900' : 'text-teal-800'}`}>
+                    {value ? 'מה יישלח? ניתן לשנות בכל עת' : 'שלב ראשון — יש לבחור מתוך הרשימה את העמוד שברצונך לשלוח במייל. רק לאחר הבחירה תיפתח אפשרות ההמשך'}
+                </Label>
+            </div>
             <Select dir="rtl" value={selectedLanding ? selectedLanding.id : (value?.type === 'business' ? 'business' : undefined)} onValueChange={handleSelect}>
-                <SelectTrigger className={`w-full h-12 text-right font-semibold ${!value ? 'border-teal-500 ring-2 ring-teal-500/30 bg-white' : ''}`}>
-                    <SelectValue placeholder={value ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'בחר עכשיו את העמוד שיישלח'} />
+                <SelectTrigger className={`w-full h-14 text-right font-bold text-base transition-all ${!value ? 'border-2 border-teal-500 bg-white ring-4 ring-teal-500/25 shadow-md' : ''}`}>
+                    <SelectValue placeholder={value ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'לחץ כאן ובחר עכשיו את העמוד שיישלח'} />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="business" className="text-right">
