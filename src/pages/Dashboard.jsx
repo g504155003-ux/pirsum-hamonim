@@ -592,6 +592,7 @@ export default function Dashboard() {
                                     business={promotingBusiness}
                                     value={sendTarget}
                                     onChange={setSendTarget} />
+                                <div className={sendTarget ? '' : 'pointer-events-none opacity-50 grayscale'}>
                                 <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
                                     <PromotionSender 
                                         user={user} 
@@ -608,6 +609,7 @@ export default function Dashboard() {
                                         }}
                                     />
                                 </Suspense>
+                                </div>
                                 <div className="border-t border-slate-100 pt-6">
                                     <BusinessRankingBoard />
                                 </div>

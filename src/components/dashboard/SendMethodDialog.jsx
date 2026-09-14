@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -9,17 +9,9 @@ import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
 export default function SendMethodDialog({ open, onOpenChange, business, landingPages = [], onChooseEmail }) {
     const [whatsappStep, setWhatsappStep] = useState(false);
     const [copied, setCopied] = useState(null);
-    // יעד הקישור בשליחת WhatsApp — דף נחיתה פעיל כברירת מחדל, אחרת דף העסק
+    // יעד הקישור בשליחת WhatsApp — נדרשת בחירה מפורשת ברשימה לפני שאר החלון (רק כשקיימים דפי נחיתה)
     const [waTarget, setWaTarget] = useState(null);
-
-    useEffect(() => {
-        if (!open) return;
-        setWaTarget((prev) => {
-            // אל נדרוס בחירה קיימת של המשתמש בעת רענון רשימת הדפים
-            if (prev && landingPages.some((p) => p.id === prev.id)) return prev;
-            return landingPages.find((p) => p.is_active) || null;
-        });
-    }, [open, landingPages]);
+    const waNeedsChoice = landingPages.length > 0 && !waTarget;
 
     const handleWaTargetChange = (value) => {
         setWaTarget(value === 'business' ? null : landingPages.find((p) => p.id === value) || null);
@@ -136,10 +128,12 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                     <div className="space-y-4 mt-4">
                         {landingPages.length > 0 &&
                             <div>
-                                <p className="text-sm font-bold text-slate-900 mb-2 text-right">מה יישלח?</p>
-                                <Select dir="rtl" value={waTarget ? waTarget.id : 'business'} onValueChange={handleWaTargetChange}>
-                                    <SelectTrigger className="w-full h-12 text-right">
-                                        <SelectValue placeholder="בחר את העמוד שאליו יגיעו הנמענים" />
+                                <p className={`text-sm font-bold mb-2 text-right ${waTarget ? 'text-slate-900' : 'text-teal-700'}`}>
+                                    {waTarget ? 'מה יישלח?' : 'יש לבחור תחילה את העמוד שברצונך לשלוח ב-WhatsApp — רק לאחר הבחירה תוכל להמשיך'}
+                                </p>
+                                <Select dir="rtl" value={waTarget ? waTarget.id : undefined} onValueChange={handleWaTargetChange}>
+                                    <SelectTrigger className={`w-full h-12 text-right ${!waTarget ? 'border-teal-500 ring-2 ring-teal-500/30 bg-white' : ''}`}>
+                                        <SelectValue placeholder={waTarget ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'בחר עכשיו את העמוד שיישלח'} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="business">דף העסק</SelectItem>
@@ -153,6 +147,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                                 </Select>
                             </div>
                         }
+                        <div className={`space-y-4 ${waNeedsChoice ? 'pointer-events-none opacity-50 grayscale' : ''}`}>
                         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 text-right">
                             <p className="font-bold mb-1">📊 חשוב לדעת: ספירת חשיפות</p>
                             <p>המערכת סופרת רק נמענים ייחודיים — כל מכשיר שנכנס לדף העסק דרך הקישור נספר פעם אחת, גם אם אותו אדם ילחץ מספר פעמים. כך תקבל ספירה אמיתית של כמה אנשים שונים נחשפו לעסק שלך.</p>
@@ -218,6 +213,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                                         : <Copy className="w-4 h-4" />}
                                 </Button>
                             </div>
+                        </div>
                         </div>
 
                         <Button

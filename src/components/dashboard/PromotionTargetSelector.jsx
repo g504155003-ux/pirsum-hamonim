@@ -22,18 +22,11 @@ export default function PromotionTargetSelector({ business, value, onChange }) {
         staleTime: 30000
     });
 
-    const activePage = landingPages.find((p) => p.is_active);
-
-    // ברירת מחדל: דף נחיתה פעיל אם קיים, אחרת דף העסק
+    // כשאין דפי נחיתה — אין ממה לבחור, ויעד השליחה נקבע אוטומטית לדף העסק.
+    // כשקיימים דפי נחיתה — נדרשת בחירה מפורשת ברשימה, ורק אחריה שאר החלון נפתח.
     useEffect(() => {
         if (!business?.id || value) return;
         if (landingPages.length === 0) {
-            onChange({ type: 'business' });
-            return;
-        }
-        if (activePage) {
-            onChange({ type: 'landing', id: activePage.id, name: activePage.name, emailFormat: 'link' });
-        } else {
             onChange({ type: 'business' });
         }
     }, [landingPages, business?.id]);
@@ -53,10 +46,12 @@ export default function PromotionTargetSelector({ business, value, onChange }) {
 
     return (
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
-            <Label className="text-sm font-bold text-slate-900 mb-3 block text-right">מה יישלח?</Label>
-            <Select dir="rtl" value={selectedLanding ? selectedLanding.id : 'business'} onValueChange={handleSelect}>
-                <SelectTrigger className="w-full h-12 text-right font-semibold">
-                    <SelectValue placeholder="בחר את העמוד שאליו יגיעו הנמענים" />
+            <Label className={`text-sm font-bold mb-3 block text-right ${value ? 'text-slate-900' : 'text-teal-700'}`}>
+                {value ? 'מה יישלח?' : 'יש לבחור תחילה את העמוד שברצונך לשלוח במייל — רק לאחר הבחירה תוכל להמשיך ולמלא את הפרטים'}
+            </Label>
+            <Select dir="rtl" value={selectedLanding ? selectedLanding.id : (value?.type === 'business' ? 'business' : undefined)} onValueChange={handleSelect}>
+                <SelectTrigger className={`w-full h-12 text-right font-semibold ${!value ? 'border-teal-500 ring-2 ring-teal-500/30 bg-white' : ''}`}>
+                    <SelectValue placeholder={value ? 'בחר את העמוד שאליו יגיעו הנמענים' : 'בחר עכשיו את העמוד שיישלח'} />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="business" className="text-right">
