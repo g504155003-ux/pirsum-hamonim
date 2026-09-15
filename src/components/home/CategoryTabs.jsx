@@ -49,13 +49,13 @@ export default function CategoryTabs({
     const [isCollapsed, setIsCollapsed] = useState(false);
     const lastScrollY = useRef(0);
 
-    // מובייל בלבד: גלילה למטה מכווצת את ריבוע הסינון לקצה עם כפתור פתיחה; חזרה לראש העמוד פותחת אותו
+    // מובייל בלבד: בתחילת הגלילה הריבוע נשאר פתוח; רק המשך גלילה למטה (מעבר לסף) מכווץ אותו לקצה עם כפתור פתיחה
     useEffect(() => {
         const onScroll = () => {
             const y = window.scrollY;
             if (y < 10) {
                 setIsCollapsed(false);
-            } else if (y - lastScrollY.current > 6) {
+            } else if (y > 200 && y - lastScrollY.current > 6) {
                 setIsCollapsed(true);
             }
             lastScrollY.current = y;
@@ -100,14 +100,14 @@ export default function CategoryTabs({
                     <HomeSearchBar />
 
                     {/* Filters Group */}
-                    <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto justify-center md:justify-start gap-2 md:gap-3 py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
+                    <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto justify-center md:justify-start gap-1.5 md:gap-3 py-2 md:py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
                         {/* Category Filter - toggle sticky sidebar */}
                         <Button
                             variant={categorySidebarOpen ? "default" : "outline"}
                             onClick={onToggleCategorySidebar}
-                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 shrink-0 ${
+                            className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-bold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 shrink-0 ${
                                 categorySidebarOpen
                                     ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'
@@ -119,7 +119,7 @@ export default function CategoryTabs({
                         </Button>
 
                         {/* City MultiSelect */}
-                        <div className="w-[180px] shrink-0">
+                        <div className="w-[150px] md:w-[180px] shrink-0">
                             <MultiSelectFilter
                                 options={cities}
                                 selectedValues={selectedCities}
@@ -127,7 +127,7 @@ export default function CategoryTabs({
                                 placeholder="כל הארץ"
                                 searchPlaceholder="חפש עיר..."
                                 emptyMessage="לא נמצאו ערים"
-                                className="rounded-full h-11"
+                                className="rounded-full h-9 md:h-11"
                             />
                         </div>
 
@@ -136,7 +136,7 @@ export default function CategoryTabs({
                             value={sortBy || "recommended"} 
                             onValueChange={onSortChange}
                         >
-                            <SelectTrigger className="w-[150px] h-11 rounded-full border-slate-200 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md text-right transition-all duration-200 hover:border-teal-200 text-slate-600" dir="rtl">
+                            <SelectTrigger className="w-[130px] md:w-[150px] h-9 md:h-11 rounded-full border-slate-200 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md text-right transition-all duration-200 hover:border-teal-200 text-slate-600" dir="rtl">
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ArrowUpDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">
@@ -168,7 +168,7 @@ export default function CategoryTabs({
                                     onSortChange('grouped_categories');
                                 }
                             }}
-                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
+                            className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}
                         >
                             לפי קטגוריות
                         </Button>
@@ -178,7 +178,7 @@ export default function CategoryTabs({
                             variant={sortBy === 'distance' ? "default" : "outline"}
                             onClick={onSortByDistance}
                             disabled={distanceLoading}
-                            className={`rounded-full h-11 px-6 font-extrabold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 ${
+                            className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-extrabold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 ${
                                 sortBy === 'distance'
                                     ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600'
                                     : 'bg-white border-2 border-teal-400 text-teal-700 hover:bg-teal-50 hover:border-teal-500'
@@ -197,7 +197,7 @@ export default function CategoryTabs({
                                     if (!showOnSale) setShowSaleBanner(true);
                                     else setShowSaleBanner(false);
                                 }}
-                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
+                                className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
                                     showOnSale 
                                         ? 'bg-red-500 hover:bg-red-600 text-white border-red-500' 
                                         : 'bg-white border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400'
@@ -212,7 +212,7 @@ export default function CategoryTabs({
                             <Button 
                                 variant={showNewThisWeek ? "default" : "outline"}
                                 onClick={onToggleNewThisWeek}
-                                className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all ${
+                                className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-bold shadow-sm transition-all ${
                                     showNewThisWeek 
                                         ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-500' 
                                         : 'bg-white border-amber-300 text-amber-700 hover:bg-amber-50 hover:border-amber-400'
@@ -226,8 +226,8 @@ export default function CategoryTabs({
                         <Button 
                             variant={showWithWebsite ? "default" : "outline"}
                             onClick={onToggleWithWebsite}
-                            className={`rounded-full h-11 px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
-                                showWithWebsite 
+                            className={`rounded-full h-9 md:h-11 px-4 md:px-6 font-bold shadow-sm transition-all whitespace-nowrap ${
+                                                                showWithWebsite 
                                     ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600' 
                                     : 'bg-white border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-400'
                             }`}
