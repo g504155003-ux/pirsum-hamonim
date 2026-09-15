@@ -49,14 +49,19 @@ export default function CategoryTabs({
     const [isCollapsed, setIsCollapsed] = useState(false);
     const lastScrollY = useRef(0);
 
-    // מובייל בלבד: בתחילת הגלילה הריבוע נשאר פתוח; רק המשך גלילה למטה (מעבר לסף) מכווץ אותו לקצה עם כפתור פתיחה
+    // מובייל בלבד: בתחילת הגלילה הריבוע נשאר פתוח; כיווץ אוטומטי חד-פעמי רק לאחר כ-500 פיקסלים של גלילה למטה.
+    // לאחר פתיחה ידנית של הריבוע, רק לחיצה חוזרת על כפתור הסגירה תסגור אותו (עד חזרה לראש העמוד).
+    const autoCollapsedRef = useRef(false);
+
     useEffect(() => {
         const onScroll = () => {
             const y = window.scrollY;
             if (y < 10) {
                 setIsCollapsed(false);
-            } else if (y > 200 && y - lastScrollY.current > 6) {
+                autoCollapsedRef.current = false;
+            } else if (!autoCollapsedRef.current && y > 500 && y - lastScrollY.current > 6) {
                 setIsCollapsed(true);
+                autoCollapsedRef.current = true;
             }
             lastScrollY.current = y;
         };
