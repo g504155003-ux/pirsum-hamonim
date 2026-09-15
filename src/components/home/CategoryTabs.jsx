@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X,
   Navigation,
   ArrowUpDown,
   Loader2,
   LayoutGrid,
-  ChevronDown
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { AnimatePresence, motion } from 'framer-motion';
@@ -45,6 +46,23 @@ export default function CategoryTabs({
 }) {
     const [showSaleBanner, setShowSaleBanner] = useState(false);
     const [showNewsletterModal, setShowNewsletterModal] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
+    const lastScrollY = useRef(0);
+
+    // מובייל בלבד: גלילה למטה מכווצת את ריבוע הסינון לקצה עם כפתור פתיחה; חזרה לראש העמוד פותחת אותו
+    useEffect(() => {
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (y < 10) {
+                setIsCollapsed(false);
+            } else if (y - lastScrollY.current > 6) {
+                setIsCollapsed(true);
+            }
+            lastScrollY.current = y;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     const hasActiveFilters = selectedCategories?.length > 0 || selectedCities?.length > 0 || showNewThisWeek || showWithWebsite || showOnSale;
 
@@ -58,14 +76,31 @@ export default function CategoryTabs({
 
     return (
         <div id="tour-categories-bar" className="sticky top-16 md:top-28 lg:top-20 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all duration-300 supports-[backdrop-filter]:bg-white/80">
-            <div className="container mx-auto px-4 py-4">
+            {/* קצה תחתון עם כפתור פתיחה — מובייל בלבד */}
+            <button
+                type="button"
+                onClick={() => setIsCollapsed(false)}
+                className={`md:hidden w-full items-center justify-center gap-1.5 py-2.5 text-slate-500 font-bold text-sm active:scale-[0.98] transition-transform ${isCollapsed ? 'flex' : 'hidden'}`}
+            >
+                <ChevronDown className="w-5 h-5 text-teal-600" />
+                סינון ומיון
+            </button>
+            {/* כפתור סגירה — מובייל בלבד */}
+            <button
+                type="button"
+                onClick={() => setIsCollapsed(true)}
+                className={`md:hidden absolute top-2 left-2 z-10 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors ${isCollapsed ? 'hidden' : 'block'}`}
+            >
+                <ChevronUp className="w-4 h-4" />
+            </button>
+            <div className={`container mx-auto px-4 py-4 ${isCollapsed ? 'hidden md:block' : ''}`}>
                 <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
                     
                     {/* Search Bar */}
                     <HomeSearchBar />
 
                     {/* Filters Group */}
-                    <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto gap-2 md:gap-3 py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
+                    <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto justify-center md:justify-start gap-2 md:gap-3 py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
                         {/* Category Filter - toggle sticky sidebar */}
