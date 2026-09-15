@@ -24,7 +24,7 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
             <button
                 type="button"
                 onClick={onNewsletterOpen}
-                className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-5 md:px-8 py-2.5 md:py-5 flex items-center justify-between gap-4 text-white transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-teal-300/60 group"
+                className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-4 md:px-8 py-2.5 md:py-5 flex items-center justify-between gap-2.5 md:gap-4 text-white transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-teal-300/60 group"
             >
                 {/* עיטורי רקע */}
                 <div className="absolute -top-8 -left-8 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
@@ -39,7 +39,7 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
                         </span>
                     </div>
                     <div className="text-right min-w-0">
-                        <h3 className="text-base md:text-xl font-black">הצטרפות לניוזלטר המבצעים</h3>
+                        <h3 className="text-sm md:text-xl font-black whitespace-nowrap md:whitespace-normal">הצטרפות לניוזלטר המבצעים</h3>
                         <p className="text-xs md:text-sm text-teal-50/90 hidden sm:block">קבלו את המבצעים וההטבות החמים של העסקים ישר למייל</p>
                     </div>
                 </div>
