@@ -24,15 +24,15 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
             <button
                 type="button"
                 onClick={onNewsletterOpen}
-                className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-5 md:px-8 py-4 md:py-5 flex items-center justify-between gap-4 text-white transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-teal-300/60 group"
+                className="w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 shadow-xl shadow-teal-200/50 px-5 md:px-8 py-2.5 md:py-5 flex items-center justify-between gap-4 text-white transition-all hover:scale-[1.01] hover:shadow-2xl hover:shadow-teal-300/60 group"
             >
                 {/* עיטורי רקע */}
                 <div className="absolute -top-8 -left-8 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
                 <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-emerald-300/20 rounded-full blur-xl" />
 
                 <div className="relative flex items-center gap-4 min-w-0">
-                    <div className="relative flex-shrink-0 w-11 h-11 md:w-12 md:h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-inner">
-                        <Gift className="w-6 h-6" />
+                    <div className="relative flex-shrink-0 w-9 h-9 md:w-12 md:h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-inner">
+                        <Gift className="w-5 h-5 md:w-6 md:h-6" />
                         <span className="absolute -top-1 -left-1 flex h-3 w-3">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-3 w-3 bg-yellow-400"></span>
@@ -43,7 +43,7 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
                         <p className="text-xs md:text-sm text-teal-50/90 hidden sm:block">קבלו את המבצעים וההטבות החמים של העסקים ישר למייל</p>
                     </div>
                 </div>
-                <span className="relative flex items-center gap-2 bg-white text-teal-700 font-black text-xs md:text-sm px-4 md:px-5 py-2 md:py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0">
+                <span className="relative flex items-center gap-2 bg-white text-teal-700 font-black text-xs md:text-sm px-4 md:px-5 py-1.5 md:py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0">
                     להצטרפות
                     <ArrowLeft className="w-4 h-4" />
                 </span>
@@ -58,10 +58,10 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
             className="w-full block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01] text-right"
         >
             <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-            <div className="relative flex flex-row items-center gap-4 bg-slate-900/95 backdrop-blur-sm px-5 md:px-8 py-4 md:py-5 rounded-2xl h-full">
+            <div className="relative flex flex-row items-center gap-4 bg-slate-900/95 backdrop-blur-sm px-5 md:px-8 py-2.5 md:py-5 rounded-2xl h-full">
                 <div className="flex-shrink-0 relative">
                     <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                    <div className="relative w-11 h-11 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
+                    <div className="relative w-9 h-9 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-2xl flex items-center justify-center shadow-lg text-base md:text-2xl group-hover:scale-110 transition-transform duration-300">
                         🎁
                     </div>
                 </div>
@@ -77,8 +77,8 @@ export default function ListPromoStrip({ variant, user, onNewsletterOpen }) {
                         <span className="opacity-90 mr-1">ללא התחייבות!</span>
                     </p>
                 </div>
-                <div className="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-teal-500/60 bg-teal-500/15 group-hover:border-teal-400 group-hover:bg-teal-500/30 group-hover:scale-110 transition-all flex-shrink-0">
-                    <ArrowLeft className="w-5 h-5 text-teal-300 group-hover:text-teal-100 transition-colors" />
+                <div className="relative flex items-center justify-center w-8 h-8 md:w-11 md:h-11 rounded-full border-2 border-teal-500/60 bg-teal-500/15 group-hover:border-teal-400 group-hover:bg-teal-500/30 group-hover:scale-110 transition-all flex-shrink-0">
+                    <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 text-teal-300 group-hover:text-teal-100 transition-colors" />
                 </div>
             </div>
         </button>
