@@ -12,6 +12,13 @@ export default function AdminBoostBusinesses() {
     const [searchTerm, setSearchTerm] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [adminEmail, setAdminEmail] = useState(null);
+
+    useEffect(() => {
+        base44.auth.me()
+            .then(u => setAdminEmail((u?.email || '').toLowerCase()))
+            .catch(() => setAdminEmail(null));
+    }, []);
 
     const loadData = async () => {
         setIsLoading(true);
@@ -37,12 +44,21 @@ export default function AdminBoostBusinesses() {
 
     const searchResults = useMemo(() => {
         const term = searchTerm.trim();
+        const termLower = term.toLowerCase();
         if (!term) return [];
         return allBusinesses
             .filter(b => !boostedIds.has(b.id))
-            .filter(b => (b.name || '').includes(term))
+            .filter(b => {
+                if ((b.name || '').includes(term)) return true;
+                // חיפוש לפי מייל העסק (owner_email) — אך אם הוזן מייל של המנהל שהכניס את העסק,
+                // לא מחפשים לפיו, רק לפי המייל המעודכן של העסק
+                const ownerEmail = (b.owner_email || '').toLowerCase();
+                if (!ownerEmail) return false;
+                if (adminEmail && ownerEmail === adminEmail) return false;
+                return ownerEmail.includes(termLower);
+            })
             .slice(0, 10);
-    }, [searchTerm, allBusinesses, boostedIds]);
+    }, [searchTerm, allBusinesses, boostedIds, adminEmail]);
 
     const handleAddBusiness = async (business) => {
         // עסק חדש מקבל מיקום אחרי המקודמים הקיימים (לפי המספר האבסולוטי הגבוה ביותר)
@@ -152,7 +168,7 @@ export default function AdminBoostBusinesses() {
                             type="text"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
-                            placeholder="חפש עסק לפי שם..."
+                            placeholder="חפש עסק לפי שם או מייל בעל העסק..."
                             className="pr-10"
                             disabled={isLoading || isSaving}
                         />
@@ -168,7 +184,7 @@ export default function AdminBoostBusinesses() {
                                 >
                                     <div className="flex-1 min-w-0">
                                         <div className="font-semibold text-slate-900 truncate">{business.name}</div>
-                                        <div className="text-xs text-slate-500 truncate">{business.categories?.join(', ')}</div>
+                                        <div className="text-xs text-slate-500 truncate">{business.owner_email || business.categories?.join(', ')}</div>
                                     </div>
                                     <Plus className="w-4 h-4 text-teal-600 flex-shrink-0" />
                                 </button>
