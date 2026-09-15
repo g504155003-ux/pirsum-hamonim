@@ -65,7 +65,7 @@ export default function CategoryTabs({
                     <HomeSearchBar />
 
                     {/* Filters Group */}
-                    <div className="flex flex-1 gap-3 overflow-x-auto py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
+                    <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto gap-2 md:gap-3 py-3 lg:py-0 px-1 scrollbar-hide items-center min-w-0">
 
 
                         {/* Category Filter - toggle sticky sidebar */}
