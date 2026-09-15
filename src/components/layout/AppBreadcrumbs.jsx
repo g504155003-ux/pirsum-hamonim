@@ -10,7 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Home } from 'lucide-react';
+import { Home, LayoutDashboard } from 'lucide-react';
 
 const routeNameMap = {
     "Directory": "אינדקס עסקים",
@@ -25,6 +25,11 @@ const routeNameMap = {
     "Dashboard": "לוח בקרה",
     "Admin": "ניהול מערכת",
     "Business": "דף עסק"
+};
+
+// עמודים ששייכים לאיזור האישי — השורש שלהם הוא לוח הבקרה ולא דף הבית
+const personalAreaPages = {
+    "VideoGuide": "עמוד ההדרכות"
 };
 
 // עמודים ששייכים למערכת "מעצב המיילים" — הם המשך מעמוד ההסבר ולא מדף הבית
@@ -93,8 +98,12 @@ export default function AppBreadcrumbs() {
 
     // עמודי מעצב המיילים מקבלים שורש "מעצב המיילים" במקום "דף הבית"
     const isEmailDesignerPage = Object.keys(emailDesignerPages).includes(currentPage);
+    // עמודי האיזור האישי מקבלים שורש "לוח הבקרה" במקום "דף הבית"
+    const isPersonalAreaPage = Object.keys(personalAreaPages).includes(currentPage);
     const crumbs = isEmailDesignerPage
         ? [{ name: "מעצב המיילים", path: "/EmailDesignerHome", icon: <Home className="w-4 h-4 ml-1" /> }]
+        : isPersonalAreaPage
+        ? [{ name: "לוח הבקרה", path: createPageUrl("Dashboard"), icon: <LayoutDashboard className="w-4 h-4 ml-1" /> }]
         : [{ name: "דף הבית", path: createPageUrl("Home"), icon: <Home className="w-4 h-4 ml-1" /> }];
 
     if (currentPage === "Business") {
@@ -125,6 +134,8 @@ export default function AppBreadcrumbs() {
         crumbs.push({ name: safeDecode(bizSlug), isPage: true });
     } else if (emailDesignerPages[currentPage]) {
         crumbs.push({ name: emailDesignerPages[currentPage], isPage: true });
+    } else if (personalAreaPages[currentPage]) {
+        crumbs.push({ name: personalAreaPages[currentPage], isPage: true });
     } else if (routeNameMap[currentPage]) {
         crumbs.push({ name: routeNameMap[currentPage], isPage: true });
     } else if (currentPage) {

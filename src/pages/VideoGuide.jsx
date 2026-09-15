@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { PlayCircle, BookOpen } from 'lucide-react';
+import { PlayCircle, BookOpen, ArrowRight } from 'lucide-react';
+import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 
 const GUIDE_VIDEO_URL = 'https://media.base44.com/videos/public/68bc9c6dd094981d49282e0d/bcc161e23_.mp4';
@@ -33,6 +34,12 @@ export default function VideoGuide() {
 
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Button asChild className="bg-teal-600 hover:bg-teal-700 text-white rounded-xl px-6 h-14 text-lg font-bold shadow-lg shadow-teal-600/20">
+                        <Link to={createPageUrl("Dashboard")}>
+                            <ArrowRight className="w-5 h-5 ml-2" />
+                            חזרה לאיזור האישי
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-14 rounded-xl text-lg font-bold border-2 border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-teal-300 hover:text-teal-700">
                         <Link to="/UserGuide">
                             <BookOpen className="w-5 h-5 ml-2" />
                             למדריך למשתמש המלא
