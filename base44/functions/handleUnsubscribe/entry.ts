@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -29,15 +30,17 @@ Deno.serve(async (req) => {
                 unsubscribe_reason: reason
             });
 
-            // שליחת התראה למנהל
+            // שליחת התראה למנהל (escape של קלט המשתמש למניעת הזרקת HTML)
             try {
+                const safeEmail = escapeHtml(email);
+                const safeReason = escapeHtml(reason);
                 const emailContent = `
                     <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
                         <h2 style="color: #8b5cf6;">ביטול הרשמה למיילים</h2>
                         <p>נמען הסיר את עצמו מרשימת התפוצה:</p>
                         <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;">
-                            <p><strong>כתובת מייל:</strong> ${email}</p>
-                            ${reason ? `<p><strong>סיבה:</strong> ${reason}</p>` : ''}
+                            <p><strong>כתובת מייל:</strong> ${safeEmail}</p>
+                            ${safeReason ? `<p><strong>סיבה:</strong> ${safeReason}</p>` : ''}
                             <p><strong>תאריך:</strong> ${new Date().toLocaleString('he-IL')}</p>
                         </div>
                         <p style="color: #6b7280; font-size: 14px;">מייל זה לא יקבל יותר הודעות מהמערכת.</p>
@@ -46,7 +49,7 @@ Deno.serve(async (req) => {
 
                 await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                     to: 'g504155003@gmail.com',
-                    subject: `ביטול הרשמה - ${email}`,
+                    subject: `ביטול הרשמה - ${safeEmail}`,
                     html: emailContent,
                     from_name: 'פרסום המונים - מערכת'
                 });
