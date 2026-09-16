@@ -179,6 +179,9 @@ interface SummaryArgs {
 }
 
 function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, hasLanding, dashboardUrl }: SummaryArgs): string {
+    const videoGuideUrl = 'https://pirsum-hamonim.com/VideoGuide';
+    // תמונת הפתיחה של סרטון ההדרכה — זהה לכרטיס הוידאו במייל האוטומטי שאחרי אישור עסק חדש
+    const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
     const landingBadge = hasLanding
         ? `<span style="display:inline-block; background:#dcfce7; color:#15803d; padding:6px 14px; border-radius:50px; font-weight:700; font-size:14px;">✅ קיים דף נחיתה פרטי</span>`
         : `<span style="display:inline-block; background:#fef3c7; color:#b45309; padding:6px 14px; border-radius:50px; font-weight:700; font-size:14px;">⚠️ עדיין ללא דף נחיתה פרטי</span>`;
@@ -218,7 +221,14 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
 
         <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:16px; margin-bottom:12px;">
             <h3 style="color:#1d4ed8; margin:0 0 6px 0; font-size:16px;">✉️ שליחת מיילים פרסומיים / קבלת המלצה</h3>
-            <p style="margin:0; font-size:14px; color:#1e40af; line-height:1.5;">שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.</p>
+            <p style="margin:0 0 14px 0; font-size:14px; color:#1e40af; line-height:1.5;">שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.</p>
+            <a href="${videoGuideUrl}" style="text-decoration:none; display:block; max-width:420px; margin:0 auto;">
+                <div style="position:relative; border-radius:12px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.15);">
+                    <img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="420" style="display:block; width:100%; height:auto; border:0;">
+                    <div style="position:absolute; top:50%; left:50%; margin-top:-30px; margin-left:-30px; width:60px; height:60px; background:#0d9488; border:3px solid #ffffff; border-radius:50%; box-shadow:0 4px 16px rgba(0,0,0,0.35); text-align:center; line-height:54px; font-size:22px; color:#ffffff;">▶</div>
+                </div>
+            </a>
+            <p style="text-align:center; color:#475569; font-size:13px; margin:10px 0 0;">🎬 לחיצה על התמונה תפתח את סרטון ההדרכה באתר</p>
         </div>
 
         <div style="background:#faf5ff; border:1px solid #c4b5fd; border-radius:10px; padding:16px; margin-bottom:24px;">
