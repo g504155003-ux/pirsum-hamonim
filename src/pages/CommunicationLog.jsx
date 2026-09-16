@@ -16,6 +16,8 @@ import {
     Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { buildSentEmailPreview } from '@/lib/sentEmailPreview';
+import { buildContactMessageEmailHtml } from '@/lib/contactMessageEmail';
 
 const ADMIN_EMAIL_TYPES = {
     message: { label: 'הודעת מנהל', color: 'bg-slate-100 text-slate-700' },
@@ -284,12 +286,7 @@ export default function CommunicationLog() {
             const result = await sendEmailViaResend({
                 to: item.raw.business_owner_email,
                 subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2>הודעה חדשה מאת ${item.raw.sender_name}</h2>
-                    <p><strong>מייל השולח:</strong> ${item.raw.sender_email}</p>
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:12px 0;">${item.raw.message}</div>
-                </div>`,
+                html: buildContactMessageEmailHtml(item.raw),
                 from_name: 'פרסום המונים',
                 reply_to: item.raw.sender_email,
             });
@@ -348,12 +345,7 @@ export default function CommunicationLog() {
             await sendEmailViaResend({
                 to: item.raw.business_owner_email,
                 subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
-                html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                    <h2>הודעה חדשה מאת ${item.raw.sender_name}</h2>
-                    <p><strong>מייל השולח:</strong> ${item.raw.sender_email}</p>
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:12px 0;">${item.raw.message}</div>
-                </div>`,
+                html: buildContactMessageEmailHtml(item.raw),
                 from_name: 'פרסום המונים',
                 reply_to: item.raw.sender_email,
             });
@@ -692,18 +684,25 @@ export default function CommunicationLog() {
                                 )}
                             </div>
                             {(() => {
-                                const htmlBody = detailItem.type === 'admin_email'
-                                    ? detailItem.raw.html_body
+                                const htmlBody = detailItem.type === 'contact_message'
+                                    ? buildContactMessageEmailHtml(detailItem.raw)
+                                    : (detailItem.type === 'admin_email' ? detailItem.raw.html_body
                                     : (detailItem.type === 'sent_email' ? detailItem.raw.html_content
-                                    : (detailItem.type === 'recommendation' ? detailItem.raw.sent_html : null));
-                                if (htmlBody) {
+                                    : (detailItem.type === 'recommendation' ? detailItem.raw.sent_html : null)));
+                                // שחזור המייל כפי שנשלח בפועל: תוכן פנימי נעטף בתבנית המערכת, מסמך שלם מוצג כמו שהוא
+                                const previewHtml = buildSentEmailPreview(htmlBody, detailItem.recipient, detailItem.subject);
+                                if (previewHtml) {
                                     return (
                                         <div className="space-y-2">
-                                            <p className="text-xs text-slate-400">תצוגת המייל כפי שנשלח:</p>
+                                            <p className="text-xs text-slate-400">
+                                                {detailItem.type === 'contact_message' && detailItem.raw.status === 'pending'
+                                                    ? 'תצוגה מקדימה של המייל כפי שיישלח לאחר אישור:'
+                                                    : 'תצוגת המייל כפי שנשלח:'}
+                                            </p>
                                             <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
                                                 <iframe
                                                     title="תצוגת מייל"
-                                                    srcDoc={htmlBody}
+                                                    srcDoc={previewHtml}
                                                     className="w-full"
                                                     style={{ minHeight: '420px', border: 0 }}
                                                     sandbox="allow-same-origin allow-popups"
