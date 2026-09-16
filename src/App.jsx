@@ -17,6 +17,7 @@ import PriceComparison from './pages/PriceComparison';
 import ShoppingList from './pages/ShoppingList';
 import Alephon from './pages/Alephon';
 import VerifyEmail from './pages/VerifyEmail';
+import OAuthConsent from './pages/OAuthConsent';
 import VerifyNewsletter from './pages/VerifyNewsletter';
 import WhatsAppTrack from './pages/WhatsAppTrack';
 import AdminAnalytics from './pages/AdminAnalytics';
@@ -101,6 +102,7 @@ const AuthenticatedApp = () => {
       <Route path="/c/:slug" element={<LayoutWrapper currentPageName="CategoryCity"><CategoryCity /></LayoutWrapper>} />
       <Route path="/Alephon" element={<LayoutWrapper currentPageName="Alephon"><Alephon /></LayoutWrapper>} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/oauth/consent" element={<OAuthConsent />} />
       <Route path="/notification-preferences" element={<LayoutWrapper currentPageName="NotificationPreferencesPage"><NotificationPreferencesPage /></LayoutWrapper>} />
       <Route path="/verify-newsletter" element={<VerifyNewsletter />} />
       <Route path="/wa/:shortId" element={<WhatsAppTrack />} />
