@@ -331,9 +331,9 @@ export default function Layout({ children }) {
             </Link>
 
             {/* עוזר חכם - Row 1 (tablet) */}
-            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3">
-                <div className="bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                    <Bot className="w-6 h-6 lg:w-7 lg:h-7" />
+            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 mr-2">
+                <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5">
+                    <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
