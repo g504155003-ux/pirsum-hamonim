@@ -244,10 +244,10 @@ export default function Layout({ children }) {
 
 
 
+
         // document.head.removeChild(fontLink); // Keep font persist
       }};}, []); // גלילה לראש העמוד בכל מעבר בין דפים
   useEffect(() => {window.scrollTo(0, 0);}, [location.pathname]);
-
   useEffect(() => {
     base44.auth.me().
     then(setUser).
@@ -332,7 +332,7 @@ export default function Layout({ children }) {
 
             {/* עוזר חכם - Row 1 (tablet) */}
             <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 mr-2">
-                <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mr-2">
+                <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
                     <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>
                 <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -500,10 +500,10 @@ export default function Layout({ children }) {
 
             {/* Logo Re-positioning for Mobile (Left side / End) */}
             {/* Note: In RTL flex, order-1 is Right, order-2 is Left. 
-                      Default: Logo is 1st child. 
-                      We want Logo to be Last visually on mobile (Left side).
-                      So we give Logo 'order-2' and Actions 'order-1'.
-                   */}
+                       Default: Logo is 1st child. 
+                       We want Logo to be Last visually on mobile (Left side).
+                       So we give Logo 'order-2' and Actions 'order-1'.
+                    */}
             </div>
 
             <MobileSidebar
