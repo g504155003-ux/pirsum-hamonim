@@ -72,8 +72,10 @@
     "business_id"
   ],
   "rls": {
-    "create": true,
-    "read": true,
+    "create": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "read": null,
     "update": {
       "$or": [
         {

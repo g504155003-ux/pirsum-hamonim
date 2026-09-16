@@ -115,9 +115,6 @@
           "created_by_id": "{{user.id}}"
         },
         {
-          "data.business_owner_email": "{{user.email}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
