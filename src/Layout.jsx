@@ -331,7 +331,7 @@ export default function Layout({ children }) {
             </Link>
 
             {/* עוזר חכם - Row 1 (tablet) */}
-            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 mr-2">
+            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 mr-6 lg:mr-10">
                 <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
                     <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>
