@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
 
         // ─── אם המצב הוא 'publish' — ענה ישר על הרשמה ואל תחפש עסקים ─────────
         if (mode === 'publish') {
-            const llmRes = await base44.integrations.Core.InvokeLLM({
+            const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     אתה עוזר ידידותי של אתר "פרסום המונים" — פלטפורמה לפרסום עסקים בקהילה החרדית.
                     המשתמש רוצה לפרסם/לרשום את העסק שלו באתר שלנו.
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
         // ─── זיהוי סמנטי: האם המשתמש רוצה לפרסם עסק? ────────────────────────
         // אם mode === 'search' נדלג על הזיהוי. אחרת נבדוק.
         if (mode !== 'search') {
-            const intentCheckRes = await base44.integrations.Core.InvokeLLM({
+            const intentCheckRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     קרא את ההודעה הבאה מהמשתמש וקבע את כוונתו:
                     
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
             const intent = (typeof intentCheckRes === 'string' ? intentCheckRes : '').trim().toUpperCase();
 
             if (intent === 'A') {
-                const publishRes = await base44.integrations.Core.InvokeLLM({
+                const publishRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
                     prompt: `
                         אתה עוזר ידידותי של אתר "פרסום המונים".
                         המשתמש רוצה לפרסם את העסק שלו.
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
 
         // ── שלב הרחבת שאילתה סמנטית/גיאוגרפית לפני החיפוש ──────────────────
         let combinedQuery = rawQuery;
-        const queryEnrichRes = await base44.integrations.Core.InvokeLLM({
+        const queryEnrichRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: `
                 אתה מערכת הרחבת שאילתות חיפוש עבור מאגר עסקים בקהילה היהודית-חרדית.
                 
@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
               - NEVER include business IDs in your response text.
         `;
 
-        const llmRes = await base44.integrations.Core.InvokeLLM({
+        const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt,
             response_json_schema: {
                 type: "object",

@@ -68,7 +68,9 @@ export default function NotificationPreferencesPage() {
         setSaving(true);
         setError('');
         try {
-            const res = await base44.functions.invoke('manageNotifPrefsByEmail', { email, prefs });
+            // מצרפים את הטוקן החתום מקישור המייל (אם קיים) — מאפשר שמירה גם ללא התחברות
+            const urlToken = new URLSearchParams(window.location.search).get('t');
+            const res = await base44.functions.invoke('manageNotifPrefsByEmail', { email, prefs, token: urlToken });
             const data = res?.data || res;
             if (data?.updated) {
                 setPrefs(data.prefs);

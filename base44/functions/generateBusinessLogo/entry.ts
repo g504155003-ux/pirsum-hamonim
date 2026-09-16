@@ -23,7 +23,7 @@ export default Deno.serve(async (req) => {
             Do not include any text other than the business name if absolutely necessary, but preferably icon only or very stylized text.
         `;
 
-        const result = await base44.integrations.Core.GenerateImage({
+        const result = await base44.asServiceRole.integrations.Core.GenerateImage({
             prompt: prompt
         });
 
@@ -46,7 +46,7 @@ export default Deno.serve(async (req) => {
         // In backend, we might not be able to use UploadFile easily with just a blob without `File` polyfill.
         // Let's check if we can pass the URL to the frontend and let the frontend upload it? 
         // Or just return the URL and warn the user?
-        // Actually, base44.integrations.Core.UploadFile takes 'file' as string (path) or binary in some contexts, but in Deno SDK it usually expects a File/Blob.
+        // Actually, base44.asServiceRole.integrations.Core.UploadFile takes 'file' as string (path) or binary in some contexts, but in Deno SDK it usually expects a File/Blob.
         // Let's try to return the URL and handle the persistence in the frontend (download and upload) or just return it.
         // Wait, standard OpenAI URLs expire. We MUST persist it.
         
@@ -60,7 +60,7 @@ export default Deno.serve(async (req) => {
         // Actually, let's try to upload it here.
         
         const file = new File([imageBlob], "logo.png", { type: "image/png" });
-        const uploadRes = await base44.integrations.Core.UploadFile({ file: file });
+        const uploadRes = await base44.asServiceRole.integrations.Core.UploadFile({ file: file });
 
         return new Response(JSON.stringify({ url: uploadRes.file_url }), { headers: { "Content-Type": "application/json" } });
 

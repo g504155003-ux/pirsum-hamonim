@@ -422,25 +422,14 @@ export function createBlock(type) {
   };
 }
 
-import { base44 } from '@/api/base44Client';
+import { extractLandingPalette } from '@/functions/extractLandingPalette';
 
 export async function extractBusinessPalette(business) {
   const imageUrl = business.image_urls?.[0] || business.temporary_image_url;
   if (!imageUrl) return null;
   try {
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: 'נתח את התמונה וחלץ פלטת צבעים הרמונית לדף נחיתה. החזר 4 צבעי hex: primary (צבע רקע ראשי כהה), secondary (צבע רקע משני בהיר), accent (צבע כפתור/הדגשה), text (צבע טקסט על רקע כהה). ודא שיש ניגודיות טובה.',
-      file_urls: [imageUrl],
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          primary: { type: 'string', description: 'צבע רקע ראשי (כהה) #hex' },
-          secondary: { type: 'string', description: 'צבע רקע משני (בהיר) #hex' },
-          accent: { type: 'string', description: 'צבע כפתור/הדגשה #hex' },
-          text: { type: 'string', description: 'צבע טקסט על רקע כהה #hex' },
-        },
-      },
-    });
+    const res = await extractLandingPalette({ image_url: imageUrl });
+    const result = res?.data || res;
     if (result && result.primary) return result;
   } catch {}
   return null;

@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Bot, Send, User, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getAdminNotificationEmails } from '@/lib/adminRecipients';
+import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 
 const MAX_DESC_WORDS = 10;
 
@@ -117,11 +118,12 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
 
                 const adminEmailsList = await getAdminNotificationEmails();
                 for (const adminEmail of adminEmailsList) {
-                    await base44.integrations.Core.SendEmail({
+                    await sendEmailViaResend({
                         to: adminEmail,
                         subject: `🔔 עסק חדש ממתין לאישור (AI): ${businessData.name}`,
-                        body: notifyBody,
-                        from_name: 'מערכת פרסום המונים'
+                        html: notifyBody,
+                        from_name: 'מערכת פרסום המונים',
+                        raw_html: true
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }
             } catch (notifyErr) {

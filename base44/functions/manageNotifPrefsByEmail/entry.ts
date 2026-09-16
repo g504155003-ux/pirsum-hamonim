@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { verifyNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 
 /**
  * ניהול העדפות התראות לפי כתובת מייל — ללא צורך בהתחברות.
@@ -11,7 +12,7 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         const body = await req.json().catch(() => ({}));
-        const { email, prefs } = body;
+        const { email, prefs, token } = body;
 
         if (!email) {
             return Response.json({ error: 'Missing email' }, { status: 400 });
@@ -25,6 +26,19 @@ Deno.serve(async (req) => {
         const business = businesses[0];
 
         // אם התקבלו העדפות לעדכון — עדכן את כל העסקים של אותו בעל מייל
+        if (prefs && typeof prefs === 'object') {
+            // אבטחה: עדכון העדפות מותר רק לבעל המייל עצמו — בהתחברות לאתר,
+            // או עם טוקן חתום מהקישור שבמייל (מונע שינוי העדפות של אחרים על ידי מי שמכיר רק את הכתובת).
+            const caller = await base44.auth.me().catch(() => null);
+            const isAuthedOwner = caller && (
+                String(caller.email || '').toLowerCase() === String(email).toLowerCase() || caller.role === 'admin'
+            );
+            const tokenValid = await verifyNotifPrefsToken(token, email);
+            if (!isAuthedOwner && !tokenValid) {
+                return Response.json({ error: 'דרוש אימות בעלות על המייל: יש להתחבר לאתר, או להשתמש בקישור העדכון שבמייל שנשלח אליך' }, { status: 403 });
+            }
+        }
+
         if (prefs && typeof prefs === 'object') {
             const update = {
                 accept_contact_from_website: prefs.accept_contact_from_website ?? false,

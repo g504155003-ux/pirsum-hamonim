@@ -111,10 +111,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             </div>`;
             const adminEmailsList = await getAdminNotificationEmails();
             for (const adminEmail of adminEmailsList) {
-                await base44.integrations.Core.SendEmail({
+                await sendEmailViaResend({
                     to: adminEmail,
                     subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
-                    body: freeBody,
+                    html: freeBody,
+                    raw_html: true,
                     from_name: 'מערכת פרסום המונים'
                 }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
             }
@@ -210,10 +211,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     `;
                     const draftAdmins = await getAdminNotificationEmails();
                     for (const adminEmail of draftAdmins) {
-                        await base44.integrations.Core.SendEmail({
+                        await sendEmailViaResend({
                             to: adminEmail,
                             subject: `✏️ משתמש עדכן עסק בטיוטה: ${savedBusiness.name}`,
-                            body: draftBody,
+                            html: draftBody,
+                            raw_html: true,
                             from_name: 'מערכת פרסום המונים - התראה אוטומטית'
                         }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                     }
@@ -252,10 +254,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 `;
                 const newBizAdmins = await getAdminNotificationEmails();
                 for (const adminEmail of newBizAdmins) {
-                    await base44.integrations.Core.SendEmail({
+                    await sendEmailViaResend({
                         to: adminEmail,
                         subject: `🆕 משתמש חדש התחיל רישום עסק: ${savedBusiness.name}`,
-                        body: newBizBody,
+                        html: newBizBody,
+                        raw_html: true,
                         from_name: 'מערכת פרסום המונים - התראה אוטומטית'
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }
@@ -365,10 +368,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 `;
                 const approvalAdmins = await getAdminNotificationEmails();
                 for (const adminEmail of approvalAdmins) {
-                    await base44.integrations.Core.SendEmail({
+                    await sendEmailViaResend({
                         to: adminEmail,
                         subject: 'עסק חדש מחכה לאישור: פרסום המונים',
-                        body: approvalBody
+                        html: approvalBody,
+                        raw_html: true
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }
             } else {
@@ -393,10 +397,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 `;
                 const partialAdmins = await getAdminNotificationEmails();
                 for (const adminEmail of partialAdmins) {
-                    await base44.integrations.Core.SendEmail({
+                    await sendEmailViaResend({
                         to: adminEmail,
                         subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,
-                        body: partialBody,
+                        html: partialBody,
+                        raw_html: true,
                         from_name: 'מערכת פרסום המונים - התראה אוטומטית'
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }

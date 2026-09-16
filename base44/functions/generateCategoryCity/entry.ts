@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { isAdminOrService } from '../../shared/authGuards.ts';
 
 Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') {
@@ -7,6 +8,13 @@ Deno.serve(async (req) => {
 
     try {
         const base44 = createClientFromRequest(req);
+
+        // אבטחה: יצירת דפי SEO כרוכה בקריאות LLM — מותרת רק למנהל מחובר או לזהות שירות פנימית
+        // (הפונקציה מופעלת גם אוטומטית מ-onBusinessCreated בעת יצירת עסק, בזהות שירות).
+        if (!(await isAdminOrService(base44))) {
+            return Response.json({ error: 'Forbidden' }, { status: 403 });
+        }
+
         const { category, city, force_regenerate } = await req.json();
 
         if (!category || !city) {

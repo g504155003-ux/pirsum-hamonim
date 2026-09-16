@@ -51,7 +51,7 @@ Response Format (JSON):
         const transcript = history.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
         const fullPrompt = `${systemPrompt}\n\nConversation History:\n${transcript}\n\nAssistant:`;
         
-        const llmResponse = await base44.integrations.Core.InvokeLLM({
+        const llmResponse = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: fullPrompt,
             response_json_schema: {
                 type: "object",

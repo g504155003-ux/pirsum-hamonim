@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
         Output JSON only.
         `;
 
-        const response = await base44.integrations.Core.InvokeLLM({
+        const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt,
             response_json_schema: {
                 type: "object",

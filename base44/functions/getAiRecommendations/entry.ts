@@ -90,7 +90,7 @@ export default Deno.serve(async (req) => {
             Return ONLY a JSON object with a "recommended_ids" array containing the IDs of the 4 businesses.
         `;
 
-        const llmResponse = await base44.integrations.Core.InvokeLLM({
+        const llmResponse = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt,
             response_json_schema: {
                 type: "object",

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 
 // תמונת הפתיחה של סרטון ההדרכה המוצגת במייל
 const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
@@ -85,6 +86,9 @@ Deno.serve(async (req) => {
       // דלג אם ברשימת הסרה
       if (unsubscribedEmails.has(ownerEmail.toLowerCase())) continue;
 
+      // טוקן חתום לקישור ההסרה — מאפשר לבעל העסק לנהל העדפות מהקישור ללא התחברות
+      const unsubToken = await createNotifPrefsToken(ownerEmail);
+
       // כיבוי התראות — אם בעל העסק כיבה תזכורות קידום או את המתג הראשי, דלג
       if (business.notif_master_enabled === false || business.notif_promotion_reminders === false) continue;
 
@@ -125,7 +129,7 @@ Deno.serve(async (req) => {
 <p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
 </div>
 <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
+<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
 <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
 </div>
 </div>

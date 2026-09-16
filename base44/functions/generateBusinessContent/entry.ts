@@ -28,7 +28,7 @@ export default Deno.serve(async (req) => {
             Output ONLY the generated text, no explanations.
         `;
 
-        const response = await base44.integrations.Core.InvokeLLM({
+        const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt
         });
 

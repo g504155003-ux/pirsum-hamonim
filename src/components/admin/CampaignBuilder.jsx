@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { rewriteCampaignText } from '@/functions/rewriteCampaignText';
 import EmailConditionBuilder, { DYNAMIC_FIELDS } from './EmailConditionBuilder';
 import CampaignPreview from './CampaignPreview';
 import BusinessSelector from './BusinessSelector';
@@ -158,14 +159,8 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
     if (!body.trim()) return;
     setAiLoading(true);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `אתה כותב תוכן שיווקי מקצועי למגזר החרדי. ערוך ושפר את הטקסט הבא שנועד להישלח כמייל לבעלי עסקים.
-הפוך אותו למקצועי, מזמין וברור. הוסף אימוג'י מתאים בתחילת כל קטע או כותרת (לפני המילים, לא בסוף הקטע), ולא יותר מדי.
-עצב את הטקסט עם כותרות (h2/h3), הדגשות (strong) ופסקאות נפרדות ב-HTML.
-החזר רק את תוכן ה-HTML הפנימי (ללא תגיות html/body/head/style).
-שמור על שדות דינמיים בפורמט [[שם_שדה]] בדיוק כפי שהם מופיעים במקור.
-טקסט מקורי: ${body}`,
-      });
+      const res = await rewriteCampaignText({ text: body });
+      const result = res?.data?.text || res?.text;
       setBody(typeof result === 'string' ? campaignHtmlToText(result) : body);
     } catch (e) { console.error(e); }
     finally { setAiLoading(false); }

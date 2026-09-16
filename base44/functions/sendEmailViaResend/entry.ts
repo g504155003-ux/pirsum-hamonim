@@ -2,11 +2,20 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { generateEmailTemplate } from '../../shared/emailTemplate.ts';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createOpenToken, pixelHtmlForToken, injectPixel, linkSourceId, wrapLinksForTracking } from '../../shared/emailTracking.ts';
+import { isServiceIdentity } from '../../shared/authGuards.ts';
+import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        
+
+        // אבטחה: השליחה מותרת רק למשתמש מחובר או לקריאה פנימית של המערכת (זהות שירות).
+        // חוסם ניצול של הפונקציה כרליי מיילים פתוח לגורמים חיצוניים.
+        const caller = await base44.auth.me().catch(() => null);
+        if (!caller || (!isServiceIdentity(caller) && !caller.role)) {
+            return Response.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
@@ -72,7 +81,9 @@ Deno.serve(async (req) => {
             );
         }
 
-        const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
+        // קישור ההסרה נושא טוקן חתום — מאפשר לבעל המייל לנהל העדפות ללא התחברות, מבלי שגורם זר יוכל לשנותן
+        const notifPrefsToken = await createNotifPrefsToken(to);
+        const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}&t=${encodeURIComponent(notifPrefsToken)}`;
         
         // אם raw_html=true - שלח את ה-HTML כמות שהוא (ללא תבנית)
         const styledHtml = raw_html ? html : generateEmailTemplate(html, unsubscribeUrl, subject, hide_automated_message);

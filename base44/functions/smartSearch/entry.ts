@@ -58,7 +58,7 @@ export default async function(req) {
             base44.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
             base44.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
             base44.entities.CategoryCityPage.filter({}, undefined, 1000),
-            base44.integrations.Core.InvokeLLM({
+            base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     User Query: "${query}"
                     Task: Generate 20-30 precise Hebrew keywords to find relevant businesses. This is a business directory for the Orthodox Jewish community in Israel and worldwide.

@@ -5,14 +5,28 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
 
 const HOME = 'https://pirsum-hamonim.com';
 
+// רשימת הדומיינים המותרים להפניה — מונעת Open Redirect לאתרים חיצוניים דרך הדומיין המהימן של האפליקציה
+const ALLOWED_REDIRECT_HOSTS = ['pirsum-hamonim.com', 'www.pirsum-hamonim.com', '49282e0d.base44.app'];
+
 Deno.serve(async (req) => {
   let destination = HOME;
   try {
     const url = new URL(req.url);
     const token = url.searchParams.get('t');
     const target = url.searchParams.get('url');
-    if (target && /^https?:\/\//i.test(target)) {
-      destination = target;
+    if (target) {
+      if (/^\/(?!\/)/.test(target)) {
+        // נתיב יחסי בתוך האתר — מותר תמיד
+        destination = new URL(target, HOME).toString();
+      } else if (/^https?:\/\//i.test(target)) {
+        // URL מוחלט — רק אם המארח ברשימת הדומיינים המותרים
+        try {
+          const parsed = new URL(target);
+          if (ALLOWED_REDIRECT_HOSTS.includes(parsed.hostname)) {
+            destination = parsed.toString();
+          }
+        } catch (e) { /* יעד לא תקין — נשאר בברירת המחדל */ }
+      }
     }
     if (token) {
       const base44 = createClientFromRequest(req);

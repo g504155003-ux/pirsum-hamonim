@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import { isAdminOrService } from '../../shared/authGuards.ts';
 import * as cheerio from 'npm:cheerio@1.0.0-rc.12';
 import pdf from 'npm:pdf-parse@1.1.1';
 import { Buffer } from "node:buffer";
@@ -69,7 +70,7 @@ async function indexBusiness(base44, business) {
         // 5.5 Generate Keywords using LLM
         let keywords = [];
         try {
-            const llmRes = await base44.integrations.Core.InvokeLLM({
+            const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     Analyze the following business content and generate 30-40 Hebrew keywords for a search engine.
                     Include:
@@ -98,16 +99,16 @@ async function indexBusiness(base44, business) {
         }
 
         // 6. Update/Create Index
-        const existingIndex = await base44.entities.BusinessSearchIndex.filter({ business_id: business.id });
+        const existingIndex = await base44.asServiceRole.entities.BusinessSearchIndex.filter({ business_id: business.id });
         
         if (existingIndex && existingIndex.length > 0) {
-            await base44.entities.BusinessSearchIndex.update(existingIndex[0].id, {
+            await base44.asServiceRole.entities.BusinessSearchIndex.update(existingIndex[0].id, {
                 content: fullContent,
                 keywords: keywords,
                 last_indexed: new Date().toISOString()
             });
         } else {
-            await base44.entities.BusinessSearchIndex.create({
+            await base44.asServiceRole.entities.BusinessSearchIndex.create({
                 business_id: business.id,
                 content: fullContent,
                 keywords: keywords,
@@ -126,13 +127,19 @@ async function indexBusiness(base44, business) {
 Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
-        
+
+        // אבטחה: תהליך תחזוק כבד (scraping של אתרים, פירוק PDF, קריאות LLM) —
+        // מותר רק למנהל מחובר או לזהות שירות פנימית, כדי למנוע ניצול משאבים ועלויות על ידי גורמים חיצוניים.
+        if (!(await isAdminOrService(base44))) {
+            return Response.json({ error: 'Forbidden' }, { status: 403 });
+        }
+
         // Optional: filter by date range if provided in payload
         const { days_back } = await req.json().catch(() => ({}));
         
         // Fetch recent businesses
         // If days_back provided, filter in memory after fetching a reasonable amount (e.g. 50)
-        const businesses = await base44.entities.Business.filter({ is_active: true }, '-created_date', 50);
+        const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-created_date', 50);
         console.log(`Found ${businesses.length} recent businesses to verify.`);
 
         const results = [];

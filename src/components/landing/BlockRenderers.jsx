@@ -9,8 +9,7 @@ import { Plus, Trash2, Phone, MessageCircle, MapPin, Clock, Star, ChevronLeft, C
 import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
-import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
-import { getAdminNotificationEmails } from '@/lib/adminRecipients';
+import { notifyContactMessage } from '@/functions/notifyContactMessage';
 
 const trackLandingEvent = (businessId, eventType) => {
   if (!businessId) return;
@@ -436,37 +435,17 @@ function ContactFormBlockView({ block, business, isEditing, onUpdate }) {
       // רישום אירוע שליחת הודעה מדף הנחיתה למדדי העסק
       trackLandingEvent(business?.id, 'contact_form_submit');
 
-      // שליחת התראה למנהל (בדומה לטופס בדף העסק הרגיל)
+      // שליחת התראה למנהלים — פעולת שרת ממוקדת (הנמענים נקבעים בשרת בלבד)
       try {
-        const adminEmails = await getAdminNotificationEmails();
-        const adminHtml = `
-          <div dir="rtl" style="font-family: Arial, sans-serif;">
-            <h2>התקבלה הודעה חדשה מתוך דף נחיתה</h2>
-            <p><strong>מאת:</strong> ${formData.name} (${formData.email})</p>
-            <p><strong>אל עסק:</strong> ${business?.name || ''}</p>
-            <p><strong>תוכן ההודעה:</strong></p>
-            <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${fullMessage}</p>
-            <p>
-              <a href="${window.location.origin}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
-                לחץ כאן לניהול הודעות
-              </a>
-            </p>
-          </div>
-        `;
-        for (const adminEmail of adminEmails) {
-          try {
-            await sendEmailViaResend({
-              to: adminEmail,
-              subject: `הודעה חדשה לעסק "${business?.name || ''}" ממתינה לאישור`,
-              html: adminHtml,
-              from_name: 'מערכת התראות'
-            });
-          } catch (err) {
-            console.error(`Failed to send admin notification to ${adminEmail}`, err);
-          }
-        }
+        await notifyContactMessage({
+          source: 'landing_page',
+          business_name: business?.name || '',
+          sender_name: formData.name,
+          sender_email: formData.email,
+          message: fullMessage
+        });
       } catch (err) {
-        console.error('Failed to load admin notification recipients', err);
+        console.error('Failed to send admin notification', err);
       }
 
       setStatus('success');

@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Loader2, Mail, Send, CheckCircle2, ArrowRight, MapPin, Phone, MessageCircle } from 'lucide-react';
-import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { motion } from 'framer-motion';
 
 const WHATSAPP_NUMBER = '972535220700';
@@ -28,37 +28,13 @@ export default function ContactPage() {
         setStatus({ type: '', message: '' });
 
         try {
-            const emailContent = `
-                <div dir="rtl">
-                    <h3>פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
-                    <p><strong>שם הפונה:</strong> ${formData.name}</p>
-                    <p><strong>דוא"ל לחזרה:</strong> ${formData.email}</p>
-                    <hr />
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <p>${formData.message.replace(/\n/g, '<br>')}</p>
-                </div>
-            `;
-
-            // שליחה במקביל ל-2 המיילים דרך Resend
-            await Promise.all([
-                sendEmailViaResend({
-                    to: 'g504155003@gmail.com',
-                    subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                    html: emailContent,
-                    from_name: 'טופס צור קשר (פרסום המונים)',
-                    reply_to: formData.email,
-                    raw_html: true
-                }).catch(err => console.error("Failed to send to gmail:", err)),
-
-                sendEmailViaResend({
-                    to: 'info@pirsum-hamonim.com',
-                    subject: `פנייה חדשה מאתר "פרסום המונים" מאת: ${formData.name}`,
-                    html: emailContent,
-                    from_name: 'טופס צור קשר (פרסום המונים)',
-                    reply_to: formData.email,
-                    raw_html: true
-                }).catch(err => console.error("Failed to send to info:", err))
-            ]);
+            // שליחה למנהלים דרך פעולת שרת ממוקדת — הנמענים נקבעים בשרת בלבד
+            await notifyContactMessage({
+                source: 'site',
+                sender_name: formData.name,
+                sender_email: formData.email,
+                message: formData.message
+            });
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! ניצור קשר בהקדם.' });
             setFormData({ name: '', email: '', message: '' });

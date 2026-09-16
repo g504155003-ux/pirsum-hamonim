@@ -209,10 +209,10 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
   const notifyAdminOnError = async (errorMsg, emailsList) => {
     try {
-      await base44.integrations.Core.SendEmail({
+      await sendEmailViaResend({
         to: 'admin@pirsum-hamonim.com',
         subject: `⚠️ שגיאה בשליחת פרסום - עסק: ${business?.name}`,
-        body: `
+        html: `
                     <h2>שגיאה בשליחת פרסום</h2>
                     <p><strong>עסק:</strong> ${business?.name} (ID: ${business?.id})</p>
                     <p><strong>בעל עסק:</strong> ${user?.email}</p>
@@ -220,7 +220,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     <p><strong>כתובות שנסו לשלוח:</strong> ${emailsList?.join(', ')}</p>
                     <p><strong>פרטי השגיאה:</strong> ${errorMsg}</p>
                     <p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p>
-                `
+                `,
+        raw_html: true
       });
     } catch (e) {
       console.error('Failed to notify admin:', e);

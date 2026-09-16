@@ -23,7 +23,7 @@ import DocumentPreview from '@/components/business/DocumentPreview';
 import BusinessMap from '@/components/business/BusinessMap';
 import BusinessDistance from '@/components/business/BusinessDistance';
 import FavoriteButton from '@/components/FavoriteButton';
-import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
@@ -122,34 +122,17 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
                 sent_date: new Date().toISOString()
             });
 
-            // שליחת התראה למנהל (לכל הכתובות הפעילות מ-DB)
-            const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
-            const adminEmails = await getAdminNotificationEmails();
-            const adminHtml = `
-                <div dir="rtl" style="font-family: Arial, sans-serif;">
-                    <h2>התקבלה הודעה חדשה באתר</h2>
-                    <p><strong>מאת:</strong> ${senderName} (${senderEmail})</p>
-                    <p><strong>אל עסק:</strong> ${businessName}</p>
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${message}</p>
-                    <p>
-                        <a href="${window.location.origin}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
-                            לחץ כאן לניהול הודעות
-                        </a>
-                    </p>
-                </div>
-            `;
-            for (const adminEmail of adminEmails) {
-                try {
-                    await sendEmailViaResend({
-                        to: adminEmail,
-                        subject: `הודעה חדשה לעסק "${businessName}" ממתינה לאישור`,
-                        html: adminHtml,
-                        from_name: 'מערכת התראות'
-                    });
-                } catch (err) {
-                    console.error(`Failed to send admin notification to ${adminEmail}`, err);
-                }
+            // שליחת התראה למנהלים — פעולת שרת ממוקדת (הנמענים נקבעים בשרת בלבד)
+            try {
+                await notifyContactMessage({
+                    source: 'business_page',
+                    business_name: businessName,
+                    sender_name: senderName,
+                    sender_email: senderEmail,
+                    message: message
+                });
+            } catch (err) {
+                console.error('Failed to send admin notification', err);
             }
 
             setStatus({ type: 'success', message: 'ההודעה נשלחה בהצלחה! בעל העסק יחזור אליך בהקדם.' });

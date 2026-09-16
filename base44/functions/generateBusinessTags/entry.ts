@@ -49,7 +49,7 @@ export default Deno.serve(async (req) => {
             החזר את התגיות כמערך של מחרוזות בעברית.
         `;
 
-        const response = await base44.integrations.Core.InvokeLLM({
+        const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt,
             response_json_schema: {
                 type: "object",

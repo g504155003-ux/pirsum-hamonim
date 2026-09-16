@@ -14,7 +14,7 @@ export default async function(req) {
     const [businesses, categories, llmRes] = await Promise.all([
       base44.entities.Business.filter({ is_active: true }, undefined, 1000),
       base44.entities.Category.list(undefined, 500),
-      base44.integrations.Core.InvokeLLM({
+      base44.asServiceRole.integrations.Core.InvokeLLM({
         prompt: `User typed in a search box: "${query}"
 This is a Hebrew business directory for the Orthodox Jewish community in Israel and worldwide.
 Generate 8-10 concise Hebrew search-term suggestions that capture the user's intent: synonyms, related professions, and expanded concepts.

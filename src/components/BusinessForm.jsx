@@ -596,7 +596,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
           const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
           const adminEmailsList = await getAdminNotificationEmails();
           for (const adminEmail of adminEmailsList) {
-            await base44.integrations.Core.SendEmail({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, body: updateBody, from_name: 'מערכת פרסום המונים' }).catch(() => {});
+            await sendEmailViaResend({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, html: updateBody, from_name: 'מערכת פרסום המונים', raw_html: true }).catch(() => {});
           }
           setSavedBusinessData(updatedBusiness);
           setShowPendingApprovalDialog(true);
@@ -648,7 +648,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
       const admins = await getAdminNotificationEmails();
       const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p></div>`;
-      for (const a of admins) {await base44.integrations.Core.SendEmail({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, body, from_name: 'מערכת פרסום המונים' }).catch(() => {});}
+      for (const a of admins) {await sendEmailViaResend({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, html: body, from_name: 'מערכת פרסום המונים', raw_html: true }).catch(() => {});}
     } catch (_) {}
   };
 

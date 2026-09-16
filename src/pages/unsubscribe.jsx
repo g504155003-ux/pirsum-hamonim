@@ -20,12 +20,14 @@ export default function UnsubscribePage() {
         if (emailParam) {
             const em = decodeURIComponent(emailParam);
             setEmail(em);
+            // טוקן חתום מקישור המייל (מאפשר עדכון העדפות ללא התחברות, אם קיים)
+            const tParam = urlParams.get('t');
             // בעל עסק? הפנה לעמוד העדפות התראות; אחרת — הצג את טופס ההסרה הרגיל
             base44.functions.invoke('manageNotifPrefsByEmail', { email: em })
                 .then((res) => {
                     const data = res?.data || res;
                     if (data?.isOwner) {
-                        navigate(`/notification-preferences?email=${encodeURIComponent(em)}`, { replace: true });
+                        navigate(`/notification-preferences?email=${encodeURIComponent(em)}${tParam ? `&t=${encodeURIComponent(tParam)}` : ''}`, { replace: true });
                     } else {
                         setCheckingOwner(false);
                     }
