@@ -104,7 +104,7 @@ export default function HeaderSearch() {
           onChange={(e) => setSearchTerm(e.target.value)}
           onFocus={() => {setIsFocused(true);if (searchTerm.trim().length >= 1) setIsOpen(true);}}
           onBlur={() => setIsFocused(false)}
-          className="w-full h-10 pl-4 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all pr-8" />
+          className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all pr-8 pl-4 pb-1" />
         
                 <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-teal-500 transition-colors" />
             </form>
