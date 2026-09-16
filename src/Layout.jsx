@@ -314,7 +314,7 @@ export default function Layout({ children }) {
         
         {/* Header */}
         <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-100">
-          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-6 lg:py-0">
+          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-3 lg:py-0">
             
             {/* Logo - Row 1 (tablet) / rightmost (desktop) */}
             <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-first lg:order-1 mr-auto md:mr-0 flex-shrink-0">
@@ -331,7 +331,7 @@ export default function Layout({ children }) {
             </Link>
 
             {/* עוזר חכם - Row 1 (tablet) */}
-            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 mr-6 lg:mr-10">
+            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 shrink-0">
                 <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
                     <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>

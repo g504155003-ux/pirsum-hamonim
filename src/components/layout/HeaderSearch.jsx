@@ -94,7 +94,7 @@ export default function HeaderSearch() {
             ref={containerRef}
             animate={{ width: isFocused ? 560 : 130 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="relative hidden md:block"
+            className="relative hidden md:block max-w-full"
         >
             <form onSubmit={handleSearch} className="relative group">
                 <input
