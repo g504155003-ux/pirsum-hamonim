@@ -19,7 +19,7 @@ import {
   SelectValue } from
 "@/components/ui/select";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
-import NewsletterSignupModal from "@/components/home/NewsletterSignupModal";
+import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
 
 export default function CategoryTabs({
   mainCategoryMap,
@@ -170,6 +170,25 @@ export default function CategoryTabs({
                             לפי קטגוריות
                         </Button>
 
+                        {/* On sale Button — הכפתור המרכזי, מבליט עסקים עם מבצע זמני */}
+                        {hasBusinessesOnSale &&
+            <Button
+              onClick={() => {
+                onToggleOnSale();
+                if (!showOnSale) setShowSaleBanner(true);else
+                setShowSaleBanner(false);
+              }}
+              className={`rounded-full h-9 md:h-12 px-4 md:px-7 text-sm md:text-base font-black shadow-lg md:shadow-xl transition-all whitespace-nowrap flex items-center gap-1.5 ring-2 ring-red-500/20 hover:ring-red-500/40 border ${
+              showOnSale ?
+              'bg-red-600 hover:bg-red-700 text-white border-red-600 scale-[1.03]' :
+              'bg-gradient-to-l from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white border-red-500 hover:scale-[1.02]'}`
+              }>
+              
+                                <span className={showOnSale ? '' : 'animate-pulse'}>🔥</span>
+                                עכשיו במבצע
+                            </Button>
+            }
+
                         {/* Sort by Distance Button */}
                         <Button
               variant={sortBy === 'distance' ? "default" : "outline"}
@@ -184,25 +203,6 @@ export default function CategoryTabs({
                             {distanceLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
                             {distanceLoading ? 'מחשב מרחק...' : 'מיין לפי מרחק'}
                         </Button>
-
-                        {/* On Sale Button */}
-                        {hasBusinessesOnSale &&
-            <Button
-              variant={showOnSale ? "default" : "outline"}
-              onClick={() => {
-                onToggleOnSale();
-                if (!showOnSale) setShowSaleBanner(true);else
-                setShowSaleBanner(false);
-              }}
-              className={`rounded-full h-8 md:h-11 px-3 md:px-6 text-xs md:text-sm font-bold shadow-sm transition-all whitespace-nowrap ${
-              showOnSale ?
-              'bg-red-500 hover:bg-red-600 text-white border-red-500' :
-              'bg-white border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400'}`
-              }>
-              
-                                🔥 עכשיו במבצע
-                            </Button>
-            }
 
                         {/* New This Week Button */}
                         {hasNewBusinesses &&
