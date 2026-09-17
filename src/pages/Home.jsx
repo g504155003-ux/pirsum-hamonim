@@ -333,6 +333,9 @@ export default function HomePage() {
 
         // Sort
         switch (sortBy) {
+            case 'most_recommended':
+                result = [...result].sort((a, b) => (recommendationCounts[b.id] || 0) - (recommendationCounts[a.id] || 0));
+                break;
             case 'newest':
                 result = [...result].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
                 break;
@@ -404,7 +407,7 @@ export default function HomePage() {
         }
 
         return result;
-    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite, showOnSale, distanceMap]);
+    }, [businesses, selectedCategories, selectedCities, sortBy, showNewThisWeek, showWithWebsite, showOnSale, distanceMap, recommendationCounts]);
 
     const handleSortByDistance = useCallback(async () => {
         if (distanceLoading) return;

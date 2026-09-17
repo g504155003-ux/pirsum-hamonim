@@ -112,47 +112,33 @@ export default function CategoryTabs({
               
                         </div>
 
-                        {/* Sort Select */}
+                        {/* בורר מיון — כל אפשרויות המיון */}
                         <Select
               value={sortBy || "recommended"}
               onValueChange={onSortChange}>
               
-                            <SelectTrigger className="w-[110px] md:w-[150px] h-8 md:h-11 rounded-full border-slate-200 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md text-right transition-all duration-200 hover:border-teal-200 text-slate-600" dir="rtl">
+                            <SelectTrigger className="w-[140px] md:w-[195px] h-8 md:h-11 rounded-full border-slate-200 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md text-right transition-all duration-200 hover:border-teal-200 text-slate-600" dir="rtl">
                                 <div className="flex items-center gap-2 truncate w-full">
                                     <ArrowUpDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                     <span className="truncate flex-1 text-right block">
-                                        {sortBy === 'recommended' && 'כל העסקים'}
-                                        {sortBy === 'newest' && 'חדש באתר'}
-                                        {sortBy === 'name' && 'לפי שם (א-ב)'}
-                                        {sortBy === 'grouped_categories' && 'לפי קטגוריות'}
-                                        {sortBy === 'distance' && 'לפי מרחק'}
+                                        {(sortBy === 'recommended' || !sortBy) && 'מיון לפי: כל העסקים'}
+                                        {sortBy === 'newest' && 'מיון לפי: חדש באתר'}
+                                        {sortBy === 'name' && 'מיון לפי: שם (א-ב)'}
+                                        {sortBy === 'grouped_categories' && 'מיון לפי: קטגוריות'}
+                                        {sortBy === 'distance' && 'מיון לפי: מרחק'}
+                                        {sortBy === 'most_recommended' && 'מיון לפי: המומלצים ביותר'}
                                     </span>
                                 </div>
                             </SelectTrigger>
                             <SelectContent align="end" dir="rtl" sideOffset={5} position="popper">
                                 <SelectItem value="recommended">כל העסקים</SelectItem>
+                                <SelectItem value="most_recommended">המומלצים ביותר</SelectItem>
                                 <SelectItem value="newest">חדש באתר</SelectItem>
                                 <SelectItem value="name">לפי שם (א-ב)</SelectItem>
                                 <SelectItem value="grouped_categories">לפי קטגוריות</SelectItem>
                                 <SelectItem value="distance">לפי מרחק</SelectItem>
                             </SelectContent>
                         </Select>
-
-                        <Button
-              variant={sortBy === 'grouped_categories' ? "default" : "outline"}
-              onClick={() => {
-                if (sortBy === 'grouped_categories') {
-                  onSortChange('recommended');
-                } else {
-                  onSelectCategory([]);
-                  onSelectCity([]);
-                  onSortChange('grouped_categories');
-                }
-              }}
-              className={`rounded-full h-8 md:h-11 px-3 md:px-6 text-xs md:text-sm font-bold shadow-sm transition-all ${sortBy === 'grouped_categories' ? 'bg-teal-600 hover:bg-teal-700 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`}>
-              
-                            לפי קטגוריות
-                        </Button>
 
                         {/* On sale Button — הכפתור המרכזי, מבליט עסקים עם מבצע זמני */}
                         {hasBusinessesOnSale &&
