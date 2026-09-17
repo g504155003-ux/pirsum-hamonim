@@ -16,7 +16,6 @@ import HomePreloader from '@/components/layout/HomePreloader';
 import BusinessListPromo from '@/components/home/BusinessListPromo';
 import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
 import useListColumns from '@/hooks/useListColumns';
-import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
@@ -68,12 +67,10 @@ export default function HomePage() {
     const categoryFromUrl = urlParams.get('category');
     const [user, setUser] = useState(null);
     const [selectedCategories, setSelectedCategories] = useState(categoryFromUrl ? [categoryFromUrl] : []);
-    const [categorySidebarOpen, setCategorySidebarOpen] = useState(true);
-    const [mobileRailCollapsed, setMobileRailCollapsed] = useState(false);
-    const mobileRailOpen = categorySidebarOpen && !mobileRailCollapsed;
+
 
     // מספר העמודות בפועל בטבלת העסקים — לחישוב מיקום ריבועי ההצטרפות (כל 3 שורות בפועל)
-    const listColumns = useListColumns({ categorySidebarOpen, mobileRailOpen });
+    const listColumns = useListColumns();
 
     // פתיחת חלונית ההרשמה לניוזלטר המבצעים
     const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
@@ -81,11 +78,9 @@ export default function HomePage() {
     // זיהוי מצב מחשב (lg+ = 1024px) — משפיע רק על כמות הטעינה בגלילה
     const isDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
     // 9 כשעמודת הקטגוריות פתוחה במחשב (3×3), אחרת 8 (2×4 או מובייל/טאבלט)
-    const getLoadCount = useCallback(() => (isDesktop() && categorySidebarOpen ? 9 : 8), [categorySidebarOpen]);
+    const getLoadCount = useCallback(() => (isDesktop() ? 9 : 8), []);
 
-    useEffect(() => {
-        setMobileRailCollapsed(false);
-    }, [categorySidebarOpen]);
+
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -120,7 +115,7 @@ export default function HomePage() {
             setSelectedCategories([]);
         }
     }, [location.search]);
-    const [visibleCount, setVisibleCount] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches && categorySidebarOpen ? 9 : 8));
+    const [visibleCount, setVisibleCount] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches ? 9 : 8));
     const loader = useRef(null);
 
     // SEO for Home Page
@@ -582,8 +577,6 @@ export default function HomePage() {
                 onToggleOnSale={() => setShowOnSale(prev => !prev)}
                 hasBusinessesOnSale={hasBusinessesOnSale}
                 onSelectCategory={handleSelectCategory}
-                categorySidebarOpen={categorySidebarOpen}
-                onToggleCategorySidebar={() => setCategorySidebarOpen(prev => !prev)}
                 onSelectCity={setSelectedCities}
                 onSortChange={setSortBy}
                 onSortByDistance={handleSortByDistance}
@@ -624,38 +617,25 @@ export default function HomePage() {
                                 )}
                             </div>
 
-                            <div className={cn("lg:flex lg:gap-6", mobileRailOpen && "flex gap-3")}>
-                                {/* מחשב: עמודה דביקה מימין (RTL) */}
-                                {categorySidebarOpen && (
-                                    <aside className="hidden lg:block w-60 shrink-0">
-                                        <div className="sticky top-40">
-                                            <CategorySidebar
-                                                mainCategoryMap={mainCategoryMap || {}}
-                                                iconMap={superCategoryIcons || {}}
-                                                selectedValues={selectedCategories}
-                                                onChange={handleSelectCategory}
-                                            />
-                                        </div>
-                                    </aside>
-                                )}
-                                {/* מובייל/טאבלט: פס קטגוריות דביק מימין עם קריסה אוטומטית ללשונית */}
-                                {categorySidebarOpen && (
-                                    <MobileCategoryRail
-                                        mainCategoryMap={mainCategoryMap || {}}
-                                        iconMap={superCategoryIcons || {}}
-                                        selectedValues={selectedCategories}
-                                        onChange={handleSelectCategory}
-                                        collapsed={mobileRailCollapsed}
-                                        onCollapsedChange={setMobileRailCollapsed}
-                                        onReopen={() => {
-                                            const el = document.getElementById('results-section');
-                                            if (el) {
-                                                const y = el.getBoundingClientRect().top + window.pageYOffset - 90;
-                                                window.scrollTo({ top: y, behavior: 'smooth' });
-                                            }
-                                        }}
-                                    />
-                                )}
+                            <div className="flex gap-3 lg:gap-6">
+                                {/* מחשב: עמודה דביקה מימין (RTL) — תמיד גלויה */}
+                                <aside className="hidden lg:block w-60 shrink-0">
+                                    <div className="sticky top-40">
+                                        <CategorySidebar
+                                            mainCategoryMap={mainCategoryMap || {}}
+                                            iconMap={superCategoryIcons || {}}
+                                            selectedValues={selectedCategories}
+                                            onChange={handleSelectCategory}
+                                        />
+                                    </div>
+                                </aside>
+                                {/* מובייל/טאבלט: פס קטגוריות דביק מימין — פתוח תמיד */}
+                                <MobileCategoryRail
+                                    mainCategoryMap={mainCategoryMap || {}}
+                                    iconMap={superCategoryIcons || {}}
+                                    selectedValues={selectedCategories}
+                                    onChange={handleSelectCategory}
+                                />
                                 <div className="flex-1 min-w-0">
                                     {filteredBusinesses.length > 0 ? (
                                         <>
@@ -674,8 +654,8 @@ export default function HomePage() {
                                                             <BusinessListPromo
                                                                 items={items}
                                                                 columns={listColumns}
-                                                                categorySidebarOpen={categorySidebarOpen}
-                                                                mobileRailOpen={mobileRailOpen}
+                                                                
+                                                                
                                                                 user={user}
                                                                 onNewsletterOpen={() => setIsNewsletterOpen(true)}
                                                                 renderBusiness={renderBusinessCard}
@@ -688,8 +668,8 @@ export default function HomePage() {
                                                     <BusinessListPromo
                                                         items={filteredBusinesses.slice(0, visibleCount)}
                                                         columns={listColumns}
-                                                        categorySidebarOpen={categorySidebarOpen}
-                                                        mobileRailOpen={mobileRailOpen}
+                                                        
+                                                        
                                                         user={user}
                                                         onNewsletterOpen={() => setIsNewsletterOpen(true)}
                                                         renderBusiness={renderBusinessCard}

@@ -1,5 +1,4 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
 import ListPromoStrip from './ListPromoStrip';
 
 /**
@@ -11,8 +10,6 @@ import ListPromoStrip from './ListPromoStrip';
 export default function BusinessListPromo({
     items = [],
     columns = 3,
-    categorySidebarOpen,
-    mobileRailOpen,
     user,
     onNewsletterOpen,
     renderBusiness,
@@ -23,12 +20,8 @@ export default function BusinessListPromo({
         chunks.push(items.slice(i, i + chunkSize));
     }
 
-    const gridClass = cn(
-        "grid gap-3 md:gap-8",
-        mobileRailOpen ? "grid-cols-1" : "grid-cols-2",
-        "lg:grid-cols-3",
-        categorySidebarOpen ? "xl:grid-cols-3" : "xl:grid-cols-4"
-    );
+    // עמודת/רף הקטגוריות פתוחים תמיד — עמודה אחת במובייל, 3 במחשב
+    const gridClass = "grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-3 gap-3 md:gap-8";
 
     if (items.length === 0) return null;
 

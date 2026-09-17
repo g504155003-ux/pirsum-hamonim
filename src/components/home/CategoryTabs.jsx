@@ -4,7 +4,6 @@ import {
   Navigation,
   ArrowUpDown,
   Loader2,
-  LayoutGrid,
   ChevronDown,
   ChevronUp } from
 'lucide-react';
@@ -40,9 +39,7 @@ export default function CategoryTabs({
   onSelectCity,
   onSortChange,
   onSortByDistance,
-  distanceLoading,
-  categorySidebarOpen,
-  onToggleCategorySidebar
+  distanceLoading
 }) {
   const [showSaleBanner, setShowSaleBanner] = useState(false);
   const [showNewsletterModal, setShowNewsletterModal] = useState(false);
@@ -100,20 +97,7 @@ export default function CategoryTabs({
                     <div className="flex flex-1 flex-wrap md:flex-nowrap md:overflow-x-auto justify-center md:justify-start gap-1 md:gap-3 py-1.5 md:py-3 lg:py-0 px-0 scrollbar-hide items-center min-w-0">
 
 
-                        {/* Category Filter - toggle sticky sidebar */}
-                        <Button
-              variant={categorySidebarOpen ? "default" : "outline"}
-              onClick={onToggleCategorySidebar}
-              className={`rounded-full h-8 md:h-11 px-3 md:px-6 text-xs md:text-sm font-bold shadow-sm transition-all whitespace-nowrap flex items-center gap-2 shrink-0 ${
-              categorySidebarOpen ?
-              'bg-teal-600 hover:bg-teal-700 text-white border-teal-600' :
-              'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-600 hover:border-teal-200'}`
-              }>
-              
-                            <LayoutGrid className="w-4 h-4" />
-                            כל הקטגוריות
-                            <ChevronDown className={`w-4 h-4 transition-transform ${categorySidebarOpen ? 'rotate-180' : ''}`} />
-                        </Button>
+
 
                         {/* City MultiSelect */}
                         <div className="w-[130px] md:w-[180px] shrink-0">

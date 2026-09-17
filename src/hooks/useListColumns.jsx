@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 
 /**
  * מחזיר את מספר העמודות בפועל של טבלת העסקים בעמוד הבית,
- * בהתאם לרוחב המסך ולמצב עמודת הקטגוריות — לחישוב מיקום ריבועי ההצטרפות (כל 3 שורות בפועל).
+ * בהתאם לרוחב המסך — לחישוב מיקום ריבועי ההצטרפות (כל 3 שורות בפועל).
+ * עמודת הקטגוריות (ורף הקטגוריות במובייל) תמיד גלויה — אין מצב סגירה.
  */
-export default function useListColumns({ categorySidebarOpen, mobileRailOpen }) {
+export default function useListColumns() {
     const [windowWidth, setWindowWidth] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth : 1280
     );
@@ -15,7 +16,6 @@ export default function useListColumns({ categorySidebarOpen, mobileRailOpen }) 
         return () => window.removeEventListener('resize', onResize);
     }, []);
 
-    if (windowWidth >= 1280) return categorySidebarOpen ? 3 : 4; // xl
-    if (windowWidth >= 1024) return 3; // lg
-    return mobileRailOpen ? 1 : 2; // מובייל/טאבלט
+    if (windowWidth >= 1024) return 3; // lg ומעלה — עם עמודת הקטגוריות הקבועה
+    return 1; // מובייל/טאבלט — רף הקטגוריות פתוח תמיד
 }
