@@ -171,6 +171,80 @@ export default function HeroSection() {
                 <DoubleFeaturedBanners />
             </div>
 
+            {/* שורת החיפוש — מוצגת בין הבאנרים לכותרת */}
+            {!newsletterBannerEnabled && !heroJoinBoxEnabled && (
+                <motion.div 
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className="max-w-2xl mx-auto mt-4 sm:mt-6 md:mt-8 mb-8 sm:mb-10 md:mb-12 relative z-20"
+                    ref={wrapperRef}
+                >
+                    <form onSubmit={handleSearch} className="relative group">
+                        <div className="absolute inset-y-0 right-3 md:right-4 flex items-center pointer-events-none z-10">
+                            <Search className="h-5 w-5 md:h-6 md:w-6 text-slate-400 group-focus-within:text-teal-600 transition-colors duration-300" />
+                        </div>
+                        <input
+                            type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onFocus={() => {
+                                if (searchTerm.trim().length >= 1) setIsOpen(true);
+                            }}
+                            placeholder={placeholder}
+                            className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border-2 border-teal-200 bg-white/95 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg font-medium shadow-xl shadow-teal-500/20 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
+                        />
+                        <button 
+                            type="submit"
+                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-gradient-to-l from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white px-4 sm:px-6 md:px-8 rounded-full font-black text-sm md:text-base transition-all duration-300 shadow-lg shadow-teal-600/30 hover:shadow-teal-500/50 hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                            חפש
+                        </button>
+                    </form>
+
+                    {/* Live Suggestions Dropdown — כמו בשורת הסינון */}
+                    <AnimatePresence>
+                        {isOpen && searchTerm.trim().length >= 1 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 10 }}
+                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden text-right z-50"
+                            >
+                                {isFetching && !hasAny ? (
+                                    <div className="p-4 flex justify-center text-slate-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+                                ) : hasAny ? (
+                                    <div className="py-1 max-h-[340px] overflow-y-auto">
+                                        {dbTerms.map((t, i) => renderItem(t, 'db' + i))}
+                                        {semantic.length > 0 && (
+                                            <div className="px-4 pt-2 pb-1 text-[10px] font-bold text-teal-600 bg-teal-50/30 flex items-center gap-1">
+                                                <Sparkles className="w-3 h-3" /> הצעות חכמות
+                                            </div>
+                                        )}
+                                        {semantic.map((t, i) => renderItem(t, 'sem' + i))}
+                                        <button
+                                            onClick={handleSearch}
+                                            className="w-full px-4 py-2.5 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors border-t border-slate-100 flex items-center justify-center gap-1.5"
+                                        >
+                                            <Search className="w-3.5 h-3.5" />
+                                            חפש את "{searchTerm.trim()}"
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors" onClick={handleSearch}>
+                                        <div className="text-sm font-medium text-slate-700 mb-1">אין הצעות — חפש את "{searchTerm.trim()}"</div>
+                                        <div className="text-[10px] text-slate-400">Enter לחיפוש מלא</div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Decorative shadow for the input */}
+                    <div className="absolute -inset-1.5 bg-gradient-to-r from-teal-500/30 to-emerald-500/30 rounded-3xl blur-xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
+                </motion.div>
+            )}
+
             <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7 md:space-y-8 relative z-30">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -248,79 +322,7 @@ export default function HeroSection() {
                             </div>
                         </Link>
                     </motion.div>
-                ) : (
-                <motion.div 
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="max-w-2xl mx-auto mt-8 sm:mt-10 md:mt-12 relative z-20"
-                    ref={wrapperRef}
-                >
-                    <form onSubmit={handleSearch} className="relative group">
-                        <div className="absolute inset-y-0 right-3 md:right-4 flex items-center pointer-events-none z-10">
-                            <Search className="h-5 w-5 md:h-6 md:w-6 text-slate-400 group-focus-within:text-teal-600 transition-colors duration-300" />
-                        </div>
-                        <input
-                            type="text"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            onFocus={() => {
-                                if (searchTerm.trim().length >= 1) setIsOpen(true);
-                            }}
-                            placeholder={placeholder}
-                            className="w-full h-12 sm:h-14 md:h-16 pl-20 sm:pl-24 md:pl-32 pr-10 md:pr-14 rounded-full border-2 border-teal-200 bg-white/95 backdrop-blur-xl text-slate-900 text-sm sm:text-base md:text-lg font-medium shadow-xl shadow-teal-500/20 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/20 outline-none transition-all duration-300 placeholder:text-slate-500 placeholder:opacity-100 appearance-none"
-                        />
-                        <button 
-                            type="submit"
-                            className="absolute left-1.5 top-1.5 bottom-1.5 bg-gradient-to-l from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white px-4 sm:px-6 md:px-8 rounded-full font-black text-sm md:text-base transition-all duration-300 shadow-lg shadow-teal-600/30 hover:shadow-teal-500/50 hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                            חפש
-                        </button>
-                    </form>
-
-                    {/* Live Suggestions Dropdown — כמו בשורת הסינון */}
-                    <AnimatePresence>
-                        {isOpen && searchTerm.trim().length >= 1 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 10 }}
-                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden text-right z-50"
-                            >
-                                {isFetching && !hasAny ? (
-                                    <div className="p-4 flex justify-center text-slate-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
-                                ) : hasAny ? (
-                                    <div className="py-1 max-h-[340px] overflow-y-auto">
-                                        {dbTerms.map((t, i) => renderItem(t, 'db' + i))}
-                                        {semantic.length > 0 && (
-                                            <div className="px-4 pt-2 pb-1 text-[10px] font-bold text-teal-600 bg-teal-50/30 flex items-center gap-1">
-                                                <Sparkles className="w-3 h-3" /> הצעות חכמות
-                                            </div>
-                                        )}
-                                        {semantic.map((t, i) => renderItem(t, 'sem' + i))}
-                                        <button
-                                            onClick={handleSearch}
-                                            className="w-full px-4 py-2.5 bg-slate-50 text-center text-xs font-bold text-teal-600 cursor-pointer hover:bg-slate-100 transition-colors border-t border-slate-100 flex items-center justify-center gap-1.5"
-                                        >
-                                            <Search className="w-3.5 h-3.5" />
-                                            חפש את "{searchTerm.trim()}"
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="p-4 text-center cursor-pointer hover:bg-slate-50 transition-colors" onClick={handleSearch}>
-                                        <div className="text-sm font-medium text-slate-700 mb-1">אין הצעות — חפש את "{searchTerm.trim()}"</div>
-                                        <div className="text-[10px] text-slate-400">Enter לחיפוש מלא</div>
-                                    </div>
-                                )}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    {/* Decorative shadow for the input */}
-                    <div className="absolute -inset-1.5 bg-gradient-to-r from-teal-500/30 to-emerald-500/30 rounded-3xl blur-xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
-                </motion.div>
-                )
-                }
+                ) : null}
 
                 {heroBoxMode !== 'carousel' && !heroJoinBoxEnabled && (
                 <motion.div 
