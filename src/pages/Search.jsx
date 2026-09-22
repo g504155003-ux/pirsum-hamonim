@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { searchBusinesses } from '@/lib/searchUtils';
+import { detectSearchArea, businessServesArea } from '@/lib/searchArea';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { createBusinessUrl } from '@/components/business/businessSlug';
@@ -115,6 +116,13 @@ export default function SearchPage() {
         staleTime: 1000 * 60 * 60,
     });
 
+    // רשימת ערים מלאה מהמאגר — לזיהוי אזור בשאילתה גם אם אין עסקים פעילים בה
+    const { data: allCities = [] } = useQuery({
+        queryKey: ['citiesList'],
+        queryFn: () => base44.entities.City.list(),
+        staleTime: 1000 * 60 * 60,
+    });
+
     // ערים קיימות בפועל מתוך נתוני העסקים הפעילים
     const availableCities = useMemo(() => {
         const citySet = new Set();
@@ -193,11 +201,13 @@ export default function SearchPage() {
         const activeBusinesses = businesses.filter(isBusinessSubscriptionActive);
         let result = activeBusinesses;
 
+        // זיהוי אזור בשאילתה (למשל "עיצוב פירות בירושלים") — מהות החיפוש בלי האזור
+        const areaInfo = detectSearchArea(searchTerm, [...availableCities, ...allCities.map(c => c.name)]);
+
         // Search Term
         if (searchTerm && searchTerm.length >= 2) {
             // תמיד מריץ client-side search מלא — על כל שדות העסק + המלצות
-            const clientResults = searchBusinesses(activeBusinesses, searchTerm, recsByBusinessId);
-            const clientIds = new Set(clientResults.map(r => r.business.id));
+            const clientResults = searchBusinesses(activeBusinesses, areaInfo ? areaInfo.essence : searchTerm, recsByBusinessId);
 
             if (smartSearchResults && smartSearchResults.length > 0) {
                 // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
@@ -210,6 +220,11 @@ export default function SearchPage() {
             } else {
                 // Fallback: client-side בלבד
                 result = clientResults.map(r => r.business);
+            }
+
+            // סינון לפי האזור המבוקש — רק עסקים שמשרתים את האזור (העיר, ארצי, או אזור רחב שמכסה אותה)
+            if (areaInfo) {
+                result = result.filter(b => businessServesArea(b, areaInfo.location));
             }
         }
 
@@ -238,7 +253,7 @@ export default function SearchPage() {
         }
 
         setFilteredBusinesses(sortBusinessesImagesFirst(result));
-        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId]);
+        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
 
         const activeFiltersCount = [
         selectedCategory !== 'all',
