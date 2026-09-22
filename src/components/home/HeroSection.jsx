@@ -183,7 +183,7 @@ export default function HeroSection() {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
-                    className="max-w-2xl mx-auto mt-4 sm:mt-6 md:mt-8 mb-8 sm:mb-10 md:mb-12 relative z-20"
+                    className="max-w-2xl mx-auto mt-4 sm:mt-6 md:mt-8 mb-8 sm:mb-10 md:mb-12 relative z-40"
                     ref={wrapperRef}
                 >
                     <form onSubmit={handleSearch} className="relative group">
