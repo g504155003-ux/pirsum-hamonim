@@ -31,12 +31,12 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
     // איסוף מונחים קיימים במאגר עם עדיפות להתאמת קידומת
     const candidates = [];
     const seen = new Set();
-    const add = (label, type) => {
+    const add = (label, type, id) => {
       if (!label) return;
       const key = label.toLowerCase();
       if (!key.includes(q) || seen.has(key)) return;
       seen.add(key);
-      candidates.push({ label, type, startsWith: key.startsWith(q) });
+      candidates.push({ label, type, id, startsWith: key.startsWith(q), exact: key === q });
     };
 
     if (Array.isArray(categories)) {
@@ -44,14 +44,21 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
     }
     if (Array.isArray(businesses)) {
       businesses.forEach(b => {
+        add(b.name, 'עסק', b.id);
         (b.locations || []).forEach(loc => { if (loc && loc !== 'כל הארץ' && loc !== 'ארצי') add(loc, 'עיר'); });
         (b.addresses || []).forEach(a => { if (a.city) add(a.city, 'עיר'); });
         (b.keywords || []).forEach(kw => add(kw, 'מילת מפתח'));
       });
     }
 
-    candidates.sort((a, b) => (b.startsWith ? 1 : 0) - (a.startsWith ? 1 : 0));
-    const dbTerms = candidates.slice(0, 8).map(({ label, type }) => ({ label, type }));
+    // דירוג: התאמה מדויקת לשם עסק ראשונה, אחריה עסקים בהתאמת קידומת,
+    // ואז שאר התאמות הקידומת ולבסוף הכללות רגילות
+    const rank = (c) =>
+      (c.exact && c.type === 'עסק' ? 3 : 0) +
+      (c.startsWith && c.type === 'עסק' ? 2 : 0) +
+      (c.startsWith && c.type !== 'עסק' ? 1 : 0);
+    candidates.sort((a, b) => rank(b) - rank(a));
+    const dbTerms = candidates.slice(0, 8).map(({ label, type, id }) => ({ label, type, id }));
 
     let semanticSuggestions = [];
     if (llmRes && Array.isArray(llmRes.suggestions)) {

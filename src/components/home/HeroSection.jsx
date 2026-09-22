@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ArrowLeft, MapPin, Loader2, Hash, Tag, Sparkles } from 'lucide-react';
+import { Search, ArrowLeft, MapPin, Loader2, Hash, Tag, Sparkles, Store } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { createBusinessUrl } from '@/components/business/businessSlug';
 
 import HeroCarousel from './HeroCarousel';
 import DoubleFeaturedBanners from './DoubleFeaturedBanners';
@@ -131,12 +132,17 @@ export default function HeroSection() {
         if (searchTerm.trim()) goToSearch(searchTerm.trim());
     };
 
-    const selectSuggestion = (label) => {
-        setSearchTerm(label);
-        goToSearch(label);
+    const selectSuggestion = (item) => {
+        setIsOpen(false);
+        if (item.type === 'עסק' && item.id) {
+            navigate(createBusinessUrl(item.id, item.label));
+            return;
+        }
+        setSearchTerm(item.label);
+        goToSearch(item.label);
     };
 
-    const typeIcon = { 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
+    const typeIcon = { 'עסק': Store, 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
 
     const renderItem = (item, key) => {
         const Icon = typeIcon[item.type] || Search;
@@ -144,7 +150,7 @@ export default function HeroSection() {
         return (
             <div
                 key={key}
-                onClick={() => selectSuggestion(item.label)}
+                onClick={() => selectSuggestion(item)}
                 className={`px-4 py-2.5 hover:bg-slate-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0 ${isSmart ? 'bg-teal-50/40' : ''}`}
             >
                 <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${isSmart ? 'bg-teal-100 text-teal-600' : 'bg-slate-100 text-slate-500'}`}>
@@ -159,7 +165,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section className="relative bg-white pt-2 md:pt-4 pb-6 sm:pb-8 md:pb-10 px-0 text-center border-b border-slate-100 overflow-hidden">
+        <section className="relative bg-white pt-2 md:pt-4 pb-6 sm:pb-8 md:pb-10 px-0 text-center border-b border-slate-100">
             {/* Background Decoration */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
                 <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] bg-teal-50/50 rounded-full blur-3xl opacity-60" />
@@ -206,10 +212,10 @@ export default function HeroSection() {
                     <AnimatePresence>
                         {isOpen && searchTerm.trim().length >= 1 && (
                             <motion.div
-                                initial={{ opacity: 0, y: 10 }}
+                                initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 10 }}
-                                className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden text-right z-50"
+                                exit={{ opacity: 0, y: -10 }}
+                                className="absolute bottom-full left-0 right-0 mb-2 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden text-right z-[100]"
                             >
                                 {isFetching && !hasAny ? (
                                     <div className="p-4 flex justify-center text-slate-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
