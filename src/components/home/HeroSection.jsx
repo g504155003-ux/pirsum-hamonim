@@ -166,11 +166,6 @@ export default function HeroSection() {
                 <div className="absolute top-[40%] -left-[10%] w-[40%] h-[40%] bg-slate-50 rounded-full blur-3xl opacity-80" />
             </div>
 
-            {/* Featured Banners — DoubleFeaturedBanners כולל תמיכה ב-hide_business_text */}
-            <div className="w-full px-0 relative z-10 mb-3 sm:mb-4 md:mb-6">
-                <DoubleFeaturedBanners />
-            </div>
-
             <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-7 md:space-y-8 relative z-30">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -192,68 +187,13 @@ export default function HeroSection() {
                     </h1>
                 </motion.div>
 
-                <motion.p 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
-                    className="text-base sm:text-lg md:text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed"
-                >
-                    חיפוש מהיר, אמין ויעיל של עסקים ובעלי מקצוע איכותיים מהמגזר,
-                    <br className="hidden sm:block" />
-                    עם המלצות אמיתיות מהקהילה.
-                </motion.p>
-
-                {newsletterBannerEnabled ? (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                        className="mt-8 sm:mt-10 md:mt-12"
-                    >
-                        <NewsletterBanner config={newsletterConfig} />
-                    </motion.div>
-                ) : heroJoinBoxEnabled ? (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                        className="max-w-3xl mx-auto mt-8 sm:mt-10 md:mt-12"
-                    >
-                        <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-2xl transition-transform hover:scale-[1.01]">
-                            <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                            <div className="relative flex flex-row items-center gap-3 sm:gap-6 bg-slate-900/95 backdrop-blur-sm p-3 sm:p-6 rounded-2xl h-full">
-                                <div className="flex-shrink-0 relative">
-                                    <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                    <div className="relative w-10 h-10 sm:w-16 sm:h-16 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg text-xl sm:text-3xl group-hover:scale-110 transition-transform duration-300">
-                                        🎁
-                                    </div>
-                                </div>
-                                <div className="text-right flex-grow space-y-0.5 sm:space-y-2 min-w-0">
-                                    <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-3">
-                                        <h3 className="text-base sm:text-xl md:text-2xl font-bold text-white">
-                                            בעל עסק? הצטרף אלינו!
-                                        </h3>
-                                        <span className="bg-amber-400 text-amber-950 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
-                                            מבצע השקה
-                                        </span>
-                                    </div>
-                                    <p className="text-xs sm:text-base text-slate-300">
-                                        <span className="text-amber-300 font-bold text-sm sm:text-lg">3 חודשים חינם!</span>
-                                        <span className="opacity-90 mr-1">ללא התחייבות!</span>
-                                    </p>
-                                </div>
-                                <div className="hidden sm:flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
-                                    <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
-                                </div>
-                            </div>
-                        </Link>
-                    </motion.div>
-                ) : (
+                {/* שורת החיפוש — מופיעה מיד מתחת לכותרת, לפני הבאנרים */}
+                {!newsletterBannerEnabled && !heroJoinBoxEnabled && (
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
-                    className="max-w-2xl mx-auto mt-8 sm:mt-10 md:mt-12 relative z-20"
+                    className="max-w-2xl mx-auto relative z-20"
                     ref={wrapperRef}
                 >
                     <form onSubmit={handleSearch} className="relative group">
@@ -319,8 +259,65 @@ export default function HeroSection() {
                     {/* Decorative shadow for the input */}
                     <div className="absolute -inset-1.5 bg-gradient-to-r from-teal-500/30 to-emerald-500/30 rounded-3xl blur-xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500" />
                 </motion.div>
-                )
-                }
+                )}
+
+                <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+                    className="text-base sm:text-lg md:text-xl text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed"
+                >
+                    חיפוש מהיר, אמין ויעיל של עסקים ובעלי מקצוע איכותיים מהמגזר,
+                    <br className="hidden sm:block" />
+                    עם המלצות אמיתיות מהקהילה.
+                </motion.p>
+
+                {newsletterBannerEnabled ? (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                        className="mt-8 sm:mt-10 md:mt-12"
+                    >
+                        <NewsletterBanner config={newsletterConfig} />
+                    </motion.div>
+                ) : heroJoinBoxEnabled ? (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                        className="max-w-3xl mx-auto mt-8 sm:mt-10 md:mt-12"
+                    >
+                        <Link to={createPageUrl("Dashboard")} className="block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-2xl transition-transform hover:scale-[1.01]">
+                            <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                            <div className="relative flex flex-row items-center gap-3 sm:gap-6 bg-slate-900/95 backdrop-blur-sm p-3 sm:p-6 rounded-2xl h-full">
+                                <div className="flex-shrink-0 relative">
+                                    <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
+                                    <div className="relative w-10 h-10 sm:w-16 sm:h-16 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg text-xl sm:text-3xl group-hover:scale-110 transition-transform duration-300">
+                                        🎁
+                                    </div>
+                                </div>
+                                <div className="text-right flex-grow space-y-0.5 sm:space-y-2 min-w-0">
+                                    <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-3">
+                                        <h3 className="text-base sm:text-xl md:text-2xl font-bold text-white">
+                                            בעל עסק? הצטרף אלינו!
+                                        </h3>
+                                        <span className="bg-amber-400 text-amber-950 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse">
+                                            מבצע השקה
+                                        </span>
+                                    </div>
+                                    <p className="text-xs sm:text-base text-slate-300">
+                                        <span className="text-amber-300 font-bold text-sm sm:text-lg">3 חודשים חינם!</span>
+                                        <span className="opacity-90 mr-1">ללא התחייבות!</span>
+                                    </p>
+                                </div>
+                                <div className="hidden sm:flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-slate-700 group-hover:border-teal-500/50 group-hover:bg-teal-500/10 transition-all flex-shrink-0">
+                                    <ArrowLeft className="w-5 h-5 text-slate-500 group-hover:text-teal-400 transition-colors" />
+                                </div>
+                            </div>
+                        </Link>
+                    </motion.div>
+                ) : null}
 
                 {heroBoxMode !== 'carousel' && !heroJoinBoxEnabled && (
                 <motion.div 
@@ -368,6 +365,11 @@ export default function HeroSection() {
                 </motion.div>
                 )}
 
+            </div>
+
+            {/* Featured Banners — DoubleFeaturedBanners כולל תמיכה ב-hide_business_text */}
+            <div className="w-full px-0 relative z-10 mt-3 sm:mt-4 md:mt-6">
+                <DoubleFeaturedBanners />
             </div>
 
             {/* קרוסלה ברוחב מלא — מחוץ למיכל ה-max-w-4xl */}
