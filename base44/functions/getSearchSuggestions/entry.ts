@@ -109,10 +109,11 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
         .map(s => ({ label: s.trim(), type: 'הצעה חכמה' }));
     }
 
-    // כאשר זוהה אזור — לא מציגים עסקים בודדים ברשימת ההצעות, רק הצעות חכמות.
-    // העסקים הרלוונטיים יוצגו בדף תוצאות החיפוש.
+    // כאשר זוהה אזור — לא מציגים עסקים בודדים ברשימת ההצעות.
+    // מילת החיפוש המוקלדת (המלאה, כולל האזור) מוצגת ראשונה כמילת מפתח,
+    // והעסקים הרלוונטיים יוצגו בדף תוצאות החיפוש.
     if (locationFilter) {
-      return Response.json({ dbTerms: [], semanticSuggestions });
+      return Response.json({ dbTerms: [{ label: query.trim(), type: 'מילת מפתח' }], semanticSuggestions });
     }
 
     // איסוף מונחים קיימים במאגר עם עדיפות להתאמת קידומת
@@ -141,7 +142,14 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
     // דירוג: התאמה מדויקת ראשונה, אחריה התאמות קידומת, ולבסוף הכללות רגילות
     const rank = (c) => (c.exact ? 2 : 0) + (c.startsWith ? 1 : 0);
     candidates.sort((a, b) => rank(b) - rank(a));
-    const dbTerms = candidates.slice(0, 8).map(({ label, type, id }) => ({ label, type, id }));
+    const rest = candidates.slice(0, 8).map(({ label, type, id }) => ({ label, type, id }));
+
+    // מילת החיפוש שהוקלדה מוצגת ראשונה כמילת מפתח — גם אם אינה קיימת כמונח במאגר
+    const typedLabel = query.trim();
+    const dbTerms = [
+      { label: typedLabel, type: 'מילת מפתח' },
+      ...rest.filter(t => t.label.toLowerCase() !== typedLabel.toLowerCase()),
+    ];
 
     return Response.json({ dbTerms, semanticSuggestions });
   } catch (error) {

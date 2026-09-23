@@ -226,6 +226,15 @@ export default function SearchPage() {
             if (areaInfo) {
                 result = result.filter(b => businessServesArea(b, areaInfo.location));
             }
+
+            // עסקים שעונים למילת החיפוש עצמה (בשם או במילות מפתח) מוצגים ראשונים בתוצאות
+            const essenceTerm = (areaInfo ? areaInfo.essence : searchTerm).trim().toLowerCase();
+            if (essenceTerm) {
+                const answersTerm = (b) =>
+                    (b.name || '').toLowerCase().includes(essenceTerm) ||
+                    (b.keywords || []).some(k => (k || '').toLowerCase().includes(essenceTerm));
+                result = [...result.filter(answersTerm), ...result.filter(b => !answersTerm(b))];
+            }
         }
 
         // Category
