@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ArrowLeft, MapPin, Loader2, Hash, Tag, Sparkles, Store } from 'lucide-react';
+import { Search, ArrowLeft, MapPin, Loader2, Hash, Tag, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { createBusinessUrl } from '@/components/business/businessSlug';
 
 import HeroCarousel from './HeroCarousel';
 import DoubleFeaturedBanners from './DoubleFeaturedBanners';
@@ -134,15 +133,11 @@ export default function HeroSection() {
 
     const selectSuggestion = (item) => {
         setIsOpen(false);
-        if (item.type === 'עסק' && item.id) {
-            navigate(createBusinessUrl(item.id, item.label));
-            return;
-        }
         setSearchTerm(item.label);
         goToSearch(item.label);
     };
 
-    const typeIcon = { 'עסק': Store, 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
+    const typeIcon = { 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
 
     const renderItem = (item, key) => {
         const Icon = typeIcon[item.type] || Search;

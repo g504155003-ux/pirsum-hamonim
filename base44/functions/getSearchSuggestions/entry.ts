@@ -109,21 +109,10 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
         .map(s => ({ label: s.trim(), type: 'הצעה חכמה' }));
     }
 
-    // כאשר זוהה אזור — הצג רק עסקים שמשרתים את האזור ומתאימים למהות החיפוש
+    // כאשר זוהה אזור — לא מציגים עסקים בודדים ברשימת ההצעות, רק הצעות חכמות.
+    // העסקים הרלוונטיים יוצגו בדף תוצאות החיפוש.
     if (locationFilter) {
-      const tokens = essence.split(/\s+/).filter(t => t.length >= 3);
-      const bizScore = (b) => {
-        const text = [b.name, ...(b.keywords || []), ...(b.categories || [])].join(' ').toLowerCase();
-        if (text.includes(essence)) return 3;
-        const hits = tokens.filter(t => text.includes(t)).length;
-        return hits > 0 ? Math.min(hits, 2) : 0;
-      };
-      const bizCandidates = (Array.isArray(businesses) ? businesses : [])
-        .map(b => ({ b, score: servesRequestedLocation(b, locationFilter) ? bizScore(b) : 0 }))
-        .filter(x => x.score > 0);
-      bizCandidates.sort((a, b) => b.score - a.score);
-      const dbTerms = bizCandidates.slice(0, 8).map(({ b }) => ({ label: b.name, type: 'עסק', id: b.id }));
-      return Response.json({ dbTerms, semanticSuggestions });
+      return Response.json({ dbTerms: [], semanticSuggestions });
     }
 
     // איסוף מונחים קיימים במאגר עם עדיפות להתאמת קידומת
@@ -142,19 +131,15 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
     }
     if (Array.isArray(businesses)) {
       businesses.forEach(b => {
-        add(b.name, 'עסק', b.id);
+        // שמות עסקים בודדים לא מוצגים בהצעות — הם מופיעים בדף תוצאות החיפוש
         (b.locations || []).forEach(loc => { if (loc && loc !== 'כל הארץ' && loc !== 'ארצי') add(loc, 'עיר'); });
         (b.addresses || []).forEach(a => { if (a.city) add(a.city, 'עיר'); });
         (b.keywords || []).forEach(kw => add(kw, 'מילת מפתח'));
       });
     }
 
-    // דירוג: התאמה מדויקת לשם עסק ראשונה, אחריה עסקים בהתאמת קידומת,
-    // ואז שאר התאמות הקידומת ולבסוף הכללות רגילות
-    const rank = (c) =>
-      (c.exact && c.type === 'עסק' ? 3 : 0) +
-      (c.startsWith && c.type === 'עסק' ? 2 : 0) +
-      (c.startsWith && c.type !== 'עסק' ? 1 : 0);
+    // דירוג: התאמה מדויקת ראשונה, אחריה התאמות קידומת, ולבסוף הכללות רגילות
+    const rank = (c) => (c.exact ? 2 : 0) + (c.startsWith ? 1 : 0);
     candidates.sort((a, b) => rank(b) - rank(a));
     const dbTerms = candidates.slice(0, 8).map(({ label, type, id }) => ({ label, type, id }));
 
