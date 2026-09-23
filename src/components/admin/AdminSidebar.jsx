@@ -1,8 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
-    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2
+    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ function Badge({ count }) {
 }
 
 export default function AdminSidebar({ counts = {}, activeSection = 'system-settings', onSectionChange }) {
+    const navigate = useNavigate();
 
     // סקשנים של עסקים — מוצגים יחד
     const businessSections = new Set(['required-alerts', 'draft-businesses', 'pending-businesses', 'pending-changes', 'active-businesses']);
@@ -41,6 +43,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         { id: 'update-sender', label: 'עדכון שדרוג מערכת', icon: ArrowUpCircle },
         { id: 'email-campaigns', label: 'קמפייני מיילים', icon: Megaphone },
         { id: 'newsletter-manager', label: 'ניוזלטר מבצעים', icon: Newspaper },
+        { id: 'promo-businesses', label: 'עסקים עם מבצע', icon: Flame, route: '/AdminPromoBusinesses' },
         { id: 'hero-carousel', label: 'קרוסלת עסקים בבית', icon: SlidersHorizontal },
         { id: 'bulk-category-pages', label: 'עמודי קטגוריה-עיר לגוגל', icon: Globe },
         { id: 'bulk-business-seo-pages', label: 'עמודי עסק-קטגוריה-עיר', icon: FileSearch },
@@ -65,7 +68,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
                     return (
                         <button
                             key={item.id}
-                            onClick={() => handleClick(item.id)}
+                            onClick={() => item.route ? navigate(item.route) : handleClick(item.id)}
                             className={cn(
                                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
                                 isActive 

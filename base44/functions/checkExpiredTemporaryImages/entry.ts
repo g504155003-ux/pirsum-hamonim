@@ -1,52 +1,61 @@
 import { createClient } from 'npm:@base44/sdk@0.8.23';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
-// --- עיצוב וצבעים (מותאם לאתר) ---
-const COLORS = {
-    primary: "#0f172a",
-    accent: "#14b8a6",
-    bg: "#f8fafc",
-    card: "#ffffff",
-    text: "#334155",
-};
-
-const STYLES = {
-    container: `max-width: 600px; margin: 0 auto; background-color: ${COLORS.card}; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
-    header: `background-color: ${COLORS.primary}; padding: 20px; text-align: center;`,
-    logo: `color: white; font-size: 24px; font-weight: 800; text-decoration: none; letter-spacing: 1px;`,
-    body: `padding: 40px 30px; text-align: right; direction: rtl; color: ${COLORS.text}; font-size: 16px; line-height: 1.6;`,
-    footer: `background-color: ${COLORS.bg}; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;`,
-    unsubscribe: `color: ${COLORS.accent}; text-decoration: none; font-weight: 600;`
-};
-
-function generateEmailTemplate(content, unsubscribeUrl, subject) {
-    return `
-<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${subject}</title>
-</head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-    <div style="${STYLES.container}">
-        <div style="${STYLES.header}">
-            <div style="${STYLES.logo}">פרסום המונים</div>
-        </div>
-        
-        <div style="${STYLES.body}">
-            ${content}
-        </div>
-        
-        <div style="${STYLES.footer}">
-            <p style="margin: 0;">הודעה זו נשלחה באופן אוטומטי ממערכת פרסום המונים</p>
-            <p style="margin: 10px 0;">
-                <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
-            </p>
-            <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
-        </div>
+// בלוק הסבר על התועלת של פרסום מבצע — משותף לשני המיילים
+const promoBenefitsBlock = `
+    <div style="background-color: #fff7ed; border-right: 4px solid #f59e0b; border-radius: 12px; padding: 18px; margin: 24px 0;">
+        <h3 style="color: #9a3412; margin: 0 0 8px; font-size: 18px;">🔥 למה כדאי לפרסם מבצע?</h3>
+        <ul style="margin: 0; padding-right: 18px; line-height: 1.9; color: #7c2d12; font-size: 15px;">
+            <li>העסק שלך מוצג לגולשים שמסננים לפי הכפתור <strong>"עכשיו במבצע"</strong> — קהל שמחפש דווקא מבצעים</li>
+            <li>המבצע מופץ למנויי <strong>הניוזלטר של העסקים במבצע</strong> — חשיפה נוספת לקהל חדש</li>
+            <li>כרטיס העסק שלך בולט עם תג "מבצע" 🔥 שמושך לחיצות ופניות</li>
+        </ul>
     </div>
-</body>
-</html>
+`;
+
+const dashboardCta = `
+    <div style="text-align: center; margin: 28px 0;">
+        <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
+            כניסה להאיזור האישי
+        </a>
+    </div>
+`;
+
+// התראה ראשונה — נשלחת פעם אחת בערך 24 שעות לפני פקיעת המבצע
+function preExpiryEmail(business) {
+    const name = escapeHtml(business.name);
+    return `
+        <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏳ המבצע שלך מסתיים בעוד פחות מיממה</h1>
+        <p>שלום,</p>
+        <p>המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.</p>
+        ${promoBenefitsBlock}
+        <div style="background-color: #f0fdfa; border-right: 4px solid #14b8a6; border-radius: 12px; padding: 18px; margin: 24px 0;">
+            <p style="margin: 0 0 6px; font-weight: 700; color: #0f766e;">רוצה להאריך את המבצע?</p>
+            <p style="margin: 0; color: #334155;">כנס ל<strong>"האיזור האישי"</strong> ← לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong> ← הארך את תקופת המבצע בכמה לחיצות. התמונה נשמרה אצלך, אין צורך להעלות אותה מחדש.</p>
+        </div>
+        ${dashboardCta}
+        <p>בהצלחה,<br>צוות פרסום המונים</p>
+    `;
+}
+
+// התראה שנייה — נשלחת פעם אחת לאחר שהמבצע הוסר
+function expiredEmail(business) {
+    const name = escapeHtml(business.name);
+    return `
+        <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע הוסר מהאתר</h1>
+        <p>שלום,</p>
+        <p>תוקף המבצע של העסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
+        <div style="background-color: #f0fdf4; border-right: 4px solid #16a34a; border-radius: 12px; padding: 18px; margin: 24px 0;">
+            <p style="margin: 0; color: #14532d;"><strong>הכל לא אבוד — את המבצע ניתן להחזיר בכמה לחיצות:</strong></p>
+            <ol style="margin: 10px 0 0 0; padding-right: 18px; line-height: 1.9; color: #166534;">
+                <li>כנס ל<strong>"האיזור האישי"</strong> (לוח הבקרה)</li>
+                <li>לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong></li>
+                <li>התמונה נשמרה אצלך — פשוט הארך את התוקף, או העלה מבצע חדש</li>
+            </ol>
+        </div>
+        ${promoBenefitsBlock}
+        ${dashboardCta}
+        <p>בהצלחה,<br>צוות פרסום המונים</p>
     `;
 }
 
@@ -62,124 +71,112 @@ Deno.serve(async (req) => {
             apiUrl: 'https://app.base44.com',
             ...(serviceToken ? { serviceToken } : {}),
         });
-        const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-        
+
         const now = new Date();
-        
-        // מצא כל העסקים עם תמונה זמנית שפגה תוקף (מביא את כולם ומסנן - אופטימיזציה עתידית: סינון בצד השרת)
-        const allBusinesses = await base44.asServiceRole.entities.Business.list({ limit: 1000 }); 
-        const expiredBusinesses = allBusinesses.filter(business => 
-            business.temporary_image_url && 
-            business.temporary_image_expiry_date && 
-            new Date(business.temporary_image_expiry_date) <= now
-        );
-        
-        let notificationsSent = 0;
-        let imagesCleared = 0;
-        
-        // עיבוד ב-Batches כדי למנוע עומס (TIME_LIMIT)
-        const BATCH_SIZE = 5;
-        for (let i = 0; i < expiredBusinesses.length; i += BATCH_SIZE) {
-            const batch = expiredBusinesses.slice(i, i + BATCH_SIZE);
-            
-            await Promise.all(batch.map(async (business) => {
-                // בדוק אם כבר נשלחה התראה ב-24 שעות האחרונות
-                const lastNotification = business.temporary_image_last_notification_sent 
-                    ? new Date(business.temporary_image_last_notification_sent) 
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        const listRes = await base44.asServiceRole.entities.Business.list('-created_date', 1000);
+        const allBusinesses = Array.isArray(listRes) ? listRes : (listRes.items || listRes.data || []);
+        const withPromo = allBusinesses.filter(b => b.temporary_image_url && b.owner_email);
+
+        let preExpirySent = 0;
+        let expiredSent = 0;
+        let deferred = 0;
+        let expiredCleared = 0;
+
+        for (const business of withPromo) {
+            const expiry = business.temporary_image_expiry_date ? new Date(business.temporary_image_expiry_date) : null;
+            if (!expiry || isNaN(expiry.getTime())) continue;
+
+            // מיילי ניהול עסק כבויים — לא נשלחות התראות (הניקוי ממשיך כרגיל)
+            const notifEnabled = business.notif_master_enabled !== false && business.notif_business_management !== false;
+
+            const msRemaining = expiry.getTime() - now.getTime();
+
+            // התראה מראש — נותרו עד 24 שעות למבצע (חלון יומי; נשלחת פעם אחת לכל מחזור מבצע)
+            if (notifEnabled && msRemaining > 0 && msRemaining <= DAY_MS) {
+                const preNotified = business.temporary_image_pre_expiry_notified_at
+                    ? new Date(business.temporary_image_pre_expiry_notified_at)
                     : null;
-                
-                const shouldSendNotification = !lastNotification || 
-                    (now - lastNotification) > (24 * 60 * 60 * 1000);
-                
-                if (shouldSendNotification && business.created_by) {
-                    try {
-                        const to = business.created_by;
-                        
-                        // בדיקת הסרה מרשימת תפוצה
-                        const unsubscribed = await base44.asServiceRole.entities.UnsubscribeList.filter({ email: to });
-                        
-                        if (unsubscribed.length === 0 && RESEND_API_KEY) {
-                            const subject = `⏰ התמונה הזמנית של העסק "${business.name}" הסתיימה`;
-                            const htmlContent = `
-                                <h1 style="color: #f59e0b; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">תזכורת: תוקף התמונה פג</h1>
-                                <p>שלום,</p>
-                                <p>התמונה הזמנית של העסק שלך <strong>"${business.name}"</strong> הגיעה לתאריך התפוגה ולא מוצגת יותר בדף העסק.</p>
-                                
-                                <div style="padding: 20px; border-radius: 12px; margin: 24px 0; border-right: 4px solid #f59e0b; background-color: #fffbeb;">
-                                    <h3 style="color: #92400e; margin: 0 0 5px 0;">רוצה להמשיך להציג את המבצע?</h3>
-                                    <p style="color: #78350f; margin: 0;">התמונה נשמרה בטופס העסק שלך ותוכל להפעיל אותה שוב או להעלות תמונה חדשה.</p>
-                                </div>
-                                
-                                <h3 style="color: #0f172a; margin-top: 24px;">מה אפשר לעשות?</h3>
-                                <ul style="line-height: 1.8; color: #334155;">
-                                    <li>להפעיל שוב את אותה תמונה עם תקופה חדשה</li>
-                                    <li>להעלות תמונה חדשה למבצע אחר</li>
-                                    <li>להחליף את התמונה בתמונה מעודכנת</li>
-                                </ul>
-                                
-                                <div style="text-align: center; margin: 30px 0;">
-                                    <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
-                                        עדכן תמונה זמנית
-                                    </a>
-                                </div>
-                            `;
+                const alreadyNotifiedThisCycle = preNotified && preNotified >= expiry;
 
-                            const unsubscribeUrl = `https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(to)}`;
-                            const styledHtml = generateEmailTemplate(htmlContent, unsubscribeUrl, subject);
+                if (!alreadyNotifiedThisCycle) {
+                    const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                        to: business.owner_email,
+                        subject: `⏳ המבצע של "${business.name}" מסתיים מחר — כך מאריכים אותו`,
+                        html: preExpiryEmail(business),
+                        from_name: 'פרסום המונים - התראת מבצע',
+                        reply_to: 'info@pirsum-hamonim.com',
+                        business_id: business.id,
+                        business_name: business.name,
+                        email_type: 'promo_expiry_warning',
+                        defer_if_restricted: true
+                    });
 
-                            // שליחת המייל ישירות מול Resend
-                            const emailData = {
-                                from: `פרסום המונים <info@pirsum-hamonim.com>`,
-                                to: [to],
-                                subject: subject,
-                                html: styledHtml,
-                                reply_to: ['info@pirsum-hamonim.com']
-                            };
-
-                            const response = await fetch('https://api.resend.com/emails', {
-                                method: 'POST',
-                                headers: {
-                                    'Authorization': `Bearer ${RESEND_API_KEY}`,
-                                    'Content-Type': 'application/json'
-                                },
-                                body: JSON.stringify(emailData)
-                            });
-
-                            if (response.ok) {
-                                // עדכן שההתראה נשלחה
-                                await base44.asServiceRole.entities.Business.update(business.id, {
-                                    temporary_image_last_notification_sent: now.toISOString()
-                                });
-                                notificationsSent++;
-                            } else {
-                                const errorText = await response.text();
-                                console.error(`Failed to send email to ${to}: ${response.status} ${errorText}`);
-                            }
-                        }
-                    } catch (emailError) {
-                        console.error(`Failed to send notification for business ${business.id}:`, emailError);
+                    if (res?.data?.success) {
+                        await base44.asServiceRole.entities.Business.update(business.id, {
+                            temporary_image_pre_expiry_notified_at: now.toISOString()
+                        });
+                        preExpirySent++;
+                        if (res?.data?.deferred) deferred++;
+                    } else {
+                        console.error(`Failed to send pre-expiry notification for ${business.id}:`, res?.data?.error || res?.data?.status);
                     }
                 }
-                
-                // הסר את התמונה הזמנית מהצגה (אבל שמור את ה-URL לשימוש עתידי)
-                // רק אם עברו יותר מ-3 ימים מתאריך התפוגה
-                const daysSinceExpiry = (now - new Date(business.temporary_image_expiry_date)) / (1000 * 60 * 60 * 24);
+            }
+
+            // התראה לאחר פקיעה — המבצע הוסר מהאתר.
+            // נשלחת רק בחלון של עד 3 ימים מהפקיעה — מבצעים שפגו מזמן (ניקוי היסטורי) לא מקבלים מייל.
+            const daysSinceExpiry = -msRemaining / DAY_MS;
+            if (msRemaining <= 0) {
+                const postNotified = business.temporary_image_last_notification_sent
+                    ? new Date(business.temporary_image_last_notification_sent)
+                    : null;
+                const alreadyNotifiedThisCycle = postNotified && postNotified >= expiry;
+
+                if (notifEnabled && !alreadyNotifiedThisCycle && daysSinceExpiry <= 3) {
+                    const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                        to: business.owner_email,
+                        subject: `הפרסום של המבצע בעסק "${business.name}" הוסר — כך מחזירים אותו`,
+                        html: expiredEmail(business),
+                        from_name: 'פרסום המונים - התראת מבצע',
+                        reply_to: 'info@pirsum-hamonim.com',
+                        business_id: business.id,
+                        business_name: business.name,
+                        email_type: 'promo_expired',
+                        defer_if_restricted: true
+                    });
+
+                    if (res?.data?.success) {
+                        await base44.asServiceRole.entities.Business.update(business.id, {
+                            temporary_image_last_notification_sent: now.toISOString()
+                        });
+                        expiredSent++;
+                        if (res?.data?.deferred) deferred++;
+                    } else {
+                        console.error(`Failed to send expired notification for ${business.id}:`, res?.data?.error || res?.data?.status);
+                    }
+                }
+
+                // ניקוי תוקף לאחר 3 ימים (התנהגות קיימת — ה-URL נשמר לשימוש עתידי)
                 if (daysSinceExpiry > 3) {
                     await base44.asServiceRole.entities.Business.update(business.id, {
                         temporary_image_expiry_date: null
                     });
-                    imagesCleared++;
+                    expiredCleared++;
                 }
-            }));
+            }
         }
-        
+
         return Response.json({
             success: true,
-            expiredBusinesses: expiredBusinesses.length,
-            notificationsSent,
-            imagesCleared
+            businessesWithPromo: withPromo.length,
+            preExpirySent,
+            expiredSent,
+            deferred,
+            expiredCleared
         });
-        
+
     } catch (error) {
         console.error('Error in checkExpiredTemporaryImages:', error);
         return Response.json({ error: error.message }, { status: 500 });
