@@ -1742,7 +1742,7 @@ export default function AdminPage() {
             {activeSection === 'designer-invites' && <div id="designer-invites"><AdminDesignerInviteSender /></div>}
             {activeSection === 'contact-messages' && <div id="contact-messages"><AdminContactMessages /></div>}
             {activeSection === 'pending-recommendations' && <div id="pending-recommendations"><AdminPendingRecommendations /></div>}
-            {false && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
+            {activeSection === 'newsletter-manager' && <div id="newsletter-manager"><AdminNewsletterManager /></div>}
             {activeSection === 'featured-banners' && <div id="featured-banners"><AdminFeaturedBanners /></div>}
             {activeSection === 'boost-businesses' && <div id="boost-businesses"><AdminBoostBusinesses /></div>}
             {activeSection === 'hero-carousel' && <div id="hero-carousel"><AdminHeroCarousel /></div>}
