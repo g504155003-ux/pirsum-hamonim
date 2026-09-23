@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { Newspaper } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -102,6 +104,23 @@ export default function AdminNewsletterManager() {
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-8 space-y-8">
+
+                {/* ניהול הניוזלטר השבועי */}
+                <Link
+                    to="/AdminWeeklyNewsletter"
+                    className="flex items-center justify-between gap-4 p-5 bg-gradient-to-l from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white rounded-2xl shadow-md transition-all group"
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="bg-white/15 p-2.5 rounded-xl group-hover:scale-105 transition-transform">
+                            <Newspaper className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h3 className="font-bold text-lg">ניהול הניוזלטר השבועי</h3>
+                            <p className="text-sm text-teal-100 mt-0.5">עיצוב עמוד שער, הפקת PDF שבועי של המבצעים ושליחה למנויים במייל ובוואטסאפ</p>
+                        </div>
+                    </div>
+                    <span className="text-2xl text-white/70 group-hover:translate-x-[-4px] transition-transform">←</span>
+                </Link>
 
                 {/* Toggle באנר */}
                 <div className="flex items-center justify-between p-4 bg-teal-50 rounded-xl border-2 border-teal-200">

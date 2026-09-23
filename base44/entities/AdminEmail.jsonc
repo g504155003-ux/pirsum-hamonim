@@ -32,7 +32,8 @@
         "promotion",
         "recommendation",
         "promo_expiry_warning",
-        "promo_expired"
+        "promo_expired",
+        "newsletter"
       ],
       "description": "\u05e1\u05d5\u05d2 \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05e0\u05e9\u05dc\u05d7"
     },

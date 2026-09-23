@@ -83,3 +83,40 @@ export function wrapLinksForTracking(html: string, token: string): string {
   });
   return out;
 }
+
+/**
+ * יצירת טוקנים למעקב פתיחות עבור שליחה קבוצתית (ניוזלטר) —
+ * רשומת EmailOpen אחת לכל נמען, בבת אחת (bulkCreate, בחלוקה לקבוצות של 500).
+ * מחזיר מיפוי כתובת מייל (lowercase) → טוקן.
+ */
+export async function createOpenTokensBulk(
+  base44: any,
+  sourceType: string,
+  recipientEmails: string[],
+  ownerEmail: string,
+  businessId: string | null,
+): Promise<Record<string, string>> {
+  const emailToToken: Record<string, string> = {};
+  const records: any[] = [];
+  for (const rawEmail of recipientEmails) {
+    const email = String(rawEmail || '').trim().toLowerCase();
+    if (!email) continue;
+    const token = genToken();
+    emailToToken[email] = token;
+    records.push({
+      token,
+      source_type: sourceType,
+      source_id: null,
+      recipient_email: email,
+      owner_email: ownerEmail,
+      business_id: businessId || null,
+      open_count: 0,
+      first_opened_at: null,
+      last_opened_at: null,
+    });
+  }
+  for (let i = 0; i < records.length; i += 500) {
+    await base44.asServiceRole.entities.EmailOpen.bulkCreate(records.slice(i, i + 500));
+  }
+  return emailToToken;
+}
