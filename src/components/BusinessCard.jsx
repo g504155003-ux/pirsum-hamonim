@@ -255,16 +255,16 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-3 mt-auto pt-2 sm:pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className={`${hasActivePromo && showOnSale ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
+                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
                     >
                         פרטים
                         <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />
                     </Link>
 
-                    {hasActivePromo && showOnSale && (
+                    {hasActivePromo && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setPromoModalOpen(true); }}
-                            className="col-span-1 bg-red-500 hover:bg-red-600 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                            className="col-span-1 bg-red-600 hover:bg-red-700 text-white border border-red-600 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 ring-2 ring-red-500/20 hover:ring-red-500/40"
                         >
                             🔥 מבצע
                         </button>
