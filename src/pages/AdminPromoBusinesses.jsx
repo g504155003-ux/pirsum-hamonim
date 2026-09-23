@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video } from 'lucide-react';
+import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight } from 'lucide-react';
+import { createPageUrl } from "@/utils";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -109,6 +110,10 @@ export default function AdminPromoBusinesses() {
         <div className="min-h-screen bg-[#F8F9FA]">
             <div className="bg-white border-b border-slate-100 mb-8">
                 <div className="container mx-auto px-4 py-10 md:py-14">
+                    <Link to={createPageUrl("Admin")} className="inline-flex items-center gap-2 text-teal-700 hover:text-teal-600 font-bold text-sm mb-6">
+                        <ArrowRight className="w-4 h-4" />
+                        חזרה לדף הניהול
+                    </Link>
                     <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-2 flex items-center gap-3">
                         עסקים עם מבצע
                         <span className="bg-red-50 text-red-600 p-2 rounded-xl"><Flame className="w-7 h-7" /></span>
