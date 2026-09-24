@@ -82,6 +82,38 @@ export default function AdminContactMessages() {
                 approved_date: new Date().toISOString()
             });
 
+            // שליחת אישור לשולח ההודעה שההודעה שלו הועברה לבעל העסק
+            try {
+                await sendEmailViaResend({
+                    to: message.sender_email,
+                    subject: `ההודעה ששלחת לעסק "${message.business_name}" הועברה לבעל העסק ✔`,
+                    html: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; color: #334155;">
+                            <h2 style="color: #0f172a;">שלום ${message.sender_name},</h2>
+                            <p>ההודעה ששלחת דרך אתר <strong>פרסום המונים</strong> הועברה בהצלחה לבעל העסק <strong>${message.business_name}</strong> והיא ממתינה למענה מצידו.</p>
+                            <hr>
+                            <p><strong>פרטי העסק:</strong></p>
+                            <ul>
+                                <li><strong>שם העסק:</strong> ${message.business_name}</li>
+                                <li><strong>מייל בעל העסק:</strong> <a href="mailto:${message.business_owner_email}" style="color: #0d9488; text-decoration: none;">${message.business_owner_email}</a></li>
+                            </ul>
+                            <p><strong>תוכן ההודעה ששלחת:</strong></p>
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                                ${message.message.replace(/\n/g, '<br>')}
+                            </div>
+                            <hr>
+                            <p>💡 <strong>חשוב לדעת:</strong> אם לא קיבלת מענה מבעל העסק, מומלץ לפנות אליו ישירות מהמייל האישי שלך או ליצור קשר טלפוני.</p>
+                            <p>לצורך כך, זו כתובת המייל של בעל העסק: <a href="mailto:${message.business_owner_email}" style="color: #0d9488; text-decoration: none; font-weight: bold;">${message.business_owner_email}</a></p>
+                            <p style="font-size: 12px; color: #666; margin-top: 20px;">מייל זה נשלח ממערכת פרסום המונים — העסקים של הקהילה</p>
+                        </div>
+                    `,
+                    from_name: 'פרסום המונים',
+                    reply_to: message.business_owner_email
+                });
+            } catch (senderError) {
+                console.error("Failed to send confirmation to sender:", senderError);
+            }
+
             await loadMessages();
         } catch (error) {
             console.error("Failed to approve message:", error);
