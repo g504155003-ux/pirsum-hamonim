@@ -268,9 +268,9 @@ export default function HomePage() {
 
         // Check for businesses with active temporary promo image
         const hasOnSale = validBusinesses.some(b => {
-            if (!b.temporary_image_url) return false;
-            if (b.temporary_image_expiry_date && new Date(b.temporary_image_expiry_date) < new Date()) return false;
-            return true;
+            if (!b.temporary_image_url || !b.temporary_image_expiry_date) return false;
+            const exp = new Date(b.temporary_image_expiry_date);
+            return !isNaN(exp.getTime()) && exp > new Date();
         });
 
         return {
@@ -325,9 +325,9 @@ export default function HomePage() {
         // Filter On Sale (has active temporary promo image)
         if (showOnSale) {
             result = result.filter(b => {
-                if (!b.temporary_image_url) return false;
-                if (b.temporary_image_expiry_date && new Date(b.temporary_image_expiry_date) < new Date()) return false;
-                return true;
+                if (!b.temporary_image_url || !b.temporary_image_expiry_date) return false;
+                const exp = new Date(b.temporary_image_expiry_date);
+                return !isNaN(exp.getTime()) && exp > new Date();
             });
         }
 

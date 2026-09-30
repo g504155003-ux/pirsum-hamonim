@@ -28,8 +28,10 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     if (!business) return null;
 
     // Check if business has active promo
-    const hasActivePromo = business.temporary_image_url && 
-        (!business.temporary_image_expiry_date || new Date(business.temporary_image_expiry_date) > new Date()) &&
+    const hasActivePromo = business.temporary_image_url &&
+        business.temporary_image_expiry_date &&
+        !isNaN(new Date(business.temporary_image_expiry_date).getTime()) &&
+        new Date(business.temporary_image_expiry_date) > new Date() &&
         !business.temporary_image_hidden;
     
     const isPdf = hasActivePromo && business.temporary_image_url.toLowerCase().includes('.pdf');
