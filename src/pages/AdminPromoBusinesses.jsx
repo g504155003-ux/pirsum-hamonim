@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search } from 'lucide-react';
+import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search, X } from 'lucide-react';
 import { createPageUrl } from "@/utils";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import PromoExtendDialog from '@/components/admin/PromoExtendDialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
@@ -36,6 +37,7 @@ export default function AdminPromoBusinesses() {
     const [statusFilter, setStatusFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [extendTarget, setExtendTarget] = useState(null);
+    const [previewTarget, setPreviewTarget] = useState(null);
 
     useEffect(() => {
         const check = async () => {
@@ -290,10 +292,14 @@ export default function AdminPromoBusinesses() {
                                                         <div className="text-xs text-slate-400 truncate max-w-[220px]">{b.owner_email}</div>
                                                     </td>
                                                     <td className="p-4">
-                                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${file.className}`}>
+                                                        <button
+                                                            onClick={() => setPreviewTarget(b)}
+                                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${file.className} hover:opacity-80 transition-opacity cursor-pointer`}
+                                                            title="צפה בקובץ"
+                                                        >
                                                             <file.Icon className="w-3.5 h-3.5" />
                                                             {file.label}
-                                                        </span>
+                                                        </button>
                                                     </td>
                                                     <td className="p-4 text-slate-600 whitespace-nowrap">
                                                         {b.expiry ? format(b.expiry, 'd בMMMM yyyy, HH:mm', { locale: he }) : '—'}
@@ -330,6 +336,41 @@ export default function AdminPromoBusinesses() {
                                 onOpenChange={(v) => !v && setExtendTarget(null)}
                                 onSaved={handleExtendSaved}
                             />
+                        )}
+
+                        {previewTarget && (
+                            <Dialog open={!!previewTarget} onOpenChange={(v) => !v && setPreviewTarget(null)}>
+                                <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden bg-transparent border-none shadow-none" dir="rtl">
+                                    <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
+                                        <div className="bg-slate-900 px-4 py-3 flex items-center justify-between">
+                                            <span className="text-white font-bold text-sm">{previewTarget.name}</span>
+                                            <button
+                                                onClick={() => setPreviewTarget(null)}
+                                                className="text-white/70 hover:text-white transition-colors"
+                                            >
+                                                <X className="w-5 h-5" />
+                                            </button>
+                                        </div>
+                                        {(() => {
+                                            const url = previewTarget.temporary_image_url;
+                                            if (!url) return null;
+                                            if (/\.(mp4|mov|avi|webm)$/i.test(url)) {
+                                                return (
+                                                    <video src={url} controls className="w-full max-h-[75vh] bg-black" />
+                                                );
+                                            }
+                                            if (/\.(pdf)$/i.test(url)) {
+                                                return (
+                                                    <iframe src={url} className="w-full h-[75vh]" title={`תצוגת PDF - ${previewTarget.name}`} />
+                                                );
+                                            }
+                                            return (
+                                                <img src={url} alt={`תצוגה - ${previewTarget.name}`} className="w-full max-h-[75vh] object-contain bg-slate-50" />
+                                            );
+                                        })()}
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                         )}
                     </CardContent>
                 </Card>
