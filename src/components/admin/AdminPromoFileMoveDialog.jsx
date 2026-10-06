@@ -37,17 +37,61 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
     const [done, setDone] = useState(null); // 'image' | 'pdf' | null
     const [removePromo, setRemovePromo] = useState(false);
     const [error, setError] = useState(null);
+    const [deletingUrl, setDeletingUrl] = useState(null);
+    const [localImages, setLocalImages] = useState([]);
+    const [localPdfs, setLocalPdfs] = useState([]);
 
     const url = business?.temporary_image_url;
     const type = fileTypeOf(url);
     const isPdf = type === 'pdf';
     const isVideo = type === 'video';
 
-    const reset = () => { setBusy(false); setDone(null); setRemovePromo(false); setError(null); };
+    const reset = () => { setBusy(false); setDone(null); setRemovePromo(false); setError(null); setDeletingUrl(null); };
 
     const handleClose = (v) => {
         if (!v) reset();
         onOpenChange(v);
+    };
+
+    // sync local copy whenever business changes / dialog opens
+    React.useEffect(() => {
+        if (open && business) {
+            setLocalImages(Array.isArray(business.image_urls) ? [...business.image_urls] : []);
+            setLocalPdfs(Array.isArray(business.pdf_files) ? [...business.pdf_files] : []);
+        }
+    }, [open, business?.id]);
+
+    const promoAlreadyInImages = !!url && localImages.includes(url);
+    const promoAlreadyInPdfs = !!url && localPdfs.some(f => f && f.url === url);
+
+    const deleteImage = async (imgUrl) => {
+        setDeletingUrl(imgUrl); setError(null);
+        try {
+            const next = localImages.filter(u => u !== imgUrl);
+            const patch = { image_urls: next };
+            await base44.entities.Business.update(business.id, patch);
+            setLocalImages(next);
+            onSaved?.(business.id, patch);
+        } catch (e) {
+            setError(e?.message || 'שגיאה במחיקת התמונה');
+        } finally {
+            setDeletingUrl(null);
+        }
+    };
+
+    const deletePdf = async (pdfUrl) => {
+        setDeletingUrl(pdfUrl); setError(null);
+        try {
+            const next = localPdfs.filter(f => f && f.url !== pdfUrl);
+            const patch = { pdf_files: next };
+            await base44.entities.Business.update(business.id, patch);
+            setLocalPdfs(next);
+            onSaved?.(business.id, patch);
+        } catch (e) {
+            setError(e?.message || 'שגיאה במחיקת הקובץ');
+        } finally {
+            setDeletingUrl(null);
+        }
     };
 
     const moveToImages = async () => {
@@ -103,7 +147,7 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent dir="rtl" className="max-w-lg">
+            <DialogContent dir="rtl" className="max-w-2xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-slate-900">
                         <ArrowLeftRight className="w-5 h-5 text-teal-600" />
@@ -138,11 +182,16 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
                                 {isPdf && <FileText className="w-7 h-7 text-red-500" />}
                                 {isVideo && <Video className="w-7 h-7 text-purple-500" />}
                             </div>
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                                 <p className="text-sm font-bold text-slate-800">
                                     {isPdf ? 'קובץ PDF' : isVideo ? 'סרטון וידאו' : 'תמונה'}
                                 </p>
                                 <p className="text-xs text-slate-400 truncate">{fileNameFromUrl(url, 'קובץ')}</p>
+                                {(promoAlreadyInImages || promoAlreadyInPdfs) && (
+                                    <p className="text-xs text-amber-600 font-medium mt-0.5">
+                                        ⚠ קובץ זה כבר קיים ברשימה המתאימה — ניתן למחוק או פשוט להסיר מהמבצע
+                                    </p>
+                                )}
                             </div>
                         </div>
 
@@ -150,7 +199,7 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
                         <div className="space-y-2">
                             <Button
                                 type="button"
-                                disabled={busy || isPdf}
+                                disabled={busy || isPdf || promoAlreadyInImages}
                                 onClick={moveToImages}
                                 variant="outline"
                                 className="w-full justify-start border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300 h-12"
@@ -158,10 +207,11 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
                                 <ImageIcon className="w-5 h-5 ml-2" />
                                 <span className="flex-1 text-right">העברה לתמונות העסק</span>
                                 {isPdf && <span className="text-xs text-slate-400">(לא זמין ל-PDF)</span>}
+                                {promoAlreadyInImages && <span className="text-xs text-amber-600">(כבר קיים)</span>}
                             </Button>
                             <Button
                                 type="button"
-                                disabled={busy || !isPdf}
+                                disabled={busy || !isPdf || promoAlreadyInPdfs}
                                 onClick={moveToPdfs}
                                 variant="outline"
                                 className="w-full justify-start border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 h-12"
@@ -169,7 +219,91 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
                                 <FileText className="w-5 h-5 ml-2" />
                                 <span className="flex-1 text-right">העברה לקובצי PDF של העסק</span>
                                 {!isPdf && <span className="text-xs text-slate-400">(זמין ל-PDF בלבד)</span>}
+                                {promoAlreadyInPdfs && <span className="text-xs text-amber-600">(כבר קיים)</span>}
                             </Button>
+                        </div>
+
+                        {/* Existing images */}
+                        <div className="border border-slate-200 rounded-xl overflow-hidden">
+                            <div className="bg-slate-50 px-3 py-2 flex items-center justify-between">
+                                <span className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                    <ImageIcon className="w-4 h-4 text-teal-600" />
+                                    תמונות העסק הקיימות
+                                </span>
+                                <span className="text-xs text-slate-400">{localImages.length} תמונות</span>
+                            </div>
+                            <div className="p-3 max-h-44 overflow-y-auto">
+                                {localImages.length === 0 ? (
+                                    <p className="text-xs text-slate-400 text-center py-3">אין תמונות בעסק כעת.</p>
+                                ) : (
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {localImages.map((img, i) => (
+                                            <div key={img + i} className="relative group aspect-square rounded-lg overflow-hidden border border-slate-200 bg-white">
+                                                <img src={img} alt={`תמונה ${i + 1}`} className="w-full h-full object-cover" />
+                                                {img === url && (
+                                                    <span className="absolute top-1 right-1 bg-amber-500 text-white text-[10px] px-1 rounded">מבצע</span>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deleteImage(img)}
+                                                    disabled={deletingUrl === img || busy}
+                                                    className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                                                    title="מחק תמונה"
+                                                >
+                                                    {deletingUrl === img ? (
+                                                        <Loader2 className="w-5 h-5 text-white animate-spin" />
+                                                    ) : (
+                                                        <Trash2 className="w-5 h-5 text-white" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Existing PDFs */}
+                        <div className="border border-slate-200 rounded-xl overflow-hidden">
+                            <div className="bg-slate-50 px-3 py-2 flex items-center justify-between">
+                                <span className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                    <FileText className="w-4 h-4 text-red-500" />
+                                    קובצי PDF קיימים
+                                </span>
+                                <span className="text-xs text-slate-400">{localPdfs.length} קבצים</span>
+                            </div>
+                            <div className="p-3 max-h-40 overflow-y-auto">
+                                {localPdfs.length === 0 ? (
+                                    <p className="text-xs text-slate-400 text-center py-3">אין קובצי PDF בעסק כעת.</p>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {localPdfs.map((f, i) => (
+                                            <div key={(f.url || '') + i} className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-2">
+                                                <FileText className="w-5 h-5 text-red-500 flex-shrink-0" />
+                                                <span className="text-xs text-slate-600 flex-1 truncate">
+                                                    {f.name || f.original_filename || fileNameFromUrl(f.url, `קובץ ${i + 1}.pdf`)}
+                                                </span>
+                                                {f.url === url && (
+                                                    <span className="bg-amber-100 text-amber-700 text-[10px] px-1.5 py-0.5 rounded">מבצע</span>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => deletePdf(f.url)}
+                                                    disabled={deletingUrl === f.url || busy}
+                                                    className="p-1.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors"
+                                                    title="מחק קובץ"
+                                                >
+                                                    {deletingUrl === f.url ? (
+                                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                                    ) : (
+                                                        <Trash2 className="w-4 h-4" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         <label className="flex items-center gap-2.5 cursor-pointer select-none p-3 rounded-lg bg-slate-50 border border-slate-200">
@@ -188,7 +322,7 @@ export default function AdminPromoFileMoveDialog({ business, open, onOpenChange,
                             <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-2">{error}</p>
                         )}
 
-                        {busy && (
+                        {(busy || deletingUrl) && (
                             <p className="text-xs text-slate-400 flex items-center gap-1.5">
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" /> שומר שינויים…
                             </p>
