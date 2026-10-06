@@ -1,15 +1,25 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight } from 'lucide-react';
+import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search } from 'lucide-react';
 import { createPageUrl } from "@/utils";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import PromoExtendDialog from '@/components/admin/PromoExtendDialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
+
+const FILTER_OPTIONS = [
+    { id: 'all', label: 'הכל' },
+    { id: 'active', label: 'פעילים' },
+    { id: 'urgent', label: 'מסתיימים ב-24 שעות' },
+    { id: 'expired', label: 'פג תוקף' },
+    { id: 'no-expiry', label: 'ללא תוקף פעיל' },
+];
 
 function getFileTypeInfo(url) {
     if (!url) return { label: '—', Icon: ImageIcon, className: 'bg-slate-100 text-slate-600' };
@@ -23,6 +33,9 @@ export default function AdminPromoBusinesses() {
     const [isLoading, setIsLoading] = useState(true);
     const [businesses, setBusinesses] = useState([]);
     const [sortMode, setSortMode] = useState('days'); // 'days' | 'name'
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [extendTarget, setExtendTarget] = useState(null);
 
     useEffect(() => {
         const check = async () => {
@@ -35,6 +48,7 @@ export default function AdminPromoBusinesses() {
                 }
                 setUser(currentUser);
                 const all = await base44.entities.Business.list();
+                // כל העסקים שיש להם נכס מבצע שמור (תמונה/וידאו/PDF זמני) — גם אם פג תוקף
                 setBusinesses((all || []).filter(b => b.temporary_image_url));
             } catch (error) {
                 console.error('Failed to load promo businesses:', error);
@@ -43,6 +57,12 @@ export default function AdminPromoBusinesses() {
             }
         };
         check();
+    }, []);
+
+    const handleExtendSaved = useCallback((businessId, newExpiry) => {
+        setBusinesses(prev => prev.map(b =>
+            b.id === businessId ? { ...b, temporary_image_expiry_date: newExpiry } : b
+        ));
     }, []);
 
     const rows = useMemo(() => {
@@ -80,7 +100,21 @@ export default function AdminPromoBusinesses() {
         active: rows.filter(r => r.status === 'active' || r.status === 'urgent').length,
         urgent: rows.filter(r => r.status === 'urgent').length,
         expired: rows.filter(r => r.status === 'expired').length,
+        noExpiry: rows.filter(r => r.status === 'no-expiry').length,
     }), [rows]);
+
+    const filteredRows = useMemo(() => {
+        return rows.filter(r => {
+            if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+            if (searchQuery.trim()) {
+                const q = searchQuery.trim().toLowerCase();
+                const name = (r.name || '').toLowerCase();
+                const email = (r.owner_email || '').toLowerCase();
+                if (!name.includes(q) && !email.includes(q)) return false;
+            }
+            return true;
+        });
+    }, [rows, statusFilter, searchQuery]);
 
     if (isLoading) {
         return <div className="flex justify-center items-center min-h-screen"><LoadingSpinner size="lg" /></div>;
@@ -118,7 +152,7 @@ export default function AdminPromoBusinesses() {
                         עסקים עם מבצע
                         <span className="bg-red-50 text-red-600 p-2 rounded-xl"><Flame className="w-7 h-7" /></span>
                     </h1>
-                    <p className="text-lg text-slate-500 font-medium">מעקב אחר קבצי המבצע הפעילים והזמן שנותר לכל פרסום.</p>
+                    <p className="text-lg text-slate-500 font-medium">כל העסקים עם קובץ מבצע — פעילים ושפג תוקפם. ניתן לסנן, לחפש ולהאריך תוקף גם במקום בעל העסק.</p>
                 </div>
             </div>
 
@@ -155,40 +189,70 @@ export default function AdminPromoBusinesses() {
 
                 <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
                     <CardContent className="p-0">
-                        <div className="flex items-center justify-between flex-wrap gap-3 p-5 border-b border-slate-100 bg-slate-50/50">
-                            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <div className="w-1 h-6 bg-red-500 rounded-full" />
-                                רשימת העסקים
-                                <span className="bg-slate-900 text-white text-xs px-2.5 py-1 rounded-full font-bold">{rows.length}</span>
-                            </h2>
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-slate-500 font-medium">מיון לפי:</span>
-                                <Button
-                                    size="sm"
-                                    variant={sortMode === 'days' ? 'default' : 'outline'}
-                                    onClick={() => setSortMode('days')}
-                                    className={sortMode === 'days' ? 'bg-teal-600 hover:bg-teal-700' : ''}
-                                >
-                                    <ArrowDownUp className="w-4 h-4 ml-1" />
-                                    ימים שנותרו
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant={sortMode === 'name' ? 'default' : 'outline'}
-                                    onClick={() => setSortMode('name')}
-                                    className={sortMode === 'name' ? 'bg-teal-600 hover:bg-teal-700' : ''}
-                                >
-                                    שם העסק
-                                </Button>
+                        <div className="flex flex-col gap-3 p-5 border-b border-slate-100 bg-slate-50/50">
+                            <div className="flex items-center justify-between flex-wrap gap-3">
+                                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <div className="w-1 h-6 bg-red-500 rounded-full" />
+                                    רשימת העסקים
+                                    <span className="bg-slate-900 text-white text-xs px-2.5 py-1 rounded-full font-bold">{filteredRows.length}</span>
+                                </h2>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm text-slate-500 font-medium">מיון לפי:</span>
+                                    <Button
+                                        size="sm"
+                                        variant={sortMode === 'days' ? 'default' : 'outline'}
+                                        onClick={() => setSortMode('days')}
+                                        className={sortMode === 'days' ? 'bg-teal-600 hover:bg-teal-700' : ''}
+                                    >
+                                        <ArrowDownUp className="w-4 h-4 ml-1" />
+                                        ימים שנותרו
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant={sortMode === 'name' ? 'default' : 'outline'}
+                                        onClick={() => setSortMode('name')}
+                                        className={sortMode === 'name' ? 'bg-teal-600 hover:bg-teal-700' : ''}
+                                    >
+                                        שם העסק
+                                    </Button>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <div className="relative flex-1 min-w-[200px]">
+                                    <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <Input
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder="חיפוש לפי שם עסק או מייל..."
+                                        className="pr-9 bg-white"
+                                    />
+                                </div>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                    {FILTER_OPTIONS.map(opt => (
+                                        <button
+                                            key={opt.id}
+                                            onClick={() => setStatusFilter(opt.id)}
+                                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${
+                                                statusFilter === opt.id
+                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
-                        {rows.length === 0 ? (
+                        {filteredRows.length === 0 ? (
                             <div className="text-center py-16">
                                 <div className="bg-slate-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                                     <Flame className="w-8 h-8 text-slate-300" />
                                 </div>
-                                <p className="text-slate-500 font-medium">אין עסקים עם קובץ מבצע כרגע</p>
+                                <p className="text-slate-500 font-medium">
+                                    {rows.length === 0 ? 'אין עסקים עם קובץ מבצע כרגע' : 'אין תוצאות לסינון'}
+                                </p>
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
@@ -200,10 +264,11 @@ export default function AdminPromoBusinesses() {
                                             <th className="text-right font-semibold p-4">תאריך פקיעה</th>
                                             <th className="text-right font-semibold p-4">זמן שנותר</th>
                                             <th className="text-right font-semibold p-4">סטטוס</th>
+                                            <th className="text-right font-semibold p-4">פעולות</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {rows.map(b => {
+                                        {filteredRows.map(b => {
                                             const file = getFileTypeInfo(b.temporary_image_url);
                                             const statusMap = {
                                                 active: { label: 'פעיל', className: 'bg-green-50 text-green-700 border-green-200' },
@@ -239,12 +304,32 @@ export default function AdminPromoBusinesses() {
                                                     <td className="p-4">
                                                         <Badge variant="outline" className={`text-xs font-semibold ${st.className}`}>{st.label}</Badge>
                                                     </td>
+                                                    <td className="p-4">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() => setExtendTarget(b)}
+                                                            className="border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300"
+                                                        >
+                                                            <CalendarClock className="w-4 h-4 ml-1" />
+                                                            הארכת תוקף
+                                                        </Button>
+                                                    </td>
                                                 </tr>
                                             );
                                         })}
                                     </tbody>
                                 </table>
                             </div>
+                        )}
+
+                        {extendTarget && (
+                            <PromoExtendDialog
+                                business={extendTarget}
+                                open={!!extendTarget}
+                                onOpenChange={(v) => !v && setExtendTarget(null)}
+                                onSaved={handleExtendSaved}
+                            />
                         )}
                     </CardContent>
                 </Card>
