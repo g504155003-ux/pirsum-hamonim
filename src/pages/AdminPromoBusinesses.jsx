@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search, X } from 'lucide-react';
+import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search, X, Pencil } from 'lucide-react';
 import { createPageUrl } from "@/utils";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import PromoExtendDialog from '@/components/admin/PromoExtendDialog';
+import AdminPromoFileMoveDialog from '@/components/admin/AdminPromoFileMoveDialog';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { format } from 'date-fns';
@@ -38,6 +39,7 @@ export default function AdminPromoBusinesses() {
     const [searchQuery, setSearchQuery] = useState('');
     const [extendTarget, setExtendTarget] = useState(null);
     const [previewTarget, setPreviewTarget] = useState(null);
+    const [editTarget, setEditTarget] = useState(null);
 
     useEffect(() => {
         const check = async () => {
@@ -64,6 +66,12 @@ export default function AdminPromoBusinesses() {
     const handleExtendSaved = useCallback((businessId, newExpiry) => {
         setBusinesses(prev => prev.map(b =>
             b.id === businessId ? { ...b, temporary_image_expiry_date: newExpiry } : b
+        ));
+    }, []);
+
+    const handleMoveSaved = useCallback((businessId, patch) => {
+        setBusinesses(prev => prev.map(b =>
+            b.id === businessId ? { ...b, ...patch } : b
         ));
     }, []);
 
@@ -311,15 +319,27 @@ export default function AdminPromoBusinesses() {
                                                         <Badge variant="outline" className={`text-xs font-semibold ${st.className}`}>{st.label}</Badge>
                                                     </td>
                                                     <td className="p-4">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() => setExtendTarget(b)}
-                                                            className="border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300"
-                                                        >
-                                                            <CalendarClock className="w-4 h-4 ml-1" />
-                                                            הארכת תוקף
-                                                        </Button>
+                                                        <div className="flex items-center gap-2">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setEditTarget(b)}
+                                                                className="border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400"
+                                                                title="עריכת פרטי העסק — העברת קובץ המבצע לתמונות/PDF"
+                                                            >
+                                                                <Pencil className="w-4 h-4 ml-1" />
+                                                                עריכת פרטים
+                                                            </Button>
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setExtendTarget(b)}
+                                                                className="border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300"
+                                                            >
+                                                                <CalendarClock className="w-4 h-4 ml-1" />
+                                                                הארכת תוקף
+                                                            </Button>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -335,6 +355,15 @@ export default function AdminPromoBusinesses() {
                                 open={!!extendTarget}
                                 onOpenChange={(v) => !v && setExtendTarget(null)}
                                 onSaved={handleExtendSaved}
+                            />
+                        )}
+
+                        {editTarget && (
+                            <AdminPromoFileMoveDialog
+                                business={editTarget}
+                                open={!!editTarget}
+                                onOpenChange={(v) => !v && setEditTarget(null)}
+                                onSaved={handleMoveSaved}
                             />
                         )}
 
