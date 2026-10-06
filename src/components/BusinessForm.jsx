@@ -1245,13 +1245,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">תמונת מבצע</div>
                                                 {formData.temporary_image_hidden && <div className="absolute bottom-2 right-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-3 h-3" /> מוסתר מדף העסק</div>}
                                             </div>
+                                            {effectiveBusiness?.temporary_image_expiry_date && (
+                                                <div className="flex items-center gap-2 text-xs text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-3 py-2">
+                                                    <Clock className="w-3.5 h-3.5 text-teal-600" />
+                                                    <span>תוקף נוכחי: <strong>{new Date(effectiveBusiness.temporary_image_expiry_date).toLocaleString('he-IL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong></span>
+                                                </div>
+                                            )}
                                             <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
                                                 <Clock className="w-5 h-5 text-slate-600" />
                                                 <Label className="font-medium text-sm">תפוגה בעוד:</Label>
                                                 <Select value={String(formData.temporary_image_expiry_days)} onValueChange={(value) => handleChange('temporary_image_expiry_days', Number(value))}>
                                                     <SelectTrigger className="w-32 bg-white text-sm md:text-xl"><SelectValue /></SelectTrigger>
                                                     <SelectContent>
-                                                        {[...Array(10)].map((_, i) => <SelectItem key={i + 1} value={String(i + 1)}>{i + 1} {i === 0 ? 'יום' : 'ימים'}</SelectItem>)}
+                                                        {[1,2,3,4,5,6,7,8,9,10,14,30].map(d => <SelectItem key={d} value={String(d)}>{d} {d === 1 ? 'יום' : 'ימים'}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
                                             </div>

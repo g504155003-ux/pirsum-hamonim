@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Flame, Upload, CheckCircle2, Loader2, X, FileText } from 'lucide-react';
+import { Flame, Upload, CheckCircle2, Loader2, X, FileText, Clock } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { format } from 'date-fns';
+import { he } from 'date-fns/locale';
+
+const EXPIRY_DAY_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 30];
 
 export default function PromoImageModal({ open, onClose, business, onSaved }) {
     const [imageFile, setImageFile] = useState(null);
@@ -17,6 +21,28 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
     const hasActivePromo = business?.temporary_image_url &&
         business?.temporary_image_expiry_date &&
         new Date(business.temporary_image_expiry_date) > new Date();
+
+    const currentExpiryLabel = business?.temporary_image_expiry_date
+        ? format(new Date(business.temporary_image_expiry_date), 'd בMMMM yyyy, HH:mm', { locale: he })
+        : null;
+
+    // סנכרון מצב המודל בכל פתיחה — מבטיח ששינוי תוקף שביצע מנהל ישתקף מיידית
+    useEffect(() => {
+        if (open && business) {
+            const url = business.temporary_image_url || null;
+            setImagePreview(url);
+            setIsPdf(!!url && url.toLowerCase().includes('.pdf'));
+            setImageFile(null);
+            if (business.temporary_image_expiry_date) {
+                const remaining = Math.max(1, Math.ceil((new Date(business.temporary_image_expiry_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+                const best = EXPIRY_DAY_OPTIONS.reduce((prev, o) => Math.abs(o - remaining) < Math.abs(prev - remaining) ? o : prev, EXPIRY_DAY_OPTIONS[0]);
+                setExpiryDays(best);
+            } else {
+                setExpiryDays(7);
+            }
+            setSaved(false);
+        }
+    }, [open, business?.temporary_image_url, business?.temporary_image_expiry_date]);
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -87,6 +113,14 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                         📣 <strong>המבצע שלך יפורסם בניוזלטר המבצעים של פרסום המונים</strong> — ישירות לתיבות הדואר של הנמענים מהקהילה שנרשמו לקבל עדכוני מבצעים.
                     </div>
 
+                    {/* Current expiry display — reflects admin/owner extension */}
+                    {hasActivePromo && currentExpiryLabel && (
+                        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 text-sm text-teal-800 flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                            <span>המבצע פעיל כעת. <strong>תוקף נוכחי:</strong> {currentExpiryLabel}</span>
+                        </div>
+                    )}
+
                     {/* Image / PDF Upload */}
                     <div>
                         <Label className="mb-2 block text-slate-700 font-semibold">תמונה או PDF של המבצע</Label>
@@ -127,8 +161,8 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {[1,2,3,4,5,6,7,8,9,10].map(d => (
-                                    <SelectItem key={d} value={String(d)}>{d} ימים</SelectItem>
+                                {EXPIRY_DAY_OPTIONS.map(d => (
+                                    <SelectItem key={d} value={String(d)}>{d} {d === 1 ? 'יום' : 'ימים'}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
