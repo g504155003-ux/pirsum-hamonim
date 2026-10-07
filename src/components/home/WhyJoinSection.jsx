@@ -8,13 +8,15 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
 export default function WhyJoinSection({ hideBusinessCount = false }) {
-    const { data: activeBusinesses } = useQuery({
+    const { data: activeBusinesses = 0 } = useQuery({
         queryKey: ['activeBusinessCount'],
         queryFn: async () => {
-            const businesses = await base44.entities.Business.filter({ is_active: true });
-            return businesses.length;
+            const total = await base44.entities.Business.count({ is_active: true });
+            return typeof total === 'number' ? total : 0;
         },
         initialData: 0,
+        staleTime: 1000 * 60,
+        refetchInterval: 1000 * 60,
     });
 
     const displayCount = activeBusinesses > 0 ? Math.floor(activeBusinesses / 10) * 10 : 0;
