@@ -20,12 +20,12 @@ import { useOnboarding } from "@/components/onboarding/OnboardingContext";
 const slugify = (name) => (name || '').trim().replace(/\s+/g, '-');
 
 const RANKING_SECTIONS = [
-    { id: 'promos-section', title: 'יש לנו מבצע בשבילך', to: '/rankings/promos', buttonText: 'לכל המבצעים', key: 'promos' },
-    { id: 'recommended-section', title: 'המומלצים ביותר', to: '/rankings/recommended', buttonText: 'לכל העסקים המומלצים', key: 'recommended' },
-    { id: 'viewed-section', title: 'הנצפים ביותר', to: '/rankings/viewed', buttonText: 'לכל העסקים הנצפים', key: 'viewed' },
-    { id: 'newest-section', title: 'החדשים ביותר', to: '/newest', buttonText: 'לכל העסקים החדשים', key: 'newest' },
-    { id: 'promoting-section', title: 'עסקים שמקדמים', to: '/rankings/promoting', buttonText: 'לכל העסקים שמקדמים', key: 'promoting' },
-    { id: 'favorites-section', title: 'המועדפים ביותר', to: '/rankings/favorites', buttonText: 'לכל המועדפים', key: 'favorites' },
+    { id: 'promos-section', title: 'יש לנו מבצע בשבילך', subtitle: 'מבצעים חמים והנחות עדכניות שעלו לאחרונה מבעלי העסקים', to: '/rankings/promos', buttonText: 'לכל המבצעים', key: 'promos' },
+    { id: 'recommended-section', title: 'המומלצים ביותר', subtitle: 'העסקים שקיבלו את מירב ההמלצות מהקהילה', to: '/rankings/recommended', buttonText: 'לכל העסקים המומלצים', key: 'recommended' },
+    { id: 'viewed-section', title: 'הנצפים ביותר', subtitle: 'העסקים שגולשים צפו בהם הכי הרבה בתקופה האחרונה', to: '/rankings/viewed', buttonText: 'לכל העסקים הנצפים', key: 'viewed' },
+    { id: 'newest-section', title: 'החדשים ביותר', subtitle: 'עסקים ובעלי מקצוע שהצטרפו לאחרונה לפלטפורמה', to: '/newest', buttonText: 'לכל העסקים החדשים', key: 'newest' },
+    { id: 'promoting-section', title: 'עסקים שמקדמים', subtitle: 'עסקים שמקדמים את עצמם באופן פעיל ושולחים עדכונים ללקוחות', to: '/rankings/promoting', buttonText: 'לכל העסקים שמקדמים', key: 'promoting' },
+    { id: 'favorites-section', title: 'המועדפים ביותר', subtitle: 'העסקים שהכי הרבה גולשים שמרו כמועדפים אצלם', to: '/rankings/favorites', buttonText: 'לכל המועדפים', key: 'favorites' },
 ];
 
 export default function HomePage() {
@@ -171,6 +171,7 @@ export default function HomePage() {
                                         <RankedSection
                                             id={s.id}
                                             title={s.title}
+                                            subtitle={s.subtitle}
                                             to={s.to}
                                             buttonText={s.buttonText}
                                             items={data}

@@ -3,15 +3,22 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 /**
- * כותרת מקטע — הכותרת מימין, כפתור "לכל..." משמאל.
+ * כותרת מקטע — הכותרת וכתובית הסבר מימין, כפתור "לכל..." משמאל.
  * סמנטי: <h2> לכותרת, <Link> לקישור — תקין ל-SEO.
  */
-export default function SectionHeader({ title, to, buttonText, id }) {
+export default function SectionHeader({ title, subtitle, to, buttonText, id }) {
     return (
-        <div className="flex items-center justify-between gap-3 mb-5 md:mb-6">
-            <h2 id={id} className="text-xl md:text-3xl font-black text-slate-900 tracking-tight">
-                {title}
-            </h2>
+        <div className="flex items-end justify-between gap-3 mb-4 md:mb-5">
+            <div className="min-w-0">
+                <h2 id={id} className="text-xl md:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                    {title}
+                </h2>
+                {subtitle && (
+                    <p className="text-slate-500 text-sm md:text-base mt-1 md:mt-1.5 leading-relaxed">
+                        {subtitle}
+                    </p>
+                )}
+            </div>
             {to && buttonText && (
                 <Link
                     to={to}

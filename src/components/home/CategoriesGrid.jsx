@@ -14,6 +14,7 @@ export default function CategoriesGrid({ superCategories = [] }) {
             <SectionHeader
                 id="categories-heading"
                 title="הקטגוריות"
+                subtitle="עיינו בכל תחומי העסקים ובעלי המקצוע בקהילה"
                 to="/all-categories"
                 buttonText="לכל הקטגוריות"
             />
