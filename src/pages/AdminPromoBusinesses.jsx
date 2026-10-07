@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search, X } from 'lucide-react';
+import { Flame, AlertCircle, ArrowDownUp, FileText, Image as ImageIcon, Video, ArrowRight, CalendarClock, Search, X, Pencil } from 'lucide-react';
 import { createPageUrl } from "@/utils";
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import PromoExtendDialog from '@/components/admin/PromoExtendDialog';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import BusinessForm from '@/components/BusinessForm';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
 
@@ -38,6 +39,7 @@ export default function AdminPromoBusinesses() {
     const [searchQuery, setSearchQuery] = useState('');
     const [extendTarget, setExtendTarget] = useState(null);
     const [previewTarget, setPreviewTarget] = useState(null);
+    const [editTarget, setEditTarget] = useState(null);
 
     useEffect(() => {
         const check = async () => {
@@ -66,6 +68,20 @@ export default function AdminPromoBusinesses() {
             b.id === businessId ? { ...b, temporary_image_expiry_date: newExpiry } : b
         ));
     }, []);
+
+    const reloadBusinesses = useCallback(async () => {
+        try {
+            const all = await base44.entities.Business.list();
+            setBusinesses((all || []).filter(b => b.temporary_image_url));
+        } catch (error) {
+            console.error('Failed to reload promo businesses:', error);
+        }
+    }, []);
+
+    const handleEditSaved = useCallback(() => {
+        setEditTarget(null);
+        reloadBusinesses();
+    }, [reloadBusinesses]);
 
     const rows = useMemo(() => {
         const now = new Date();
@@ -311,15 +327,26 @@ export default function AdminPromoBusinesses() {
                                                         <Badge variant="outline" className={`text-xs font-semibold ${st.className}`}>{st.label}</Badge>
                                                     </td>
                                                     <td className="p-4">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() => setExtendTarget(b)}
-                                                            className="border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300"
-                                                        >
-                                                            <CalendarClock className="w-4 h-4 ml-1" />
-                                                            הארכת תוקף
-                                                        </Button>
+                                                        <div className="flex flex-col gap-2">
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setEditTarget(b)}
+                                                                className="border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-300"
+                                                            >
+                                                                <Pencil className="w-4 h-4 ml-1" />
+                                                                ערוך פרטים
+                                                            </Button>
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                onClick={() => setExtendTarget(b)}
+                                                                className="border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300"
+                                                            >
+                                                                <CalendarClock className="w-4 h-4 ml-1" />
+                                                                הארכת תוקף
+                                                            </Button>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -336,6 +363,19 @@ export default function AdminPromoBusinesses() {
                                 onOpenChange={(v) => !v && setExtendTarget(null)}
                                 onSaved={handleExtendSaved}
                             />
+                        )}
+
+                        {editTarget && (
+                            <Dialog open={!!editTarget} onOpenChange={(v) => !v && setEditTarget(null)}>
+                                <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4" dir="rtl">
+                                    <BusinessForm
+                                        business={editTarget}
+                                        isAdmin={true}
+                                        onSave={handleEditSaved}
+                                        onCancel={() => setEditTarget(null)}
+                                    />
+                                </DialogContent>
+                            </Dialog>
                         )}
 
                         {previewTarget && (
