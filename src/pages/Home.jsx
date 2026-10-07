@@ -12,6 +12,7 @@ import CategoriesGrid from '@/components/home/CategoriesGrid';
 import ListPromoStrip from '@/components/home/ListPromoStrip';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
 import RecentReviews from '@/components/home/RecentReviews';
+import CommunityStats from '@/components/home/CommunityStats';
 import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
 import { useHomeData } from '@/hooks/useHomeData';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -203,6 +204,9 @@ export default function HomePage() {
 
                 {/* מה אומרים בקהילה — המלצות אחרונות */}
                 <RecentReviews reviews={recentReviews} />
+
+                {/* נתוני קהילה + אינדקס עסקים והצטרפות */}
+                <CommunityStats />
             </main>
 
             <NewsletterSignupModal open={isNewsletterOpen} onClose={() => setIsNewsletterOpen(false)} />
