@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
-import { getFavoriteCountsBatch } from '@/functions/getFavoriteCountsBatch';
 import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star, Heart, RefreshCw, Image as ImageIcon, Send } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
@@ -59,8 +58,8 @@ export default function AdminAnalytics() {
                         // מיזוג ספירת מועדפים ממקור אמין (getFavoriteCountsBatch)
                         try {
                             const ids = (d?.per_business || []).map(b => b.business_id).filter(Boolean);
-                            const favRes = await getFavoriteCountsBatch({ business_ids: ids });
-                            const counts = favRes?.counts || {};
+                            const favRes = await base44.functions.invoke('getFavoriteCountsBatch', { business_ids: ids });
+                            const counts = favRes?.counts || favRes?.data?.counts || {};
                             if (d?.per_business) {
                                 for (const b of d.per_business) {
                                     b.favorites_count = counts[b.business_id] || 0;
