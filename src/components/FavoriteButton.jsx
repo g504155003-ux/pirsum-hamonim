@@ -74,9 +74,9 @@ export default function FavoriteButton({ businessId, className }) {
                 toast.success('נוסף למועדפים');
             }
             queryClient.invalidateQueries(['userFavorites', user?.email]);
-            if (result?.type === 'add') bumpFavoriteCount(businessId, 1);
-            else if (result?.type === 'remove') bumpFavoriteCount(businessId, -1);
-            invalidateFavoriteCount(businessId);
+            if (result?.type === 'add') bumpFavoriteCount(queryClient, businessId, 1);
+            else if (result?.type === 'remove') bumpFavoriteCount(queryClient, businessId, -1);
+            invalidateFavoriteCount(queryClient, businessId);
         },
         onError: (err, variables, context) => {
             if (context?.previousFavorites) {
