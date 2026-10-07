@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
+import { getFavoriteCountsBatch } from '@/functions/getFavoriteCountsBatch';
 import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star, Heart, RefreshCw, Image as ImageIcon, Send } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
@@ -53,8 +54,20 @@ export default function AdminAnalytics() {
                 setUser(u);
                 setIsAdmin(u?.role === 'admin');
                 if (u?.role === 'admin') {
-                    return getBusinessAnalytics({}).then(res => {
-                        setData(res?.data || null);
+                    return getBusinessAnalytics({}).then(async res => {
+                        const d = res?.data || null;
+                        // מיזוג ספירת מועדפים ממקור אמין (getFavoriteCountsBatch)
+                        try {
+                            const ids = (d?.per_business || []).map(b => b.business_id).filter(Boolean);
+                            const favRes = await getFavoriteCountsBatch({ business_ids: ids });
+                            const counts = favRes?.counts || {};
+                            if (d?.per_business) {
+                                for (const b of d.per_business) {
+                                    b.favorites_count = counts[b.business_id] || 0;
+                                }
+                            }
+                        } catch (_) {}
+                        setData(d);
                         setLastUpdated(new Date());
                     });
                 }
