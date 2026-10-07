@@ -24,6 +24,8 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     const [promoModalOpen, setPromoModalOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
     const isAdmin = user?.role === 'admin';
+    const isOwner = !!user && (business.owner_email === user.email || business.created_by_id === user.id);
+    const canEdit = isAdmin || isOwner;
     
     if (!business) return null;
 
@@ -178,7 +180,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     )}
                 </div>
                 <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    {isAdmin && (
+                    {canEdit && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setEditModalOpen(true); }}
                             className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md transition-colors"
@@ -299,12 +301,12 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             </div>
         </motion.div>
         {/* Edit Modal */}
-        {isAdmin && editModalOpen && (
+        {canEdit && editModalOpen && (
             <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
                 <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4" dir="rtl">
                     <BusinessForm
                         business={business}
-                        isAdmin={true}
+                        isAdmin={isAdmin}
                         onSave={() => setEditModalOpen(false)}
                         onCancel={() => setEditModalOpen(false)}
                     />
