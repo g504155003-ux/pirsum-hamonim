@@ -11,6 +11,7 @@ import ToolsSection from '@/components/home/ToolsSection';
 import CategoriesGrid from '@/components/home/CategoriesGrid';
 import ListPromoStrip from '@/components/home/ListPromoStrip';
 import WhyJoinSection from '@/components/home/WhyJoinSection';
+import RecentReviews from '@/components/home/RecentReviews';
 import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
 import { useHomeData } from '@/hooks/useHomeData';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
@@ -32,6 +33,23 @@ export default function HomePage() {
     const location = useLocation();
     const [user, setUser] = useState(null);
     const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
+
+    // המלצות אחרונות — למקטע "מה אומרים בקהילה"
+    const { data: recentReviews = [] } = useQuery({
+        queryKey: ['homeRecentReviews'],
+        queryFn: async () => {
+            try {
+                const res = await base44.entities.Recommendation.filter(
+                    { admin_approved: true },
+                    { sort: '-created_date', limit: 3, fields: ['id', 'business_id', 'business_name', 'display_name', 'rating', 'comment', 'created_date'] }
+                );
+                return Array.isArray(res) ? res : (res?.items ?? []);
+            } catch {
+                return [];
+            }
+        },
+        staleTime: 1000 * 60 * 5,
+    });
 
     const {
         businesses,
@@ -182,6 +200,9 @@ export default function HomePage() {
 
                 {/* הגדל את העסק שלך בתוך הקהילה — ריבוע שחור קיים, כותרת מעודכנת */}
                 <WhyJoinSection hideBusinessCount={hideBusinessCounts} />
+
+                {/* מה אומרים בקהילה — המלצות אחרונות */}
+                <RecentReviews reviews={recentReviews} />
             </main>
 
             <NewsletterSignupModal open={isNewsletterOpen} onClose={() => setIsNewsletterOpen(false)} />
