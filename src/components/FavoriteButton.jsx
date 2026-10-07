@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useFavoriteCount, bumpFavoriteCount, invalidateFavoriteCount } from '@/hooks/useFavoriteCount';
 
 export default function FavoriteButton({ businessId, className }) {
     const queryClient = useQueryClient();
@@ -29,6 +30,8 @@ export default function FavoriteButton({ businessId, className }) {
 
     const favoriteRecord = userFavorites.find(f => f.business_id === businessId);
     const isFavorite = !!favoriteRecord;
+
+    const favoriteCount = useFavoriteCount(businessId);
 
     const toggleMutation = useMutation({
         mutationFn: async () => {
@@ -69,6 +72,9 @@ export default function FavoriteButton({ businessId, className }) {
                 toast.success('נוסף למועדפים');
             }
             queryClient.invalidateQueries(['userFavorites', user?.email]);
+            if (result?.type === 'add') bumpFavoriteCount(businessId, 1);
+            else if (result?.type === 'remove') bumpFavoriteCount(businessId, -1);
+            invalidateFavoriteCount(businessId);
         },
         onError: (err, variables, context) => {
             if (context?.previousFavorites) {
@@ -94,7 +100,7 @@ export default function FavoriteButton({ businessId, className }) {
                         }}
                         disabled={isFetchingFavorites || toggleMutation.isPending}
                         className={cn(
-                            "p-2 rounded-full transition-all duration-300 hover:scale-110",
+                            "relative p-2 rounded-full transition-all duration-300 hover:scale-110",
                             isFavorite 
                                 ? "bg-red-50 text-red-500" 
                                 : "bg-white/80 backdrop-blur-sm text-slate-400 hover:text-red-500",
@@ -104,6 +110,11 @@ export default function FavoriteButton({ businessId, className }) {
                         <Heart 
                             className={cn("w-5 h-5", isFavorite && "fill-current")} 
                         />
+                        {favoriteCount > 0 && (
+                            <span className="absolute top-1/2 -translate-y-1/2 -left-1 bg-red-500 text-white text-[10px] font-extrabold rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center shadow-sm ring-2 ring-white z-20 leading-none">
+                                {favoriteCount > 99 ? '99+' : favoriteCount}
+                            </span>
+                        )}
                     </button>
                 </TooltipTrigger>
                 <TooltipContent>
