@@ -1,0 +1,57 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Mail, LayoutTemplate, ArrowLeft } from 'lucide-react';
+import SectionHeader from './SectionHeader';
+
+/**
+ * מקטע "הכלים שלנו" — שני ריבועים: מעצב המיילים ועריכת דפי נחיתה.
+ */
+export default function ToolsSection() {
+    const tools = [
+        {
+            id: 'email-designer',
+            title: 'מעצב המיילים',
+            desc: 'בנו ועצבו מיילים מקצועיים בקלות — תבניות מוכנות, עריכה חזותית ושליחה ישירות ללקוחות שלכם.',
+            to: '/EmailDesignerHome',
+            icon: Mail,
+            accent: 'from-teal-500 to-teal-700',
+        },
+        {
+            id: 'landing-editor',
+            title: 'עריכת דפי נחיתה',
+            desc: 'ערכו דפי נחיתה אישיים ומעוצבים לעסק שלכם — גם אם עדיין אין לכם עסק רשום, תוכלו להתחיל לעצב.',
+            to: '/Dashboard',
+            icon: LayoutTemplate,
+            accent: 'from-slate-700 to-slate-900',
+        },
+    ];
+
+    return (
+        <section aria-labelledby="tools-heading" className="container mx-auto px-4">
+            <SectionHeader id="tools-heading" title="הכלים שלנו" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+                {tools.map(t => {
+                    const Icon = t.icon;
+                    return (
+                        <Link
+                            key={t.id}
+                            to={t.to}
+                            className="group relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 md:p-7 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1"
+                        >
+                            <div className="flex items-start gap-4">
+                                <div className={`flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br ${t.accent} flex items-center justify-center shadow-lg text-white group-hover:scale-110 transition-transform`}>
+                                    <Icon className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="text-lg md:text-xl font-black text-slate-900 mb-1">{t.title}</h3>
+                                    <p className="text-slate-500 text-sm md:text-base leading-relaxed">{t.desc}</p>
+                                </div>
+                                <ArrowLeft className="w-5 h-5 text-slate-300 group-hover:text-teal-600 group-hover:-translate-x-1 transition-all flex-shrink-0 mt-1" />
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+        </section>
+    );
+}
