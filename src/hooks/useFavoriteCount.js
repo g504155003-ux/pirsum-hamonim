@@ -3,15 +3,37 @@ import { useQuery } from '@tanstack/react-query';
 
 const FAV_KEY = (id) => ['favoriteCount', id];
 
-// שולף את ספירת המועדפים לעסק בודד — קריאה ישירה ואמינה דרך getFavoriteCountsBatch.
+// איחוד בקשות: כל הכרטיסים שנטענים יחד נשלחים בקריאה אחת לשרת.
+let pending = new Map();
+let timer = null;
+
+function flush() {
+  const batch = pending;
+  pending = new Map();
+  timer = null;
+  const ids = [...batch.keys()];
+  base44.functions.invoke('getFavoriteCountsBatch', { business_ids: ids })
+    .then((res) => {
+      const counts = res?.data?.counts || {};
+      batch.forEach((resolvers, id) => resolvers.forEach((r) => r.resolve(counts[id] || 0)));
+    })
+    .catch((err) => batch.forEach((resolvers) => resolvers.forEach((r) => r.reject(err))));
+}
+
+function fetchCount(businessId) {
+  return new Promise((resolve, reject) => {
+    if (!pending.has(businessId)) pending.set(businessId, []);
+    pending.get(businessId).push({ resolve, reject });
+    if (pending.size >= 200) { clearTimeout(timer); flush(); }
+    else if (!timer) timer = setTimeout(flush, 50);
+  });
+}
+
+// שולף את ספירת המועדפים לעסק — דרך getFavoriteCountsBatch (כמו בעמוד האנליטיקס).
 export function useFavoriteCount(businessId) {
   const { data } = useQuery({
     queryKey: FAV_KEY(businessId),
-    queryFn: async () => {
-      if (!businessId) return 0;
-      const res = await base44.functions.invoke('getFavoriteCountsBatch', { business_ids: [businessId] });
-      return res?.counts?.[businessId] ?? 0;
-    },
+    queryFn: () => fetchCount(businessId),
     enabled: !!businessId,
     staleTime: 1000 * 60 * 2,
     retry: false,
