@@ -118,7 +118,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-transparent via-amber-100/20 to-violet-100/20" />
             )}
             {/* Image Section */}
-            <div className="relative h-24 sm:h-48 overflow-hidden bg-slate-100">
+            <div className="relative h-20 sm:h-40 overflow-hidden bg-slate-100">
                 {imageUrl ? (
                     <img 
                         src={imageUrl} 
@@ -228,20 +228,20 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             </div>
 
             {/* Content Section */}
-            <div className="p-2 sm:p-5 flex-grow flex flex-col">
-                <div className="flex justify-between items-start mb-1 sm:mb-2">
-                    <h3 className="text-sm sm:text-xl font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
+            <div className="p-2 sm:p-4 flex-grow flex flex-col">
+                <div className="flex justify-between items-start mb-0.5 sm:mb-1">
+                    <h3 className="text-sm sm:text-lg font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
                         {business.name}
                     </h3>
                 </div>
 
-                <div className="flex items-center gap-1 text-slate-500 text-xs sm:text-sm mb-2 sm:mb-3">
+                <div className="flex items-center gap-1 text-slate-500 text-xs sm:text-sm mb-1 sm:mb-1.5">
                     <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
                     <span className="truncate">{locationText}</span>
                 </div>
 
                 {distanceKm != null && (
-                    <div className="flex items-center mb-2 sm:mb-3">
+                    <div className="flex items-center mb-1 sm:mb-1.5">
                         <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-700 text-xs font-bold px-2 py-0.5 rounded-full border border-teal-100">
                             <Navigation className="w-3 h-3" />
                             {distanceKm.toFixed(1)} ק"מ ממך
@@ -249,15 +249,15 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     </div>
                 )}
 
-                <p className="text-slate-600 text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 mb-2 sm:mb-6 flex-grow">
+                <p className="text-slate-600 text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 mb-2 sm:mb-3 flex-grow">
                     {business.description}
                 </p>
 
                 {/* Actions Footer */}
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-3 mt-auto pt-2 sm:pt-4 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 mt-auto pt-1.5 sm:pt-3 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
+                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1 sm:py-2 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
                     >
                         פרטים
                         <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />
@@ -266,7 +266,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     {hasActivePromo && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setPromoModalOpen(true); }}
-                            className="col-span-1 bg-red-600 hover:bg-red-700 text-white border border-red-600 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1.5 sm:py-3 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 ring-2 ring-red-500/20 hover:ring-red-500/40"
+                            className="col-span-1 bg-red-600 hover:bg-red-700 text-white border border-red-600 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1 sm:py-2 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 ring-2 ring-red-500/20 hover:ring-red-500/40"
                         >
                             🔥 מבצע
                         </button>
