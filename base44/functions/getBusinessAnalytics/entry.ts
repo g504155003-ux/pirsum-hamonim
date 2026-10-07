@@ -114,6 +114,15 @@ Deno.serve(async (req) => {
             for (const r of recommendations) {
                 recByBusiness[r.business_id] = (recByBusiness[r.business_id] || 0) + 1;
             }
+
+            // ספירת מועדפים לכל עסק (aggregate יחיד)
+            const favByBusiness = {};
+            try {
+                const favAgg = await base44.asServiceRole.entities.Favorite.aggregate({ groupBy: 'business_id' });
+                for (const r of (favAgg?.rows || [])) {
+                    if (r.business_id) favByBusiness[r.business_id] = r.count || 0;
+                }
+            } catch (_) {}
             const imageCountFor = (b) => (Array.isArray(b?.image_urls) ? b.image_urls.length : 0) + (b?.temporary_image_url ? 1 : 0);
 
             const perBusiness = Object.entries(byBusiness)
@@ -128,6 +137,7 @@ Deno.serve(async (req) => {
                     promotion_emails_sent: promoEmailsFor(businessMap[bid]),
                     contact_messages_count: contactByBusiness[bid] || 0,
                     recommendations_count: recByBusiness[bid] || 0,
+                    favorites_count: favByBusiness[bid] || 0,
                     ...summarize(evts),
                     last_24h: summarize(filterByTime(evts, h24)),
                     last_7d: summarize(filterByTime(evts, w7)),
@@ -147,6 +157,7 @@ Deno.serve(async (req) => {
                         promotion_emails_sent: promoEmailsFor(b),
                         contact_messages_count: contactByBusiness[b.id] || 0,
                         recommendations_count: recByBusiness[b.id] || 0,
+                        favorites_count: favByBusiness[b.id] || 0,
                         phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0,
                         last_24h: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0 },
                         last_7d: { phone_revealed: 0, phone_call: 0, whatsapp_click: 0, website_click: 0, contact_form_submit: 0, total: 0 },

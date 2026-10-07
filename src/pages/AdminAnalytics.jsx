@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBusinessAnalytics } from '@/functions/getBusinessAnalytics';
-import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star, Image as ImageIcon, Send } from 'lucide-react';
+import { Eye, Phone, MessageCircle, Globe, ArrowUp, ArrowDown, ArrowRight, MousePointerClick, BarChart2, Info, Mail, Star, Heart, RefreshCw, Image as ImageIcon, Send } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 const COLUMNS = [
@@ -14,6 +14,7 @@ const COLUMNS = [
     { key: 'total', label: 'סה"כ קליקים', icon: MousePointerClick, color: 'text-slate-600' },
     { key: 'contact_messages_count', label: 'הודעות', icon: Mail, color: 'text-indigo-600', allOnly: true },
     { key: 'recommendations_count', label: 'המלצות', icon: Star, color: 'text-amber-600', allOnly: true },
+    { key: 'favorites_count', label: 'מועדפים', icon: Heart, color: 'text-rose-600', allOnly: true },
     { key: 'image_count', label: 'תמונות', icon: ImageIcon, color: 'text-pink-600', allOnly: true },
     { key: 'promotion_emails_sent', label: 'מיילים שנשלחו', icon: Send, color: 'text-cyan-600', allOnly: true },
     { key: 'owner_email', label: 'מייל בעלים', icon: Mail, color: 'text-slate-600', allOnly: true, custom: true },
@@ -42,19 +43,41 @@ export default function AdminAnalytics() {
     const [activePeriod, setActivePeriod] = useState('all');
     const [sortCol, setSortCol] = useState('view_count');
     const [sortDir, setSortDir] = useState('desc');
+    const [lastUpdated, setLastUpdated] = useState(null);
+    const [refreshing, setRefreshing] = useState(false);
 
-    useEffect(() => {
-        base44.auth.me()
+    const loadData = useCallback(() => {
+        setRefreshing(true);
+        return base44.auth.me()
             .then(u => {
                 setUser(u);
                 setIsAdmin(u?.role === 'admin');
                 if (u?.role === 'admin') {
-                    return getBusinessAnalytics({}).then(res => setData(res?.data || null));
+                    return getBusinessAnalytics({}).then(res => {
+                        setData(res?.data || null);
+                        setLastUpdated(new Date());
+                    });
                 }
             })
             .catch(() => {})
-            .finally(() => setLoading(false));
+            .finally(() => { setLoading(false); setRefreshing(false); });
     }, []);
+
+    useEffect(() => { loadData(); }, [loadData]);
+
+    // רענון אוטומטי: בחזרה לכרטיסייה וכל 60 שניות — כדי שהמספרים יישארו עדכניים
+    useEffect(() => {
+        const onFocus = () => loadData();
+        const onVisible = () => { if (!document.hidden) loadData(); };
+        window.addEventListener('focus', onFocus);
+        document.addEventListener('visibilitychange', onVisible);
+        const interval = setInterval(loadData, 60000);
+        return () => {
+            window.removeEventListener('focus', onFocus);
+            document.removeEventListener('visibilitychange', onVisible);
+            clearInterval(interval);
+        };
+    }, [loadData]);
 
     const handleSort = (col) => {
         if (sortCol === col) {
@@ -70,6 +93,7 @@ export default function AdminAnalytics() {
         if (col === 'view_count') return row.view_count || 0;
         if (col === 'contact_messages_count') return row.contact_messages_count || 0;
         if (col === 'recommendations_count') return row.recommendations_count || 0;
+        if (col === 'favorites_count') return row.favorites_count || 0;
         if (col === 'image_count') return row.image_count || 0;
         if (col === 'promotion_emails_sent') return row.promotion_emails_sent || 0;
         if (col === 'owner_email') return row.owner_email || '';
@@ -128,20 +152,36 @@ export default function AdminAnalytics() {
                 </div>
 
                 {/* Period Tabs */}
-                <div className="flex gap-2 flex-wrap mb-6">
-                    {PERIODS.map(p => (
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-6">
+                    <div className="flex gap-2 flex-wrap">
+                        {PERIODS.map(p => (
+                            <button
+                                key={p.key}
+                                onClick={() => setActivePeriod(p.key)}
+                                className={`text-sm font-bold px-4 py-2 rounded-full border transition-all ${
+                                    activePeriod === p.key
+                                        ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                                }`}
+                            >
+                                {p.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex items-center gap-3">
+                        {lastUpdated && (
+                            <span className="text-xs text-slate-400 whitespace-nowrap">
+                                עודכן: {lastUpdated.toLocaleTimeString('he-IL')}
+                            </span>
+                        )}
                         <button
-                            key={p.key}
-                            onClick={() => setActivePeriod(p.key)}
-                            className={`text-sm font-bold px-4 py-2 rounded-full border transition-all ${
-                                activePeriod === p.key
-                                    ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
-                            }`}
+                            onClick={() => loadData()}
+                            className="flex items-center gap-1.5 text-sm font-bold px-3 py-2 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-teal-400 hover:text-teal-600 transition-all"
                         >
-                            {p.label}
+                            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                            רענן
                         </button>
-                    ))}
+                    </div>
                 </div>
 
                 {/* Table */}
@@ -150,7 +190,7 @@ export default function AdminAnalytics() {
                 ) : (
                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="text-sm" style={{ minWidth: '1650px', width: '100%' }}>
+                            <table className="text-sm" style={{ minWidth: '1750px', width: '100%' }}>
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
                                         {COLUMNS.filter(col => !col.allOnly || activePeriod === 'all').map(col => (
@@ -195,6 +235,11 @@ export default function AdminAnalytics() {
                                                     <td className="px-4 py-3 text-center">
                                                         <span className={`font-bold ${(row.recommendations_count || 0) > 0 ? 'text-amber-600' : 'text-slate-300'}`}>
                                                             {row.recommendations_count || 0}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className={`font-bold ${(row.favorites_count || 0) > 0 ? 'text-rose-600' : 'text-slate-300'}`}>
+                                                            {row.favorites_count || 0}
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3 text-center">
