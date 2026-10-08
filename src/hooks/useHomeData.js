@@ -138,7 +138,7 @@ export function useHomeData() {
         const recommended = businesses.filter(b => (recommendationCounts[b.id] || 0) > 0).sort(byRecDesc);
         const viewed = [...businesses].sort(byViewDesc);
         const newest = [...businesses].sort(byCreatedDesc);
-        const promoting = businesses.filter(b => getActivePromotionPointsCount(b) > 0).sort(byPromoting);
+        const promoting = businesses.filter(b => b.payment_status === 'paid' || getActivePromotionPointsCount(b) > 0).sort(byPromoting);
         const favorites = businesses.filter(b => (favoriteCounts[b.id] || 0) > 0).sort(byFavDesc);
 
         return {
