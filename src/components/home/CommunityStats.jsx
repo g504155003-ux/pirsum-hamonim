@@ -1,7 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Users, TrendingUp, Star, BookOpen, Building2, ChevronLeft } from 'lucide-react';
+import { Users, TrendingUp, Star } from 'lucide-react';
+import CategoryCityLinks from '@/components/home/CategoryCityLinks';
 
 const METRICS = [
     { icon: Users, value: '24/6', label: 'זמינות בקהילה' },
@@ -40,25 +40,8 @@ export default function CommunityStats() {
                     })}
                 </div>
 
-                {/* רצועת ניווט */}
-                <div className="mt-10 bg-white rounded-2xl border border-slate-200/80 shadow-sm px-5 md:px-7 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-4xl mx-auto">
-                    <Link
-                        to="/SiteIndex"
-                        className="flex items-center gap-2 text-slate-800 font-bold hover:text-teal-700 transition-colors"
-                    >
-                        <BookOpen className="w-5 h-5 text-teal-600" />
-                        <span>אינדקס עסקים</span>
-                    </Link>
-
-                    <Link
-                        to="/Dashboard"
-                        className="group flex items-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-full pr-6 pl-3 py-3 transition-all shadow-md hover:shadow-lg"
-                    >
-                        <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-white transition-colors" />
-                        <span>כל העסקים והצטרפות לפרסום</span>
-                        <Building2 className="w-5 h-5 text-teal-300" />
-                    </Link>
-                </div>
+                {/* רצועת ניווט — אינדקס עסקים (עסק • תג • עיר) וכל העסקים (תגית • עיר • שכונה) */}
+                <CategoryCityLinks />
             </div>
         </section>
     );
