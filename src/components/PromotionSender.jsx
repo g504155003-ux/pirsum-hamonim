@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag, User } from 'lucide-react';
+import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar, TrendingUp, Eye, XCircle, Clock, ArrowUpCircle, Info, Tag, User, Wand2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
@@ -43,6 +43,8 @@ import { differenceInDays, addDays, format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { getPublishingEndDate, getPublishingDaysRemaining } from '@/lib/promotionUtils';
 import { renderLandingPageEmailHtml } from '@/lib/landingEmailHtml';
+import { useBusinessEmailDesigns } from '@/hooks/useBusinessEmailDesigns';
+import PromotionEmailDesigner from '@/components/promotion/PromotionEmailDesigner';
 
 const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
@@ -109,6 +111,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   const [gmailNotConnected, setGmailNotConnected] = useState(false);
   const [gmailScopeError, setGmailScopeError] = useState(false);
   const [showExplainDialog, setShowExplainDialog] = useState(false);
+  // עיצובים שמורים לעסק (פר סוג מייל) + פתיחת עורך המיילים
+  const { byType: emailDesignsByType } = useBusinessEmailDesigns(business?.id);
+  const [designerType, setDesignerType] = useState(null);
   // תוכן דף הנחיתה — נטען כאשר בעל העסק בחר "שליחת הדף נחיתה במייל"
   const [landingEmailHtml, setLandingEmailHtml] = useState('');
 
@@ -823,6 +828,12 @@ export default function PromotionSender({ user, business: businessProp, onPromot
             `${business.name} - נשמח להמלצה שלך!` :
             `${business.name} - המלצה על עסק מעולה`;
             emailBody = landingEmailHtml;
+          } else if (useGmail && emailDesignsByType[emailType]?.html_content) {
+            // שליחה דרך Gmail פרטי עם עיצוב מותאם אישית שנשמר לעסק ולסוג המייל
+            emailSubject = emailType === 'recommendation' ?
+            `${business.name} - נשמח להמלצה שלך!` :
+            `${business.name} - המלצה על עסק מעולה`;
+            emailBody = emailDesignsByType[emailType].html_content;
           } else if (emailType === 'recommendation') {
             // מייל בקשת המלצה
             emailSubject = `${business.name} - נשמח להמלצה שלך!`;
@@ -1099,36 +1110,39 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
                         <Label className="text-sm font-bold text-slate-900 mb-4 block text-right">בחר סוג מייל לשליחה:</Label>
                         <div className="grid grid-cols-2 gap-4">
-                            <button
-              type="button"
-              onClick={() => setEmailType('promotion')}
-              className={`p-4 rounded-xl border-2 transition-all duration-200 ${
-              emailType === 'promotion' ?
-              'border-teal-500 bg-white shadow-md ring-2 ring-teal-500/20' :
-              'border-transparent bg-white hover:border-slate-200 shadow-sm'}`
-              }>
-              
-                                <div className="text-center">
-                                    <div className="text-3xl mb-3">📢</div>
-                                    <div className="font-bold text-slate-900">מייל פרסומי</div>
-                                    <div className="text-xs text-slate-500 mt-1">הצג את העסק לאנשי קשר</div>
+                            {[
+                            { type: 'promotion', emoji: '📢', label: 'מייל פרסומי', sub: 'הצג את העסק לאנשי קשר', active: 'border-teal-500 ring-2 ring-teal-500/20' },
+                            { type: 'recommendation', emoji: '⭐', label: 'בקשת המלצה', sub: 'בקש המלצה מלקוחות', active: 'border-yellow-500 ring-2 ring-yellow-500/20' },
+                            ].
+                            map((t) =>
+                        <div key={t.type} className="flex flex-col gap-2">
+                                    <button
+                  type="button"
+                  onClick={() => setEmailType(t.type)}
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 ${
+                  emailType === t.type ?
+                  `${t.active} bg-white shadow-md` :
+                  'border-transparent bg-white hover:border-slate-200 shadow-sm'}`
+                  }>
+                  
+                                        <div className="text-center">
+                                            <div className="text-3xl mb-3">{t.emoji}</div>
+                                            <div className="font-bold text-slate-900">{t.label}</div>
+                                            <div className="text-xs text-slate-500 mt-1">{t.sub}</div>
+                                        </div>
+                                    </button>
+                                    <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDesignerType(t.type)}
+                  className={`gap-2 w-full ${emailDesignsByType[t.type] ? 'border-teal-300 text-teal-700 bg-teal-50 hover:bg-teal-100' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                  
+                                        <Wand2 className="w-4 h-4" />
+                                        {emailDesignsByType[t.type] ? 'עיצוב המייל (מותאם)' : 'עיצוב המייל'}
+                                    </Button>
                                 </div>
-                            </button>
-                            <button
-              type="button"
-              onClick={() => setEmailType('recommendation')}
-              className={`p-4 rounded-xl border-2 transition-all duration-200 ${
-              emailType === 'recommendation' ?
-              'border-yellow-500 bg-white shadow-md ring-2 ring-yellow-500/20' :
-              'border-transparent bg-white hover:border-slate-200 shadow-sm'}`
-              }>
-              
-                                <div className="text-center">
-                                    <div className="text-3xl mb-3">⭐</div>
-                                    <div className="font-bold text-slate-900">בקשת המלצה</div>
-                                    <div className="text-xs text-slate-500 mt-1">בקש המלצה מלקוחות</div>
-                                </div>
-                            </button>
+                            )}
                         </div>
                     </div>
         }
@@ -1644,7 +1658,17 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           business={business}
           emailType={emailType}
           linkUrlOverride={linkUrlOverride}
-          landingHtmlOverride={landingEmailHtml || null} />
+          landingHtmlOverride={landingEmailHtml || null}
+          savedDesignHtml={useGmail ? (emailDesignsByType[emailType]?.html_content || null) : null}
+          onDesign={() => { setShowEmailPreview(false); setDesignerType(emailType); }} />
+
+                <PromotionEmailDesigner
+          open={!!designerType}
+          onClose={() => setDesignerType(null)}
+          business={business}
+          emailType={designerType || emailType}
+          linkUrlOverride={linkUrlOverride}
+          ownerEmail={user?.email} />
         
 
                 <EmailExplainDialog

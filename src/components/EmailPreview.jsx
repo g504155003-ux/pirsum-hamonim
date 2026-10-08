@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button } from '@/components/ui/button';
-import { Palette, Save } from 'lucide-react';
+import { Palette, Save, Wand2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 const COLOR_THEMES = [
@@ -80,7 +80,7 @@ const COLOR_THEMES = [
     }
 ];
 
-export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion', linkUrlOverride = null, landingHtmlOverride = null }) {
+export default function EmailPreview({ isOpen, onClose, user, business, emailType = 'promotion', linkUrlOverride = null, landingHtmlOverride = null, savedDesignHtml = null, onDesign = null }) {
     const [showColorPicker, setShowColorPicker] = useState(false);
     const [selectedTheme, setSelectedTheme] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
@@ -121,14 +121,24 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                     <div className="flex items-center justify-between">
                         <DialogTitle>תצוגה מקדימה - {landingHtmlOverride ? 'מייל דף הנחיתה' : (emailType === 'recommendation' ? 'מייל בקשת המלצה' : 'מייל פרסומי')}</DialogTitle>
                         {!landingHtmlOverride &&
-                        <Button
-                            onClick={() => setShowColorPicker(!showColorPicker)}
-                            variant="outline"
-                            className="gap-2"
-                        >
-                            <Palette className="w-4 h-4" />
-                            התאמת עיצוב
-                        </Button>}
+                        <div className="flex items-center gap-2">
+                            {onDesign &&
+                            <Button
+                                onClick={onDesign}
+                                className="gap-2 bg-teal-600 hover:bg-teal-700"
+                            >
+                                <Wand2 className="w-4 h-4" />
+                                עצב
+                            </Button>}
+                            <Button
+                                onClick={() => setShowColorPicker(!showColorPicker)}
+                                variant="outline"
+                                className="gap-2"
+                            >
+                                <Palette className="w-4 h-4" />
+                                התאמת עיצוב
+                            </Button>
+                        </div>}
                     </div>
                 </DialogHeader>
                 
@@ -197,6 +207,8 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                             <div style={{ padding: '40px 30px', color: '#334155', fontSize: '16px', backgroundColor: '#ffffff' }}>
                                 {landingHtmlOverride ? (
                                 <div dangerouslySetInnerHTML={{ __html: landingHtmlOverride }} />
+                            ) : savedDesignHtml ? (
+                                <div dangerouslySetInnerHTML={{ __html: savedDesignHtml }} />
                             ) : emailType === 'recommendation' ? (
                             <>
                                 <h1 style={{ color: '#0f172a', fontSize: '28px', fontWeight: 800, margin: '0 0 16px 0', lineHeight: 1.2 }}>שלום יקר/ה!</h1>
