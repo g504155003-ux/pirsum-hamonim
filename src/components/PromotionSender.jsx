@@ -48,6 +48,8 @@ import PromotionEmailDesigner from '@/components/promotion/PromotionEmailDesigne
 
 const MINIMUM_RECIPIENTS = 7;
 const MONTHS_TO_BLOCK = 3;
+const PROMOTION_POINT_WINDOW_DAYS = 30;
+const PROMOTION_POINT_WINDOW_MS = PROMOTION_POINT_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 const COUPON_CODE = 'WELCOME2';
 const COUPON_BONUS_DAYS = 14;
 const SAVE_BATCH_SIZE = 10; // שמירה מצטברת כל 10 מיילים — מונעת אובדן נתונים אם התהליך מופסק
@@ -289,6 +291,19 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     return blockedUntil;
   };
 
+  // חלון קידום מתגלגל של 30 יום — האם הנמען כבר נספר לקידום ב-30 הימים האחרונים.
+  // רלוונטי לשליחת Gmail: השליחה עדיין אפשרית, אך לא תוסיף נקודת קידום נוספת.
+  const isRecipientCountedForPromotion = (email, historyOverride = null) => {
+    const history = historyOverride || getRecipientsHistory();
+    const emailLower = (email || '').toLowerCase();
+    const cutoff = Date.now() - PROMOTION_POINT_WINDOW_MS;
+    return history.some((h) => {
+      if ((h?.email || '').toLowerCase() !== emailLower) return false;
+      const d = new Date(h.sent_date);
+      return !isNaN(d.getTime()) && d.getTime() >= cutoff;
+    });
+  };
+
   const handleRecipientChange = (index, value) => {
     const newRecipients = [...recipients];
     newRecipients[index] = value;
@@ -442,7 +457,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         continue;
       }
 
-      if (isEmailBlocked(email, historyOverride)) {
+      // בשליחת Gmail פרטי אין חסימת שליחה — נמען יכול לקבל מיילים חוזרים
+      if (!useGmail && isEmailBlocked(email, historyOverride)) {
         const blockedUntil = getBlockedUntilDate(email, historyOverride);
         const daysRemaining = differenceInDays(blockedUntil, new Date());
         errors.push(`כתובת ${i + 1}: שלחת לכתובת זו לפני פחות מ-${MONTHS_TO_BLOCK} חודשים (נותרו ${daysRemaining} ימים)`);
@@ -636,33 +652,36 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   };
 
   const handleExistingBusinessSubmit = async (validEmails) => {
-    // 🛡️ בדיקת חסימה סופית בשרת לפני שליחה — מונע race conditions והיסטוריה ישנה ב-frontend.
-    // אם יש מיילים חסומים, מציגים שגיאה ולא שולחים כלום.
-    try {
-      const checkRes = await checkBlockedEmails({
-        businessId: business.id,
-        emails: validEmails
-      });
-      const blocked = checkRes?.data?.blocked || [];
-      if (blocked.length > 0) {
-        // עדכון state עם ההיסטוריה הטרייה כדי שה-UI יראה את החסימה מתחת לתיבות
-        const recent = checkRes?.data?.recent_history || [];
-        setLocalBusiness((prev) => ({
-          ...(prev || business),
-          recipients_history: [
-          ...(prev?.recipients_history || []),
-          ...recent.
-          filter((r) => !(prev?.recipients_history || []).some((h) => (h?.email || '').toLowerCase() === r.email && h?.sent_date === r.sent_date)).
-          map((r) => ({ email: r.email, sent_date: r.sent_date }))]
+    // 🛡️ בדיקת חסימה סופית בשרת לפני שליחה — רק לשליחת Resend (מערכת).
+    // בשליחת Gmail פרטי אין חסימת שליחה — הנמען יכול לקבל מיילים חוזרים, והקידום נספר
+    // פעם אחת בלבד לכל נמען בחלון מתגלגל של 30 יום (מחושב ב-savePromotionBatch).
+    if (!useGmail) {
+      try {
+        const checkRes = await checkBlockedEmails({
+          businessId: business.id,
+          emails: validEmails
+        });
+        const blocked = checkRes?.data?.blocked || [];
+        if (blocked.length > 0) {
+          // עדכון state עם ההיסטוריה הטרייה כדי שה-UI יראה את החסימה מתחת לתיבות
+          const recent = checkRes?.data?.recent_history || [];
+          setLocalBusiness((prev) => ({
+            ...(prev || business),
+            recipients_history: [
+            ...(prev?.recipients_history || []),
+            ...recent.
+            filter((r) => !(prev?.recipients_history || []).some((h) => (h?.email || '').toLowerCase() === r.email && h?.sent_date === r.sent_date)).
+            map((r) => ({ email: r.email, sent_date: r.sent_date }))]
 
-        }));
-        setError(`לא ניתן לשלוח — הכתובות הבאות כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים: ${blocked.map((b) => b.email).join(', ')}`);
+          }));
+          setError(`לא ניתן לשלוח — הכתובות הבאות כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים: ${blocked.map((b) => b.email).join(', ')}`);
+          return;
+        }
+      } catch (err) {
+        console.error('Pre-flight block check failed:', err);
+        setError('שגיאה בבדיקת המיילים מול השרת. אנא נסה שוב.');
         return;
       }
-    } catch (err) {
-      console.error('Pre-flight block check failed:', err);
-      setError('שגיאה בבדיקת המיילים מול השרת. אנא נסה שוב.');
-      return;
     }
 
     const currentCredits = business?.current_month_recipients_count || 0;
@@ -726,7 +745,22 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
     const currentHistory = businessToUpdate.recipients_history || [];
     const existingPoints = Array.isArray(businessToUpdate.promotion_points) ? businessToUpdate.promotion_points : [];
-    const newPromotionPoints = Array.from({ length: batchSuccessCount }, () => nowIso);
+
+    // חלון קידום מתגלגל של 30 יום — נקודת קידום רק לנמענים שלא נספרו ב-30 הימים האחרונים.
+    // שליחות חוזרות לאותו נמען בתוך החלון (Gmail) עדיין נשלחות אך לא מוסיפות נקודה.
+    const promotionCutoff = Date.now() - PROMOTION_POINT_WINDOW_MS;
+    const recentlyCountedEmails = new Set(
+      currentHistory
+        .filter((h) => {
+          const d = new Date(h?.sent_date);
+          return !isNaN(d.getTime()) && d.getTime() >= promotionCutoff;
+        })
+        .map((h) => String(h?.email || '').toLowerCase().trim())
+    );
+    const newPromotionPoints = batchEmails
+      .map((e) => String(e || '').toLowerCase().trim())
+      .filter((e) => !recentlyCountedEmails.has(e))
+      .map(() => nowIso);
 
     const updateData = {
       recipients_history: [...currentHistory, ...newHistory],
@@ -756,7 +790,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     try {
       const result = await updateBusinessRecipients({
         businessId: business.id,
-        updateData: updateData
+        updateData: updateData,
+        send_method: useGmail ? 'gmail' : 'resend'
       });
       const updatedBusiness = result?.data?.business;
       if (updatedBusiness) {
@@ -1041,7 +1076,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   const daysRemaining = getDaysRemaining();
 
   // בדיקה אם יש בכלל מייל חסום בתיבות — אם כן, נחסום את כפתור השליחה
-  const hasBlockedRecipient = !isNewBusiness && recipients.some((r) => {
+  const hasBlockedRecipient = !useGmail && !isNewBusiness && recipients.some((r) => {
     const email = r.trim();
     if (!email) return false;
     return isEmailBlocked(email);
@@ -1392,7 +1427,8 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                     {!isDuplicate && !isInvalid && recipient.trim() && (() => {
                     const trimmedEmail = recipient.trim().toLowerCase();
                     const alreadySaved = isNewBusiness && isEmailAlreadySaved(trimmedEmail);
-                    const blocked = isEmailBlocked(trimmedEmail);
+                    const blocked = !useGmail && isEmailBlocked(trimmedEmail);
+                    const promotionCounted = useGmail && !isNewBusiness && isRecipientCountedForPromotion(trimmedEmail);
                     if (alreadySaved) {
                       return (
                         <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 mt-1 flex items-center gap-2">
@@ -1417,8 +1453,18 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                                 </div>);
 
                     }
+                    if (promotionCounted) {
+                      return (
+                        <div className="bg-blue-50 border border-blue-300 rounded-lg p-2.5 mt-1 flex items-center gap-2">
+                                                    <Info className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                                                    <p className="text-blue-800 text-xs font-bold text-right">
+                                                        כתובת זו כבר קיבלה מייל ב-30 הימים האחרונים — ניתן לשלוח, אך לא תתווסף נקודת קידום לעסק
+                                                    </p>
+                                                </div>);
+
+                    }
                     return null;
-                  })()}
+                    })()}
                                 </div>);
 
             })}
@@ -1585,7 +1631,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800 text-right">
                     <p className="font-semibold mb-2">🔒 פרטיות מובטחת</p>
-                    <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. הן משמשות רק למניעת שליחה חוזרת לאותו נמען תוך {MONTHS_TO_BLOCK} חודשים.</p>
+                    {useGmail ?
+                      <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. ניתן לשלוח שוב לאותו נמען, אך אותו נמען נספר לקידום העסק פעם אחת בלבד בכל 30 ימים.</p>
+                    :
+                      <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. הן משמשות רק למניעת שליחה חוזרת לאותו נמען תוך {MONTHS_TO_BLOCK} חודשים.</p>
+                    }
                 </div>
 
                 {getRecipientsHistory().length > 0 && !isNewBusiness &&
