@@ -1,13 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Users, TrendingUp, Star, BookOpen, Building2, ChevronDown } from 'lucide-react';
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
+import { Users, TrendingUp, Star, BookOpen, Building2, ChevronLeft } from 'lucide-react';
 
 const METRICS = [
     { icon: Users, value: '24/6', label: 'זמינות בקהילה' },
@@ -46,54 +40,24 @@ export default function CommunityStats() {
                     })}
                 </div>
 
-                {/* רצועת ניווט — שתי רשימות נפתחות */}
-                <div className="mt-10 bg-white rounded-2xl border border-slate-200/80 shadow-sm px-5 md:px-7 py-4 flex flex-col sm:flex-row items-center justify-center gap-6 max-w-4xl mx-auto">
-                    {/* אינדקס עסקים */}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button
-                                type="button"
-                                className="flex items-center gap-2 text-slate-800 font-bold hover:text-teal-700 transition-colors outline-none"
-                            >
-                                <BookOpen className="w-5 h-5 text-teal-600" />
-                                <span>אינדקס עסקים</span>
-                                <ChevronDown className="w-4 h-4 text-slate-500" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuItem asChild>
-                                <Link to="/Alephon">אלפון עסקים (A-B-C)</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link to="/all-categories">כל הקטגוריות</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link to="/SiteIndex">מפת אתר</Link>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                {/* רצועת ניווט */}
+                <div className="mt-10 bg-white rounded-2xl border border-slate-200/80 shadow-sm px-5 md:px-7 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-4xl mx-auto">
+                    <Link
+                        to="/SiteIndex"
+                        className="flex items-center gap-2 text-slate-800 font-bold hover:text-teal-700 transition-colors"
+                    >
+                        <BookOpen className="w-5 h-5 text-teal-600" />
+                        <span>אינדקס עסקים</span>
+                    </Link>
 
-                    {/* כל העסקים והצטרפות לפרסום */}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button
-                                type="button"
-                                className="group flex items-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-full pr-6 pl-4 py-3 transition-all shadow-md hover:shadow-lg outline-none"
-                            >
-                                <ChevronDown className="w-4 h-4 text-slate-300 group-hover:text-white transition-colors" />
-                                <span>כל העסקים והצטרפות לפרסום</span>
-                                <Building2 className="w-5 h-5 text-teal-300" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-60">
-                            <DropdownMenuItem asChild>
-                                <Link to="/Search">כל העסקים</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <Link to="/Dashboard">הצטרפות ופרסום עסק</Link>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Link
+                        to="/Dashboard"
+                        className="group flex items-center gap-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-full pr-6 pl-3 py-3 transition-all shadow-md hover:shadow-lg"
+                    >
+                        <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-white transition-colors" />
+                        <span>כל העסקים והצטרפות לפרסום</span>
+                        <Building2 className="w-5 h-5 text-teal-300" />
+                    </Link>
                 </div>
             </div>
         </section>
