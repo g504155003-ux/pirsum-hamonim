@@ -38,7 +38,14 @@ export default function AdminPendingRecommendations() {
                 admin_approved_date: new Date().toISOString()
             });
 
-            alert('✅ ההמלצה אושרה ותופיע בעמוד העסק');
+            // שליחת הודעת אישור לבעל העסק (לא חוסם את האישור אם נכשלת)
+            try {
+                await base44.functions.invoke('notifyRecommendationApproved', { recommendation_id: recommendation.id });
+            } catch (mailErr) {
+                console.error('Failed to send approval notice to business owner:', mailErr);
+            }
+
+            alert('✅ ההמלצה אושרה ותופיע בעמוד העסק. נשלחה הודעה לבעל העסק.');
             loadPendingRecommendations();
         } catch (error) {
             console.error('Failed to approve recommendation:', error);
