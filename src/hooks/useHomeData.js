@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { differenceInDays } from 'date-fns';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
 
 /**
  * useHomeData — מקור יחיד לכל הדירוגים בעמוד הבית ובעמודי הרשימות.
@@ -127,7 +128,9 @@ export function useHomeData() {
             const aPaid = a.payment_status === 'paid' ? 1 : 0;
             const bPaid = b.payment_status === 'paid' ? 1 : 0;
             if (aPaid !== bPaid) return bPaid - aPaid;
-            return (b.total_recipients_sent || 0) - (a.total_recipients_sent || 0);
+            const aPoints = getActivePromotionPointsCount(a);
+            const bPoints = getActivePromotionPointsCount(b);
+            return bPoints - aPoints;
         };
         const byFavDesc = (a, b) => (favoriteCounts[b.id] || 0) - (favoriteCounts[a.id] || 0);
 
@@ -135,7 +138,7 @@ export function useHomeData() {
         const recommended = businesses.filter(b => (recommendationCounts[b.id] || 0) > 0).sort(byRecDesc);
         const viewed = [...businesses].sort(byViewDesc);
         const newest = [...businesses].sort(byCreatedDesc);
-        const promoting = [...businesses].sort(byPromoting);
+        const promoting = businesses.filter(b => getActivePromotionPointsCount(b) > 0).sort(byPromoting);
         const favorites = businesses.filter(b => (favoriteCounts[b.id] || 0) > 0).sort(byFavDesc);
 
         return {

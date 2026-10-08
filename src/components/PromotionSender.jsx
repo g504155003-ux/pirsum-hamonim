@@ -99,8 +99,6 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [extraRecipientsChoice, setExtraRecipientsChoice] = useState(null);
-  const [showChoiceDialog, setShowChoiceDialog] = useState(false);
   const [showEmailPreview, setShowEmailPreview] = useState(false);
   const [showConvertDialog, setShowConvertDialog] = useState(false);
   const [emailType, setEmailType] = useState('promotion'); // 'promotion' | 'recommendation'
@@ -457,14 +455,6 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         continue;
       }
 
-      // בשליחת Gmail פרטי אין חסימת שליחה — נמען יכול לקבל מיילים חוזרים
-      if (!useGmail && isEmailBlocked(email, historyOverride)) {
-        const blockedUntil = getBlockedUntilDate(email, historyOverride);
-        const daysRemaining = differenceInDays(blockedUntil, new Date());
-        errors.push(`כתובת ${i + 1}: שלחת לכתובת זו לפני פחות מ-${MONTHS_TO_BLOCK} חודשים (נותרו ${daysRemaining} ימים)`);
-        continue;
-      }
-
       seenEmails.add(email.toLowerCase());
       validEmails.push(email);
     }
@@ -652,61 +642,13 @@ export default function PromotionSender({ user, business: businessProp, onPromot
   };
 
   const handleExistingBusinessSubmit = async (validEmails) => {
-    // 🛡️ בדיקת חסימה סופית בשרת לפני שליחה — רק לשליחת Resend (מערכת).
-    // בשליחת Gmail פרטי אין חסימת שליחה — הנמען יכול לקבל מיילים חוזרים, והקידום נספר
-    // פעם אחת בלבד לכל נמען בחלון מתגלגל של 30 יום (מחושב ב-savePromotionBatch).
-    if (!useGmail) {
-      try {
-        const checkRes = await checkBlockedEmails({
-          businessId: business.id,
-          emails: validEmails
-        });
-        const blocked = checkRes?.data?.blocked || [];
-        if (blocked.length > 0) {
-          // עדכון state עם ההיסטוריה הטרייה כדי שה-UI יראה את החסימה מתחת לתיבות
-          const recent = checkRes?.data?.recent_history || [];
-          setLocalBusiness((prev) => ({
-            ...(prev || business),
-            recipients_history: [
-            ...(prev?.recipients_history || []),
-            ...recent.
-            filter((r) => !(prev?.recipients_history || []).some((h) => (h?.email || '').toLowerCase() === r.email && h?.sent_date === r.sent_date)).
-            map((r) => ({ email: r.email, sent_date: r.sent_date }))]
-
-          }));
-          setError(`לא ניתן לשלוח — הכתובות הבאות כבר קיבלו פרסום ב-${MONTHS_TO_BLOCK} החודשים האחרונים: ${blocked.map((b) => b.email).join(', ')}`);
-          return;
-        }
-      } catch (err) {
-        console.error('Pre-flight block check failed:', err);
-        setError('שגיאה בבדיקת המיילים מול השרת. אנא נסה שוב.');
-        return;
-      }
-    }
-
-    const currentCredits = business?.current_month_recipients_count || 0;
-    const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
-    const creditsFromThisBatch = Math.min(validEmails.length, remainingNeeded);
-    const extraCount = Math.max(0, validEmails.length - creditsFromThisBatch);
-
-    if (extraCount > 0 && !business.promotion_choice_locked) {
-      setExtraRecipientsChoice({ validEmails, extraCount, creditsFromThisBatch });
-      setShowChoiceDialog(true);
-      return;
-    }
-
-    await sendPromotionEmails(validEmails, 'count_as_credit');
-  };
-
-  const handleChoiceConfirm = async (choice) => {
-    setShowChoiceDialog(false);
-    await sendPromotionEmails(extraRecipientsChoice.validEmails, choice);
-    setExtraRecipientsChoice(null);
+    // כל שליחת דיוור יזום מקנה נקודת קידום אחת לחודש — אין חסימת שליחה חוזרת.
+    await sendPromotionEmails(validEmails);
   };
 
   // שמירת מצטברת של מיילים שנשלחו בהצלחה — נקראת כל SAVE_BATCH_SIZE מיילים
   // וגם בסוף התהליך. מבטיחה שנתונים לא יאבדו אם התהליך מופסק או מיילים נכשלים.
-  const savePromotionBatch = async (batchEmails, extraChoice) => {
+  const savePromotionBatch = async (batchEmails) => {
     if (!batchEmails || batchEmails.length === 0) return null;
 
     const today = new Date().toISOString().split('T')[0];
@@ -720,21 +662,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const batchSuccessCount = batchEmails.length;
     const currentCredits = businessToUpdate?.current_month_recipients_count || 0;
     const remainingNeeded = Math.max(0, MINIMUM_RECIPIENTS - currentCredits);
-
-    let creditsToAdd = Math.min(batchSuccessCount, remainingNeeded);
-    let recipientsForPromotion = 0;
-    let recipientsToSave = 0;
-    const extraCount = batchSuccessCount - creditsToAdd;
-
-    if (extraCount > 0) {
-      if (extraChoice === 'use_now') {
-        recipientsForPromotion = extraCount;
-      } else if (extraChoice === 'save_for_next') {
-        recipientsToSave = extraCount;
-      } else {
-        creditsToAdd = batchSuccessCount;
-      }
-    }
+    const creditsToAdd = Math.min(batchSuccessCount, remainingNeeded);
 
     const newHistory = batchEmails.map((email) => ({
       email: (email || '').toLowerCase(),
@@ -746,34 +674,15 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     const currentHistory = businessToUpdate.recipients_history || [];
     const existingPoints = Array.isArray(businessToUpdate.promotion_points) ? businessToUpdate.promotion_points : [];
 
-    // חלון קידום מתגלגל של 30 יום — נקודת קידום רק לנמענים שלא נספרו ב-30 הימים האחרונים.
-    // שליחות חוזרות לאותו נמען בתוך החלון (Gmail) עדיין נשלחות אך לא מוסיפות נקודה.
-    const promotionCutoff = Date.now() - PROMOTION_POINT_WINDOW_MS;
-    const recentlyCountedEmails = new Set(
-      currentHistory
-        .filter((h) => {
-          const d = new Date(h?.sent_date);
-          return !isNaN(d.getTime()) && d.getTime() >= promotionCutoff;
-        })
-        .map((h) => String(h?.email || '').toLowerCase().trim())
-    );
-    const newPromotionPoints = batchEmails
-      .map((e) => String(e || '').toLowerCase().trim())
-      .filter((e) => !recentlyCountedEmails.has(e))
-      .map(() => nowIso);
+    // כל שליחת דיוור יזום מקנה נקודת קידום אחת שתפוג בעוד חודש — גם בשליחה חוזרת לאותו נמען.
+    const newPromotionPoints = Array.from({ length: batchSuccessCount }, () => nowIso);
 
     const updateData = {
       recipients_history: [...currentHistory, ...newHistory],
       current_month_recipients_count: currentCredits + creditsToAdd,
       total_recipients_sent: (businessToUpdate.total_recipients_sent || 0) + batchSuccessCount,
-      promotion_recipients_count: (businessToUpdate.promotion_recipients_count || 0) + recipientsForPromotion,
-      saved_recipients_for_next_month: (businessToUpdate.saved_recipients_for_next_month || 0) + recipientsToSave,
       promotion_points: [...existingPoints, ...newPromotionPoints]
     };
-
-    if (extraChoice === 'use_now' && extraCount > 0) {
-      updateData.promotion_choice_locked = true;
-    }
 
     const existingStartDate = businessToUpdate.current_month_start_date;
     if (!existingStartDate) {
@@ -812,7 +721,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
     }
   };
 
-  const sendPromotionEmails = async (validEmails, extraChoice) => {
+  const sendPromotionEmails = async (validEmails) => {
     setIsLoading(true);
     setError('');
     setGmailNotConnected(false);
@@ -988,7 +897,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
         if (batchDelivered.length >= SAVE_BATCH_SIZE) {
           setSendingProgress((prev) => ({ ...prev, phase: 'שומר נתונים (מצטבר)...' }));
           try {
-            await savePromotionBatch(batchDelivered.splice(0), extraChoice);
+            await savePromotionBatch(batchDelivered.splice(0));
           } catch (batchErr) {
             console.error('Incremental batch save failed:', batchErr);
             // לא נעצור את השליחה — המיילים כבר נשלחו
@@ -1004,7 +913,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
       // שמירת שארית המיילים שטרם נשמרו מצטברית
       if (batchDelivered.length > 0) {
         try {
-          await savePromotionBatch(batchDelivered.splice(0), extraChoice);
+          await savePromotionBatch(batchDelivered.splice(0));
         } catch (finalBatchErr) {
           console.error('Final batch save failed:', finalBatchErr);
         }
@@ -1074,13 +983,6 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
   const monthEndDate = getMonthEndDate();
   const daysRemaining = getDaysRemaining();
-
-  // בדיקה אם יש בכלל מייל חסום בתיבות — אם כן, נחסום את כפתור השליחה
-  const hasBlockedRecipient = !useGmail && !isNewBusiness && recipients.some((r) => {
-    const email = r.trim();
-    if (!email) return false;
-    return isEmailBlocked(email);
-  });
 
   const handleConvertToPromotion = async () => {
     setShowConvertDialog(false);
@@ -1427,38 +1329,12 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                     {!isDuplicate && !isInvalid && recipient.trim() && (() => {
                     const trimmedEmail = recipient.trim().toLowerCase();
                     const alreadySaved = isNewBusiness && isEmailAlreadySaved(trimmedEmail);
-                    const blocked = !useGmail && isEmailBlocked(trimmedEmail);
-                    const promotionCounted = useGmail && !isNewBusiness && isRecipientCountedForPromotion(trimmedEmail);
                     if (alreadySaved) {
                       return (
                         <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 mt-1 flex items-center gap-2">
                                                     <XCircle className="w-4 h-4 text-red-600 flex-shrink-0" />
                                                     <p className="text-red-700 text-xs font-semibold text-right">
                                                         כתובת מייל זו כבר נשמרה ברשימה — לא ניתן להוסיפה שוב
-                                                    </p>
-                                                </div>);
-
-                    }
-                    if (blocked) {
-                      const blockedUntil = getBlockedUntilDate(trimmedEmail);
-                      const daysLeft = differenceInDays(blockedUntil, new Date());
-                      const weeksLeft = Math.ceil(daysLeft / 7);
-                      const timeText = daysLeft <= 14 ? `${daysLeft} ימים` : `כ-${weeksLeft} שבועות`;
-                      return (
-                        <div className="bg-orange-50 border border-orange-300 rounded-lg p-2.5 mt-1 flex items-center gap-2">
-                                                    <Clock className="w-4 h-4 text-orange-600 flex-shrink-0" />
-                                                    <p className="text-orange-800 text-xs font-bold text-right">
-                                                        ⚠️ כתובת זו כבר קיבלה פרסום ב-3 החודשים האחרונים — לא ניתן לשלוח אליה כעת. נותרו {timeText} (עד {format(blockedUntil, 'd/M/yyyy')})
-                                                    </p>
-                                                </div>);
-
-                    }
-                    if (promotionCounted) {
-                      return (
-                        <div className="bg-blue-50 border border-blue-300 rounded-lg p-2.5 mt-1 flex items-center gap-2">
-                                                    <Info className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                                                    <p className="text-blue-800 text-xs font-bold text-right">
-                                                        כתובת זו כבר קיבלה מייל ב-30 הימים האחרונים — ניתן לשלוח, אך לא תתווסף נקודת קידום לעסק
                                                     </p>
                                                 </div>);
 
@@ -1584,18 +1460,9 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           <GmailReconnectPrompt onReconnected={() => setGmailScopeError(false)} />
           }
 
-                    {hasBlockedRecipient &&
-          <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 flex items-start gap-3">
-                            <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
-                            <p className="text-orange-800 font-semibold text-right text-sm">
-                                לא ניתן לשלוח — אחת או יותר מהכתובות שהזנת כבר קיבלה פרסום ב-3 החודשים האחרונים. הסר/החלף אותן כדי להמשיך.
-                            </p>
-                        </div>
-          }
-
                     <Button
             type="submit"
-            disabled={isLoading || !isNewBusiness && !business.is_active || hasBlockedRecipient}
+            disabled={isLoading || !isNewBusiness && !business.is_active}
             className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-6 text-lg rounded-xl shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:transform-none">
             
                         {isLoading ?
@@ -1631,11 +1498,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800 text-right">
                     <p className="font-semibold mb-2">🔒 פרטיות מובטחת</p>
-                    {useGmail ?
-                      <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. ניתן לשלוח שוב לאותו נמען, אך אותו נמען נספר לקידום העסק פעם אחת בלבד בכל 30 ימים.</p>
-                    :
-                      <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. הן משמשות רק למניעת שליחה חוזרת לאותו נמען תוך {MONTHS_TO_BLOCK} חודשים.</p>
-                    }
+                    <p>כתובות המייל נשמרות באופן מוצפן ולא יהיו גלויות לאף אחד. כל שליחת מייל מקנה נקודת קידום אחת לחודש להופעה ב"עסקים שמקדמים" בעמוד הבית.</p>
                 </div>
 
                 {getRecipientsHistory().length > 0 && !isNewBusiness &&
@@ -1660,47 +1523,6 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                     </div>
         }
 
-                <AlertDialog open={showChoiceDialog} onOpenChange={setShowChoiceDialog}>
-                    <AlertDialogContent dir="rtl">
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>יש לך {extraRecipientsChoice?.extraCount} נמענים נוספים!</AlertDialogTitle>
-                            <AlertDialogDescription className="space-y-3">
-                                <p>שלחת {extraRecipientsChoice?.validEmails.length} נמענים. {extraRecipientsChoice?.creditsFromThisBatch} נחשבים לזיכוי הרגיל.</p>
-                                <p className="font-semibold">מה תרצה לעשות עם {extraRecipientsChoice?.extraCount} הנמענים הנוספים?</p>
-                                
-                                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
-                                    <p className="font-semibold text-purple-900">🚀 אפשרות 1: שימוש מיידי לקידום</p>
-                                    <p className="text-purple-800">העסק שלך יקבל דירוג גבוה יותר באתר ויוצג בראש הרשימה</p>
-                                </div>
-                                
-                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
-                                    <p className="font-semibold text-blue-900">💾 אפשרות 2: שמירה לחודש הבא</p>
-                                    <p className="text-blue-800">הנמענים יישמרו ותוכל להשתמש בהם בחודש הבא במקום לשלוח חדשים</p>
-                                </div>
-                                
-                                <p className="text-xs text-gray-600">⚠️ לאחר הבחירה לא ניתן לשנות את ההחלטה</p>
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-                            <AlertDialogCancel onClick={() => setShowChoiceDialog(false)}>
-                                ביטול
-                            </AlertDialogCancel>
-                            <AlertDialogAction
-                onClick={() => handleChoiceConfirm('save_for_next')}
-                className="bg-blue-600 hover:bg-blue-700">
-                
-                                שמור לחודש הבא
-                            </AlertDialogAction>
-                            <AlertDialogAction
-                onClick={() => handleChoiceConfirm('use_now')}
-                className="bg-purple-600 hover:bg-purple-700">
-                
-                                השתמש עכשיו לקידום
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-                
                 <EmailPreview
           isOpen={showEmailPreview}
           onClose={() => setShowEmailPreview(false)}
