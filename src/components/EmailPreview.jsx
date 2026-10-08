@@ -130,14 +130,14 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                                 <Wand2 className="w-4 h-4" />
                                 עצב
                             </Button>}
-                            <Button
-                onClick={() => setShowColorPicker(!showColorPicker)}
-                variant="outline"
-                className="gap-2">
-                
-                                <Palette className="w-4 h-4" />
-                                התאמת עיצוב
-                            </Button>
+                            
+
+
+
+
+
+
+              
                         </div>}
                     </div>
                 </DialogHeader>
