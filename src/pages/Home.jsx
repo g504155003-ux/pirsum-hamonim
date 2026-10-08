@@ -35,6 +35,7 @@ export default function HomePage() {
     const location = useLocation();
     const [user, setUser] = useState(null);
     const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
+    const [mobileRailCollapsed, setMobileRailCollapsed] = useState(false);
 
     // המלצות אחרונות — למקטע "מה אומרים בקהילה"
     const { data: recentReviews = [] } = useQuery({
@@ -143,7 +144,7 @@ export default function HomePage() {
 
             <main className="w-full bg-[#F8F9FA]">
                 <div className="container mx-auto px-4 py-8 md:py-12">
-                    <div className="flex gap-3 lg:gap-6">
+                    <div id="home-rail-row" className="flex gap-3 lg:gap-6">
                         {/* לוח הניווט הימני — נשאר ללא שינוי (מחשב) */}
                         <aside className="hidden lg:block w-60 shrink-0">
                             <div className="sticky top-40">
@@ -161,6 +162,15 @@ export default function HomePage() {
                             iconMap={superCategoryIcons || {}}
                             selectedValues={[]}
                             onChange={handleCategoryNav}
+                            collapsed={mobileRailCollapsed}
+                            onCollapsedChange={setMobileRailCollapsed}
+                            onReopen={() => {
+                                const el = document.getElementById('home-rail-row');
+                                if (el) {
+                                    const y = el.getBoundingClientRect().top + window.pageYOffset - 90;
+                                    window.scrollTo({ top: y, behavior: 'smooth' });
+                                }
+                            }}
                         />
 
                         <div className="flex-1 min-w-0 space-y-10 md:space-y-16">
