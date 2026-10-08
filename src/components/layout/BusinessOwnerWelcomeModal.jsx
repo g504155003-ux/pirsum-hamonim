@@ -26,11 +26,12 @@ export default function BusinessOwnerWelcomeModal({ user }) {
                 
                 if (businesses && businesses.length > 0) {
                     let totalRecommendations = 0;
-                    let totalViews = 0;
-                    
-                    // חישוב סך ההמלצות והצפיות לכל העסקים של המשתמש
+                    // מקור האמת לצפיות הוא Business.view_count לעסק הראשון —
+                    // בדיוק כמו ב"נתוני חשיפה" שבלוח הבקרה ובעמוד AdminAnalytics.
+                    // לא מצטברים על פני כל העסקים (כולל כפילויות) כדי שהמספר יהיה זהה למקור הקנוני לאותו עסק.
+                    const totalViews = businesses[0].view_count || 0;
+
                     for (const b of businesses) {
-                         totalViews += (b.view_count || 0);
                          // שליפת כל ההמלצות לעסק (בעל העסק רשאי לראותן דרך RLS) וסינון ידני למאושרות
                          const recs = await base44.entities.Recommendation.filter({ business_id: b.id });
                          totalRecommendations += recs.filter(r => r.admin_approved && r.business_owner_approved).length;
