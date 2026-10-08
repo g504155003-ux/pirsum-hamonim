@@ -16,16 +16,17 @@ import CommunityStats from '@/components/home/CommunityStats';
 import NewsletterSignupModal from '@/components/home/NewsletterSignupModal';
 import { useHomeData } from '@/hooks/useHomeData';
 import { useOnboarding } from "@/components/onboarding/OnboardingContext";
+import { Flame, Star, Eye, Sparkles, Megaphone, Heart } from 'lucide-react';
 
 const slugify = (name) => (name || '').trim().replace(/\s+/g, '-');
 
 const RANKING_SECTIONS = [
-    { id: 'promos-section', title: 'יש לנו מבצע בשבילך', subtitle: 'מבצעים חמים והנחות עדכניות שעלו לאחרונה מבעלי העסקים', to: '/rankings/promos', buttonText: 'לכל המבצעים', key: 'promos' },
-    { id: 'recommended-section', title: 'המומלצים ביותר', subtitle: 'העסקים שקיבלו את מירב ההמלצות מהקהילה', to: '/rankings/recommended', buttonText: 'לכל העסקים המומלצים', key: 'recommended' },
-    { id: 'viewed-section', title: 'הנצפים ביותר', subtitle: 'העסקים שגולשים צפו בהם הכי הרבה בתקופה האחרונה', to: '/rankings/viewed', buttonText: 'לכל העסקים הנצפים', key: 'viewed' },
-    { id: 'newest-section', title: 'החדשים ביותר', subtitle: 'עסקים ובעלי מקצוע שהצטרפו לאחרונה לפלטפורמה', to: '/newest', buttonText: 'לכל העסקים החדשים', key: 'newest' },
-    { id: 'promoting-section', title: 'עסקים שמקדמים', subtitle: 'עסקים שמקדמים את עצמם באופן פעיל ושולחים עדכונים ללקוחות', to: '/rankings/promoting', buttonText: 'לכל העסקים שמקדמים', key: 'promoting' },
-    { id: 'favorites-section', title: 'המועדפים ביותר', subtitle: 'העסקים שהכי הרבה גולשים שמרו כמועדפים אצלם', to: '/rankings/favorites', buttonText: 'לכל המועדפים', key: 'favorites' },
+    { id: 'promos-section', title: 'יש לנו מבצע בשבילך', subtitle: 'מבצעים חמים והנחות עדכניות שעלו לאחרונה מבעלי העסקים', to: '/rankings/promos', buttonText: 'לכל המבצעים', key: 'promos', icon: Flame, iconClassName: 'text-orange-500' },
+    { id: 'recommended-section', title: 'המומלצים ביותר', subtitle: 'העסקים שקיבלו את מירב ההמלצות מהקהילה', to: '/rankings/recommended', buttonText: 'לכל העסקים המומלצים', key: 'recommended', icon: Star, iconClassName: 'text-amber-500' },
+    { id: 'viewed-section', title: 'הנצפים ביותר', subtitle: 'העסקים שגולשים צפו בהם הכי הרבה בתקופה האחרונה', to: '/rankings/viewed', buttonText: 'לכל העסקים הנצפים', key: 'viewed', icon: Eye, iconClassName: 'text-sky-500' },
+    { id: 'newest-section', title: 'החדשים ביותר', subtitle: 'עסקים ובעלי מקצוע שהצטרפו לאחרונה לפלטפורמה', to: '/newest', buttonText: 'לכל העסקים החדשים', key: 'newest', icon: Sparkles, iconClassName: 'text-violet-500' },
+    { id: 'promoting-section', title: 'עסקים שמקדמים', subtitle: 'עסקים שמקדמים את עצמם באופן פעיל ושולחים עדכונים ללקוחות', to: '/rankings/promoting', buttonText: 'לכל העסקים שמקדמים', key: 'promoting', icon: Megaphone, iconClassName: 'text-rose-500' },
+    { id: 'favorites-section', title: 'המועדפים ביותר', subtitle: 'העסקים שהכי הרבה גולשים שמרו כמועדפים אצלם', to: '/rankings/favorites', buttonText: 'לכל המועדפים', key: 'favorites', icon: Heart, iconClassName: 'text-red-500' },
 ];
 
 export default function HomePage() {
@@ -174,6 +175,8 @@ export default function HomePage() {
                                             subtitle={s.subtitle}
                                             to={s.to}
                                             buttonText={s.buttonText}
+                                            icon={s.icon}
+                                            iconClassName={s.iconClassName}
                                             items={data}
                                             user={user}
                                             recommendationCounts={recommendationCounts}

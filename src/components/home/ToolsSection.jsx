@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, LayoutTemplate, ArrowLeft } from 'lucide-react';
+import { Mail, LayoutTemplate, ArrowLeft, Wrench } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 
 /**
@@ -28,7 +28,7 @@ export default function ToolsSection() {
 
     return (
         <section aria-labelledby="tools-heading" className="container mx-auto px-4">
-            <SectionHeader id="tools-heading" title="הכלים שלנו" subtitle="כלים חינמיים לעיצוב מיילים ודפי נחיתה אישיים לעסק שלכם" />
+            <SectionHeader id="tools-heading" title="הכלים שלנו" subtitle="כלים חינמיים לעיצוב מיילים ודפי נחיתה אישיים לעסק שלכם" icon={Wrench} iconClassName="text-teal-600" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
                 {tools.map(t => {
                     const Icon = t.icon;

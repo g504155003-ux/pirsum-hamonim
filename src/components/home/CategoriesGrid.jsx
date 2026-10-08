@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { getIconByKey } from '@/lib/iconMap';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LayoutGrid } from 'lucide-react';
 import SectionHeader from './SectionHeader';
 
 /**
@@ -16,6 +16,8 @@ export default function CategoriesGrid({ superCategories = [] }) {
                 title="הקטגוריות"
                 subtitle="עיינו בכל תחומי העסקים ובעלי המקצוע בקהילה"
                 to="/all-categories"
+                icon={LayoutGrid}
+                iconClassName="text-teal-600"
                 buttonText="לכל הקטגוריות"
             />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
