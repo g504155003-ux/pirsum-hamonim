@@ -133,7 +133,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                             <Button
                 onClick={() => setShowColorPicker(!showColorPicker)}
                 variant="outline"
-                className="gap-2 hidden">
+                className="gap-2">
                 
                                 <Palette className="w-4 h-4" />
                                 התאמת עיצוב
@@ -145,7 +145,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
                 <div className="flex gap-6">
                     {/* Color Picker Sidebar */}
                     {showColorPicker &&
-          <div className="w-64 flex-shrink-0 border-l pl-4">
+          <div className="w-64 flex-shrink-0 border-l pl-4 hidden">
                             <h3 className="font-bold text-lg mb-4 text-right">בחר עיצוב למייל</h3>
                             <div className="space-y-3 max-h-[60vh] overflow-y-auto">
                                 {COLOR_THEMES.map((theme, index) =>
