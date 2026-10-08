@@ -69,7 +69,7 @@ export default function MobileCategoryRail({
     }
 
     return (
-        <div className="lg:hidden shrink-0 w-40 md:w-60 self-start">
+        <div className="lg:hidden shrink-0 w-40 md:w-60 self-start md:self-stretch">
             <div className="sticky top-20 md:top-24">
                 <CategorySidebar
                     mainCategoryMap={mainCategoryMap}
