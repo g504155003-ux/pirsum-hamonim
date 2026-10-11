@@ -61,23 +61,30 @@ Deno.serve(async (req) => {
     let skippedCount = 0;
     const results = [];
 
-    // עבור על כל עסק שקיבל מייל המלצות
+    // אסוף מזהי עסקים מועמדים (טווח תאריכים + טרם קיבלו מייל קידום המשך)
+    const candidateIds = [];
     for (const [businessId, recSentDate] of recFollowupByBusiness.entries()) {
-      // דלג אם כבר נשלח מייל קידום עסקים
       if (promoFollowedUpBusinessIds.has(businessId)) {
         skippedCount++;
         continue;
       }
-
-      // חשב ימים מאז שליחת מייל ההמלצות
       const daysSinceRec = Math.floor((todayDate - new Date(recSentDate.toDateString())) / (1000 * 60 * 60 * 24));
-
-      // רק עסקים שקיבלו מייל המלצות לפני 3-10 ימים (מכסה גם דחיית שישי/שבת)
       if (daysSinceRec < 3 || daysSinceRec > 10) continue;
+      candidateIds.push(businessId);
+    }
 
-      // שלוף את העסק
-      const businesses = await base44.asServiceRole.entities.Business.filter({ id: businessId });
-      const business = businesses[0];
+    // שלוף את כל העסקים המועמדים בקריאה אחת במקום קריאה לכל עסק — מונע חריגת rate limit
+    const candidatePage = candidateIds.length
+      ? await base44.asServiceRole.entities.Business.filter(
+          { id: { $in: candidateIds } },
+          { fields: ['name', 'owner_email', 'notif_master_enabled', 'notif_promotion_reminders'], limit: 500 }
+        )
+      : { items: [] };
+    const candidateBusinesses = candidatePage.items || candidatePage;
+    const businessById = new Map(candidateBusinesses.map(b => [b.id, b]));
+
+    for (const businessId of candidateIds) {
+      const business = businessById.get(businessId);
       if (!business) continue;
 
       const ownerEmail = business.owner_email;
