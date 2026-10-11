@@ -236,6 +236,11 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
             <p style="margin:0; font-size:14px; color:#5b21b6; line-height:1.5;">דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.</p>
         </div>
 
+        <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:16px; margin-bottom:24px;">
+            <h3 style="color:#b45309; margin:0 0 8px 0; font-size:16px;">💡 יש לך טיפ, רעיון או מאמר לשתף?</h3>
+            <p style="margin:0 0 10px 0; font-size:14px; color:#92400e; line-height:1.5;">אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? <strong>השב למייל הזה</strong> ונפנה אותך בדיוק לאן לכתוב את מה שיש לך.</p>
+        </div>
+
         <div style="text-align:center;">
             <a href="${dashboardUrl}"
                style="display:inline-block; background:#0d9488; color:white; padding:16px 40px; border-radius:50px; text-decoration:none; font-weight:700; font-size:17px; box-shadow:0 4px 12px rgba(13,148,136,0.3);">
