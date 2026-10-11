@@ -95,20 +95,17 @@ Deno.serve(async (req) => {
 <div style="color: white; font-size: 24px; font-weight: 800;">פרסום המונים</div>
 </div>
 <div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #0d9488; margin-top: 0;">⭐ לקוחות מרוצים = יותר לקוחות חדשים</h2>
+<h2 style="color: #0d9488; margin-top: 0;">רק 6 עסקים מופיעים ב"המומלצים ביותר"</h2>
 <p>שלום,</p>
-<p>רצינו לשתף אותך בכלי נוסף שיכול לסייע לעסק <strong>"${business.name}"</strong> לגדול ולהתרחב:</p>
+<p>בעמוד הבית, תחת הכותרת <strong>"המומלצים ביותר"</strong>, מופיעים רק <strong>ששת העסקים עם הכי הרבה המלצות</strong> — זה המקום הראשון שכל לקוח רואה.</p>
 <div style="background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); border: 2px solid #eab308; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #854d0e; margin-top: 0;">הוספת המלצות מלקוחות מרוצים</h3>
-<p style="color: #334155; margin: 8px 0 0;">כעת תוכל להוסיף <strong>המלצות מלקוחות</strong> ישירות לדף העסק או לדף הנחיתה שלך. כשלקוחות מרוצים משתפים את החוויה שלהם, זה בונה אמון ויוצר עניין אצל לקוחות פוטנציאליים — שרואים שאחרים כבר נהנו מהשירות שלך וגם הם רוצים להצטרף.</p>
+<h3 style="color: #854d0e; margin-top: 0;">לקוחות מחפשים עסקים עם המלצות</h3>
+<p style="color: #334155; margin: 8px 0 0;">לקוח חדש בוחר עסק לפי ההמלצות של לקוחות מרוצים. ככל שתאסוף יותר המלצות — כך תעלה לטופ 6 ותגיע לעיני יותר לקוחות. בקש מכל לקוח מרוצה המלצה קצרה, והיא תתפרסם בדף העסק שלך לעיני כל הגולשים.</p>
 </div>
-<p>מחקרים מראים שעסקים עם המלצות מלקוחות זוכים לפניות רבות יותר, כי אנשים סומכים על חוויות אמיתיות של לקוחות אחרים הרבה יותר מאשר על פרסומת רגילה. ככל שתהיו לכם יותר המלצות, כך יותר אנשים ירצו להיות הלקוחות שלכם.</p>
-<p>התהליך פשוט: הלקוחות המרוצים שלך כותבים המלצה קצרה, והיא מתפרסמת בדף העסק או בדף הנחיתה שלך — לעיני כל הגולשים.</p>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">הוספת המלצות לעסק</a>
+<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">בקשת המלצה מלקוחות</a>
 </div>
 <p>בהצלחה,<br>צוות פרסום המונים</p>
-<p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
 </div>
 <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
 <p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
@@ -121,7 +118,7 @@ Deno.serve(async (req) => {
       const emailData = {
         from: `צוות פרסום המונים <info@pirsum-hamonim.com>`,
         to: [ownerEmail],
-        subject: `⭐ לקוחות מרוצים = יותר לקוחות חדשים — לעסק "${business.name}"`,
+        subject: `⭐ רק 6 עסקים ב"המומלצים ביותר" — העסק שלך בפנים?`,
         html: recHtml,
         reply_to: ['info@pirsum-hamonim.com']
       };
@@ -141,7 +138,7 @@ Deno.serve(async (req) => {
           business_id: business.id,
           business_name: business.name,
           to_email: ownerEmail,
-          subject: `⭐ לקוחות מרוצים = יותר לקוחות חדשים — לעסק "${business.name}"`,
+          subject: `⭐ רק 6 עסקים ב"המומלצים ביותר" — העסק שלך בפנים?`,
           email_type: 'message',
           description: 'recommendations_followup',
           html_body: recHtml,
