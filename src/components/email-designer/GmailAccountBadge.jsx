@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getMyGmailConnector } from '@/functions/getMyGmailConnector';
 import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
+import { openAppUserConnect } from '@/lib/appUserConnect';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Mail, ChevronDown, Loader2, RefreshCw, Unplug } from 'lucide-react';
 
@@ -22,15 +23,12 @@ export default function GmailAccountBadge({ gmailEmail, onChanged }) {
   const handleReconnect = async () => {
     setBusy(true);
     try {
-      const url = await base44.connectors.connectAppUser(connectorId);
-      const popup = window.open(url, '_blank', 'width=600,height=700,scrollbars=yes');
-      const timer = setInterval(() => {
-        if (!popup || popup.closed) {
-          clearInterval(timer);
+      await openAppUserConnect(connectorId, {
+        onDone: () => {
           setBusy(false);
           if (onChanged) onChanged();
-        }
-      }, 500);
+        },
+      });
     } catch {
       setBusy(false);
     }

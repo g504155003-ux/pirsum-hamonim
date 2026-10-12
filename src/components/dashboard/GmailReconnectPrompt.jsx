@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
 import { getGmailConnectionStatus } from '@/functions/getGmailConnectionStatus';
 import { getMyGmailConnector } from '@/functions/getMyGmailConnector';
 import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
+import { openAppUserConnect } from '@/lib/appUserConnect';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Loader2, ExternalLink } from 'lucide-react';
 
@@ -25,20 +25,15 @@ export default function GmailReconnectPrompt({ onReconnected, message }) {
     const handleReconnect = async () => {
         setConnecting(true);
         try {
-            const url = await base44.connectors.connectAppUser(connectorId);
-            const popup = window.open(url, '_blank', 'width=600,height=700,scrollbars=yes');
-            const timer = setInterval(() => {
-                if (!popup || popup.closed) {
-                    clearInterval(timer);
-                    (async () => {
-                        try {
-                            const res = await getGmailConnectionStatus({});
-                            if (res?.data?.connected === true && onReconnected) onReconnected();
-                        } catch { /* ignore */ }
-                        setConnecting(false);
-                    })();
-                }
-            }, 500);
+            await openAppUserConnect(connectorId, {
+                onDone: async () => {
+                    try {
+                        const res = await getGmailConnectionStatus({});
+                        if (res?.data?.connected === true && onReconnected) onReconnected();
+                    } catch { /* ignore */ }
+                    setConnecting(false);
+                },
+            });
         } catch (e) {
             setConnecting(false);
         }

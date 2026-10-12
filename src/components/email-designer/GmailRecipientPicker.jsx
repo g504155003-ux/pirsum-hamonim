@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2, Mail, Search, AlertCircle, Check, CheckCheck, Trash2, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
+import { openAppUserConnect } from '@/lib/appUserConnect';
 
 const CONNECTOR_ID = '6a88048fcc2a2d029def3544';
 
@@ -66,15 +67,7 @@ export default function GmailRecipientPicker({ existingEmails = [], onPick, onPi
 
   const handleConnect = async () => {
     try {
-      const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
-      if (!url) { toast.error('לא התקבלה כתובת חיבור'); return; }
-      const popup = window.open(url, '_blank');
-      const timer = setInterval(() => {
-        if (!popup || popup.closed) {
-          clearInterval(timer);
-          fetchContacts();
-        }
-      }, 600);
+      await openAppUserConnect(CONNECTOR_ID, { onDone: fetchContacts });
     } catch (err) {
       toast.error('פתיחת חלון החיבור נכשלה');
     }

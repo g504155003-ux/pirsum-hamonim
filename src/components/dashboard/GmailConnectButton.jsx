@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Mail, CheckCircle, Loader2, X, ExternalLink, AlertCircle, RefreshCw } from 'lucide-react';
 
 import { DEFAULT_CONNECTOR_ID } from '@/lib/gmailConnectors';
+import { openAppUserConnect } from '@/lib/appUserConnect';
 
 export default function GmailConnectButton({ showInfoText = true, onConnected }) {
     const [connectorId, setConnectorId] = useState(DEFAULT_CONNECTOR_ID);
@@ -38,18 +39,15 @@ export default function GmailConnectButton({ showInfoText = true, onConnected })
         setShowConfirm(false);
         setConnecting(true);
         try {
-            const url = await base44.connectors.connectAppUser(connectorId);
-            const popup = window.open(url, '_blank', 'width=600,height=700,scrollbars=yes');
-            const timer = setInterval(() => {
-                if (!popup || popup.closed) {
-                    clearInterval(timer);
+            await openAppUserConnect(connectorId, {
+                onDone: () => {
                     setConnecting(false);
                     setLoading(true);
                     checkConnection().then(() => {
                         if (onConnected) onConnected();
                     });
-                }
-            }, 500);
+                },
+            });
         } catch (e) {
             setConnecting(false);
         }
@@ -115,7 +113,7 @@ export default function GmailConnectButton({ showInfoText = true, onConnected })
                         <p className="text-xs text-blue-700 mt-1 leading-relaxed">
                             תועבר לדף אישור של Google. יש לבחור את חשבון ה-Gmail שממנו תרצה שהמיילים הפרסומיים יישלחו ולאשר הרשאת שליחת מיילים בלבד.
                         </p>
-                        <p className="text-xs text-blue-500 mt-1">⚡ האישור נפתח בחלון קופץ</p>
+                        <p className="text-xs text-blue-500 mt-1">⚡ תופיע רשימת החשבונות — בחר את חשבון העסק שממנו יישלחו המיילים</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
