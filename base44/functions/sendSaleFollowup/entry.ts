@@ -105,17 +105,17 @@ Deno.serve(async (req) => {
 <div style="color: white; font-size: 24px; font-weight: 800;">פרסום המונים</div>
 </div>
 <div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #0d9488; margin-top: 0;">🎁 יש לך מבצע או הטבה מיוחדת?</h2>
-<p>שלום,</p>
-<p>אם לעסק <strong>"${business.name}"</strong> יש מבצע, הנחה או הטבה — כדאי שהלקוחות ידעו על זה. דרך <strong>'פרסם מבצע'</strong> שבאיזור האישי תוכל לפרסם אותו בכמה לחיצות, ואנחנו נדאג לחשיפה:</p>
+<h2 style="color: #0d9488; margin-top: 0;">🎁 יש לך מבצע?</h2>
+<p>פרסם אותו בכמה לחיצות דרך <strong>'פרסם מבצע'</strong> באיזור האישי — והעסק עולה לראש עמוד הבית.</p>
 <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #0f766e; margin-top: 0;">איפה המבצע שלך מופיע?</h3>
-<p style="color: #334155; margin: 8px 0 0;">הגולשים מחפשים מבצעים דרך כפתור <strong>'עכשיו במבצע'</strong> בעמוד הבית — ושם מוצגים כל העסקים עם מבצע פעיל. זה עמוד שיש בו ביקוש: גולשים מגיעים אליו בדיוק כשהם מחפשים מבצע, ולכן העסק שלך מקבל שם <strong>חשיפה גבוהה במיוחד</strong>.</p>
+<h3 style="color: #0f766e; margin-top: 0;">⭐ המבצעים הכי מעודכנים — בראש העמוד</h3>
+<p style="color: #334155; margin: 8px 0 0;">6 העסקים עם המבצעים המעודכנים ביותר מופיעים בראש עמוד הבית. לקוחות אוהבים מבצעים — ככל שתעדכן, כך תעלה גבוה יותר ותקבל חשיפה גבוהה.</p>
 </div>
 <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #1e40af; margin-top: 0;">ויש גם ניוזלטר 📩</h3>
-<p style="color: #334155; margin: 8px 0 0;">כל המבצעים וההטבות של בעלי העסקים נשלחים בניוזלטר לכל רשימת התפוצה של האתר. מבצע אחד קטן = חשיפה בשני מקומות חמים.</p>
+<h3 style="color: #1e40af; margin-top: 0;">📩 וגם בניוזלטר המבצעים</h3>
+<p style="color: #334155; margin: 8px 0 0;">כל מבצע נשלח אוטומטית בניוזלטר לכל רשימת התפוצה. מבצע אחד = חשיפה בשני מקומות חמים.</p>
 </div>
+<p style="font-size: 18px; font-weight: 800; color: #0d9488; text-align: center; margin: 6px 0 0;">יותר חשיפה = יותר לקוחות ✅</p>
 <div style="text-align: center; margin: 30px 0;">
 <a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">פרסום מבצע באיזור האישי</a>
 </div>
