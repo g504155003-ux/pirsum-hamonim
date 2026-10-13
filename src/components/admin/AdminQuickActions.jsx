@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Printer, FileDown, Mail, Search, RefreshCw, BarChart2, ScrollText, Users, Bell } from 'lucide-react';
+import { Plus, Printer, FileDown, Mail, Search, RefreshCw, BarChart2, ScrollText, Users, Bell, Calendar } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function AdminQuickActions({ onAddBusiness, onShowPrintForm, onExportToHTML }) {
@@ -50,6 +50,10 @@ export default function AdminQuickActions({ onAddBusiness, onShowPrintForm, onEx
                     <Button onClick={() => window.location.href = '/GmailConnectors'} className="h-auto py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
                         <div className="bg-white/10 p-2 rounded-lg ml-3"><Users className="w-5 h-5" /></div>
                         <div className="text-right"><div className="font-bold">ניהול Gmail Connectors</div><div className="text-xs text-blue-100 opacity-80">חלוקת בעלי העסקים לקבוצות של 98 לכל OAuth Client</div></div>
+                    </Button>
+                    <Button onClick={() => window.location.href = '/GoogleCalendarConnect'} className="h-auto py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
+                        <div className="bg-white/10 p-2 rounded-lg ml-3"><Calendar className="w-5 h-5" /></div>
+                        <div className="text-right"><div className="font-bold">חיבור יומן Google אישי</div><div className="text-xs text-emerald-100 opacity-80">כל משתמש מחבר את היומן הפרטי שלו וצופה באירועים הקרובים</div></div>
                     </Button>
                     <Button onClick={() => window.location.href = '/CommunicationLog'} className="h-auto py-4 bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all justify-start px-6 col-span-1 md:col-span-3">
                         <div className="bg-white/10 p-2 rounded-lg ml-3"><ScrollText className="w-5 h-5" /></div>
