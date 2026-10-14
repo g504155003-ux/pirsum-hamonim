@@ -33,6 +33,7 @@ import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import OpeningHoursEditor from '@/components/business/OpeningHoursEditor';
+import BusinessVideoCard from '@/components/business/BusinessVideoCard';
 import { normalizeOpeningHours, DEFAULT_OPENING_HOURS } from '@/lib/openingHoursUtils';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
@@ -82,6 +83,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     Math.max(1, Math.round((new Date(sourceData.temporary_image_expiry_date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))) :
     7,
     pdf_files: sourceData?.pdf_files || [],
+    business_video_url: sourceData?.business_video_url || null,
     website_url: sourceData?.website_url || '',
     phone_numbers: (() => {
       const phones = sourceData?.phone_numbers || [{ number: '', has_whatsapp: false }];
@@ -101,6 +103,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isTempImageUploading, setIsTempImageUploading] = useState(false);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
@@ -498,6 +501,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
   const handleRemovePdf = (index) => handleChange('pdf_files', formData.pdf_files.filter((_, i) => i !== index));
 
+  const handleVideoUpload = async (file) => {
+    setIsVideoUploading(true);
+    setError('');
+    try {
+      const result = await base44.integrations.Core.UploadFile({ file });
+      handleChange('business_video_url', result.file_url);
+    } catch (err) {
+      setError('העלאת הסרטון נכשלה.');
+    } finally {
+      setIsVideoUploading(false);
+    }
+  };
+
+  const handleRemoveVideo = () => handleChange('business_video_url', null);
+
   // בונה את ה-payload לשמירה — שדות הטופס בלבד, ללא שדות פנימיים
   const buildSavePayload = () => {
     const cleanedAddresses = (formData.addresses || []).filter((addr) => addr.city && addr.street && addr.street.trim() !== '');
@@ -526,6 +544,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         return expiryDate.toISOString();
       })() : null,
       pdf_files: formData.pdf_files,
+      business_video_url: formData.business_video_url || null,
       website_url: formData.website_url,
       phone_numbers: (formData.phone_numbers || []).
       filter((p) => p && typeof p === 'object' && p.number && String(p.number).trim() !== '').
@@ -731,7 +750,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
             
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-20 z-10">
+                <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-4 z-10 md:max-h-[calc(90vh-2rem)] md:overflow-y-auto md:overscroll-contain">
                     <div className="hidden md:block">
                         <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2">
                             <AccordionItem value="general" className="border-none">
@@ -778,6 +797,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <div className="space-y-1 pr-2">
                                         <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.image_urls?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />תמונות העסק
+                                        </button>
+                                        <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
+                                            <div className={`w-1.5 h-1.5 rounded-full ${formData.business_video_url ? 'bg-green-500' : 'bg-slate-300'}`} />סרטון העסק
                                         </button>
                                         <button type="button" onClick={() => {setActiveTab("media");}} className="w-full text-right px-3 py-3 text-xl text-slate-700 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors flex items-center gap-2">
                                             <div className={`w-1.5 h-1.5 rounded-full ${formData.pdf_files?.length > 0 ? 'bg-green-500' : 'bg-slate-300'}`} />קבצי PDF
@@ -1178,6 +1200,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
+
+                            <BusinessVideoCard videoUrl={formData.business_video_url} isUploading={isVideoUploading} onUpload={handleVideoUpload} onRemove={handleRemoveVideo} />
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>

@@ -6,6 +6,13 @@
       "type": "string",
       "description": "\u05e9\u05dd \u05d4\u05e2\u05e1\u05e7"
     },
+    "business_video_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea URL \u05e9\u05dc \u05e1\u05e8\u05d8\u05d5\u05df \u05d4\u05e2\u05e1\u05e7 \u05dc\u05d4\u05e6\u05d2\u05d4 \u05d1\u05d3\u05e3 \u05d4\u05e2\u05e1\u05e7 (\u05e2\u05d3 2 \u05d3\u05e7\u05d5\u05ea)"
+    },
     "description": {
       "type": "string",
       "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 \u05d4\u05e2\u05e1\u05e7"
@@ -168,7 +175,7 @@
     "notif_promotion_reminders": {
       "type": "boolean",
       "default": true,
-      "description": "\u05d4\u05d0\u05dd \u05dc\u05e9\u05dc\u05d5\u05d7 \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05e7\u05d9\u05d3\u05d5\u05dd/\u05e4\u05e8\u05e1\u05d5\u05dd (\u05d3\u05d7\u05d9\u05e4\u05d5\u05ea \u05e4\u05e8\u05e1\u05d5\u05dd, \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05e9\u05d9\u05d5\u05d5\u05e7)"
+      "description": "\u05d4\u05d0\u05dd \u05dc\u05e9\u05dc\u05d5\u05d7 \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05e7\u05d9\u05d3\u05d5\u05dd/\u05e4\u05e8\u05e1\u05d5\u05dd (\u05d3\u05d7\u05d9\u05e4\u05d5\u05d9\u05d5\u05ea \u05e4\u05e8\u05e1\u05d5\u05dd, \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05e9\u05d9\u05d5\u05d5\u05e7)"
     },
     "total_recipients_sent": {
       "type": "number",
@@ -342,7 +349,7 @@
         "string",
         "null"
       ],
-      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05d2\u05e2\u05d4"
+      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05d4\u05d2\u05e2\u05d4"
     },
     "owner_email": {
       "type": "string",
