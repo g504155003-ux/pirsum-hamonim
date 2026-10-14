@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { openAppUserConnect } from '@/lib/appUserConnect';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar, CalendarPlus, LogOut, RefreshCw, ExternalLink, MapPin, Clock } from 'lucide-react';
@@ -53,9 +52,8 @@ export default function GoogleCalendarConnect() {
   const handleConnect = async () => {
     setBusy(true);
     try {
-      await openAppUserConnect(CONNECTOR_ID, { onDone: fetchEvents });
-    } catch {
-      // התעלם — המשתמש סגר את החלון
+      const redirectUrl = await base44.connectors.connectAppUser(CONNECTOR_ID);
+      window.location.href = redirectUrl;
     } finally {
       setBusy(false);
     }
