@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { 
     Globe, Building, ArrowRight, Phone, Mail, X, ChevronLeft, ChevronRight, 
     Maximize, MapPin, ExternalLink, FileText, MessageCircle, Share2, Star,
-    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw, Pencil, PlayCircle
+    CheckCircle2, Navigation, Clock, Send, Eye, ZoomIn, ZoomOut, RotateCcw, Pencil
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -360,11 +360,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     const visibleImageUrls = (effectiveBusiness.image_urls || []).filter(url => !hiddenImageUrls.includes(url));
     const mainImage = visibleImageUrls[0];
     const galleryImages = visibleImageUrls;
-    const videoUrl = effectiveBusiness.business_video_url || null;
-    const sideVideoCell = videoUrl ? [{ type: 'video' }] : [];
-    const sideImgSlots = videoUrl ? 3 : 4;
-    const sideCells = [...sideVideoCell, ...galleryImages.slice(1, 1 + sideImgSlots).map((img, idx) => ({ type: 'img', img, globalIndex: idx + 1 }))];
-    const sideExtraCount = Math.max(0, (galleryImages.length - 1) - sideImgSlots);
     const categories = effectiveBusiness.categories || [];
     const locations = effectiveBusiness.locations || [];
     const addresses = effectiveBusiness.addresses || [];
@@ -707,37 +702,30 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                     <div className="hidden md:grid grid-rows-1 h-full md:col-span-2">
                          {galleryImages.length > 1 ? (
                              <div className="flex flex-col gap-2" style={{height: '400px'}}>
-                                 {[sideCells.slice(0, 2), sideCells.slice(2, 4)].map((row, ri) => (
-                                     <div key={ri} className="grid grid-cols-2 gap-2" style={{height: '196px'}}>
-                                         {row.map((cell, ci) => {
-                                             const isLastCell = ri === 1 && ci === row.length - 1 && row.length > 0;
-                                             return (
-                                                 <div key={ci} className="bg-slate-100 relative group overflow-hidden rounded-2xl flex items-center justify-center" style={{height: '196px'}}>
-                                                     {cell.type === 'video' ? (
-                                                         <div className="w-full h-full bg-black flex items-center justify-center relative">
-                                                             <video src={videoUrl} controls preload="metadata" playsInline className="w-full h-full object-contain" />
-                                                             <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded-full flex items-center gap-1 pointer-events-none"><PlayCircle className="w-3 h-3" />סרטון</span>
-                                                         </div>
-                                                     ) : (
-                                                         <>
-                                                             <img src={cell.img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-pointer" onClick={() => openGallery(cell.globalIndex)} />
-                                                             {isLastCell && sideExtraCount > 0 && (
-                                                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl cursor-pointer" onClick={() => openGallery(cell.globalIndex)}>
-                                                                     +{sideExtraCount}
-                                                                 </div>
-                                                             )}
-                                                         </>
-                                                     )}
-                                                 </div>
-                                             );
-                                         })}
-                                     </div>
-                                 ))}
-                             </div>
-                         ) : videoUrl ? (
-                             <div className="bg-slate-900 h-full rounded-2xl overflow-hidden flex items-center justify-center relative">
-                                 <video src={videoUrl} controls preload="metadata" playsInline className="h-full aspect-[9/16] max-w-full object-contain" />
-                                 <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 pointer-events-none"><PlayCircle className="w-3 h-3" />סרטון העסק</span>
+                                 <div className="grid grid-cols-2 gap-2" style={{height: '196px'}}>
+                                     {galleryImages.slice(1, 3).map((img, i) => (
+                                         <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" style={{height: '196px'}} onClick={() => openGallery(i + 1)}>
+                                             <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                                         </div>
+                                     ))}
+                                 </div>
+                                 <div className="grid grid-cols-2 gap-2" style={{height: '196px'}}>
+                                     {galleryImages.slice(3, 5).map((img, i) => {
+                                         const globalIndex = i + 3;
+                                         const isLastVisible = globalIndex === Math.min(4, galleryImages.length - 1);
+                                         const extraCount = galleryImages.length - 5;
+                                         return (
+                                             <div key={i} className="bg-slate-100 relative group cursor-pointer overflow-hidden rounded-2xl flex items-center justify-center" style={{height: '196px'}} onClick={() => openGallery(globalIndex)}>
+                                                 <img src={img} alt="" className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                                                 {isLastVisible && extraCount > 0 && (
+                                                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-xl">
+                                                         +{extraCount}
+                                                     </div>
+                                                 )}
+                                             </div>
+                                         );
+                                     })}
+                                 </div>
                              </div>
                          ) : (
                              <div className="bg-slate-50 h-full rounded-2xl overflow-hidden col-span-2 row-span-2">
@@ -746,12 +734,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                          )}
                     </div>
                 </div>
-
-                {videoUrl && (
-                    <div className="md:hidden mb-8 rounded-3xl overflow-hidden bg-slate-900 flex items-center justify-center shadow-sm" dir="rtl">
-                        <video src={videoUrl} controls preload="metadata" playsInline className="max-h-[60vh] aspect-[9/16] object-contain" />
-                    </div>
-                )}
 
                 {/* Header Content */}
                 <div className="flex flex-col md:flex-row justify-between items-start gap-6">
