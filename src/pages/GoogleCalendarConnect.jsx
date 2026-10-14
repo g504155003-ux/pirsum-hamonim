@@ -25,24 +25,14 @@ export default function GoogleCalendarConnect() {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  const checkConnection = useCallback(async () => {
-    try {
-      const res = await base44.functions.invoke('checkCalendarConnection', {});
-      const ok = !!res?.connected;
-      setConnected(ok);
-      return ok;
-    } catch {
-      setConnected(false);
-      return false;
-    }
-  }, []);
-
   const fetchEvents = useCallback(async () => {
     try {
       const res = await base44.functions.invoke('getGoogleCalendarEvents', {});
       setEvents(res?.events || []);
       setCalendarName(res?.calendar || null);
+      setConnected(true);
     } catch {
+      setConnected(false);
       setEvents([]);
       setCalendarName(null);
     }
@@ -53,12 +43,11 @@ export default function GoogleCalendarConnect() {
       if (authed) {
         const me = await base44.auth.me();
         setUser(me);
-        const ok = await checkConnection();
-        if (ok) await fetchEvents();
+        await fetchEvents();
       }
       setLoading(false);
     });
-  }, [checkConnection, fetchEvents]);
+  }, [fetchEvents]);
 
   const handleConnect = async () => {
     setBusy(true);
@@ -87,13 +76,7 @@ export default function GoogleCalendarConnect() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    const ok = await checkConnection();
-    if (ok) {
-      await fetchEvents();
-    } else {
-      setEvents([]);
-      setCalendarName(null);
-    }
+    await fetchEvents();
     setRefreshing(false);
   };
 
