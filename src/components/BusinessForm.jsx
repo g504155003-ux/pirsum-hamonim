@@ -38,6 +38,12 @@ import { normalizeOpeningHours, DEFAULT_OPENING_HOURS } from '@/lib/openingHours
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
 
+const isVideoUrl = (url) => {
+  if (!url) return false;
+  const lower = url.toLowerCase().split('?')[0];
+  return /\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/.test(lower);
+};
+
 export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin, isWizardDraft }) {
   // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
   const effectiveBusiness = React.useMemo(() => {
@@ -157,6 +163,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
   const [dragOverPdf, setDragOverPdf] = useState(false);
   const [dragOverImages, setDragOverImages] = useState(false);
+  const [dragOverVideo, setDragOverVideo] = useState(false);
 
   const handleTempDragToPdf = (e) => {
     e.dataTransfer.effectAllowed = 'move';
@@ -184,6 +191,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     if (tempUrl && !tempUrl.toLowerCase().includes('.pdf')) {
       handleChange('image_urls', [...(formData.image_urls || []), tempUrl]);
       handleChange('temporary_image_url', null);
+    }
+  };
+
+  const handleVideoDropFromTemp = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverVideo(false);
+    const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
+    if (tempUrl && isVideoUrl(tempUrl)) {
+      handleChange('business_video_url', tempUrl);
+      handleChange('temporary_image_url', null);
+      handleChange('temporary_image_expiry_days', 7);
+      handleChange('temporary_image_hidden', false);
     }
   };
 
@@ -1201,7 +1221,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardContent>
                             </Card>
 
-                            <BusinessVideoCard videoUrl={formData.business_video_url} isUploading={isVideoUploading} onUpload={handleVideoUpload} onRemove={handleRemoveVideo} />
+                            <div
+                              onDragOver={(e) => { e.preventDefault(); setDragOverVideo(true); }}
+                              onDragEnter={(e) => { e.preventDefault(); setDragOverVideo(true); }}
+                              onDragLeave={() => setDragOverVideo(false)}
+                              onDrop={handleVideoDropFromTemp}
+                              className={`rounded-2xl transition-colors ${dragOverVideo ? 'ring-4 ring-teal-400 ring-offset-2 bg-teal-50/60' : ''}`}
+                              title="גרור לכאן סרטון מהמבצע הזמני"
+                            >
+                              <BusinessVideoCard videoUrl={formData.business_video_url} isUploading={isVideoUploading} onUpload={handleVideoUpload} onRemove={handleRemoveVideo} />
+                            </div>
 
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
@@ -1253,20 +1282,20 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <CardContent>
                                     {formData.temporary_image_url ?
                     <div className="space-y-3">
-                                            <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-grab active:cursor-grabbing" draggable onDragStart={handleTempDragToPdf} title="גרור לאזור תמונות העסק או לאזור קבצי PDF">
+                                            <div className="relative group aspect-video rounded-lg overflow-hidden border border-slate-200 cursor-grab active:cursor-grabbing" draggable onDragStart={handleTempDragToPdf} title="גרור לאזור תמונות העסק, לאזור קבצי PDF או לאזור סרטון העסק">
                                                 {formData.temporary_image_url.includes('.pdf') ?
                         <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center gap-2"><FileText className="w-16 h-16 text-blue-400" /><span className="text-sm text-blue-600 font-medium">קובץ PDF</span></div> :
 
-                        <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
+                        isVideoUrl(formData.temporary_image_url) ? <video src={formData.temporary_image_url} className="w-full h-full object-cover bg-black" controls preload="metadata" playsInline /> : <img src={formData.temporary_image_url} alt="Temporary promotion" className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(formData.temporary_image_url)} />
                         }
                                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 flex-wrap p-2">
-                                                    {!formData.temporary_image_url.includes('.pdf') && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}><ZoomIn className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>}
+                                                    {!formData.temporary_image_url.includes('.pdf') && !isVideoUrl(formData.temporary_image_url) && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setLightboxUrl(formData.temporary_image_url)}><ZoomIn className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>}
                                                     {formData.temporary_image_url.includes('.pdf') && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => setPdfPreviewUrl(formData.temporary_image_url)}><Eye className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">צפה בקובץ</TooltipContent></Tooltip>}
                                                     <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" onClick={() => handleDownload(formData.temporary_image_url, 'promo')}><Download className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד קובץ</TooltipContent></Tooltip>
                                                     <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" className={`${formData.temporary_image_hidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`} onClick={() => handleChange('temporary_image_hidden', !formData.temporary_image_hidden)}>{formData.temporary_image_hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</Button></TooltipTrigger><TooltipContent side="bottom">{formData.temporary_image_hidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
                                                     <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" onClick={() => {handleChange('temporary_image_url', null);handleChange('temporary_image_expiry_days', 7);handleChange('temporary_image_hidden', false);}}><Trash2 className="w-4 h-4" /></Button></TooltipTrigger><TooltipContent side="bottom">הסר תמונה זמנית</TooltipContent></Tooltip>
                                                 </div>
-                                                <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">תמונת מבצע</div>
+                                                <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold">{isVideoUrl(formData.temporary_image_url) ? 'סרטון מבצע' : 'תמונת מבצע'}</div>
                                                 {formData.temporary_image_hidden && <div className="absolute bottom-2 right-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-3 h-3" /> מוסתר מדף העסק</div>}
                                             </div>
                                             {effectiveBusiness?.temporary_image_expiry_date && (
@@ -1288,7 +1317,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div> :
 
                     <>
-                                            <input id="temp-image-file-input" type="file" accept="image/*,application/pdf" className="hidden" disabled={isTempImageUploading} onChange={async (e) => {
+                                            <input id="temp-image-file-input" type="file" accept="image/*,application/pdf,video/*" className="hidden" disabled={isTempImageUploading} onChange={async (e) => {
                         const file = e.target.files[0];
                         if (!file) return;
                         setIsTempImageUploading(true);
@@ -1307,8 +1336,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                       <div className={`aspect-video flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer transition-colors ${dragOverTemp ? 'border-orange-500 bg-orange-100' : 'border-orange-300 bg-orange-50/50 hover:bg-orange-100/50'}`} onClick={() => document.getElementById('temp-image-file-input').click()} onDragOver={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(true);}} onDragEnter={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(true);}} onDragLeave={(e) => {e.stopPropagation();setDragOverTemp(false);}} onDrop={(e) => {e.preventDefault();e.stopPropagation();setDragOverTemp(false);const pdfUrl = e.dataTransfer.getData('pdfUrl') || e.dataTransfer.getData('text/plain');if (pdfUrl) {handleChange('temporary_image_url', pdfUrl);handleChange('temporary_image_expiry_days', 7);}}}>
                                                     <Upload className="w-8 h-8 text-orange-500 mb-2" />
-                                                    <span className="text-sm text-orange-700 font-medium">הוסף תמונה/מסמך זמני למבצע</span>
-                                                    <span className="text-xs text-slate-500 mt-1">העלה קובץ תמונה או מסמך</span>
+                                                    <span className="text-sm text-orange-700 font-medium">הוסף תמונה, מסמך או סרטון זמני למבצע</span>
+                                                    <span className="text-xs text-slate-500 mt-1">העלה תמונה, מסמך או סרטון</span>
                                                 </div>
                       }
                                         </>
