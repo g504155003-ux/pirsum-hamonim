@@ -10,9 +10,13 @@ export default async function(req) {
 
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
 
-    const timeMin = new Date().toISOString();
-    const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events`
-      + `?maxResults=25&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}`;
+    const body = await req.json().catch(() => ({}));
+    const timeMin = body.timeMin || new Date().toISOString();
+    const timeMax = body.timeMax || null;
+
+    let url = `https://www.googleapis.com/calendar/v3/calendars/primary/events`
+      + `?maxResults=250&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}`;
+    if (timeMax) url += `&timeMax=${encodeURIComponent(timeMax)}`;
 
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${accessToken}` },

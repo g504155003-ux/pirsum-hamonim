@@ -47,6 +47,7 @@ import BusinessRanking from './pages/BusinessRanking';
 import NewestBusinesses from './pages/NewestBusinesses';
 import AllCategories from './pages/AllCategories';
 import GoogleCalendarConnect from './pages/GoogleCalendarConnect';
+import GoogleCalendarMonthly from './pages/GoogleCalendarMonthly';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -124,6 +125,7 @@ const AuthenticatedApp = () => {
       <Route path="/newsletter/:issueId" element={<LayoutWrapper currentPageName="NewsletterViewer"><NewsletterViewer /></LayoutWrapper>} />
       <Route path="/AdminNotificationMatrix" element={<LayoutWrapper currentPageName="AdminNotificationMatrix"><AdminNotificationMatrix /></LayoutWrapper>} />
       <Route path="/GoogleCalendarConnect" element={<LayoutWrapper currentPageName="GoogleCalendarConnect"><GoogleCalendarConnect /></LayoutWrapper>} />
+      <Route path="/GoogleCalendarMonthly" element={<LayoutWrapper currentPageName="GoogleCalendarMonthly"><GoogleCalendarMonthly /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><DesignerAuthGate><EmailTemplates /></DesignerAuthGate></LayoutWrapper>} />

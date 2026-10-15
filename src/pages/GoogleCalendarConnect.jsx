@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -125,7 +126,7 @@ export default function GoogleCalendarConnect() {
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2">היומן אינו מחובר</h3>
                 <p className="text-slate-500 mb-6 max-w-md mx-auto">
-                  לחץ על הכפתור ואשר את הגישה ליומן Google שלך. החיבור נשמר אישית עבורך בלבד.
+                לחץ על הכפתור ואשר את הגישה ליומן Google שלך. החיבור נשמר אישית עבורך בלבד.
                 </p>
                 <Button
                   className="bg-teal-600 hover:bg-teal-700 px-8 py-3 h-auto text-base"
@@ -147,6 +148,9 @@ export default function GoogleCalendarConnect() {
                   </p>
                 </div>
                 <div className="flex gap-2">
+                  <Link to="/GoogleCalendarMonthly">
+                    <Button className="bg-teal-600 hover:bg-teal-700 rounded-xl px-5">תצוגת יומן חודשי</Button>
+                  </Link>
                   <Button variant="outline" className="rounded-xl" onClick={handleRefresh} disabled={refreshing}>
                     <RefreshCw className={`w-4 h-4 ml-2 ${refreshing ? 'animate-spin' : ''}`} />
                     רענן
