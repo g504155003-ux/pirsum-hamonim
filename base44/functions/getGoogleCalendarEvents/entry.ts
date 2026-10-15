@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 
-const CONNECTOR_ID = '6acebe32263656cf7ae6ab77';
+const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 const MAX_CALENDARS = 30;
 
 export default async function(req) {

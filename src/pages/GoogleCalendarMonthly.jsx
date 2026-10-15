@@ -6,8 +6,9 @@ import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut 
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, isSameDay } from 'date-fns';
 import { he } from 'date-fns/locale';
 import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
+import AddEventDialog from '@/components/calendar/AddEventDialog';
 
-const CONNECTOR_ID = '6acebe32263656cf7ae6ab77';
+const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 
 export default function GoogleCalendarMonthly() {
   const [user, setUser] = useState(null);
@@ -20,6 +21,7 @@ export default function GoogleCalendarMonthly() {
   const [monthDate, setMonthDate] = useState(() => startOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [error, setError] = useState('');
+  const [showAddEvent, setShowAddEvent] = useState(false);
 
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
@@ -137,6 +139,9 @@ export default function GoogleCalendarMonthly() {
           </div>
           {connected && (
             <div className="flex gap-2">
+              <Button className="bg-teal-600 hover:bg-teal-700 rounded-xl" onClick={() => setShowAddEvent(true)}>
+                <CalendarPlus className="w-4 h-4 ml-2" /> הוסף אירוע
+              </Button>
               <Button variant="outline" className="rounded-xl" onClick={goToToday} disabled={refreshing}>היום</Button>
               <Button variant="outline" className="rounded-xl" onClick={() => { setRefreshing(true); fetchEvents(monthDate).finally(() => setRefreshing(false)); }} disabled={refreshing}>
                 <RefreshCw className={`w-4 h-4 ml-2 ${refreshing ? 'animate-spin' : ''}`} /> רענן
@@ -209,6 +214,19 @@ export default function GoogleCalendarMonthly() {
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {connected && (
+          <AddEventDialog
+            open={showAddEvent}
+            onClose={() => setShowAddEvent(false)}
+            selectedDate={selectedDate}
+            onCreated={() => {
+              setShowAddEvent(false);
+              setRefreshing(true);
+              fetchEvents(monthDate).finally(() => setRefreshing(false));
+            }}
+          />
         )}
       </div>
     </div>
