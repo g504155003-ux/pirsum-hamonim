@@ -30,8 +30,9 @@ export default function GoogleCalendarMonthly() {
         timeMin: gridStart.toISOString(),
         timeMax: gridEnd.toISOString(),
       });
-      setEvents(res?.events || []);
-      setCalendarName(res?.calendar || null);
+      const data = res?.data ?? res;
+      setEvents(data?.events || []);
+      setCalendarName(data?.calendar || null);
       setConnected(true);
     } catch (err) {
       setConnected(false);
