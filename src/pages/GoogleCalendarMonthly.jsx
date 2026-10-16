@@ -7,7 +7,6 @@ import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, is
 import { he } from 'date-fns/locale';
 import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
 import AddEventDialog from '@/components/calendar/AddEventDialog';
-import { openAppUserConnect } from '@/lib/appUserConnect';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 
@@ -76,10 +75,9 @@ export default function GoogleCalendarMonthly() {
   const handleConnect = async () => {
     setBusy(true);
     try {
-      await openAppUserConnect(CONNECTOR_ID, {
-        onDone: () => { setBusy(false); fetchEvents(monthDate); },
-      });
-    } catch {
+      const redirectUrl = await base44.connectors.connectAppUser(CONNECTOR_ID);
+      window.location.href = redirectUrl;
+    } finally {
       setBusy(false);
     }
   };

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Calendar, CalendarPlus, LogOut, RefreshCw, ExternalLink, MapPin, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
-import { openAppUserConnect } from '@/lib/appUserConnect';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 
@@ -54,10 +53,9 @@ export default function GoogleCalendarConnect() {
   const handleConnect = async () => {
     setBusy(true);
     try {
-      await openAppUserConnect(CONNECTOR_ID, {
-        onDone: () => { setBusy(false); fetchEvents(); },
-      });
-    } catch {
+      const redirectUrl = await base44.connectors.connectAppUser(CONNECTOR_ID);
+      window.location.href = redirectUrl;
+    } finally {
       setBusy(false);
     }
   };
