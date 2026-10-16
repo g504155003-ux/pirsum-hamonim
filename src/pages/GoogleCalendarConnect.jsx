@@ -7,7 +7,7 @@ import { Calendar, CalendarPlus, LogOut, RefreshCw, ExternalLink, MapPin, Clock 
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
 
-const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
+const CONNECTOR_ID = '6acebe32263656cf7ae6ab77';
 
 function formatEventDate(start, allDay) {
   if (!start) return '';
