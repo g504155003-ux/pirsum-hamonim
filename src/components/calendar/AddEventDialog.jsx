@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Bell } from 'lucide-react';
 import { format } from 'date-fns';
+import { TZINTUK_NOTICE, REMINDER_MINUTES } from '@/lib/tzintukLabels';
 
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
   const [title, setTitle] = useState('');
@@ -14,6 +17,9 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('10:00');
   const [location, setLocation] = useState('');
+  const [reminderEnabled, setReminderEnabled] = useState(false);
+  const [remMinutes, setRemMinutes] = useState('30');
+  const [savedEvent, setSavedEvent] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,8 +30,29 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       setLocation('');
       setError('');
       setAllDay(false);
+      setReminderEnabled(false);
+      setRemMinutes('30');
+      setSavedEvent(null);
     }
   }, [open, selectedDate]);
+
+  const scheduleReminder = async (created) => {
+    const res = await base44.functions.invoke('scheduleTzintukReminder', {
+      action: 'schedule',
+      event: {
+        calendar_id: 'primary',
+        event_id: created.id,
+        occurrence_id: null,
+        event_start: created.start,
+        event_end: created.end || null,
+        all_day: !!created.allDay,
+        title: created.title,
+      },
+      minutes_before: Number(remMinutes),
+    });
+    const data = res?.data ?? res;
+    if (data?.error) throw new Error(data.error);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,10 +71,37 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
+      const created = data.event;
+      if (reminderEnabled && !allDay) {
+        try {
+          await scheduleReminder(created);
+        } catch (remErr) {
+          // האירוע נוצר ב-Google אך שמירת התזכורת נכשלה — מציגים במפורש וניתן לנסות שוב בלי ליצור אירוע כפול
+          setSavedEvent(created);
+          setError('האירוע נוצר ב-Google, אך שמירת התזכורת נכשלה: ' + (remErr?.message || 'שגיאה'));
+          setSaving(false);
+          return;
+        }
+      }
       onCreated?.();
       onClose();
     } catch (err) {
       setError(err?.message || 'יצירת האירוע נכשלה');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const retryReminder = async () => {
+    if (!savedEvent) return;
+    setSaving(true);
+    setError('');
+    try {
+      await scheduleReminder(savedEvent);
+      onCreated?.();
+      onClose();
+    } catch (err) {
+      setError('שמירת התזכורת נכשלה שוב: ' + (err?.message || 'שגיאה'));
     } finally {
       setSaving(false);
     }
@@ -88,12 +142,55 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             <Label htmlFor="ev-loc">מיקום (אופציונלי)</Label>
             <Input id="ev-loc" value={location} onChange={(e) => setLocation(e.target.value)} />
           </div>
+          {!allDay && (
+            <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+              <div>
+                <Label className="flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-teal-600" />
+                  תזכורת צינתוק
+                </Label>
+                <p className="text-xs text-slate-500 mt-1 max-w-[240px]">{TZINTUK_NOTICE}</p>
+              </div>
+              <Switch checked={reminderEnabled} onCheckedChange={setReminderEnabled} />
+            </div>
+          )}
+          {reminderEnabled && !allDay && (
+            <div className="space-y-2">
+              <Label>זמן ההתראה לפני הפגישה</Label>
+              <Select value={remMinutes} onValueChange={setRemMinutes}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {REMINDER_MINUTES.map((m) => (
+                    <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>ביטול</Button>
-            <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={saving}>
-              {saving ? 'שומר…' : 'הוסף אירוע'}
-            </Button>
+          <DialogFooter className={savedEvent ? 'flex gap-2' : ''}>
+            {savedEvent && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => { onCreated?.(); onClose(); }}
+                >
+                  סיום בלי תזכורת
+                </Button>
+                <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={retryReminder} disabled={saving}>
+                  {saving ? 'מנסה…' : 'נסה שוב לשמור תזכורת'}
+                </Button>
+              </>
+            )}
+            {!savedEvent && (
+              <>
+                <Button type="button" variant="outline" onClick={onClose} disabled={saving}>ביטול</Button>
+                <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={saving}>
+                  {saving ? 'שומר…' : 'הוסף אירוע'}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

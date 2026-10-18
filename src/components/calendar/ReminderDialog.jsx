@@ -1,0 +1,141 @@
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Bell, BellOff } from 'lucide-react';
+import { format } from 'date-fns';
+import { he } from 'date-fns/locale';
+import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+
+export default function ReminderDialog({ open, onClose, event, reminder, defaultMinutes = 30, onSaved }) {
+  const [minutes, setMinutes] = useState(String(defaultMinutes));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setMinutes(String(reminder?.minutes_before ?? defaultMinutes));
+      setError('');
+    }
+  }, [open, reminder, defaultMinutes]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const res = await base44.functions.invoke('scheduleTzintukReminder', {
+        action: 'schedule',
+        event: {
+          calendar_id: 'primary',
+          event_id: event.id,
+          occurrence_id: null,
+          event_start: event.start,
+          event_end: event.end || null,
+          all_day: !!event.allDay,
+          title: event.title,
+        },
+        minutes_before: Number(minutes),
+      });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
+      onSaved?.(data?.reminder || null);
+      onClose();
+    } catch (err) {
+      setError(err?.message || 'שמירת התזכורת נכשלה');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancelReminder = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      await base44.functions.invoke('scheduleTzintukReminder', {
+        action: 'cancel',
+        event: { event_id: event.id, occurrence_id: null },
+      });
+      onSaved?.(null);
+      onClose();
+    } catch (err) {
+      setError(err?.message || 'ביטול התזכורת נכשל');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!event) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md" dir="rtl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Bell className="w-5 h-5 text-teal-600" />
+            תזכורת צינתוק לפגישה
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
+            <div className="font-semibold text-slate-900 text-sm">{event.title}</div>
+            <div className="text-xs text-slate-500 mt-0.5">
+              {event.start ? format(new Date(event.start), 'EEEE d בMMMM בשעה HH:mm', { locale: he }) : ''}
+            </div>
+          </div>
+
+          {reminder && (
+            <div className="rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-slate-900">{REMINDER_STATUS_LABELS[reminder.status] || reminder.status}</span>
+                {reminder.status === 'pending' && (
+                  <span className="text-slate-600 text-xs">
+                    שליחה מתוכננת: {format(new Date(reminder.send_at), 'd/MM HH:mm', { locale: he })}
+                  </span>
+                )}
+              </div>
+              {reminder.last_sync_state && reminder.last_sync_state !== 'ok' && (
+                <div className="text-xs text-amber-700 mt-1">{SYNC_STATE_LABELS[reminder.last_sync_state]}</div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label>זמן ההתראה לפני הפגישה</Label>
+            <Select value={minutes} onValueChange={setMinutes}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {REMINDER_MINUTES.map((m) => (
+                  <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <DialogFooter className="flex flex-col sm:flex-row gap-2">
+            {reminder && (
+              <Button
+                type="button"
+                variant="outline"
+                className="text-red-600 hover:bg-red-50 border-red-200 sm:mr-auto"
+                onClick={handleCancelReminder}
+                disabled={saving}
+              >
+                <BellOff className="w-4 h-4 ml-2" />
+                ביטול התזכורת
+              </Button>
+            )}
+            <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={handleSave} disabled={saving}>
+              <Bell className="w-4 h-4 ml-2" />
+              {saving ? 'שומר…' : reminder ? 'עדכון תזכורת' : 'הפעלת תזכורת'}
+            </Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,185 @@
+{
+  "name": "TzintukReminder",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05e9\u05ea\u05de\u05e9 \u05e9\u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea \u05e9\u05d9\u05d9\u05db\u05ea \u05dc\u05d5"
+    },
+    "user_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05dc \u05d1\u05e2\u05dc \u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea"
+    },
+    "calendar_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05d9\u05d5\u05de\u05df \u05d1-Google (\u05d1\u05e4\u05d9\u05d9\u05dc\u05d5\u05d8: primary)"
+    },
+    "event_id": {
+      "type": "string",
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d1-Google Calendar"
+    },
+    "occurrence_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d5\u05e4\u05e2 \u05e2\u05d1\u05d5\u05e8 \u05d0\u05d9\u05e8\u05d5\u05e2 \u05d7\u05d5\u05d6\u05e8 (null \u05e2\u05d1\u05d5\u05e8 \u05d0\u05d9\u05e8\u05d5\u05e2 \u05e8\u05d2\u05d9\u05dc)"
+    },
+    "event_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05db\u05d5\u05ea\u05e8\u05ea \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 \u05dc\u05ea\u05e6\u05d5\u05d2\u05d4"
+    },
+    "event_start": {
+      "type": "string",
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05ea\u05d7\u05dc\u05ea \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 (ISO, UTC)"
+    },
+    "event_end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05e1\u05d9\u05d5\u05dd \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 (ISO, UTC)"
+    },
+    "all_day": {
+      "type": "boolean",
+      "default": false,
+      "description": "\u05d4\u05d0\u05dd \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d9\u05d5\u05dd \u05e9\u05dc\u05dd (\u05d1\u05e4\u05d9\u05d9\u05dc\u05d5\u05d8 \u05dc\u05d0 \u05e0\u05e9\u05dc\u05d7\u05d5\u05ea \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05dc\u05d0\u05d9\u05e8\u05d5\u05e2\u05d9 \u05d9\u05d5\u05dd \u05e9\u05dc\u05dd)"
+    },
+    "minutes_before": {
+      "type": "number",
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05d4\u05d3\u05e7\u05d5\u05ea \u05dc\u05e4\u05e0\u05d9 \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 \u05e9\u05d1\u05d4\u05df \u05d9\u05d9\u05e9\u05dc\u05d7 \u05d4\u05e6\u05d9\u05e0\u05ea\u05d5\u05e7"
+    },
+    "send_at": {
+      "type": "string",
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d4\u05de\u05ea\u05d5\u05db\u05e0\u05df (ISO, UTC) \u2014 event_start \u05e4\u05d7\u05d5\u05ea minutes_before"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "claimed",
+        "sent",
+        "simulated",
+        "skipped_past",
+        "skipped_blocked",
+        "skipped_disabled",
+        "cancelled",
+        "unknown",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "\u05de\u05e6\u05d1 \u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea \u05d1\u05ea\u05d5\u05e8: pending \u05d1\u05d4\u05de\u05ea\u05e0\u05d4, claimed \u05d1\u05e2\u05d9\u05d1\u05d5\u05d3, sent \u05e0\u05e9\u05dc\u05d7, simulated \u05e0\u05e9\u05dc\u05d7 \u05d1\u05d4\u05d3\u05de\u05d9\u05d4, skipped_* \u05de\u05d3\u05d5\u05dc\u05d2, cancelled \u05d1\u05d5\u05d8\u05dc, unknown \u05dc\u05d0 \u05de\u05d5\u05db\u05e8\u05e2, failed \u05e0\u05db\u05e9\u05dc"
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "etag/updated \u05e9\u05dc \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d1-Google \u05d1\u05e2\u05ea \u05d4\u05e9\u05de\u05d9\u05e8\u05d4 \u2014 \u05dc\u05d6\u05d9\u05d4\u05d5\u05d9 \u05e9\u05d9\u05e0\u05d5\u05d9\u05d9\u05dd"
+    },
+    "verified_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05de\u05d5\u05e6\u05dc\u05d7 \u05d4\u05d0\u05d7\u05e8\u05d5\u05df \u05de\u05d5\u05dc Google"
+    },
+    "last_sync_state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ok",
+        "unverified",
+        "error",
+        null
+      ],
+      "description": "\u05ea\u05d5\u05e6\u05d0\u05ea \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05d0\u05d7\u05e8\u05d5\u05df: ok \u05de\u05d0\u05d5\u05de\u05ea, unverified \u05dc\u05d0 \u05e0\u05d9\u05ea\u05df \u05dc\u05d0\u05d9\u05de\u05d5\u05ea, error \u05e9\u05d2\u05d9\u05d0\u05ea \u05d2\u05d9\u05e9\u05d4"
+    },
+    "claimed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05d3\u05e8\u05d9\u05e9\u05d4 \u05dc\u05e2\u05d9\u05d1\u05d5\u05d3 (\u05dc\u05de\u05e0\u05d9\u05e2\u05ea \u05db\u05e4\u05d9\u05dc\u05d5\u05d9\u05d5\u05ea \u05d1\u05d4\u05e8\u05e6\u05d5\u05ea \u05de\u05e7\u05d1\u05d9\u05dc\u05d5\u05ea)"
+    },
+    "sent_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d1\u05e4\u05d5\u05e2\u05dc"
+    },
+    "provider_calls_count": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "callsCount \u05e9\u05d3\u05d5\u05d5\u05d7 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7"
+    },
+    "provider_billing": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "biling \u05e9\u05d3\u05d5\u05d5\u05d7 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7"
+    },
+    "provider_error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e9\u05d2\u05d9\u05d0\u05d4 \u05e9\u05d3\u05d5\u05d5\u05d7\u05d4 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d4\u05e1\u05e4\u05e7 (\u05dc\u05dc\u05d0 \u05e1\u05d5\u05d3\u05d5\u05ea)"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05de\u05e1\u05e4\u05e8 \u05e0\u05d9\u05e1\u05d9\u05d5\u05e0\u05d5\u05ea \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4"
+    }
+  },
+  "required": [
+    "user_id",
+    "calendar_id",
+    "event_id",
+    "event_start",
+    "minutes_before",
+    "send_at",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

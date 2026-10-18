@@ -1,12 +1,15 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut } from 'lucide-react';
+import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut, Bell, BellRing, Settings, Info, ShieldAlert } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, isSameDay } from 'date-fns';
 import { he } from 'date-fns/locale';
 import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
 import AddEventDialog from '@/components/calendar/AddEventDialog';
+import ReminderDialog from '@/components/calendar/ReminderDialog';
+import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS } from '@/lib/tzintukLabels';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 
@@ -22,6 +25,11 @@ export default function GoogleCalendarMonthly() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [error, setError] = useState('');
   const [showAddEvent, setShowAddEvent] = useState(false);
+  const [reminders, setReminders] = useState([]);
+  const [tzSettings, setTzSettings] = useState(null);
+  const [syncState, setSyncState] = useState(null);
+  const [reminderEvent, setReminderEvent] = useState(null);
+  const [reminderOpen, setReminderOpen] = useState(false);
 
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
@@ -44,16 +52,49 @@ export default function GoogleCalendarMonthly() {
     }
   }, []);
 
+  // טעינת הגדרות הצינתוק, סנכרון תזכורות מול Google ורענון התור המקומי
+  const refreshExtras = useCallback(async () => {
+    try {
+      const me = await base44.auth.me();
+      try {
+        const settingsRes = await base44.functions.invoke('saveTzintukSettings', {});
+        const sd = settingsRes?.data ?? settingsRes;
+        setTzSettings({ settings: sd?.settings || null, assignment: sd?.assignment || null });
+      } catch {
+        setTzSettings({ settings: null, assignment: null });
+      }
+      try {
+        const rem = await base44.entities.TzintukReminder.filter({ user_id: me.id, status: 'pending' }, { limit: 50 });
+        setReminders((rem?.items ?? rem) || []);
+      } catch {
+        setReminders([]);
+      }
+      try {
+        const syncRes = await base44.functions.invoke('syncTzintukReminders', {});
+        const sdata = syncRes?.data ?? syncRes;
+        setSyncState(sdata?.complete === false ? 'incomplete' : 'ok');
+        const rem2 = await base44.entities.TzintukReminder.filter({ user_id: me.id, status: 'pending' }, { limit: 50 });
+        setReminders((rem2?.items ?? rem2) || []);
+      } catch {
+        setSyncState('incomplete');
+      }
+    } catch {
+      setSyncState('incomplete');
+    }
+  }, []);
+
   useEffect(() => {
     base44.auth.isAuthenticated().then(async (authed) => {
       if (authed) {
         const me = await base44.auth.me();
         setUser(me);
         await fetchEvents(monthDate);
+        await refreshExtras();
       }
       setLoading(false);
     });
-  }, [fetchEvents]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchEvents, refreshExtras]);
 
   const changeMonth = async (delta) => {
     const next = startOfMonth(addMonths(monthDate, delta));
@@ -90,7 +131,20 @@ export default function GoogleCalendarMonthly() {
       setConnected(false);
       setEvents([]);
       setCalendarName(null);
+      setReminders([]);
     } catch { /* התעלם */ } finally { setBusy(false); }
+  };
+
+  const handleFullRefresh = async () => {
+    setRefreshing(true);
+    await fetchEvents(monthDate);
+    await refreshExtras();
+    setRefreshing(false);
+  };
+
+  const openReminder = (ev) => {
+    setReminderEvent(ev);
+    setReminderOpen(true);
   };
 
   const selectedDayEvents = useMemo(() => {
@@ -98,6 +152,12 @@ export default function GoogleCalendarMonthly() {
       .filter((ev) => ev.start && isSameDay(new Date(ev.start), selectedDate))
       .sort((a, b) => new Date(a.start) - new Date(b.start));
   }, [events, selectedDate]);
+
+  const reminderByEvent = useMemo(() => {
+    const map = {};
+    reminders.forEach((r) => { if (r.event_id) map[r.event_id] = r; });
+    return map;
+  }, [reminders]);
 
   if (loading) {
     return (
@@ -138,17 +198,29 @@ export default function GoogleCalendarMonthly() {
             </div>
           </div>
           {connected && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button className="bg-teal-600 hover:bg-teal-700 rounded-xl" onClick={() => setShowAddEvent(true)}>
                 <CalendarPlus className="w-4 h-4 ml-2" /> הוסף אירוע
               </Button>
+              <Link to="/TzintukSettings">
+                <Button variant="outline" className="rounded-xl">
+                  <Bell className="w-4 h-4 ml-2" /> הגדרות צינתוק
+                </Button>
+              </Link>
               <Button variant="outline" className="rounded-xl" onClick={goToToday} disabled={refreshing}>היום</Button>
-              <Button variant="outline" className="rounded-xl" onClick={() => { setRefreshing(true); fetchEvents(monthDate).finally(() => setRefreshing(false)); }} disabled={refreshing}>
+              <Button variant="outline" className="rounded-xl" onClick={handleFullRefresh} disabled={refreshing}>
                 <RefreshCw className={`w-4 h-4 ml-2 ${refreshing ? 'animate-spin' : ''}`} /> רענן
               </Button>
               <Button variant="outline" className="rounded-xl text-red-600 hover:bg-red-50 border-red-200" onClick={handleDisconnect} disabled={busy}>
                 <LogOut className="w-4 h-4 ml-2" /> התנתק
               </Button>
+              {user.role === 'admin' && (
+                <Link to="/TzintukAdmin">
+                  <Button variant="outline" className="rounded-xl">
+                    <Settings className="w-4 h-4 ml-2" /> ניהול פיילוט
+                  </Button>
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -167,66 +239,131 @@ export default function GoogleCalendarMonthly() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-6 items-start">
-            <div className="lg:col-span-2">
-              <MonthCalendarGrid
-                monthDate={monthDate}
-                events={events}
-                selectedDate={selectedDate}
-                onPrev={() => changeMonth(-1)}
-                onNext={() => changeMonth(1)}
-                onSelectDay={(d) => setSelectedDate(d)}
-              />
-            </div>
-
-            <Card className="border-0 shadow-sm rounded-2xl lg:sticky lg:top-6">
-              <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/60 rounded-t-2xl">
-                <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-teal-600" />
-                  {format(selectedDate, "EEEE d בMMMM", { locale: he })}
-                </h3>
+          <>
+            {tzSettings && !tzSettings.assignment && (
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
+                שירות הצינתוקים פעיל כרגע בפיילוט בלבד ודורש שיוך רשימה על ידי מנהל.
               </div>
-              <CardContent className="p-4">
-                {selectedDayEvents.length === 0 ? (
-                  <p className="text-center text-slate-400 py-10 text-sm">אין אירועים ביום זה</p>
-                ) : (
-                  <div className="divide-y divide-slate-100">
-                    {selectedDayEvents.map((ev) => (
-                      <div key={ev.id} className="py-3">
-                        <div className="font-semibold text-slate-900 text-sm">{ev.title}</div>
-                        <div className="text-xs text-slate-500 mt-0.5">
-                          {ev.allDay ? 'כל היום' : format(new Date(ev.start), 'HH:mm') + (ev.end ? ' – ' + format(new Date(ev.end), 'HH:mm') : '')}
-                        </div>
-                        {ev.location && (
-                          <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
-                            <MapPin className="w-3 h-3" /><span className="truncate">{ev.location}</span>
+            )}
+            {syncState === 'incomplete' && (
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <Info className="w-4 h-4 mt-0.5 shrink-0" />
+                הסנכרון מול Google לא הושלם במלואו — מצב התזכורות עשוי שלא לשקף שינויים אחרונים.
+              </div>
+            )}
+            <div className="grid lg:grid-cols-3 gap-6 items-start">
+              <div className="lg:col-span-2">
+                <MonthCalendarGrid
+                  monthDate={monthDate}
+                  events={events}
+                  selectedDate={selectedDate}
+                  onPrev={() => changeMonth(-1)}
+                  onNext={() => changeMonth(1)}
+                  onSelectDay={(d) => setSelectedDate(d)}
+                />
+              </div>
+
+              <Card className="border-0 shadow-sm rounded-2xl lg:sticky lg:top-6">
+                <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/60 rounded-t-2xl">
+                  <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-teal-600" />
+                    {format(selectedDate, "EEEE d בMMMM", { locale: he })}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{TZINTUK_NOTICE}</p>
+                </div>
+                <CardContent className="p-4">
+                  {selectedDayEvents.length === 0 ? (
+                    <p className="text-center text-slate-400 py-10 text-sm">אין אירועים ביום זה</p>
+                  ) : (
+                    <div className="divide-y divide-slate-100">
+                      {selectedDayEvents.map((ev) => {
+                        const reminder = reminderByEvent[ev.id];
+                        return (
+                          <div key={ev.id} className="py-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1 min-w-0">
+                                <div className="font-semibold text-slate-900 text-sm">{ev.title}</div>
+                                <div className="text-xs text-slate-500 mt-0.5">
+                                  {ev.allDay ? 'כל היום' : format(new Date(ev.start), 'HH:mm') + (ev.end ? ' – ' + format(new Date(ev.end), 'HH:mm') : '')}
+                                </div>
+                                {ev.location && (
+                                  <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                                    <MapPin className="w-3 h-3" /><span className="truncate">{ev.location}</span>
+                                  </div>
+                                )}
+                                {reminder && (
+                                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-2 py-0.5 text-teal-700">
+                                      <BellRing className="w-3 h-3" />
+                                      {REMINDER_STATUS_LABELS[reminder.status] || reminder.status}
+                                    </span>
+                                    {reminder.status === 'pending' && (
+                                      <span className="text-slate-500">
+                                        שליחה: {format(new Date(reminder.send_at), 'd/MM HH:mm')}
+                                      </span>
+                                    )}
+                                    {reminder.last_sync_state && reminder.last_sync_state !== 'ok' && (
+                                      <span className="text-amber-700">{SYNC_STATE_LABELS[reminder.last_sync_state]}</span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex flex-col gap-1.5 shrink-0 items-end">
+                                {ev.htmlLink && (
+                                  <a href={ev.htmlLink} target="_blank" rel="noopener noreferrer" className="text-xs text-teal-600 hover:text-teal-700 inline-flex items-center gap-1">
+                                    פתח ב-Google <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                                {!ev.allDay && (
+                                  <Button
+                                    variant={reminder ? 'outline' : 'default'}
+                                    size="sm"
+                                    className={reminder ? 'rounded-lg text-teal-700 border-teal-200 h-7 px-2' : 'bg-teal-600 hover:bg-teal-700 text-white rounded-lg h-7 px-2'}
+                                    onClick={() => openReminder(ev)}
+                                  >
+                                    <Bell className="w-3.5 h-3.5 ml-1" />
+                                    {reminder ? 'תזכורת' : 'צינתוק'}
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        )}
-                        {ev.htmlLink && (
-                          <a href={ev.htmlLink} target="_blank" rel="noopener noreferrer" className="text-xs text-teal-600 hover:text-teal-700 mt-1 inline-flex items-center gap-1">
-                            פתח ב-Google <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </>
         )}
 
         {connected && (
-          <AddEventDialog
-            open={showAddEvent}
-            onClose={() => setShowAddEvent(false)}
-            selectedDate={selectedDate}
-            onCreated={() => {
-              setShowAddEvent(false);
-              setRefreshing(true);
-              fetchEvents(monthDate).finally(() => setRefreshing(false));
-            }}
-          />
+          <>
+            <AddEventDialog
+              open={showAddEvent}
+              onClose={() => setShowAddEvent(false)}
+              selectedDate={selectedDate}
+              onCreated={() => {
+                setShowAddEvent(false);
+                setRefreshing(true);
+                fetchEvents(monthDate).then(() => refreshExtras()).finally(() => setRefreshing(false));
+              }}
+            />
+            <ReminderDialog
+              open={reminderOpen}
+              onClose={() => setReminderOpen(false)}
+              event={reminderEvent}
+              reminder={reminderEvent ? reminderByEvent[reminderEvent.id] || null : null}
+              defaultMinutes={tzSettings?.settings?.default_minutes_before || 30}
+              onSaved={() => {
+                setReminderOpen(false);
+                setRefreshing(true);
+                refreshExtras().finally(() => setRefreshing(false));
+              }}
+            />
+          </>
         )}
       </div>
     </div>

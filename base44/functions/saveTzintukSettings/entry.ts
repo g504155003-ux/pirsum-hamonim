@@ -1,0 +1,82 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
+import { REMINDER_MINUTES } from '../../shared/tzintuk.ts';
+
+function isValidIsraeliPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  return /^(05\d{8}|9725\d{8})$/.test(digits);
+}
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const service = base44.asServiceRole;
+
+    const body = await req.json().catch(() => ({}));
+    const existingRes = await service.entities.TzintukSettings.filter({ user_id: user.id }, { limit: 1 });
+    const existing = (existingRes.items || [])[0] || null;
+
+    // בלי שדות לשמירה — החזרת המצב הנוכחי (הגדרות + שיוך רשימה לתצוגה בלבד)
+    const hasPayload = ['phone', 'default_minutes_before', 'service_enabled', 'quiet_start', 'quiet_end']
+      .some((k) => body[k] !== undefined);
+    if (!hasPayload) {
+      const assignRes = await service.entities.TzintukListAssignment.filter({ user_id: user.id }, { limit: 1 });
+      const assignment = (assignRes.items || [])[0] || null;
+      return Response.json({
+        success: true,
+        settings: existing || {
+          user_id: user.id, phone: null, phone_verified: false,
+          default_minutes_before: 30, service_enabled: true, quiet_start: null, quiet_end: null,
+        },
+        assignment: assignment ? { yemot_list: assignment.yemot_list, list_label: assignment.list_label || null } : null,
+      });
+    }
+
+    const patch = {};
+    if (body.phone !== undefined) {
+      const phone = String(body.phone || '').trim();
+      if (phone && !isValidIsraeliPhone(phone)) {
+        return Response.json({ error: 'מספר הטלפון אינו תקין (נדרש פורמט ישראלי, למשל 0501234567)' }, { status: 400 });
+      }
+      patch.phone = phone || null;
+      patch.phone_verified = !!phone;
+    }
+    if (body.default_minutes_before !== undefined) {
+      const m = Number(body.default_minutes_before);
+      if (!REMINDER_MINUTES.includes(m)) {
+        return Response.json({ error: 'זמן ההתראה אינו בין הערכים המותרים' }, { status: 400 });
+      }
+      patch.default_minutes_before = m;
+    }
+    if (body.service_enabled !== undefined) patch.service_enabled = !!body.service_enabled;
+    if (body.quiet_start !== undefined || body.quiet_end !== undefined) {
+      const qs = body.quiet_start !== undefined ? body.quiet_start : (existing ? existing.quiet_start : null);
+      const qe = body.quiet_end !== undefined ? body.quiet_end : (existing ? existing.quiet_end : null);
+      const hhmm = (v) => v === null || v === '' ? null : String(v);
+      if ((qs && !/^([01]\d|2[0-3]):[0-5]\d$/.test(qs)) || (qe && !/^([01]\d|2[0-3]):[0-5]\d$/.test(qe))) {
+        return Response.json({ error: 'שעות השקט חייבות להיות בפורמט HH:MM' }, { status: 400 });
+      }
+      if ((qs && !qe) || (!qs && qe)) {
+        return Response.json({ error: 'יש להזין גם תחילה וגם סיום של שעות השקט' }, { status: 400 });
+      }
+      patch.quiet_start = hhmm(qs);
+      patch.quiet_end = hhmm(qe);
+    }
+
+    let settings;
+    if (existing) {
+      settings = await service.entities.TzintukSettings.update(existing.id, patch);
+    } else {
+      settings = await service.entities.TzintukSettings.create({
+        user_id: user.id,
+        phone: null, phone_verified: false, default_minutes_before: 30,
+        service_enabled: true, quiet_start: null, quiet_end: null,
+        ...patch,
+      });
+    }
+    return Response.json({ success: true, settings });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}
