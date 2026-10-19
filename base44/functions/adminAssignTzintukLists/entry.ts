@@ -1,5 +1,53 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { PILOT_LISTS } from '../../shared/tzintuk.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
+import { secrets } from 'base44:runtime';
+import { PILOT_LISTS, TEST_PHONES, normalizePhoneIL } from '../../shared/tzintuk.ts';
+
+// שינוי טלפון או רשימה מבטל את האימות ומשבית את השירות עד לאימות מחדש על ידי מנהל
+async function resetVerification(service, userId) {
+  const stRes = await service.entities.TzintukSettings.filter({ user_id: userId }, { limit: 1 });
+  const s = (stRes.items || [])[0];
+  if (s) {
+    await service.entities.TzintukSettings.update(s.id, {
+      service_enabled: false, list_membership_verified: false, verified_at: null,
+    });
+  }
+  return !!s;
+}
+
+// קריאה-בלבד מול ימות המשיח: תוכן רשימת צינתוקים. אסור לשנות מנויים או רשימות בקו.
+async function readYemotListNumbers(listNum) {
+  const apiKey = secrets.get('YEMOT_API_KEY');
+  if (!apiKey) return { ok: false, detail: 'YEMOT_API_KEY חסר', numbers: null };
+  try {
+    const res = await fetch('https://www.call2all.co.il/ym/api/TzintukimListManagement', {
+      method: 'POST',
+      headers: { Authorization: apiKey, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ action: 'getlistEnteres', TzintukimList: String(listNum) }).toString(),
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await res.text();
+    const redacted = text.split(apiKey).join('[redacted]');
+    if (!res.ok) return { ok: false, detail: `HTTP ${res.status}: ${redacted.slice(0, 200)}`, numbers: null };
+    let data = {};
+    try { data = JSON.parse(text); } catch { /* תשובה לא מוכרת */ }
+    if (String(data.responseStatus) !== 'OK') {
+      return { ok: false, detail: `תשובת ספק: ${String(data.message || data.responseStatus || 'unknown').slice(0, 200)}`, numbers: null };
+    }
+    const numbers = [];
+    const walk = (v) => {
+      if (Array.isArray(v)) {
+        if (v.length && v.every((x) => typeof x === 'string' && /^\d{9,13}$/.test(x))) numbers.push(...v);
+        else v.forEach(walk);
+      } else if (v && typeof v === 'object') {
+        Object.values(v).forEach(walk);
+      }
+    };
+    walk(data);
+    return { ok: true, detail: `נמצאו ${numbers.length} מנויים`, numbers };
+  } catch (e) {
+    return { ok: false, detail: `שגיאת רשת: ${e.message}`, numbers: null };
+  }
+}
 
 export default async function(req) {
   try {
@@ -36,6 +84,7 @@ export default async function(req) {
       // מניעת כפילות: רשימה אחת לכל משתמש בפיילוט
       const existingRes = await service.entities.TzintukListAssignment.filter({ user_id: targetUserId }, { limit: 1 });
       const existing = (existingRes.items || [])[0] || null;
+      const listChanged = !existing || existing.yemot_list !== yemotList;
       const doc = { user_id: targetUserId, user_email: target.email, yemot_list: yemotList, list_label: body.list_label || null };
       let assignment;
       if (existing) {
@@ -43,14 +92,79 @@ export default async function(req) {
       } else {
         assignment = await service.entities.TzintukListAssignment.create(doc);
       }
-      return Response.json({ success: true, assignment });
+      // שינוי רשימה מבטל את האימות ומשבית את השירות עד אימות מחדש
+      const verificationReset = listChanged && existing ? await resetVerification(service, targetUserId) : false;
+      return Response.json({ success: true, assignment, list_changed: listChanged, verification_reset: verificationReset });
     }
 
     if (action === 'unassign') {
       const targetUserId = body.user_id;
       if (!targetUserId) return Response.json({ error: 'חסר מזהה משתמש' }, { status: 400 });
       const res = await service.entities.TzintukListAssignment.deleteMany({ user_id: targetUserId });
-      return Response.json({ success: true, deleted: res && res.deleted_count !== undefined ? res.deleted_count : null });
+      const verificationReset = await resetVerification(service, targetUserId);
+      return Response.json({ success: true, deleted: res && res.deleted_count !== undefined ? res.deleted_count : null, verification_reset: verificationReset });
+    }
+
+    if (action === 'verify') {
+      // אימות מפורש של מנהל: בעלות על הטלפון, ובנפרד בדיקת קריאה מול ימות המשיח
+      const targetUserId = body.user_id;
+      if (!targetUserId) return Response.json({ error: 'חסר מזהה משתמש' }, { status: 400 });
+      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: targetUserId }, { limit: 1 });
+      const assignment = (asRes.items || [])[0] || null;
+      if (!assignment) return Response.json({ error: 'אין שיוך רשימה למשתמש זה' }, { status: 400 });
+      const stRes = await service.entities.TzintukSettings.filter({ user_id: targetUserId }, { limit: 1 });
+      const settings = (stRes.items || [])[0] || null;
+      if (!settings) return Response.json({ error: 'אין הגדרות שירות למשתמש זה' }, { status: 400 });
+
+      const patch = {};
+      const listCheck = { performed: false, ok: null, detail: null, members_count: null, match_found: null };
+      const phone = settings.phone || null;
+
+      if (body.verify_phone !== undefined) {
+        if (body.verify_phone === true) {
+          if (!phone) return Response.json({ error: 'אין טלפון לאימות בעלות' }, { status: 400 });
+          if (TEST_PHONES.includes(normalizePhoneIL(phone))) {
+            return Response.json({ error: 'טלפון בדיקה (0501234567) אינו ניתן לאימות ואינו מיועד לשליחת אמת' }, { status: 400 });
+          }
+          patch.phone_verified = true;
+        } else {
+          patch.phone_verified = false;
+          patch.list_membership_verified = false;
+          patch.service_enabled = false;
+        }
+      }
+
+      if (body.verify_list === true) {
+        if (!phone) return Response.json({ error: 'אין טלפון להשוואה מול הרשימה' }, { status: 400 });
+        const phoneVerifiedNow = patch.phone_verified === true || settings.phone_verified === true;
+        if (!phoneVerifiedNow) {
+          return Response.json({ error: 'יש לאמת קודם את בעלות על הטלפון' }, { status: 400 });
+        }
+        const check = await readYemotListNumbers(assignment.yemot_list);
+        listCheck.performed = true;
+        listCheck.ok = check.ok;
+        listCheck.detail = check.detail;
+        listCheck.members_count = check.numbers ? check.numbers.length : null;
+        const target = normalizePhoneIL(phone);
+        listCheck.match_found = !!(check.numbers && check.numbers.some((n) => normalizePhoneIL(n) === target));
+        // הרשימה חייבת להכיל בדיוק מנוי פעיל אחד, התואם לטלפון המאומת. חברות ברשימה לבדה אינה הוכחת בעלות.
+        if (!check.ok || !check.numbers || check.numbers.length !== 1 || !listCheck.match_found) {
+          return Response.json({
+            success: false,
+            error: `בדיקת הרשימה נכשלה: ${check.ok && check.numbers ? `הרשימה מכילה ${check.numbers.length} מנויים והתאמה לטלפון: ${listCheck.match_found ? 'כן' : 'לא'}` : check.detail}`,
+            list_check: listCheck,
+          }, { status: 400 });
+        }
+        patch.list_membership_verified = true;
+      }
+
+      if (!Object.keys(patch).length) {
+        return Response.json({ error: 'אין פעולת אימות מבוקשת (verify_phone / verify_list)' }, { status: 400 });
+      }
+      patch.verified_at = new Date().toISOString();
+      patch.service_enabled = true;
+      const updated = await service.entities.TzintukSettings.update(settings.id, patch);
+      return Response.json({ success: true, settings: updated, list_check: listCheck });
     }
 
     return Response.json({ error: 'פעולה לא מוכרת' }, { status: 400 });

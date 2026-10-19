@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { secrets } from 'base44:runtime';
 import {
   CALLER_ID, SETTING_KEYS, DISPATCH_BATCH, DAILY_TZINTUK_CAP,
-  isInQuietHours, isWithinWindow,
+  isInQuietHours, isWithinWindow, TEST_PHONES, WINDOWS_MAX_AGE_MS, normalizePhoneIL,
 } from '../../shared/tzintuk.ts';
 
 async function getSetting(service, key) {
@@ -14,6 +14,17 @@ async function setSettingEnabled(service, key, value) {
   const existing = await getSetting(service, key);
   if (existing) return service.entities.SystemSetting.update(existing.id, { is_enabled: value });
   return service.entities.SystemSetting.create({ key, is_enabled: value });
+}
+
+// בדיקת תוקף נתוני החסימה (שבת/חג) — נדרשת לשליחת אמת בלבד
+async function checkWindowsFreshness(service) {
+  const syncAt = await getSetting(service, SETTING_KEYS.WINDOWS_SYNCED_AT);
+  if (!syncAt || !syncAt.value) return { ok: false, reason: 'אין סנכרון חלונות שבת/חגים' };
+  const t = new Date(syncAt.value).getTime();
+  if (!isFinite(t) || Date.now() - t > WINDOWS_MAX_AGE_MS) return { ok: false, reason: 'נתוני חסימת שבת/חגים פגי תוקף' };
+  const comp = await getSetting(service, SETTING_KEYS.WINDOWS_COMPLETE);
+  if (!comp || comp.is_enabled !== true) return { ok: false, reason: 'סנכרון חסימת שבת/חגים חלקי — אין להחליף נתונים תקפים בחלקיים' };
+  return { ok: true, reason: null };
 }
 
 export default async function(req) {
@@ -47,19 +58,32 @@ export default async function(req) {
     const horizonISO = new Date(now.getTime() + 8 * 86400000).toISOString();
     const winRes = await service.entities.TzintukBlockedWindow.filter({ starts_at: { $lte: horizonISO } }, { limit: 100 });
     const windows = winRes.items || [];
+    const isBlockedNow = (iso) => windows.some((w) => isWithinWindow(iso, w.starts_at, w.ends_at));
+
+    // תוקף חלונות נדרש לשליחת אמת בלבד
+    const windowsState = simulation ? { ok: true, reason: null } : await checkWindowsFreshness(service);
+    let windowsAlerted = false;
 
     const dayStartISO = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
     const summary = [];
 
     for (const r of reminders) {
-      // דרישה אטומית: רק הרצה אחת יכולה להעביר pending → claimed
+      // בדיקת מתגי עצירה בכל איטרציה — חיוב שאינו אפס עוצר מיד גם את יתר התזורות בהרצה
+      const gStop = await getSetting(service, SETTING_KEYS.GLOBAL_STOP);
+      if (gStop && gStop.is_enabled) break;
+      const bStop = await getSetting(service, SETTING_KEYS.BILLING_STOP);
+      if (bStop && bStop.is_enabled) break;
+
+      // דרישה אטומית: טוקן ריצה ייחודי נשמר בעדכון מותנה מ-pending ל-claimed.
+      // רק הריצה שהטוקן שלה שמור ברשומה רשאית להמשיך — לא מספיקים status=claimed או חותמת זמן בלבד.
+      const claimToken = crypto.randomUUID();
       await service.entities.TzintukReminder.updateMany(
         { id: r.id, status: 'pending' },
-        { $set: { status: 'claimed', claimed_at: nowISO } }
+        { $set: { status: 'claimed', claim_token: claimToken, claimed_at: nowISO } }
       );
-      const check = await service.entities.TzintukReminder.get(r.id);
-      if (!check || check.status !== 'claimed') {
-        summary.push({ id: r.id, outcome: 'claim_failed' });
+      const cur = await service.entities.TzintukReminder.get(r.id);
+      if (!cur || cur.status !== 'claimed' || cur.claim_token !== claimToken) {
+        summary.push({ id: r.id, outcome: 'claim_lost' });
         continue;
       }
 
@@ -75,20 +99,20 @@ export default async function(req) {
       };
 
       // לא לשלוח תזכורת שמועד הפגישה שלה עבר
-      if (new Date(r.event_start).getTime() <= Date.now()) {
+      if (new Date(cur.event_start).getTime() <= Date.now()) {
         await finish('skipped_past', 'skipped_past', {}, { simulated: true });
         summary.push({ id: r.id, outcome: 'skipped_past' });
         continue;
       }
 
-      // שבת/חג/חלון ידני — מדולג ולא יישלח אוטומטית לאחר הסיום
-      if (windows.some((w) => isWithinWindow(r.send_at, w.starts_at, w.ends_at))) {
+      // שבת/חג/חלון ידני — נבדק גם במועד התזכורת וגם בזמן העיבוד בפועל
+      if (isBlockedNow(cur.send_at) || isBlockedNow(nowISO)) {
         await finish('skipped_blocked', 'skipped_blocked', {}, { simulated: true });
         summary.push({ id: r.id, outcome: 'skipped_blocked' });
         continue;
       }
 
-      const stRes = await service.entities.TzintukSettings.filter({ user_id: r.user_id }, { limit: 1 });
+      const stRes = await service.entities.TzintukSettings.filter({ user_id: cur.user_id }, { limit: 1 });
       const settings = (stRes.items || [])[0] || null;
       if (!settings || settings.service_enabled === false) {
         await finish('skipped_disabled', 'service_disabled', {}, { simulated: true });
@@ -97,13 +121,13 @@ export default async function(req) {
       }
 
       // שעות שקט אישיות לפי Asia/Jerusalem
-      if (isInQuietHours(r.send_at, settings.quiet_start, settings.quiet_end)) {
+      if (isInQuietHours(cur.send_at, settings.quiet_start, settings.quiet_end)) {
         await finish('skipped_blocked', 'skipped_quiet', {}, { simulated: true });
         summary.push({ id: r.id, outcome: 'skipped_quiet' });
         continue;
       }
 
-      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: r.user_id }, { limit: 1 });
+      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: cur.user_id }, { limit: 1 });
       const assignment = (asRes.items || [])[0] || null;
       if (!assignment || !assignment.yemot_list) {
         await finish('skipped_disabled', 'no_assignment', {}, { simulated: true });
@@ -111,9 +135,9 @@ export default async function(req) {
         continue;
       }
 
-      // הגבלת כמות: עד 3 צינתוקים למשתמש ביום (UTC)
+      // הגבלת כמות: עד 3 צינתוקי אמת למשתמש ביום (UTC) — הדמיות אינן צורכות כמות
       const sentToday = await service.entities.TzintukLog.count({
-        user_id: r.user_id, attempt_at: { $gte: dayStartISO }, outcome: { $in: ['sent', 'simulated'] },
+        user_id: cur.user_id, attempt_at: { $gte: dayStartISO }, outcome: 'sent',
       });
       if (sentToday >= DAILY_TZINTUK_CAP) {
         await finish('skipped_blocked', 'daily_cap', {}, { simulated: true });
@@ -127,7 +151,71 @@ export default async function(req) {
         continue;
       }
 
-      // שליחה אמיתית מול ימות המשיח
+      // ===== שליחת אמת — וידואים מחדש לפני כל פנייה לספק =====
+
+      // תוקף חלונות חסימה
+      if (!windowsState.ok) {
+        await finish('skipped_blocked', 'windows_stale', {}, { simulated: false, error_message: windowsState.reason });
+        if (!windowsAlerted) {
+          windowsAlerted = true;
+          await service.entities.TzintukLog.create({
+            reminder_id: r.id, user_id: cur.user_id, attempt_at: nowISO, outcome: 'windows_alert',
+            error_message: `שליחת אמת נחסמה: ${windowsState.reason}`, simulated: false,
+          });
+        }
+        summary.push({ id: r.id, outcome: 'windows_stale' });
+        continue;
+      }
+
+      // אימות טלפון, אימות רשימה וטלפון בדיקה
+      const phone = settings.phone || null;
+      if (!phone || settings.phone_verified !== true) {
+        await finish('skipped_disabled', 'phone_not_verified', {}, { simulated: false, error_message: 'בעלות על הטלפון לא אומתה על ידי מנהל' });
+        summary.push({ id: r.id, outcome: 'phone_not_verified' });
+        continue;
+      }
+      if (TEST_PHONES.includes(normalizePhoneIL(phone))) {
+        await finish('skipped_disabled', 'test_phone_blocked', {}, { simulated: false, error_message: 'טלפון בדיקה אינו מיועד לשליחת אמת' });
+        summary.push({ id: r.id, outcome: 'test_phone_blocked' });
+        continue;
+      }
+      if (settings.list_membership_verified !== true) {
+        await finish('skipped_disabled', 'list_not_verified', {}, { simulated: false, error_message: 'בדיקת הקריאה מול ימות המשיח לרשימה לא אושרה' });
+        summary.push({ id: r.id, outcome: 'list_not_verified' });
+        continue;
+      }
+
+      // ביטול / ריצה אחרת / שינוי גרסה בזמן הריצה
+      const fresh = await service.entities.TzintukReminder.get(r.id);
+      if (!fresh || fresh.status !== 'claimed' || fresh.claim_token !== claimToken) {
+        // הרשומה כבר הוסדרה (בוטלה ע"י משתמש או נתפסה אחרת) — אין לגעת בה ואין פנייה לספק
+        await service.entities.TzintukLog.create({
+          reminder_id: r.id, user_id: cur.user_id, attempt_at: nowISO, outcome: 'cancelled_during_run',
+          simulated: false, error_message: 'מצב התזכורת השתנה במהלך הריצה — נמנעה פנייה לספק',
+        });
+        summary.push({ id: r.id, outcome: 'cancelled_during_run' });
+        continue;
+      }
+      if (cur.version && fresh.version && fresh.version !== cur.version) {
+        // האירוע השתנה ב-Google וטרם נקרא ספק — חוזר לתור לסנכרון מחדש
+        await finish('pending', 'version_changed', {}, { simulated: false, error_message: 'גרסת האירוע השתנתה בזמן הריצה — חוזר לסנכרון' });
+        summary.push({ id: r.id, outcome: 'version_changed' });
+        continue;
+      }
+
+      // שיוך מאומת מחדש
+      const as2Res = await service.entities.TzintukListAssignment.filter({ user_id: cur.user_id }, { limit: 1 });
+      const assignment2 = (as2Res.items || [])[0] || null;
+      const st2Res = await service.entities.TzintukSettings.filter({ user_id: cur.user_id }, { limit: 1 });
+      const settings2 = (st2Res.items || [])[0] || null;
+      if (!assignment2 || assignment2.yemot_list !== assignment.yemot_list ||
+          !settings2 || settings2.service_enabled === false ||
+          settings2.phone_verified !== true || settings2.list_membership_verified !== true) {
+        await finish('skipped_disabled', 'pre_send_check_failed', {}, { simulated: false, error_message: 'בדיקה מחדש לפני הספק כשלה — השיוך או האימות השתנו' });
+        summary.push({ id: r.id, outcome: 'pre_send_check_failed' });
+        continue;
+      }
+
       const apiKey = secrets.get('YEMOT_API_KEY');
       if (!apiKey) {
         await finish('failed', 'missing_api_key', { provider_error: 'YEMOT_API_KEY חסר' }, { simulated: false, error_message: 'YEMOT_API_KEY חסר' });
@@ -138,7 +226,7 @@ export default async function(req) {
       try {
         const form = new URLSearchParams({
           callerId: CALLER_ID,
-          phones: `tzl:${assignment.yemot_list}`,
+          phones: `tzl:${assignment2.yemot_list}`,
           TzintukTimeOut: '9',
         });
         const yRes = await fetch('https://www.call2all.co.il/ym/api/RunTzintuk', {
@@ -165,12 +253,14 @@ export default async function(req) {
             provider_billing: hasBilling ? billing : null,
           }, { simulated: false, calls_count: hasCalls ? callsCount : null, billing: hasBilling ? billing : null });
           if (hasBilling && billing !== 0) {
-            // חיוב שונה מאפס: עצירת שליחות נוספות והתראה ביומן למנהל
+            // חיוב שונה מאפס: עצירה מיידית של יתר התזורות בהרצה והתראה ביומן למנהל
             await setSettingEnabled(service, SETTING_KEYS.BILLING_STOP, true);
             await service.entities.TzintukLog.create({
-              reminder_id: r.id, user_id: r.user_id, attempt_at: nowISO, outcome: 'billing_alert',
-              billing, error_message: `חיוב שונה מאפס (${billing}) — שליחות נוספות נעצרו`, simulated: false,
+              reminder_id: r.id, user_id: cur.user_id, attempt_at: nowISO, outcome: 'billing_alert',
+              billing, error_message: `חיוב שונה מאפס (${billing}) — יתר התזורות בהרצה נעצרו`, simulated: false,
             });
+            summary.push({ id: r.id, outcome: 'sent', billing: hasBilling ? billing : null, run_stopped: true });
+            break;
           }
           summary.push({ id: r.id, outcome: 'sent', billing: hasBilling ? billing : null });
         } else {
@@ -188,7 +278,7 @@ export default async function(req) {
       }
     }
 
-    return Response.json({ ok: true, processed: summary.length, summary });
+    return Response.json({ ok: true, processed: summary.length, simulation, summary });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

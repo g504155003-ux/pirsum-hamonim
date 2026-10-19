@@ -39,8 +39,15 @@ export default async function(req) {
       if (phone && !isValidIsraeliPhone(phone)) {
         return Response.json({ error: 'מספר הטלפון אינו תקין (נדרש פורמט ישראלי, למשל 0501234567)' }, { status: 400 });
       }
-      patch.phone = phone || null;
-      patch.phone_verified = !!phone;
+      const newPhone = phone || null;
+      patch.phone = newPhone;
+      // פורמט תקין אינו מהווה אימות. שינוי טלפון מבטל את האימותים ומשבית את השירות עד לאימות מחדש על ידי מנהל.
+      const changed = !existing || (existing.phone || null) !== newPhone;
+      if (changed) {
+        patch.phone_verified = false;
+        patch.list_membership_verified = false;
+        patch.service_enabled = false;
+      }
     }
     if (body.default_minutes_before !== undefined) {
       const m = Number(body.default_minutes_before);
