@@ -92,6 +92,8 @@ export default async function(req) {
         await service.entities.TzintukLog.create({
           reminder_id: r.id, user_id: r.user_id, attempt_at: nowISO, outcome,
           simulated: !!(logExtra && logExtra.simulated),
+          // במצב הדמיה כל יומן הרצה הוא נתוני בדיקה — אינו נספר בסטטיסטיקה
+          is_test_data: simulation,
           calls_count: (logExtra && logExtra.calls_count) ?? null,
           billing: (logExtra && logExtra.billing) ?? null,
           error_message: (logExtra && logExtra.error_message) ?? null,
@@ -137,7 +139,7 @@ export default async function(req) {
 
       // הגבלת כמות: עד 3 צינתוקי אמת למשתמש ביום (UTC) — הדמיות אינן צורכות כמות
       const sentToday = await service.entities.TzintukLog.count({
-        user_id: cur.user_id, attempt_at: { $gte: dayStartISO }, outcome: 'sent',
+        user_id: cur.user_id, attempt_at: { $gte: dayStartISO }, outcome: 'sent', is_test_data: { $ne: true },
       });
       if (sentToday >= DAILY_TZINTUK_CAP) {
         await finish('skipped_blocked', 'daily_cap', {}, { simulated: true });

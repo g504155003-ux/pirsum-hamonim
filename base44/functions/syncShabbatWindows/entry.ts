@@ -41,39 +41,13 @@ export default async function(req) {
     const issues = [];
     let hebcalOk = true;
 
-    // זמני שבת (הדלקה → הבדלה) — השבת הקרובה; ה-workflow השבועי מרענן מדי שבוע
-    const sabbRes = await fetch(`https://www.hebcal.com/shabbat?cfg=json&geonameid=${encodeURIComponent(geonameid)}`, { signal: AbortSignal.timeout(10000) });
-    if (sabbRes.ok) {
-      const sData = await sabbRes.json();
-      const candles = (sData.items || []).find((i) => i.category === 'candles');
-      const havdalah = (sData.items || []).find((i) => i.category === 'havdalah');
-      if (candles && havdalah && candles.date && havdalah.date) {
-        const nowMs = Date.now();
-        const startMs = new Date(candles.date).getTime();
-        const endMs = new Date(havdalah.date).getTime();
-        // להשמיט שבת שכבר עברה
-        if (isFinite(startMs) && isFinite(endMs) && endMs > nowMs) {
-          windows.push({
-            source: 'hebcal', title: 'שבת',
-            starts_at: candles.date, ends_at: havdalah.date,
-            city: (sData.location && sData.location.title) || null,
-          });
-        }
-      } else {
-        issues.push('שבת: זמני הדלקה/הבדלה חסרים');
-      }
-    } else {
-      hebcalOk = false;
-      issues.push('שבת: פנייה ל-hebcal נכשלה');
-    }
-
-    // חגים — רק ימים האסורים במלאכה (יום טוב בארץ) ולא חנוכה, פורים, ראש חודש או חול המועד.
-    // כניסה: זמן הדלקת נרות לפי המיקום; יציאה: צאת כוכבים (42 דקות) לפי המיקום — ללא היסט קבוע.
+    // פנייה אחת ל-hebcal: ימי חג + כל זמני הדלקת נרות לשנה, לפי המיקום
     const holRes = await fetch(
       `https://www.hebcal.com/hebcal?v=1&cfg=json&year=now&maj=on&min=on&mod=on&nx=on&c=on&lg=he&m=0&s=off&i=on&geo=geonameid&geonameid=${encodeURIComponent(geonameid)}`,
       { signal: AbortSignal.timeout(10000) }
     );
     let candlesByDate = [];
+    let exitDates = []; // תאריכי יציאה (שבת/חג) לשליפת צאת כוכבים לפי מיקום
     if (holRes.ok) {
       const hData = await holRes.json();
       const items = hData.items || [];
@@ -99,11 +73,26 @@ export default async function(req) {
         }
       }
 
-      // זמני צאת כוכבים לפי מיקום עבור יום היציאה של כל טווח
+      // שבת: הדלקת נרות שישית הקרובה (מהיום ואילך) לפי המיקום; יציאה: צאת כוכבים למחרת
+      // נדרשת תמיד השבת הבאה — גם כשה-fetch של השבוע הנוכחי ב-hebcal/shabbat מחזיר שבת שכבר עברה
+      const shabbatCandle = candlesByDate.find(
+        (c) => c.date >= todayDate && new Date(`${c.date}T00:00:00Z`).getUTCDay() === 5
+      ) || null;
+      let shabbatExitDate = null;
+      if (shabbatCandle) {
+        shabbatExitDate = addDays(shabbatCandle.date, 1);
+      } else {
+        issues.push('שבת: הדלקת נרות קרובה חסרה בתשובת הלוח');
+      }
+
+      for (const st of stretches) exitDates.push(st.lastDate);
+      if (shabbatExitDate) exitDates.push(shabbatExitDate);
+
+      // זמני צאת כוכבים לפי מיקום עבור כל תאריך יציאה
       const ends = new Map();
-      const uniqLastDates = [...new Set(stretches.map((s) => s.lastDate))];
-      for (let i = 0; i < uniqLastDates.length; i += 6) {
-        const batch = uniqLastDates.slice(i, i + 6);
+      const uniqExitDates = [...new Set(exitDates)];
+      for (let i = 0; i < uniqExitDates.length; i += 6) {
+        const batch = uniqExitDates.slice(i, i + 6);
         const settled = await Promise.allSettled(batch.map(async (d) => {
           const zr = await fetch(`https://www.hebcal.com/zmanim?cfg=json&geonameid=${encodeURIComponent(geonameid)}&date=${d}`, { signal: AbortSignal.timeout(10000) });
           if (!zr.ok) throw new Error(`zmanim HTTP ${zr.status}`);
@@ -116,6 +105,21 @@ export default async function(req) {
         for (const s of settled) {
           if (s.status === 'fulfilled') ends.set(s.value.d, s.value.endIso);
           else issues.push(`יציאת חג: ${s.reason && s.reason.message}`);
+        }
+      }
+
+      // חלון השבת הקרובה
+      if (shabbatCandle && ends.has(shabbatExitDate)) {
+        const startMs = new Date(shabbatCandle.iso).getTime();
+        const endMs = new Date(ends.get(shabbatExitDate)).getTime();
+        if (!isFinite(startMs) || !isFinite(endMs) || endMs <= startMs) {
+          issues.push('שבת: טווח זמנים לא תקין');
+        } else {
+          windows.push({
+            source: 'hebcal', title: 'שבת',
+            starts_at: shabbatCandle.iso, ends_at: ends.get(shabbatExitDate),
+            city: (hData.location && hData.location.title) || null,
+          });
         }
       }
 
