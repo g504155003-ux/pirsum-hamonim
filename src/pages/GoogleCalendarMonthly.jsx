@@ -30,43 +30,26 @@ export default function GoogleCalendarMonthly() {
   const [syncState, setSyncState] = useState(null);
   const [reminderEvent, setReminderEvent] = useState(null);
   const [reminderOpen, setReminderOpen] = useState(false);
-  const [fetchFailed, setFetchFailed] = useState(false);
 
-  // בדיקת החיבור ושליפת האירועים — 3 ניסיונות בהפרש 2 שניות לפני הצגת שגיאה
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
-    setFetchFailed(false);
-    const gridStart = startOfWeek(startOfMonth(mDate), { weekStartsOn: 0 });
-    const gridEnd = endOfWeek(endOfMonth(mDate), { weekStartsOn: 0 });
-    const payload = {
-      timeMin: gridStart.toISOString(),
-      timeMax: gridEnd.toISOString(),
-    };
-    let lastError = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const res = await base44.functions.invoke('getGoogleCalendarEvents', payload);
-        const data = res?.data ?? res;
-        if (data?.connected === false) {
-          setConnected(false);
-          setEvents([]);
-          setCalendarName(null);
-          return;
-        }
-        setEvents(data?.events || []);
-        setCalendarName(data?.calendar || null);
-        setConnected(true);
-        return;
-      } catch (err) {
-        lastError = err;
-        if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
-      }
+    try {
+      const gridStart = startOfWeek(startOfMonth(mDate), { weekStartsOn: 0 });
+      const gridEnd = endOfWeek(endOfMonth(mDate), { weekStartsOn: 0 });
+      const res = await base44.functions.invoke('getGoogleCalendarEvents', {
+        timeMin: gridStart.toISOString(),
+        timeMax: gridEnd.toISOString(),
+      });
+      const data = res?.data ?? res;
+      setEvents(data?.events || []);
+      setCalendarName(data?.calendar || null);
+      setConnected(true);
+    } catch (err) {
+      setConnected(false);
+      setEvents([]);
+      setCalendarName(null);
+      setError(err?.message || 'שליפת האירועים נכשלה. ייתכן שהיומן אינו מחובר.');
     }
-    setConnected(false);
-    setEvents([]);
-    setCalendarName(null);
-    setError(lastError?.message || 'שליפת האירועים נכשלה');
-    setFetchFailed(true);
   }, []);
 
   // טעינת הגדרות הצינתוק, סנכרון תזכורות מול Google ורענון התור המקומי
@@ -242,24 +225,7 @@ export default function GoogleCalendarMonthly() {
           )}
         </div>
 
-        {!connected && fetchFailed ? (
-          <Card className="border-0 shadow-sm rounded-3xl">
-            <CardContent className="p-10 text-center">
-              <div className="bg-red-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                <RefreshCw className="w-8 h-8 text-red-500" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">שגיאה בבדיקת החיבור</h3>
-              <p className="text-slate-500 mb-6 max-w-md mx-auto">{error || 'לא הצלחנו לבדוק את מצב החיבור ליומן Google.'}</p>
-              <Button className="bg-teal-600 hover:bg-teal-700 px-8 py-3 h-auto text-base" onClick={handleFullRefresh} disabled={refreshing}>
-                {refreshing ? (
-                  <><span className="w-5 h-5 ml-2 border-2 border-white/30 border-t-white rounded-full animate-spin" /> בודק…</>
-                ) : (
-                  <><RefreshCw className="w-5 h-5 ml-2" /> נסה שוב</>
-                )}
-              </Button>
-            </CardContent>
-          </Card>
-        ) : !connected ? (
+        {!connected ? (
           <Card className="border-0 shadow-sm rounded-3xl">
             <CardContent className="p-10 text-center">
               <div className="bg-teal-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5">
