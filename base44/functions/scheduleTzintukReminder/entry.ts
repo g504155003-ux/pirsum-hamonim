@@ -10,16 +10,23 @@ export default async function(req) {
 
     const body = await req.json().catch(() => ({}));
     const action = body.action || 'schedule';
+    const reject = (error, status = 400) => {
+      console.log('[scheduleTzintukReminder] reject', status, error, JSON.stringify({
+        action, event_id: body?.event?.event_id, event_start: body?.event?.event_start,
+        minutes_before: body?.minutes_before, all_day: body?.event?.all_day,
+      }));
+      return Response.json({ error }, { status });
+    };
 
     // פיילוט: נדרש שיוך רשימה מפורש שבוצע על ידי מנהל בצד השרת
     const assignRes = await service.entities.TzintukListAssignment.filter({ user_id: user.id }, { limit: 1 });
     if (!(assignRes.items || []).length) {
-      return Response.json({ error: 'השירות פעיל כרגע למשתמשי הניסיון בלבד. נדרש שיוך רשימת צינתוקים על ידי מנהל.' }, { status: 403 });
+      return reject('השירות פעיל כרגע למשתמשי הניסיון בלבד. נדרש שיוך רשימת צינתוקים על ידי מנהל.', 403);
     }
 
     if (action === 'cancel') {
       const ev = body.event || {};
-      if (!ev.event_id) return Response.json({ error: 'חסר מזהה אירוע' }, { status: 400 });
+      if (!ev.event_id) return reject('חסר מזהה אירוע');
       const rem = await service.entities.TzintukReminder.filter({ user_id: user.id, event_id: ev.event_id }, { limit: 50 });
       const matches = (rem.items || []).filter((r) =>
         (r.occurrence_id || null) === (ev.occurrence_id || null) &&
@@ -38,14 +45,14 @@ export default async function(req) {
     // action = schedule (הפעלה חדשה או שינוי תזכורת קיימת לאותו אירוע, בלי אירוע כפול)
     const ev = body.event || {};
     const minutes = Number(body.minutes_before);
-    if (!ev.event_id || !ev.event_start) return Response.json({ error: 'חסר מזהה אירוע או מועד התחלה' }, { status: 400 });
-    if (!REMINDER_MINUTES.includes(minutes)) return Response.json({ error: 'זמן ההתראה אינו בין הערכים המותרים' }, { status: 400 });
-    if (ev.all_day) return Response.json({ error: 'בפיילוט אין תזכורות לאירועי יום שלם' }, { status: 400 });
+    if (!ev.event_id || !ev.event_start) return reject('חסר מזהה אירוע או מועד התחלה');
+    if (!REMINDER_MINUTES.includes(minutes)) return reject('זמן ההתראה אינו בין הערכים המותרים');
+    if (ev.all_day) return reject('בפיילוט אין תזכורות לאירועי יום שלם');
     const startMs = new Date(ev.event_start).getTime();
-    if (!isFinite(startMs) || startMs <= Date.now()) return Response.json({ error: 'הפגישה כבר עברה' }, { status: 400 });
+    if (!isFinite(startMs) || startMs <= Date.now()) return reject('הפגישה כבר עברה');
     const sendAt = new Date(startMs - minutes * 60000).toISOString();
     if (new Date(sendAt).getTime() <= Date.now()) {
-      return Response.json({ error: 'מועד השליחה כבר עבר — בחר זמן התראה קצר יותר' }, { status: 400 });
+      return reject('מועד השליחה כבר עבר — בחר זמן התראה קצר יותר');
     }
 
     // וידוא חי של האירוע מול Google באמצעות החיבור האישי של המשתמש
