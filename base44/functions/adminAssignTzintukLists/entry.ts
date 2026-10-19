@@ -33,17 +33,19 @@ async function readYemotListNumbers(listNum) {
     if (String(data.responseStatus) !== 'OK') {
       return { ok: false, detail: `תשובת ספק: ${String(data.message || data.responseStatus || 'unknown').slice(0, 200)}`, numbers: null };
     }
-    const numbers = [];
-    const walk = (v) => {
-      if (Array.isArray(v)) {
-        if (v.length && v.every((x) => typeof x === 'string' && /^\d{9,13}$/.test(x))) numbers.push(...v);
-        else v.forEach(walk);
-      } else if (v && typeof v === 'object') {
-        Object.values(v).forEach(walk);
-      }
+    // התשובה כוללת enteres כמערך אובייקטים { phone, name, active } — השדות נקראים במפורש
+    const rawList = Array.isArray(data.enteres) ? data.enteres : [];
+    const members = rawList.map((m) => ({
+      phone: String((m && m.phone) || '').trim(),
+      name: String((m && m.name) || '').trim(),
+      active: !!(m && (m.active === true || m.active === 'true' || m.active === 1 || m.active === '1')),
+    }));
+    const activeMembers = members.filter((m) => m.active);
+    return {
+      ok: true,
+      detail: `נמצאו ${members.length} מנויים, מתוכם ${activeMembers.length} פעילים`,
+      members,
     };
-    walk(data);
-    return { ok: true, detail: `נמצאו ${numbers.length} מנויים`, numbers };
   } catch (e) {
     return { ok: false, detail: `שגיאת רשת: ${e.message}`, numbers: null };
   }
@@ -117,7 +119,7 @@ export default async function(req) {
       if (!settings) return Response.json({ error: 'אין הגדרות שירות למשתמש זה' }, { status: 400 });
 
       const patch = {};
-      const listCheck = { performed: false, ok: null, detail: null, members_count: null, match_found: null };
+      const listCheck = { performed: false, ok: null, detail: null, members_count: null, active_count: null, match_found: null };
       const phone = settings.phone || null;
 
       if (body.verify_phone !== undefined) {
@@ -144,14 +146,15 @@ export default async function(req) {
         listCheck.performed = true;
         listCheck.ok = check.ok;
         listCheck.detail = check.detail;
-        listCheck.members_count = check.numbers ? check.numbers.length : null;
+        listCheck.members_count = check.members ? check.members.length : null;
+        listCheck.active_count = check.members ? check.members.filter((m) => m.active).length : null;
         const target = normalizePhoneIL(phone);
-        listCheck.match_found = !!(check.numbers && check.numbers.some((n) => normalizePhoneIL(n) === target));
+        listCheck.match_found = !!(check.members && check.members.some((m) => m.active && normalizePhoneIL(m.phone) === target));
         // הרשימה חייבת להכיל בדיוק מנוי פעיל אחד, התואם לטלפון המאומת. חברות ברשימה לבדה אינה הוכחת בעלות.
-        if (!check.ok || !check.numbers || check.numbers.length !== 1 || !listCheck.match_found) {
+        if (!check.ok || listCheck.active_count !== 1 || !listCheck.match_found) {
           return Response.json({
             success: false,
-            error: `בדיקת הרשימה נכשלה: ${check.ok && check.numbers ? `הרשימה מכילה ${check.numbers.length} מנויים והתאמה לטלפון: ${listCheck.match_found ? 'כן' : 'לא'}` : check.detail}`,
+            error: `בדיקת הרשימה נכשלה: ${check.ok && check.members ? `הרשימה מכילה ${listCheck.members_count} מנויים (${listCheck.active_count} פעילים) והתאמה לטלפון: ${listCheck.match_found ? 'כן' : 'לא'}` : check.detail}`,
             list_check: listCheck,
           }, { status: 400 });
         }
