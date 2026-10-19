@@ -9,7 +9,14 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
+    let accessToken = null;
+    try {
+      ({ accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID));
+    } catch {
+      // אין חיבור פעיל ליומן Google עבור המשתמש — אין זו שגיאה
+      return Response.json({ connected: false });
+    }
+    if (!accessToken) return Response.json({ connected: false });
 
     const body = await req.json().catch(() => ({}));
     const timeMin = body.timeMin || new Date().toISOString();

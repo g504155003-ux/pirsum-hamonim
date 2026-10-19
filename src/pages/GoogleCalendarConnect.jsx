@@ -25,19 +25,42 @@ export default function GoogleCalendarConnect() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [fetchFailed, setFetchFailed] = useState(false);
+  const [checking, setChecking] = useState(false);
 
+  // בדיקת החיבור ושליפת האירועים — 3 ניסיונות בהפרש 2 שניות לפני הצגת שגיאה
   const fetchEvents = useCallback(async () => {
-    try {
-      const res = await base44.functions.invoke('getGoogleCalendarEvents', {});
-      setEvents(res?.events || []);
-      setCalendarName(res?.calendar || null);
-      setConnected(true);
-    } catch {
-      setConnected(false);
-      setEvents([]);
-      setCalendarName(null);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await base44.functions.invoke('getGoogleCalendarEvents', {});
+        const data = res?.data ?? res;
+        if (data?.connected === false) {
+          setConnected(false);
+          setEvents([]);
+          setCalendarName(null);
+          setFetchFailed(false);
+          return;
+        }
+        setEvents(data?.events || []);
+        setCalendarName(data?.calendar || null);
+        setConnected(true);
+        setFetchFailed(false);
+        return;
+      } catch {
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
+      }
     }
+    setConnected(false);
+    setEvents([]);
+    setCalendarName(null);
+    setFetchFailed(true);
   }, []);
+
+  const retryFetch = async () => {
+    setChecking(true);
+    await fetchEvents();
+    setChecking(false);
+  };
 
   useEffect(() => {
     base44.auth.isAuthenticated().then(async (authed) => {
@@ -119,7 +142,28 @@ export default function GoogleCalendarConnect() {
 
         <Card className="border-0 shadow-sm rounded-3xl overflow-hidden mb-6">
           <CardContent className="p-8">
-            {!connected ? (
+            {fetchFailed ? (
+              <div className="text-center py-6">
+                <div className="bg-red-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                  <RefreshCw className="w-8 h-8 text-red-500" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">שגיאה בבדיקת החיבור</h3>
+                <p className="text-slate-500 mb-6 max-w-md mx-auto">
+                  לא הצלחנו לבדוק את מצב החיבור ליומן Google. נסה שוב.
+                </p>
+                <Button
+                  className="bg-teal-600 hover:bg-teal-700 px-8 py-3 h-auto text-base"
+                  onClick={retryFetch}
+                  disabled={checking}
+                >
+                  {checking ? (
+                    <><span className="w-5 h-5 ml-2 border-2 border-white/30 border-t-white rounded-full animate-spin" /> בודק…</>
+                  ) : (
+                    <><RefreshCw className="w-5 h-5 ml-2" /> נסה שוב</>
+                  )}
+                </Button>
+              </div>
+            ) : !connected ? (
               <div className="text-center py-6">
                 <div className="bg-teal-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5">
                   <CalendarPlus className="w-8 h-8 text-teal-600" />
