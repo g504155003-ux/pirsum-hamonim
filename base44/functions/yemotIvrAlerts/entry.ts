@@ -67,7 +67,7 @@ export default async function(req) {
     params = await readParams(req);
 
     // ניתוק שיחה — אין מענה מיוחד
-    if (params.HangupStatus) return new Response('', { headers: PLAIN });
+    if (params.HangupStatus || params.hangup === 'yes') return new Response('', { headers: PLAIN });
 
     // הגנה מפני לולאה במקרה של קלט ריק חוזר
     if (Number(params.ApiDialCount || 0) > 10) return goodbye(params);
