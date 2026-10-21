@@ -53,8 +53,30 @@ export default function GoogleCalendarConnect() {
   const handleConnect = async () => {
     setBusy(true);
     try {
+      const popup = window.open('', 'google-calendar-connect', 'width=500,height=650');
       const redirectUrl = await base44.connectors.connectAppUser(CONNECTOR_ID);
-      window.location.href = redirectUrl;
+      if (!popup) {
+        window.location.href = redirectUrl;
+        return;
+      }
+      popup.location.href = redirectUrl;
+
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('message', onMessage);
+        clearInterval(interval);
+        fetchEvents();
+        setBusy(false);
+      };
+      const onMessage = (event) => {
+        if (event.data && event.data.type === 'oauth_callback') cleanup();
+      };
+      window.addEventListener('message', onMessage);
+      const interval = setInterval(() => {
+        if (popup.closed) cleanup();
+      }, 1000);
     } finally {
       setBusy(false);
     }
