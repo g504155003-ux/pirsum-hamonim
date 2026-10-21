@@ -8,7 +8,9 @@ import {
 
 // ===== מודול API נכנס לקו ימות המשיח — הקראת התראות יומן והשהת צינתוק =====
 // פרוטוקול: תשובת text/plain, פעולות מופרדות ב-'&', קריאת קלט ב-read=...
-// המצב נע בין בקשות באמצעות שמות משתנים ממוספרים: IvrChoice, IvrM<i>, IvrMin<i>
+// זיהוי המחייג לפי ApiPhone (פרוטוקול ימות המשיח), ApiCallerId כגיבוי בלבד.
+// כניסה ראשית: תפריט 1/2/3 — 1 ו-2 מנתבים (goto) לשלוחות ההרשמה הקיימות של הקו, ללא אימות וללא גישה לנתונים.
+// כניסה ישירה לשלוחה 3: הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3.
 
 const PLAIN = { 'Content-Type': 'text/plain; charset=utf-8' };
 // fmt=json מיועד לבדיקות בלבד — ימות המשיח מקבל תמיד text/plain לפי הפרוטוקול
@@ -17,6 +19,7 @@ const res = (params, lines) => params.fmt === 'json'
   : new Response(lines.filter(Boolean).join('&'), { headers: PLAIN });
 const endRes = (params, text) => res(params, [`id_list_message=t-${sanitizeYemotText(text)}`]);
 const goodbye = (params) => res(params, ['id_list_message=t-להתראות.']);
+const mainMenuRead = () => 'read=t-לשלוחה 1 הקש 1, לשלוחה 2 הקש 2, להתראות יומן ולצינתוקים הקש 3=IvrChoice,values,1,3,Digits,none';
 
 async function readParams(req) {
   const params = {};
@@ -42,12 +45,34 @@ async function readParams(req) {
 }
 
 export default async function(req) {
+  let params = {};
   try {
-    const params = await readParams(req);
+    params = await readParams(req);
 
     // ניתוק שיחה — אין מענה מיוחד
     if (params.HangupStatus) return new Response('', { headers: PLAIN });
 
+    // הגנה מפני לולאה במקרה של קלט ריק חוזר
+    if (Number(params.ApiDialCount || 0) > 10) return goodbye(params);
+
+    // זיהוי השלוחה הנוכחית לפי ApiExtension (פרוטוקול ימות המשיח)
+    const extRaw = String(params.ApiExtension || '').trim();
+    const firstSeg = extRaw.split('/').filter(Boolean)[0] || '';
+    const isExt3 = firstSeg === '3';
+
+    // ===== כניסה ראשית: ניתוב בלבד — ללא אימות וללא גישה לנתונים =====
+    // מאפשר לכל מחייג להגיע לשלוחות ההרשמה הקיימות 1 ו-2 של הקו.
+    if (!isExt3) {
+      if (params.IvrChoice !== undefined) {
+        const v = String(params.IvrChoice).trim();
+        if (v === '1') return res(params, ['goto=/1']);
+        if (v === '2') return res(params, ['goto=/2']);
+        if (v === '3') return res(params, ['goto=/3']);
+      }
+      return res(params, [mainMenuRead()]);
+    }
+
+    // ===== שלוחה 3: התראות יומן וצינתוקים =====
     const base44 = createClientFromRequest(req);
     const service = base44.asServiceRole;
 
@@ -66,12 +91,10 @@ export default async function(req) {
     }
     const nowISO = new Date().toISOString();
 
-    // הגנה מפני לולאה במקרה של קלט ריק חוזר
-    if (Number(params.ApiDialCount || 0) > 10) return goodbye(params);
-
-    // 2. אימות המחייג: טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
+    // 2. אימות המחייג: לפי ApiPhone לפי הפרוטוקול (ApiCallerId כגיבוי).
+    //    טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירועים.
-    const caller = normalizePhoneIL(params.ApiCallerId || '');
+    const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
     const stRes = await service.entities.TzintukSettings.filter({}, { limit: 50 });
     const settings = (stRes.items || []).find((s) =>
       normalizePhoneIL(s.phone) === caller &&
@@ -81,7 +104,7 @@ export default async function(req) {
       s.service_enabled !== false
     );
     if (!settings) {
-      return endRes(params,'אין לך הרשאה לשירות זה. להתראות.');
+      return endRes(params, 'אין לך הרשאה לשירות זה. להתראות.');
     }
 
     // התראות ממתינות: תזכורות פעילות לאירועים שעדיין לא התחילו
@@ -114,17 +137,12 @@ export default async function(req) {
     const menuRead = (i) => `read=t-לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3=IvrM${i},values,1,1,Digits,none`;
     const minutesRead = (i) => `read=t-הקש את מספר הדקות, בין 2 ל-180=IvrMin${i},values,1,3,Digits,none`;
 
-    // אין התראות
-    if (!alerts.length) {
-      return endRes(params,'אין התראות ממתינות כרגע. להתראות.');
-    }
-
     // קלט של מספר דקות לצינתוק נוסף — הפעולה האחרונה שבוצעה, נבדקת ראשונה
     const minVars = Object.keys(params).filter((k) => /^IvrMin\d+$/.test(k));
     for (const k of minVars.sort((a, b) => Number(b.slice(6)) - Number(a.slice(6)))) {
       const i = Number(k.slice(6));
       const r = alerts[i];
-      if (!r) return endRes(params,'ההתראה אינה זמינה עוד. להתראות.');
+      if (!r) return endRes(params, 'ההתראה אינה זמינה עוד. להתראות.');
       const minsRaw = String(params[k] || '').trim();
       if (!/^\d{1,3}$/.test(minsRaw)) {
         return res(params, [`read=t-נא להקיש מספר דקות, בין 2 ל-180=IvrMin${i},values,1,3,Digits,none`]);
@@ -195,7 +213,7 @@ export default async function(req) {
     for (const k of menuVars.sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)))) {
       const i = Number(k.slice(4));
       const r = alerts[i];
-      if (!r) return endRes(params,'ההתראה אינה זמינה עוד. להתראות.');
+      if (!r) return endRes(params, 'ההתראה אינה זמינה עוד. להתראות.');
       const v = String(params[k] || '').trim();
       if (v === '1') {
         return res(params, [alertText(r, i, alerts.length), menuRead(i)]);
@@ -212,18 +230,11 @@ export default async function(req) {
       return res(params, [menuRead(i)]);
     }
 
-    // כניסה לקו — זיהוי התראות ממתינות
-    if (params.IvrChoice !== undefined) {
-      if (String(params.IvrChoice).trim() === '3') {
-        return res(params, [alertText(alerts[0], 0, alerts.length), menuRead(0)]);
-      }
-      return goodbye(params);
+    // כניסה ישירה לשלוחה 3 — הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3
+    if (!alerts.length) {
+      return endRes(params, 'אין התראות ממתינות כרגע. להתראות.');
     }
-
-    const entryMsg = sanitizeYemotText(alerts.length === 1
-      ? 'ממתינה לך התראה על אירוע ביומן. לשמיעת ההתראה הקש 3.'
-      : `ממתינות לך ${alerts.length} התראות על אירועים ביומן. לשמיעת ההתראות הקש 3.`);
-    return res(params, [`id_list_message=t-${entryMsg}`, `read=t-לשמיעה הקש 3=IvrChoice,values,1,1,Digits,none`]);
+    return res(params, [alertText(alerts[0], 0, alerts.length), menuRead(0)]);
   } catch (error) {
     // כשל כללי — מענה בפרוטוקול ללא חשיפת פרטים
     return res(params, ['id_list_message=t-אירעה שגיאה. נסה שוב מאוחר יותר. להתראות.']);
