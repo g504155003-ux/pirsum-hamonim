@@ -22,9 +22,17 @@ Deno.serve(async (req) => {
     const todayDate = new Date(todayStr + 'T00:00:00');
 
     // שלוף את כל המיילים שנשלחו כמייל המשך לדפי נחיתה (לא כולל skipped)
-    const allFollowups = await base44.asServiceRole.entities.AdminEmail.filter({
-      description: 'landing_page_followup'
-    });
+    const fetchAll = async (query) => {
+      const all = [];
+      let cursor;
+      do {
+        const page = await base44.asServiceRole.entities.AdminEmail.filter(query, { limit: 500, ...(cursor ? { cursor } : {}) });
+        all.push(...(page.items || []));
+        cursor = page.has_more ? page.next_cursor : null;
+      } while (cursor);
+      return all;
+    };
+    const allFollowups = await fetchAll({ description: 'landing_page_followup' });
     // רק מיילים שנשלחו בפועל (יש להם resend_email_id או html_body)
     const sentFollowups = allFollowups.filter(e => e.html_body || e.resend_email_id);
     // מפה: business_id → תאריך שליחת מייל ההמשך הראשון
@@ -39,9 +47,7 @@ Deno.serve(async (req) => {
     }
 
     // שלוף את כל המיילים שכבר נשלחו כמייל המלצות
-    const allRecFollowups = await base44.asServiceRole.entities.AdminEmail.filter({
-      description: 'recommendations_followup'
-    });
+    const allRecFollowups = await fetchAll({ description: 'recommendations_followup' });
     const recFollowedUpBusinessIds = new Set(allRecFollowups.map(e => e.business_id).filter(Boolean));
 
     // שלוף רשימת הסרה מראש
@@ -58,23 +64,28 @@ Deno.serve(async (req) => {
     let skippedCount = 0;
     const results = [];
 
-    // עבור על כל עסק שקיבל מייל המשך דפי נחיתה
+    // סינון מוקדם: רק עסקים שטרם קיבלו מייל המלצות ושקיבלו מייל המשך לפני 3-10 ימים (מכסה גם דחיית שישי/שבת)
+    const candidates = [];
     for (const [businessId, followupSentDate] of followupByBusiness.entries()) {
-      // דלג אם כבר נשלח מייל המלצות
       if (recFollowedUpBusinessIds.has(businessId)) {
         skippedCount++;
         continue;
       }
-
-      // חשב ימים מאז שליחת מייל ההמשך הראשון
       const daysSinceFollowup = Math.floor((todayDate - new Date(followupSentDate.toDateString())) / (1000 * 60 * 60 * 24));
-
-      // רק עסקים שקיבלו מייל המשך לפני 3-10 ימים (מכסה גם דחיית שישי/שבת)
       if (daysSinceFollowup < 3 || daysSinceFollowup > 10) continue;
+      candidates.push(businessId);
+    }
 
-      // שלוף את העסק
-      const businesses = await base44.asServiceRole.entities.Business.filter({ id: businessId });
-      const business = businesses[0];
+    // שליפת כל העסקים הרלוונטיים בקריאות מקובצות (במקום קריאה לכל עסק) — מניעת חריגה ממכסת הקריאות
+    const businessById = new Map();
+    for (let i = 0; i < candidates.length; i += 100) {
+      const chunk = candidates.slice(i, i + 100);
+      const found = await base44.asServiceRole.entities.Business.filter({ id: { $in: chunk } }, { limit: 100 });
+      for (const b of (found.items || found)) businessById.set(b.id, b);
+    }
+
+    for (const businessId of candidates) {
+      const business = businessById.get(businessId);
       if (!business) continue;
 
       const ownerEmail = business.owner_email;
