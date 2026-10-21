@@ -76,8 +76,13 @@ export default async function(req) {
               patch.send_at = new Date(sMs - r.minutes_before * 60000).toISOString();
               patch.event_end = (g.end && (g.end.dateTime || g.end.date)) || r.event_end;
               patch.event_title = g.summary || r.event_title;
+              patch.event_location = g.location || null;
               changed = true;
             }
+          }
+          if (g.location && g.location !== r.event_location) {
+            patch.event_location = g.location;
+            changed = true;
           }
           if (g.etag) patch.version = g.etag;
           await service.entities.TzintukReminder.update(r.id, patch);

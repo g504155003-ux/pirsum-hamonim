@@ -69,3 +69,19 @@ export function normalizePhoneIL(raw) {
   if (d.startsWith('972') && d.length >= 10) return '0' + d.slice(3);
   return d;
 }
+
+// ===== מודול API נכנס (שיחה נכנסת לקו ימות המשיח) =====
+export const IVR_MAX_ALERTS = 10; // מקסימום התראות במסגרת שיחה אחת
+export const MAX_EVENT_DEFERRALS = 2; // עד שתי השהות (צינתוק נוסף) לאירוע אחד
+export const DEFERRAL_MIN_MINUTES = 2;
+export const DEFERRAL_MAX_MINUTES = 180;
+
+// ניקוי תווי בקרה ומפרידי פרוטוקול ימות המשיח מטקסט אירוע, כולל ניקוד
+export function sanitizeYemotText(s) {
+  return String(s || '')
+    .replace(/[\u0591-\u05C7]/g, '')
+    .replace(/[#&|=*<>"'`\r\n\t\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+}

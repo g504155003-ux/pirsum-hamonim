@@ -83,6 +83,7 @@ export default async function(req) {
       event_title: title,
       event_start: eventStart,
       event_end: eventEnd,
+      event_location: gEvent.location || ev.location || null,
       all_day: false,
       minutes_before: minutes,
       send_at: sendAt,
