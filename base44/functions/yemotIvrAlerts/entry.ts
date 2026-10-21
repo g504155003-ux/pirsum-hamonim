@@ -7,9 +7,14 @@ import {
 } from '../../shared/tzintuk.ts';
 
 // ===== מודול API נכנס לקו ימות המשיח — הקראת התראות יומן והשהת צינתוק =====
-// פרוטוקול: תשובת text/plain, פעולות מופרדות ב-'&', קריאת קלט ב-read=...
+// פרוטוקול רשמי (https://f2.freeivr.co.il/topic/56): תשובת text/plain, פעולות מופרדות ב-'&'.
+// מעבר שלוחה: go_to_folder=/N (לא goto=). אחרי go_to_folder אין לשרשר פעולות נוספות.
+// פורמט read מתועד: read=t-הודעה=שם_משתנה,val,מקסימום,מינימום,זמן_המתנה,סוג_הקראה,חסימת_כוכבית,חסימת_אפס,מקשים_מותרים
+//   (מקסימום לפני מינימום לפי התיעוד). אחרי read אין שרשור פעולות — הודעות מתקפלות לתוך טקסט ה-read.
+// שם משתנה ייחודי לכל סבב קליטה (ימות שולחת בכל בקשה גם את הערכים מהסבבים הקודמים):
+//   IvrC{סבב} (תפריט ראשי), IvrM{סבב}e{התראה} (תפריט התראה), IvrMin{סבב}e{התראה} (דקות לצינתוק נוסף).
 // זיהוי המחייג לפי ApiPhone (פרוטוקול ימות המשיח), ApiCallerId כגיבוי בלבד.
-// כניסה ראשית: תפריט 1/2/3 — 1 ו-2 מנתבים (goto) לשלוחות ההרשמה הקיימות של הקו, ללא אימות וללא גישה לנתונים.
+// כניסה ראשית: תפריט 1/2/3 — 1 ו-2 מנתבים (go_to_folder) לשלוחות ההרשמה הקיימות של הקו, ללא אימות וללא גישה לנתונים.
 // כניסה ישירה לשלוחה 3: הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3.
 
 const PLAIN = { 'Content-Type': 'text/plain; charset=utf-8' };
@@ -19,7 +24,19 @@ const res = (params, lines) => params.fmt === 'json'
   : new Response(lines.filter(Boolean).join('&'), { headers: PLAIN });
 const endRes = (params, text) => res(params, [`id_list_message=t-${sanitizeYemotText(text)}`]);
 const goodbye = (params) => res(params, ['id_list_message=t-להתראות.']);
-const mainMenuRead = () => 'read=t-לשלוחה 1 הקש 1, לשלוחה 2 הקש 2, להתראות יומן ולצינתוקים הקש 3=IvrChoice,values,1,3,Digits,none';
+
+// מקשים מותרים לפי התיעוד (ערך 9)
+const MENU_KEYS = '123';
+const MINUTE_KEYS = '0123456789';
+// פקודת read מתועדת: שם_משתנה,val,מקסימום,מינימום,זמן_המתנה(שניות),סוג_הקראה,חסימת_כוכבית,חסימת_אפס,מקשים_מותרים
+const readCmd = (varName, text, max, min, keys) =>
+  `read=t-${sanitizeYemotText(text)}=${varName},val,${max},${min},7,Digits,yes,no,${keys}`;
+const mainMenuRead = (round, prefix = '') =>
+  readCmd(`IvrC${round}`, `${prefix}לשלוחה 1 הקש 1, לשלוחה 2 הקש 2, להתראות יומן ולצינתוקים הקש 3`, 1, 1, MENU_KEYS);
+const menuRead = (i, round, prefix = '') =>
+  readCmd(`IvrM${round}e${i}`, `${prefix}לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3`, 1, 1, MENU_KEYS);
+const minutesRead = (i, round, prefix = '') =>
+  readCmd(`IvrMin${round}e${i}`, `${prefix}הקש את מספר הדקות, בין 2 ל-180`, 3, 1, MINUTE_KEYS);
 
 async function readParams(req) {
   const params = {};
@@ -55,6 +72,15 @@ export default async function(req) {
     // הגנה מפני לולאה במקרה של קלט ריק חוזר
     if (Number(params.ApiDialCount || 0) > 10) return goodbye(params);
 
+    // סבב הקלט האחרון שימות שלח — רק הוא מעובד; כל קליטה חדשה מקבלת שם ייחודי בסבב הבא
+    // (ימות שולחת בכל בקשה גם את הערכים מהסבבים הקודמים — כולל בשמיעה חוזרת והזנה חוזרת)
+    const ivrVars = Object.keys(params).flatMap((k) => {
+      const m = k.match(/^Ivr(Min|M|C)(\d+)(?:e(\d+))?$/);
+      return m ? [{ key: k, type: m[1], round: Number(m[2]), idx: m[3] !== undefined ? Number(m[3]) : -1 }] : [];
+    }).sort((a, b) => b.round - a.round);
+    const latestVar = ivrVars[0] || null;
+    const nextRound = (ivrVars.length ? ivrVars[0].round : 0) + 1;
+
     // זיהוי השלוחה הנוכחית לפי ApiExtension (פרוטוקול ימות המשיח)
     const extRaw = String(params.ApiExtension || '').trim();
     const firstSeg = extRaw.split('/').filter(Boolean)[0] || '';
@@ -63,13 +89,14 @@ export default async function(req) {
     // ===== כניסה ראשית: ניתוב בלבד — ללא אימות וללא גישה לנתונים =====
     // מאפשר לכל מחייג להגיע לשלוחות ההרשמה הקיימות 1 ו-2 של הקו.
     if (!isExt3) {
-      if (params.IvrChoice !== undefined) {
-        const v = String(params.IvrChoice).trim();
-        if (v === '1') return res(params, ['goto=/1']);
-        if (v === '2') return res(params, ['goto=/2']);
-        if (v === '3') return res(params, ['goto=/3']);
+      if (latestVar && latestVar.type === 'C') {
+        const v = String(params[latestVar.key] || '').trim();
+        if (v === '1') return res(params, ['go_to_folder=/1']);
+        if (v === '2') return res(params, ['go_to_folder=/2']);
+        if (v === '3') return res(params, ['go_to_folder=/3']);
+        return res(params, [mainMenuRead(nextRound)]);
       }
-      return res(params, [mainMenuRead()]);
+      return res(params, [mainMenuRead(nextRound)]);
     }
 
     // ===== שלוחה 3: התראות יומן וצינתוקים =====
@@ -93,7 +120,7 @@ export default async function(req) {
 
     // 2. אימות המחייג: לפי ApiPhone לפי הפרוטוקול (ApiCallerId כגיבוי).
     //    טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
-    //    מספר טלפון בבקשה לא מאומתת אינו חושף אירועים.
+    //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
     const stRes = await service.entities.TzintukSettings.filter({}, { limit: 50 });
     const settings = (stRes.items || []).find((s) =>
@@ -124,6 +151,7 @@ export default async function(req) {
     }
 
     // 3. הקראת התראה: כותרת, יום, תאריך, שעה ומיקום מהנתונים שנשמרו באתר
+    //    (טקסט גולמי — מנוקה בתוך readCmd; אין לשרשר הודעה כפעולה נפרדת לפני read)
     const alertText = (r, i, n) => {
       const d = new Date(r.event_start);
       const dayName = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long' }).format(d);
@@ -131,36 +159,32 @@ export default async function(req) {
       const [day, month] = df.format(d).split('/').map((x) => String(Number(x)));
       const time = jerusalemHHMM(r.event_start);
       const loc = r.event_location ? `. מקום הפגישה: ${r.event_location}` : '';
-      const txt = sanitizeYemotText(`התראה ${i + 1} מתוך ${n}. ${r.event_title || 'פגישה'}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}.`);
-      return `id_list_message=t-${txt}`;
+      return `התראה ${i + 1} מתוך ${n}. ${r.event_title || 'פגישה'}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}.`;
     };
-    const menuRead = (i) => `read=t-לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3=IvrM${i},values,1,1,Digits,none`;
-    const minutesRead = (i) => `read=t-הקש את מספר הדקות, בין 2 ל-180=IvrMin${i},values,1,3,Digits,none`;
 
-    // קלט של מספר דקות לצינתוק נוסף — הפעולה האחרונה שבוצעה, נבדקת ראשונה
-    const minVars = Object.keys(params).filter((k) => /^IvrMin\d+$/.test(k));
-    for (const k of minVars.sort((a, b) => Number(b.slice(6)) - Number(a.slice(6)))) {
-      const i = Number(k.slice(6));
+    // קלט של מספר דקות לצינתוק נוסף — הפעולה האחרונה שבוצעה (הסבב הגבוה), נבדקת ראשונה
+    if (latestVar && latestVar.type === 'Min') {
+      const i = latestVar.idx;
       const r = alerts[i];
       if (!r) return endRes(params, 'ההתראה אינה זמינה עוד. להתראות.');
-      const minsRaw = String(params[k] || '').trim();
+      const minsRaw = String(params[latestVar.key] || '').trim();
       if (!/^\d{1,3}$/.test(minsRaw)) {
-        return res(params, [`read=t-נא להקיש מספר דקות, בין 2 ל-180=IvrMin${i},values,1,3,Digits,none`]);
+        return res(params, [minutesRead(i, nextRound)]);
       }
       const mins = Number(minsRaw);
       if (mins < DEFERRAL_MIN_MINUTES || mins > DEFERRAL_MAX_MINUTES) {
-        return res(params, [`id_list_message=t-המספר אינו בטווח המותר.`, minutesRead(i)]);
+        return res(params, [minutesRead(i, nextRound, 'המספר אינו בטווח המותר.')]);
       }
       const startMs = new Date(r.event_start).getTime();
       const sendAtMs = Date.now() + mins * 60000;
       if (!isFinite(startMs) || sendAtMs >= startMs) {
-        return res(params, [`id_list_message=t-הפגישה מתחילה מוקדם מדי עבור צינתוק נוסף.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'הפגישה מתחילה מוקדם מדי עבור צינתוק נוסף.')]);
       }
 
       // בדיקת מתג עצירה בזמן אמת
       const gStop = await service.entities.SystemSetting.filter({ key: SETTING_KEYS.GLOBAL_STOP }, { limit: 1 });
       if ((gStop.items || [])[0] && gStop.items[0].is_enabled) {
-        return res(params, [`id_list_message=t-השירות מושבת כרגע על ידי המנהל.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'השירות מושבת כרגע על ידי המנהל.')]);
       }
 
       // מניעת כפילויות: תזכורת מתוכננת קרובה לאותו מועד כבר קיימת
@@ -169,18 +193,18 @@ export default async function(req) {
       const nearDup = sameOcc.some((x) => ['pending', 'claimed'].includes(x.status) &&
         Math.abs(new Date(x.send_at).getTime() - sendAtMs) <= 120000);
       if (nearDup) {
-        return res(params, [`id_list_message=t-כבר קיימת תזכורת מתוכננת קרובה למועד זה.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'כבר קיימת תזכורת מתוכננת קרובה למועד זה.')]);
       }
 
       // הגבלת מספר הדחיות לאירוע (התזכורת המקורית אינה נחשבת)
       const activeDeferrals = sameOcc.filter((x) => ['pending', 'claimed', 'sent'].includes(x.status)).length - 1;
       if (activeDeferrals >= MAX_EVENT_DEFERRALS) {
-        return res(params, [`id_list_message=t-הגעת למספר ההשהות המרבי לאירוע זה.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'הגעת למספר ההשהות המרבי לאירוע זה.')]);
       }
 
       const pendCnt = await service.entities.TzintukReminder.count({ user_id: settings.user_id, status: 'pending' });
       if (pendCnt >= MAX_PENDING_REMINDERS) {
-        return res(params, [`id_list_message=t-הגעת למספר המרבי של תזכורות פעילות.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'הגעת למספר המרבי של תזכורות פעילות.')]);
       }
 
       // שמירת תזכורת נוספת לנמען בלבד — ללא שינוי האירוע ב-Google
@@ -204,37 +228,35 @@ export default async function(req) {
         reminder_id: created.id, user_id: settings.user_id, attempt_at: nowISO,
         outcome: 'scheduled_by_ivr', simulated: false, is_test_data: false,
       });
-      const confirm = sanitizeYemotText(`נרשמת. תקבל צינתוק בעוד כ ${mins} דקות. השליחה מתבצעת במחזור התזמון הרגיל.`);
-      return res(params, [`id_list_message=t-${confirm}`, menuRead(i)]);
+      return res(params, [menuRead(i, nextRound, `נרשמת. תקבל צינתוק בעוד כ ${mins} דקות. השליחה מתבצעת במחזור התזמון הרגיל.`)]);
     }
 
-    // קלט תפריט ההתראה: חזרה / הבאה / צינתוק נוסף
-    const menuVars = Object.keys(params).filter((k) => /^IvrM\d+$/.test(k));
-    for (const k of menuVars.sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)))) {
-      const i = Number(k.slice(4));
+    // קלט תפריט ההתראה: חזרה / הבאה / צינתוק נוסף (הסבב הגבוה בלבד)
+    if (latestVar && latestVar.type === 'M') {
+      const i = latestVar.idx;
       const r = alerts[i];
       if (!r) return endRes(params, 'ההתראה אינה זמינה עוד. להתראות.');
-      const v = String(params[k] || '').trim();
+      const v = String(params[latestVar.key] || '').trim();
       if (v === '1') {
-        return res(params, [alertText(r, i, alerts.length), menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, `${alertText(r, i, alerts.length)} `)]);
       }
       if (v === '2') {
         if (i + 1 < alerts.length) {
-          return res(params, [alertText(alerts[i + 1], i + 1, alerts.length), menuRead(i + 1)]);
+          return res(params, [menuRead(i + 1, nextRound, `${alertText(alerts[i + 1], i + 1, alerts.length)} `)]);
         }
-        return res(params, [`id_list_message=t-אין התראות נוספות.`, menuRead(i)]);
+        return res(params, [menuRead(i, nextRound, 'אין התראות נוספות.')]);
       }
       if (v === '3') {
-        return res(params, [minutesRead(i)]);
+        return res(params, [minutesRead(i, nextRound)]);
       }
-      return res(params, [menuRead(i)]);
+      return res(params, [menuRead(i, nextRound)]);
     }
 
     // כניסה ישירה לשלוחה 3 — הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3
     if (!alerts.length) {
       return endRes(params, 'אין התראות ממתינות כרגע. להתראות.');
     }
-    return res(params, [alertText(alerts[0], 0, alerts.length), menuRead(0)]);
+    return res(params, [menuRead(0, nextRound, `${alertText(alerts[0], 0, alerts.length)} `)]);
   } catch (error) {
     // כשל כללי — מענה בפרוטוקול ללא חשיפת פרטים
     return res(params, ['id_list_message=t-אירעה שגיאה. נסה שוב מאוחר יותר. להתראות.']);
