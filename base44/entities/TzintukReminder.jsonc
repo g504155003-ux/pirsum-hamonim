@@ -156,6 +156,54 @@
       "type": "number",
       "default": 0,
       "description": "\u05de\u05e1\u05e4\u05e8 \u05e0\u05d9\u05e1\u05d9\u05d5\u05e0\u05d5\u05ea \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4"
+    },
+    "yemot_task_id": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05e9\u05d9\u05de\u05d4 \u05d4\u05de\u05ea\u05d5\u05d6\u05de\u05e0\u05ea \u05d1\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 (CreateTask/UpdateTask) \u2014 null \u05db\u05e9\u05d4\u05ea\u05d6\u05de\u05d5\u05df \u05de\u05ea\u05d1\u05e6\u05e2 \u05d1\u05de\u05e2\u05e8\u05db\u05ea"
+    },
+    "scheduling_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "yemot",
+        "base44",
+        null
+      ],
+      "description": "\u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05ea\u05d6\u05de\u05d5\u05df: yemot = \u05de\u05e9\u05d9\u05de\u05d4 \u05de\u05ea\u05d5\u05d6\u05de\u05e0\u05ea \u05de\u05e8\u05d0\u05e9 \u05d1\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7; base44 = \u05e9\u05dc\u05d9\u05d7\u05d4 \u05d3\u05e8\u05da \u05d4\u05e8\u05e6\u05ea \u05d4\u05de\u05e2\u05e8\u05db\u05ea \u05d4\u05ea\u05e7\u05d5\u05e4\u05ea\u05d9\u05ea; null = \u05ea\u05d6\u05db\u05d5\u05e8\u05ea \u05d9\u05e9\u05e0\u05d4 \u05e9\u05e0\u05d5\u05e6\u05e8\u05d4 \u05dc\u05e4\u05e0\u05d9 \u05d4\u05de\u05e1\u05dc\u05d5\u05dc\u05d9\u05dd"
+    },
+    "yemot_sync_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ok",
+        "error",
+        "unknown",
+        "disabled",
+        null
+      ],
+      "description": "\u05ea\u05d5\u05e6\u05d0\u05ea \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05de\u05d5\u05dc \u05d9\u05de\u05d5\u05ea: ok = \u05d4\u05de\u05e9\u05d9\u05de\u05d4 \u05d0\u05d5\u05e9\u05e8\u05d4 \u05d5\u05d0\u05d5\u05de\u05ea\u05d4; error = \u05e0\u05db\u05e9\u05dc; unknown = \u05dc\u05d0 \u05de\u05d5\u05db\u05e8\u05e2 (timeout); disabled = \u05d4\u05d5\u05e9\u05d1\u05ea\u05d4 \u05d1\u05d9\u05de\u05d5\u05ea"
+    },
+    "yemot_sync_error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05e9\u05d2\u05d9\u05d0\u05ea \u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05de\u05d5\u05dc \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 (\u05dc\u05dc\u05d0 \u05e1\u05d5\u05d3\u05d5\u05ea)"
+    },
+    "yemot_scheduled_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "\u05d4\u05de\u05d5\u05e2\u05d3 \u05e9\u05e0\u05de\u05e1\u05e8 \u05dc\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 \u05d1\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05d0\u05d7\u05e8\u05d5\u05df (ISO, UTC)"
     }
   },
   "required": [
