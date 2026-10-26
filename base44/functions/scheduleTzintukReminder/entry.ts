@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, SETTING_KEYS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
 import {
   TASK_DESCRIPTION_PREFIX, createRunTzintukTask, updateRunTzintukTaskTime,
-  deleteRunTzintukTask, disableRunTzintukTask, getTaskData,
+  removeYemotTask, disableRunTzintukTask, getTaskData,
 } from '../../shared/tzintukTasks.ts';
 
 // מגבלת הספק: עד 10 משימות פעילות בכל מערכת — נשמר רפיון של 2
@@ -45,60 +45,41 @@ export default async function(req) {
         let providerCancelled = true; // אין משימה בימות — ביטול מקומי מספיק
         let providerError = null;
         if (m.yemot_task_id && m.yemot_sync_status !== 'disabled') {
-          // המשימה רצה על שרתי ימות — חובה להסיר שם, עם אימות הצלחה
-          let outcome = await deleteRunTzintukTask(m.yemot_task_id);
-          if (!outcome.ok && !outcome.inconclusive) {
-            // מחיקה נכשלה — ניסיון השבתה (active=0) כגיבוי
-            outcome = await disableRunTzintukTask(m.yemot_task_id);
-          }
-          if (outcome.ok) {
-            providerCancelled = true;
-          } else {
+          // המשימה רצה על שרתי ימות. מחיקה, ואם לא הוכרע — גם השבתה (active=0),
+          // ואימות שאין משימה. שני המסלולים נבדקים לפני שמכריזים "לא מוכרע".
+          const outcome = await removeYemotTask(m.yemot_task_id);
+          if (!outcome.ok) {
             providerCancelled = false;
             providerError = outcome.error;
           }
         }
-        if (providerCancelled) {
-          await service.entities.TzintukReminder.update(m.id, {
-            status: 'cancelled', yemot_sync_status: 'disabled', yemot_sync_error: null,
-          });
-          await service.entities.TzintukLog.create({
-            reminder_id: m.id, user_id: user.id, attempt_at: new Date().toISOString(),
-            outcome: 'cancelled_by_user', simulated: true,
-          });
-          results.push({ id: m.id, cancelled: true });
-        } else {
-          // לא מוכרע מול הספק — לא מסומן מבוטל, כדי שהמערכת תמשיך לפענח את מצב המשימה
-          await service.entities.TzintukReminder.update(m.id, {
-            yemot_sync_status: 'unknown', yemot_sync_error: `ביטול בימות: ${providerError}`,
-          });
-          await service.entities.TzintukLog.create({
-            reminder_id: m.id, user_id: user.id, attempt_at: new Date().toISOString(),
-            outcome: 'yemot_cancel_unknown', simulated: true, error_message: providerError,
-          });
-          results.push({ id: m.id, cancelled: false, error: providerError });
-        }
+        // הכוונה של המשתמש היא המקור המחייב: התזכורת מסומנת כמבוטלת גם אם לא אומתה מול הספק,
+        // כדי שלא תישלח מהמערכת. הסרת המשימה אצל ימות מושלמת בסנכרון הבא עד לאימות בפועל.
+        await service.entities.TzintukReminder.update(m.id, {
+          status: 'cancelled',
+          yemot_sync_status: providerCancelled ? 'disabled' : 'unknown',
+          yemot_sync_error: providerCancelled ? null : String(`ביטול בימות: ${providerError}`).slice(0, 300),
+        });
+        await service.entities.TzintukLog.create({
+          reminder_id: m.id, user_id: user.id, attempt_at: new Date().toISOString(),
+          outcome: providerCancelled ? 'cancelled_by_user' : 'yemot_cancel_unknown',
+          simulated: true, error_message: providerCancelled ? null : String(providerError || '').slice(0, 300),
+        });
+        results.push({ id: m.id, cancelled: true, verified: providerCancelled });
       }
-      const failed = results.filter((r) => !r.cancelled);
+      const unverified = results.filter((r) => !r.verified);
       return Response.json({
         success: true,
-        cancelled: results.filter((r) => r.cancelled).length,
-        ...(failed.length ? { warning: 'ביטול המשימה בימות המשיח לא אומת — נסה שוב בעוד רגע', failures: failed } : {}),
+        cancelled: results.length,
+        ...(unverified.length ? { warning: 'התזכורת בוטלה במערכת, אך הסרת המשימה בימות המשיח טרם אומתה — המערכת תשלים אותה אוטומטית' } : {}),
       });
     }
 
     // action = schedule (הפעלה חדשה או שינוי תזכורת קיימת לאותו אירוע, בלי אירוע כפול)
     const ev = body.event || {};
     const minutes = Number(body.minutes_before);
-    if (!ev.event_id || !ev.event_start) return reject('חסר מזהה אירוע או מועד התחלה');
+    if (!ev.event_id) return reject('חסר מזהה אירוע');
     if (!REMINDER_MINUTES.includes(minutes)) return reject('זמן ההתראה אינו בין הערכים המותרים');
-    if (ev.all_day) return reject('בפיילוט אין תזכורות לאירועי יום שלם');
-    const startMs = new Date(ev.event_start).getTime();
-    if (!isFinite(startMs) || startMs <= Date.now()) return reject('הפגישה כבר עברה');
-    const sendAt = new Date(startMs - minutes * 60000).toISOString();
-    if (new Date(sendAt).getTime() <= Date.now()) {
-      return reject('מועד השליחה כבר עבר — בחר זמן התראה קצר יותר');
-    }
 
     // וידוא חי של האירוע מול Google באמצעות החיבור האישי של המשתמש
     const { accessToken } = await service.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
@@ -111,13 +92,42 @@ export default async function(req) {
     }
     const gEvent = await gRes.json();
     if (gEvent.status === 'cancelled') return Response.json({ error: 'האירוע מבוטל ב-Google' }, { status: 409 });
+    if (!(gEvent.start && gEvent.start.dateTime)) return reject('בפיילוט אין תזכורות לאירועי יום שלם');
 
-    // בפיילוט: תזכורת למופע נבחר בלבד (לא לסדרה שלמה)
-    const isRecurring = !!(gEvent.recurrence && gEvent.recurrence.length);
-    const useOccurrence = isRecurring && ev.occurrence_id;
-    const eventStart = useOccurrence ? ev.event_start : ((gEvent.start && (gEvent.start.dateTime || gEvent.start.date)) || ev.event_start);
-    const eventEnd = useOccurrence ? (ev.event_end || null) : ((gEvent.end && (gEvent.end.dateTime || gEvent.end.date)) || ev.event_end);
-    const title = (useOccurrence ? ev.title : (gEvent.summary || ev.title)) || '(ללא כותרת)';
+    // מועד הפגישה נקבע מהמועד המאומת מול Google בלבד — לא מהערך שהגיע בבקשה
+    let verifiedStart = gEvent.start.dateTime;
+    let verifiedEnd = (gEvent.end && (gEvent.end.dateTime || gEvent.end.date)) || null;
+    let verifiedTitle = gEvent.summary || ev.title || null;
+
+    // אירוע חוזר: התצוגה החודשית שולפת מופעים מורחבים (singleEvents), ולכן events.get מחזיר את
+    // המופע המאומת עצמו. אם נשלח מזהה מופע של הסדרה כולה — מאתרים את המופע המדויק לפי מועד
+    // ההתחלה שהתקבל, ורק בהתאמה מדויקת; אחרת אין תזכורת (עדיף לסרב מאשר לתזמן מועד שגוי).
+    if (gEvent.recurrence && gEvent.recurrence.length && ev.occurrence_id) {
+      const wantMs = new Date(ev.event_start || '').getTime();
+      if (!isFinite(wantMs)) return reject('חסר מועד התחלה של המופע החוזר');
+      const from = new Date(wantMs - 36 * 3600000).toISOString();
+      const to = new Date(wantMs + 36 * 3600000).toISOString();
+      const instUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(ev.event_id)}/instances?maxResults=100&orderBy=startTime&timeMin=${encodeURIComponent(from)}&timeMax=${encodeURIComponent(to)}`;
+      const iRes = await fetch(instUrl, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000) });
+      if (!iRes.ok) return Response.json({ error: `אימות המופע החוזר מול Google נכשל (${iRes.status})` }, { status: 502 });
+      const iData = await iRes.json();
+      const hit = (iData.items || []).find((x) => x.status !== 'cancelled' &&
+        new Date((x.start && (x.start.dateTime || x.start.date)) || 0).getTime() === wantMs);
+      if (!hit) return reject('לא ניתן לאמת את המופע החוזר מול Google — רענן את היומן ונסה שוב', 409);
+      verifiedStart = (hit.start && (hit.start.dateTime || hit.start.date)) || verifiedStart;
+      verifiedEnd = (hit.end && (hit.end.dateTime || hit.end.date)) || verifiedEnd;
+      verifiedTitle = hit.summary || verifiedTitle;
+    }
+
+    const startMs = new Date(verifiedStart).getTime();
+    if (!isFinite(startMs) || startMs <= Date.now()) return reject('הפגישה כבר עברה');
+    const sendAt = new Date(startMs - minutes * 60000).toISOString();
+    if (new Date(sendAt).getTime() <= Date.now()) {
+      return reject('מועד השליחה כבר עבר — בחר זמן התראה קצר יותר');
+    }
+    const eventStart = verifiedStart;
+    const eventEnd = verifiedEnd;
+    const title = verifiedTitle || '(ללא כותרת)';
 
     // מסלול ימות המשיח: השליחה אינה עוברת עוד דרך ההרצה התקופתית, לכן שעות השקט וחלונות חסומים
     // נבדקים כאן על מועד השליחה המדויק שנקבע (ריצת המשימה בימות אינה יכולה לבדוק אותם בעצמה)
@@ -168,7 +178,9 @@ export default async function(req) {
         status: 'pending', yemot_sync_status: 'ok',
       });
       if (activeTasks >= MAX_YEMOT_ACTIVE_TASKS) {
-        return Response.json({ error: 'מגבלת התזמון בימות המשיח מלאה כרגע. נסה שוב מאוחר יותר.' }, { status: 429 });
+        return Response.json({
+          error: `מגבלת התזמון בימות המשיח מלאה כרגע: עד ${MAX_YEMOT_ACTIVE_TASKS} תזכורות מתוזמנות בכל המערכת (מגבלת הספק). נסה שוב לאחר שאחת התזכורות הקיימות תישלח או תבוטל.`,
+        }, { status: 429 });
       }
       reminder = await service.entities.TzintukReminder.create(doc);
     }
@@ -198,31 +210,51 @@ export default async function(req) {
     // עדכון תזכורת שכבר נמסרה → UpdateTask; תזכורת חדשה → CreateTask.
     // התיאור הייחודי (Tzrem:<id>) מאפשר פענוח לאחר timeout במקום יצירה עיוורת נוספת.
     const description = `${TASK_DESCRIPTION_PREFIX}${reminder.id}`;
-    let sync;
-    if (sameOcc && sameOcc.yemot_task_id && sameOcc.yemot_sync_status !== 'disabled') {
-      // וידוא שהמשימה קיימת בפועל לפני עדכון (מגן מפני מחיקה ידנית בממשק ימות)
-      const exists = await getTaskData(sameOcc.yemot_task_id);
-      if (exists.ok && Number(exists.data.active) === 1) {
-        const up = await updateRunTzintukTaskTime(sameOcc.yemot_task_id, sendAt);
-        sync = up.ok
-          ? { ok: true, taskId: sameOcc.yemot_task_id }
-          : { ok: false, taskId: sameOcc.yemot_task_id, inconclusive: up.inconclusive, error: up.error };
-      } else if (exists.inconclusive) {
-        sync = { ok: false, taskId: sameOcc.yemot_task_id, inconclusive: true, error: exists.error };
+    const prevTaskId = sameOcc && sameOcc.yemot_task_id && sameOcc.yemot_sync_status !== 'disabled'
+      ? sameOcc.yemot_task_id : null;
+    // safeForBase44 = הוכח מול הספק שאין משימה פעילה, ולכן מסירת השליחה למערכת אינה יוצרת כפילות.
+    // כל תוצאה לא מוכרעת משאירה את התזכורת בבעלות מסלול ימות וחסומה בשני המסלולים עד לבירור.
+    let sync = { ok: false, inconclusive: true, safeForBase44: false, error: null, taskId: null };
+
+    if (prevTaskId) {
+      const exists = await getTaskData(prevTaskId);
+      if (exists.inconclusive) {
+        sync = { ok: false, inconclusive: true, safeForBase44: false, error: exists.error, taskId: prevTaskId };
+      } else if (exists.ok && Number(exists.data.active) === 1) {
+        const up = await updateRunTzintukTaskTime(prevTaskId, sendAt);
+        if (up.ok) {
+          sync = { ok: true, taskId: prevTaskId };
+        } else if (up.inconclusive) {
+          sync = { ok: false, inconclusive: true, safeForBase44: false, error: up.error, taskId: prevTaskId };
+        } else {
+          // עדכון נכשל באופן מוכרע — המשימה נשארה במועד הישן ואסור להעביר את השליחה למערכת
+          // לפני שהיא הושבתה בפועל, אחרת יישלחו שני צינתוקים לאותו אירוע
+          const off = await disableRunTzintukTask(prevTaskId);
+          sync = off.ok
+            ? { ok: false, inconclusive: false, safeForBase44: true, error: `עדכון בימות נכשל והמשימה הקודמת הושבתה: ${up.error}`, taskId: null }
+            : { ok: false, inconclusive: true, safeForBase44: false, error: `${up.error}; השבתה: ${off.error}`, taskId: prevTaskId };
+        }
       } else {
-        // המשימה נמחקה בימות — יוצרים חדשה
-        sync = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
+        // המשימה נמחקה/הושבתה בימות — אין משימה פעילה, מותר ליצור חדשה
+        const rec = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
+        sync = rec.ok
+          ? { ok: true, taskId: rec.taskId }
+          : { ok: false, inconclusive: !!rec.inconclusive, safeForBase44: !rec.inconclusive, error: rec.error, taskId: null };
       }
     } else {
-      sync = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
+      const rec = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
+      sync = rec.ok
+        ? { ok: true, taskId: rec.taskId }
+        : { ok: false, inconclusive: !!rec.inconclusive, safeForBase44: !rec.inconclusive, error: rec.error, taskId: null };
     }
 
     // שמירת תוצאת הסנכרון לצד התזכורת: "תוזמן" מוצג רק לאחר אישור ואימות הספק.
-    // בכשל התזכורת חוזרת למסלול המערכת (שהוא שמכבד את המתגים בזמן אמת) כדי שלא תיפול בין הכיסאות.
+    // תוצאה לא מוכרעת נשארת בבעלות ימות (scheduling_path=yemot + yemot_sync_status=unknown),
+    // וכך גם dispatchTzintukReminders וגם הסנכרון חוסמים שליחה כפולה עד לבירור אמין.
     const reminderPatch = {
-      scheduling_path: sync.ok ? 'yemot' : 'base44',
+      scheduling_path: sync.ok ? 'yemot' : (sync.safeForBase44 ? 'base44' : 'yemot'),
       yemot_scheduled_at: sync.ok ? sendAt : null,
-      yemot_sync_status: sync.ok ? 'ok' : (sync.inconclusive ? 'unknown' : 'error'),
+      yemot_sync_status: sync.ok ? 'ok' : (sync.safeForBase44 ? 'error' : 'unknown'),
       yemot_sync_error: sync.ok ? null : String(sync.error || '').slice(0, 300),
     };
     if (sync.ok) reminderPatch.yemot_task_id = sync.taskId;
@@ -239,8 +271,8 @@ export default async function(req) {
       reminder: updated,
       scheduled_in_yemot: sync.ok,
       yemot_sync_status: reminderPatch.yemot_sync_status,
-      ...(sync.ok ? {} : { warning: sync.inconclusive
-        ? 'תזמון המשימה בימות לא אומת (לא מוכרע) — המערכת תפענח בהמשך ובינתיים התזכורת לא תישלח כפול'
+      ...(sync.ok ? {} : { warning: !sync.safeForBase44
+        ? 'התזמון בימות המשיח לא אומת (לא מוכרע) — התזכורת מוחזקת ולא תישלח כפול; המערכת תפענח מול הספק אוטומטית'
         : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.` }),
     });
   } catch (error) {

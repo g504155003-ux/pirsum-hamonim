@@ -56,7 +56,7 @@ export function taskTimeParams(iso) {
   return { year: p.year, month: p.month, day: p.day, hour: p.hour, minute: p.minute };
 }
 
-function timeMatches(taskData, sendAtISO) {
+export function timeMatches(taskData, sendAtISO) {
   const p = jerusalemParts(sendAtISO);
   return Number(taskData.year) === p.year && Number(taskData.month) === p.month &&
     Number(taskData.day) === p.day && Number(taskData.hour) === p.hour &&
@@ -73,12 +73,15 @@ export async function getTaskData(taskId) {
   return { ok: false, data: null, inconclusive: res.inconclusive, error: res.error };
 }
 
+// חיפוש משימה לפי התיאור הייחודי.
+// resolved=true פירושו שרשימת המשימות נקראה בפועל, ולכן היעדר משימה הוא הוכחה ולא השערה.
+// resolved=false (timeout/שגיאה) אסור להסיק ממנו שאין משימה.
 export async function findTaskByDescription(description) {
   const res = await yemotApiCall('GetTasks', { limit: '100' });
-  if (!res.ok) return { ok: false, taskId: null };
+  if (!res.ok) return { ok: false, taskId: null, resolved: false };
   const tasks = res.data?.tasks || [];
   const hit = tasks.find((t) => String(t.description) === description && Number(t.active) === 1);
-  return hit ? { ok: true, taskId: Number(hit.id) } : { ok: false, taskId: null };
+  return { ok: !!hit, taskId: hit ? Number(hit.id) : null, resolved: true };
 }
 
 // יצירת משימת RunTzintuk חד-פעמית לרשימת tzl חינמית:
@@ -143,6 +146,17 @@ export async function deleteRunTzintukTask(taskId) {
     return { ok: false, inconclusive: false, error: 'המשימה קיימת גם אחרי מחיקה' };
   }
   return { ok: false, inconclusive: res.inconclusive, error: res.error };
+}
+
+// הסרת משימה מוחלטת: מחיקה, ואם לא הוכרע — השבתה. משימה שכבר אינה קיימת נחשבת מוסרת.
+export async function removeYemotTask(taskId) {
+  const del = await deleteRunTzintukTask(taskId);
+  if (del.ok) return { ok: true, error: null };
+  const off = await disableRunTzintukTask(taskId);
+  if (off.ok) return { ok: true, error: null };
+  const exists = await getTaskData(taskId);
+  if (!exists.ok && !exists.inconclusive) return { ok: true, error: null }; // הוכח שאין משימה
+  return { ok: false, error: off.error || del.error };
 }
 
 // השבתת כל המשימות שכבר נמסרו לימות — למשתמש אחד או לכל המערכת

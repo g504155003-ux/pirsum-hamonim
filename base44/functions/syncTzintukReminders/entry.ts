@@ -2,17 +2,16 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, SETTING_KEYS } from '../../shared/tzintuk.ts';
 import {
   TASK_DESCRIPTION_PREFIX, getTaskData, findTaskByDescription, createRunTzintukTask,
-  updateRunTzintukTaskTime, deleteRunTzintukTask, disableRunTzintukTask,
+  updateRunTzintukTaskTime, removeYemotTask, timeMatches,
 } from '../../shared/tzintukTasks.ts';
 
 // הסרת המשימה מהתזמון בימות לאחר שהאירוע בוטל ב-Google
 async function cancelYemotTask(r) {
   if (r.scheduling_path !== 'yemot' || !r.yemot_task_id) return {};
-  let outcome = await deleteRunTzintukTask(r.yemot_task_id);
-  if (!outcome.ok && !outcome.inconclusive) outcome = await disableRunTzintukTask(r.yemot_task_id);
+  const outcome = await removeYemotTask(r.yemot_task_id);
   if (outcome.ok) return { yemot_sync_status: 'disabled', yemot_sync_error: null };
   return {
-    yemot_sync_status: outcome.inconclusive ? 'unknown' : 'error',
+    yemot_sync_status: 'unknown',
     yemot_sync_error: String(outcome.error || '').slice(0, 300),
   };
 }
@@ -26,7 +25,14 @@ export default async function(req) {
 
     const rem = await service.entities.TzintukReminder.filter({ user_id: user.id, status: 'pending' }, { limit: 50, sort: 'send_at' });
     const reminders = rem.items || [];
-    if (reminders.length === 0) {
+
+    // ביטולים שהסרת המשימה שלהם מול ימות לא הוכרעה — משלימים עד לאימות בפועל
+    const cancRes = await service.entities.TzintukReminder.filter(
+      { user_id: user.id, status: 'cancelled', yemot_sync_status: 'unknown', yemot_task_id: { $exists: true, $ne: null } },
+      { limit: 20 }
+    );
+    const cancelledPending = cancRes.items || [];
+    if (reminders.length === 0 && cancelledPending.length === 0) {
       return Response.json({ success: true, complete: true, checked: 0, results: [] });
     }
 
@@ -45,18 +51,53 @@ export default async function(req) {
     const simulation = !simToggle || simToggle.is_enabled !== false;
     const canSchedule = !stopOn && !simulation;
 
-    const handled = new Set();
     const results = [];
+    for (const c of cancelledPending) {
+      const o = await removeYemotTask(c.yemot_task_id);
+      if (o.ok) {
+        await service.entities.TzintukReminder.update(c.id, { yemot_sync_status: 'disabled', yemot_sync_error: null });
+      }
+      results.push({ reminder_id: c.id, outcome: o.ok ? 'cancel_completed' : 'cancel_pending' });
+    }
+
+    const handled = new Set();
     for (const r of reminders) {
-      // תזמון שלא הוכרע מול הספק (timeout): מאתרים את המשימה לפי התיאור הייחודי כדי
-      // למנוע שליחה כפולה — משימה שקיימת מסמנת את התזכורת כמסלול ימות.
+      // תזמון שלא הוכרע מול הספק ואין לו מזהה משימה: מחפשים לפי התיאור הייחודי.
+      // רק קריאה מוצלחת של רשימת המשימות (resolved) מוכיחה שאין משימה — timeout משאיר חסום.
       if (!r.yemot_task_id && r.yemot_sync_status === 'unknown') {
         const found = await findTaskByDescription(`${TASK_DESCRIPTION_PREFIX}${r.id}`);
+        if (!found.resolved) {
+          results.push({ reminder_id: r.id, outcome: 'yemot_unresolved' });
+          continue;
+        }
         if (found.ok) {
           await service.entities.TzintukReminder.update(r.id, {
             scheduling_path: 'yemot', yemot_task_id: found.taskId, yemot_sync_status: 'ok', yemot_sync_error: null,
           });
           results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_task_recovered' });
+          continue;
+        }
+        // הוכח שאין משימה אצל הספק: משחזרים תזמון אם השירות פנוי, אחרת מחזירים למסלול המערכת
+        const asgRes0 = await service.entities.TzintukListAssignment.filter({ user_id: r.user_id }, { limit: 1 });
+        const asg0 = (asgRes0.items || [])[0] || null;
+        if (canSchedule && asg0 && asg0.yemot_list) {
+          const rec = await createRunTzintukTask({
+            description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: asg0.yemot_list,
+          });
+          await service.entities.TzintukReminder.update(r.id, {
+            scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
+            yemot_task_id: rec.ok ? rec.taskId : null,
+            yemot_sync_status: rec.ok ? 'ok' : (rec.inconclusive ? 'unknown' : 'error'),
+            yemot_sync_error: rec.ok ? null : String(rec.error || '').slice(0, 300),
+            yemot_scheduled_at: rec.ok ? r.send_at : null,
+          });
+          results.push({ reminder_id: r.id, outcome: rec.ok ? 'yemot_rescheduled' : (rec.inconclusive ? 'yemot_unresolved' : 'yemot_reschedule_failed') });
+        } else {
+          await service.entities.TzintukReminder.update(r.id, {
+            scheduling_path: 'base44', yemot_sync_status: 'disabled',
+            yemot_sync_error: 'אין משימה פעילה בימות — התזכורת הועברה למסלול המערכת',
+          });
+          results.push({ reminder_id: r.id, outcome: 'yemot_fallback' });
         }
         continue;
       }
@@ -64,7 +105,26 @@ export default async function(req) {
       const t = await getTaskData(r.yemot_task_id);
       if (!t.ok && t.inconclusive) continue;
       const stillActive = t.ok && Number(t.data.active) === 1;
-      if (stillActive) continue;
+      if (stillActive) {
+        // עדכון זמן שלא הוכרע: משווים למועד שנקבע ומתקנים רק כשקיים פער
+        if (r.yemot_sync_status === 'unknown') {
+          if (timeMatches(t.data, r.send_at)) {
+            await service.entities.TzintukReminder.update(r.id, {
+              yemot_sync_status: 'ok', yemot_sync_error: null, yemot_scheduled_at: r.send_at,
+            });
+            results.push({ reminder_id: r.id, outcome: 'yemot_sync_confirmed' });
+          } else {
+            const up = await updateRunTzintukTaskTime(r.yemot_task_id, r.send_at);
+            await service.entities.TzintukReminder.update(r.id, {
+              yemot_sync_status: up.ok ? 'ok' : (up.inconclusive ? 'unknown' : 'error'),
+              yemot_sync_error: up.ok ? null : String(up.error || '').slice(0, 300),
+              ...(up.ok ? { yemot_scheduled_at: r.send_at } : {}),
+            });
+            results.push({ reminder_id: r.id, outcome: up.ok ? 'yemot_time_aligned' : (up.inconclusive ? 'yemot_unresolved' : 'yemot_align_failed') });
+          }
+        }
+        continue;
+      }
       const runWindowPassed = Date.now() >= new Date(r.send_at).getTime() + 5 * 60000;
 
       if (runWindowPassed) {
@@ -91,7 +151,8 @@ export default async function(req) {
           description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: asg.yemot_list,
         });
         await service.entities.TzintukReminder.update(r.id, {
-          yemot_task_id: rec.ok ? rec.taskId : r.yemot_task_id,
+          scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
+          yemot_task_id: rec.ok ? rec.taskId : null,
           yemot_sync_status: rec.ok ? 'ok' : (rec.inconclusive ? 'unknown' : 'error'),
           yemot_sync_error: rec.ok ? null : String(rec.error || '').slice(0, 300),
           yemot_scheduled_at: rec.ok ? r.send_at : null,
@@ -104,6 +165,11 @@ export default async function(req) {
         yemot_sync_error: 'המשימה בימות הושבתה — התזכורת הוחזרה למסלול המערכת',
       });
       results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_fallback' });
+    }
+
+    // אין תזכורות פעילות לבדיקה מול היומן — רק השלמת ביטולים
+    if (reminders.length === 0) {
+      return Response.json({ success: true, complete: true, checked: results.length, results });
     }
 
     const { accessToken } = await service.connectors.getCurrentAppUserConnection(CONNECTOR_ID);

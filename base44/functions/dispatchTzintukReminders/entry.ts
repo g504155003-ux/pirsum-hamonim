@@ -43,9 +43,14 @@ export default async function(req) {
     const billingStop = await getSetting(service, SETTING_KEYS.BILLING_STOP);
     if (billingStop && billingStop.is_enabled) return Response.json({ ok: true, skipped: 'billing_stop', processed: 0 });
 
-    // תזכורות במסלול ימות המשיח אינן נשלחות מכאן — המשימה מתוזמנת אצל הספק עצמו
+    // תזכורות במסלול ימות המשיח אינן נשלחות מכאן — המשימה מתוזמנת אצל הספק עצמו.
+    // גם תזמון ש"לא הוכרע" מול הספק (yemot_sync_status=unknown) חסום כאן: ייתכן שקיימת משימה
+    // פעילה בימות, ושליחה מהמערכת בנוסף אליה היא צינתוק כפול.
     const due = await service.entities.TzintukReminder.filter(
-      { status: 'pending', send_at: { $lte: nowISO }, scheduling_path: { $ne: 'yemot' } },
+      {
+        status: 'pending', send_at: { $lte: nowISO },
+        scheduling_path: { $ne: 'yemot' }, yemot_sync_status: { $ne: 'unknown' },
+      },
       { limit: DISPATCH_BATCH, sort: 'send_at' }
     );
     const reminders = due.items || [];
@@ -100,6 +105,13 @@ export default async function(req) {
           error_message: (logExtra && logExtra.error_message) ?? null,
         });
       };
+
+      // חסימה כפולה (גם אם השאילתה שונתה): מצב לא מוכרע מול ימות עלול לרוץ אצל הספק
+      if (cur.yemot_sync_status === 'unknown' || cur.scheduling_path === 'yemot') {
+        await finish('pending', 'yemot_unresolved', {}, { simulated: true, error_message: 'התזמון מול ימות המשיח לא הוכרע — ממתין לבירור אמין' });
+        summary.push({ id: r.id, outcome: 'yemot_unresolved' });
+        continue;
+      }
 
       // לא לשלוח תזכורת שמועד הפגישה שלה עבר
       if (new Date(cur.event_start).getTime() <= Date.now()) {
