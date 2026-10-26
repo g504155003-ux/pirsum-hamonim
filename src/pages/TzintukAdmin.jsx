@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { ArrowRight, Users, Power, Activity, CalendarX2, RefreshCw, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
-import { REMINDER_STATUS_LABELS } from '@/lib/tzintukLabels';
+import { REMINDER_STATUS_LABELS, YEMOT_SYNC_LABELS } from '@/lib/tzintukLabels';
 
 const SETTING_KEYS = {
   GLOBAL_STOP: 'tzintuk_global_stop',
@@ -133,6 +133,22 @@ export default function TzintukAdmin() {
     } finally { setBusy(false); }
   };
 
+  // עצירה כללית חייבת לעבור בשרת: היא משביתה גם את המשימות שכבר נמסרו לתזמון בימות המשיח
+  const handleGlobalStop = async (enabled) => {
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const res = await base44.functions.invoke('setTzintukGlobalStop', { enabled });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
+      setMessage(enabled
+        ? `השירות נעצר. הושבתו ${data?.disabled_count ?? 0} משימות מתוזמנות בימות המשיח.`
+        : 'השירות הופעל מחדש');
+      await loadAll();
+    } catch (err) {
+      setError(err?.message || 'שינוי מתג העצירה נכשל');
+    } finally { setBusy(false); }
+  };
+
   const handleManualDispatch = async () => {
     setBusy(true); setError(''); setMessage('');
     try {
@@ -244,9 +260,9 @@ export default function TzintukAdmin() {
             <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
               <div>
                 <Label>עצירה כללית של השירות</Label>
-                <p className="text-xs text-slate-500 mt-1">מפסיק כל שליחת צינתוק מתוזמנת עד כיבוי המתג.</p>
+                <p className="text-xs text-slate-500 mt-1">מפסיק כל שליחת צינתוק מתוזמנת — ומשבית גם את המשימות שכבר נמסרו לתזמון בימות המשיח.</p>
               </div>
-              <Switch checked={isGlobalStop} onCheckedChange={(v) => upsertSetting(SETTING_KEYS.GLOBAL_STOP, v)} disabled={busy} />
+              <Switch checked={isGlobalStop} onCheckedChange={handleGlobalStop} disabled={busy} />
             </div>
             {isBillingStop && (
               <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-3">
@@ -320,6 +336,17 @@ export default function TzintukAdmin() {
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         שליחה מתוכננת: {format(new Date(r.send_at), 'd/MM HH:mm', { locale: he })} · {r.user_email || r.user_id}
+                      </div>
+                      <div className="text-xs mt-0.5 flex flex-wrap gap-x-2">
+                        {r.yemot_sync_status ? (
+                          <span className={r.yemot_sync_status === 'ok' ? 'text-emerald-700' : r.yemot_sync_status === 'error' ? 'text-red-600' : 'text-amber-700'}>
+                            {YEMOT_SYNC_LABELS[r.yemot_sync_status] || r.yemot_sync_status}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">מסלול המערכת</span>
+                        )}
+                        {r.yemot_task_id ? <span className="text-slate-400">משימה #{r.yemot_task_id}</span> : null}
+                        {r.yemot_sync_error ? <span className="text-red-600">{r.yemot_sync_error}</span> : null}
                       </div>
                     </div>
                   ))}

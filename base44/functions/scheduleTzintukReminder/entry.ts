@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
-import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
+import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, SETTING_KEYS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
 import {
   TASK_DESCRIPTION_PREFIX, createRunTzintukTask, updateRunTzintukTaskTime,
   deleteRunTzintukTask, disableRunTzintukTask, getTaskData,
@@ -173,6 +173,27 @@ export default async function(req) {
       reminder = await service.entities.TzintukReminder.create(doc);
     }
 
+    // ===== מתגי בטיחות לפני מסירה לספק =====
+    // בהדמיה או בעצירה כללית אסור ליצור משימה אצל ימות — היא תשלם צינתוקי אמת במועד שנקבע.
+    // התזכורת נשארת במסלול המערכת, שמכבד את אותם מתגים בזמן אמת.
+    const stepRes = await service.entities.SystemSetting.list({ limit: 100 });
+    const toggles = {};
+    (stepRes.items || []).forEach((s) => { if (s.key) toggles[s.key] = s; });
+    const stopToggle = toggles[SETTING_KEYS.GLOBAL_STOP];
+    const simToggle = toggles[SETTING_KEYS.SIMULATION];
+    const simulation = !simToggle || simToggle.is_enabled !== false;
+    if ((stopToggle && stopToggle.is_enabled) || simulation) {
+      const held = await service.entities.TzintukReminder.update(reminder.id, {
+        scheduling_path: 'base44', yemot_sync_status: null, yemot_sync_error: null, yemot_scheduled_at: null,
+      });
+      return Response.json({
+        success: true, reminder: held, scheduled_in_yemot: false, simulation,
+        warning: stopToggle && stopToggle.is_enabled
+          ? 'השירות עצור כרגע (מתג עצירה כללי) — התזכורת נשמרה ולא תישלח עד להפעלה מחדש.'
+          : 'מצב הדמיה פעיל — לא נמסרה משימה לימות המשיח והתזכורת תירשם כהדמיה בלבד.',
+      });
+    }
+
     // ===== תזמון המשימה בימות המשיח =====
     // עדכון תזכורת שכבר נמסרה → UpdateTask; תזכורת חדשה → CreateTask.
     // התיאור הייחודי (Tzrem:<id>) מאפשר פענוח לאחר timeout במקום יצירה עיוורת נוספת.
@@ -196,9 +217,10 @@ export default async function(req) {
       sync = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
     }
 
-    // שמירת תוצאת הסנכרון לצד התזכורת: "תוזמן" מוצג רק לאחר אישור ואימות הספק
+    // שמירת תוצאת הסנכרון לצד התזכורת: "תוזמן" מוצג רק לאחר אישור ואימות הספק.
+    // בכשל התזכורת חוזרת למסלול המערכת (שהוא שמכבד את המתגים בזמן אמת) כדי שלא תיפול בין הכיסאות.
     const reminderPatch = {
-      scheduling_path: 'yemot',
+      scheduling_path: sync.ok ? 'yemot' : 'base44',
       yemot_scheduled_at: sync.ok ? sendAt : null,
       yemot_sync_status: sync.ok ? 'ok' : (sync.inconclusive ? 'unknown' : 'error'),
       yemot_sync_error: sync.ok ? null : String(sync.error || '').slice(0, 300),
@@ -219,7 +241,7 @@ export default async function(req) {
       yemot_sync_status: reminderPatch.yemot_sync_status,
       ...(sync.ok ? {} : { warning: sync.inconclusive
         ? 'תזמון המשימה בימות לא אומת (לא מוכרע) — המערכת תפענח בהמשך ובינתיים התזכורת לא תישלח כפול'
-        : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.'` }),
+        : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.` }),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

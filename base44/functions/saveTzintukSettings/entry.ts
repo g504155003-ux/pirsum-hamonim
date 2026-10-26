@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { REMINDER_MINUTES } from '../../shared/tzintuk.ts';
+import { disablePendingYemotTasks } from '../../shared/tzintukTasks.ts';
 
 function isValidIsraeliPhone(raw) {
   const digits = String(raw || '').replace(/\D/g, '');
@@ -82,7 +83,12 @@ export default async function(req) {
         ...patch,
       });
     }
-    return Response.json({ success: true, settings });
+    // השירות הושבת (למשל שינוי טלפון) — יש לעצור גם את המשימות שכבר נמסרו לתזמון בימות המשיח
+    let disabledTasks = [];
+    if (settings && settings.service_enabled === false) {
+      disabledTasks = await disablePendingYemotTasks(service, user.id);
+    }
+    return Response.json({ success: true, settings, disabled_tasks: disabledTasks });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

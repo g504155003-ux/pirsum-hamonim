@@ -1,5 +1,21 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
-import { CONNECTOR_ID } from '../../shared/tzintuk.ts';
+import { CONNECTOR_ID, SETTING_KEYS } from '../../shared/tzintuk.ts';
+import {
+  TASK_DESCRIPTION_PREFIX, getTaskData, findTaskByDescription, createRunTzintukTask,
+  updateRunTzintukTaskTime, deleteRunTzintukTask, disableRunTzintukTask,
+} from '../../shared/tzintukTasks.ts';
+
+// הסרת המשימה מהתזמון בימות לאחר שהאירוע בוטל ב-Google
+async function cancelYemotTask(r) {
+  if (r.scheduling_path !== 'yemot' || !r.yemot_task_id) return {};
+  let outcome = await deleteRunTzintukTask(r.yemot_task_id);
+  if (!outcome.ok && !outcome.inconclusive) outcome = await disableRunTzintukTask(r.yemot_task_id);
+  if (outcome.ok) return { yemot_sync_status: 'disabled', yemot_sync_error: null };
+  return {
+    yemot_sync_status: outcome.inconclusive ? 'unknown' : 'error',
+    yemot_sync_error: String(outcome.error || '').slice(0, 300),
+  };
+}
 
 export default async function(req) {
   try {
@@ -12,6 +28,82 @@ export default async function(req) {
     const reminders = rem.items || [];
     if (reminders.length === 0) {
       return Response.json({ success: true, complete: true, checked: 0, results: [] });
+    }
+
+    // ===== פענוח ביצוע משימות ימות המשיח =====
+    // המשימה מתוזמנת אצל הספק ורצה גם ללא הרצת המערכת. משימה שכבר אינה פעילה אחרי מועד
+    // השליחה פירושה שהספק הריץ אותה — התזכורת מסומנת כנשלחה ולא נשארת תקועה כ"פעילה".
+    const toggleRes = await service.entities.SystemSetting.filter(
+      { key: { $in: [SETTING_KEYS.GLOBAL_STOP, SETTING_KEYS.SIMULATION, SETTING_KEYS.BILLING_STOP] } },
+      { limit: 10 }
+    );
+    const toggles = {};
+    (toggleRes.items || []).forEach((s) => { if (s.key) toggles[s.key] = s; });
+    const stopOn = !!(toggles[SETTING_KEYS.GLOBAL_STOP] && toggles[SETTING_KEYS.GLOBAL_STOP].is_enabled) ||
+      !!(toggles[SETTING_KEYS.BILLING_STOP] && toggles[SETTING_KEYS.BILLING_STOP].is_enabled);
+    const simToggle = toggles[SETTING_KEYS.SIMULATION];
+    const simulation = !simToggle || simToggle.is_enabled !== false;
+    const canSchedule = !stopOn && !simulation;
+
+    const handled = new Set();
+    const results = [];
+    for (const r of reminders) {
+      // תזמון שלא הוכרע מול הספק (timeout): מאתרים את המשימה לפי התיאור הייחודי כדי
+      // למנוע שליחה כפולה — משימה שקיימת מסמנת את התזכורת כמסלול ימות.
+      if (!r.yemot_task_id && r.yemot_sync_status === 'unknown') {
+        const found = await findTaskByDescription(`${TASK_DESCRIPTION_PREFIX}${r.id}`);
+        if (found.ok) {
+          await service.entities.TzintukReminder.update(r.id, {
+            scheduling_path: 'yemot', yemot_task_id: found.taskId, yemot_sync_status: 'ok', yemot_sync_error: null,
+          });
+          results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_task_recovered' });
+        }
+        continue;
+      }
+      if (r.scheduling_path !== 'yemot' || !r.yemot_task_id) continue;
+      const t = await getTaskData(r.yemot_task_id);
+      if (!t.ok && t.inconclusive) continue;
+      const stillActive = t.ok && Number(t.data.active) === 1;
+      if (stillActive) continue;
+      const runWindowPassed = Date.now() >= new Date(r.send_at).getTime() + 5 * 60000;
+
+      if (runWindowPassed) {
+        // המשימה אינה פעילה אחרי מועד השליחה — הספק הריץ אותה
+        await service.entities.TzintukReminder.update(r.id, {
+          status: 'sent', sent_at: new Date().toISOString(),
+          yemot_sync_status: 'ok', yemot_sync_error: null,
+        });
+        await service.entities.TzintukLog.create({
+          reminder_id: r.id, user_id: r.user_id, attempt_at: new Date().toISOString(),
+          outcome: 'yemot_task_executed', simulated: false,
+        });
+        handled.add(r.id);
+        results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_executed' });
+        continue;
+      }
+
+      // המשימה הוסרה/הושבתה לפני מועד השליחה. אם השירות פעיל — משחזרים אותה אצל הספק;
+      // אחרת (עצירה/כיבוי שירות) מחזירים למסלול המערכת, שמכבד את המתגים בזמן אמת.
+      const asgRes = await service.entities.TzintukListAssignment.filter({ user_id: r.user_id }, { limit: 1 });
+      const asg = (asgRes.items || [])[0] || null;
+      if (canSchedule && asg && asg.yemot_list) {
+        const rec = await createRunTzintukTask({
+          description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: asg.yemot_list,
+        });
+        await service.entities.TzintukReminder.update(r.id, {
+          yemot_task_id: rec.ok ? rec.taskId : r.yemot_task_id,
+          yemot_sync_status: rec.ok ? 'ok' : (rec.inconclusive ? 'unknown' : 'error'),
+          yemot_sync_error: rec.ok ? null : String(rec.error || '').slice(0, 300),
+          yemot_scheduled_at: rec.ok ? r.send_at : null,
+        });
+        results.push({ reminder_id: r.id, event_id: r.event_id, outcome: rec.ok ? 'yemot_rescheduled' : 'yemot_reschedule_failed' });
+        continue;
+      }
+      await service.entities.TzintukReminder.update(r.id, {
+        scheduling_path: 'base44', yemot_sync_status: 'disabled',
+        yemot_sync_error: 'המשימה בימות הושבתה — התזכורת הוחזרה למסלול המערכת',
+      });
+      results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_fallback' });
     }
 
     const { accessToken } = await service.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
@@ -43,9 +135,8 @@ export default async function(req) {
       }
     }
 
-    const results = [];
     let allVerified = true;
-    const targets = reminders.slice(0, 30);
+    const targets = reminders.slice(0, 30).filter((r) => !handled.has(r.id));
     for (let i = 0; i < targets.length; i += 6) {
       const batch = targets.slice(i, i + 6);
       const settled = await Promise.allSettled(batch.map(async (r) => {
@@ -62,8 +153,9 @@ export default async function(req) {
         if (res.status === 200) {
           const g = await res.json();
           if (g.status === 'cancelled') {
-            // ביטול מאומת: האירוע עצמו מדווח מבוטל מול Google
-            await service.entities.TzintukReminder.update(r.id, { status: 'cancelled', last_sync_state: 'ok', verified_at: nowISO });
+            // ביטול מאומת: האירוע עצמו מדווח מבוטל מול Google — וגם המשימה בימות מוסרת
+            const yPatch = await cancelYemotTask(r);
+            await service.entities.TzintukReminder.update(r.id, { status: 'cancelled', last_sync_state: 'ok', verified_at: nowISO, ...yPatch });
             return { r, kind: 'cancelled' };
           }
           const gStart = (g.start && (g.start.dateTime || g.start.date)) || null;
@@ -84,6 +176,13 @@ export default async function(req) {
             patch.event_location = g.location;
             changed = true;
           }
+          // האירוע זז — חובה לעדכן את מועד המשימה אצל ימות, ולא רק במערכת
+          if (changed && r.scheduling_path === 'yemot' && r.yemot_task_id) {
+            const up = await updateRunTzintukTaskTime(r.yemot_task_id, patch.send_at);
+            patch.yemot_sync_status = up.ok ? 'ok' : (up.inconclusive ? 'unknown' : 'error');
+            patch.yemot_sync_error = up.ok ? null : String(up.error || '').slice(0, 300);
+            if (up.ok) patch.yemot_scheduled_at = patch.send_at;
+          }
           if (g.etag) patch.version = g.etag;
           await service.entities.TzintukReminder.update(r.id, patch);
           return { r, kind: changed ? 'updated' : 'ok' };
@@ -91,7 +190,8 @@ export default async function(req) {
         if (res.status === 404 || res.status === 410) {
           const presentInList = !!idMap[targetId] || !!idMap[r.event_id];
           if (listComplete && !presentInList) {
-            await service.entities.TzintukReminder.update(r.id, { status: 'cancelled', last_sync_state: 'ok', verified_at: nowISO });
+            const yPatch = await cancelYemotTask(r);
+            await service.entities.TzintukReminder.update(r.id, { status: 'cancelled', last_sync_state: 'ok', verified_at: nowISO, ...yPatch });
             return { r, kind: 'cancelled' };
           }
           await service.entities.TzintukReminder.update(r.id, { last_sync_state: 'unverified', verified_at: nowISO });

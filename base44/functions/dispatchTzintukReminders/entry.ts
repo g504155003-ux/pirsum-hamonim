@@ -43,8 +43,9 @@ export default async function(req) {
     const billingStop = await getSetting(service, SETTING_KEYS.BILLING_STOP);
     if (billingStop && billingStop.is_enabled) return Response.json({ ok: true, skipped: 'billing_stop', processed: 0 });
 
+    // תזכורות במסלול ימות המשיח אינן נשלחות מכאן — המשימה מתוזמנת אצל הספק עצמו
     const due = await service.entities.TzintukReminder.filter(
-      { status: 'pending', send_at: { $lte: nowISO } },
+      { status: 'pending', send_at: { $lte: nowISO }, scheduling_path: { $ne: 'yemot' } },
       { limit: DISPATCH_BATCH, sort: 'send_at' }
     );
     const reminders = due.items || [];

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { secrets } from 'base44:runtime';
 import { PILOT_LISTS, TEST_PHONES, normalizePhoneIL } from '../../shared/tzintuk.ts';
+import { disablePendingYemotTasks } from '../../shared/tzintukTasks.ts';
 
 // שינוי טלפון או רשימה מבטל את האימות ומשבית את השירות עד לאימות מחדש על ידי מנהל
 async function resetVerification(service, userId) {
@@ -96,7 +97,9 @@ export default async function(req) {
       }
       // שינוי רשימה מבטל את האימות ומשבית את השירות עד אימות מחדש
       const verificationReset = listChanged && existing ? await resetVerification(service, targetUserId) : false;
-      return Response.json({ success: true, assignment, list_changed: listChanged, verification_reset: verificationReset });
+      // השירות הושבת בגלל שינוי רשימה — עוצרים גם את המשימות שכבר נמסרו לימות המשיח
+      const disabledTasks = verificationReset ? await disablePendingYemotTasks(service, targetUserId) : [];
+      return Response.json({ success: true, assignment, list_changed: listChanged, verification_reset: verificationReset, disabled_tasks: disabledTasks });
     }
 
     if (action === 'unassign') {
@@ -104,7 +107,9 @@ export default async function(req) {
       if (!targetUserId) return Response.json({ error: 'חסר מזהה משתמש' }, { status: 400 });
       const res = await service.entities.TzintukListAssignment.deleteMany({ user_id: targetUserId });
       const verificationReset = await resetVerification(service, targetUserId);
-      return Response.json({ success: true, deleted: res && res.deleted_count !== undefined ? res.deleted_count : null, verification_reset: verificationReset });
+      // הסרת השיוך מבטלת את השירות — עוצרים גם את המשימות שכבר נמסרו לימות המשיח
+      const disabledTasks = await disablePendingYemotTasks(service, targetUserId);
+      return Response.json({ success: true, deleted: res && res.deleted_count !== undefined ? res.deleted_count : null, verification_reset: verificationReset, disabled_tasks: disabledTasks });
     }
 
     if (action === 'verify') {

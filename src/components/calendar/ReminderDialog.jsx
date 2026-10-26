@@ -7,17 +7,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Bell, BellOff } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
-import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, YEMOT_SYNC_LABELS, REMINDER_MINUTES } from '@/lib/tzintukLabels';
 
 export default function ReminderDialog({ open, onClose, event, reminder, defaultMinutes = 30, onSaved }) {
   const [minutes, setMinutes] = useState(String(defaultMinutes));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
 
   useEffect(() => {
     if (open) {
       setMinutes(String(reminder?.minutes_before ?? defaultMinutes));
       setError('');
+      setWarning('');
     }
   }, [open, reminder, defaultMinutes]);
 
@@ -41,7 +43,12 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
       onSaved?.(data?.reminder || null);
-      onClose();
+      // התזמון בימות המשיח לא אושר — מציגים את הסיבה ולא סוגרים, כדי שלא ייחשב כתקין
+      if (data?.warning) {
+        setWarning(data.warning);
+      } else {
+        onClose();
+      }
     } catch (err) {
       setError(err?.message || 'שמירת התזכורת נכשלה');
     } finally {
@@ -53,12 +60,18 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
     setSaving(true);
     setError('');
     try {
-      await base44.functions.invoke('scheduleTzintukReminder', {
+      const res = await base44.functions.invoke('scheduleTzintukReminder', {
         action: 'cancel',
         event: { event_id: event.id, occurrence_id: null },
       });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
       onSaved?.(null);
-      onClose();
+      if (data?.warning) {
+        setWarning(data.warning);
+      } else {
+        onClose();
+      }
     } catch (err) {
       setError(err?.message || 'ביטול התזכורת נכשל');
     } finally {
@@ -98,6 +111,11 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
               {reminder.last_sync_state && reminder.last_sync_state !== 'ok' && (
                 <div className="text-xs text-amber-700 mt-1">{SYNC_STATE_LABELS[reminder.last_sync_state]}</div>
               )}
+              {reminder.yemot_sync_status && (
+                <div className={`text-xs mt-1 ${reminder.yemot_sync_status === 'ok' ? 'text-emerald-700' : reminder.yemot_sync_status === 'error' ? 'text-red-600' : 'text-amber-700'}`}>
+                  {YEMOT_SYNC_LABELS[reminder.yemot_sync_status] || reminder.yemot_sync_status}
+                </div>
+              )}
             </div>
           )}
 
@@ -115,6 +133,9 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
 
           <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
           {error && <p className="text-sm text-red-600">{error}</p>}
+          {warning && (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">{warning}</p>
+          )}
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
             {reminder && (
