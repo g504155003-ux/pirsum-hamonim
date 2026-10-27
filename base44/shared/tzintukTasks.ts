@@ -73,6 +73,14 @@ export async function getTaskData(taskId) {
   return { ok: false, data: null, inconclusive: res.inconclusive, error: res.error };
 }
 
+// יומן ההפעלות של המשימה — ההוכחה היחידה לכך שהספק הריץ אותה בפועל.
+// resolved=true פירושו שהקריאה הצליחה; מערך ריק פירושו שהמשימה לא רצה.
+export async function getTaskLogs(taskId) {
+  const res = await yemotApiCall('GetTasksLogs', { TaskId: String(taskId) });
+  if (res.ok) return { resolved: true, logs: res.data?.logs || [], inconclusive: false, error: null };
+  return { resolved: false, logs: [], inconclusive: res.inconclusive, error: res.error };
+}
+
 // חיפוש משימה לפי התיאור הייחודי.
 // resolved=true פירושו שרשימת המשימות נקראה בפועל, ולכן היעדר משימה הוא הוכחה ולא השערה.
 // resolved=false (timeout/שגיאה) אסור להסיק ממנו שאין משימה.

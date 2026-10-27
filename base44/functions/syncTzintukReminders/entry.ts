@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, SETTING_KEYS } from '../../shared/tzintuk.ts';
 import {
   TASK_DESCRIPTION_PREFIX, getTaskData, findTaskByDescription, createRunTzintukTask,
-  updateRunTzintukTaskTime, removeYemotTask, timeMatches,
+  updateRunTzintukTaskTime, removeYemotTask, timeMatches, getTaskLogs,
 } from '../../shared/tzintukTasks.ts';
 
 // הסרת המשימה מהתזמון בימות לאחר שהאירוע בוטל ב-Google
@@ -37,8 +37,8 @@ export default async function(req) {
     }
 
     // ===== פענוח ביצוע משימות ימות המשיח =====
-    // המשימה מתוזמנת אצל הספק ורצה גם ללא הרצת המערכת. משימה שכבר אינה פעילה אחרי מועד
-    // השליחה פירושה שהספק הריץ אותה — התזכורת מסומנת כנשלחה ולא נשארת תקועה כ"פעילה".
+    // משימה שאינה פעילה אינה הוכחה שהספק ביצע אותה: ייתכן שהיא נמחקה או מעולם לא נוצרה.
+    // ההוכחה היחידה היא רישום הפעלה ביומן המשימות (GetTasksLogs) — בלי רישום אין טענת שליחה.
     const toggleRes = await service.entities.SystemSetting.filter(
       { key: { $in: [SETTING_KEYS.GLOBAL_STOP, SETTING_KEYS.SIMULATION, SETTING_KEYS.BILLING_STOP] } },
       { limit: 10 }
@@ -128,17 +128,45 @@ export default async function(req) {
       const runWindowPassed = Date.now() >= new Date(r.send_at).getTime() + 5 * 60000;
 
       if (runWindowPassed) {
-        // המשימה אינה פעילה אחרי מועד השליחה — הספק הריץ אותה
-        await service.entities.TzintukReminder.update(r.id, {
-          status: 'sent', sent_at: new Date().toISOString(),
-          yemot_sync_status: 'ok', yemot_sync_error: null,
-        });
+        // מועד השליחה עבר — בודקים ביומן המשימות מה קרה בפועל. בלי רישום אין טענת ביצוע.
+        const lg = await getTaskLogs(r.yemot_task_id);
+        const last = lg.resolved && lg.logs.length
+          ? [...lg.logs].sort((a, b) => String(a.ts).localeCompare(String(b.ts))).pop()
+          : null;
+        if (last && Number(last.succeeded) === 1) {
+          await service.entities.TzintukReminder.update(r.id, {
+            status: 'sent', sent_at: new Date().toISOString(),
+            yemot_sync_status: 'ok', yemot_sync_error: null, provider_error: null,
+          });
+          await service.entities.TzintukLog.create({
+            reminder_id: r.id, user_id: r.user_id, attempt_at: new Date().toISOString(),
+            outcome: 'yemot_task_executed', simulated: false,
+          });
+          handled.add(r.id);
+          results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_executed' });
+          continue;
+        }
+        if (last) {
+          const err = String(last.error_message || 'המשימה נכשלה אצל הספק').slice(0, 300);
+          await service.entities.TzintukReminder.update(r.id, {
+            status: 'failed', provider_error: err, yemot_sync_status: 'error', yemot_sync_error: err,
+          });
+          await service.entities.TzintukLog.create({
+            reminder_id: r.id, user_id: r.user_id, attempt_at: new Date().toISOString(),
+            outcome: 'yemot_task_failed', simulated: false, error_message: err,
+          });
+          results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_failed' });
+          continue;
+        }
+        const reason = lg.resolved
+          ? 'אין רישום הפעלה ביומן המשימות — לא ידוע אם הצינתוק בוצע'
+          : `בדיקת יומן המשימות נכשלה: ${String(lg.error || '').slice(0, 200)}`;
+        await service.entities.TzintukReminder.update(r.id, { status: 'unknown', provider_error: reason });
         await service.entities.TzintukLog.create({
           reminder_id: r.id, user_id: r.user_id, attempt_at: new Date().toISOString(),
-          outcome: 'yemot_task_executed', simulated: false,
+          outcome: 'yemot_result_unknown', simulated: false, error_message: reason,
         });
-        handled.add(r.id);
-        results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_executed' });
+        results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_result_unknown' });
         continue;
       }
 

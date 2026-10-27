@@ -3,14 +3,14 @@ export const TZINTUK_NOTICE = 'הצינתוק מתוזמן מראש אצל ימ�
 export const REMINDER_STATUS_LABELS = {
   pending: 'תזכורת פעילה',
   claimed: 'בשליחה…',
-  sent: 'נשלח',
+  sent: 'בוצע אצל הספק',
   simulated: 'נשלח (הדמיה)',
   skipped_past: 'דולג — הפגישה עברה',
   skipped_blocked: 'דולג — זמן חסום (שבת/חג/שעות שקט)',
   skipped_disabled: 'דולג — השירות כבוי',
   cancelled: 'בוטל',
-  unknown: 'לא מוכרע — נדרשת בדיקה',
-  failed: 'נכשל',
+  unknown: 'תוצאה לא ידועה',
+  failed: 'נכשל אצל הספק',
 };
 
 export const SYNC_STATE_LABELS = {
