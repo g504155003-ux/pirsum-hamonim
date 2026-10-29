@@ -4,7 +4,8 @@ import { CALLER_ID, JERUSALEM_TZ } from './tzintuk.ts';
 // ===== מודול תזמון משימות בימות המשיח =====
 // תיעוד רשמי: https://f2.freeivr.co.il/topic/55 (מערכת תזמון משימות)
 // GetTasks | GetTasksData | GetTasksLogs | CreateTask | UpdateTask | DeleteTask
-// מגבלת ספק: עד 10 משימות פעילות בכל מערכת.
+// אין תקרה קשיחה של משימות פעילות: בבדיקה ישירה מול הספק אושרו 11 משימות מתוזמנות במקביל.
+// אם הספק דוחה תזמון (מכסה/מגבלה) — מוצגת הודעה מפורשת והתזכורת נשארת חסומה, בלי מעבר אוטומטי למסלול שעלול לשלוח כפול.
 // כל פעולה מוחזרת בתוצאה מובנית: { ok, inconclusive, error, data }.
 // inconclusive=true ⇒ timeout/רשת — לא ידוע אם הפעולה בוצעה בספק; אסור ליצור שוב משימה עיוור אחרי timeout.
 
@@ -132,16 +133,25 @@ export async function updateRunTzintukTaskTime(taskId, sendAtISO) {
   return { ok: false, inconclusive: res.inconclusive, error: res.error };
 }
 
-// השבתת משימה: UpdateTask active=0 + אימות ב-GetTasksData
+// השבתת משימה: UpdateTask עם פרטי התזמון המקוריים + active=0, ואימות ב-GetTasksData.
+// בבדיקה מול הספק, UpdateTask עם TaskId ו-active=0 בלבד נדחה —
+// העברת פרטי התזמון המקוריים יחד עם active=0 היא שמאשרת את ההשבתה.
 export async function disableRunTzintukTask(taskId) {
-  const res = await yemotApiCall('UpdateTask', { TaskId: String(taskId), active: '0' });
-  if (res.ok) {
-    const check = await getTaskData(taskId);
-    if (check.ok && Number(check.data.active) === 0) return { ok: true, inconclusive: false, error: null };
-    if (check.inconclusive) return { ok: false, inconclusive: true, error: check.error };
-    return { ok: false, inconclusive: false, error: 'השבתה לא אומתה' };
-  }
-  return { ok: false, inconclusive: res.inconclusive, error: res.error };
+  const cur = await getTaskData(taskId);
+  if (cur.inconclusive) return { ok: false, inconclusive: true, error: cur.error };
+  if (!cur.ok) return { ok: true, inconclusive: false, error: null }; // המשימה אינה קיימת — אין מה להשבית
+  if (Number(cur.data.active) === 0) return { ok: true, inconclusive: false, error: null };
+  const original = {};
+  ['year', 'month', 'day', 'hour', 'minute'].forEach((k) => {
+    if (cur.data[k] !== undefined && cur.data[k] !== null) original[k] = cur.data[k];
+  });
+  const res = await yemotApiCall('UpdateTask', { TaskId: String(taskId), ...original, active: '0' });
+  if (!res.ok) return { ok: false, inconclusive: res.inconclusive, error: res.error };
+  const check = await getTaskData(taskId);
+  if (check.inconclusive) return { ok: false, inconclusive: true, error: check.error };
+  if (!check.ok) return { ok: true, inconclusive: false, error: null }; // נמחקה במקביל
+  if (Number(check.data.active) === 0) return { ok: true, inconclusive: false, error: null };
+  return { ok: false, inconclusive: false, error: 'השבתה לא אומתה' };
 }
 
 // מחיקת משימה + אימות שאינה קיימת עוד

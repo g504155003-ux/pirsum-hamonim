@@ -104,7 +104,13 @@ export default async function(req) {
       if (r.scheduling_path !== 'yemot' || !r.yemot_task_id) continue;
       const t = await getTaskData(r.yemot_task_id);
       if (!t.ok && t.inconclusive) continue;
-      const stillActive = t.ok && Number(t.data.active) === 1;
+      // ימות משאירה active=1 גם אחרי שהמשימה רצה בפועל (status=END + lastRun).
+      // סימני ריצה גוברים על active — אחרת תזכורת שבוצעה נשארת "ממתין" לנצח.
+      const ranAlready = t.ok && (Number(t.data.active) === 0
+        || String(t.data.status || '').toUpperCase() === 'END'
+        || !!t.data.lastRun);
+      const stillActive = t.ok && Number(t.data.active) === 1 && !ranAlready;
+      const runWindowPassed = Date.now() >= new Date(r.send_at).getTime() + 5 * 60000;
       if (stillActive) {
         // עדכון זמן שלא הוכרע: משווים למועד שנקבע ומתקנים רק כשקיים פער
         if (r.yemot_sync_status === 'unknown') {
@@ -125,9 +131,9 @@ export default async function(req) {
         }
         continue;
       }
-      const runWindowPassed = Date.now() >= new Date(r.send_at).getTime() + 5 * 60000;
-
-      if (runWindowPassed) {
+      // משימה שסימנה ריצה נבדקת מול יומן המשימות מיד — גם לפני "בשלות" החלון,
+      // כי הספק מבצע בשניות שלמות של הדקה ולכן יכול לרוץ שניות ספורות לפני send_at.
+      if (ranAlready || runWindowPassed) {
         // מועד השליחה עבר — בודקים ביומן המשימות מה קרה בפועל. בלי רישום אין טענת ביצוע.
         const lg = await getTaskLogs(r.yemot_task_id);
         const last = lg.resolved && lg.logs.length

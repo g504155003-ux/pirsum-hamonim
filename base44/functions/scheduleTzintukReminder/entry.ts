@@ -5,8 +5,7 @@ import {
   removeYemotTask, disableRunTzintukTask, getTaskData,
 } from '../../shared/tzintukTasks.ts';
 
-// מגבלת הספק: עד 10 משימות פעילות בכל מערכת — נשמר רפיון של 2
-const MAX_YEMOT_ACTIVE_TASKS = 8;
+// אין תקרת משימות קשיחה: בבדיקה ישירה מול הספק אושרו 11 משימות מתוזמנות במקביל.
 
 export default async function(req) {
   try {
@@ -173,15 +172,6 @@ export default async function(req) {
       if (cnt >= MAX_PENDING_REMINDERS) {
         return Response.json({ error: `הגעת למספר המרבי של תזכורות פעילות (${MAX_PENDING_REMINDERS})` }, { status: 429 });
       }
-      // מגבלת הספק: עד 10 משימות פעילות בכל המערכת — נשמר רפיון
-      const activeTasks = await service.entities.TzintukReminder.count({
-        status: 'pending', yemot_sync_status: 'ok',
-      });
-      if (activeTasks >= MAX_YEMOT_ACTIVE_TASKS) {
-        return Response.json({
-          error: `מגבלת התזמון בימות המשיח מלאה כרגע: עד ${MAX_YEMOT_ACTIVE_TASKS} תזכורות מתוזמנות בכל המערכת (מגבלת הספק). נסה שוב לאחר שאחת התזכורות הקיימות תישלח או תבוטל.`,
-        }, { status: 429 });
-      }
       reminder = await service.entities.TzintukReminder.create(doc);
     }
 
@@ -216,6 +206,20 @@ export default async function(req) {
     // כל תוצאה לא מוכרעת משאירה את התזכורת בבעלות מסלול ימות וחסומה בשני המסלולים עד לבירור.
     let sync = { ok: false, inconclusive: true, safeForBase44: false, error: null, taskId: null };
 
+    // דחייה מוכרעת מהספק עקב מכסה/מגבלה: לא מעבירים את השליחה למסלול המערכת,
+    // כדי שלא יישלח צינתוק מהמערכת כשייתכן שמועד התזמון עדיין תפוס אצל הספק.
+    const quotaRejected = (msg) => /מקסימום|מגביל|מכסה|תפוס|אין מקום|limit|quota|maximum|full/i.test(String(msg || ''));
+    const fromCreate = (rec) => (rec.ok
+      ? { ok: true, taskId: rec.taskId }
+      : {
+        ok: false,
+        inconclusive: !!rec.inconclusive,
+        safeForBase44: !rec.inconclusive && !quotaRejected(rec.error),
+        quota: !rec.inconclusive && quotaRejected(rec.error),
+        error: rec.error,
+        taskId: null,
+      });
+
     if (prevTaskId) {
       const exists = await getTaskData(prevTaskId);
       if (exists.inconclusive) {
@@ -237,15 +241,11 @@ export default async function(req) {
       } else {
         // המשימה נמחקה/הושבתה בימות — אין משימה פעילה, מותר ליצור חדשה
         const rec = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
-        sync = rec.ok
-          ? { ok: true, taskId: rec.taskId }
-          : { ok: false, inconclusive: !!rec.inconclusive, safeForBase44: !rec.inconclusive, error: rec.error, taskId: null };
+        sync = fromCreate(rec);
       }
     } else {
       const rec = await createRunTzintukTask({ description, sendAtISO: sendAt, list: assignment.yemot_list });
-      sync = rec.ok
-        ? { ok: true, taskId: rec.taskId }
-        : { ok: false, inconclusive: !!rec.inconclusive, safeForBase44: !rec.inconclusive, error: rec.error, taskId: null };
+      sync = fromCreate(rec);
     }
 
     // שמירת תוצאת הסנכרון לצד התזכורת: "תוזמן" מוצג רק לאחר אישור ואימות הספק.
@@ -254,7 +254,7 @@ export default async function(req) {
     const reminderPatch = {
       scheduling_path: sync.ok ? 'yemot' : (sync.safeForBase44 ? 'base44' : 'yemot'),
       yemot_scheduled_at: sync.ok ? sendAt : null,
-      yemot_sync_status: sync.ok ? 'ok' : (sync.safeForBase44 ? 'error' : 'unknown'),
+      yemot_sync_status: sync.ok ? 'ok' : ((sync.safeForBase44 || sync.quota) ? 'error' : 'unknown'),
       yemot_sync_error: sync.ok ? null : String(sync.error || '').slice(0, 300),
     };
     if (sync.ok) reminderPatch.yemot_task_id = sync.taskId;
@@ -271,9 +271,11 @@ export default async function(req) {
       reminder: updated,
       scheduled_in_yemot: sync.ok,
       yemot_sync_status: reminderPatch.yemot_sync_status,
-      ...(sync.ok ? {} : { warning: !sync.safeForBase44
-        ? 'התזמון בימות המשיח לא אומת (לא מוכרע) — התזכורת מוחזקת ולא תישלח כפול; המערכת תפענח מול הספק אוטומטית'
-        : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.` }),
+      ...(sync.ok ? {} : { warning: sync.quota
+        ? `הספק דחה את התזמון: ${reminderPatch.yemot_sync_error}. התזכורת נשמרה ולא תישלח כפול — נסה שוב לאחר שאחת התזכורות המתוזמנות תבוצע או תבוטל.`
+        : !sync.safeForBase44
+          ? 'התזמון בימות המשיח לא אומת (לא מוכרע) — התזכורת מוחזקת ולא תישלח כפול; המערכת תפענח מול הספק אוטומטית'
+          : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.` }),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

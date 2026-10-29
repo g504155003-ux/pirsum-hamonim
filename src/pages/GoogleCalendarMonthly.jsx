@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut, Bell, BellRing, Settings, Info, ShieldAlert } from 'lucide-react';
+import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut, Bell, BellRing, Settings, Info, ShieldAlert, Trash2 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, isSameDay } from 'date-fns';
 import { he } from 'date-fns/locale';
 import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
@@ -30,6 +30,7 @@ export default function GoogleCalendarMonthly() {
   const [syncState, setSyncState] = useState(null);
   const [reminderEvent, setReminderEvent] = useState(null);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
@@ -167,6 +168,29 @@ export default function GoogleCalendarMonthly() {
   const openReminder = (ev) => {
     setReminderEvent(ev);
     setReminderOpen(true);
+  };
+
+  // מחיקת אירוע מהיומן, וביטול תזכורת הצינתוק שתוזמנה לו — אחרת יישלח צינתוק לפגישה שנמחקה
+  const handleDeleteEvent = async (ev) => {
+    if (!window.confirm(`למחוק את האירוע "${ev.title}" מהיומן? הפעולה אינה ניתנת לביטול.`)) return;
+    setDeletingId(ev.id);
+    setError('');
+    try {
+      await base44.functions.invoke('deleteGoogleCalendarEvent', { event_id: ev.id });
+      if (reminderByEvent[ev.id]) {
+        await base44.functions.invoke('scheduleTzintukReminder', {
+          action: 'cancel', event: { event_id: ev.id },
+        }).catch(() => null);
+      }
+      setRefreshing(true);
+      await fetchEvents(monthDate);
+      await refreshExtras();
+    } catch (err) {
+      setError(err?.message || 'מחיקת האירוע נכשלה');
+    } finally {
+      setDeletingId(null);
+      setRefreshing(false);
+    }
   };
 
   const selectedDayEvents = useMemo(() => {
@@ -348,6 +372,16 @@ export default function GoogleCalendarMonthly() {
                                     {reminder ? 'תזכורת' : 'צינתוק'}
                                   </Button>
                                 )}
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="rounded-lg text-red-600 hover:bg-red-50 h-7 px-2"
+                                  onClick={() => handleDeleteEvent(ev)}
+                                  disabled={deletingId === ev.id}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5 ml-1" />
+                                  {deletingId === ev.id ? 'מוחק…' : 'מחק'}
+                                </Button>
                               </div>
                             </div>
                           </div>
