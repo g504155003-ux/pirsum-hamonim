@@ -176,10 +176,12 @@ export default function GoogleCalendarMonthly() {
     setDeletingId(ev.id);
     setError('');
     try {
-      await base44.functions.invoke('deleteGoogleCalendarEvent', { event_id: ev.id });
+      const res = await base44.functions.invoke('deleteGoogleCalendarEvent', { event_id: ev.id });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
       if (reminderByEvent[ev.id]) {
         await base44.functions.invoke('scheduleTzintukReminder', {
-          action: 'cancel', event: { event_id: ev.id },
+          action: 'cancel', event: { event_id: ev.id, occurrence_id: null },
         }).catch(() => null);
       }
       setRefreshing(true);
@@ -290,6 +292,15 @@ export default function GoogleCalendarMonthly() {
               <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                 <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
                 שירות הצינתוקים פעיל כרגע בפיילוט בלבד ודורש שיוך רשימה על ידי מנהל.
+              </div>
+            )}
+            {error && (
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
+                <span className="flex-1">{error}</span>
+                <button type="button" className="text-red-500 hover:text-red-700 text-xs underline shrink-0" onClick={() => setError('')}>
+                  סגור
+                </button>
               </div>
             )}
             {syncState === 'incomplete' && (
