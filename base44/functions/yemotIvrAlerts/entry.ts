@@ -28,12 +28,12 @@ const res = (params, lines) => params.fmt === 'json'
 const endRes = (params, text) => res(params, [`id_list_message=t-${sanitizeYemotText(text)}`]);
 const goodbye = (params) => res(params, ['id_list_message=t-להתראות.']);
 
-// מקשים מותרים לפי התיעוד (ערך 9)
+// מקשים מותרים לפי התיעוד (ערך 10); ערך 9 הוא מיפוי תווים, לא רשימת מקשים.
 const MENU_KEYS = '1237';
 const MINUTE_KEYS = '0123456789';
 // פקודת read מתועדת: שם_משתנה,val,מקסימום,מינימום,זמן_המתנה(שניות),סוג_הקראה,חסימת_כוכבית,חסימת_אפס,מקשים_מותרים
 const readCmd = (varName, text, max, min, keys) =>
-  `read=t-${sanitizeYemotText(text)}=${varName},no,${max},${min},7,NO,yes,no,,${max === 1 ? keys : ''},,,,no`;
+  `read=t-${sanitizeYemotText(text)}=${varName},no,${max},${min},7,NO,yes,no,,${max === 1 ? keys : ''},,,,,no`;
 const mainMenuRead = (round, prefix = '') =>
   readCmd(`IvrC${round}`, `${prefix}לשמיעת התראות יומן הקש 3, להרשמה וניהול צינתוקים הקש 7`, 1, 1, MENU_KEYS);
 const menuRead = (i, round, prefix = '') =>
