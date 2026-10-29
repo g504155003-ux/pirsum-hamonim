@@ -225,6 +225,18 @@
     },
     "is_ivr_deferral": {
       "type": "boolean"
+    },
+    "recipient_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_reminder_id": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
