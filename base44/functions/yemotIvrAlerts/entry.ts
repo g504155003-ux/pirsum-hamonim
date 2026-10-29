@@ -1,3 +1,4 @@
+import { rows, personalList, verifyPersonalList } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { createRunTzintukTask, removeYemotTask, yemotApiCall } from '../../shared/tzintukTasks.ts';
@@ -110,29 +111,56 @@ export default async function(req) {
     //    טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
+    if (firstSeg === '7') {
+      if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller)) return endRes(params, 'נא לחייג ממספר ישראלי מזוהה.');
+      const invitations = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:{$ne:'disabled'}},{limit:20}));
+      if (!invitations.length) return endRes(params, 'יש להוסיף תחילה את מספר הטלפון בהגדרות הצינתוקים באתר פרסום המונים.');
+      const list = await personalList(caller);
+      for (const invitation of invitations) await service.entities.TzintukRecipient.update(invitation.id,{phone_verified:true});
+      const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'/',voice:'ymSimcha'});
+      if (!result.ok) return endRes(params, 'לא הצלחנו לפתוח את ההרשמה. נסה שוב מאוחר יותר.');
+      return res(params, ['go_to_folder=/7/'+caller]);
+    }
+    // Returning from the native registration module: activate only a sole, matching subscriber.
+    const invited = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:{$ne:'disabled'},phone_verified:true},{limit:20}));
+    for (const invitation of invited.filter(x=>x.status==='invited')) {
+      if (await verifyPersonalList(invitation.yemot_list,caller)) await service.entities.TzintukRecipient.update(invitation.id,{status:'active',membership_verified:true});
+    }
+    const memberships = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:'active',phone_verified:true,membership_verified:true},{limit:20}));
+    const ownerIds = memberships.map(x=>x.user_id);
     const stRes = await service.entities.TzintukSettings.filter({}, { limit: 50 });
-    const settings = (stRes.items || []).find((s) =>
+    const primarySettings = (stRes.items || []).find((s) =>
       normalizePhoneIL(s.phone) === caller &&
       caller.length >= 9 &&
       s.phone_verified === true &&
       s.list_membership_verified === true &&
       s.service_enabled !== false
     );
-    if (!settings && !isExt3) return res(params, [mainMenuRead(nextRound)]);
+    const memberSettings = ownerIds.length ? rows(await service.entities.TzintukSettings.filter({user_id:{$in:ownerIds},service_enabled:{$ne:false}},{limit:20})) : [];
+    const settings = primarySettings || memberSettings[0];
+    if (!settings && !isExt3) {
+      const key = latestVar?.type === 'C' ? String(params[latestVar.key] || '') : '';
+      if (key === '7') return res(params,['go_to_folder=/7']);
+      if (key === '3') return res(params,['go_to_folder=/3']);
+      return res(params, [mainMenuRead(nextRound)]);
+    }
     if (!settings) {
       return endRes(params, 'אין לך הרשאה לשירות זה. להתראות.');
     }
 
     // התראות ממתינות: תזכורות פעילות לאירועים שעדיין לא התחילו
     const alRes = await service.entities.TzintukReminder.filter(
-      { user_id: settings.user_id, event_start: { $gt: nowISO }, status: { $in: ['pending', 'claimed', 'sent'] } },
+      { user_id: {$in:[...new Set([...(primarySettings ? [primarySettings.user_id] : []),...memberSettings.map(x=>x.user_id)])]}, event_start: { $gt: nowISO }, status: { $in: ['pending', 'claimed', 'sent'] } },
       { sort: 'event_start', limit: 30 }
     );
     // תזכורת השהה שנוצרה בקו לאירוע שכבר מוצג — אינה התראה נפרדת
     const seenEvents = new Set();
     const alerts = [];
     for (const r of (alRes.items || [])) {
-      const key = `${r.event_id}|${r.occurrence_id || ''}`;
+      const own = primarySettings && r.user_id === primarySettings.user_id && !r.recipient_phone;
+      const member = memberships.some(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id);
+      if (!(own || (normalizePhoneIL(r.recipient_phone)===caller && (member || primarySettings?.user_id===r.user_id)))) continue;
+      const key = `${r.user_id}|${r.calendar_id}|${r.event_id}|${r.occurrence_id || ''}`;
       if (seenEvents.has(key)) continue;
       seenEvents.add(key);
       alerts.push(r);
@@ -209,7 +237,8 @@ export default async function(req) {
       }
 
       const asRes = await service.entities.TzintukListAssignment.filter({ user_id: settings.user_id }, { limit: 1 });
-      const list = (asRes.items || [])[0]?.yemot_list;
+      const recipient = memberships.find(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id);
+      const list = recipient?.yemot_list || (asRes.items || [])[0]?.yemot_list;
       if (!list) return res(params, [menuRead(i, nextRound, 'לא נמצאה רשימת צינתוקים מאומתת.')]);
       // A list must contain exactly this caller; never snooze an entire household list.
       const members = await yemotApiCall('TzintukimListManagement', {action:'getlistEnteres', TzintukimList:String(list)});
@@ -228,6 +257,7 @@ export default async function(req) {
         event_title: r.event_title || null,
         event_description: r.event_description || null,
         recipient_phone: caller,
+        recipient_id: recipient?.id || null,
         is_ivr_deferral: true,
         recipient_list: String(list),
         scheduling_path: 'yemot',
@@ -276,7 +306,7 @@ export default async function(req) {
         return res(params, [menuRead(i, nextRound, 'אין התראות נוספות.')]);
       }
       if (v === '4') {
-        const page = await service.entities.TzintukReminder.filter({user_id:settings.user_id, event_id:r.event_id, is_ivr_deferral:true, recipient_phone:caller}, {limit:50});
+        const page = await service.entities.TzintukReminder.filter({user_id:r.user_id, event_id:r.event_id, is_ivr_deferral:true, recipient_phone:caller}, {limit:50});
         const rows = (page.items || []).filter(x => x.calendar_id === r.calendar_id && (x.occurrence_id || null) === (r.occurrence_id || null) && ['pending','claimed','unknown','cancelled'].includes(x.status) && x.yemot_sync_status !== 'disabled');
         let uncertain = false;
         for (const x of rows) {

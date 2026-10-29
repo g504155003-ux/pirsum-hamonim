@@ -1,3 +1,4 @@
+import { fanoutRecipients } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, SETTING_KEYS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
 import {
@@ -189,8 +190,9 @@ export default async function(req) {
       const held = await service.entities.TzintukReminder.update(reminder.id, {
         scheduling_path: 'base44', yemot_sync_status: null, yemot_sync_error: null, yemot_scheduled_at: null,
       });
+      const recipients = await fanoutRecipients(service, held);
       return Response.json({
-        success: true, reminder: held, scheduled_in_yemot: false, simulation,
+        recipients, success: true, reminder: held, scheduled_in_yemot: false, simulation,
         warning: stopToggle && stopToggle.is_enabled
           ? 'השירות עצור כרגע (מתג עצירה כללי) — התזכורת נשמרה ולא תישלח עד להפעלה מחדש.'
           : 'מצב הדמיה פעיל — לא נמסרה משימה לימות המשיח והתזכורת תירשם כהדמיה בלבד.',
@@ -267,8 +269,9 @@ export default async function(req) {
       simulated: true, error_message: sync.ok ? null : reminderPatch.yemot_sync_error,
     });
 
+    const recipients = await fanoutRecipients(service, updated);
     return Response.json({
-      success: true,
+      recipients, success: true,
       reminder: updated,
       scheduled_in_yemot: sync.ok,
       yemot_sync_status: reminderPatch.yemot_sync_status,
