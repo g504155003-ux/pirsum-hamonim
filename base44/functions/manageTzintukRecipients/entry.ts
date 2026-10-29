@@ -4,7 +4,7 @@ import { rows, personalList, verifyPersonalList } from '../../shared/tzintukReci
 import { removeYemotTask } from '../../shared/tzintukTasks.ts';
 export default async function(req) {
  try {
-  const client=createClientFromRequest(req), user=await client.auth.me();
+  const client=createClientFromRequest(req), user=await client.auth.me().catch(()=>null);
   if(!user) return Response.json({error:'Unauthorized'},{status:401});
   const service=client.asServiceRole, body=await req.json().catch(()=>({}));
   const all=()=>service.entities.TzintukRecipient.filter({user_id:user.id},{limit:20});

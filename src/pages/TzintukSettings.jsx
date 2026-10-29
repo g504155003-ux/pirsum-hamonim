@@ -13,6 +13,7 @@ import { TZINTUK_NOTICE, REMINDER_MINUTES } from '@/lib/tzintukLabels';
 
 export default function TzintukSettings() {
   const [loading, setLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
   const [assignment, setAssignment] = useState(null);
   const [phone, setPhone] = useState('');
   const [defaultMinutes, setDefaultMinutes] = useState('30');
@@ -26,6 +27,9 @@ export default function TzintukSettings() {
   useEffect(() => {
     (async () => {
       try {
+        const me = await base44.auth.me().catch(() => null);
+        if (!me) { setError('יש להתחבר לאתר כדי לנהל את הצינתוקים.'); return; }
+        setAuthenticated(true);
         const res = await base44.functions.invoke('saveTzintukSettings', {});
         const data = res?.data ?? res;
         if (data?.settings) {
@@ -155,13 +159,13 @@ export default function TzintukSettings() {
             )}
             {error && <p className="text-sm text-red-600">{error}</p>}
 
-            <Button className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto" onClick={handleSave} disabled={saving}>
+            <Button className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto" onClick={handleSave} disabled={saving || !authenticated}>
               <Save className="w-4 h-4 ml-2" />
               {saving ? 'שומר…' : 'שמירת הגדרות'}
             </Button>
           </CardContent>
         </Card>
-        <TzintukRecipients />
+        {authenticated && <TzintukRecipients />}
       </div>
     </div>
   );

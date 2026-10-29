@@ -123,7 +123,7 @@ export default async function(req) {
         list = assignment.yemot_list;
       }
       for (const invitation of invitations) await service.entities.TzintukRecipient.update(invitation.id,{phone_verified:true});
-      const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'/',voice:'ymSimcha',white_list:'yes'});
+      const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'hangup',voice:'ymSimcha',white_list:'yes'});
       if (!result.ok) return endRes(params, 'לא הצלחנו לפתוח את ההרשמה. נסה שוב מאוחר יותר.');
       const allowed = await yemotApiCall('UploadTextFile',{what:'ivr2:/7/'+caller+'/WhiteList.ini',contents:caller+'\n'});
       if (!allowed.ok) return endRes(params,'לא הצלחנו לאבטח את ההרשמה. נסה שוב מאוחר יותר.');
