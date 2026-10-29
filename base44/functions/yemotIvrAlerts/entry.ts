@@ -114,11 +114,18 @@ export default async function(req) {
     if (firstSeg === '7') {
       if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller)) return endRes(params, 'נא לחייג ממספר ישראלי מזוהה.');
       const invitations = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:{$ne:'disabled'}},{limit:20}));
-      if (!invitations.length) return endRes(params, 'יש להוסיף תחילה את מספר הטלפון בהגדרות הצינתוקים באתר פרסום המונים.');
-      const list = await personalList(caller);
+      let list = await personalList(caller);
+      if (!invitations.length) {
+        const owner = rows(await service.entities.TzintukSettings.filter({phone:caller,phone_verified:true},{limit:1}))[0];
+        const assignment = owner ? rows(await service.entities.TzintukListAssignment.filter({user_id:owner.user_id},{limit:1}))[0] : null;
+        if (!assignment) return endRes(params, 'יש להוסיף תחילה את מספר הטלפון בהגדרות הצינתוקים באתר פרסום המונים.');
+        list = assignment.yemot_list;
+      }
       for (const invitation of invitations) await service.entities.TzintukRecipient.update(invitation.id,{phone_verified:true});
-      const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'/',voice:'ymSimcha'});
+      const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'/',voice:'ymSimcha',white_list:'yes'});
       if (!result.ok) return endRes(params, 'לא הצלחנו לפתוח את ההרשמה. נסה שוב מאוחר יותר.');
+      const allowed = await yemotApiCall('UploadTextFile',{what:'ivr2:/7/'+caller+'/WhiteList.ini',contents:caller+'\n'});
+      if (!allowed.ok) return endRes(params,'לא הצלחנו לאבטח את ההרשמה. נסה שוב מאוחר יותר.');
       return res(params, ['go_to_folder=/7/'+caller]);
     }
     // Returning from the native registration module: activate only a sole, matching subscriber.
@@ -231,12 +238,12 @@ export default async function(req) {
         return res(params, [menuRead(i, nextRound, 'הגעת למספר ההשהות המרבי לאירוע זה.')]);
       }
 
-      const pendCnt = await service.entities.TzintukReminder.count({ user_id: settings.user_id, status: 'pending' });
+      const pendCnt = await service.entities.TzintukReminder.count({ user_id: r.user_id, status: 'pending' });
       if (pendCnt >= MAX_PENDING_REMINDERS) {
         return res(params, [menuRead(i, nextRound, 'הגעת למספר המרבי של תזכורות פעילות.')]);
       }
 
-      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: settings.user_id }, { limit: 1 });
+      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: r.user_id }, { limit: 1 });
       const recipient = memberships.find(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id);
       const list = recipient?.yemot_list || (asRes.items || [])[0]?.yemot_list;
       if (!list) return res(params, [menuRead(i, nextRound, 'לא נמצאה רשימת צינתוקים מאומתת.')]);
@@ -284,7 +291,7 @@ export default async function(req) {
       if (!scheduled.ok) return res(params, [menuRead(i, nextRound, scheduled.inconclusive
         ? 'התזמון טרם אומת. אין לבקש שוב כדי למנוע כפילות.' : 'לא הצלחנו לתזמן צינתוק נוסף. ניתן לנסות שוב מאוחר יותר.')]);
       await service.entities.TzintukLog.create({
-        reminder_id: created.id, user_id: settings.user_id, attempt_at: nowISO,
+        reminder_id: created.id, user_id: r.user_id, attempt_at: nowISO,
         outcome: 'scheduled_by_ivr', simulated: false, is_test_data: false,
       });
       return res(params, [menuRead(i, nextRound, `נרשמת. תקבל צינתוק בעוד כ ${mins} דקות.`)]);

@@ -1,3 +1,4 @@
+import TzintukRecipients from '@/components/tzintuk/TzintukRecipients';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -113,7 +114,7 @@ export default function TzintukSettings() {
             <div className="space-y-2">
               <Label htmlFor="tz-phone">טלפון (לפורמט ישראלי, למשל 0501234567)</Label>
               <Input id="tz-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0501234567" inputMode="tel" />
-              <p className="text-xs text-slate-500">הצינתוק נשלח לרשימת ימות המשיח המשויכת אליך — מספר הטלפון כאן לתיעוד ולאימות פורמט.</p>
+              <p className="text-xs text-slate-500">המספר הראשי דורש אימות בעלות והתאמה לרשימת הצינתוקים. מספרים נוספים מצרפים בהמשך העמוד.</p>
             </div>
 
             <div className="space-y-2">
@@ -160,6 +161,7 @@ export default function TzintukSettings() {
             </Button>
           </CardContent>
         </Card>
+        <TzintukRecipients />
       </div>
     </div>
   );
