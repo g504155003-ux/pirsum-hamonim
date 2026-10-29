@@ -72,7 +72,7 @@ export default async function(req) {
     if (params.HangupStatus || params.hangup === 'yes') return new Response('', { headers: PLAIN });
 
     // הגנה מפני לולאה במקרה של קלט ריק חוזר
-    if (Number(params.ApiDialCount || 0) > 10) return goodbye(params);
+    if (Number(params.ApiDialCount || 0) > 60) return goodbye(params);
 
     // סבב הקלט האחרון שימות שלח — רק הוא מעובד; כל קליטה חדשה מקבלת שם ייחודי בסבב הבא
     // (ימות שולחת בכל בקשה גם את הערכים מהסבבים הקודמים — כולל בשמיעה חוזרת והזנה חוזרת)
@@ -135,7 +135,7 @@ export default async function(req) {
     }
     const memberships = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:'active',phone_verified:true,membership_verified:true},{limit:20}));
     const ownerIds = memberships.map(x=>x.user_id);
-    const stRes = await service.entities.TzintukSettings.filter({}, { limit: 50 });
+    const stRes = await service.entities.TzintukSettings.filter({phone:{$in:[caller,'972'+caller.slice(1)]}}, { limit: 20 });
     const primarySettings = (stRes.items || []).find((s) =>
       normalizePhoneIL(s.phone) === caller &&
       caller.length >= 9 &&
@@ -157,7 +157,7 @@ export default async function(req) {
 
     // התראות ממתינות: תזכורות פעילות לאירועים שעדיין לא התחילו
     const alRes = await service.entities.TzintukReminder.filter(
-      { user_id: {$in:[...new Set([...(primarySettings ? [primarySettings.user_id] : []),...memberSettings.map(x=>x.user_id)])]}, event_start: { $gt: nowISO }, status: { $in: ['pending', 'claimed', 'sent'] } },
+      { user_id: {$in:[...new Set([...(primarySettings ? [primarySettings.user_id] : []),...memberSettings.map(x=>x.user_id)])]}, event_start: { $gt: nowISO }, $or:[{send_at:{$lte:nowISO}},{status:'sent'}], status: { $in: ['pending', 'claimed', 'sent'] } },
       { sort: 'event_start', limit: 30 }
     );
     // תזכורת השהה שנוצרה בקו לאירוע שכבר מוצג — אינה התראה נפרדת
@@ -226,7 +226,7 @@ export default async function(req) {
       // מניעת כפילויות: תזכורת מתוכננת קרובה לאותו מועד כבר קיימת
       const exRes = await service.entities.TzintukReminder.filter({ user_id: r.user_id, event_id: r.event_id }, { limit: 50 });
       const sameOcc = (exRes.items || []).filter((x) => (x.occurrence_id || null) === (r.occurrence_id || null) && (x.calendar_id || 'primary') === (r.calendar_id || 'primary') && (!x.recipient_phone || normalizePhoneIL(x.recipient_phone) === caller));
-      const nearDup = sameOcc.some((x) => ['pending', 'claimed'].includes(x.status) &&
+      const nearDup = sameOcc.some((x) => ['pending', 'claimed', 'unknown'].includes(x.status) &&
         Math.abs(new Date(x.send_at).getTime() - sendAtMs) <= 120000);
       if (nearDup) {
         return res(params, [menuRead(i, nextRound, 'כבר קיימת תזכורת מתוכננת קרובה למועד זה.')]);

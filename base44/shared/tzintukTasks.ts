@@ -71,7 +71,7 @@ export async function getTaskData(taskId) {
     return { ok: true, data: res.data, inconclusive: false, error: null };
   }
   if (res.ok) return { ok: false, data: null, inconclusive: false, error: 'תשובת GetTasksData לא כוללת משימה' };
-  return { ok: false, data: null, inconclusive: res.inconclusive, error: res.error };
+  return { ok: false, data: null, notFound: !res.inconclusive && /task not found/i.test(String(res.error || '')), inconclusive: res.inconclusive, error: res.error };
 }
 
 // יומן ההפעלות של המשימה — ההוכחה היחידה לכך שהספק הריץ אותה בפועל.
@@ -139,17 +139,19 @@ export async function updateRunTzintukTaskTime(taskId, sendAtISO) {
 export async function disableRunTzintukTask(taskId) {
   const cur = await getTaskData(taskId);
   if (cur.inconclusive) return { ok: false, inconclusive: true, error: cur.error };
-  if (!cur.ok) return { ok: true, inconclusive: false, error: null }; // המשימה אינה קיימת — אין מה להשבית
+  if (cur.notFound) return { ok: true, inconclusive: false, error: null };
+  if (!cur.ok) return {ok:false,inconclusive:cur.inconclusive,error:cur.error}; // המשימה אינה קיימת — אין מה להשבית
   if (Number(cur.data.active) === 0) return { ok: true, inconclusive: false, error: null };
   const original = {};
-  ['year', 'month', 'day', 'hour', 'minute'].forEach((k) => {
-    if (cur.data[k] !== undefined && cur.data[k] !== null) original[k] = cur.data[k];
+  ['year', 'month', 'day', 'hour', 'minute', 'ifAnyDay', 'days', 'description'].forEach((k) => {
+    if (cur.data[k] !== undefined && cur.data[k] !== null) original[k] = typeof cur.data[k] === 'object' ? JSON.stringify(cur.data[k]) : cur.data[k];
   });
   const res = await yemotApiCall('UpdateTask', { TaskId: String(taskId), ...original, active: '0' });
   if (!res.ok) return { ok: false, inconclusive: res.inconclusive, error: res.error };
   const check = await getTaskData(taskId);
   if (check.inconclusive) return { ok: false, inconclusive: true, error: check.error };
-  if (!check.ok) return { ok: true, inconclusive: false, error: null }; // נמחקה במקביל
+  if (check.notFound) return { ok: true, inconclusive: false, error: null };
+  if (!check.ok) return {ok:false,inconclusive:check.inconclusive,error:check.error}; // נמחקה במקביל
   if (Number(check.data.active) === 0) return { ok: true, inconclusive: false, error: null };
   return { ok: false, inconclusive: false, error: 'השבתה לא אומתה' };
 }
@@ -160,7 +162,8 @@ export async function deleteRunTzintukTask(taskId) {
   if (res.ok) {
     const check = await getTaskData(taskId);
     if (check.inconclusive) return { ok: false, inconclusive: true, error: check.error };
-    if (!check.ok) return { ok: true, inconclusive: false, error: null };
+    if (check.notFound) return { ok: true, inconclusive: false, error: null };
+  if (!check.ok) return {ok:false,inconclusive:check.inconclusive,error:check.error};
     return { ok: false, inconclusive: false, error: 'המשימה קיימת גם אחרי מחיקה' };
   }
   return { ok: false, inconclusive: res.inconclusive, error: res.error };
@@ -173,7 +176,7 @@ export async function removeYemotTask(taskId) {
   const off = await disableRunTzintukTask(taskId);
   if (off.ok) return { ok: true, error: null };
   const exists = await getTaskData(taskId);
-  if (!exists.ok && !exists.inconclusive) return { ok: true, error: null }; // הוכח שאין משימה
+  if (exists.notFound) return { ok: true, error: null }; // הוכח שאין משימה
   return { ok: false, error: off.error || del.error };
 }
 
@@ -182,7 +185,7 @@ export async function removeYemotTask(taskId) {
 export async function disablePendingYemotTasks(service, userId = null) {
   const rem = await service.entities.TzintukReminder.filter(
     { ...(userId ? { user_id: userId } : {}), status: 'pending', yemot_task_id: { $exists: true, $ne: null } },
-    { limit: 100 }
+    { limit: 500 }
   );
   const results = [];
   for (const r of rem.items || []) {
