@@ -1,3 +1,13 @@
+## Rollout completed after explicit user approval — 2026-10-29
+
+Published checkpoint 6ae29962826f5d9750268367. Authenticated public IVR probe returned plain text; requests without the IVR secret were denied without exposing events. Root, /3 and /7 were configured and verified via provider GetTextFile: type=api, HTTPS app endpoint, POST, matching secret, api_log=no. Original root config is saved beside this file as yemot-root-before-ivr-20261029.ini. Other folders and lists were not modified.
+
+Workflow 6ad556034d53d54253a42b8f is now INACTIVE, verified by a fresh workflow query. No pending/claimed/unknown reminders existed during migration. Simulation remains ON and global stop OFF. No new provider task was created and no call was initiated during rollout. Real inbound phone speech/DTMF has not yet been tested. Explicit approval to disable simulation is still required for a real outbound pilot.
+
+The one-time configureTzintukLine tool was retired to a 410 response after installation. All supplied API credentials stayed out of source and operational outputs.
+
+The earlier planning notes below are historical; use this completed status as current.
+
 # IVR pilot rollout — 2026-10-29
 
 Implementation is on main. Live deployment was rejected by automatic approval review pending explicit user confirmation. No Yemot line settings have been changed. Simulation remains ON. The five-minute dispatcher was paused briefly then restored to ACTIVE because the live published app is still the old version. Do not disable it permanently before publishing the provider-only scheduling changes.
