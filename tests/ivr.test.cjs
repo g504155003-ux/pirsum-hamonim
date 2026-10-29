@@ -52,7 +52,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.match(await request({IvrMin1e0:'20'}),/טרם אומת/);
  assert.equal(state.TzintukReminder[1].scheduling_path,'yemot');
  assert.equal(state.TzintukReminder[1].yemot_sync_status,'unknown');
- assert.match(await request({IvrMin2e0:'20'}),/כבר קיימת/);
+ assert.match(await request({IvrMin2e0:'20'}),/טרם הוכרע/);
  cancellation={ok:false};assert.match(await request({IvrM3e0:'4'}),/טרם אומת/);
  assert.equal(state.TzintukReminder[1].yemot_task_id,null);
  reset(); state.SystemSetting[0].is_enabled=true;

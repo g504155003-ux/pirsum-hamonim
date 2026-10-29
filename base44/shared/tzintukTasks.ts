@@ -100,7 +100,7 @@ export async function createRunTzintukTask({ description, sendAtISO, list }) {
   const res = await yemotApiCall('CreateTask', {
     description,
     ...taskTimeParams(sendAtISO),
-    active: '1', taskType: 'RunTzintuk',
+    active: '1', ifAnyDay:'1', taskType: 'RunTzintuk',
     callerId: CALLER_ID, toList: String(list), typeList: 'tzl',
     checkIsKodesh: '1', mailInEnd: '0', mailInError: '0',
   });

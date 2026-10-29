@@ -238,6 +238,8 @@ export default async function(req) {
       // מניעת כפילויות: תזכורת מתוכננת קרובה לאותו מועד כבר קיימת
       const exRes = await service.entities.TzintukReminder.filter({ user_id: r.user_id, event_id: r.event_id }, { limit: 50 });
       const sameOcc = (exRes.items || []).filter((x) => (x.occurrence_id || null) === (r.occurrence_id || null) && (x.calendar_id || 'primary') === (r.calendar_id || 'primary') && (!x.recipient_phone || normalizePhoneIL(x.recipient_phone) === caller));
+      if (sameOcc.some(x=>x.is_ivr_deferral && x.yemot_sync_status==='unknown' && x.status!=='cancelled'))
+        return res(params,[menuRead(i,nextRound,'תזמון קודם טרם הוכרע. אין לבקש שוב כדי למנוע כפילות.')]);
       const nearDup = sameOcc.some((x) => ['pending', 'claimed', 'unknown'].includes(x.status) &&
         Math.abs(new Date(x.send_at).getTime() - sendAtMs) <= 120000);
       if (nearDup) {
