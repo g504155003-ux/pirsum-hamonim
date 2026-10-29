@@ -85,7 +85,7 @@ export default async function(req) {
             description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: r.recipient_list || asg0.yemot_list,
           });
           await service.entities.TzintukReminder.update(r.id, {
-            scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
+            scheduling_path: 'yemot',
             yemot_task_id: rec.ok ? rec.taskId : null,
             yemot_sync_status: rec.ok ? 'ok' : (rec.inconclusive ? 'unknown' : 'error'),
             yemot_sync_error: rec.ok ? null : String(rec.error || '').slice(0, 300),
@@ -94,8 +94,8 @@ export default async function(req) {
           results.push({ reminder_id: r.id, outcome: rec.ok ? 'yemot_rescheduled' : (rec.inconclusive ? 'yemot_unresolved' : 'yemot_reschedule_failed') });
         } else {
           await service.entities.TzintukReminder.update(r.id, {
-            scheduling_path: 'base44', yemot_sync_status: 'disabled',
-            yemot_sync_error: 'אין משימה פעילה בימות — התזכורת הועברה למסלול המערכת',
+            scheduling_path: 'yemot', yemot_sync_status: 'disabled',
+            yemot_sync_error: 'אין משימה פעילה בימות — התזכורת נשארה בהמתנה ללא שליחה חלופית',
           });
           results.push({ reminder_id: r.id, outcome: 'yemot_fallback' });
         }
@@ -185,7 +185,7 @@ export default async function(req) {
           description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: r.recipient_list || asg.yemot_list,
         });
         await service.entities.TzintukReminder.update(r.id, {
-          scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
+          scheduling_path: 'yemot',
           yemot_task_id: rec.ok ? rec.taskId : null,
           yemot_sync_status: rec.ok ? 'ok' : (rec.inconclusive ? 'unknown' : 'error'),
           yemot_sync_error: rec.ok ? null : String(rec.error || '').slice(0, 300),
@@ -195,7 +195,7 @@ export default async function(req) {
         continue;
       }
       await service.entities.TzintukReminder.update(r.id, {
-        scheduling_path: 'base44', yemot_sync_status: 'disabled',
+        scheduling_path: 'yemot', yemot_sync_status: 'disabled',
         yemot_sync_error: 'המשימה בימות הושבתה — התזכורת הוחזרה למסלול המערכת',
       });
       results.push({ reminder_id: r.id, event_id: r.event_id, outcome: 'yemot_fallback' });

@@ -188,7 +188,7 @@ export default async function(req) {
     const simulation = !simToggle || simToggle.is_enabled !== false;
     if ((stopToggle && stopToggle.is_enabled) || simulation) {
       const held = await service.entities.TzintukReminder.update(reminder.id, {
-        scheduling_path: 'base44', yemot_sync_status: null, yemot_sync_error: null, yemot_scheduled_at: null,
+        status: simulation ? 'simulated' : 'pending', scheduling_path: 'yemot', yemot_sync_status: simulation ? null : 'disabled', yemot_sync_error: null, yemot_scheduled_at: null,
       });
       const recipients = await fanoutRecipients(service, held);
       return Response.json({
@@ -217,7 +217,7 @@ export default async function(req) {
       : {
         ok: false,
         inconclusive: !!rec.inconclusive,
-        safeForBase44: !rec.inconclusive && !quotaRejected(rec.error),
+        safeForBase44: false,
         quota: !rec.inconclusive && quotaRejected(rec.error),
         error: rec.error,
         taskId: null,
@@ -257,7 +257,7 @@ export default async function(req) {
     const reminderPatch = {
       scheduling_path: sync.ok ? 'yemot' : (sync.safeForBase44 ? 'base44' : 'yemot'),
       yemot_scheduled_at: sync.ok ? sendAt : null,
-      yemot_sync_status: sync.ok ? 'ok' : ((sync.safeForBase44 || sync.quota) ? 'error' : 'unknown'),
+      yemot_sync_status: sync.ok ? 'ok' : (sync.inconclusive ? 'unknown' : 'error'),
       yemot_sync_error: sync.ok ? null : String(sync.error || '').slice(0, 300),
     };
     if (sync.ok) reminderPatch.yemot_task_id = sync.taskId;
@@ -277,9 +277,9 @@ export default async function(req) {
       yemot_sync_status: reminderPatch.yemot_sync_status,
       ...(sync.ok ? {} : { warning: sync.quota
         ? `הספק דחה את התזמון: ${reminderPatch.yemot_sync_error}. התזכורת נשמרה ולא תישלח כפול — נסה שוב לאחר שאחת התזכורות המתוזמנות תבוצע או תבוטל.`
-        : !sync.safeForBase44
+        : sync.inconclusive
           ? 'התזמון בימות המשיח לא אומת (לא מוכרע) — התזכורת מוחזקת ולא תישלח כפול; המערכת תפענח מול הספק אוטומטית'
-          : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. התזכורת תישלח דרך המערכת.` }),
+          : `התזמון בימות נכשל: ${reminderPatch.yemot_sync_error}. לא נקבעה שליחה חלופית. יש לנסות לתזמן שוב.` }),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
