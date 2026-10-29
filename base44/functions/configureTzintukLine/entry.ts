@@ -18,13 +18,22 @@ export default async function(req){
    }
    return Response.json({responses});
  }
+ if(body.action==='verify') {
+   const checks=[];
+   for(const path of ['ivr2:/ext.ini','ivr2:/3/ext.ini','ivr2:/7/ext.ini']) {
+     const r=await yemotApiCall('GetTextFile',{what:path});
+     const text=String(r.data?.contents || r.data?.content || '');
+     checks.push({path,ok:r.ok,api:text.includes('type=api'),post:text.includes('api_url_post=yes'),secret:text.includes('token='+secrets.get('TZINTUK_IVR_SECRET')),logs_disabled:text.includes('api_log=no')});
+   }
+   return Response.json({checks});
+ }
  if(body.action==='configure'){
    const secret=secrets.get('TZINTUK_IVR_SECRET');
    if(!secret) return Response.json({error:'missing IVR secret'},{status:400});
    const results=[];
    for(const path of ['ivr2:/','ivr2:/3','ivr2:/7']){
     const r=await yemotApiCall('UpdateExtension',{path,type:'api',title:path==='ivr2:/'?'פרסום המונים - תזכורות יומן':path==='ivr2:/3'?'הקראת התראות יומן':'הרשמה לצינתוקים',
-      api_link:'https://pirsum-hamonim.com/api/functions/yemotIvrAlerts',api_url_post:'yes',api_add_0:'token='+secret,api_hangup_send:'no',voice:'ymSimcha'});
+      api_link:'https://pirsum-hamonim.com/api/functions/yemotIvrAlerts',api_url_post:'yes',api_add_0:'token='+secret,api_hangup_send:'no',api_log:'no',voice:'ymSimcha'});
     results.push({path,ok:r.ok,error:r.error});
     if(!r.ok) break;
    }
