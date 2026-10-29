@@ -1,3 +1,9 @@
+## Speech protocol defect found — 2026-10-29
+
+User confirms a real ping, but extension 3 is silent/disconnects. Provider read-only GetTextFile confirms extension 3 points to correct HTTPS endpoint with POST and secret. Existing API key remains valid. Backend log shows POST 200; no proof of live speech playback.
+
+Official Yemot topic 56, Text section, explicitly prohibits dot and hyphen inside t- speech. Existing sanitizer did not remove them; all normal event announcements and even empty-alert messages included periods. Added removal before protocol construction. Added tests covering punctuation in title, description, location and empty-alert responses, preserving full menu. Existing read layout and POST parsing fixes are also in main, still awaiting publication approval. Do NOT change the working native root menu as part of this fix.
+
 ## Incoming-call disconnect investigation — awaiting explicit fix publication approval
 
 User reported immediate disconnect. Read-only check confirmed root is API with expected HTTPS endpoint and POST. No production function logs were returned for the inspected window, so the exact live call failure was not observed.

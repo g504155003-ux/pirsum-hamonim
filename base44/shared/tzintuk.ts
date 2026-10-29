@@ -81,6 +81,8 @@ export function sanitizeYemotText(s) {
   return String(s || '')
     .replace(/[\u0591-\u05C7]/g, '')
     .replace(/[#&|=*<>"'`\r\n\t\\]/g, ' ')
+    // Yemot Text messages use dot and hyphen as protocol delimiters (official topic 56).
+    .replace(/[.\-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 1600);

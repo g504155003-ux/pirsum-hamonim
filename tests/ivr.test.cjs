@@ -111,5 +111,13 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
   assert.equal(args.length,15);assert.equal(args[1],'no');assert.equal(args[5],'NO');
   assert.equal(args[8],'');assert.equal(args[9],'1237');assert.equal(args[14],'no');
  }
+ reset();state.TzintukReminder[0].event_title='פגישה - בדיקה. חלק שני';
+ state.TzintukReminder[0].event_description='פרטים נוספים. בית-כנסת';
+ state.TzintukReminder[0].event_location='רחוב א. בניין-ב';
+ const speechReply=await request();
+ const speech=speechReply.slice('read=t-'.length,speechReply.lastIndexOf('='));
+ assert.doesNotMatch(speech,/[.\-]/);assert.match(speech,/חלק שני/);assert.match(speech,/פרטים נוספים/);assert.match(speech,/לביטול תזכורת נוספת/);
+ reset();state.TzintukReminder=[];
+ const emptyReply=await request();assert.match(emptyReply,/אין התראות ממתינות/);assert.doesNotMatch(emptyReply.slice('id_list_message=t-'.length),/[.\-]/);
  console.log('PASS: personal greeting, authorization, routing, reading, replay, snooze, duplicate, concurrency, timeout, cancellation, simulation, stop, limits, whitelist, registration and family isolation. All data in memory; no network.');
 })().catch(e=>{console.error(e);process.exit(1)});
