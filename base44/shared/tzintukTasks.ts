@@ -86,11 +86,11 @@ export async function getTaskLogs(taskId) {
 // resolved=true פירושו שרשימת המשימות נקראה בפועל, ולכן היעדר משימה הוא הוכחה ולא השערה.
 // resolved=false (timeout/שגיאה) אסור להסיק ממנו שאין משימה.
 export async function findTaskByDescription(description) {
-  const res = await yemotApiCall('GetTasks', { limit: '100' });
+  const res = await yemotApiCall('GetTasks', { limit: '1000' });
   if (!res.ok) return { ok: false, taskId: null, resolved: false };
   const tasks = res.data?.tasks || [];
   const hit = tasks.find((t) => String(t.description) === description && Number(t.active) === 1);
-  return { ok: !!hit, taskId: hit ? Number(hit.id) : null, resolved: true };
+  return { ok: !!hit, taskId: hit ? Number(hit.id) : null, resolved: !!hit || tasks.length < 100 };
 }
 
 // יצירת משימת RunTzintuk חד-פעמית לרשימת tzl חינמית:
@@ -123,7 +123,7 @@ export async function createRunTzintukTask({ description, sendAtISO, list }) {
 
 // עדכון זמן ריצה של משימה קיימת (לא ניתן לשנות סוג או יעד של משימה)
 export async function updateRunTzintukTaskTime(taskId, sendAtISO) {
-  const res = await yemotApiCall('UpdateTask', { TaskId: String(taskId), ...taskTimeParams(sendAtISO) });
+  const res = await yemotApiCall('UpdateTask', { TaskId: String(taskId), ...taskTimeParams(sendAtISO),active:'1',ifAnyDay:'1' });
   if (res.ok) {
     const check = await getTaskData(taskId);
     if (check.ok && timeMatches(check.data, sendAtISO)) return { ok: true, inconclusive: false, error: null };
