@@ -48,7 +48,7 @@ export default async function(req) {
     // פעילה בימות, ושליחה מהמערכת בנוסף אליה היא צינתוק כפול.
     const due = await service.entities.TzintukReminder.filter(
       {
-        status: 'pending', send_at: { $lte: nowISO },
+        status: 'pending', send_at: { $lte: nowISO }, recipient_phone:{$in:[null,'']},
         scheduling_path: { $ne: 'yemot' }, yemot_sync_status: { $ne: 'unknown' },
       },
       { limit: DISPATCH_BATCH, sort: 'send_at' }

@@ -260,6 +260,9 @@ export default async function(req) {
       const locked = await service.entities.TzintukReminder.get(r.id);
       if (locked?.ivr_lock_token !== lockToken) return res(params,[menuRead(i,nextRound,'בקשה קודמת עדיין בטיפול. נא להמתין.')]);
       try {
+      const recheck = rows(await service.entities.TzintukReminder.filter({user_id:r.user_id,event_id:r.event_id,is_ivr_deferral:true,recipient_phone:caller,status:{$in:['pending','claimed','unknown']}},{limit:50}));
+      if (recheck.some(x=>x.calendar_id===r.calendar_id && (x.occurrence_id || null)===(r.occurrence_id || null) && Math.abs(new Date(x.send_at).getTime()-sendAtMs)<=120000))
+        return res(params,[menuRead(i,nextRound,'כבר קיימת תזכורת מתוכננת קרובה למועד זה.')]);
       // שמירת תזכורת נוספת לנמען בלבד — ללא שינוי האירוע ב-Google
       const created = await service.entities.TzintukReminder.create({
         user_id: r.user_id,
