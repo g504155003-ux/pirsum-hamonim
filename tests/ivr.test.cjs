@@ -89,7 +89,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(state.TzintukReminder[1].parent_reminder_id,'event');
  state.TzintukRecipient[0].status='disabled';calls=[];
  assert.equal((await recipientModule.fanoutRecipients(client.asServiceRole,state.TzintukReminder[0])).length,0);assert.equal(calls.length,0);
- reset();const named=await request();assert.match(named,/IvrM1e0revent,val/);
+ reset();const named=await request();assert.match(named,/IvrM1e0revent,no/);
  assert.match(await request({IvrM1e0rmissing:'3'}),/אינה זמינה עוד/);
  reset();state.TzintukReminder[0].send_at=new Date(Date.now()+60000).toISOString();state.TzintukReminder[0].status='pending';
  assert.doesNotMatch(await request({ApiExtension:''}),/ממתינה לך הודעה/);

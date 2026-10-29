@@ -19,7 +19,7 @@ import {
 // כניסה ראשית: תפריט 1/2/3 — 1 ו-2 מנתבים (go_to_folder) לשלוחות ההרשמה הקיימות של הקו, ללא אימות וללא גישה לנתונים.
 // כניסה ישירה לשלוחה 3: הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3.
 
-const outputLines = (params,lines) => lines.filter(Boolean).map(line=>line.replace(/(=Ivr(?:Min|M)\d+e)(\d+)(,val,)/, (all,p,i,end)=>params._ivrAlertIds?.[Number(i)] ? p+i+'r'+params._ivrAlertIds[Number(i)]+end : all));
+const outputLines = (params,lines) => lines.filter(Boolean).map(line=>line.replace(/(=Ivr(?:Min|M)\d+e)(\d+)(,(?:val|no),)/, (all,p,i,end)=>params._ivrAlertIds?.[Number(i)] ? p+i+'r'+params._ivrAlertIds[Number(i)]+end : all));
 const PLAIN = { 'Content-Type': 'text/plain; charset=utf-8' };
 // fmt=json מיועד לבדיקות בלבד — ימות המשיח מקבל תמיד text/plain לפי הפרוטוקול
 const res = (params, lines) => params.fmt === 'json'
@@ -33,7 +33,7 @@ const MENU_KEYS = '1237';
 const MINUTE_KEYS = '0123456789';
 // פקודת read מתועדת: שם_משתנה,val,מקסימום,מינימום,זמן_המתנה(שניות),סוג_הקראה,חסימת_כוכבית,חסימת_אפס,מקשים_מותרים
 const readCmd = (varName, text, max, min, keys) =>
-  `read=t-${sanitizeYemotText(text)}=${varName},val,${max},${min},7,Digits,yes,no,${keys}`;
+  `read=t-${sanitizeYemotText(text)}=${varName},no,${max},${min},7,NO,yes,no,,${max === 1 ? keys : ''},,,,no`;
 const mainMenuRead = (round, prefix = '') =>
   readCmd(`IvrC${round}`, `${prefix}לשמיעת התראות יומן הקש 3, להרשמה וניהול צינתוקים הקש 7`, 1, 1, MENU_KEYS);
 const menuRead = (i, round, prefix = '') =>
@@ -49,15 +49,12 @@ async function readParams(req) {
     try {
       if (ct.includes('json')) {
         Object.assign(params, await req.json().catch(() => ({})));
-      } else if (ct.includes('form')) {
+      } else if (ct.includes('multipart/form-data')) {
         const f = await req.formData();
         f.forEach((v, k) => { if (typeof v === 'string') params[k] = v; });
-      } else if (ct.includes('text/plain')) {
-        const body = await req.text();
-        for (const kv of body.split('&')) {
-          const i = kv.indexOf('=');
-          if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
-        }
+      } else {
+        // Yemot can send a raw form body with an absent or generic Content-Type.
+        new URLSearchParams(await req.text()).forEach((v,k)=>{params[k]=v;});
       }
     } catch (e) { /* המשך עם פרמטרי ה-URL */ }
   }
@@ -68,9 +65,10 @@ export default async function(req) {
   let params = {};
   try {
     params = await readParams(req);
+    console.info('[IVR request]', JSON.stringify({method:req.method,content_type:req.headers.get('content-type'),extension:String(params.ApiExtension||''),has_phone:!!(params.ApiPhone||params.ApiCallerId),has_token:!!params.token,hangup:params.hangup==='yes'}));
 
     // ניתוק שיחה — אין מענה מיוחד
-    if (params.HangupStatus || params.hangup === 'yes') return new Response('', { headers: PLAIN });
+    if (params.hangup === 'yes') return new Response('', { headers: PLAIN });
 
     // הגנה מפני לולאה במקרה של קלט ריק חוזר
     if (Number(params.ApiDialCount || 0) > 60) return goodbye(params);
@@ -361,6 +359,7 @@ export default async function(req) {
     }
     return res(params, [menuRead(0, nextRound, `${alertText(alerts[0], 0, alerts.length)} `)]);
   } catch (error) {
+    console.error('[IVR failure]', String(error?.name || 'Error'), String(error?.message || '').replace(/apik_[^\s]+/g,'[redacted]').slice(0,200));
     // כשל כללי — מענה בפרוטוקול ללא חשיפת פרטים
     return res(params, ['id_list_message=t-אירעה שגיאה. נסה שוב מאוחר יותר. להתראות.']);
   }
