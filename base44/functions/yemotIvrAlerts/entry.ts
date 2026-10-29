@@ -359,7 +359,7 @@ export default async function(req) {
     }
     return res(params, [menuRead(0, nextRound, `${alertText(alerts[0], 0, alerts.length)} `)]);
   } catch (error) {
-    console.error('[IVR failure]', String(error?.name || 'Error'), String(error?.message || '').replace(/apik_[^\s]+/g,'[redacted]').slice(0,200));
+    console.error('[IVR failure]', String(error?.name || 'Error'), Number(error?.status || error?.statusCode || 0));
     // כשל כללי — מענה בפרוטוקול ללא חשיפת פרטים
     return res(params, ['id_list_message=t-אירעה שגיאה. נסה שוב מאוחר יותר. להתראות.']);
   }

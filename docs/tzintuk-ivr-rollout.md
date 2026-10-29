@@ -1,3 +1,13 @@
+## Incoming-call disconnect investigation — awaiting explicit fix publication approval
+
+User reported immediate disconnect. Read-only check confirmed root is API with expected HTTPS endpoint and POST. No production function logs were returned for the inspected window, so the exact live call failure was not observed.
+
+Found and corrected source-level protocol defects against official Yemot topic 56: read argument 9 is character replacement, allowed keys belong in argument 10; confirmation control belongs in argument 15. Now arguments have the documented layout, no reuse, no redundant spoken digit confirmation, and unrestricted multi-digit input is validated server-side. Expanded POST parsing to URL-encoded raw bodies with absent/generic Content-Type. Removed the speculative HangupStatus truthiness guard; only documented hangup=yes ends a call. Added value-free request metadata logging.
+
+Tests passed for existing scenarios plus form-urlencoded, text/plain, octet-stream and missing Content-Type, and exact 15-field protocol layout. These are in-memory tests; no actual incoming phone call was verified. Automatic approval rejected publishing this newly modified checkpoint without fresh approval. A proposed temporary root native-menu rollback was also rejected and was NOT applied. Do not bypass either rejection. Root remains API; dispatcher remains inactive; simulation remains on.
+
+A secret-to-local-file diagnostic was rejected; do not retrieve or store IVR secret locally. Secrets stay inside runtime. Temporary diagnostic endpoint source is disabled (410), and no diagnostic-only endpoint was intentionally published.
+
 ## Rollout completed after explicit user approval — 2026-10-29
 
 Published checkpoint 6ae29962826f5d9750268367. Authenticated public IVR probe returned plain text; requests without the IVR secret were denied without exposing events. Root, /3 and /7 were configured and verified via provider GetTextFile: type=api, HTTPS app endpoint, POST, matching secret, api_log=no. Original root config is saved beside this file as yemot-root-before-ivr-20261029.ini. Other folders and lists were not modified.
