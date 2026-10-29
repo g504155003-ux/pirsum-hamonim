@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
+import { createRunTzintukTask, removeYemotTask, yemotApiCall } from '../../shared/tzintukTasks.ts';
 import {
   normalizePhoneIL, sanitizeYemotText, jerusalemHHMM, SETTING_KEYS,
   MAX_PENDING_REMINDERS, MAX_EVENT_DEFERRALS, DEFERRAL_MIN_MINUTES, DEFERRAL_MAX_MINUTES,
@@ -26,15 +27,15 @@ const endRes = (params, text) => res(params, [`id_list_message=t-${sanitizeYemot
 const goodbye = (params) => res(params, ['id_list_message=t-להתראות.']);
 
 // מקשים מותרים לפי התיעוד (ערך 9)
-const MENU_KEYS = '123';
+const MENU_KEYS = '1237';
 const MINUTE_KEYS = '0123456789';
 // פקודת read מתועדת: שם_משתנה,val,מקסימום,מינימום,זמן_המתנה(שניות),סוג_הקראה,חסימת_כוכבית,חסימת_אפס,מקשים_מותרים
 const readCmd = (varName, text, max, min, keys) =>
   `read=t-${sanitizeYemotText(text)}=${varName},val,${max},${min},7,Digits,yes,no,${keys}`;
 const mainMenuRead = (round, prefix = '') =>
-  readCmd(`IvrC${round}`, `${prefix}לשלוחה 1 הקש 1, לשלוחה 2 הקש 2, להתראות יומן ולצינתוקים הקש 3`, 1, 1, MENU_KEYS);
+  readCmd(`IvrC${round}`, `${prefix}לשמיעת התראות יומן הקש 3, להרשמה וניהול צינתוקים הקש 7`, 1, 1, MENU_KEYS);
 const menuRead = (i, round, prefix = '') =>
-  readCmd(`IvrM${round}e${i}`, `${prefix}לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3`, 1, 1, MENU_KEYS);
+  readCmd(`IvrM${round}e${i}`, `${prefix}לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3, לביטול תזכורת נוספת הקש 4`, 1, 1, '1234');
 const minutesRead = (i, round, prefix = '') =>
   readCmd(`IvrMin${round}e${i}`, `${prefix}הקש את מספר הדקות, בין 2 ל-180`, 3, 1, MINUTE_KEYS);
 
@@ -86,19 +87,6 @@ export default async function(req) {
     const firstSeg = extRaw.split('/').filter(Boolean)[0] || '';
     const isExt3 = firstSeg === '3';
 
-    // ===== כניסה ראשית: ניתוב בלבד — ללא אימות וללא גישה לנתונים =====
-    // מאפשר לכל מחייג להגיע לשלוחות ההרשמה הקיימות 1 ו-2 של הקו.
-    if (!isExt3) {
-      if (latestVar && latestVar.type === 'C') {
-        const v = String(params[latestVar.key] || '').trim();
-        if (v === '1') return res(params, ['go_to_folder=/1']);
-        if (v === '2') return res(params, ['go_to_folder=/2']);
-        if (v === '3') return res(params, ['go_to_folder=/3']);
-        return res(params, [mainMenuRead(nextRound)]);
-      }
-      return res(params, [mainMenuRead(nextRound)]);
-    }
-
     // ===== שלוחה 3: התראות יומן וצינתוקים =====
     const base44 = createClientFromRequest(req);
     const service = base44.asServiceRole;
@@ -130,6 +118,7 @@ export default async function(req) {
       s.list_membership_verified === true &&
       s.service_enabled !== false
     );
+    if (!settings && !isExt3) return res(params, [mainMenuRead(nextRound)]);
     if (!settings) {
       return endRes(params, 'אין לך הרשאה לשירות זה. להתראות.');
     }
@@ -150,6 +139,17 @@ export default async function(req) {
       if (alerts.length >= IVR_MAX_ALERTS) break;
     }
 
+    // Main entry announces personal alerts before the general menu, only after authentication.
+    if (!isExt3) {
+      if (latestVar?.type === 'C') {
+        const key = String(params[latestVar.key] || '');
+        if (key === '3') return res(params, ['go_to_folder=/3']);
+        if (key === '7') return res(params, ['go_to_folder=/7']);
+      }
+      const notice = alerts.length ? 'ממתינה לך הודעה על אירוע ביומן Google. לשמיעת ההודעה הקש 3. ' : '';
+      return res(params, [mainMenuRead(nextRound, notice)]);
+    }
+
     // 3. הקראת התראה: כותרת, יום, תאריך, שעה ומיקום מהנתונים שנשמרו באתר
     //    (טקסט גולמי — מנוקה בתוך readCmd; אין לשרשר הודעה כפעולה נפרדת לפני read)
     const alertText = (r, i, n) => {
@@ -158,8 +158,9 @@ export default async function(req) {
       const df = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric' });
       const [day, month] = df.format(d).split('/').map((x) => String(Number(x)));
       const time = jerusalemHHMM(r.event_start);
+      const details = r.event_description ? `. פרטי האירוע: ${String(r.event_description).replace(/<[^>]*>/g, ' ').slice(0, 600)}` : '';
       const loc = r.event_location ? `. מקום הפגישה: ${r.event_location}` : '';
-      return `התראה ${i + 1} מתוך ${n}. ${r.event_title || 'פגישה'}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}.`;
+      return `התראה ${i + 1} מתוך ${n}. ${r.event_title || 'פגישה'}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}${details}.`;
     };
 
     // קלט של מספר דקות לצינתוק נוסף — הפעולה האחרונה שבוצעה (הסבב הגבוה), נבדקת ראשונה
@@ -189,7 +190,7 @@ export default async function(req) {
 
       // מניעת כפילויות: תזכורת מתוכננת קרובה לאותו מועד כבר קיימת
       const exRes = await service.entities.TzintukReminder.filter({ user_id: r.user_id, event_id: r.event_id }, { limit: 50 });
-      const sameOcc = (exRes.items || []).filter((x) => (x.occurrence_id || null) === (r.occurrence_id || null));
+      const sameOcc = (exRes.items || []).filter((x) => (x.occurrence_id || null) === (r.occurrence_id || null) && (x.calendar_id || 'primary') === (r.calendar_id || 'primary') && (!x.recipient_phone || normalizePhoneIL(x.recipient_phone) === caller));
       const nearDup = sameOcc.some((x) => ['pending', 'claimed'].includes(x.status) &&
         Math.abs(new Date(x.send_at).getTime() - sendAtMs) <= 120000);
       if (nearDup) {
@@ -197,7 +198,7 @@ export default async function(req) {
       }
 
       // הגבלת מספר הדחיות לאירוע (התזכורת המקורית אינה נחשבת)
-      const activeDeferrals = sameOcc.filter((x) => ['pending', 'claimed', 'sent'].includes(x.status)).length - 1;
+      const activeDeferrals = sameOcc.filter((x) => x.is_ivr_deferral && ['pending', 'claimed', 'sent', 'unknown'].includes(x.status)).length;
       if (activeDeferrals >= MAX_EVENT_DEFERRALS) {
         return res(params, [menuRead(i, nextRound, 'הגעת למספר ההשהות המרבי לאירוע זה.')]);
       }
@@ -207,6 +208,16 @@ export default async function(req) {
         return res(params, [menuRead(i, nextRound, 'הגעת למספר המרבי של תזכורות פעילות.')]);
       }
 
+      const asRes = await service.entities.TzintukListAssignment.filter({ user_id: settings.user_id }, { limit: 1 });
+      const list = (asRes.items || [])[0]?.yemot_list;
+      if (!list) return res(params, [menuRead(i, nextRound, 'לא נמצאה רשימת צינתוקים מאומתת.')]);
+      // A list must contain exactly this caller; never snooze an entire household list.
+      const members = await yemotApiCall('TzintukimListManagement', {action:'getlistEnteres', TzintukimList:String(list)});
+      const active = (members.data?.enteres || []).filter(x => [true, 1, '1', 'true'].includes(x.active));
+      if (!members.ok || active.length !== 1 || normalizePhoneIL(active[0].phone) !== caller)
+        return res(params, [menuRead(i, nextRound, 'לא ניתן לאמת רשימה אישית לנמען. לא נקבע צינתוק נוסף.')]);
+      const sim = await service.entities.SystemSetting.filter({key:SETTING_KEYS.SIMULATION}, {limit:1});
+      const simulation = (sim.items || [])[0]?.is_enabled !== false;
       // שמירת תזכורת נוספת לנמען בלבד — ללא שינוי האירוע ב-Google
       const created = await service.entities.TzintukReminder.create({
         user_id: r.user_id,
@@ -215,6 +226,12 @@ export default async function(req) {
         event_id: r.event_id,
         occurrence_id: r.occurrence_id || null,
         event_title: r.event_title || null,
+        event_description: r.event_description || null,
+        recipient_phone: caller,
+        is_ivr_deferral: true,
+        recipient_list: String(list),
+        scheduling_path: 'yemot',
+        yemot_sync_status: 'unknown',
         event_start: r.event_start,
         event_end: r.event_end || null,
         event_location: r.event_location || null,
@@ -224,11 +241,23 @@ export default async function(req) {
         status: 'pending',
         version: r.version || null,
       });
+      if (simulation) {
+        await service.entities.TzintukReminder.update(created.id, {status:'simulated', yemot_sync_status:null});
+        return res(params, [menuRead(i, nextRound, 'מצב הדמיה פעיל. הבקשה נבדקה, אך לא יישלח צינתוק אמיתי.')]);
+      }
+      const scheduled = await createRunTzintukTask({description:`Tzrem:${created.id}`, sendAtISO:created.send_at, list});
+      await service.entities.TzintukReminder.update(created.id, {
+        yemot_task_id:scheduled.taskId || null, yemot_sync_status:scheduled.ok ? 'ok' : (scheduled.inconclusive ? 'unknown' : 'error'),
+        yemot_sync_error:scheduled.error || null, yemot_scheduled_at:scheduled.ok ? created.send_at : null,
+        status:scheduled.ok || scheduled.inconclusive ? 'pending' : 'failed',
+      });
+      if (!scheduled.ok) return res(params, [menuRead(i, nextRound, scheduled.inconclusive
+        ? 'התזמון טרם אומת. אין לבקש שוב כדי למנוע כפילות.' : 'לא הצלחנו לתזמן צינתוק נוסף. ניתן לנסות שוב מאוחר יותר.')]);
       await service.entities.TzintukLog.create({
         reminder_id: created.id, user_id: settings.user_id, attempt_at: nowISO,
         outcome: 'scheduled_by_ivr', simulated: false, is_test_data: false,
       });
-      return res(params, [menuRead(i, nextRound, `נרשמת. תקבל צינתוק בעוד כ ${mins} דקות. השליחה מתבצעת במחזור התזמון הרגיל.`)]);
+      return res(params, [menuRead(i, nextRound, `נרשמת. תקבל צינתוק בעוד כ ${mins} דקות.`)]);
     }
 
     // קלט תפריט ההתראה: חזרה / הבאה / צינתוק נוסף (הסבב הגבוה בלבד)
@@ -245,6 +274,17 @@ export default async function(req) {
           return res(params, [menuRead(i + 1, nextRound, `${alertText(alerts[i + 1], i + 1, alerts.length)} `)]);
         }
         return res(params, [menuRead(i, nextRound, 'אין התראות נוספות.')]);
+      }
+      if (v === '4') {
+        const page = await service.entities.TzintukReminder.filter({user_id:settings.user_id, event_id:r.event_id, is_ivr_deferral:true, recipient_phone:caller}, {limit:50});
+        const rows = (page.items || []).filter(x => x.calendar_id === r.calendar_id && (x.occurrence_id || null) === (r.occurrence_id || null) && ['pending','claimed','unknown','cancelled'].includes(x.status) && x.yemot_sync_status !== 'disabled');
+        let uncertain = false;
+        for (const x of rows) {
+          const result = x.yemot_task_id ? await removeYemotTask(x.yemot_task_id) : {ok:x.yemot_sync_status !== 'unknown'};
+          uncertain ||= !result.ok;
+          await service.entities.TzintukReminder.update(x.id, {status:'cancelled', yemot_sync_status:result.ok ? 'disabled' : 'unknown', yemot_sync_error:result.ok ? null : 'ביטול אצל הספק טרם אומת'});
+        }
+        return res(params, [menuRead(i, nextRound, uncertain ? 'בקשת הביטול נשמרה, אך הביטול אצל הספק טרם אומת.' : rows.length ? 'התזכורת הנוספת בוטלה.' : 'אין תזכורת נוספת לביטול.')]);
       }
       if (v === '3') {
         return res(params, [minutesRead(i, nextRound)]);

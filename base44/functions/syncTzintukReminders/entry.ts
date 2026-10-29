@@ -82,7 +82,7 @@ export default async function(req) {
         const asg0 = (asgRes0.items || [])[0] || null;
         if (canSchedule && asg0 && asg0.yemot_list) {
           const rec = await createRunTzintukTask({
-            description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: asg0.yemot_list,
+            description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: r.recipient_list || asg0.yemot_list,
           });
           await service.entities.TzintukReminder.update(r.id, {
             scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
@@ -182,7 +182,7 @@ export default async function(req) {
       const asg = (asgRes.items || [])[0] || null;
       if (canSchedule && asg && asg.yemot_list) {
         const rec = await createRunTzintukTask({
-          description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: asg.yemot_list,
+          description: `${TASK_DESCRIPTION_PREFIX}${r.id}`, sendAtISO: r.send_at, list: r.recipient_list || asg.yemot_list,
         });
         await service.entities.TzintukReminder.update(r.id, {
           scheduling_path: rec.inconclusive ? 'yemot' : (rec.ok ? 'yemot' : 'base44'),
@@ -272,13 +272,15 @@ export default async function(req) {
               changed = true;
             }
           }
-          if (g.location && g.location !== r.event_location) {
+          patch.event_title = g.summary || 'פגישה';
+          patch.event_description = g.description || null;
+          if ((g.location || null) !== (r.event_location || null)) {
             patch.event_location = g.location;
             changed = true;
           }
           // האירוע זז — חובה לעדכן את מועד המשימה אצל ימות, ולא רק במערכת
           if (changed && r.scheduling_path === 'yemot' && r.yemot_task_id) {
-            const up = await updateRunTzintukTaskTime(r.yemot_task_id, patch.send_at);
+            const up = await updateRunTzintukTaskTime(r.yemot_task_id, patch.send_at || r.send_at);
             patch.yemot_sync_status = up.ok ? 'ok' : (up.inconclusive ? 'unknown' : 'error');
             patch.yemot_sync_error = up.ok ? null : String(up.error || '').slice(0, 300);
             if (up.ok) patch.yemot_scheduled_at = patch.send_at;

@@ -83,5 +83,5 @@ export function sanitizeYemotText(s) {
     .replace(/[#&|=*<>"'`\r\n\t\\]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 300);
+    .slice(0, 1600);
 }

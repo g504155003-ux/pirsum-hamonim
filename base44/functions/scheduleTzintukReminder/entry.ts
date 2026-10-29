@@ -149,6 +149,7 @@ export default async function(req) {
       event_id: ev.event_id,
       occurrence_id: ev.occurrence_id || null,
       event_title: title,
+      event_description: gEvent.description || null,
       event_start: eventStart,
       event_end: eventEnd,
       event_location: gEvent.location || ev.location || null,
@@ -162,7 +163,7 @@ export default async function(req) {
     const existing = await service.entities.TzintukReminder.filter({ user_id: user.id, event_id: ev.event_id }, { limit: 50 });
     const sameOcc = (existing.items || []).find((r) =>
       (r.occurrence_id || null) === (ev.occurrence_id || null) &&
-      ['pending', 'claimed', 'unknown'].includes(r.status)
+      !r.is_ivr_deferral && !r.recipient_phone && ['pending', 'claimed', 'unknown'].includes(r.status)
     );
     let reminder;
     if (sameOcc) {

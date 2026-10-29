@@ -4,67 +4,67 @@
   "properties": {
     "user_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05e9\u05ea\u05de\u05e9 \u05e9\u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea \u05e9\u05d9\u05d9\u05db\u05ea \u05dc\u05d5"
+      "description": "מזהה המשתמש שהתזכורת שייכת לו"
     },
     "user_email": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05db\u05ea\u05d5\u05d1\u05ea \u05d4\u05de\u05d9\u05d9\u05dc \u05e9\u05dc \u05d1\u05e2\u05dc \u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea"
+      "description": "כתובת המייל של בעל התזכורת"
     },
     "calendar_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05d9\u05d5\u05de\u05df \u05d1-Google (\u05d1\u05e4\u05d9\u05d9\u05dc\u05d5\u05d8: primary)"
+      "description": "מזהה היומן ב-Google (בפיילוט: primary)"
     },
     "event_id": {
       "type": "string",
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d1-Google Calendar"
+      "description": "מזהה האירוע ב-Google Calendar"
     },
     "occurrence_id": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05d5\u05e4\u05e2 \u05e2\u05d1\u05d5\u05e8 \u05d0\u05d9\u05e8\u05d5\u05e2 \u05d7\u05d5\u05d6\u05e8 (null \u05e2\u05d1\u05d5\u05e8 \u05d0\u05d9\u05e8\u05d5\u05e2 \u05e8\u05d2\u05d9\u05dc)"
+      "description": "מזהה המופע עבור אירוע חוזר (null עבור אירוע רגיל)"
     },
     "event_title": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05db\u05d5\u05ea\u05e8\u05ea \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 \u05dc\u05ea\u05e6\u05d5\u05d2\u05d4 \u05d5\u05dc\u05d4\u05e7\u05e8\u05d0\u05d4 \u05d1\u05e7\u05d5"
+      "description": "כותרת הפגישה לתצוגה ולהקראה בקו"
     },
     "event_start": {
       "type": "string",
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05ea\u05d7\u05d9\u05dc\u05ea \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 (ISO, UTC)"
+      "description": "מועד תחילת הפגישה (ISO, UTC)"
     },
     "event_end": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05e1\u05d9\u05d5\u05dd \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 (ISO, UTC)"
+      "description": "מועד סיום הפגישה (ISO, UTC)"
     },
     "event_location": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d9\u05e7\u05d5\u05dd \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 \u05e9\u05e0\u05e9\u05de\u05e8 \u05de\u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d1-Google \u2014 \u05dc\u05d4\u05e7\u05e8\u05d0\u05d4 \u05d1\u05e7\u05d5 \u05d4\u05e0\u05db\u05e0\u05e1"
+      "description": "מיקום הפגישה שנשמר מהאירוע ב-Google — להקראה בקו הנכנס"
     },
     "all_day": {
       "type": "boolean",
       "default": false,
-      "description": "\u05d4\u05d0\u05dd \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d9\u05d5\u05dd \u05e9\u05dc\u05dd (\u05d1\u05e4\u05d9\u05d9\u05dc\u05d5\u05d8 \u05dc\u05d0 \u05e0\u05e9\u05dc\u05d7\u05d5\u05ea \u05ea\u05d6\u05db\u05d5\u05e8\u05d5\u05ea \u05dc\u05d0\u05d9\u05e8\u05d5\u05e2\u05d9 \u05d9\u05d5\u05dd \u05e9\u05dc\u05dd)"
+      "description": "האם האירוע יום שלם (בפיילוט לא נשלחות תזכורות לאירועי יום שלם)"
     },
     "minutes_before": {
       "type": "number",
-      "description": "\u05de\u05e1\u05e4\u05e8 \u05d4\u05d3\u05e7\u05d5\u05ea \u05dc\u05e4\u05e0\u05d9 \u05d4\u05e4\u05d2\u05d9\u05e9\u05d4 \u05e9\u05d1\u05d4\u05df \u05d9\u05d9\u05e9\u05dc\u05d7 \u05d4\u05e6\u05d9\u05e0\u05ea\u05d5\u05e7"
+      "description": "מספר הדקות לפני הפגישה שבהן יישלח הצינתוק"
     },
     "send_at": {
       "type": "string",
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d4\u05de\u05ea\u05d5\u05db\u05e0\u05df (ISO, UTC)"
+      "description": "מועד השליחה המתוכנן (ISO, UTC)"
     },
     "status": {
       "type": "string",
@@ -81,28 +81,28 @@
         "failed"
       ],
       "default": "pending",
-      "description": "\u05de\u05e6\u05d1 \u05d4\u05ea\u05d6\u05db\u05d5\u05e8\u05ea"
+      "description": "מצב התזכורת"
     },
     "claim_token": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05e8\u05d9\u05e6\u05d4 \u05d9\u05d9\u05d7\u05d5\u05d3\u05d9 \u05dc\u05de\u05e0\u05d9\u05e2\u05ea \u05e8\u05d9\u05e6\u05d5\u05ea \u05de\u05e7\u05d1\u05d9\u05dc\u05d5\u05ea"
+      "description": "מזהה ריצה ייחודי למניעת ריצות מקבילות"
     },
     "version": {
       "type": [
         "string",
         "null"
       ],
-      "description": "etag/updated \u05e9\u05dc \u05d4\u05d0\u05d9\u05e8\u05d5\u05e2 \u05d1-Google \u05d1\u05e2\u05ea \u05d4\u05e9\u05de\u05d9\u05e8\u05d4"
+      "description": "etag/updated של האירוע ב-Google בעת השמירה"
     },
     "verified_at": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05de\u05d5\u05e6\u05dc\u05d7 \u05d4\u05d0\u05d7\u05e8\u05d5\u05df \u05de\u05d5\u05dc Google"
+      "description": "מועד הסנכרון המוצלח האחרון מול Google"
     },
     "last_sync_state": {
       "type": [
@@ -115,54 +115,54 @@
         "error",
         null
       ],
-      "description": "\u05ea\u05d5\u05e6\u05d0\u05ea \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05d0\u05d7\u05e8\u05d5\u05df"
+      "description": "תוצאת הסנכרון האחרון"
     },
     "claimed_at": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05d3\u05e8\u05d9\u05e9\u05d4 \u05dc\u05e2\u05d9\u05d1\u05d5\u05d3"
+      "description": "מועד הדרישה לעיבוד"
     },
     "sent_at": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05de\u05d5\u05e2\u05d3 \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4 \u05d1\u05e4\u05d5\u05e2\u05dc"
+      "description": "מועד השליחה בפועל"
     },
     "provider_calls_count": {
       "type": [
         "number",
         "null"
       ],
-      "description": "callsCount \u05e9\u05d3\u05d5\u05d5\u05d7 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7"
+      "description": "callsCount שדווח על ידי ימות המשיח"
     },
     "provider_billing": {
       "type": [
         "number",
         "null"
       ],
-      "description": "biling \u05e9\u05d3\u05d5\u05d5\u05d7 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7"
+      "description": "biling שדווח על ידי ימות המשיח"
     },
     "provider_error": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05e9\u05d2\u05d9\u05d0\u05d4 \u05e9\u05d3\u05d5\u05d5\u05d7\u05d4 \u05e2\u05dc \u05d9\u05d3\u05d9 \u05d4\u05e1\u05e4\u05e7 (\u05dc\u05dc\u05d0 \u05e1\u05d5\u05d3\u05d5\u05ea)"
+      "description": "שגיאה שדווחה על ידי הספק (ללא סודות)"
     },
     "attempts": {
       "type": "number",
       "default": 0,
-      "description": "\u05de\u05e1\u05e4\u05e8 \u05e0\u05d9\u05e1\u05d9\u05d5\u05e0\u05d5\u05ea \u05d4\u05e9\u05dc\u05d9\u05d7\u05d4"
+      "description": "מספר ניסיונות השליחה"
     },
     "yemot_task_id": {
       "type": [
         "number",
         "null"
       ],
-      "description": "\u05de\u05d6\u05d4\u05d4 \u05d4\u05de\u05e9\u05d9\u05de\u05d4 \u05d4\u05de\u05ea\u05d5\u05d6\u05de\u05e0\u05ea \u05d1\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 (CreateTask/UpdateTask) \u2014 null \u05db\u05e9\u05d4\u05ea\u05d6\u05de\u05d5\u05df \u05de\u05ea\u05d1\u05e6\u05e2 \u05d1\u05de\u05e2\u05e8\u05db\u05ea"
+      "description": "מזהה המשימה המתוזמנת בימות המשיח (CreateTask/UpdateTask) — null כשהתזמון מתבצע במערכת"
     },
     "scheduling_path": {
       "type": [
@@ -174,7 +174,7 @@
         "base44",
         null
       ],
-      "description": "\u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05ea\u05d6\u05de\u05d5\u05df: yemot = \u05de\u05e9\u05d9\u05de\u05d4 \u05de\u05ea\u05d5\u05d6\u05de\u05e0\u05ea \u05de\u05e8\u05d0\u05e9 \u05d1\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7; base44 = \u05e9\u05dc\u05d9\u05d7\u05d4 \u05d3\u05e8\u05da \u05d4\u05e8\u05e6\u05ea \u05d4\u05de\u05e2\u05e8\u05db\u05ea \u05d4\u05ea\u05e7\u05d5\u05e4\u05ea\u05d9\u05ea; null = \u05ea\u05d6\u05db\u05d5\u05e8\u05ea \u05d9\u05e9\u05e0\u05d4 \u05e9\u05e0\u05d5\u05e6\u05e8\u05d4 \u05dc\u05e4\u05e0\u05d9 \u05d4\u05de\u05e1\u05dc\u05d5\u05dc\u05d9\u05dd"
+      "description": "מסלול התזמון: yemot = משימה מתוזמנת מראש בימות המשיח; base44 = שליחה דרך הרצת המערכת התקופתית; null = תזכורת ישנה שנוצרה לפני המסלולים"
     },
     "yemot_sync_status": {
       "type": [
@@ -188,14 +188,14 @@
         "disabled",
         null
       ],
-      "description": "\u05ea\u05d5\u05e6\u05d0\u05ea \u05d4\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05de\u05d5\u05dc \u05d9\u05de\u05d5\u05ea: ok = \u05d4\u05de\u05e9\u05d9\u05de\u05d4 \u05d0\u05d5\u05e9\u05e8\u05d4 \u05d5\u05d0\u05d5\u05de\u05ea\u05d4; error = \u05e0\u05db\u05e9\u05dc; unknown = \u05dc\u05d0 \u05de\u05d5\u05db\u05e8\u05e2 (timeout); disabled = \u05d4\u05d5\u05e9\u05d1\u05ea\u05d4 \u05d1\u05d9\u05de\u05d5\u05ea"
+      "description": "תוצאת הסנכרון מול ימות: ok = המשימה אושרה ואומתה; error = נכשל; unknown = לא מוכרע (timeout); disabled = הושבתה בימות"
     },
     "yemot_sync_error": {
       "type": [
         "string",
         "null"
       ],
-      "description": "\u05e9\u05d2\u05d9\u05d0\u05ea \u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05de\u05d5\u05dc \u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 (\u05dc\u05dc\u05d0 \u05e1\u05d5\u05d3\u05d5\u05ea)"
+      "description": "שגיאת סנכרון מול ימות המשיח (ללא סודות)"
     },
     "yemot_scheduled_at": {
       "type": [
@@ -203,7 +203,28 @@
         "null"
       ],
       "format": "date-time",
-      "description": "\u05d4\u05de\u05d5\u05e2\u05d3 \u05e9\u05e0\u05de\u05e1\u05e8 \u05dc\u05d9\u05de\u05d5\u05ea \u05d4\u05de\u05e9\u05d9\u05d7 \u05d1\u05e1\u05e0\u05db\u05e8\u05d5\u05df \u05d4\u05d0\u05d7\u05e8\u05d5\u05df (ISO, UTC)"
+      "description": "המועד שנמסר לימות המשיח בסנכרון האחרון (ISO, UTC)"
+    },
+    "event_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipient_phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipient_list": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "is_ivr_deferral": {
+      "type": "boolean"
     }
   },
   "required": [
