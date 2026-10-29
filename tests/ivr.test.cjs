@@ -100,5 +100,16 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  client.auth.me=async()=>({id:'other'});
  reply=await manage(new Request('https://test/manage',{method:'POST',body:JSON.stringify({action:'disable',id:invitation.recipient.id})}));assert.equal(reply.status,403);
  client.auth.me=async()=>null;
+ reset();
+ for(const ct of ['application/x-www-form-urlencoded','text/plain','application/octet-stream','']) {
+  const headers=ct?{'content-type':ct}:{};
+  const body=new URLSearchParams({token:'test-secret',ApiPhone:'0501111111',ApiExtension:'/'}).toString();
+  const response=await handler(new Request('https://test/ivr',{method:'POST',headers,body}));
+  const text=await response.text();
+  assert.match(text,/ממתינה לך הודעה/);
+  const args=text.slice(text.lastIndexOf('=')+1).split(',');
+  assert.equal(args.length,15);assert.equal(args[1],'no');assert.equal(args[5],'NO');
+  assert.equal(args[8],'');assert.equal(args[9],'1237');assert.equal(args[14],'no');
+ }
  console.log('PASS: personal greeting, authorization, routing, reading, replay, snooze, duplicate, concurrency, timeout, cancellation, simulation, stop, limits, whitelist, registration and family isolation. All data in memory; no network.');
 })().catch(e=>{console.error(e);process.exit(1)});
