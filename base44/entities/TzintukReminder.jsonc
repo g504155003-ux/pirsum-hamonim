@@ -237,6 +237,18 @@
         "string",
         "null"
       ]
+    },
+    "ivr_lock_token": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ivr_lock_at": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [

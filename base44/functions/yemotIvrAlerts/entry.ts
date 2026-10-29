@@ -254,6 +254,12 @@ export default async function(req) {
         return res(params, [menuRead(i, nextRound, 'לא ניתן לאמת רשימה אישית לנמען. לא נקבע צינתוק נוסף.')]);
       const sim = await service.entities.SystemSetting.filter({key:SETTING_KEYS.SIMULATION}, {limit:1});
       const simulation = (sim.items || [])[0]?.is_enabled !== false;
+      const lockToken = crypto.randomUUID();
+      const lockBefore = new Date(Date.now()-120000).toISOString();
+      await service.entities.TzintukReminder.updateMany({id:r.id,$or:[{ivr_lock_at:{$exists:false}},{ivr_lock_at:null},{ivr_lock_at:{$lt:lockBefore}}]}, {$set:{ivr_lock_token:lockToken,ivr_lock_at:nowISO}});
+      const locked = await service.entities.TzintukReminder.get(r.id);
+      if (locked?.ivr_lock_token !== lockToken) return res(params,[menuRead(i,nextRound,'בקשה קודמת עדיין בטיפול. נא להמתין.')]);
+      try {
       // שמירת תזכורת נוספת לנמען בלבד — ללא שינוי האירוע ב-Google
       const created = await service.entities.TzintukReminder.create({
         user_id: r.user_id,
@@ -295,6 +301,9 @@ export default async function(req) {
         outcome: 'scheduled_by_ivr', simulated: false, is_test_data: false,
       });
       return res(params, [menuRead(i, nextRound, `נרשמת. תקבל צינתוק בעוד כ ${mins} דקות.`)]);
+      } finally {
+        await service.entities.TzintukReminder.updateMany({id:r.id,ivr_lock_token:lockToken},{$set:{ivr_lock_token:null,ivr_lock_at:null}});
+      }
     }
 
     // קלט תפריט ההתראה: חזרה / הבאה / צינתוק נוסף (הסבב הגבוה בלבד)
