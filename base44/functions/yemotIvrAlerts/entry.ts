@@ -3,7 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { createRunTzintukTask, removeYemotTask, yemotApiCall } from '../../shared/tzintukTasks.ts';
 import {
-  normalizePhoneIL, sanitizeYemotText, jerusalemHHMM, SETTING_KEYS,
+  normalizePhoneIL, sanitizeYemotText, jerusalemHHMM, SETTING_KEYS, isInQuietHours, isWithinWindow,
   MAX_PENDING_REMINDERS, MAX_EVENT_DEFERRALS, DEFERRAL_MIN_MINUTES, DEFERRAL_MAX_MINUTES,
   IVR_MAX_ALERTS,
 } from '../../shared/tzintuk.ts';
@@ -19,11 +19,12 @@ import {
 // כניסה ראשית: תפריט 1/2/3 — 1 ו-2 מנתבים (go_to_folder) לשלוחות ההרשמה הקיימות של הקו, ללא אימות וללא גישה לנתונים.
 // כניסה ישירה לשלוחה 3: הקראת ההתראה הראשונה מיד, ללא בקשה נוספת להקיש 3.
 
+const outputLines = (params,lines) => lines.filter(Boolean).map(line=>line.replace(/(=Ivr(?:Min|M)\d+e)(\d+)(,val,)/, (all,p,i,end)=>params._ivrAlertIds?.[Number(i)] ? p+i+'r'+params._ivrAlertIds[Number(i)]+end : all));
 const PLAIN = { 'Content-Type': 'text/plain; charset=utf-8' };
 // fmt=json מיועד לבדיקות בלבד — ימות המשיח מקבל תמיד text/plain לפי הפרוטוקול
 const res = (params, lines) => params.fmt === 'json'
-  ? Response.json({ lines: lines.filter(Boolean) })
-  : new Response(lines.filter(Boolean).join('&'), { headers: PLAIN });
+  ? Response.json({ lines: outputLines(params,lines) })
+  : new Response(outputLines(params,lines).join('&'), { headers: PLAIN });
 const endRes = (params, text) => res(params, [`id_list_message=t-${sanitizeYemotText(text)}`]);
 const goodbye = (params) => res(params, ['id_list_message=t-להתראות.']);
 
@@ -77,8 +78,8 @@ export default async function(req) {
     // סבב הקלט האחרון שימות שלח — רק הוא מעובד; כל קליטה חדשה מקבלת שם ייחודי בסבב הבא
     // (ימות שולחת בכל בקשה גם את הערכים מהסבבים הקודמים — כולל בשמיעה חוזרת והזנה חוזרת)
     const ivrVars = Object.keys(params).flatMap((k) => {
-      const m = k.match(/^Ivr(Min|M|C)(\d+)(?:e(\d+))?$/);
-      return m ? [{ key: k, type: m[1], round: Number(m[2]), idx: m[3] !== undefined ? Number(m[3]) : -1 }] : [];
+      const m = k.match(/^Ivr(Min|M|C)(\d+)(?:e(\d+))?(?:r([A-Za-z0-9_-]+))?$/);
+      return m ? [{ key: k, type: m[1], round: Number(m[2]), idx: m[3] !== undefined ? Number(m[3]) : -1, reminderId:m[4] || null }] : [];
     }).sort((a, b) => b.round - a.round);
     const latestVar = ivrVars[0] || null;
     const nextRound = (ivrVars.length ? ivrVars[0].round : 0) + 1;
@@ -174,6 +175,9 @@ export default async function(req) {
       if (alerts.length >= IVR_MAX_ALERTS) break;
     }
 
+    params._ivrAlertIds = alerts.map(x=>x.id);
+    if (latestVar?.reminderId) latestVar.idx=alerts.findIndex(x=>x.id===latestVar.reminderId);
+
     // Main entry announces personal alerts before the general menu, only after authentication.
     if (!isExt3) {
       if (latestVar?.type === 'C') {
@@ -194,8 +198,8 @@ export default async function(req) {
       const [day, month] = df.format(d).split('/').map((x) => String(Number(x)));
       const time = jerusalemHHMM(r.event_start);
       const details = r.event_description ? `. פרטי האירוע: ${String(r.event_description).replace(/<[^>]*>/g, ' ').slice(0, 600)}` : '';
-      const loc = r.event_location ? `. מקום הפגישה: ${r.event_location}` : '';
-      return `התראה ${i + 1} מתוך ${n}. ${r.event_title || 'פגישה'}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}${details}.`;
+      const loc = r.event_location ? `. מקום הפגישה: ${String(r.event_location).slice(0,160)}` : '';
+      return `התראה ${i + 1} מתוך ${n}. ${String(r.event_title || 'פגישה').slice(0,160)}. ${dayName}, בתאריך ${day} בחודש ${month}, בשעה ${time}${loc}${details}.`;
     };
 
     // קלט של מספר דקות לצינתוק נוסף — הפעולה האחרונה שבוצעה (הסבב הגבוה), נבדקת ראשונה
@@ -223,6 +227,14 @@ export default async function(req) {
         return res(params, [menuRead(i, nextRound, 'השירות מושבת כרגע על ידי המנהל.')]);
       }
 
+      const billing = rows(await service.entities.SystemSetting.filter({key:SETTING_KEYS.BILLING_STOP},{limit:1}))[0];
+      const eventSettings = rows(await service.entities.TzintukSettings.filter({user_id:r.user_id},{limit:1}))[0];
+      const when = new Date(sendAtMs).toISOString();
+      const blocked = rows(await service.entities.TzintukBlockedWindow.filter({starts_at:{$lte:when}},{limit:100}));
+      if (billing?.is_enabled || !eventSettings || eventSettings.service_enabled===false ||
+          isInQuietHours(when,eventSettings.quiet_start,eventSettings.quiet_end) ||
+          blocked.some(w=>isWithinWindow(when,w.starts_at,w.ends_at)))
+        return res(params,[menuRead(i,nextRound,'לא ניתן לקבוע צינתוק במועד זה בגלל הגדרות השירות או שעות חסימה.')]);
       // מניעת כפילויות: תזכורת מתוכננת קרובה לאותו מועד כבר קיימת
       const exRes = await service.entities.TzintukReminder.filter({ user_id: r.user_id, event_id: r.event_id }, { limit: 50 });
       const sameOcc = (exRes.items || []).filter((x) => (x.occurrence_id || null) === (r.occurrence_id || null) && (x.calendar_id || 'primary') === (r.calendar_id || 'primary') && (!x.recipient_phone || normalizePhoneIL(x.recipient_phone) === caller));

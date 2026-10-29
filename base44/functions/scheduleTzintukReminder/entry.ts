@@ -71,7 +71,7 @@ export default async function(req) {
       return Response.json({
         success: true,
         cancelled: results.length,
-        ...(unverified.length ? { warning: 'התזכורת בוטלה במערכת, אך הסרת המשימה בימות המשיח טרם אומתה — המערכת תשלים אותה אוטומטית' } : {}),
+        ...(unverified.length ? { warning: 'התזכורת בוטלה במערכת, אך הסרת המשימה בימות המשיח טרם אומתה — יש להשלים אימות בסנכרון הבא באתר' } : {}),
       });
     }
 
@@ -238,7 +238,7 @@ export default async function(req) {
           // לפני שהיא הושבתה בפועל, אחרת יישלחו שני צינתוקים לאותו אירוע
           const off = await disableRunTzintukTask(prevTaskId);
           sync = off.ok
-            ? { ok: false, inconclusive: false, safeForBase44: true, error: `עדכון בימות נכשל והמשימה הקודמת הושבתה: ${up.error}`, taskId: null }
+            ? { ok: false, inconclusive: false, safeForBase44: false, error: `עדכון בימות נכשל והמשימה הקודמת הושבתה: ${up.error}`, taskId: null }
             : { ok: false, inconclusive: true, safeForBase44: false, error: `${up.error}; השבתה: ${off.error}`, taskId: prevTaskId };
         }
       } else {
@@ -255,7 +255,7 @@ export default async function(req) {
     // תוצאה לא מוכרעת נשארת בבעלות ימות (scheduling_path=yemot + yemot_sync_status=unknown),
     // וכך גם dispatchTzintukReminders וגם הסנכרון חוסמים שליחה כפולה עד לבירור אמין.
     const reminderPatch = {
-      scheduling_path: sync.ok ? 'yemot' : (sync.safeForBase44 ? 'base44' : 'yemot'),
+      scheduling_path: 'yemot',
       yemot_scheduled_at: sync.ok ? sendAt : null,
       yemot_sync_status: sync.ok ? 'ok' : (sync.inconclusive ? 'unknown' : 'error'),
       yemot_sync_error: sync.ok ? null : String(sync.error || '').slice(0, 300),

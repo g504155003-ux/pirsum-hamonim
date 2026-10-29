@@ -6,7 +6,7 @@ export default async function(req){
  const body=await req.json().catch(()=>({}));
  if(body.action==='inspect') {
    const result=await yemotApiCall('GetTextFile',{what:'ivr2:/ext.ini'});
-   return Response.json({ok:result.ok,keys:Object.keys(result.data || {}),error:result.error,root:result.data?.contents || result.data?.content || null,ivr_secret_present:!!secrets.get('TZINTUK_IVR_SECRET')});
+   return Response.json({ok:result.ok,keys:Object.keys(result.data || {}),error:result.error,root_type_api:String(result.data?.contents || '').includes('type=api'),ivr_secret_present:!!secrets.get('TZINTUK_IVR_SECRET')});
  }
  if(body.action==='probe'){
    const secret=secrets.get('TZINTUK_IVR_SECRET');
