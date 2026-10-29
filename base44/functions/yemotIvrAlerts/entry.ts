@@ -158,7 +158,7 @@ export default async function(req) {
 
     // התראות ממתינות: תזכורות פעילות לאירועים שעדיין לא התחילו
     const alRes = await service.entities.TzintukReminder.filter(
-      { user_id: {$in:[...new Set([...(primarySettings ? [primarySettings.user_id] : []),...memberSettings.map(x=>x.user_id)])]}, event_start: { $gt: nowISO }, $or:[{send_at:{$lte:nowISO}},{status:'sent'}], status: { $in: ['pending', 'claimed', 'sent'] } },
+      { user_id: {$in:[...new Set([...(primarySettings ? [primarySettings.user_id] : []),...memberSettings.map(x=>x.user_id)])]}, event_start: { $gt: nowISO }, $and:[{$or:[{send_at:{$lte:nowISO}},{status:'sent'}]},{$or:[{recipient_phone:caller},...(primarySettings ? [{user_id:primarySettings.user_id,recipient_phone:{$exists:false}},{user_id:primarySettings.user_id,recipient_phone:null}] : [])]}], status: { $in: ['pending', 'claimed', 'sent'] } },
       { sort: 'event_start', limit: 30 }
     );
     // תזכורת השהה שנוצרה בקו לאירוע שכבר מוצג — אינה התראה נפרדת
