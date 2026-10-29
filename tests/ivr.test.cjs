@@ -1,0 +1,84 @@
+const fs=require('fs'),vm=require('vm'),ts=require('typescript'),assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto;
+let state, api, calls, creation={ok:true,taskId:123}, cancellation={ok:true};
+const matches=(x,q)=>Object.entries(q||{}).every(([k,v])=>{
+ if(k==='$or')return v.some(y=>matches(x,y)); if(k==='$and')return v.every(y=>matches(x,y));
+ if(v && typeof v==='object' && !Array.isArray(v))return Object.entries(v).every(([op,z])=>{
+ const a=x[k];return op==='$in'?z.includes(a):op==='$ne'?a!==z:op==='$gt'?a>z:op==='$lt'?a<z:op==='$lte'?a<=z:op==='$exists'?(a!==undefined)===z:false;
+ }); return v===null?x[k]==null:x[k]===v;
+});
+const entities=new Proxy({}, {get:(_,name)=>({
+ filter:async(q,o)=>({items:(state[name]||[]).filter(x=>matches(x,q)).slice(0,o?.limit||500)}),
+ count:async q=>(state[name]||[]).filter(x=>matches(x,q)).length,
+ get:async id=>(state[name]||[]).find(x=>x.id===id),
+ create:async doc=>{const x={...doc,id:'r'+(state[name]||[]).length};(state[name]||=[]).push(x);return x},
+ update:async(id,doc)=>{const x=(state[name]||[]).find(x=>x.id===id);assert(x);Object.assign(x,doc);return {...x}},
+ updateMany:async(q,d)=>{for(const x of state[name]||[])if(matches(x,q))Object.assign(x,d.$set);},
+})});
+const client={auth:{me:async()=>null},asServiceRole:{entities}};
+const cache={};
+const tasks={yemotApiCall:async(cmd,data)=>{calls.push({cmd,data});return api(cmd,data)},createRunTzintukTask:async data=>{calls.push({cmd:'CreateTask',data});return creation},removeYemotTask:async id=>{calls.push({cmd:'RemoveTask',id});return cancellation}};
+function load(file) {
+ if(cache[file])return cache[file].exports;
+ const module={exports:{}};cache[file]=module;
+ const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const req=id=>id.startsWith('npm:')?{createClientFromRequest:()=>client}:id==='base44:runtime'?{secrets:{get:()=> 'test-secret'}}:id.endsWith('tzintukTasks.ts')?tasks:load(require('path').resolve(require('path').dirname(file),id));
+ vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map})(req,module,module.exports);
+ return module.exports;
+}
+const handler=load(require('path').resolve('base44/functions/yemotIvrAlerts/entry.ts')).default;
+function reset() {
+ calls=[]; creation={ok:true,taskId:123};cancellation={ok:true};
+ state={TzintukSettings:[{id:'s',user_id:'owner',phone:'0501111111',phone_verified:true,list_membership_verified:true,service_enabled:true}],
+ TzintukRecipient:[],TzintukListAssignment:[{user_id:'owner',yemot_list:'91001'}],SystemSetting:[{key:'tzintuk_simulation_mode',is_enabled:false}],
+ TzintukReminder:[{id:'event',user_id:'owner',calendar_id:'primary',event_id:'g1',event_title:'אירוע בדיקה',event_description:'פרטי הבדיקה',event_location:'ירושלים',event_start:new Date(Date.now()+7200000).toISOString(),send_at:new Date(Date.now()-60000).toISOString(),status:'sent'}]};
+ api=async(cmd)=>cmd==='TzintukimListManagement'?{ok:true,data:{enteres:[{phone:'0501111111',active:1}]}}:{ok:true,data:{}};
+}
+async function request(p={}) {const r=await handler(new Request('https://test/ivr',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:'test-secret',ApiPhone:'0501111111',ApiExtension:'3',...p})}));return r.text();}
+(async()=>{
+ reset(); assert.match(await request({ApiExtension:''}),/ממתינה לך הודעה על אירוע ביומן Google/);
+ assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);
+ assert.match(await request({token:''}),/אינו זמין/);
+ assert.doesNotMatch(await request({ApiPhone:'0502222222'}),/אירוע בדיקה/);
+ assert.match(await request({ApiExtension:'',IvrC1:'7'}),/go_to_folder=\/7/);
+ reset();assert.match(await request({IvrM1e0:'3'}),/הקש את מספר הדקות/);
+ assert.match(await request({IvrM1e0:'3',IvrMin2e0:'20'}),/תקבל צינתוק בעוד כ 20/);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);
+ assert.equal(state.TzintukReminder[1].recipient_phone,'0501111111');
+ assert.match(await request({IvrMin3e0:'20'}),/כבר קיימת/);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);
+ assert.match(await request({IvrM4e0:'4'}),/התזכורת הנוספת בוטלה/);
+ assert.equal(state.TzintukReminder[1].yemot_sync_status,'disabled');
+ reset();creation={ok:false,inconclusive:true,error:'timeout'};
+ assert.match(await request({IvrMin1e0:'20'}),/טרם אומת/);
+ assert.equal(state.TzintukReminder[1].scheduling_path,'yemot');
+ assert.equal(state.TzintukReminder[1].yemot_sync_status,'unknown');
+ assert.match(await request({IvrMin2e0:'20'}),/כבר קיימת/);
+ cancellation={ok:false};assert.match(await request({IvrM3e0:'4'}),/טרם אומת/);
+ assert.equal(state.TzintukReminder[1].yemot_task_id,null);
+ reset(); state.SystemSetting[0].is_enabled=true;
+ assert.match(await request({IvrMin1e0:'20'}),/מצב הדמיה פעיל/);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
+ reset();state.SystemSetting.push({key:'tzintuk_global_stop',is_enabled:true});
+ assert.match(await request({IvrMin1e0:'20'}),/מושבת/);assert.equal(calls.length,0);
+ reset();assert.match(await request({IvrMin1e0:'999'}),/אינו בטווח/);
+ reset();api=async()=>({ok:true,data:{enteres:[{phone:'0501111111',active:1},{phone:'0502222222',active:1}]}});
+ assert.match(await request({IvrMin1e0:'20'}),/לא ניתן לאמת רשימה אישית/);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
+ reset();state.TzintukReminder[0].event_description='תיאור '.repeat(120);
+ assert.match(await request(),/לביטול תזכורת נוספת/);
+ reset();const results=await Promise.all([request({IvrMin1e0:'20'}),request({IvrMin1e0:'20'})]);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);
+ reset();assert.match(await request({ApiExtension:'7'}),/go_to_folder=\/7\/0501111111/);
+ assert.equal(calls.find(x=>x.cmd==='UpdateExtension').data.white_list,'yes');
+ assert.equal(calls.find(x=>x.cmd==='UploadTextFile').data.contents,'0501111111\n');
+ reset();assert.match(await request({ApiExtension:'7',ApiPhone:'0502222222'}),/להוסיף תחילה/);
+ assert.equal(calls.length,0);
+ reset();state.TzintukRecipient.push({id:'family',user_id:'owner',phone:'0502222222',calendar_id:'primary',status:'active',phone_verified:true,membership_verified:true,yemot_list:'personal-family'});
+ state.TzintukReminder.push({...state.TzintukReminder[0],id:'family-event',recipient_phone:'0502222222',recipient_id:'family',recipient_list:'personal-family'});
+ assert.match(await request({ApiPhone:'0502222222',ApiExtension:''}),/ממתינה לך/);
+ api=async()=>({ok:true,data:{enteres:[{phone:'0502222222',active:1}]}});
+ assert.match(await request({ApiPhone:'0502222222',IvrMin1e0:'20'}),/תקבל צינתוק/);
+ assert.equal(calls.find(x=>x.cmd==='CreateTask').data.list,'personal-family');
+ assert.equal(state.TzintukReminder.at(-1).recipient_id,'family');
+ console.log('PASS: personal greeting, authorization, routing, reading, replay, snooze, duplicate, concurrency, timeout, cancellation, simulation, stop, limits, whitelist, registration and family isolation. All data in memory; no network.');
+})().catch(e=>{console.error(e);process.exit(1)});
