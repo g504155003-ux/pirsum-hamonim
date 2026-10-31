@@ -20,5 +20,5 @@ export async function enrollCaller(service,caller,params,read,reply) {
  }
  // Only a caller who possesses the account-specific website code may verify this account.
  await service.entities.TzintukSettings.update(match.id,{phone_verified:true,registration_code_hash:null,registration_expires_at:null,registration_attempts:0});
- return null;
+ return {owner:{...match,phone_verified:true}};
 }

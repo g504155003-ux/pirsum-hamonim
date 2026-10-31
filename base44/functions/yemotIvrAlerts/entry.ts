@@ -113,12 +113,12 @@ export default async function(req) {
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
     if (firstSeg === '7') {
       const enrollment = await enrollCaller(service,caller,params,readCmd,res);
-      if(enrollment) return enrollment;
+      if(enrollment instanceof Response) return enrollment;
       if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller)) return endRes(params, 'נא לחייג ממספר ישראלי מזוהה.');
       const invitations = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:{$ne:'disabled'}},{limit:20}));
       let list = await personalList(caller);
       if (!invitations.length) {
-        const owner = rows(await service.entities.TzintukSettings.filter({phone:caller,phone_verified:true},{limit:1}))[0];
+        const owner = enrollment?.owner || rows(await service.entities.TzintukSettings.filter({phone:caller,phone_verified:true},{limit:1}))[0];
         const assignment = owner ? rows(await service.entities.TzintukListAssignment.filter({user_id:owner.user_id},{limit:1}))[0] : null;
         if (!assignment) return endRes(params, 'יש להוסיף תחילה את מספר הטלפון בהגדרות הצינתוקים באתר פרסום המונים.');
         list = assignment.yemot_list;

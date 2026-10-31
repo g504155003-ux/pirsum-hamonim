@@ -13,6 +13,8 @@ export default async function(req){
    return Response.json({error:'שמור תחילה מספר טלפון ישראלי תקין בהגדרות'},{status:400});
   let assignment=rows(await service.entities.TzintukListAssignment.filter({user_id:user.id},{limit:1}))[0];
   if(body.action==='begin'){
+   const unresolved=await service.entities.TzintukReminder.count({user_id:user.id,yemot_sync_status:'unknown'});
+   if(unresolved) return Response.json({error:'יש תזמונים או ביטולים שטרם אומתו. השלם סנכרון ביומן לפני הרשמה מחדש'},{status:409});
    if(settings.registration_expires_at && new Date(settings.registration_expires_at).getTime()>Date.now()+14*60000)
     return Response.json({error:'המתן דקה לפני בקשת קוד נוסף'},{status:429});
    const list=await personalList(phone);
