@@ -1,3 +1,11 @@
+## Self-service enrollment implementation — 2026-11-01
+
+Prepared, not published. New enrollTzintuk endpoint requires authenticated app user. Begin reads stored phone, allocates personal server-side assignment without accepting user/list IDs from client, issues 8-digit code returned once (only SHA-256 hash stored), 15-minute lifetime, one-minute reissue cooldown. Extension 7 requires matching caller + account-specific code before setting primary phone_verified. Five wrong attempts exhaust challenge. Native registration remains an explicit action by caller. Verify checks exactly one active matching subscriber before enabling service. Website settings provide Begin and Verify buttons and actual verification state; manual manager assignment no longer needed for new primary users. Existing verified pilot assignments are preserved.
+
+Changed phone resets code and verification and disables existing scheduled tasks. Unresolved provider states block re-enrollment. Direct settings saves cannot enable unverified phone; schedule endpoint rejects before Google/provider work unless verification and service enabled. Registered extra recipients remain handled by existing tested flow. Root Yemot native menu not changed. No calls, Google events, real enrollment records, or provider tasks created during tests.
+
+Validation: node tests/ivr.test.cjs passed existing IVR tests plus new-account enrollment without assignment, wrong caller, one-time code use, service gates, lockout, ownership and existing assignment preservation. npm run build exit 0. Test data are in-memory mocks only. Must publish and test with a new app account/phone in real call before broad rollout.
+
 ## Speech protocol defect found — 2026-10-29
 
 User confirms a real ping, but extension 3 is silent/disconnects. Provider read-only GetTextFile confirms extension 3 points to correct HTTPS endpoint with POST and secret. Existing API key remains valid. Backend log shows POST 200; no proof of live speech playback.
