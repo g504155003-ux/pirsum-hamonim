@@ -1,3 +1,4 @@
+import { enrollCaller } from '../../shared/tzintukEnrollment.ts';
 import { rows, personalList, verifyPersonalList } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
@@ -111,6 +112,8 @@ export default async function(req) {
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
     if (firstSeg === '7') {
+      const enrollment = await enrollCaller(service,caller,params,readCmd,res);
+      if(enrollment) return enrollment;
       if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller)) return endRes(params, 'נא לחייג ממספר ישראלי מזוהה.');
       const invitations = rows(await service.entities.TzintukRecipient.filter({phone:caller,status:{$ne:'disabled'}},{limit:20}));
       let list = await personalList(caller);

@@ -23,6 +23,8 @@ export default function TzintukSettings() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [registrationCode,setRegistrationCode] = useState('');
+  const [verified,setVerified] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -34,6 +36,7 @@ export default function TzintukSettings() {
         const data = res?.data ?? res;
         if (data?.settings) {
           setPhone(data.settings.phone || '');
+          setVerified(data.settings.phone_verified === true && data.settings.list_membership_verified === true);
           setDefaultMinutes(String(data.settings.default_minutes_before || 30));
           setServiceEnabled(data.settings.service_enabled !== false);
           setQuietStart(data.settings.quiet_start || '');
@@ -62,12 +65,27 @@ export default function TzintukSettings() {
       });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
+      setVerified(data.settings?.phone_verified === true && data.settings?.list_membership_verified === true);
+      setServiceEnabled(data.settings?.service_enabled === true);
+      setRegistrationCode('');
       setMessage('ההגדרות נשמרו בהצלחה');
     } catch (err) {
       setError(err?.message || 'השמירה נכשלה');
     } finally {
       setSaving(false);
     }
+  };
+
+  const enroll = async (action) => {
+    setSaving(true);setError('');setMessage('');
+    try {
+      const result = await base44.functions.invoke('enrollTzintuk',{action});
+      const data = result?.data ?? result;
+      if(data.error) throw new Error(data.error);
+      if(data.code) {setRegistrationCode(data.code);setMessage(data.instructions);}
+      if(data.success || data.already_verified){setRegistrationCode('');setVerified(true);setServiceEnabled(true);setMessage('הטלפון אומת ושירות הצינתוקים פעיל');}
+    } catch(err) {setError(err?.response?.data?.error || err?.message || 'ההרשמה נכשלה');}
+    finally {setSaving(false);}
   };
 
   if (loading) {
@@ -97,13 +115,13 @@ export default function TzintukSettings() {
         {!assignment && (
           <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
             <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
-            השירות פעיל כרגע בפיילוט למשתמשי ניסיון בלבד. להפעלה מלאה נדרש שיוך רשימת צינתוקים על ידי מנהל האתר.
+            אפשר להצטרף עצמאית: שמור מספר טלפון, קבל קוד אימות וחייג לשלוחה 7. אין צורך בשיוך מנהל.
           </div>
         )}
         {assignment && (
           <div className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
             <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-            רשימת הצינתוקים שלך בימות המשיח: {assignment.yemot_list}{assignment.list_label ? ` · ${assignment.list_label}` : ''} (שיוך בצד השרת)
+            {verified ? 'הטלפון מאומת ומוכן לקבלת צינתוקים' : 'יש להשלים אימות טלפוני להפעלת הצינתוקים'}
           </div>
         )}
 
@@ -138,7 +156,7 @@ export default function TzintukSettings() {
                 <Label>הפעלת השירות</Label>
                 <p className="text-xs text-slate-500 mt-1">כיבוי עוצר שליחת תזכורות עתידיות עבורך.</p>
               </div>
-              <Switch checked={serviceEnabled} onCheckedChange={setServiceEnabled} />
+              <Switch checked={serviceEnabled} disabled={!verified} onCheckedChange={setServiceEnabled} />
             </div>
 
             <div className="space-y-2">
@@ -150,6 +168,16 @@ export default function TzintukSettings() {
               <p className="text-xs text-slate-500">תזכורת שנופלת בשעות השקט מדולגת ולא נשלחת אוטומטית לאחר מכן.</p>
             </div>
 
+            <div className="rounded-xl border border-teal-200 p-4 space-y-3">
+              <h2 className="font-bold">הרשמה עצמאית לצינתוקים</h2>
+              <p className="text-sm">שמור תחילה את מספר הטלפון. לאחר מכן קבל קוד, חייג מאותו מספר ל־083132324 והקש 7. הזן את הקוד ואשר הרשמה. בסיום חזור לכאן לבדיקת הרשמה והפעלה.</p>
+              {registrationCode && <p className="text-lg font-bold">קוד אימות: <span dir="ltr">{registrationCode}</span> · תקף ל־15 דקות</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" disabled={saving || !authenticated || !phone} onClick={()=>enroll('begin')}>קבלת קוד אימות</Button>
+                <Button type="button" variant="outline" disabled={saving || !authenticated} onClick={()=>enroll('verify')}>בדיקת הרשמה והפעלה</Button>
+              </div>
+              <p className="text-sm">{verified ? 'הטלפון מאומת' : 'ממתין לאימות טלפוני'}</p>
+            </div>
             <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
 
             {message && (

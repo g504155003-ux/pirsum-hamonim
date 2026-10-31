@@ -29,7 +29,7 @@ export default async function(req) {
     const assignRes = await service.entities.TzintukListAssignment.filter({ user_id: user.id }, { limit: 1 });
     const assignment = (assignRes.items || [])[0] || null;
     if (!assignment) {
-      return reject('השירות פעיל כרגע למשתמשי הניסיון בלבד. נדרש שיוך רשימת צינתוקים על ידי מנהל.', 403);
+      return reject('יש להשלים הרשמה עצמאית בהגדרות הצינתוקים באתר.', 403);
     }
 
     if (action === 'cancel') {
@@ -74,6 +74,11 @@ export default async function(req) {
         ...(unverified.length ? { warning: 'התזכורת בוטלה במערכת, אך הסרת המשימה בימות המשיח טרם אומתה — יש להשלים אימות בסנכרון הבא באתר' } : {}),
       });
     }
+
+    const verifiedSettings = await service.entities.TzintukSettings.filter({user_id:user.id},{limit:1});
+    const verified = (verifiedSettings.items || [])[0];
+    if(!verified || !verified.phone_verified || !verified.list_membership_verified || !verified.service_enabled)
+      return reject('יש להשלים הרשמה ואימות טלפון בהגדרות הצינתוקים לפני קביעת תזכורת',403);
 
     // action = schedule (הפעלה חדשה או שינוי תזכורת קיימת לאותו אירוע, בלי אירוע כפול)
     const ev = body.event || {};

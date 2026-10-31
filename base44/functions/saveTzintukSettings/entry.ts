@@ -1,10 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
-import { REMINDER_MINUTES } from '../../shared/tzintuk.ts';
+import { REMINDER_MINUTES, normalizePhoneIL } from '../../shared/tzintuk.ts';
 import { disablePendingYemotTasks } from '../../shared/tzintukTasks.ts';
 
 function isValidIsraeliPhone(raw) {
   const digits = String(raw || '').replace(/\D/g, '');
-  return /^(05\d{8}|9725\d{8})$/.test(digits);
+  return /^0(?:5\d{8}|[23489]\d{7})$/.test(digits);
 }
 
 export default async function(req) {
@@ -36,7 +36,7 @@ export default async function(req) {
 
     const patch = {};
     if (body.phone !== undefined) {
-      const phone = String(body.phone || '').trim();
+      const phone = normalizePhoneIL(body.phone);
       if (phone && !isValidIsraeliPhone(phone)) {
         return Response.json({ error: 'מספר הטלפון אינו תקין (נדרש פורמט ישראלי, למשל 0501234567)' }, { status: 400 });
       }
@@ -48,6 +48,9 @@ export default async function(req) {
         patch.phone_verified = false;
         patch.list_membership_verified = false;
         patch.service_enabled = false;
+        patch.registration_code_hash = null;
+        patch.registration_expires_at = null;
+        patch.registration_attempts = 0;
       }
     }
     if (body.default_minutes_before !== undefined) {
@@ -57,7 +60,7 @@ export default async function(req) {
       }
       patch.default_minutes_before = m;
     }
-    if (body.service_enabled !== undefined) patch.service_enabled = !!body.service_enabled;
+    if (body.service_enabled !== undefined) patch.service_enabled = !!body.service_enabled && (patch.phone_verified ?? existing?.phone_verified) === true && (patch.list_membership_verified ?? existing?.list_membership_verified) === true;
     if (body.quiet_start !== undefined || body.quiet_end !== undefined) {
       const qs = body.quiet_start !== undefined ? body.quiet_start : (existing ? existing.quiet_start : null);
       const qe = body.quiet_end !== undefined ? body.quiet_end : (existing ? existing.quiet_end : null);
