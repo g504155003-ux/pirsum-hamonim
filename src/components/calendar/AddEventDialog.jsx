@@ -6,9 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Bell } from 'lucide-react';
+import { Bell, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { TZINTUK_NOTICE, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
   const [title, setTitle] = useState('');
@@ -78,7 +79,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
         } catch (remErr) {
           // האירוע נוצר ב-Google אך שמירת התזכורת נכשלה — מציגים במפורש וניתן לנסות שוב בלי ליצור אירוע כפול
           setSavedEvent(created);
-          setError('האירוע נוצר ב-Google, אך שמירת התזכורת נכשלה: ' + (remErr?.message || 'שגיאה'));
+          setError('האירוע נוצר ב-Google, אך שמירת התזכורת נכשלה. ' + friendlyCalendarError(remErr, 'אפשר לנסות שוב לשמור את התזכורת.'));
           setSaving(false);
           return;
         }
@@ -86,7 +87,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       onCreated?.();
       onClose();
     } catch (err) {
-      setError(err?.message || 'יצירת האירוע נכשלה');
+      setError(friendlyCalendarError(err, 'יצירת האירוע נכשלה. נסה שוב בעוד רגע.'));
     } finally {
       setSaving(false);
     }
@@ -101,7 +102,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       onCreated?.();
       onClose();
     } catch (err) {
-      setError('שמירת התזכורת נכשלה שוב: ' + (err?.message || 'שגיאה'));
+      setError('שמירת התזכורת נכשלה שוב. ' + friendlyCalendarError(err, 'נסה שוב בעוד רגע.'));
     } finally {
       setSaving(false);
     }
@@ -167,7 +168,12 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
               </Select>
             </div>
           )}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-sm text-red-700">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span className="flex-1 leading-relaxed">{error}</span>
+            </div>
+          )}
           <DialogFooter className={savedEvent ? 'flex gap-2' : ''}>
             {savedEvent && (
               <>

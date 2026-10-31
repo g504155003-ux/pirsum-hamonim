@@ -10,6 +10,7 @@ import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
 import AddEventDialog from '@/components/calendar/AddEventDialog';
 import ReminderDialog from '@/components/calendar/ReminderDialog';
 import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS } from '@/lib/tzintukLabels';
+import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
 
@@ -49,7 +50,7 @@ export default function GoogleCalendarMonthly() {
       setConnected(false);
       setEvents([]);
       setCalendarName(null);
-      setError(err?.message || 'שליפת האירועים נכשלה. ייתכן שהיומן אינו מחובר.');
+      setError(friendlyCalendarError(err, 'שליפת האירועים נכשלה. ייתכן שהיומן אינו מחובר.'));
     }
   }, []);
 
@@ -188,7 +189,7 @@ export default function GoogleCalendarMonthly() {
       await fetchEvents(monthDate);
       await refreshExtras();
     } catch (err) {
-      setError(err?.message || 'מחיקת האירוע נכשלה');
+      setError(friendlyCalendarError(err, 'מחיקת האירוע נכשלה. נסה שוב בעוד רגע.'));
     } finally {
       setDeletingId(null);
       setRefreshing(false);
