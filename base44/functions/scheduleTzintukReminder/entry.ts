@@ -1,4 +1,4 @@
-import { fanoutRecipients } from '../../shared/tzintukRecipients.ts';
+import { fanoutRecipients, reminderRecipientOptions, validateRecipientSelection, rows } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, SETTING_KEYS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
 import {
@@ -89,6 +89,12 @@ export default async function(req) {
     // וידוא חי של האירוע מול Google באמצעות החיבור האישי של המשתמש
     const { accessToken } = await service.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
     const calId = ev.calendar_id || 'primary';
+    const recipientOptions = await reminderRecipientOptions(service,user.id,calId);
+    let requestedRecipients;
+    if(body.recipient_ids !== undefined) {
+      try { requestedRecipients=validateRecipientSelection(body.recipient_ids,recipientOptions); }
+      catch(e) { return reject(e.message,403); }
+    }
     const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(ev.event_id)}`;
     const gRes = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000) });
     if (!gRes.ok) {
@@ -176,6 +182,27 @@ export default async function(req) {
       (r.occurrence_id || null) === (ev.occurrence_id || null) &&
       !r.is_ivr_deferral && !r.recipient_phone && ['pending', 'claimed', 'unknown'].includes(r.status)
     );
+    // Calls from older screens preserve the explicit selection, never silently add phones.
+    const selectedIds=requestedRecipients ?? sameOcc?.selected_recipient_ids ?? null;
+    if(selectedIds) {
+      try { validateRecipientSelection(selectedIds,recipientOptions); } catch(e) { return reject(e.message,403); }
+      doc.selected_recipient_ids=selectedIds;
+      doc.owner_selected=selectedIds.includes('owner');
+    }
+    // Remove deselected original deliveries before updating this reminder; IVR snoozes remain personal.
+    const deselected=(existing.items || []).filter(r=>!r.is_ivr_deferral && r.recipient_id &&
+      (r.calendar_id || 'primary')===calId && (r.occurrence_id || null)===(ev.occurrence_id || null) &&
+      selectedIds && !selectedIds.includes(r.recipient_id) && ['pending','claimed','unknown'].includes(r.status));
+    if(doc.owner_selected===false && sameOcc?.yemot_task_id) {
+      const off=await removeYemotTask(sameOcc.yemot_task_id);
+      if(!off.ok) return reject('ביטול התזמון לטלפון הראשי טרם אומת. לא נשמרה בחירה חדשה.',409);
+    }
+    for(const r of deselected) {
+      if(r.yemot_sync_status==='unknown' && !r.yemot_task_id) return reject('תזמון קודם של נמען שהוסר טרם הוכרע',409);
+      const off=r.yemot_task_id?await removeYemotTask(r.yemot_task_id):{ok:true};
+      if(!off.ok) return reject('ביטול התזמון לנמען שהוסר טרם אומת',409);
+      await service.entities.TzintukReminder.update(r.id,{status:'cancelled',yemot_sync_status:'disabled'});
+    }
     let reminder;
     if (sameOcc) {
       reminder = await service.entities.TzintukReminder.update(sameOcc.id, doc);
@@ -185,6 +212,16 @@ export default async function(req) {
         return Response.json({ error: `הגעת למספר המרבי של תזכורות פעילות (${MAX_PENDING_REMINDERS})` }, { status: 429 });
       }
       reminder = await service.entities.TzintukReminder.create(doc);
+    }
+
+    if(doc.owner_selected===false) {
+      const parent=await service.entities.TzintukReminder.update(reminder.id,{
+        scheduling_path:'yemot',yemot_task_id:null,yemot_sync_status:'disabled',yemot_sync_error:null,yemot_scheduled_at:null,
+      });
+      const recipients=await fanoutRecipients(service,parent);
+      const failures=recipients.filter(r=>!r.ok);
+      return Response.json({success:true,reminder:parent,recipients,scheduled_in_yemot:!failures.length,
+        ...(failures.length?{warning:'חלק מהתזכורות לא תוזמנו: '+failures.map(r=>r.error).join('; ')}:{})});
     }
 
     // ===== מתגי בטיחות לפני מסירה לספק =====
@@ -233,7 +270,7 @@ export default async function(req) {
         taskId: null,
       });
 
-    if (prevTaskId) {
+    if (prevTaskId && sameOcc?.owner_selected !== false) {
       const exists = await getTaskData(prevTaskId);
       if (exists.inconclusive) {
         sync = { ok: false, inconclusive: true, safeForBase44: false, error: exists.error, taskId: prevTaskId };
@@ -282,6 +319,7 @@ export default async function(req) {
     const recipients = await fanoutRecipients(service, updated);
     return Response.json({
       recipients, success: true,
+      ...(recipients.some(r=>!r.ok)?{warning:'חלק מהנמענים לא תוזמנו: '+recipients.filter(r=>!r.ok).map(r=>r.error).join('; ')}:{}),
       reminder: updated,
       scheduled_in_yemot: sync.ok,
       yemot_sync_status: reminderPatch.yemot_sync_status,

@@ -51,8 +51,25 @@ export async function fanoutRecipients(service, reminder) {
   const settings = rows(await service.entities.TzintukSettings.filter({user_id:reminder.user_id},{limit:1}))[0];
   const results = [];
   for (const recipient of recipients) {
-    if (recipient.calendar_id !== reminder.calendar_id || normalizePhoneIL(recipient.phone) === normalizePhoneIL(settings?.phone)) continue;
+    if ((Array.isArray(reminder.selected_recipient_ids) && !reminder.selected_recipient_ids.includes(recipient.id)) || recipient.calendar_id !== reminder.calendar_id || normalizePhoneIL(recipient.phone) === normalizePhoneIL(settings?.phone)) continue;
     results.push({recipient_id:recipient.id,...await scheduleRecipient(service,reminder,recipient)});
   }
   return results;
+}
+
+// Only server-verified numbers belonging to this account/calendar can be selected.
+export async function reminderRecipientOptions(service, userId, calendarId='primary') {
+ const settings=rows(await service.entities.TzintukSettings.filter({user_id:userId},{limit:1}))[0];
+ const recipients=rows(await service.entities.TzintukRecipient.filter({user_id:userId,status:'active',phone_verified:true,membership_verified:true},{limit:20}));
+ const options=[];
+ if(settings?.phone_verified && settings?.list_membership_verified && settings?.service_enabled)
+  options.push({id:'owner',phone:normalizePhoneIL(settings.phone),label:'הטלפון הראשי'});
+ for(const r of recipients) if(r.calendar_id===calendarId && !options.some(x=>x.phone===normalizePhoneIL(r.phone)))
+  options.push({id:r.id,phone:normalizePhoneIL(r.phone),label:r.label || 'טלפון נוסף'});
+ return options;
+}
+export function validateRecipientSelection(ids, options) {
+ if(!Array.isArray(ids) || !ids.length || ids.some(id=>typeof id!=='string' || !options.some(x=>x.id===id)))
+  throw new Error('יש לבחור לפחות מספר טלפון מאומת אחד מתוך החשבון והיומן שלך');
+ return [...new Set(ids)];
 }

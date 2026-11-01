@@ -168,7 +168,7 @@ export default async function(req) {
     const seenEvents = new Set();
     const alerts = [];
     for (const r of (alRes.items || [])) {
-      const own = primarySettings && r.user_id === primarySettings.user_id && !r.recipient_phone;
+      const own = r.owner_selected !== false && primarySettings && r.user_id === primarySettings.user_id && !r.recipient_phone;
       const member = memberships.some(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id);
       if (!(own || (normalizePhoneIL(r.recipient_phone)===caller && (member || primarySettings?.user_id===r.user_id)))) continue;
       const key = `${r.user_id}|${r.calendar_id}|${r.event_id}|${r.occurrence_id || ''}`;

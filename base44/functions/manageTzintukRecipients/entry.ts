@@ -1,12 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { normalizePhoneIL, TEST_PHONES } from '../../shared/tzintuk.ts';
-import { rows, personalList, verifyPersonalList } from '../../shared/tzintukRecipients.ts';
+import { rows, personalList, verifyPersonalList, reminderRecipientOptions } from '../../shared/tzintukRecipients.ts';
 import { removeYemotTask } from '../../shared/tzintukTasks.ts';
 export default async function(req) {
  try {
   const client=createClientFromRequest(req), user=await client.auth.me().catch(()=>null);
   if(!user) return Response.json({error:'Unauthorized'},{status:401});
   const service=client.asServiceRole, body=await req.json().catch(()=>({}));
+  if(body.action==='reminder_options') return Response.json({options:await reminderRecipientOptions(service,user.id,String(body.calendar_id || 'primary'))});
   const all=()=>service.entities.TzintukRecipient.filter({user_id:user.id},{limit:20});
   if(!body.action || body.action==='list') return Response.json({recipients:rows(await all())});
   if(body.action==='add') {

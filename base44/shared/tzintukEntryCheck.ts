@@ -19,7 +19,7 @@ export async function checkTzintukEntry(req,params) {
   const candidates=rows(await service.entities.TzintukReminder.filter({user_id:{$in:ids},event_start:{$gt:now},status:{$in:['pending','claimed','sent']},
     $or:[{send_at:{$lte:now}},{status:'sent'}]},{limit:300,sort:'event_start'}));
   return candidates.some(r=>{
-   if(own.some(x=>x.user_id===r.user_id) && (!r.recipient_phone || normalizePhoneIL(r.recipient_phone)===caller))return true;
+   if(r.owner_selected !== false && own.some(x=>x.user_id===r.user_id) && (!r.recipient_phone || normalizePhoneIL(r.recipient_phone)===caller))return true;
    return normalizePhoneIL(r.recipient_phone)===caller && members.some(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id) && parents.some(x=>x.user_id===r.user_id);
   })?'Out':'OK';
  };

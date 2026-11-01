@@ -62,6 +62,7 @@ export default async function(req) {
 
     const handled = new Set();
     for (const r of reminders) {
+      if(r.owner_selected===false && !r.recipient_phone) continue;
       // תזמון שלא הוכרע מול הספק ואין לו מזהה משימה: מחפשים לפי התיאור הייחודי.
       // רק קריאה מוצלחת של רשימת המשימות (resolved) מוכיחה שאין משימה — timeout משאיר חסום.
       if (!r.yemot_task_id && r.yemot_sync_status === 'unknown') {
