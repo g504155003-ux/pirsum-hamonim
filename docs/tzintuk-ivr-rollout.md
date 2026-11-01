@@ -60,3 +60,11 @@ Implementation is on main. Live deployment was rejected by automatic approval re
 7. Keep simulation ON unless user explicitly authorizes a live pilot test. Then schedule from site and have user call from verified number after receiving ping. Validate greeting, playback, snooze, cancellation and second phone. A real phone call has not yet tested this new IVR.
 
 No Google Tasks integration. Google changes refresh only upon successful site sync. No new paid SMS/call path.
+
+## 2026-11-01 — Personalized native entry announcement deployed
+- Published checkpoint 6ae6917d5f64647af3a846db (commit 7f194334395c0760673dda8193596e3646aacad4).
+- Root stays type=menu. check_api reads the authenticated entry_check mode, with Out routed to /9 and errors to /8. No alert returns OK and retains the original native menu.
+- /9 is a native menu announcing a waiting calendar alert; /8 is a native fallback menu. Both provide local routes 3 -> /3 and 7 -> /7. Existing /3 playback and /7 enrollment unchanged.
+- Provider configuration read back successfully for root, /8, /9 and all four child routes. No calls or reminder tasks created. Five-minute polling remains disabled.
+- In-memory IVR suite passed, including caller/family isolation, bad credentials, database failure and timeout fallback. A real incoming call to confirm the new personalized greeting is still required.
+- Authenticated configureTzintukEntry maintenance helper supports inspect/verify/disable; disable restores root check_api=no. Secrets are accessed at runtime and omitted from responses. Native menu backup: ivr2:/entry-native-menu-backup-20261101.ini.
