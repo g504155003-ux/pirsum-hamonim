@@ -68,3 +68,11 @@ No Google Tasks integration. Google changes refresh only upon successful site sy
 - Provider configuration read back successfully for root, /8, /9 and all four child routes. No calls or reminder tasks created. Five-minute polling remains disabled.
 - In-memory IVR suite passed, including caller/family isolation, bad credentials, database failure and timeout fallback. A real incoming call to confirm the new personalized greeting is still required.
 - Authenticated configureTzintukEntry maintenance helper supports inspect/verify/disable; disable restores root check_api=no. Secrets are accessed at runtime and omitted from responses. Native menu backup: ivr2:/entry-native-menu-backup-20261101.ini.
+
+## 2026-11-01 — Explicit per-event phone selection
+- AddEventDialog and ReminderDialog now show server-verified primary/family phone checkboxes. At least one phone is required; loading/error states prevent saving a reminder with an unknown selection.
+- scheduleTzintukReminder validates recipient IDs against authenticated account and calendar before Google/provider work. Stores selected_recipient_ids and owner_selected. Legacy edits preserve persisted selection.
+- Family-only parent is a grouping record: excluded from primary dispatch, provider reconciliation and own IVR greeting/playback. Selected family children remain independently scheduled and readable.
+- Deselected original deliveries are removed and verified before applying selection changes; unresolved removal blocks the edit. IVR snoozes stay personal and unchanged.
+- Monthly calendar uses parent reminders when opening the editor, avoiding accidental child selection overwrite.
+- Verified with npm run build, targeted ESLint and expanded in-memory IVR/scheduling tests: owner only, family only, both, foreign/unverified/other-calendar/empty rejection, deduplication, simulation, legacy preservation, deselection and failed cancellation. No real tasks, calls, settings or calendar events created by tests.
