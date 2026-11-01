@@ -128,7 +128,12 @@ export default async function(req) {
     if (!isFinite(startMs) || startMs <= Date.now()) return reject('הפגישה כבר עברה');
     const sendAt = new Date(startMs - minutes * 60000).toISOString();
     if (new Date(sendAt).getTime() <= Date.now()) {
-      return reject('מועד השליחה כבר עבר — בחר זמן התראה קצר יותר');
+      const minutesLeft = Math.floor((startMs - Date.now()) / 60000);
+      const leftText = minutesLeft >= 1 ? `בעוד ${minutesLeft} דקות` : 'בעוד פחות מדקה';
+      return reject(
+        `אין די זמן בין מועד התזכורת למועד הפגישה: הפגישה מתחילה ${leftText}, ובחרת תזכורת ${minutes} דקות לפניה. בחר זמן התראה קצר יותר.`,
+        400
+      );
     }
     const eventStart = verifiedStart;
     const eventEnd = verifiedEnd;
