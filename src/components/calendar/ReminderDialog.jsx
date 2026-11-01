@@ -11,6 +11,7 @@ import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, YEMOT_SYNC_L
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 import { getReminderWindow, useNow, MIN_REMINDER_LEAD } from '@/lib/reminderWindow';
 import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
+import ReminderRecipients, { useReminderRecipients } from '@/components/calendar/ReminderRecipients';
 
 export default function ReminderDialog({ open, onClose, event, reminder, defaultMinutes = 30, onSaved }) {
   const [minutes, setMinutes] = useState(String(defaultMinutes));
@@ -18,6 +19,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
 
+  const recipientState=useReminderRecipients(open,reminder?.selected_recipient_ids);
   const now = useNow(open);
   const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(event?.start, now);
   const allowedKey = allowedMinutes.join(',');
@@ -40,6 +42,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
   }, [open, allowedKey, minutes]);
 
   const handleSave = async () => {
+    if(!recipientState.ready) { setError('יש לבחור לפחות מספר טלפון מאומת אחד'); return; }
     if (!allowedMinutes.length) {
       setError(`אין די זמן בין מועד התזכורת למועד הפגישה — הפגישה מתחילה בעוד פחות מ־${MIN_REMINDER_LEAD} דקות. בחר פגישה אחרת או מועד מאוחר יותר.`);
       return;
@@ -49,6 +52,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
     try {
       const res = await base44.functions.invoke('scheduleTzintukReminder', {
         action: 'schedule',
+        recipient_ids: recipientState.selected,
         event: {
           calendar_id: 'primary',
           event_id: event.id,
@@ -111,6 +115,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          <ReminderRecipients state={recipientState} disabled={saving} />
           <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
             <div className="font-semibold text-slate-900 text-sm">{event.title}</div>
             <div className="text-xs text-slate-500 mt-0.5">

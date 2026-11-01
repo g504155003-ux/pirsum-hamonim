@@ -180,7 +180,7 @@ export default async function(req) {
     const existing = await service.entities.TzintukReminder.filter({ user_id: user.id, event_id: ev.event_id }, { limit: 50 });
     const sameOcc = (existing.items || []).find((r) =>
       (r.occurrence_id || null) === (ev.occurrence_id || null) &&
-      !r.is_ivr_deferral && !r.recipient_phone && ['pending', 'claimed', 'unknown'].includes(r.status)
+      (r.calendar_id || 'primary')===calId && !r.is_ivr_deferral && !r.recipient_phone && ['pending', 'claimed', 'unknown'].includes(r.status)
     );
     // Calls from older screens preserve the explicit selection, never silently add phones.
     const selectedIds=requestedRecipients ?? sameOcc?.selected_recipient_ids ?? null;
@@ -193,6 +193,7 @@ export default async function(req) {
     const deselected=(existing.items || []).filter(r=>!r.is_ivr_deferral && r.recipient_id &&
       (r.calendar_id || 'primary')===calId && (r.occurrence_id || null)===(ev.occurrence_id || null) &&
       selectedIds && !selectedIds.includes(r.recipient_id) && ['pending','claimed','unknown'].includes(r.status));
+    if(doc.owner_selected===false && sameOcc?.owner_selected!==false && sameOcc?.yemot_sync_status==='unknown' && !sameOcc?.yemot_task_id) return reject('תזמון קודם לטלפון הראשי טרם הוכרע',409);
     if(doc.owner_selected===false && sameOcc?.yemot_task_id) {
       const off=await removeYemotTask(sameOcc.yemot_task_id);
       if(!off.ok) return reject('ביטול התזמון לטלפון הראשי טרם אומת. לא נשמרה בחירה חדשה.',409);

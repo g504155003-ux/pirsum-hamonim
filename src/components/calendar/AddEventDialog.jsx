@@ -12,6 +12,7 @@ import { TZINTUK_NOTICE } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 import { getReminderWindow, useNow, MIN_REMINDER_LEAD } from '@/lib/reminderWindow';
 import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
+import ReminderRecipients, { useReminderRecipients } from '@/components/calendar/ReminderRecipients';
 
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
   const [title, setTitle] = useState('');
@@ -26,6 +27,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const recipientState=useReminderRecipients(open && reminderEnabled && !allDay);
   const now = useNow(open);
   const eventStartValue = !allDay && date && startTime ? new Date(`${date}T${startTime}`) : null;
   const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(eventStartValue, now);
@@ -56,6 +58,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const scheduleReminder = async (created) => {
     const res = await base44.functions.invoke('scheduleTzintukReminder', {
       action: 'schedule',
+      recipient_ids: recipientState.selected,
       event: {
         calendar_id: 'primary',
         event_id: created.id,
@@ -69,11 +72,13 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
     });
     const data = res?.data ?? res;
     if (data?.error) throw new Error(data.error);
+    if (data?.warning) throw new Error(data.warning);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (reminderEnabled && !allDay && !recipientState.ready) { setError('יש לבחור לפחות מספר טלפון מאומת אחד לפני שמירת האירוע.'); return; }
     if (!title.trim()) { setError('נא להזין כותרת'); return; }
     if (reminderEnabled && !allDay && !allowedMinutes.length) {
       setError(`אין די זמן בין מועד התזכורת למועד הפגישה — הפגישה מתחילה בעוד פחות מ־${MIN_REMINDER_LEAD} דקות. בחר מועד התחלה מאוחר יותר או בטל את התזכורת.`);
@@ -118,6 +123,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
     setSaving(true);
     setError('');
     try {
+      if(!recipientState.ready) throw new Error('יש לבחור מספר טלפון מאומת');
       await scheduleReminder(savedEvent);
       onCreated?.();
       onClose();
@@ -177,6 +183,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
           )}
           {reminderEnabled && !allDay && (
             <div className="space-y-2">
+              <ReminderRecipients state={recipientState} disabled={saving} />
               <Label>זמן ההתראה לפני הפגישה</Label>
               <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
               {allowedMinutes.length ? (
@@ -211,7 +218,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
                 >
                   סיום בלי תזכורת
                 </Button>
-                <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={retryReminder} disabled={saving}>
+                <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={retryReminder} disabled={saving || !recipientState.ready}>
                   {saving ? 'מנסה…' : 'נסה שוב לשמור תזכורת'}
                 </Button>
               </>
@@ -219,7 +226,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             {!savedEvent && (
               <>
                 <Button type="button" variant="outline" onClick={onClose} disabled={saving}>ביטול</Button>
-                <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={saving}>
+                <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={saving || (reminderEnabled && !allDay && !recipientState.ready)}>
                   {saving ? 'שומר…' : 'הוסף אירוע'}
                 </Button>
               </>
