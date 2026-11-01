@@ -8,8 +8,10 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Bell, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
-import { TZINTUK_NOTICE, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+import { TZINTUK_NOTICE } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
+import { getReminderWindow, useNow, MIN_REMINDER_LEAD } from '@/lib/reminderWindow';
+import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
 
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
   const [title, setTitle] = useState('');
@@ -23,6 +25,20 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const [savedEvent, setSavedEvent] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const now = useNow(open);
+  const eventStartValue = !allDay && date && startTime ? new Date(`${date}T${startTime}`) : null;
+  const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(eventStartValue, now);
+  const allowedKey = allowedMinutes.join(',');
+
+  // בחירת זמן התראה שאינו אפשרי עוד (הפגישה קרובה מהזמן שנבחר) מוחלפת בזמן הארוך ביותר שעוד אפשרי
+  useEffect(() => {
+    if (!reminderEnabled || !allowedMinutes.length) return;
+    if (!allowedMinutes.includes(Number(remMinutes))) {
+      setRemMinutes(String(allowedMinutes[allowedMinutes.length - 1]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reminderEnabled, allowedKey, remMinutes]);
 
   useEffect(() => {
     if (open) {
@@ -49,7 +65,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
         all_day: !!created.allDay,
         title: created.title,
       },
-      minutes_before: Number(remMinutes),
+      minutes_before: allowedMinutes.includes(Number(remMinutes)) ? Number(remMinutes) : allowedMinutes[allowedMinutes.length - 1],
     });
     const data = res?.data ?? res;
     if (data?.error) throw new Error(data.error);
@@ -59,6 +75,10 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
     e.preventDefault();
     setError('');
     if (!title.trim()) { setError('נא להזין כותרת'); return; }
+    if (reminderEnabled && !allDay && !allowedMinutes.length) {
+      setError(`אין די זמן בין מועד התזכורת למועד הפגישה — הפגישה מתחילה בעוד פחות מ־${MIN_REMINDER_LEAD} דקות. בחר מועד התחלה מאוחר יותר או בטל את התזכורת.`);
+      return;
+    }
     setSaving(true);
     try {
       const startISO = allDay ? date : new Date(`${date}T${startTime}`).toISOString();
@@ -158,14 +178,21 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
           {reminderEnabled && !allDay && (
             <div className="space-y-2">
               <Label>זמן ההתראה לפני הפגישה</Label>
-              <Select value={remMinutes} onValueChange={setRemMinutes}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {REMINDER_MINUTES.map((m) => (
-                    <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
+              {allowedMinutes.length ? (
+                <Select value={remMinutes} onValueChange={setRemMinutes}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {allowedMinutes.map((m) => (
+                      <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
+                  אין די זמן לקביעת תזכורת לפני הפגישה הזו — הזמן הקצר ביותר הוא {MIN_REMINDER_LEAD} דקות לפניה. בחר מועד התחלה מאוחר יותר.
+                </p>
+              )}
             </div>
           )}
           {error && (

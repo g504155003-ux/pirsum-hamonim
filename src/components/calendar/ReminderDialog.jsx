@@ -7,14 +7,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Bell, BellOff, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
-import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, YEMOT_SYNC_LABELS, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, YEMOT_SYNC_LABELS } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
+import { getReminderWindow, useNow, MIN_REMINDER_LEAD } from '@/lib/reminderWindow';
+import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
 
 export default function ReminderDialog({ open, onClose, event, reminder, defaultMinutes = 30, onSaved }) {
   const [minutes, setMinutes] = useState(String(defaultMinutes));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
+
+  const now = useNow(open);
+  const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(event?.start, now);
+  const allowedKey = allowedMinutes.join(',');
 
   useEffect(() => {
     if (open) {
@@ -24,7 +30,20 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
     }
   }, [open, reminder, defaultMinutes]);
 
+  // זמן התראה שנותן מועד שליחה שכבר עבר אינו מוצע — עוברים לזמן הארוך ביותר שעוד אפשרי
+  useEffect(() => {
+    if (!open || !allowedMinutes.length) return;
+    if (!allowedMinutes.includes(Number(minutes))) {
+      setMinutes(String(allowedMinutes[allowedMinutes.length - 1]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, allowedKey, minutes]);
+
   const handleSave = async () => {
+    if (!allowedMinutes.length) {
+      setError(`אין די זמן בין מועד התזכורת למועד הפגישה — הפגישה מתחילה בעוד פחות מ־${MIN_REMINDER_LEAD} דקות. בחר פגישה אחרת או מועד מאוחר יותר.`);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -39,7 +58,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
           all_day: !!event.allDay,
           title: event.title,
         },
-        minutes_before: Number(minutes),
+        minutes_before: allowedMinutes.includes(Number(minutes)) ? Number(minutes) : allowedMinutes[allowedMinutes.length - 1],
       });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
@@ -122,14 +141,21 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
 
           <div className="space-y-2">
             <Label>זמן ההתראה לפני הפגישה</Label>
-            <Select value={minutes} onValueChange={setMinutes}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {REMINDER_MINUTES.map((m) => (
-                  <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
+            {allowedMinutes.length ? (
+              <Select value={minutes} onValueChange={setMinutes}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {allowedMinutes.map((m) => (
+                    <SelectItem key={m} value={String(m)}>{m} דקות</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
+                אין די זמן לקביעת תזכורת לפני הפגישה הזו — הזמן הקצר ביותר הוא {MIN_REMINDER_LEAD} דקות לפניה.
+              </p>
+            )}
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
