@@ -12,6 +12,7 @@ import { TZINTUK_NOTICE } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 import { getReminderWindow, useNow, MIN_REMINDER_LEAD } from '@/lib/reminderWindow';
 import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
+import TzintukSettings from '@/pages/TzintukSettings';
 import ReminderRecipients, { useReminderRecipients } from '@/components/calendar/ReminderRecipients';
 
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
@@ -26,8 +27,9 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const [savedEvent, setSavedEvent] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showPhoneSetup,setShowPhoneSetup]=useState(false);
 
-  const recipientState=useReminderRecipients(open && reminderEnabled && !allDay);
+  const recipientState=useReminderRecipients(open && reminderEnabled && !allDay && !showPhoneSetup);
   const now = useNow(open);
   const eventStartValue = !allDay && date && startTime ? new Date(`${date}T${startTime}`) : null;
   const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(eventStartValue, now);
@@ -51,7 +53,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       setAllDay(false);
       setReminderEnabled(false);
       setRemMinutes('30');
-      setSavedEvent(null);
+      setSavedEvent(null);setShowPhoneSetup(false);
     }
   }, [open, selectedDate]);
 
@@ -134,6 +136,13 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
     }
   };
 
+  if(showPhoneSetup) return <Dialog open={open} onOpenChange={o=>{if(!o)setShowPhoneSetup(false);}}>
+    <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+      <DialogHeader><DialogTitle>הגדרת מספר טלפון לצינתוק</DialogTitle></DialogHeader>
+      <TzintukSettings embedded onBack={()=>setShowPhoneSetup(false)} onComplete={()=>{setShowPhoneSetup(false);recipientState.retry();}} />
+    </DialogContent>
+  </Dialog>;
+
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md" dir="rtl">
@@ -183,7 +192,11 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
           )}
           {reminderEnabled && !allDay && (
             <div className="space-y-2">
-              <ReminderRecipients state={recipientState} disabled={saving} />
+              {!recipientState.loading && !recipientState.error && recipientState.options.length===0 ?
+                <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-3">
+                  <p className="text-sm">כדי לקבל צינתוק על אירוע ביומן, יש להגדיר ולאמת תחילה מספר טלפון.</p>
+                  <Button type="button" variant="outline" onClick={()=>setShowPhoneSetup(true)}>מעבר להגדרת מספר טלפון לצינתוק</Button>
+                </div> : <ReminderRecipients state={recipientState} disabled={saving} />}
               <Label>זמן ההתראה לפני הפגישה</Label>
               <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
               {allowedMinutes.length ? (
