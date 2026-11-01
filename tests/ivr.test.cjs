@@ -22,7 +22,7 @@ function load(file) {
  const module={exports:{}};cache[file]=module;
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const req=id=>id.startsWith('npm:')?{createClientFromRequest:()=>client}:id==='base44:runtime'?{secrets:{get:()=> 'test-secret'}}:id.endsWith('tzintukTasks.ts')?tasks:load(require('path').resolve(require('path').dirname(file),id));
- vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map})(req,module,module.exports);
+ vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map,setTimeout,clearTimeout})(req,module,module.exports);
  return module.exports;
 }
 const handler=load(require('path').resolve('base44/functions/yemotIvrAlerts/entry.ts')).default;
@@ -142,6 +142,25 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  for(let i=1;i<=5;i++)await request({ApiExtension:'7',['IvrReg'+i]:'invalid'});
  await request({ApiExtension:'7',IvrReg6:code2});assert.equal(state.TzintukSettings[0].phone_verified,false);
  client.auth.me=async()=>null;assert.equal((await enrollmentRequest('begin')).status,401);
+ reset();assert.equal(await request({ApiExtension:'/',mode:'entry_check'}),'Out');
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check',token:'wrong'}),'OK');
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check',ApiPhone:'0509999999'}),'OK');
+ state.TzintukReminder[0].send_at=new Date(Date.now()+60000).toISOString();state.TzintukReminder[0].status='pending';
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check'}),'OK');
+ reset();state.TzintukSettings[0].service_enabled=false;assert.equal(await request({ApiExtension:'/',mode:'entry_check'}),'OK');
+ reset();state.TzintukRecipient=[{user_id:'owner',phone:'0502222222',calendar_id:'primary',status:'active',phone_verified:true,membership_verified:true}];
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check',ApiPhone:'0502222222'}),'OK');
+ state.TzintukReminder.push({...state.TzintukReminder[0],id:'family-copy',recipient_phone:'0502222222'});
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check',ApiPhone:'0502222222'}),'Out');
+ const originalFilter=entities.TzintukSettings.filter;
+ const entry=load(require('path').resolve('base44/shared/tzintukEntryCheck.ts')).checkTzintukEntry;
+ const previousEntities=client.asServiceRole.entities;
+ client.asServiceRole.entities={TzintukSettings:{filter:async()=>{throw new Error('Simulated DB unavailable')}}};
+ assert.equal(await (await entry(new Request('https://test/'),{token:'test-secret',ApiPhone:'0501111111'})).text(),'OK');
+ client.asServiceRole.entities={TzintukSettings:{filter:()=>new Promise(()=>{})}};
+ assert.equal(await (await entry(new Request('https://test/'),{token:'test-secret',ApiPhone:'0501111111'})).text(),'OK');
+ client.asServiceRole.entities=previousEntities;
+ console.log('PASS: native-menu entry check — personal alert, unknown caller, future reminder, disabled service, family isolation, DB failure and timeout.');
  console.log('PASS: self-enrollment without admin, account binding, wrong caller, code consumption, verification gates, five-attempt limit and existing assignment preservation.');
  console.log('PASS: personal greeting, authorization, routing, reading, replay, snooze, duplicate, concurrency, timeout, cancellation, simulation, stop, limits, whitelist, registration and family isolation. All data in memory; no network.');
 })().catch(e=>{console.error(e);process.exit(1)});
