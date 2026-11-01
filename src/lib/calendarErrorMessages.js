@@ -6,7 +6,7 @@ const NETWORK_HINT = 'החיבור נקטע לפני שהפעולה הושלמה
 const TIMEOUT_HINT = 'הבקשה לא הסתיימה בזמן. נסה שוב בעוד רגע.';
 
 const STATUS_MESSAGES = {
-  400: 'פרטי האירוע אינם תקינים. בדוק את הכותרת, התאריך והשעות ונסה שוב.',
+  400: 'הבקשה נדחתה על ידי השרת בלי פירוט. נסה שוב בעוד רגע.',
   401: CONNECT_HINT,
   403: 'אין הרשאה לביצוע הפעולה ביומן Google. יש להתחבר מחדש ליומן ולאשר את ההרשאות.',
   404: 'האירוע לא נמצא ב-Google — ייתכן שנמחק. רענן את היומן ונסה שוב.',
@@ -21,11 +21,27 @@ const STATUS_MESSAGES = {
 
 const HEBREW = /[\u0590-\u05EA]/;
 
-const normalize = (raw) => {
+// ההודעה הספציפית שהשרת החזיר (axios שם אותה ב-response.data) — קודמת לכל הודעה כללית
+const pickServerMessage = (raw) => {
   if (raw == null) return '';
   if (typeof raw === 'string') return raw.trim();
+
+  const bodies = [raw?.response?.data, raw?.data, raw?.body];
+  for (const body of bodies) {
+    if (!body) continue;
+    if (typeof body === 'string' && body.trim()) return body.trim();
+    if (typeof body === 'object') {
+      const inner = body.error ?? body.message ?? body.error_description;
+      if (typeof inner === 'string' && inner.trim()) return inner.trim();
+      if (inner && typeof inner === 'object' && typeof inner.message === 'string' && inner.message.trim()) {
+        return inner.message.trim();
+      }
+    }
+  }
   return String(raw.message || raw.error || '').trim();
 };
+
+const normalize = (raw) => pickServerMessage(raw);
 
 // מחלץ את הודעת השגיאה מתוך גוף JSON של Google / השרת
 const extractJsonError = (text) => {
@@ -66,9 +82,15 @@ const translateKnown = (text) => {
 
 export function friendlyCalendarError(raw, fallback = DEFAULT_FALLBACK) {
   const text = normalize(raw);
-  if (!text) return fallback;
+  const rawAll = [
+    typeof raw === 'string' ? raw : raw?.message,
+    raw?.response?.status,
+    raw?.response?.data ? JSON.stringify(raw.response.data) : '',
+    text,
+  ].filter(Boolean).join(' ');
+  if (!text && !rawAll.trim()) return fallback;
 
-  const statusMatch = text.match(/\b(4\d{2}|5\d{2})\b/);
+  const statusMatch = rawAll.match(/\b(4\d{2}|5\d{2})\b/);
   const byStatus = statusMatch ? STATUS_MESSAGES[Number(statusMatch[1])] : null;
 
   const inner = extractJsonError(text);

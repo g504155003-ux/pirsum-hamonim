@@ -4,10 +4,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { he } from 'date-fns/locale';
 import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS, YEMOT_SYNC_LABELS, REMINDER_MINUTES } from '@/lib/tzintukLabels';
+import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 
 export default function ReminderDialog({ open, onClose, event, reminder, defaultMinutes = 30, onSaved }) {
   const [minutes, setMinutes] = useState(String(defaultMinutes));
@@ -50,7 +51,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
         onClose();
       }
     } catch (err) {
-      setError(err?.message || 'שמירת התזכורת נכשלה');
+      setError(friendlyCalendarError(err, 'שמירת התזכורת נכשלה. נסה שוב בעוד רגע.'));
     } finally {
       setSaving(false);
     }
@@ -73,7 +74,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
         onClose();
       }
     } catch (err) {
-      setError(err?.message || 'ביטול התזכורת נכשל');
+      setError(friendlyCalendarError(err, 'ביטול התזכורת נכשל. נסה שוב בעוד רגע.'));
     } finally {
       setSaving(false);
     }
@@ -132,7 +133,12 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-sm text-red-700">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span className="flex-1 leading-relaxed">{error}</span>
+            </div>
+          )}
           {warning && (
             <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">{warning}</p>
           )}
