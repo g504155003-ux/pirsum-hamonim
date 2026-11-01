@@ -204,7 +204,7 @@ export default function GoogleCalendarMonthly() {
 
   const reminderByEvent = useMemo(() => {
     const map = {};
-    reminders.forEach((r) => { if (r.event_id) map[r.event_id] = r; });
+    reminders.forEach((r) => { if (r.event_id && !r.recipient_phone && !r.is_ivr_deferral) map[r.event_id] = r; });
     return map;
   }, [reminders]);
 

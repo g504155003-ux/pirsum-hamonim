@@ -7,6 +7,7 @@ const matches=(x,q)=>Object.entries(q||{}).every(([k,v])=>{
  }); return v===null?x[k]==null:x[k]===v;
 });
 const entities=new Proxy({}, {get:(_,name)=>({
+ list:async()=>({items:state[name]||[]}),
  filter:async(q,o)=>({items:(state[name]||[]).filter(x=>matches(x,q)).slice(0,o?.limit||500)}),
  count:async q=>(state[name]||[]).filter(x=>matches(x,q)).length,
  get:async id=>(state[name]||[]).find(x=>x.id===id),
