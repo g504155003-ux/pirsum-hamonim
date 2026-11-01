@@ -76,3 +76,10 @@ No Google Tasks integration. Google changes refresh only upon successful site sy
 - Deselected original deliveries are removed and verified before applying selection changes; unresolved removal blocks the edit. IVR snoozes stay personal and unchanged.
 - Monthly calendar uses parent reminders when opening the editor, avoiding accidental child selection overwrite.
 - Verified with npm run build, targeted ESLint and expanded in-memory IVR/scheduling tests: owner only, family only, both, foreign/unverified/other-calendar/empty rejection, deduplication, simulation, legacy preservation, deselection and failed cancellation. No real tasks, calls, settings or calendar events created by tests.
+
+## 2026-11-02 — Guided phone onboarding
+- Add Event with no eligible phones now displays a clear setup notice and opens embedded TzintukSettings. Form state stays mounted; completing verification returns to the event and reloads eligible recipients.
+- Unverified settings show phone-only save/continue, then code request. Verification button/instructions appear only after a code request (or restored server enrollment state). Remaining settings and family recipients are hidden until verified.
+- Supports correcting the phone, server-restored progress after reload, tab-local expiring code cache keyed by authenticated user and phone, explicit retry/refresh guidance, and clear success text. No automatic repeated verification calls.
+- Existing verified accounts keep normal settings. No provider, Google or enrollment backend logic changed.
+- Validation: production build, targeted ESLint, five onboarding UI render states and full in-memory IVR/recipient suite passed. No live calls or registration changes performed by tests.
