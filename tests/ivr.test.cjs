@@ -22,7 +22,7 @@ function load(file) {
  const module={exports:{}};cache[file]=module;
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const req=id=>id.startsWith('npm:')?{createClientFromRequest:()=>client}:id==='base44:runtime'?{secrets:{get:()=> 'test-secret'}}:id.endsWith('tzintukTasks.ts')?tasks:load(require('path').resolve(require('path').dirname(file),id));
- vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map,setTimeout,clearTimeout})(req,module,module.exports);
+ vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map,setTimeout,clearTimeout,AbortSignal,fetch:async()=>Response.json({id:"g1",summary:"Selected event",start:{dateTime:new Date(Date.now()+7200000).toISOString()},end:{dateTime:new Date(Date.now()+10800000).toISOString()}})})(req,module,module.exports);
  return module.exports;
 }
 const handler=load(require('path').resolve('base44/functions/yemotIvrAlerts/entry.ts')).default;
@@ -160,6 +160,43 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  client.asServiceRole.entities={TzintukSettings:{filter:()=>new Promise(()=>{})}};
  assert.equal(await (await entry(new Request('https://test/'),{token:'test-secret',ApiPhone:'0501111111'})).text(),'OK');
  client.asServiceRole.entities=previousEntities;
+ // Explicit event recipient selection: exercise the actual scheduling handler in memory.
+ client.auth.me=async()=>({id:'owner',email:'test@example.invalid'});
+ client.asServiceRole.connectors={getCurrentAppUserConnection:async()=>({accessToken:'fake'})};
+ const scheduling=load(require('path').resolve('base44/functions/scheduleTzintukReminder/entry.ts')).default;
+ const setupSelection=()=>{
+   reset();state.TzintukReminder=[];
+   state.TzintukRecipient=[{id:'family',user_id:'owner',phone:'0502222222',calendar_id:'primary',status:'active',phone_verified:true,membership_verified:true,yemot_list:'private-list'},
+     {id:'foreign',user_id:'other',phone:'0503333333',calendar_id:'primary',status:'active',phone_verified:true,membership_verified:true},
+     {id:'unverified',user_id:'owner',phone:'0504444444',calendar_id:'primary',status:'invited'},
+     {id:'other-calendar',user_id:'owner',phone:'0505555555',calendar_id:'other',status:'active',phone_verified:true,membership_verified:true}];
+   api=async()=>({ok:true,data:{enteres:[{phone:'0502222222',active:1}]}});
+ };
+ const saveSelection=async ids=>scheduling(new Request('https://test/schedule',{method:'POST',body:JSON.stringify({event:{event_id:'g1',calendar_id:'primary'},minutes_before:30,...(ids===undefined?{}:{recipient_ids:ids})})}));
+ setupSelection();
+ let optionsResult=await manage(new Request('https://test/manage',{method:'POST',body:JSON.stringify({action:'reminder_options'})}));
+ assert.deepEqual((await optionsResult.json()).options.map(x=>x.id),['owner','family']);
+ for(const ids of [[],['foreign'],['unverified'],['other-calendar'],['made-up']]) {
+   assert.equal((await saveSelection(ids)).status,403);assert.equal(calls.length,0);assert.equal(state.TzintukReminder.length,0);
+ }
+ assert.equal((await saveSelection(['owner'])).status,200);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);assert.equal(calls[0].data.list,'91001');
+ setupSelection();assert.equal((await saveSelection(['family'])).status,200);
+ assert.equal(state.TzintukReminder[0].owner_selected,false);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);assert.equal(calls.at(-1).data.list,'private-list');
+ // Grouping record must never appear as the owner's own IVR alert.
+ state.TzintukReminder[0].send_at=new Date(Date.now()-60000).toISOString();
+ assert.equal(await request({ApiExtension:'/',mode:'entry_check'}),'OK');
+ assert.doesNotMatch(await request(),/Selected event/);
+ setupSelection();assert.equal((await saveSelection(['owner','family','family'])).status,200);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,2);
+ setupSelection();state.SystemSetting[0].is_enabled=true;
+ assert.equal((await saveSelection(['family'])).status,200);assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
+ setupSelection();await saveSelection(['family']);calls=[];
+ await saveSelection(undefined); // old editor retains the selected family member, no primary-phone task
+ assert.equal(state.TzintukReminder[0].owner_selected,false);
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask' && x.data.list==='91001').length,0);
+ console.log('PASS: explicit recipients — primary only, family only, both, duplicate IDs, unauthorized/unverified/calendar rejection, simulation, legacy-edit preservation and IVR isolation.');
  console.log('PASS: native-menu entry check — personal alert, unknown caller, future reminder, disabled service, family isolation, DB failure and timeout.');
  console.log('PASS: self-enrollment without admin, account binding, wrong caller, code consumption, verification gates, five-attempt limit and existing assignment preservation.');
  console.log('PASS: personal greeting, authorization, routing, reading, replay, snooze, duplicate, concurrency, timeout, cancellation, simulation, stop, limits, whitelist, registration and family isolation. All data in memory; no network.');
