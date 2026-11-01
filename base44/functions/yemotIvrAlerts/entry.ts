@@ -1,3 +1,4 @@
+import { checkTzintukEntry } from '../../shared/tzintukEntryCheck.ts';
 import { enrollCaller } from '../../shared/tzintukEnrollment.ts';
 import { rows, personalList, verifyPersonalList } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
@@ -66,6 +67,7 @@ export default async function(req) {
   let params = {};
   try {
     params = await readParams(req);
+    if(params.mode === 'entry_check') return checkTzintukEntry(req,params);
     console.info('[IVR request]', JSON.stringify({method:req.method,content_type:req.headers.get('content-type'),extension:String(params.ApiExtension||''),has_phone:!!(params.ApiPhone||params.ApiCallerId),has_token:!!params.token,hangup:params.hangup==='yes'}));
 
     // ניתוק שיחה — אין מענה מיוחד
