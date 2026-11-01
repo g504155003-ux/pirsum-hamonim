@@ -1,0 +1,58 @@
+import {secrets} from 'base44:runtime';
+import {yemotApiCall} from '../../shared/tzintukTasks.ts';
+const nativeText='ברוכים הבאים לפרסום המונים לשמיעת התראות היומן הקישו 3 להרשמה לצינתוקים הקישו 7';
+const alertText='ממתינה לך התראה על אירוע ביומן לשמיעת ההתראה הקישו 3 להרשמה וניהול צינתוקים הקישו 7';
+const endpoint='https://pirsum-hamonim.com/api/functions/yemotIvrAlerts';
+function ini(text){return Object.fromEntries(String(text||'').split(/\r?\n/).filter(x=>x.includes('=')&&!x.startsWith(';')).map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));}
+export default async function(req){
+ if(!secrets.get('YEMOT_API_KEY') || req.headers.get('Authorization')!==secrets.get('YEMOT_API_KEY'))return Response.json({error:'Forbidden'},{status:403});
+ const body=await req.json().catch(()=>({}));
+ const root=await yemotApiCall('GetTextFile',{what:'ivr2:/ext.ini'});
+ if(!root.ok)return Response.json({error:'Cannot read native entry'},{status:502});
+ const config=ini(root.data?.contents);
+ if(body.action==='inspect')return Response.json({native:config.type==='menu',check_api:config.check_api||'no',secret_matches:config.api_add_0==='token='+secrets.get('TZINTUK_IVR_SECRET')});
+ if(body.action==='disable'){
+  const r=await yemotApiCall('UpdateExtension',{path:'ivr2:/',type:'menu',check_api:'no'});
+  return Response.json({ok:r.ok});
+ }
+ if(body.action==='verify'){
+  const checks=[];
+  for(const path of ['','8','9','8/3','8/7','9/3','9/7']){
+   const r=await yemotApiCall('GetTextFile',{what:'ivr2:/'+(path?path+'/':'')+'ext.ini'});
+   const c=ini(r.data?.contents);
+   checks.push({path:path||'/',ok:r.ok,type:c.type,check_api:c.check_api,api_goto:c.api_goto,api_error_goto:c.api_error_goto,go_to_folder:c.go_to_folder,personal_notice:!!c.menu_voice?.includes('ממתינה לך התראה')});
+  }
+  return Response.json({checks});
+ }
+ if(body.action!=='apply')return Response.json({error:'Unknown action'},{status:400});
+ if(config.type!=='menu')return Response.json({error:'Entry must remain a native menu'},{status:409});
+ const secret=secrets.get('TZINTUK_IVR_SECRET');
+ if(!secret)return Response.json({error:'IVR secret missing'},{status:400});
+ // Probe the already-published check protocol before enabling it on the live line.
+ const probe=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({token:secret,mode:'entry_check',ApiPhone:'0500000000',ApiExtension:'/'}),signal:AbortSignal.timeout(12000)});
+ if(!probe.ok || (await probe.text()).trim()!=='OK')return Response.json({error:'Published entry check not ready; line unchanged'},{status:409});
+ const expected={'8':'פרסום המונים - תפריט גיבוי מקומי','9':'פרסום המונים - הודעת התראה אישית'};
+ for(const path of ['8','9']){
+  const r=await yemotApiCall('GetTextFile',{what:'ivr2:/'+path+'/ext.ini'});
+  if(r.ok && ini(r.data?.contents).title!==expected[path])return Response.json({error:'Reserved folder already used: '+path},{status:409});
+  if(!r.ok && (r.inconclusive || !/not exist|not found/i.test(r.error||'')))return Response.json({error:'Could not verify free folder '+path},{status:502});
+ }
+ // Backup contains native menu fields only, never the IVR token.
+ const safe=['type','title','digits','again','say_menu_voice','menu_voice','voice'].filter(k=>config[k]!==undefined).map(k=>k+'='+config[k]).join('\n');
+ const backup=await yemotApiCall('UploadTextFile',{what:'ivr2:/entry-native-menu-backup-20261101.ini',contents:safe+'\ncheck_api=no\n'});
+ if(!backup.ok)return Response.json({error:'Cannot save native-menu backup'},{status:502});
+ for(const path of ['8','9']){
+  const r=await yemotApiCall('UpdateExtension',{path:'ivr2:/'+path,type:'menu',title:expected[path],digits:'1',again:'2',
+   check_api:'no',say_menu_voice:'yes',menu_voice:path==='9'?alertText:nativeText,voice:'ymSimcha'});
+  if(!r.ok)return Response.json({error:'Native menu preparation failed: '+path},{status:502});
+  for(const digit of ['3','7']){
+   const route=await yemotApiCall('UpdateExtension',{path:'ivr2:/'+path+'/'+digit,type:'go_to_folder',check_api:'no',go_to_folder:'/'+digit});
+   if(!route.ok)return Response.json({error:'Native routing preparation failed'},{status:502});
+  }
+ }
+ // Root changes last: both the normal menu and all fallback routes already exist.
+ const enable=await yemotApiCall('UpdateExtension',{path:'ivr2:/',type:'menu',check_api:'yes',check_api_every_entry:'yes',
+  api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_add_1:'mode=entry_check',api_goto:'/9',api_error_goto:'/8',api_log:'no'});
+ return Response.json({ok:enable.ok,error:enable.error||null});
+}
