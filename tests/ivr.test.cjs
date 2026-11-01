@@ -17,7 +17,7 @@ const entities=new Proxy({}, {get:(_,name)=>({
 })});
 const client={auth:{me:async()=>null},asServiceRole:{entities}};
 const cache={};
-const tasks={yemotApiCall:async(cmd,data)=>{calls.push({cmd,data});return api(cmd,data)},createRunTzintukTask:async data=>{calls.push({cmd:'CreateTask',data});return creation},removeYemotTask:async id=>{calls.push({cmd:'RemoveTask',id});return cancellation}};
+const tasks={getTaskData:async()=>({ok:true,data:{active:1}}),updateRunTzintukTaskTime:async()=>({ok:true}),yemotApiCall:async(cmd,data)=>{calls.push({cmd,data});return api(cmd,data)},createRunTzintukTask:async data=>{calls.push({cmd:'CreateTask',data});return creation},removeYemotTask:async id=>{calls.push({cmd:'RemoveTask',id});return cancellation}};
 function load(file) {
  if(cache[file])return cache[file].exports;
  const module={exports:{}};cache[file]=module;
@@ -197,6 +197,17 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  await saveSelection(undefined); // old editor retains the selected family member, no primary-phone task
  assert.equal(state.TzintukReminder[0].owner_selected,false);
  assert.equal(calls.filter(x=>x.cmd==='CreateTask' && x.data.list==='91001').length,0);
+ setupSelection();await saveSelection(['owner','family']);calls=[];
+ assert.equal((await saveSelection(['owner'])).status,200);
+ assert.equal(state.TzintukReminder.find(x=>x.recipient_id==='family').status,'cancelled');
+ assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
+ setupSelection();await saveSelection(['owner','family']);calls=[];
+ assert.equal((await saveSelection(['family'])).status,200);
+ assert.equal(state.TzintukReminder[0].owner_selected,false);
+ assert.equal(state.TzintukReminder[0].yemot_task_id,null);
+ assert.ok(calls.some(x=>x.cmd==='RemoveTask'));
+ setupSelection();await saveSelection(['owner']);cancellation={ok:false};calls=[];
+ assert.equal((await saveSelection(['family'])).status,409);assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
  console.log('PASS: explicit recipients — primary only, family only, both, duplicate IDs, unauthorized/unverified/calendar rejection, simulation, legacy-edit preservation and IVR isolation.');
  console.log('PASS: native-menu entry check — personal alert, unknown caller, future reminder, disabled service, family isolation, DB failure and timeout.');
  console.log('PASS: self-enrollment without admin, account binding, wrong caller, code consumption, verification gates, five-attempt limit and existing assignment preservation.');
