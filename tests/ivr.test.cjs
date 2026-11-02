@@ -41,7 +41,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.match(await request({token:''}),/אינו זמין/);
  assert.doesNotMatch(await request({ApiPhone:'0502222222'}),/אירוע בדיקה/);
  assert.match(await request({ApiExtension:'',IvrC1:'7'}),/go_to_folder=\/7/);
- reset();assert.match(await request({IvrM1e0:'3'}),/הקש את מספר הדקות/);
+ reset();assert.match(await request({IvrM1e0:'3'}),/הזן בעוד כמה דקות/);
  assert.match(await request({IvrM1e0:'3',IvrMin2e0:'20'}),/תקבל צינתוק בעוד כ 20/);
  assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);
  assert.equal(state.TzintukReminder[1].recipient_phone,'0501111111');
