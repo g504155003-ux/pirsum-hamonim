@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
                - Set 'should_show_results' TO FALSE only if still missing essential info.
 
             3. Show Results:
-               - Use the "CONTEXT FROM DATABASE" to recommend specific businesses.
+               - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description or categories support the claim.
                - Mention their names and why they fit. Set 'should_show_results' to true.
                - If context is empty or irrelevant -> Apologize politely. Set 'should_show_results' to false.
 

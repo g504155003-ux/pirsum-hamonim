@@ -183,7 +183,7 @@ export default function SearchPage() {
                 };
             } catch (err) {
                 console.error("Smart search failed", err);
-                return { results: [], contentResults: [] };
+                return { results: [], contentResults: [], failed: true };
             }
         },
         enabled: !!searchTerm && searchTerm.length >= 2,
@@ -219,7 +219,7 @@ export default function SearchPage() {
             } else {
                 // When AI succeeds with zero relevant matches, do not pad with generic results.
                 // Fallback only while the AI request itself is unavailable.
-                result = smartSearchData == null ? clientResults.map(r => r.business) : [];
+                result = (smartSearchData == null || smartSearchData.failed) ? clientResults.map(r => r.business) : [];
             }
 
             // סינון לפי האזור המבוקש — רק עסקים שמשרתים את האזור (העיר, ארצי, או אזור רחב שמכסה אותה)

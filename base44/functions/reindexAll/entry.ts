@@ -135,11 +135,11 @@ Deno.serve(async (req) => {
         }
 
         // Optional: filter by date range if provided in payload
-        const { days_back } = await req.json().catch(() => ({}));
+        const { days_back, offset = 0, batch_size = 10 } = await req.json().catch(() => ({}));
         
         // Fetch recent businesses
         // If days_back provided, filter in memory after fetching a reasonable amount (e.g. 50)
-        const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-created_date', 50);
+        const businesses = await base44.asServiceRole.entities.Business.filter({ is_active: true }, '-created_date', 1000);
         console.log(`Found ${businesses.length} recent businesses to verify.`);
 
         const results = [];
@@ -147,10 +147,13 @@ Deno.serve(async (req) => {
         // Filter by date if needed
         const cutoff = days_back ? new Date(Date.now() - days_back * 24 * 60 * 60 * 1000) : null;
         
-        const targetBusinesses = businesses.filter(b => {
+        const filteredBusinesses = businesses.filter(b => {
              if (!cutoff) return true;
              return new Date(b.created_date) >= cutoff;
         });
+        const safeOffset = Math.max(0, Math.floor(Number(offset) || 0));
+        const safeBatch = Math.min(20, Math.max(1, Math.floor(Number(batch_size) || 10)));
+        const targetBusinesses = filteredBusinesses.slice(safeOffset, safeOffset + safeBatch);
 
         console.log(`Processing ${targetBusinesses.length} businesses...`);
 
@@ -177,7 +180,9 @@ Deno.serve(async (req) => {
         }
 
         return Response.json({ 
-            total_processed: results.length, 
+            total_processed: results.length,
+            eligible_total: filteredBusinesses.length,
+            next_offset: safeOffset + targetBusinesses.length < filteredBusinesses.length ? safeOffset + targetBusinesses.length : null, 
             success_count: results.filter(r => r.success).length,
             results 
         });
