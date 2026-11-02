@@ -15,6 +15,19 @@ import ReminderTimeHint from '@/components/calendar/ReminderTimeHint';
 import TzintukSettings from '@/pages/TzintukSettings';
 import ReminderRecipients, { useReminderRecipients } from '@/components/calendar/ReminderRecipients';
 
+// שעת סיום שאינה אחרי שעת ההתחלה — מזיזה את הסיום לשעה אחרי ההתחלה
+const toMinutes = (t) => {
+  const [h, m] = String(t).split(':').map(Number);
+  return h * 60 + m;
+};
+const toTimeString = (total) =>
+  `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+const endAfterStart = (start, currentEnd) => {
+  if (!start || !currentEnd) return currentEnd;
+  if (toMinutes(currentEnd) > toMinutes(start)) return currentEnd;
+  return toTimeString(Math.min(toMinutes(start) + 60, 23 * 60 + 59));
+};
+
 export default function AddEventDialog({ open, onClose, selectedDate, onCreated }) {
   const [title, setTitle] = useState('');
   const [allDay, setAllDay] = useState(false);
@@ -166,7 +179,16 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="ev-start">התחלה</Label>
-                <Input id="ev-start" type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                <Input
+                  id="ev-start"
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setStartTime(value);
+                    setEndTime((prev) => endAfterStart(value, prev));
+                  }}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="ev-end">סיום</Label>
