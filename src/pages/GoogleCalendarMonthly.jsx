@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut, Bell, BellRing, Settings, Info, ShieldAlert, Trash2 } from 'lucide-react';
+import { Calendar, CalendarPlus, RefreshCw, Clock, MapPin, ExternalLink, LogOut, Bell, BellRing, Settings, Info, ShieldAlert, Trash2, Pencil } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, isSameDay } from 'date-fns';
 import { he } from 'date-fns/locale';
 import MonthCalendarGrid from '@/components/calendar/MonthCalendarGrid';
 import AddEventDialog from '@/components/calendar/AddEventDialog';
 import ReminderDialog from '@/components/calendar/ReminderDialog';
+import EditEventDialog from '@/components/calendar/EditEventDialog';
 import { TZINTUK_NOTICE, REMINDER_STATUS_LABELS, SYNC_STATE_LABELS } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
 
@@ -32,6 +33,8 @@ export default function GoogleCalendarMonthly() {
   const [reminderEvent, setReminderEvent] = useState(null);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [editEvent, setEditEvent] = useState(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
@@ -387,6 +390,15 @@ export default function GoogleCalendarMonthly() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
+                                  className="rounded-lg text-slate-600 hover:bg-slate-100 h-7 px-2"
+                                  onClick={() => { setEditEvent(ev); setEditOpen(true); }}
+                                >
+                                  <Pencil className="w-3.5 h-3.5 ml-1" />
+                                  עריכה
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
                                   className="rounded-lg text-red-600 hover:bg-red-50 h-7 px-2"
                                   onClick={() => handleDeleteEvent(ev)}
                                   disabled={deletingId === ev.id}
@@ -415,6 +427,17 @@ export default function GoogleCalendarMonthly() {
               selectedDate={selectedDate}
               onCreated={() => {
                 setShowAddEvent(false);
+                setRefreshing(true);
+                fetchEvents(monthDate).then(() => refreshExtras()).finally(() => setRefreshing(false));
+              }}
+            />
+            <EditEventDialog
+              open={editOpen}
+              onClose={() => setEditOpen(false)}
+              event={editEvent}
+              reminder={editEvent ? reminderByEvent[editEvent.id] || null : null}
+              onSaved={(warning) => {
+                if (warning) setError(warning);
                 setRefreshing(true);
                 fetchEvents(monthDate).then(() => refreshExtras()).finally(() => setRefreshing(false));
               }}
