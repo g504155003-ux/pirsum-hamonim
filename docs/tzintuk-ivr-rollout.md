@@ -83,3 +83,10 @@ No Google Tasks integration. Google changes refresh only upon successful site sy
 - Supports correcting the phone, server-restored progress after reload, tab-local expiring code cache keyed by authenticated user and phone, explicit retry/refresh guidance, and clear success text. No automatic repeated verification calls.
 - Existing verified accounts keep normal settings. No provider, Google or enrollment backend logic changed.
 - Validation: production build, targeted ESLint, five onboarding UI render states and full in-memory IVR/recipient suite passed. No live calls or registration changes performed by tests.
+
+## 2026-11-02 — Hash completion prompts and open-ended snooze input
+- Registration code and snooze prompts explicitly say to finish with the hash key. Registration keeps exactly-eight-digit server validation; unbounded read digit maximum permits hash completion instead of automatic submission at digit eight.
+- Removed the 180-minute constant and three-digit limit. Both input reads use the documented empty maximum (unlimited digits). Integer/date safety, minimum two minutes, pre-event deadline, personal recipient isolation and existing count/quiet-hour guards remain.
+- Website enrollment instructions now also mention hash completion.
+- Verified full in-memory IVR suite including 1440-minute accepted scheduling, before-event rejection and unsafe numeric input; onboarding UI suite and production build passed. No real calls or tasks created. Live handset confirmation remains pending.
+- Vendor protocol reference: https://f2.freeivr.co.il/topic/56 (third input parameter defaults to unlimited maximum digits).
