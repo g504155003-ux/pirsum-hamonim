@@ -6,7 +6,7 @@ import { secrets } from 'base44:runtime';
 import { createRunTzintukTask, removeYemotTask, yemotApiCall } from '../../shared/tzintukTasks.ts';
 import {
   normalizePhoneIL, sanitizeYemotText, jerusalemHHMM, SETTING_KEYS, isInQuietHours, isWithinWindow,
-  MAX_PENDING_REMINDERS, MAX_EVENT_DEFERRALS, DEFERRAL_MIN_MINUTES, DEFERRAL_MAX_MINUTES,
+  MAX_PENDING_REMINDERS, MAX_EVENT_DEFERRALS, DEFERRAL_MIN_MINUTES,
   IVR_MAX_ALERTS,
 } from '../../shared/tzintuk.ts';
 
@@ -41,7 +41,7 @@ const mainMenuRead = (round, prefix = '') =>
 const menuRead = (i, round, prefix = '') =>
   readCmd(`IvrM${round}e${i}`, `${prefix}לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3, לביטול תזכורת נוספת הקש 4`, 1, 1, '1234');
 const minutesRead = (i, round, prefix = '') =>
-  readCmd(`IvrMin${round}e${i}`, `${prefix}הקש את מספר הדקות, בין 2 ל-180`, 3, 1, MINUTE_KEYS);
+  readCmd(`IvrMin${round}e${i}`, `${prefix}הזן בעוד כמה דקות תרצה לקבל צינתוק נוסף, לפחות שתי דקות, ובסיום הקש סולמית`, '', 1, MINUTE_KEYS);
 
 async function readParams(req) {
   const params = {};
@@ -211,16 +211,16 @@ export default async function(req) {
       const r = alerts[i];
       if (!r) return endRes(params, 'ההתראה אינה זמינה עוד. להתראות.');
       const minsRaw = String(params[latestVar.key] || '').trim();
-      if (!/^\d{1,3}$/.test(minsRaw)) {
+      if (!/^\d+$/.test(minsRaw)) {
         return res(params, [minutesRead(i, nextRound)]);
       }
       const mins = Number(minsRaw);
-      if (mins < DEFERRAL_MIN_MINUTES || mins > DEFERRAL_MAX_MINUTES) {
+      if (!Number.isSafeInteger(mins) || mins < DEFERRAL_MIN_MINUTES) {
         return res(params, [minutesRead(i, nextRound, 'המספר אינו בטווח המותר.')]);
       }
       const startMs = new Date(r.event_start).getTime();
       const sendAtMs = Date.now() + mins * 60000;
-      if (!isFinite(startMs) || sendAtMs >= startMs) {
+      if (!isFinite(startMs) || !Number.isSafeInteger(sendAtMs) || sendAtMs >= startMs) {
         return res(params, [menuRead(i, nextRound, 'הפגישה מתחילה מוקדם מדי עבור צינתוק נוסף.')]);
       }
 

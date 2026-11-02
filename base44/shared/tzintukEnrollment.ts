@@ -9,7 +9,7 @@ export async function enrollCaller(service,caller,params,read,reply) {
  if(!pending.length) return null;
  const rounds=Object.keys(params).map(k=>k.match(/^IvrReg(\d+)$/)).filter(Boolean).map(x=>Number(x[1]));
  const round=rounds.length?Math.max(...rounds):0;
- const ask=prefix=>reply(params,[read('IvrReg'+(round+1),prefix+'הקש את קוד האימות בן שמונה הספרות המופיע באתר',8,8,'')]);
+ const ask=prefix=>reply(params,[read('IvrReg'+(round+1),prefix+'הקש את קוד האימות בן שמונה הספרות המופיע באתר ובסיום הקש סולמית','',8,'')]);
  if(!round)return ask('');
  const value=String(params['IvrReg'+round]||'');
  const hash=await codeHash(value);

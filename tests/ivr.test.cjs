@@ -61,7 +61,12 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
  reset();state.SystemSetting.push({key:'tzintuk_global_stop',is_enabled:true});
  assert.match(await request({IvrMin1e0:'20'}),/מושבת/);assert.equal(calls.length,0);
- reset();assert.match(await request({IvrMin1e0:'999'}),/אינו בטווח/);
+ reset();assert.match(await request({IvrMin1e0:'1'}),/אינו בטווח/);
+ reset();let minutePrompt=await request({IvrM1e0:'3'});assert.match(minutePrompt,/ובסיום הקש סולמית/);assert.match(minutePrompt,/,no,,1,7/);
+ reset();state.TzintukReminder[0].event_start=new Date(Date.now()+20000*60000).toISOString();
+ assert.match(await request({IvrMin1e0:'1440'}),/תקבל צינתוק בעוד כ 1440/);assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,1);
+ reset();assert.match(await request({IvrMin1e0:'999'}),/הפגישה מתחילה מוקדם מדי/);assert.equal(calls.length,0);
+ reset();assert.match(await request({IvrMin1e0:'999999999999999999999999'}),/אינו בטווח/);assert.equal(calls.length,0);
  reset();api=async()=>({ok:true,data:{enteres:[{phone:'0501111111',active:1},{phone:'0502222222',active:1}]}});
  assert.match(await request({IvrMin1e0:'20'}),/לא ניתן לאמת רשימה אישית/);
  assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
@@ -129,7 +134,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(state.TzintukListAssignment[0].user_id,'owner');assert.equal(state.TzintukSettings[0].service_enabled,false);
  assert.notEqual(state.TzintukSettings[0].registration_code_hash,issued.code);
  assert.equal((await enrollmentRequest('verify')).status,400);
- assert.match(await request({ApiExtension:'7'}),/קוד האימות/);
+ assert.match(await request({ApiExtension:'7'}),/קוד האימות.*ובסיום הקש סולמית/);
  assert.match(await request({ApiExtension:'7',ApiPhone:'0502222222',IvrReg1:issued.code}),/להוסיף תחילה/);
  assert.equal(state.TzintukSettings[0].phone_verified,false);
  assert.match(await request({ApiExtension:'7',IvrReg1:issued.code}),/go_to_folder=\/7\/0501111111/);

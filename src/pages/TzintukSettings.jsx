@@ -161,7 +161,7 @@ export default function TzintukSettings({ embedded = false, onComplete, onBack }
                 <Button disabled={saving || !authenticated} onClick={()=>enroll('begin')}>{saving ? 'ממתין…' : codeRequested ? 'קבלת קוד חדש' : 'קבלת קוד אימות'}</Button>
                 {codeRequested && <div className="rounded-xl bg-teal-50 p-3 space-y-3">
                   {registrationCode && <p className="text-xl font-bold">קוד אימות: <bdi dir="ltr">{registrationCode}</bdi></p>}
-                  <p className="text-sm">חייג מהמספר ששמרת ל־<bdi dir="ltr">083132324</bdi>, הקש 7, הזן את הקוד ואשר הצטרפות. הקוד תקף ל־15 דקות. לאחר מכן חזור לכאן.</p>
+                  <p className="text-sm">חייג מהמספר ששמרת ל־<bdi dir="ltr">083132324</bdi>, הקש 7, הזן את הקוד ובסיום הקש סולמית. לאחר מכן אשר הצטרפות. הקוד תקף ל־15 דקות. לאחר מכן חזור לכאן.</p>
                   {!registrationCode && <p className="text-sm">אם אין בידך קוד תקף, לחץ על „קבלת קוד חדש”.</p>}
                   <Button disabled={saving} onClick={()=>enroll('verify')}>{saving ? 'בודק…' : 'בדיקת הרשמה והפעלה'}</Button>
                   <p className="text-xs">השלמת את ההוראות? לחץ לבדיקה. אם ההרשמה עדיין לא נקלטה, המתן מעט ונסה שוב או רענן את הדף.</p>

@@ -74,7 +74,6 @@ export function normalizePhoneIL(raw) {
 export const IVR_MAX_ALERTS = 10; // מקסימום התראות במסגרת שיחה אחת
 export const MAX_EVENT_DEFERRALS = 2; // עד שתי השהות (צינתוק נוסף) לאירוע אחד
 export const DEFERRAL_MIN_MINUTES = 2;
-export const DEFERRAL_MAX_MINUTES = 180;
 
 // ניקוי תווי בקרה ומפרידי פרוטוקול ימות המשיח מטקסט אירוע, כולל ניקוד
 export function sanitizeYemotText(s) {
