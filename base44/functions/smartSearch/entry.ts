@@ -2,18 +2,32 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { differenceInDays, addDays } from 'npm:date-fns@3.6.0';
 
 const isBusinessActiveSubscription = (business) => {
-    if (!business.is_active) return false;
-    if (!business.current_month_start_date) {
-        return (business.total_recipients_sent || 0) > 0;
+    if (!business?.is_active) return false;
+    let end = null;
+    if (business.publishing_end_date) end = new Date(business.publishing_end_date);
+    if ((!end || isNaN(end.getTime())) && business.payment_plan === 'premium' &&
+        business.payment_status === 'paid' && business.payment_date && business.payment_months) {
+        end = new Date(business.payment_date);
+        end.setMonth(end.getMonth() + Number(business.payment_months));
     }
-    const monthStart = new Date(business.current_month_start_date);
-    const savedRecipients = business.saved_recipients_for_next_month || 0;
-    const currentSent = business.current_month_recipients_count || 0;
-    const earnedExtraDays = currentSent >= 7 ? 30 : 0;
-    const extraDays = (Math.floor(savedRecipients / 7) * 30) + earnedExtraDays;
-    const monthEnd = addDays(monthStart, 30 + extraDays);
-    return differenceInDays(monthEnd, new Date()) >= 0;
+    if ((!end || isNaN(end.getTime())) && business.current_month_start_date) {
+        const start = new Date(business.current_month_start_date);
+        const earned = (business.recipients_history || []).filter(r =>
+            r?.sent_date && new Date(r.sent_date) >= start).length;
+        end = addDays(start, Math.floor(earned / 7) * 30 + 1);
+    }
+    return !!end && !isNaN(end.getTime()) && differenceInDays(end, new Date()) > 0;
 };
+
+// Explicit allowlist: never disclose administrative, owner, verification, payment or security fields.
+const toPublicBusiness = b => ({
+    id: b.id, name: b.name, description: b.description,
+    categories: b.categories || [], main_category: b.main_category,
+    sub_category: b.sub_category, locations: b.locations || [],
+    image_urls: b.image_urls || [], phone_numbers: b.phone_numbers || [],
+    website_url: b.website_url || ''
+});
+const escapeSearch = v => String(v || '').toLowerCase().replace(/<[^>]*>/g, ' ').trim();
 
 // חילוץ טקסט מתוך קונפיגורציית דף הנחיתה האישי (JSON blocks) לצורך חיפוש
 const extractLandingText = (configStr) => {
@@ -53,7 +67,7 @@ export default async function(req) {
         }
 
         const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
-            base44.entities.Business.filter({ is_active: true }, undefined, 1000),
+            base44.asServiceRole.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.entities.BusinessSearchIndex.filter({}, undefined, 1000),
             base44.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
             base44.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
@@ -169,11 +183,56 @@ export default async function(req) {
             return { business, score };
         });
 
-        const topResults = scored
-            .filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 50)
-            .map(item => item.business);
+        // Two-stage retrieval: broad deterministic recall, then evidence-based AI reranking.
+        const candidates = scored.filter(item => item.score > 0)
+            .sort((a, b) => b.score - a.score).slice(0, 45);
+        let rankedCandidates = candidates;
+        if (candidates.length) {
+            try {
+                const shortlist = candidates.map(({business}, i) => ({
+                    id: business.id, name: business.name,
+                    description: escapeSearch(business.description).slice(0, 380),
+                    details: escapeSearch(business.detailed_description).slice(0, 1250),
+                    categories: (business.categories || []).slice(0, 24),
+                    subcategory: business.sub_category || '',
+                    index: escapeSearch(indexMap.get(business.id)?.content).slice(0, 550),
+                }));
+                const judgement = await base44.asServiceRole.integrations.Core.InvokeLLM({
+                    prompt: `Evaluate REAL relevance of each business for the user's ORIGINAL request. Answer in JSON.
+User: ${query}
+Candidates: ${JSON.stringify(shortlist)}
+CRITICAL: Only choose businesses that demonstrably provide the requested service.
+A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
+Interpret Hebrew meaning, distinguish primary requested service from an ancillary service, honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
+Use ONLY candidate IDs. If none is a credible match, return an empty array. Do NOT pad results.
+Rank high-confidence matches first. Give reason grounded in the candidate's stated service.
+Return matches as an array of {id, relevance (0-100), reason}. Include only evidence-backed matches with relevance >= 65.`,
+                    response_json_schema: {
+                        type: 'object',
+                        properties: {
+                            matches: { type: 'array', items: {type:'object', properties: {
+                                id:{type:'string'}, relevance:{type:'number'}, reason:{type:'string'}
+                            }, required:['id','relevance','reason']} }
+                        }, required:['matches']
+                    }
+                });
+                const byId = new Map(candidates.map(x => [x.business.id, x]));
+                const used = new Set();
+                rankedCandidates = (judgement?.matches || [])
+                    .filter(x => x.relevance >= 65 && byId.has(x.id) && !used.has(x.id) && used.add(x.id))
+                    .sort((a,b) => b.relevance - a.relevance)
+                    .map(x => ({...byId.get(x.id), relevance:x.relevance, reason:x.reason}));
+            } catch (e) {
+                console.warn('AI ranking failed, using lexical fallback', e);
+                // Fallback should favor direct domain signals; do not surface unrelated expanded-word matches.
+                rankedCandidates = candidates.filter(x => x.score >= 20);
+            }
+        }
+        const topResults = rankedCandidates.slice(0, 20).map(item => ({
+            ...toPublicBusiness(item.business),
+            match_reason: item.reason || '',
+            relevance: item.relevance || null
+        }));
 
         // דפי תוכן נוספים באתר (לא עסקים)
         const contentResults = [];

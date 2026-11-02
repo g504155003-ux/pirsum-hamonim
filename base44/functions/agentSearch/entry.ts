@@ -110,48 +110,11 @@ Deno.serve(async (req) => {
         // ─── מצב חיפוש עסקים (search) ────────────────────────────────────────
         const recentMessages = messages.slice(-6);
         const userMessages = recentMessages.filter(m => m.role === 'user').map(m => m.content);
-        const rawQuery = userMessages.join(' ');
+        // Keep conversational state semantically; a new explicit correction supersedes an older constraint.
+        const rawQuery = userMessages.join(' | עדכון בקשה: ');
 
-        // ── שלב הרחבת שאילתה סמנטית/גיאוגרפית לפני החיפוש ──────────────────
-        let combinedQuery = rawQuery;
-        const queryEnrichRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
-            prompt: `
-                אתה מערכת הרחבת שאילתות חיפוש עבור מאגר עסקים בקהילה היהודית-חרדית.
-                
-                שאילתת המשתמש: "${rawQuery}"
-                
-                משימה: הרחב את השאילתה עם הקשר גיאוגרפי וסמנטי:
-                
-                1. הרחבה גיאוגרפית — אם יש שם עיר/מדינה, הוסף שמות קשורים:
-                   - ניו יורק / New York / NY → ניו יורק, ארצות הברית, אמריקה, USA, בורו פארק, וילאמסבורג, מונסי, לייקווד, כלל המושבות
-                   - לונדון → לונדון, אנגליה, בריטניה, UK, גולדרס גרין, סטמפורד היל
-                   - ביתר עילית / מודיעין עילית → גוש עציון, יהודה, מרכז, ישראל
-                   - בני ברק → גוש דן, מרכז, ישראל
-                   - ירושלים → בירה, שפלה, ישראל
-                   - כל עיר אחרת → המדינה/הארץ/האזור שלה
-                
-                2. הרחבה סמנטית — הוסף מונחים נרדפים ומקצועות קשורים בעברית ואנגלית:
-                   - שמות שירותים, מקצועות קשורים, נרדפים, ביטויים נפוצים בקהילה
-                
-                3. הוסף גרסאות בעברית/אנגלית אם השאילתה רק בשפה אחת.
-                
-                החזר JSON עם השאילתה המורחבת בלבד.
-            `,
-            response_json_schema: {
-                type: "object",
-                properties: {
-                    enriched_query: { type: "string", description: "שאילתה מורחבת עם כל המונחים הרלוונטיים, מופרדים ברווחים" }
-                },
-                required: ["enriched_query"]
-            }
-        }).catch(() => ({ enriched_query: rawQuery }));
-
-        if (queryEnrichRes?.enriched_query) {
-            combinedQuery = queryEnrichRes.enriched_query;
-            console.log("Enriched query:", combinedQuery);
-        }
-
-        const searchResponse = await base44.functions.invoke('smartSearch', { query: combinedQuery });
+        // Search original intent. Expanded lexical strings distort relevance judgments.
+        const searchResponse = await base44.functions.invoke('smartSearch', { query: rawQuery });
         const searchResults = searchResponse.data?.results || [];
 
         let businessesContext = "";
@@ -189,9 +152,8 @@ Deno.serve(async (req) => {
                - NEVER forget previous context from the conversation.
             
             2. AMBIGUITY CHECK: 
-               - Do you have BOTH a service/category AND a location (from any point in conversation)?
-               - If BOTH are known -> proceed to show results.
-               - If STILL missing a key detail -> ask ONE specific clarifying question.
+               - A location is OPTIONAL. If service is understood and suitable businesses exist, SHOW results immediately.
+               - Ask a clarification only if the actual service is ambiguous enough to prevent matching.
                - Set 'should_show_results' TO FALSE only if still missing essential info.
 
             3. Show Results:
@@ -225,11 +187,7 @@ Deno.serve(async (req) => {
             if (llmRes.recommended_business_ids && llmRes.recommended_business_ids.length > 0) {
                 const businessMap = new Map(searchResults.map(b => [b.id, b]));
                 relatedBusinesses = llmRes.recommended_business_ids.map(id => businessMap.get(id)).filter(Boolean);
-                if (relatedBusinesses.length < searchResults.length) {
-                    const chosenIds = new Set(relatedBusinesses.map(b => b.id));
-                    const remaining = searchResults.filter(b => !chosenIds.has(b.id));
-                    relatedBusinesses = [...relatedBusinesses, ...remaining];
-                }
+
             } else {
                 relatedBusinesses = searchResults;
             }

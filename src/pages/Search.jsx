@@ -213,13 +213,13 @@ export default function SearchPage() {
                 // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
                 const smartIds = new Set(smartSearchResults.map(b => b.id));
                 const smartFiltered = smartSearchResults.filter(isBusinessSubscriptionActive);
-                const clientOnly = clientResults
-                    .map(r => r.business)
-                    .filter(b => !smartIds.has(b.id));
-                result = [...smartFiltered, ...clientOnly];
+                // Server results have already passed the semantic relevance gate.
+                // Do not append unrelated client-side matches.
+                result = smartFiltered;
             } else {
-                // Fallback: client-side בלבד
-                result = clientResults.map(r => r.business);
+                // When AI succeeds with zero relevant matches, do not pad with generic results.
+                // Fallback only while the AI request itself is unavailable.
+                result = smartSearchData == null ? clientResults.map(r => r.business) : [];
             }
 
             // סינון לפי האזור המבוקש — רק עסקים שמשרתים את האזור (העיר, ארצי, או אזור רחב שמכסה אותה)
@@ -261,7 +261,7 @@ export default function SearchPage() {
             result = result.filter(b => (recommendationCounts[b.id] || 0) > 0);
         }
 
-        setFilteredBusinesses(sortBusinessesImagesFirst(result));
+        setFilteredBusinesses(searchTerm && searchTerm.length >= 2 ? result : sortBusinessesImagesFirst(result));
         }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
 
         const activeFiltersCount = [
