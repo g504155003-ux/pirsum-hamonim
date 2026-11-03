@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useHomeData } from '@/hooks/useHomeData';
 import RankedBusinessGrid from '@/components/home/RankedBusinessGrid';
+import PromoFilters from '@/components/ranking/PromoFilters';
 import { base44 } from '@/api/base44Client';
 import { useState } from 'react';
 
@@ -36,8 +37,11 @@ const CONFIG = {
 export default function BusinessRanking() {
     const { type } = useParams();
     const cfg = CONFIG[type] || CONFIG.viewed;
-    const { businesses, recommendationCounts, promos, recommended, viewed, promoting, favorites, isLoading } = useHomeData();
+    const { businesses, recommendationCounts, promos, recommended, viewed, promoting, favorites, isLoading, allCities, mainCategoryMap } = useHomeData();
     const [user, setUser] = useState(null);
+    const [selectedCities, setSelectedCities] = useState([]);
+    const [selectedSupers, setSelectedSupers] = useState([]);
+    const [selectedSubs, setSelectedSubs] = useState([]);
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -57,6 +61,19 @@ export default function BusinessRanking() {
         promoting,
         favorites,
     }[type] || [];
+
+    const matchesFilters = (b) => {
+        const cityMatch = selectedCities.length === 0 ||
+            selectedCities.some((city) =>
+                (b.locations || []).includes(city) ||
+                (b.addresses || []).some((a) => a.city === city)
+            );
+        const superMatch = selectedSupers.length === 0 || selectedSupers.includes(b.main_category?.trim());
+        const subMatch = selectedSubs.length === 0 || selectedSubs.includes(b.sub_category?.trim());
+        return cityMatch && superMatch && subMatch;
+    };
+
+    const visibleItems = type === 'promos' ? items.filter(matchesFilters) : items;
 
     const handleCategoryClick = (cat) => {
         const slug = (cat || '').trim().replace(/\s+/g, '-');
@@ -79,8 +96,20 @@ export default function BusinessRanking() {
                 </div>
             </div>
             <div className="container mx-auto px-4 py-8 md:py-12">
+                {type === 'promos' && !isLoading && (
+                    <PromoFilters
+                        cities={allCities}
+                        categoryMap={mainCategoryMap}
+                        selectedCities={selectedCities}
+                        setSelectedCities={setSelectedCities}
+                        selectedSupers={selectedSupers}
+                        setSelectedSupers={setSelectedSupers}
+                        selectedSubs={selectedSubs}
+                        setSelectedSubs={setSelectedSubs}
+                    />
+                )}
                 <RankedBusinessGrid
-                    items={items}
+                    items={visibleItems}
                     user={user}
                     recommendationCounts={recommendationCounts}
                     onCategoryClick={handleCategoryClick}
