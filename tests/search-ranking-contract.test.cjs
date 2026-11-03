@@ -14,5 +14,9 @@ const checks = {
   "search page doesn't append loose matches":page.includes("result = smartFiltered;"),
   "agent doesn't append loose matches":!agent.includes("const remaining = searchResults.filter"),
   "autocomplete doesn't call LLM":!suggestion.includes("InvokeLLM"),
+  "search requests debounced":page.includes("setDebouncedSearchTerm(searchTerm.trim())") && page.includes("450"),
+  "old search results suppressed":page.includes("isWaitingForNewQuery ? null : smartSearchData"),
+  "server failure displays clear message":page.includes("החיפוש החכם אינו זמין כרגע"),
+  "no unverified local fallback":!page.includes("clientResults.map(r => r.business)"),
 };
 for (const [name,ok] of Object.entries(checks)) {assert.ok(ok,name);console.log("PASS",name);}
