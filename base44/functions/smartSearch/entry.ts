@@ -197,7 +197,10 @@ CRITICAL: Only choose businesses that demonstrably provide the requested service
 A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
 Interpret Hebrew meaning, distinguish primary requested service from an ancillary service, honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
 Use ONLY candidate IDs. If none is a credible match, return an empty array. Do NOT pad results.
-Rank high-confidence matches first. Give reason grounded in the candidate's stated service.
+Reject businesses whose apparent match is only a broad ancillary topic (e.g. generic זוגי,
+טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
+Do not select candidates because their descriptions repeat words. Rank high-confidence matches first.
+Give reason grounded in the candidate's stated service.
 Return matches as an array of {id, relevance (0-100), reason}. Include only evidence-backed matches with relevance >= 65.`,
                     response_json_schema: {
                         type: 'object',
