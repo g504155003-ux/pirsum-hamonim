@@ -47,7 +47,7 @@ export default function TzintukCalendarInfo() {
         {/* כותרת */}
         <div className="text-center mb-8">
           <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 mb-4">
-            בקרוב
+            חדש
           </span>
           <div className="bg-white w-16 h-16 rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4">
             <BellRing className="w-8 h-8 text-teal-600" />
