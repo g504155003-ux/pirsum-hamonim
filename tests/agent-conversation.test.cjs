@@ -23,4 +23,16 @@ new Function('Deno','createClientFromRequest',source)({serve:fn=>handler=fn},()=
  assert.deepEqual(d.related_businesses.map(x=>x.id),['active1']);
  assert.equal(d.resolved_query,'אני מחפש עימוד ספרים רק בירושלים, לא בית דפוס');
  console.log('PASS assistant resolves follow-up constraints; passes one query; rejects unknown IDs');
+ calls.length = 0;
+ const one = await handler({json:async()=>({mode:'search',messages:[
+  {role:'assistant',content:'שלום'},
+  {role:'user',content:'אני מחפש עימוד ספרים'}
+ ]})});
+ assert.equal(one.status,200);
+ const single = await one.json();
+ assert.equal(calls.filter(x=>x.kind === 'resolve').length, 0,
+  'Single direct search must not make an unnecessary intent-normalization LLM call');
+ assert.equal(calls.find(x=>x.kind === 'search').query, 'אני מחפש עימוד ספרים');
+ assert.deepEqual(single.related_businesses.map(x=>x.id), ['active1']);
+ console.log('PASS single user request avoids extra AI call');
 })();
