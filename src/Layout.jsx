@@ -476,6 +476,16 @@ export default function Layout({ children }) {
                     <Menu className="w-6 h-6" />
                  </button>
 
+                 {/* Search - Mobile: opens the shared suggestion drawer */}
+                 <button
+                   type="button"
+                   aria-label="חיפוש עסקים"
+                   onClick={() => setIsSearchOpen(true)}
+                   className="p-2 text-slate-700 hover:bg-slate-50 rounded-lg"
+                 >
+                   <Search className="w-6 h-6" />
+                 </button>
+
                   {/* Accessibility - Mobile */}
                   <AccessibilityMenu className="w-10 h-10" />
 
