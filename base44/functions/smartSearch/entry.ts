@@ -93,16 +93,21 @@ export default async function(req) {
                     ["גישור בגירושין","מגשר גירושין","דיני משפחה","טוען רבני","ייעוץ גירושין"].
                     Example "אני רוצה להוציא ספר קודש" => primary_services:
                     ["הוצאה לאור","עריכת ספרים","עימוד ספרים","עיצוב ספרים","דפוס ספרים"].
-                    Return {"primary_services":["..."], "keywords":["..."]}.
+                    Extract required_location: an exact city or region only when user specified it (e.g. "רק בירושלים" -> "ירושלים"). Do not invent.
+                    Return required_location as empty string if unspecified.
+                    Return excluded_services as a short array of service types explicitly rejected by user ("לא הדפסה" -> ["דפוס","הדפסה"]).
+                    Return {"primary_services":["..."], "keywords":["..."], "required_location":"", "excluded_services":[]}.
                 `,
                 response_json_schema: {
                     type: "object",
                     properties: {
                         keywords: { type: "array", items: { type: "string" } },
                         primary_services: { type: "array", items: { type: "string" } },
-                        expanded_query: { type: "string" }
+                        expanded_query: { type: "string" },
+                        required_location: { type: "string" },
+                        excluded_services: { type: "array", items: { type: "string" } }
                     },
-                    required: ["primary_services", "keywords"]
+                    required: ["primary_services", "keywords", "required_location", "excluded_services"]
                 }
             }).catch(err => {
                 console.warn("LLM failed, using fallback:", err);
@@ -117,13 +122,30 @@ export default async function(req) {
             .map(v => v.trim().toLowerCase())
             .filter(v => v.length >= 3 && v.length <= 45 && !broadStopwords.has(v)))].slice(0, cap);
         const primaryServices = cleanTerms(llmRes?.primary_services, 8);
+        const excludedServices = cleanTerms(llmRes?.excluded_services, 10);
+        const requiredLocation = typeof llmRes?.required_location === 'string'
+            ? llmRes.required_location.trim().toLowerCase().slice(0, 70) : '';
+        const excludedArea = (business, area) => {
+            const locations = [
+                ...(business.locations || []),
+                ...(business.addresses || []).map(a => a?.city)
+            ].filter(Boolean).map(x => String(x).trim().toLowerCase());
+            if (!area || area === 'ארצי' || area === 'כל הארץ') return false;
+            if (locations.some(x => ['ארצי','כל הארץ'].includes(x) || x === area || x.includes(area))) return false;
+            // Explicit region claims, not guessed proximity.
+            const aliases = area === 'בני ברק' ? ['גוש דן','מרכז']
+                : area === 'רמת גן' || area === 'גבעתיים' || area === 'תל אביב' ? ['גוש דן','מרכז'] : [];
+            return !locations.some(x => aliases.includes(x));
+        };
         const keywords = cleanTerms([...primaryServices, ...(llmRes?.keywords || [])], 20);
         // Include the user wording for literal business names and exact-service searches.
         const originalTerms = cleanTerms([query, ...query.split(/\s+/)], 24);
         const allRetrievalTerms = [...new Set([...keywords, ...originalTerms])];
         console.log("Search term count:", allRetrievalTerms.length);
 
-        const activeBusinesses = (allActiveBusinesses || []).filter(isBusinessActiveSubscription);
+        const activeBusinesses = (allActiveBusinesses || [])
+            .filter(isBusinessActiveSubscription)
+            .filter(b => !excludedArea(b, requiredLocation));
         const activeBusinessIds = new Set(activeBusinesses.map(b => b.id));
 
         const indexMap = new Map();
@@ -168,7 +190,10 @@ export default async function(req) {
             for (const term of allRetrievalTerms) {
                 if (weakText.includes(term)) weak += 1;
             }
-            return { business, score: strong + Math.min(weak, 12),
+            const negativeCore = excludedServices.some(term => core.includes(term));
+            const positiveCore = directServices.length > 0 || describedServices.length > 0;
+            const disallowed = negativeCore && !positiveCore;
+            return { business, score: disallowed ? 0 : strong + Math.min(weak, 12),
                 strong, directServices, describedServices };
         });
         // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
@@ -195,7 +220,10 @@ User: ${query}
 Candidates: ${JSON.stringify(shortlist)}
 CRITICAL: Only choose businesses that demonstrably provide the requested service.
 A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
-Interpret Hebrew meaning, distinguish primary requested service from an ancillary service, honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
+Interpret Hebrew meaning, distinguish primary requested service from an ancillary service.
+Required location: ${requiredLocation || 'not specified'}.
+Excluded service types: ${JSON.stringify(excludedServices)}.
+Never recommend an excluded service. Honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
 Use ONLY candidate IDs. If none is a credible match, return an empty array. Do NOT pad results.
 Reject businesses whose apparent match is only a broad ancillary topic (e.g. generic זוגי,
 טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
