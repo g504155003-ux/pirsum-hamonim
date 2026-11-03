@@ -110,12 +110,54 @@ Deno.serve(async (req) => {
         // ─── מצב חיפוש עסקים (search) ────────────────────────────────────────
         const recentMessages = messages.slice(-6);
         const userMessages = recentMessages.filter(m => m.role === 'user').map(m => m.content);
-        // Keep conversational state semantically; a new explicit correction supersedes an older constraint.
-        const rawQuery = userMessages.join(' | עדכון בקשה: ');
+        // Resolve follow-up questions, replacements, exclusions and location constraints to ONE current intent.
+        // Never feed concatenated contradictory instructions into the search engine.
+        const resolvedIntent = await base44.asServiceRole.integrations.Core.InvokeLLM({
+            prompt: `You normalize a Hebrew business-directory search conversation into CURRENT instructions.
+            User messages in chronological order (last one takes precedence):
+            ${JSON.stringify(userMessages.slice(-8))}
+            Rules:
+            - Replace any earlier city/service/budget that the user explicitly changed.
+            - Preserve other constraints from earlier messages, especially hard exclusions (לא, בלי, רק).
+            - Do not invent a profession, location, budget or desired service.
+            - Ignore mere greetings or a first-step "אני רוצה לחפש עסק".
+            - Return one stand-alone search_query in Hebrew, phrased as a user's request.
+            - Preserve the essential original desired service, mandatory exclusions and location.
+            - Set clarification_needed true only if the profession/service cannot be determined.
+            Return JSON {search_query:string, clarification_needed:boolean, clarification_question:string}.`,
+            response_json_schema: {
+                type: 'object',
+                properties: {
+                    search_query: {type:'string'},
+                    clarification_needed: {type:'boolean'},
+                    clarification_question: {type:'string'}
+                },
+                required:['search_query','clarification_needed','clarification_question']
+            }
+        }).catch(() => ({
+            search_query: userMessages.filter(x => x && !/^(אני רוצה לחפש עסק|שלום)$/.test(x)).slice(-3).join(' '),
+            clarification_needed: false,
+            clarification_question: ''
+        }));
+        const rawQuery = String(resolvedIntent?.search_query || lastUserMessage).trim().slice(0, 350);
+        if (resolvedIntent?.clarification_needed || !rawQuery) {
+            return Response.json({
+                role: 'assistant',
+                content: resolvedIntent?.clarification_question || 'איזה סוג שירות או בעל מקצוע אתה מחפש?',
+                related_businesses: [],
+                follow_up_suggestions: []
+            });
+        }
 
-        // Search original intent. Expanded lexical strings distort relevance judgments.
         const searchResponse = await base44.functions.invoke('smartSearch', { query: rawQuery });
         const searchResults = searchResponse.data?.results || [];
+        const searchFailed = searchResponse.status >= 400 || !!searchResponse.data?.error;
+        if (searchFailed) {
+            return Response.json({
+                role: 'assistant', content: 'החיפוש לא זמין כרגע. אנא נסה שוב.',
+                related_businesses: [], follow_up_suggestions: []
+            });
+        }
 
         let businessesContext = "";
         if (searchResults.length > 0) {
@@ -142,7 +184,8 @@ Deno.serve(async (req) => {
             
             Current User Message: "${lastUserMessage}"
             
-            CONTEXT FROM DATABASE (Search Results based on full conversation):
+            CURRENT RESOLVED USER REQUEST: ${rawQuery}
+            CONTEXT FROM DATABASE (Search Results based on current request):
             ${businessesContext}
             
             INSTRUCTIONS:
@@ -158,8 +201,11 @@ Deno.serve(async (req) => {
 
             3. Show Results:
                - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description or categories support the claim.
-               - Mention their names and why they fit. Set 'should_show_results' to true.
-               - If context is empty or irrelevant -> Apologize politely. Set 'should_show_results' to false.
+               - Choose at most five IDs. Only recommend a business if its SPECIFIC stated service solves the request.
+               - Exclude businesses that conflict with negation, location or mandatory constraints.
+               - Mention ONLY selected business names and their evidence-backed service.
+               - If context is empty or irrelevant, explain that there is no confirmed match; set 'should_show_results' to false.
+               - Never claim to have recommended businesses without supplying their IDs.
 
             4. Rules:
               - Be friendly, professional, and concise.
@@ -186,7 +232,10 @@ Deno.serve(async (req) => {
         if (llmRes.should_show_results) {
             if (llmRes.recommended_business_ids && llmRes.recommended_business_ids.length > 0) {
                 const businessMap = new Map(searchResults.map(b => [b.id, b]));
-                relatedBusinesses = llmRes.recommended_business_ids.map(id => businessMap.get(id)).filter(Boolean);
+                const selected = new Set();
+                relatedBusinesses = llmRes.recommended_business_ids
+                    .filter(id => businessMap.has(id) && !selected.has(id) && selected.add(id))
+                    .slice(0, 5).map(id => businessMap.get(id));
 
             } else {
                 // The AI did not explicitly approve any candidates: no unverified cards.
@@ -198,6 +247,7 @@ Deno.serve(async (req) => {
             role: "assistant", 
             content: llmRes.content,
             related_businesses: relatedBusinesses,
+            resolved_query: rawQuery,
             follow_up_suggestions: llmRes.follow_up_suggestions || []
         });
 

@@ -65,15 +65,16 @@ export default function AgentSearchPage() {
 
     const chooseMode = (selectedMode) => {
         setMode(selectedMode);
+        // Mode selection must not trigger a model call before a real user request.
         const modeMsg = selectedMode === 'search'
-            ? 'אני רוצה לחפש עסק'
-            : 'אני רוצה לפרסם עסק באתר';
-        handleSend(modeMsg, selectedMode);
+            ? 'איזה שירות או בעל מקצוע אוכל לעזור לך למצוא?'
+            : 'אשמח לעזור לך לפרסם עסק. מה תרצה לדעת על התהליך?';
+        setMessages(prev => [...prev, {role: 'assistant', content: modeMsg}]);
     };
 
     const handleSend = async (text, selectedMode) => {
         const query = text || input;
-        if (!query.trim()) return;
+        if (!query.trim() || isLoading) return;
 
         const userMsg = { role: 'user', content: query };
         const updatedMessages = [...messages, userMsg];
