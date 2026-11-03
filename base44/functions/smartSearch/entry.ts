@@ -26,8 +26,11 @@ const toPublicBusiness = b => ({
     sub_category: b.sub_category, locations: b.locations || [],
     image_urls: b.image_urls || [], phone_numbers: b.phone_numbers || [],
     website_url: b.website_url || '',
-    publishing_end_date: b.publishing_end_date || null,
-    match_reason: b.match_reason || ''
+    business_video_url: b.business_video_url || null,
+    addresses: (b.addresses || []).map(a => ({ city: a.city || '' })),
+    payment_plan: b.payment_plan === 'premium' ? 'premium' : null,
+    temporary_image_url: b.temporary_image_url || null,
+    temporary_image_expiry_date: b.temporary_image_expiry_date || null
 });
 const escapeSearch = v => String(v || '').toLowerCase().replace(/<[^>]*>/g, ' ').trim();
 
@@ -230,7 +233,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
 
         // דפי תוכן נוספים באתר (לא עסקים)
         const contentResults = [];
-        const lowerKeywords = allRetrievalTerms.map(k => k.toLowerCase().trim()).filter(k => k);
+        const lowerKeywords = primaryServices.map(k => k.toLowerCase().trim()).filter(k => k);
         const matchAny = (text) => {
             if (!text) return false;
             const t = text.toLowerCase();
