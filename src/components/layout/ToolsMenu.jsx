@@ -23,7 +23,7 @@ export default function ToolsMenu() {
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 p-2">
+      <DropdownMenuContent dir="rtl" align="end" className="w-72 p-2 text-right">
         {tools.map(({ id, label, to, icon: Icon, badge }) => (
           <DropdownMenuItem
             key={id}
