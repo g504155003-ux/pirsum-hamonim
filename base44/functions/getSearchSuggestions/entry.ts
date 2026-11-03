@@ -87,27 +87,9 @@ export default async function(req) {
       }
     }
 
-    // הצעות סמנטיות מ-AI על בסיס מהות החיפוש בלבד
-    const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
-      prompt: `User typed in a search box: "${essence}"
-This is a Hebrew business directory for the Orthodox Jewish community in Israel and worldwide.
-Generate 8-10 concise Hebrew search-term suggestions that capture the user's intent: synonyms, related professions, and expanded concepts.
-Examples: "עיצוב" -> עיצוב גרפי, מיתוג, לוגו, פרסום, דפוס. "קייטרינג" -> אירועים, שמחות, בר מצווה, אוכל.
-Keep each term short (1-3 words), in Hebrew.
-Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
-      response_json_schema: {
-        type: "object",
-        properties: { suggestions: { type: "array", items: { type: "string" } } }
-      }
-    }).catch(() => ({ suggestions: [] }));
-
-    let semanticSuggestions = [];
-    if (llmRes && Array.isArray(llmRes.suggestions)) {
-      semanticSuggestions = llmRes.suggestions
-        .filter(s => s && s.trim().length > 1)
-        .slice(0, 10)
-        .map(s => ({ label: s.trim(), type: 'הצעה חכמה' }));
-    }
+    // No AI calls while typing: suggestions are real catalog terms only.
+    // This avoids paid model calls per keystroke and false suggestions for absent services.
+    const semanticSuggestions = [];
 
     // כאשר זוהה אזור — לא מציגים עסקים בודדים ברשימת ההצעות.
     // מילת החיפוש המוקלדת (המלאה, כולל האזור) מוצגת ראשונה כמילת מפתח,
@@ -131,7 +113,15 @@ Return ONLY JSON: { "suggestions": ["term1","term2"] }.`,
       categories.forEach(c => add(c.name, 'קטגוריה'));
     }
     if (Array.isArray(businesses)) {
-      businesses.forEach(b => {
+      businesses.filter(b => {
+        if (!b?.is_active) return false;
+        if (b.publishing_end_date) {
+          const expiry = new Date(b.publishing_end_date);
+          return !Number.isNaN(expiry.getTime()) && expiry.getTime() > Date.now();
+        }
+        return true; // legacy subscriptions require the full subscription checker
+      }).forEach(b => {
+        add(b.name, 'עסק');
         // שמות עסקים בודדים לא מוצגים בהצעות — הם מופיעים בדף תוצאות החיפוש
         (b.locations || []).forEach(loc => { if (loc && loc !== 'כל הארץ' && loc !== 'ארצי') add(loc, 'עיר'); });
         (b.addresses || []).forEach(a => { if (a.city) add(a.city, 'עיר'); });
