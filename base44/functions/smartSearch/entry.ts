@@ -62,7 +62,8 @@ const extractLandingText = (configStr) => {
 export default async function(req) {
     try {
         const base44 = createClientFromRequest(req);
-        const { query } = await req.json();
+        const payload = await req.json();
+        const query = typeof payload?.query === 'string' ? payload.query.trim().slice(0, 350) : '';
 
         if (!query) {
             return Response.json({ results: [], contentResults: [], keywords: [] });
@@ -70,39 +71,35 @@ export default async function(req) {
 
         const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
             base44.asServiceRole.entities.Business.filter({ is_active: true }, undefined, 1000),
-            base44.entities.BusinessSearchIndex.filter({}, undefined, 1000),
-            base44.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
-            base44.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
-            base44.entities.CategoryCityPage.filter({}, undefined, 1000),
+            base44.asServiceRole.entities.BusinessSearchIndex.filter({}, undefined, 1000),
+            base44.asServiceRole.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
+            base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
+            base44.asServiceRole.entities.CategoryCityPage.filter({}, undefined, 1000),
             base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
+                    You analyze a Hebrew business-directory query, not a general web search.
                     User Query: "${query}"
-                    Task: Generate 20-30 precise Hebrew keywords to find relevant businesses. This is a business directory for the Orthodox Jewish community in Israel and worldwide.
-                    
-                    Guidelines:
-                    1. Focus on the *intent* (e.g., "design ad" -> גרפיקה, עיצוב, מיתוג, פרסום, מדיה).
-                    2. Include synonyms, related professions, Hebrew and English variations.
-                    3. GEOGRAPHIC EXPANSION (critical): If a city/region is mentioned, always expand to all related terms:
-                       - "ניו יורק" / "New York" / "NY" → also add: ארצות הברית, אמריקה, USA, ניו יורק, בורו פארק, בני ברק של אמריקה, וילאמסבורג, מונסי, לייקווד
-                       - "לונדון" → also add: אנגליה, בריטניה, UK, גולדרס גרין
-                       - "בני ברק" → also add: גוש דן, מרכז, רמת גן, פתח תקווה
-                       - "ירושלים" → also add: בית שמש, מודיעין עילית, בירה
-                       - Any city → also add the country/region/district it belongs to
-                    4. SEMANTIC EXPANSION: Expand concepts to related services:
-                       - "קייטרינג" → also add: אירועים, שמחות, בר מצווה, חתונה, אוכל, הכנת מזון
-                       - "רואה חשבון" → also add: מיסים, ביקורת, חשבונאות, כספים, הנהלת חשבונות
-                       - "גרפיקה" → also add: עיצוב, מיתוג, לוגו, פרסום, דפוס, ברושורים
-                    5. If query is in English, add Hebrew equivalents and vice versa.
-                    6. IMPORTANT: Return ONLY the JSON object.
-
-                    Output JSON: { "keywords": ["word1", "word2"], "expanded_query": "enriched search string" }
+                    Identify the ACTUAL service needed, even if the user describes a problem without naming a profession.
+                    Respond only in JSON with:
+                    primary_services: 2-8 short, DISTINCTIVE Hebrew service/profession names that directly solve the need.
+                    keywords: up to 12 specific synonyms for retrieving POSSIBLE candidates, never generic terms
+                      such as ייעוץ, שירות, משפחה, מקצועי, ליווי, פתרון, מחיר, בית, עסק.
+                    Important: A generic context word does NOT prove a service match. Avoid unrelated professions.
+                    Don't expand geographic names to nearby cities; location restrictions are evaluated separately.
+                    Example "אני צריך עזרה בתהליך פירוד" => primary_services:
+                    ["גישור בגירושין","מגשר גירושין","דיני משפחה","טוען רבני","ייעוץ גירושין"].
+                    Example "אני רוצה להוציא ספר קודש" => primary_services:
+                    ["הוצאה לאור","עריכת ספרים","עימוד ספרים","עיצוב ספרים","דפוס ספרים"].
+                    Return {"primary_services":["..."], "keywords":["..."]}.
                 `,
                 response_json_schema: {
                     type: "object",
                     properties: {
                         keywords: { type: "array", items: { type: "string" } },
+                        primary_services: { type: "array", items: { type: "string" } },
                         expanded_query: { type: "string" }
-                    }
+                    },
+                    required: ["primary_services", "keywords"]
                 }
             }).catch(err => {
                 console.warn("LLM failed, using fallback:", err);
@@ -110,12 +107,18 @@ export default async function(req) {
             })
         ]);
 
-        let keywords = [query];
-        if (llmRes && llmRes.keywords) {
-            const filteredKw = llmRes.keywords.filter(k => k.length > 1);
-            keywords = [...new Set([...keywords, ...filteredKw])];
-        }
-        console.log("Search Keywords (Smart):", keywords);
+        const broadStopwords = new Set(['שירות', 'ייעוץ', 'מקצועי', 'משפחה', 'עזרה', 'עסק', 'עסקים', 'פתרון',
+            'ליווי', 'מומלץ', 'בית', 'ישראל', 'מחיר', 'טיפול', 'לקוח', 'לקוחות', 'איכות', 'נכון']);
+        const cleanTerms = (values, cap) => [...new Set((Array.isArray(values) ? values : [])
+            .filter(v => typeof v === 'string')
+            .map(v => v.trim().toLowerCase())
+            .filter(v => v.length >= 3 && v.length <= 45 && !broadStopwords.has(v)))].slice(0, cap);
+        const primaryServices = cleanTerms(llmRes?.primary_services, 8);
+        const keywords = cleanTerms([...primaryServices, ...(llmRes?.keywords || [])], 20);
+        // Include the user wording for literal business names and exact-service searches.
+        const originalTerms = cleanTerms([query, ...query.split(/\s+/)], 24);
+        const allRetrievalTerms = [...new Set([...keywords, ...originalTerms])];
+        console.log("Search term count:", allRetrievalTerms.length);
 
         const activeBusinesses = (allActiveBusinesses || []).filter(isBusinessActiveSubscription);
         const activeBusinessIds = new Set(activeBusinesses.map(b => b.id));
@@ -136,58 +139,42 @@ export default async function(req) {
             });
         }
 
-        // ניקוד כל העסקים הפעילים — חיפוש עומק על כל שדות העסק
+        // Separate high-trust evidence (business name, category, explicitly described service)
+        // from weak mentions (PDF filenames, SEO, recommendations, index expansions).
         const scored = activeBusinesses.map(business => {
-            let score = 0;
             const idx = indexMap.get(business.id);
-
-            const name = (business.name || '').toLowerCase();
-            const description = (business.description || '').toLowerCase();
-            const detailedDescription = (business.detailed_description || '').toLowerCase();
-            const categories = (business.categories || []).join(' ').toLowerCase();
-            const locations = (business.locations || []).join(' ').toLowerCase();
-            const addresses = (business.addresses || []).map(a => `${a.city || ''} ${a.street || ''}`).join(' ').toLowerCase();
-            const keywords_field = (business.keywords || []).join(' ').toLowerCase();
-            const phoneNumbers = (business.phone_numbers || []).map(p => p?.number || '').join(' ').toLowerCase();
-            const websiteUrl = (business.website_url || '').toLowerCase();
-            const seoTitle = (business.seo_title || '').toLowerCase();
-            const seoDescription = (business.seo_description || '').toLowerCase();
-            const pdfNames = (business.pdf_files || []).map(f => `${f?.name || ''} ${f?.original_filename || ''}`).join(' ').toLowerCase();
-            const landingText = extractLandingText(business.landing_page_config).toLowerCase();
-
-            const indexContent = idx ? (idx.content || '').toLowerCase() : '';
-            const indexKeywords = idx ? (idx.keywords || []).join(' ').toLowerCase() : '';
-            const recTexts = (recsByBusiness.get(business.id) || []).join(' ').toLowerCase();
-
-            keywords.forEach(kw => {
-                const term = kw.toLowerCase().trim();
-                if (!term) return;
-
-                if (name.includes(term)) score += 15;
-                if (categories.includes(term)) score += 10;
-                if (description.includes(term)) score += 5;
-                if (detailedDescription.includes(term)) score += 4;
-                if (keywords_field.includes(term)) score += 6;
-                if (indexKeywords.includes(term)) score += 5;
-                if (indexContent.includes(term)) score += 1;
-                if (locations.includes(term)) score += 5;
-                if (addresses.includes(term)) score += 4;
-                // שדות עסק נוספים — חיפוש עומק
-                if (phoneNumbers.includes(term)) score += 6;
-                if (websiteUrl.includes(term)) score += 4;
-                if (seoTitle.includes(term)) score += 5;
-                if (seoDescription.includes(term)) score += 3;
-                if (pdfNames.includes(term)) score += 4;
-                if (landingText.includes(term)) score += 3;
-                if (recTexts.includes(term)) score += 3;
-            });
-
-            return { business, score };
+            const core = [business.name, business.main_category, business.sub_category,
+                ...(business.categories || [])].join(' ').toLowerCase();
+            const descriptive = [business.description, business.detailed_description,
+                extractLandingText(business.landing_page_config)].join(' ').replace(/<[^>]*>/g, ' ').toLowerCase();
+            const weakText = [idx?.content, ...(idx?.keywords || []), ...(business.keywords || []),
+                business.seo_title, business.seo_description,
+                ...(recsByBusiness.get(business.id) || [])].join(' ').toLowerCase();
+            const directServices = primaryServices.filter(term => core.includes(term));
+            const describedServices = primaryServices.filter(term => descriptive.includes(term));
+            let strong = 0;
+            for (const term of primaryServices) {
+                if (core.includes(term)) strong += 85;
+                else if (descriptive.includes(term)) strong += 38;
+            }
+            for (const term of allRetrievalTerms) {
+                if (core.includes(term)) strong += 13;
+                else if (descriptive.includes(term)) strong += 5;
+            }
+            let weak = 0;
+            for (const term of allRetrievalTerms) {
+                if (weakText.includes(term)) weak += 1;
+            }
+            return { business, score: strong + Math.min(weak, 12),
+                strong, directServices, describedServices };
         });
-
-        // Two-stage retrieval: broad deterministic recall, then evidence-based AI reranking.
-        const candidates = scored.filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score).slice(0, 45);
+        // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
+        const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+        const candidates = [...ordered.filter(x => x.strong >= 20).slice(0, 48)];
+        if (candidates.length < 30) {
+            const selected = new Set(candidates.map(x => x.business.id));
+            candidates.push(...ordered.filter(x => !selected.has(x.business.id)).slice(0, 30 - candidates.length));
+        }
         let rankedCandidates = candidates;
         if (candidates.length) {
             try {
@@ -221,23 +208,18 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 const byId = new Map(candidates.map(x => [x.business.id, x]));
                 // A model's self-reported score is insufficient; require evidence of a specific service.
                 // Exact business/category/description matches are privileged over broad expanded-keyword matches.
-                const generic = new Set(['ייעוץ','שירות','מקצועי','עסק','משפחה','עזרה','ליווי','הסכם','טיפול','לקוח','פתרון','איכות','מרכז']);
-                const distinctive = keywords.map(v => String(v).trim().toLowerCase())
-                    .filter(v => v.length >= 4 && v.length <= 38 && !generic.has(v) && !v.includes(' ' + 'אני' + ' '));
-                const hasDirectEvidence = business => {
-                    const service = [business.name, business.description, business.detailed_description,
-                        ...(business.categories || []), business.sub_category || ''].join(' ').toLowerCase();
-                    return distinctive.some(k => service.includes(k) && k !== String(query).toLowerCase());
-                };
+                const hasDirectEvidence = item =>
+                    item.directServices.length > 0 || item.describedServices.length > 0 ||
+                    (primaryServices.length === 0 && item.strong >= 25);
                 const used = new Set();
                 rankedCandidates = (judgement?.matches || [])
-                    .filter(x => x.relevance >= 70 && byId.has(x.id) && hasDirectEvidence(byId.get(x.id).business) && !used.has(x.id) && used.add(x.id))
+                    .filter(x => Number.isFinite(x.relevance) && x.relevance >= 70 && byId.has(x.id) && hasDirectEvidence(byId.get(x.id)) && !used.has(x.id) && used.add(x.id))
                     .sort((a,b) => b.relevance - a.relevance)
                     .map(x => ({...byId.get(x.id), relevance:x.relevance, reason:x.reason}));
             } catch (e) {
                 console.warn('AI ranking failed, using lexical fallback', e);
                 // Fallback should favor direct domain signals; do not surface unrelated expanded-word matches.
-                rankedCandidates = candidates.filter(x => x.score >= 20);
+                rankedCandidates = candidates.filter(x => x.directServices.length > 0 || x.describedServices.length > 0).slice(0, 8);
             }
         }
         const topResults = rankedCandidates.slice(0, 20).map(item => ({
@@ -248,7 +230,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
 
         // דפי תוכן נוספים באתר (לא עסקים)
         const contentResults = [];
-        const lowerKeywords = keywords.map(k => k.toLowerCase().trim()).filter(k => k);
+        const lowerKeywords = allRetrievalTerms.map(k => k.toLowerCase().trim()).filter(k => k);
         const matchAny = (text) => {
             if (!text) return false;
             const t = text.toLowerCase();
