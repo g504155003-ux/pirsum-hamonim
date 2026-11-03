@@ -112,10 +112,16 @@ Deno.serve(async (req) => {
         const userMessages = recentMessages.filter(m => m.role === 'user').map(m => m.content);
         // Resolve follow-up questions, replacements, exclusions and location constraints to ONE current intent.
         // Never feed concatenated contradictory instructions into the search engine.
-        const resolvedIntent = await base44.asServiceRole.integrations.Core.InvokeLLM({
+        const normalizedMessages = userMessages.filter(x => typeof x === 'string' &&
+            x.trim() && !/^(אני רוצה לחפש עסק|שלום|היי)$/.test(x.trim()));
+        // A single clear request needs no separate LLM call to reconstruct the conversation.
+        const resolvedIntent = normalizedMessages.length <= 1
+            ? {search_query: normalizedMessages[0] || lastUserMessage,
+               clarification_needed: false, clarification_question: ''}
+            : await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: `You normalize a Hebrew business-directory search conversation into CURRENT instructions.
             User messages in chronological order (last one takes precedence):
-            ${JSON.stringify(userMessages.slice(-8))}
+            ${JSON.stringify(normalizedMessages.slice(-8))}
             Rules:
             - Replace any earlier city/service/budget that the user explicitly changed.
             - Preserve other constraints from earlier messages, especially hard exclusions (לא, בלי, רק).
@@ -135,7 +141,7 @@ Deno.serve(async (req) => {
                 required:['search_query','clarification_needed','clarification_question']
             }
         }).catch(() => ({
-            search_query: userMessages.filter(x => x && !/^(אני רוצה לחפש עסק|שלום)$/.test(x)).slice(-3).join(' '),
+            search_query: normalizedMessages.slice(-3).join(' '),
             clarification_needed: false,
             clarification_question: ''
         }));

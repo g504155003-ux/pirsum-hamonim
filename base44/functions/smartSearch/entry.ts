@@ -198,7 +198,7 @@ export default async function(req) {
         });
         // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
         const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-        const candidates = [...ordered.filter(x => x.strong >= 20).slice(0, 48)];
+        const candidates = [...ordered.filter(x => x.strong >= 20).slice(0, 32)];
         if (candidates.length < 30) {
             const selected = new Set(candidates.map(x => x.business.id));
             candidates.push(...ordered.filter(x => !selected.has(x.business.id)).slice(0, 30 - candidates.length));
@@ -209,10 +209,10 @@ export default async function(req) {
                 const shortlist = candidates.map(({business}, i) => ({
                     id: business.id, name: business.name,
                     description: escapeSearch(business.description).slice(0, 380),
-                    details: escapeSearch(business.detailed_description).slice(0, 1250),
+                    details: escapeSearch(business.detailed_description).slice(0, 850),
                     categories: (business.categories || []).slice(0, 24),
                     subcategory: business.sub_category || '',
-                    index: escapeSearch(indexMap.get(business.id)?.content).slice(0, 550),
+                    index: escapeSearch(indexMap.get(business.id)?.content).slice(0, 250),
                 }));
                 const judgement = await base44.asServiceRole.integrations.Core.InvokeLLM({
                     prompt: `Evaluate REAL relevance of each business for the user's ORIGINAL request. Answer in JSON.
