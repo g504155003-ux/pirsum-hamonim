@@ -31,7 +31,7 @@ export default function ToolsSection() {
             to: '/TzintukCalendar',
             icon: BellRing,
             accent: 'from-amber-500 to-orange-600',
-            badge: 'בקרוב',
+            badge: 'חדש',
         },
     ];
 
