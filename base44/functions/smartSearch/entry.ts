@@ -25,7 +25,9 @@ const toPublicBusiness = b => ({
     categories: b.categories || [], main_category: b.main_category,
     sub_category: b.sub_category, locations: b.locations || [],
     image_urls: b.image_urls || [], phone_numbers: b.phone_numbers || [],
-    website_url: b.website_url || ''
+    website_url: b.website_url || '',
+    publishing_end_date: b.publishing_end_date || null,
+    match_reason: b.match_reason || ''
 });
 const escapeSearch = v => String(v || '').toLowerCase().replace(/<[^>]*>/g, ' ').trim();
 
@@ -217,9 +219,19 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                     }
                 });
                 const byId = new Map(candidates.map(x => [x.business.id, x]));
+                // A model's self-reported score is insufficient; require evidence of a specific service.
+                // Exact business/category/description matches are privileged over broad expanded-keyword matches.
+                const generic = new Set(['ייעוץ','שירות','מקצועי','עסק','משפחה','עזרה','ליווי','הסכם','טיפול','לקוח','פתרון','איכות','מרכז']);
+                const distinctive = keywords.map(v => String(v).trim().toLowerCase())
+                    .filter(v => v.length >= 4 && v.length <= 38 && !generic.has(v) && !v.includes(' ' + 'אני' + ' '));
+                const hasDirectEvidence = business => {
+                    const service = [business.name, business.description, business.detailed_description,
+                        ...(business.categories || []), business.sub_category || ''].join(' ').toLowerCase();
+                    return distinctive.some(k => service.includes(k) && k !== String(query).toLowerCase());
+                };
                 const used = new Set();
                 rankedCandidates = (judgement?.matches || [])
-                    .filter(x => x.relevance >= 65 && byId.has(x.id) && !used.has(x.id) && used.add(x.id))
+                    .filter(x => x.relevance >= 70 && byId.has(x.id) && hasDirectEvidence(byId.get(x.id).business) && !used.has(x.id) && used.add(x.id))
                     .sort((a,b) => b.relevance - a.relevance)
                     .map(x => ({...byId.get(x.id), relevance:x.relevance, reason:x.reason}));
             } catch (e) {

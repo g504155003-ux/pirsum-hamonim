@@ -211,8 +211,7 @@ export default function SearchPage() {
 
             if (smartSearchResults && smartSearchResults.length > 0) {
                 // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
-                const smartIds = new Set(smartSearchResults.map(b => b.id));
-                const smartFiltered = smartSearchResults.filter(isBusinessSubscriptionActive);
+                const smartFiltered = smartSearchResults; // server already enforces publication eligibility; public DTO omits private subscription fields
                 // Server results have already passed the semantic relevance gate.
                 // Do not append unrelated client-side matches.
                 result = smartFiltered;
@@ -227,14 +226,7 @@ export default function SearchPage() {
                 result = result.filter(b => businessServesArea(b, areaInfo.location));
             }
 
-            // עסקים שעונים למילת החיפוש עצמה (בשם או במילות מפתח) מוצגים ראשונים בתוצאות
-            const essenceTerm = (areaInfo ? areaInfo.essence : searchTerm).trim().toLowerCase();
-            if (essenceTerm) {
-                const answersTerm = (b) =>
-                    (b.name || '').toLowerCase().includes(essenceTerm) ||
-                    (b.keywords || []).some(k => (k || '').toLowerCase().includes(essenceTerm));
-                result = [...result.filter(answersTerm), ...result.filter(b => !answersTerm(b))];
-            }
+            // Preserve AI relevance order instead of reranking by raw substring matches.
         }
 
         // Category
