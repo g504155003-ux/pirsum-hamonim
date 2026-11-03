@@ -189,7 +189,8 @@ Deno.serve(async (req) => {
                 relatedBusinesses = llmRes.recommended_business_ids.map(id => businessMap.get(id)).filter(Boolean);
 
             } else {
-                relatedBusinesses = searchResults;
+                // The AI did not explicitly approve any candidates: no unverified cards.
+                relatedBusinesses = [];
             }
         }
 

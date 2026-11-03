@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Send, Bot, User, Loader2, Trash2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,17 @@ export default function AgentSearchPage() {
     const [showHistory, setShowHistory] = useState(false);
     const [mode, setMode] = useState(null); // null = not chosen yet, 'search' or 'publish'
     const scrollRef = useRef(null);
+    const location = useLocation();
+    const initialSearchHandled = useRef(false);
+    useEffect(() => {
+        if (initialSearchHandled.current) return;
+        const fromSearch = new URLSearchParams(location.search).get('q');
+        if (fromSearch?.trim()) {
+            initialSearchHandled.current = true;
+            setMode('search');
+            setInput(fromSearch.trim().slice(0, 300));
+        }
+    }, [location.search]);
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
