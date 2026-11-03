@@ -6,6 +6,7 @@ import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X,
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
+import ToolsMenu from "@/components/layout/ToolsMenu";
 import BusinessIndexMenu from "@/components/layout/BusinessIndexMenu";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
@@ -344,14 +345,8 @@ export default function Layout({ children }) {
                 </div>
             </Link>
 
-            {/* מעצב המיילים - Row 1 (tablet) */}
-            <Link
-              to="/EmailDesignerHome"
-              className="hidden md:flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap lg:order-6">
-              
-              <Sparkles className="w-4 h-4" />
-              מעצב המיילים
-            </Link>
+            {/* הכלים שלנו - Row 1 (tablet) */}
+            <ToolsMenu />
 
             {/* האיזור האישי - Row 1 (tablet) */}
             {!isCheckingAuth && (
