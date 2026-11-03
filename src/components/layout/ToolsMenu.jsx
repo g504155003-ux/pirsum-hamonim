@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 const tools = [
   { id: 'email-designer', label: 'מעצב המיילים', to: '/EmailDesignerHome', icon: Mail },
   { id: 'landing-editor', label: 'עריכת דפי נחיתה', to: '/Dashboard', icon: LayoutTemplate },
-  { id: 'tzintuk-calendar', label: 'התראות יומן גוגל לטלפון הכשר', to: '/TzintukCalendar', icon: BellRing, badge: 'בקרוב' },
+  { id: 'tzintuk-calendar', label: 'התראות יומן גוגל לטלפון הכשר', to: '/TzintukCalendar', icon: BellRing, badge: 'חדש' },
 ];
 
 export default function ToolsMenu() {
