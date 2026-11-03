@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 
 // Reusing icon logic (could be a shared util)
 const getIconForCategory = (categoryName) => {
@@ -28,13 +27,6 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
      const [isSearching, setIsSearching] = useState(false);
      const [popularSearches] = useState(['אינסטלטור', 'גרפיקאית', 'הובלות', 'קייטרינג', 'רואה חשבון']);
      const navigate = useNavigate();
-
-     // Shared cache with Home Page / HeaderSearch
-     const { data: allBusinesses = [] } = useQuery({
-         queryKey: ['activeBusinesses'],
-         queryFn: () => base44.entities.Business.filter({ is_active: true }, undefined, 1000),
-         staleTime: 1000 * 60 * 5,
-     });
 
     useEffect(() => {
         const loadCategories = async () => {
@@ -61,21 +53,24 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
             return;
         }
 
-        const delaySearch = setTimeout(() => {
+        let cancelled = false;
+        const delaySearch = setTimeout(async () => {
             setIsSearching(true);
-            const lowerQ = searchTerm.toLowerCase();
-            const filtered = allBusinesses.filter(b => {
-                if (!isBusinessSubscriptionActive(b)) return false;
-                return b.name?.toLowerCase().includes(lowerQ) ||
-                    b.description?.toLowerCase().includes(lowerQ) ||
-                    b.categories?.some(c => c?.toLowerCase().includes(lowerQ));
-            }).slice(0, 6);
-            setSearchResults(filtered);
-            setIsSearching(false);
-        }, 250);
+            try {
+                const res = await base44.functions.invoke('getSearchSuggestions', { query: searchTerm.trim() });
+                const suggestions = [...(res.data?.dbTerms || []), ...(res.data?.semanticSuggestions || [])]
+                    .filter(x => x && x.label && x.label.trim().toLowerCase() !== searchTerm.trim().toLowerCase())
+                    .slice(0, 6);
+                if (!cancelled) setSearchResults(suggestions);
+            } catch {
+                if (!cancelled) setSearchResults([]);
+            } finally {
+                if (!cancelled) setIsSearching(false);
+            }
+        }, 280);
 
-        return () => clearTimeout(delaySearch);
-    }, [searchTerm, allBusinesses]);
+        return () => { cancelled = true; clearTimeout(delaySearch); };
+    }, [searchTerm]);
 
     const handleSearch = (term) => {
         const query = term || searchTerm;
@@ -123,24 +118,20 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
                          )}
                          {searchTerm && !isSearching && searchResults.length > 0 && (
                              <section>
-                                 <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">תוצאות חיפוש</h3>
+                                 <h3 className="text-sm font-bold text-slate-400 mb-3 px-1">הצעות חיפוש</h3>
                                  <div className="space-y-2">
                                      {searchResults.map((business) => (
                                          <button
                                              key={business.id}
-                                             onClick={() => handleSearch(business.name)}
+                                             onClick={() => handleSearch(business.label)}
                                              className="w-full flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:bg-slate-50 transition-all text-right"
                                          >
                                              <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                                 {business.image_urls?.[0] ? (
-                                                     <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
-                                                 ) : (
-                                                     <Briefcase className="w-4 h-4 text-teal-600" />
-                                                 )}
+                                                 <Briefcase className="w-4 h-4 text-teal-600" />
                                              </div>
                                              <div className="flex-1 min-w-0">
-                                                 <div className="font-bold text-slate-800 text-sm truncate">{business.name}</div>
-                                                 <div className="text-xs text-slate-500 truncate">{business.categories?.[0]} • {business.locations?.[0] || 'כל הארץ'}</div>
+                                                 <div className="font-bold text-slate-800 text-sm truncate">{business.label}</div>
+                                                 <div className="text-xs text-slate-500 truncate">{business.type || 'הצעת חיפוש'}</div>
                                              </div>
                                          </button>
                                      ))}
