@@ -88,6 +88,11 @@ const BusinessListItem = ({ business, recommendationCount }) => {
 export default function SearchPage() {
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+    useEffect(() => {
+        const timeout = setTimeout(() => setDebouncedSearchTerm(searchTerm.trim()), 450);
+        return () => clearTimeout(timeout);
+    }, [searchTerm]);
     const [filteredBusinesses, setFilteredBusinesses] = useState([]);
     const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
     
@@ -172,11 +177,11 @@ export default function SearchPage() {
 
     // Smart Search Query (חיפוש עומק — עסקים + דפי תוכן)
     const { data: smartSearchData, isFetching: isSmartSearching } = useQuery({
-        queryKey: ['smartSearch', searchTerm],
+        queryKey: ['smartSearch', debouncedSearchTerm],
         queryFn: async () => {
-            if (!searchTerm || searchTerm.length < 2) return null;
+            if (!debouncedSearchTerm || debouncedSearchTerm.length < 2) return null;
             try {
-                const res = await base44.functions.invoke('smartSearch', { query: searchTerm });
+                const res = await base44.functions.invoke('smartSearch', { query: debouncedSearchTerm });
                 return {
                     results: res.data?.results || [],
                     contentResults: res.data?.contentResults || []
@@ -186,14 +191,19 @@ export default function SearchPage() {
                 return { results: [], contentResults: [], failed: true };
             }
         },
-        enabled: !!searchTerm && searchTerm.length >= 2,
+        enabled: !!debouncedSearchTerm && debouncedSearchTerm.length >= 2,
         staleTime: 1000 * 60 * 5,
         keepPreviousData: true
     });
-    const smartSearchResults = useMemo(() => smartSearchData?.results || [], [smartSearchData]);
-    const contentResults = useMemo(() => smartSearchData?.contentResults || [], [smartSearchData]);
+    const isWaitingForNewQuery = searchTerm.trim().length >= 2 &&
+        searchTerm.trim() !== debouncedSearchTerm;
+    const activeSmartData = isWaitingForNewQuery ? null : smartSearchData;
+    const smartSearchResults = useMemo(() => activeSmartData?.results || [], [activeSmartData]);
+    const contentResults = useMemo(() => activeSmartData?.contentResults || [], [activeSmartData]);
 
-    const isLoading = isBusinessesLoading || isRecsLoading || (searchTerm && isSmartSearching);
+    const isLoading = isBusinessesLoading || isRecsLoading ||
+        (searchTerm.trim().length >= 2 && (isSmartSearching || isWaitingForNewQuery));
+    const searchFailed = searchTerm.trim().length >= 2 && activeSmartData?.failed === true;
 
     // Filter Logic
     useEffect(() => {
@@ -206,9 +216,7 @@ export default function SearchPage() {
 
         // Search Term
         if (searchTerm && searchTerm.length >= 2) {
-            // תמיד מריץ client-side search מלא — על כל שדות העסק + המלצות
-            const clientResults = searchBusinesses(activeBusinesses, areaInfo ? areaInfo.essence : searchTerm, recsByBusinessId);
-
+            // Semantic results are the only recommendation source; avoid low-confidence lexical filler.
             if (smartSearchResults && smartSearchResults.length > 0) {
                 // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
                 const smartFiltered = smartSearchResults; // server already enforces publication eligibility; public DTO omits private subscription fields
@@ -216,9 +224,9 @@ export default function SearchPage() {
                 // Do not append unrelated client-side matches.
                 result = smartFiltered;
             } else {
-                // When AI succeeds with zero relevant matches, do not pad with generic results.
-                // Fallback only while the AI request itself is unavailable.
-                result = (smartSearchData == null || smartSearchData.failed) ? clientResults.map(r => r.business) : [];
+                // No result means no verified match. A failed model request must be labelled as failed,
+                // not silently replaced with unrelated literal-word suggestions.
+                result = [];
             }
 
             // סינון לפי האזור המבוקש — רק עסקים שמשרתים את האזור (העיר, ארצי, או אזור רחב שמכסה אותה)
@@ -254,7 +262,7 @@ export default function SearchPage() {
         }
 
         setFilteredBusinesses(searchTerm && searchTerm.length >= 2 ? result : sortBusinessesImagesFirst(result));
-        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
+        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, availableCities, allCities, activeSmartData]);
 
         const activeFiltersCount = [
         selectedCategory !== 'all',
@@ -479,9 +487,13 @@ export default function SearchPage() {
                                 <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
                                     <Search className="w-10 h-10 text-slate-300" />
                                 </div>
-                                <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו תוצאות</h3>
+                                <h3 className="text-xl font-bold text-slate-900 mb-2">
+                                    {searchFailed ? 'החיפוש החכם אינו זמין כרגע' : 'לא נמצאו תוצאות מתאימות'}
+                                </h3>
                                 <p className="text-slate-500">
-                                    נסה לשנות את מילות החיפוש או להסיר חלק מהמסננים
+                                    {searchFailed
+                                        ? 'אירעה תקלה זמנית. נסה שוב בעוד רגע — לא נציג עסקים שלא נבדקה התאמתם.'
+                                        : 'נסה לנסח מחדש את הצורך או להסיר חלק מהמסננים.'}
                                 </p>
                                 <Button onClick={clearFilters} variant="link" className="mt-4 text-teal-600">
                                     נקה את כל המסננים
