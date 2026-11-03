@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const source=fs.readFileSync('base44/functions/smartSearch/entry.ts','utf8')
- .replace(/^import .*;\\s*$/gm,'')
+ .replace(/^import .*;\s*$/gm,'')
  .replace('export default async function(req)', 'async function search(req)');
 const day=(d,n)=>new Date(new Date(d).getTime()+n*86400000);
 const now=day(Date.now(),45).toISOString();
@@ -21,7 +21,7 @@ function mock(){
  Recommendation:{filter:async()=>[]},BusinessSeoPage:{filter:async()=>[]},CategoryCityPage:{filter:async()=>[]}},
  integrations:{Core:{InvokeLLM:async({prompt})=>{
  if(prompt.includes('Candidates:')){
-   const m=prompt.match(/Candidates: (\\[.*?\\])\\nCRITICAL/s);
+   const m=prompt.match(/Candidates: (\[.*?\])\\nCRITICAL/s);
    const data=JSON.parse(m[1]);return {matches:data.map(x=>({id:x.id,relevance:88,reason:'direct service'}))};
  }
  return intent(activeQuery);
