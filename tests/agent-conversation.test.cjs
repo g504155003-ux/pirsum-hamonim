@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const source=fs.readFileSync('base44/functions/agentSearch/entry.ts','utf8').replace(/^import .*;\\s*$/gm,'');
+const source=fs.readFileSync('base44/functions/agentSearch/entry.ts','utf8').replace(/^import .*;\s*$/gm,'');
 let handler;let calls=[];
 const business={id:'active1',name:'בית העסק לשירות המבוקש',description:'עימוד ספרים',categories:['עימוד ספרים'],locations:['ירושלים'],phone_numbers:[]};
 const mock={functions:{invoke:async(name,data)=>{
