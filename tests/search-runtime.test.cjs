@@ -21,8 +21,8 @@ function mock(){
  Recommendation:{filter:async()=>[]},BusinessSeoPage:{filter:async()=>[]},CategoryCityPage:{filter:async()=>[]}},
  integrations:{Core:{InvokeLLM:async({prompt})=>{
  if(prompt.includes('Candidates:')){
-   const m=prompt.match(/Candidates: (\[.*?\])\\nCRITICAL/s);
-   const data=JSON.parse(m[1]);return {matches:data.map(x=>({id:x.id,relevance:88,reason:'direct service'}))};
+   const raw=prompt.slice(prompt.indexOf("Candidates: ")+12);
+   const data=JSON.parse(raw.slice(0,raw.indexOf(String.fromCharCode(10)+"CRITICAL")));return {matches:data.map(x=>({id:x.id,relevance:88,reason:'direct service'}))};
  }
  return intent(activeQuery);
  }}}};
