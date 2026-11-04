@@ -21,6 +21,7 @@ import OAuthConsent from './pages/OAuthConsent';
 import VerifyNewsletter from './pages/VerifyNewsletter';
 import WhatsAppTrack from './pages/WhatsAppTrack';
 import AdminAnalytics from './pages/AdminAnalytics';
+import AdminSearchLab from './pages/AdminSearchLab';
 import GoogleAnalytics from './pages/GoogleAnalytics';
 import CommunicationLog from './pages/CommunicationLog';
 import GmailConnectors from './pages/GmailConnectors';
@@ -119,6 +120,7 @@ const AuthenticatedApp = () => {
       <Route path="/פרטי/:landingPageId" element={<LandingPageLegacyRedirect />} />
       <Route path="/lp/:businessSlug/:pageSlug" element={<StandaloneLandingPage />} />
       <Route path="/AdminAnalytics" element={<LayoutWrapper currentPageName="AdminAnalytics"><AdminAnalytics /></LayoutWrapper>} />
+      <Route path="/AdminSearchLab" element={<LayoutWrapper currentPageName="AdminSearchLab"><AdminSearchLab /></LayoutWrapper>} />
       <Route path="/GoogleAnalytics" element={<LayoutWrapper currentPageName="GoogleAnalytics"><GoogleAnalytics /></LayoutWrapper>} />
       <Route path="/CommunicationLog" element={<LayoutWrapper currentPageName="CommunicationLog"><CommunicationLog /></LayoutWrapper>} />
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
