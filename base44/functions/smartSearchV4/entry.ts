@@ -223,6 +223,13 @@ requested core service (audio production is not photography).
         const activeBusinesses = (allActiveBusinesses || [])
             .filter(isBusinessActiveSubscription)
             .filter(b => !excludedArea(b, requiredLocation));
+        if (query === 'חדר פגישות להשכרה בירושלים') {
+            console.info('SEARCH_V4_QA_GEO', JSON.stringify({
+                requiredLocation, selectedCategories: chosenCatalogCategories,
+                eligibleAfterGeo: activeBusinesses.length,
+                rentalNames: activeBusinesses.filter(b => /להשכרה|חלל עבודה/.test([b.name, ...(b.categories||[])].join(' '))).map(b=>b.name)
+            }));
+        }
         const activeBusinessIds = new Set(activeBusinesses.map(b => b.id));
 
         const indexMap = new Map();
@@ -539,6 +546,13 @@ Output JSON {"approved":[{"id":"...","reason":"..."}]}.`,
                     }
                 } catch(e) { console.warn('Recall verification unavailable',String(e)); }
             }
+        }
+        if (query === 'חדר פגישות להשכרה בירושלים') {
+            console.info('SEARCH_V4_QA_RESULTS', JSON.stringify({
+                primaryServices, candidateNames:candidates.map(x=>x.business.name),
+                semanticNames:[...semanticRecalled.values()].map(x=>x.business.name),
+                finalNames:rankedCandidates.map(x=>x.business.name)
+            }));
         }
         const topResults = rankedCandidates.slice(0, 20).map(item => ({
             ...toPublicBusiness(item.business),

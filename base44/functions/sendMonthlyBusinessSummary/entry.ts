@@ -214,6 +214,13 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
 
         <h2 style="color:#0f172a; font-size:18px; font-weight:700; margin:0 0 14px 0;">🚀 כיצד לקדם את העסק עוד יותר?</h2>
 
+        <div style="background:#fff1f2; border:1px solid #fda4af; border-radius:10px; padding:16px; margin-bottom:12px;">
+            <h3 style="color:#be123c; margin:0 0 6px 0; font-size:16px;">🎁 הוספת מבצע — הדרך המהירה לתפוס את העין</h3>
+            <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">צרכנים אוהבים מבצעים. מילה אחת טובה על מחיר, מתנה או הטבה — ומי שגלש בלי מטרה פתאום עוצר, מתעניין ומרים טלפון. מבצע הוא לא הנחה, הוא סיבה טובה לפנות אליך דווקא עכשיו.</p>
+            <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">וכאן זה נהיה עוד יותר שווה: <strong>עסק שמפרסם מבצע מופיע ראשון בעמוד הבית</strong> — לפני כולם, בעין של כל הגולשים. בנוסף, המבצע שלך נכנס ל<strong>ניוזלטר המבצעים</strong> היוצא לקהילה, כך שההטבה שלך מגיעה ישר לתיבת המייל של לקוחות פוטנציאליים.</p>
+            <p style="margin:0; font-size:14px; color:#9f1239; line-height:1.5;">הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.</p>
+        </div>
+
         <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:16px; margin-bottom:12px;">
             <h3 style="color:#15803d; margin:0 0 6px 0; font-size:16px;">⭐ קבל המלצות מלקוחות מרוצים</h3>
             <p style="margin:0; font-size:14px; color:#166534; line-height:1.5;">ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.</p>
