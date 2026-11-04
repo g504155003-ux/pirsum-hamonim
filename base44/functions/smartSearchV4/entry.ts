@@ -263,6 +263,11 @@ does NOT mean buying real estate; it means the user accepts a paid service.
 Similarly infer professions, facilities, goods and services from the need for ANY domain,
 but do NOT assume a business offers something unsupported by its listing.
 Do not select a provider who merely works with a concept when the user seeks a facility or product.
+CRITICAL general facility-purpose rule: a space advertised ONLY for a specialized activity
+(e.g. photography studio for shoots, storage room for storage, a therapy office used by its owner)
+does NOT prove suitability for an unrelated activity (e.g. a private business meeting).
+Choose only when the listing supports general-purpose space rental or the intended use.
+A location being 'available for rent' alone is NOT proof it is useful for the requested purpose.
 Only return candidate IDs in THIS batch, with one exact Hebrew evidence phrase (3+ characters)
 copied verbatim from the business name, category or descriptions.
 Use only strong direct or logically defensible matches. Never pad. Return up to 15.
@@ -366,6 +371,25 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 rankedCandidates = mergedCandidates.filter(x =>
                     x.directServices.length > 0 || x.describedServices.length > 0 ||
                     (x.semanticProof && x.semanticRelevance >= 80)).slice(0, 12);
+            }
+        }
+        // Recall protection for all domains: a direct multiword catalog service match
+        // is high-confidence evidence even if the LLM omitted it in its selected IDs.
+        // This does not apply to single generic terms such as "עיצוב" or "ייעוץ".
+        const rankedIdsBeforeRecall = new Set(rankedCandidates.map(x => x.business.id));
+        const strongCategoryEvidence = candidates.filter(item =>
+            item.directServices.some(term => {
+                if (term.trim().split(/\s+/).length < 2 || term.length < 7) return false;
+                const names = [item.business.name, item.business.main_category,
+                    item.business.sub_category, ...(item.business.categories || [])];
+                return names.some(x => containsService(x, term));
+            })
+        );
+        for (const item of strongCategoryEvidence) {
+            if (!rankedIdsBeforeRecall.has(item.business.id) && rankedCandidates.length < 20) {
+                rankedCandidates.push({ ...item, relevance: 88,
+                    reason: 'השירות המבוקש מופיע במפורש בשם העסק או בקטגוריית השירות שלו' });
+                rankedIdsBeforeRecall.add(item.business.id);
             }
         }
         // Recovery for synonym mismatches: an early lexical shortlist can contain many
