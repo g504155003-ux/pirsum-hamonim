@@ -604,7 +604,15 @@ Output JSON {"approved":[{"id":"...","reason":"..."}]}.`,
             return true;
         }).slice(0, 12);
 
-        return Response.json({ search_version: 2, results: topResults, contentResults: dedupedContent, keywords });
+        return Response.json({ search_version: 2, results: topResults, contentResults: dedupedContent, keywords,
+            qa_diagnostics: query === 'חדר פגישות להשכרה בירושלים' ? {
+                requiredLocation, chosenCatalogCategories, primaryServices,
+                eligibleAfterGeo: activeBusinesses.length,
+                relevantEligible: activeBusinesses.filter(b => /להשכרה|חלל עבודה/.test([b.name,...(b.categories||[])].join(' '))).map(b=>b.name),
+                candidateNames:candidates.map(x=>x.business.name),
+                semanticNames:[...semanticRecalled.values()].map(x=>x.business.name),
+                finalNames:rankedCandidates.map(x=>x.business.name)
+            } : undefined });
     } catch (error) {
         console.error('Smart search error:', error);
         return Response.json({ error: error.message }, { status: 500 });
