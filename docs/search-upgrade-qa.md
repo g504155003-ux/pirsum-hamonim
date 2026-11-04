@@ -28,3 +28,12 @@ Status: NOT APPROVED FOR PRODUCTION. No merge or deployment to main.
 4. Review response time and Base44 credits with live calls; verify all three search inputs and mobile behavior.
 5. Perform a safe staged index-backfill only against isolated test data; no active business-record updates without further review.
 6. Request separate user approval for main merge and publishing.
+
+## 2026-11-04 — Branch-only probe proved backend routing failure
+- Base44 profile confirms current backend runtime, backend-functions entitlement, and SPA framework.
+- Branch aware coding/write accepted the creation of temporary `searchPreviewProbe` with the harmless response `{search_preview_probe:"branch-only-20261104",status:"ok"}`.
+- The source appeared under the branch's `base44/functions/searchPreviewProbe/entry.ts`, but POST via the branch preview to `/api/apps/68bc9c6dd094981d49282e0d/functions/searchPreviewProbe` responded HTTP 404: `Backend function 'searchPreviewProbe' not found or not deployed`.
+- The branch-specific function log was empty. `smartSearch` likewise had no branch-specific logs, whereas main logged the old search implementation. Function-version header guesses still resolved to the old runtime.
+- This points to branch function deployment/routing, not the matching code or just the original function's response formatting.
+- The temporary probe was deleted from the branch; no data writes, production deployment or main merge occurred.
+- Safe solutions: Base44 support or a genuinely isolated staging app with a separate deployed-function environment; an isolated app may require additional credits and dataset replication, so it should not be created without user approval.
