@@ -395,7 +395,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
         // Independent precision gate for semantic-only discoveries.
         // Broad topical relations (e.g. event sound rental vs event photography)
         // are not sufficient to offer the requested service.
-        if (rankedCandidates.length < 5) {
+        if (rankedCandidates.length < 2) {
             if (semanticRecalled.size === 0) await discoverSemantic();
             const rankedIds = new Set(rankedCandidates.map(x => x.business.id));
             const proposals = [...semanticRecalled.values()]
