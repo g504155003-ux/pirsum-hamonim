@@ -174,6 +174,7 @@ Deno.serve(async (req) => {
                 businessesContext += `   Categories: ${b.categories?.join(', ') || 'N/A'}\n`;
                 businessesContext += `   Location: ${b.locations?.join(', ') || 'N/A'}\n`;
                 businessesContext += `   Phone: ${b.phone_numbers?.map(p => p.number).join(', ') || 'N/A'}\n`;
+                businessesContext += `   Active offer/announcement: ${b.active_promotion ? 'YES (details only in attachment)' : 'NO'}\n`;
                 businessesContext += `   ID: ${b.id}\n\n`;
             });
         } else {
@@ -208,12 +209,14 @@ Deno.serve(async (req) => {
             3. Show Results:
                - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description or categories support the claim.
                - Explain the strongest choices first, but show ALL businesses independently verified by
-                 smartSearchV2 for the requested service; do not arbitrarily omit additional valid vendors.
+                 smartSearchV5 for the requested service; do not arbitrarily omit additional valid vendors.
                - Only recommend businesses whose SPECIFIC stated service solves the request.
                - Exclude businesses that conflict with negation, location or mandatory constraints.
                - Mention ONLY selected business names and their evidence-backed service.
                - If context is empty or irrelevant, explain that there is no confirmed match; set 'should_show_results' to false.
                - Never claim to have recommended businesses without supplying their IDs.
+               - Do not invent any discount or offer details. Active promotion notices are added
+                 from verified backend data after your reply, not from your speculation.
 
             4. Rules:
               - Be friendly, professional, and concise.
@@ -255,9 +258,20 @@ Deno.serve(async (req) => {
             }
         }
 
-        return Response.json({ 
-            role: "assistant", 
-            content: llmRes.content,
+        // Deterministic notice: every promoted business is a VERIFIED search result
+        // with an unexpired, visible promotion attachment. This is not AI inference.
+        const promoted = relatedBusinesses.filter(b => b.active_promotion);
+        const promotionNotes = promoted.map(b =>
+            `🎁 ל\u200e${b.name} יש כעת מבצע או הודעה מיוחדת בתוקף. אפשר לצפות בפרטים בכרטיס העסק.`);
+        const answer = [
+            String(llmRes.content || ''),
+            ...(promotionNotes.length ? ['**מבצעים ועדכונים של העסקים שהומלצו:**',
+                ...promotionNotes] : [])
+        ].filter(Boolean).join('\n\n');
+
+        return Response.json({
+            role: "assistant",
+            content: answer,
             related_businesses: relatedBusinesses,
             resolved_query: rawQuery,
             follow_up_suggestions: llmRes.follow_up_suggestions || []

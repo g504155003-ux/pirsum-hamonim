@@ -19,19 +19,37 @@ const isBusinessActiveSubscription = (business) => {
     return !!end && !isNaN(end.getTime()) && differenceInDays(end, new Date()) > 0;
 };
 
+// An active "temporary image" is a promotion OR a special announcement.
+// Never invent specific prices or discounts; their details exist only in media.
+const activePromotion = business => {
+    const url = typeof business?.temporary_image_url === 'string'
+        ? business.temporary_image_url.trim() : '';
+    const expiry = business?.temporary_image_expiry_date;
+    const expiryMs = expiry ? new Date(expiry).getTime() : NaN;
+    if (!/^https:\/\//i.test(url) || !Number.isFinite(expiryMs) ||
+        expiryMs <= Date.now() || business?.temporary_image_hidden === true) {
+        return null;
+    }
+    return { url, expires_at: expiry };
+};
+
 // Explicit allowlist: never disclose administrative, owner, verification, payment or security fields.
-const toPublicBusiness = b => ({
-    id: b.id, name: b.name, description: b.description,
-    categories: b.categories || [], main_category: b.main_category,
-    sub_category: b.sub_category, locations: b.locations || [],
-    image_urls: b.image_urls || [], phone_numbers: b.phone_numbers || [],
-    website_url: b.website_url || '',
-    business_video_url: b.business_video_url || null,
-    addresses: (b.addresses || []).map(a => ({ city: a.city || '' })),
-    payment_plan: b.payment_plan === 'premium' ? 'premium' : null,
-    temporary_image_url: b.temporary_image_url || null,
-    temporary_image_expiry_date: b.temporary_image_expiry_date || null
-});
+const toPublicBusiness = b => {
+    const promo = activePromotion(b);
+    return {
+        id: b.id, name: b.name, description: b.description,
+        categories: b.categories || [], main_category: b.main_category,
+        sub_category: b.sub_category, locations: b.locations || [],
+        image_urls: b.image_urls || [], phone_numbers: b.phone_numbers || [],
+        website_url: b.website_url || '',
+        business_video_url: b.business_video_url || null,
+        addresses: (b.addresses || []).map(a => ({ city: a.city || '' })),
+        payment_plan: b.payment_plan === 'premium' ? 'premium' : null,
+        temporary_image_url: promo?.url || null,
+        temporary_image_expiry_date: promo?.expires_at || null,
+        active_promotion: promo
+    };
+};
 const escapeSearch = v => String(v || '').toLowerCase().replace(/<[^>]*>/g, ' ').trim();
 // Normalize common Hebrew service variations instead of relying on identical spelling.
 // פרות/פירות and עיצוב/עיצובי are frequent real business-category variations.

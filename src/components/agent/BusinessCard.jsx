@@ -1,11 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, ExternalLink } from 'lucide-react';
+import { MapPin, Phone, ExternalLink, Gift } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
 export default function BusinessCard({ biz }) {
     const phone = biz.phone_numbers?.[0];
     const hasWhatsapp = phone?.has_whatsapp;
+    const promo = biz.active_promotion;
+    const offerUrl = typeof promo?.url === 'string' && /^https:\/\//i.test(promo.url) &&
+        new Date(promo.expires_at).getTime() > Date.now() ? promo.url : null;
 
     return (
         <div className="w-64 bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all flex flex-col flex-shrink-0">
@@ -26,6 +29,18 @@ export default function BusinessCard({ biz }) {
                     </div>
                 )}
             </div>
+            {offerUrl && (
+                <div className="mx-3 mb-3 p-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs">
+                    <div className="flex items-center gap-1 font-bold">
+                        <Gift className="w-3.5 h-3.5" />
+                        מבצע או הודעה מיוחדת בתוקף
+                    </div>
+                    <a href={offerUrl} target="_blank" rel="noopener noreferrer"
+                        className="inline-block mt-1 underline font-medium">
+                        צפייה בפרטי המבצע או העדכון
+                    </a>
+                </div>
+            )}
             <div className="px-3 pb-3 flex gap-2">
                 <Link 
                     to={createBusinessUrl(biz.id, biz.name)}
