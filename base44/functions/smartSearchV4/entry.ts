@@ -222,12 +222,87 @@ export default async function(req) {
             return { business, score: disallowed ? 0 : strong + Math.min(weak, 12),
                 strong, directServices, describedServices };
         });
-        // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
+        // Stage 1: fast lexical retrieval over the entire eligible catalogue.
         const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-        const candidates = [...ordered.filter(x => x.strong >= 20).slice(0, 32)];
-        if (candidates.length < 30) {
+        const candidates = [...ordered.filter(x => x.strong >= 20).slice(0, 30)];
+        if (candidates.length < 20) {
+            const seen = new Set(candidates.map(x => x.business.id));
+            candidates.push(...ordered.filter(x => !seen.has(x.business.id)).slice(0, 20 - candidates.length));
+        }
+
+        // Stage 2: semantic CATALOG RECALL. The first stage cannot see a clinic or office
+        // when the user merely describes the *purpose* ("somewhere to meet for a fee").
+        // Ask the built-in model to inspect compact PUBLIC descriptions of all eligible
+        // businesses, WITHOUT requiring any matching query word or preselected profession.
+        // Use only when deterministic evidence is sparse to contain latency/credit cost.
+        const directEvidenceCount = scored.filter(x => x.directServices.length ||
+            x.describedServices.length).length;
+        const shouldDiscover = directEvidenceCount < 4;
+        if (shouldDiscover && activeBusinesses.length) {
+            const batchSize = 75;
+            const batches = [];
+            for (let offset = 0; offset < Math.min(activeBusinesses.length, 1000); offset += batchSize) {
+                batches.push(activeBusinesses.slice(offset, offset + batchSize));
+            }
+            const discoveries = await Promise.all(batches.map(async batch => {
+                try {
+                    const catalogue = batch.map(business => ({
+                        id: business.id,
+                        name: String(business.name || '').slice(0, 95),
+                        categories: (business.categories || []).slice(0, 10),
+                        description: escapeSearch(business.description).slice(0, 230),
+                        details: escapeSearch(business.detailed_description).slice(0, 160)
+                    }));
+                    const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
+                        prompt: `You are selecting business-directory results using SEMANTIC MEANING, not word overlap.
+User's ORIGINAL request: ${query}
+Candidate businesses (a catalogue batch, not ranked):
+${JSON.stringify(catalogue)}
+Think of the job the user needs done and the REAL-WORLD SOLUTIONS that satisfy it.
+A request describing an activity may imply a rental, physical facility, service or professional
+whose name has no words in common with the original request.
+Consider every business in this batch; do not restrict yourself to keyword matches.
+Only choose businesses whose actual description, name or categories PROVIDE a credible solution.
+Do NOT select loosely related businesses just because they mention the same general topic.
+Honor ALL hard exclusions, location requirements and service constraints.
+Required location: ${requiredLocation || 'not specified'}.
+Excluded services: ${JSON.stringify(excludedServices)}.
+Do not invent names or business IDs. Return 0-10 matches; empty if none.
+Return JSON: {"matches":[{"id":"catalog-id","confidence":0-100,"reason":"short factual service evidence"}]}.`,
+                        response_json_schema: {
+                            type: 'object',
+                            properties: { matches: { type: 'array', items: { type: 'object',
+                                properties: { id: {type:'string'}, confidence:{type:'number'},
+                                    reason:{type:'string'} },
+                                required:['id','confidence','reason'] } } },
+                            required:['matches']
+                        }
+                    });
+                    const allowed = new Set(batch.map(x => x.id));
+                    return (response?.matches || []).filter(x => allowed.has(x.id) &&
+                        Number.isFinite(x.confidence) && x.confidence >= 70);
+                } catch (error) {
+                    console.warn('Catalog semantic recall failed for batch', error);
+                    return [];
+                }
+            }));
             const selected = new Set(candidates.map(x => x.business.id));
-            candidates.push(...ordered.filter(x => !selected.has(x.business.id)).slice(0, 30 - candidates.length));
+            const byId = new Map(scored.map(x => [x.business.id, x]));
+            const discovered = discoveries.flat().sort((a,b) => b.confidence - a.confidence);
+            for (const item of discovered) {
+                if (selected.has(item.id)) {
+                    const candidate = candidates.find(x => x.business.id === item.id);
+                    if (candidate) candidate.semanticEvidence = true;
+                    continue;
+                }
+                const match = byId.get(item.id);
+                if (!match) continue;
+                // The catalogue LLM's independent match is *candidate discovery*, not
+                // permission to display a business: the final LLM still reranks/rejects.
+                candidates.push({...match, semanticEvidence: true, discoveryReason: item.reason});
+                selected.add(item.id);
+                if (candidates.length >= 45) break;
+            }
         }
         let rankedCandidates = candidates;
         if (candidates.length) {
@@ -239,12 +314,17 @@ export default async function(req) {
                     categories: (business.categories || []).slice(0, 24),
                     subcategory: business.sub_category || '',
                     index: escapeSearch(indexMap.get(business.id)?.content).slice(0, 250),
+                    semantic_discovery: !!candidates.find(x => x.business.id === business.id && x.semanticEvidence),
                 }));
                 const judgement = await base44.asServiceRole.integrations.Core.InvokeLLM({
                     prompt: `Evaluate REAL relevance of each business for the user's ORIGINAL request. Answer in JSON.
 User: ${query}
 Candidates: ${JSON.stringify(shortlist)}
-CRITICAL: Only choose businesses that demonstrably provide the requested service.
+CRITICAL: Only choose businesses that demonstrably solve the underlying need.
+The user's words may describe a goal rather than a named profession, facility or service.
+A venue or rentable room can meet a request for somewhere to conduct a meeting even if
+the listing never says "meeting"; judge the ACTUAL offer, not exact phrase overlap.
+Semantically discovered businesses must be independently verified with catalog evidence.
 A general word such as "ייעוץ", "משפחה", "שירות" or a loosely associated category NEVER proves relevance.
 Interpret Hebrew meaning, distinguish primary requested service from an ancillary service.
 Required location: ${requiredLocation || 'not specified'}.
@@ -270,6 +350,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 // Exact business/category/description matches are privileged over broad expanded-keyword matches.
                 const hasDirectEvidence = item =>
                     item.directServices.length > 0 || item.describedServices.length > 0 ||
+                    item.semanticEvidence === true ||
                     (primaryServices.length === 0 && item.strong >= 25);
                 const used = new Set();
                 rankedCandidates = (judgement?.matches || [])
@@ -279,7 +360,10 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
             } catch (e) {
                 console.warn('AI ranking failed, using lexical fallback', e);
                 // Fallback should favor direct domain signals; do not surface unrelated expanded-word matches.
-                rankedCandidates = candidates.filter(x => x.directServices.length > 0 || x.describedServices.length > 0).slice(0, 8);
+                // If the second verification model is unavailable, do not display
+                // independently recalled candidates without the final relevance gate.
+                rankedCandidates = candidates.filter(x => x.directServices.length > 0 ||
+                    x.describedServices.length > 0).slice(0, 8);
             }
         }
         const topResults = rankedCandidates.slice(0, 20).map(item => ({
