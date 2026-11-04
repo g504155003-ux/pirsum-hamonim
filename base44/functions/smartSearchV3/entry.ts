@@ -142,6 +142,12 @@ export default async function(req) {
                 if (!primaryServices.includes(synonym)) primaryServices.push(synonym);
             }
         }
+        if (/פירוד|גירושין|גירושין|להיפרד|מתגרש/.test(query)) {
+            for (const synonym of ['גישור בגירושין', 'מגשר גירושין', 'מגשר בגירושין',
+                                   'טוען רבני', 'תביעת גירושין']) {
+                if (!primaryServices.includes(synonym)) primaryServices.push(synonym);
+            }
+        }
         const excludedServices = cleanTerms(llmRes?.excluded_services, 10);
         const requiredLocation = typeof llmRes?.required_location === 'string'
             ? llmRes.required_location.trim().toLowerCase().slice(0, 70) : '';
