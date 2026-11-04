@@ -37,7 +37,7 @@ const CONFIG = {
 export default function BusinessRanking() {
     const { type } = useParams();
     const cfg = CONFIG[type] || CONFIG.viewed;
-    const { businesses, recommendationCounts, promos, recommended, viewed, promoting, favorites, isLoading, allCities, mainCategoryMap } = useHomeData();
+    const { businesses, recommendationCounts, promos, recommended, viewed, promoting, favorites, isLoading } = useHomeData();
     const [user, setUser] = useState(null);
     const [selectedCities, setSelectedCities] = useState([]);
     const [selectedSupers, setSelectedSupers] = useState([]);
@@ -98,8 +98,7 @@ export default function BusinessRanking() {
             <div className="container mx-auto px-4 py-8 md:py-12">
                 {type === 'promos' && !isLoading && (
                     <PromoFilters
-                        cities={allCities}
-                        categoryMap={mainCategoryMap}
+                        items={promos}
                         selectedCities={selectedCities}
                         setSelectedCities={setSelectedCities}
                         selectedSupers={selectedSupers}

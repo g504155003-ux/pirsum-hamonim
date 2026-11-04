@@ -5,10 +5,10 @@ import { SlidersHorizontal } from 'lucide-react';
 
 /**
  * שורת סינון למבצעים — עיר, קטגוריית-על ותת-קטגוריה.
+ * האפשרויות נגזרות אך ורק מהמבצעים שמוצגים בפועל, ומתעדכנות לפי הסינון הפעיל.
  */
 export default function PromoFilters({
-    cities = [],
-    categoryMap = {},
+    items = [],
     selectedCities,
     setSelectedCities,
     selectedSupers,
@@ -16,11 +16,51 @@ export default function PromoFilters({
     selectedSubs,
     setSelectedSubs,
 }) {
-    const allSupers = Object.keys(categoryMap).sort();
-    const subOptions = Array.from(new Set(
-        (selectedSupers.length ? selectedSupers : allSupers)
-            .flatMap((name) => categoryMap[name] || [])
-    )).sort();
+    const citiesOf = (b) => [
+        ...(b.locations || []),
+        ...(b.addresses || []).map((a) => a.city).filter(Boolean),
+    ];
+    const uniqSorted = (arr) => Array.from(new Set(arr.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'he'));
+
+    const matchCity = (b) =>
+        selectedCities.length === 0 ||
+        selectedCities.some((city) =>
+            (b.locations || []).includes(city) ||
+            (b.addresses || []).some((a) => a.city === city)
+        );
+    const matchSuper = (b) =>
+        selectedSupers.length === 0 || selectedSupers.includes(b.main_category?.trim());
+    const matchSub = (b) =>
+        selectedSubs.length === 0 || selectedSubs.includes(b.sub_category?.trim());
+
+    const cityOptions = uniqSorted(
+        items.filter((b) => matchSuper(b) && matchSub(b)).flatMap(citiesOf)
+    );
+    const superOptions = uniqSorted(
+        items.filter((b) => matchCity(b) && matchSub(b)).map((b) => b.main_category?.trim())
+    );
+    const subOptions = selectedSupers.length
+        ? uniqSorted(
+              items
+                  .filter((b) => matchCity(b) && matchSuper(b))
+                  .map((b) => b.sub_category?.trim())
+          )
+        : [];
+
+    const handleSupersChange = (values) => {
+        setSelectedSupers(values);
+        if (values.length === 0) {
+            setSelectedSubs([]);
+            return;
+        }
+        setSelectedSubs((prev) =>
+            prev.filter((sub) =>
+                items.some(
+                    (b) => values.includes(b.main_category?.trim()) && b.sub_category?.trim() === sub
+                )
+            )
+        );
+    };
 
     const hasFilters = selectedCities.length > 0 || selectedSupers.length > 0 || selectedSubs.length > 0;
 
@@ -45,23 +85,25 @@ export default function PromoFilters({
             </div>
             <div className="flex flex-wrap items-start gap-3">
                 <SimpleMultiSelectFilter
-                    options={cities}
+                    options={cityOptions}
                     selectedValues={selectedCities}
                     onSelectionChange={setSelectedCities}
                     title="עיר"
                 />
                 <SimpleMultiSelectFilter
-                    options={allSupers}
+                    options={superOptions}
                     selectedValues={selectedSupers}
-                    onSelectionChange={setSelectedSupers}
+                    onSelectionChange={handleSupersChange}
                     title="קטגוריה ראשית"
                 />
-                <SimpleMultiSelectFilter
-                    options={subOptions}
-                    selectedValues={selectedSubs}
-                    onSelectionChange={setSelectedSubs}
-                    title="תת קטגוריה"
-                />
+                {selectedSupers.length > 0 && subOptions.length > 0 && (
+                    <SimpleMultiSelectFilter
+                        options={subOptions}
+                        selectedValues={selectedSubs}
+                        onSelectionChange={setSelectedSubs}
+                        title="תת קטגוריה"
+                    />
+                )}
             </div>
         </div>
     );
