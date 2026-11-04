@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Send, Bot, User, Loader2, Trash2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,14 @@ export default function AgentSearchPage() {
     const [showHistory, setShowHistory] = useState(false);
     const [mode, setMode] = useState(null); // null = not chosen yet, 'search' or 'publish'
     const scrollRef = useRef(null);
+    const location = useLocation();
+    useEffect(() => {
+        const initial = new URLSearchParams(location.search).get('q');
+        if (initial?.trim()) {
+            setMode('search');
+            setInput(initial.trim().slice(0, 350));
+        }
+    }, [location.search]);
 
     useEffect(() => {
         scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -54,9 +63,9 @@ export default function AgentSearchPage() {
     const chooseMode = (selectedMode) => {
         setMode(selectedMode);
         const modeMsg = selectedMode === 'search'
-            ? 'אני רוצה לחפש עסק'
-            : 'אני רוצה לפרסם עסק באתר';
-        handleSend(modeMsg, selectedMode);
+            ? 'איזה שירות או בעל מקצוע אוכל לעזור לך למצוא?'
+            : 'אשמח לעזור לך לפרסם עסק. מה תרצה לדעת?';
+        setMessages(prev => [...prev, { role: 'assistant', content: modeMsg }]);
     };
 
     const handleSend = async (text, selectedMode) => {
@@ -73,7 +82,7 @@ export default function AgentSearchPage() {
 
         try {
             const history = updatedMessages.map(m => ({ role: m.role, content: m.content }));
-            const res = await base44.functions.invoke('agentSearch', { messages: history, mode: activeMode });
+            const res = await base44.functions.invoke('agentSearchV3', { messages: history, mode: activeMode });
             
             if (res.data) {
                 const assistantMsg = { 

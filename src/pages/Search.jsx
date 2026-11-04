@@ -88,6 +88,11 @@ const BusinessListItem = ({ business, recommendationCount }) => {
 export default function SearchPage() {
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+    useEffect(() => {
+        const timeout = setTimeout(() => setDebouncedSearchTerm(searchTerm.trim()), 400);
+        return () => clearTimeout(timeout);
+    }, [searchTerm]);
     const [filteredBusinesses, setFilteredBusinesses] = useState([]);
     const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
     
@@ -170,30 +175,31 @@ export default function SearchPage() {
         if (city) setSelectedCity(city);
     }, [location.search]);
 
-    // Smart Search Query (חיפוש עומק — עסקים + דפי תוכן)
+    // All three search fields use the same validated V3 search API.
     const { data: smartSearchData, isFetching: isSmartSearching } = useQuery({
-        queryKey: ['smartSearch', searchTerm],
+        queryKey: ['smartSearchV3', debouncedSearchTerm],
         queryFn: async () => {
-            if (!searchTerm || searchTerm.length < 2) return null;
+            if (debouncedSearchTerm.length < 2) return null;
             try {
-                const res = await base44.functions.invoke('smartSearch', { query: searchTerm });
-                return {
-                    results: res.data?.results || [],
-                    contentResults: res.data?.contentResults || []
-                };
+                const res = await base44.functions.invoke('smartSearchV3', { query: debouncedSearchTerm });
+                if (res?.data?.search_version !== 2 || !Array.isArray(res?.data?.results)) {
+                    return { failed: true, results: [], contentResults: [] };
+                }
+                return { results: res.data.results, contentResults: res.data.contentResults || [] };
             } catch (err) {
-                console.error("Smart search failed", err);
-                return { results: [], contentResults: [] };
+                console.error('Smart search V3 failed', err);
+                return { failed: true, results: [], contentResults: [] };
             }
         },
-        enabled: !!searchTerm && searchTerm.length >= 2,
-        staleTime: 1000 * 60 * 5,
-        keepPreviousData: true
+        enabled: debouncedSearchTerm.length >= 2,
+        staleTime: 1000 * 60 * 3,
     });
-    const smartSearchResults = useMemo(() => smartSearchData?.results || [], [smartSearchData]);
-    const contentResults = useMemo(() => smartSearchData?.contentResults || [], [smartSearchData]);
-
-    const isLoading = isBusinessesLoading || isRecsLoading || (searchTerm && isSmartSearching);
+    const isPendingQuery = searchTerm.trim().length >= 2 && searchTerm.trim() !== debouncedSearchTerm;
+    const activeSmartData = isPendingQuery ? null : smartSearchData;
+    const smartSearchResults = useMemo(() => activeSmartData?.results || [], [activeSmartData]);
+    const contentResults = useMemo(() => activeSmartData?.contentResults || [], [activeSmartData]);
+    const isLoading = isBusinessesLoading || isRecsLoading || Boolean(isPendingQuery || isSmartSearching);
+    const searchFailed = searchTerm.trim().length >= 2 && activeSmartData?.failed === true;
 
     // Filter Logic
     useEffect(() => {
@@ -204,37 +210,11 @@ export default function SearchPage() {
         // זיהוי אזור בשאילתה (למשל "עיצוב פירות בירושלים") — מהות החיפוש בלי האזור
         const areaInfo = detectSearchArea(searchTerm, [...availableCities, ...allCities.map(c => c.name)]);
 
-        // Search Term
-        if (searchTerm && searchTerm.length >= 2) {
-            // תמיד מריץ client-side search מלא — על כל שדות העסק + המלצות
-            const clientResults = searchBusinesses(activeBusinesses, areaInfo ? areaInfo.essence : searchTerm, recsByBusinessId);
-
-            if (smartSearchResults && smartSearchResults.length > 0) {
-                // מזג: Smart Search בראש, ואחריו תוצאות client-side שה-Smart לא מצא
-                const smartIds = new Set(smartSearchResults.map(b => b.id));
-                const smartFiltered = smartSearchResults.filter(isBusinessSubscriptionActive);
-                const clientOnly = clientResults
-                    .map(r => r.business)
-                    .filter(b => !smartIds.has(b.id));
-                result = [...smartFiltered, ...clientOnly];
-            } else {
-                // Fallback: client-side בלבד
-                result = clientResults.map(r => r.business);
-            }
-
-            // סינון לפי האזור המבוקש — רק עסקים שמשרתים את האזור (העיר, ארצי, או אזור רחב שמכסה אותה)
-            if (areaInfo) {
-                result = result.filter(b => businessServesArea(b, areaInfo.location));
-            }
-
-            // עסקים שעונים למילת החיפוש עצמה (בשם או במילות מפתח) מוצגים ראשונים בתוצאות
-            const essenceTerm = (areaInfo ? areaInfo.essence : searchTerm).trim().toLowerCase();
-            if (essenceTerm) {
-                const answersTerm = (b) =>
-                    (b.name || '').toLowerCase().includes(essenceTerm) ||
-                    (b.keywords || []).some(k => (k || '').toLowerCase().includes(essenceTerm));
-                result = [...result.filter(answersTerm), ...result.filter(b => !answersTerm(b))];
-            }
+        // Server V3 performs publication eligibility, semantic matching and ranking.
+        // Never add unrelated lexical fallback hits or recheck missing internal subscription fields.
+        if (searchTerm.trim().length >= 2) {
+            result = smartSearchResults;
+            if (areaInfo) result = result.filter(b => businessServesArea(b, areaInfo.location));
         }
 
         // Category
@@ -261,7 +241,7 @@ export default function SearchPage() {
             result = result.filter(b => (recommendationCounts[b.id] || 0) > 0);
         }
 
-        setFilteredBusinesses(sortBusinessesImagesFirst(result));
+        setFilteredBusinesses(searchTerm.trim().length >= 2 ? result : sortBusinessesImagesFirst(result));
         }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
 
         const activeFiltersCount = [
@@ -487,9 +467,9 @@ export default function SearchPage() {
                                 <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
                                     <Search className="w-10 h-10 text-slate-300" />
                                 </div>
-                                <h3 className="text-xl font-bold text-slate-900 mb-2">לא נמצאו תוצאות</h3>
+                                <h3 className="text-xl font-bold text-slate-900 mb-2">{searchFailed ? 'החיפוש אינו זמין כרגע' : 'לא נמצאו תוצאות מתאימות'}</h3>
                                 <p className="text-slate-500">
-                                    נסה לשנות את מילות החיפוש או להסיר חלק מהמסננים
+                                    {searchFailed ? 'אירעה תקלה זמנית, נסה שוב. לא נציג תוצאות שלא עברו בדיקת התאמה.' : 'נסה לנסח מחדש את הבקשה או להסיר חלק מהמסננים.'}
                                 </p>
                                 <Button onClick={clearFilters} variant="link" className="mt-4 text-teal-600">
                                     נקה את כל המסננים
