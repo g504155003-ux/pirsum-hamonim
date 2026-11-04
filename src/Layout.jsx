@@ -258,7 +258,7 @@ export default function Layout({ children }) {
 
   const navItems = [
   { name: "עמוד הבית", path: createPageUrl("Home") },
-  { name: "מוצא השירותים", path: "/ServiceFinder" },
+  // { name: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
   { name: "אודות", path: createPageUrl("About") },
   { name: "שאלות ותשובות", path: createPageUrl("FAQ") },
   { name: "צור קשר", path: createPageUrl("Contact") }];

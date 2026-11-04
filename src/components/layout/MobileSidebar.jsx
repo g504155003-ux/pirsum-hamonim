@@ -46,7 +46,7 @@ export default function MobileSidebar({ isOpen, onOpenChange, user }) {
 
     const menuItems = [
         { icon: Home, label: "עמוד הבית", path: createPageUrl("Home") },
-        { icon: Sparkles, label: "מוצא השירותים", path: "/ServiceFinder" },
+        // { icon: Sparkles, label: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
         { icon: LayoutGrid, label: "אינדקס עסקים", path: createPageUrl("Directory") },
         { icon: Search, label: "חיפוש מתקדם", path: createPageUrl("Search") },
         { icon: Map, label: "עסקים במפה", path: createPageUrl("BusinessMap") },
