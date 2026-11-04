@@ -82,7 +82,7 @@ export default function AgentSearchPage() {
 
         try {
             const history = updatedMessages.map(m => ({ role: m.role, content: m.content }));
-            const res = await base44.functions.invoke('agentSearchV3', { messages: history, mode: activeMode });
+            const res = await base44.functions.invoke('agentSearchV4', { messages: history, mode: activeMode });
             
             if (res.data) {
                 const assistantMsg = { 
