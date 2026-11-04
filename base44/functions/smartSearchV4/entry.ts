@@ -392,17 +392,58 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 rankedIdsBeforeRecall.add(item.business.id);
             }
         }
-        // Recovery for synonym mismatches: an early lexical shortlist can contain many
-        // superficial matches but zero genuinely supported service matches.
-        // Rely on explicit catalog evidence instead of returning an incorrect empty result.
-        if (rankedCandidates.length === 0) {
+        // Independent precision gate for semantic-only discoveries.
+        // Broad topical relations (e.g. event sound rental vs event photography)
+        // are not sufficient to offer the requested service.
+        if (rankedCandidates.length < 5) {
             if (semanticRecalled.size === 0) await discoverSemantic();
             const rankedIds = new Set(rankedCandidates.map(x => x.business.id));
-            const recovered = [...semanticRecalled.values()]
-                .filter(x => x.semanticRelevance >= 88 && !rankedIds.has(x.business.id))
+            const proposals = [...semanticRecalled.values()]
+                .filter(x => x.semanticRelevance >= 82 && !rankedIds.has(x.business.id))
                 .sort((a,b) => b.semanticRelevance - a.semanticRelevance)
-                .slice(0, 12 - rankedCandidates.length);
-            rankedCandidates.push(...recovered);
+                .slice(0, 18);
+            if (proposals.length) {
+                try {
+                    const verified = await base44.asServiceRole.integrations.Core.InvokeLLM({
+                        prompt: `Act as an independent, STRICT quality auditor of business search results.
+ORIGINAL REQUEST: ${query}
+RECALLED CANDIDATES: ${JSON.stringify(proposals.map(x => ({
+    id:x.business.id, name:x.business.name,
+    categories:(x.business.categories||[]).slice(0,15),
+    description:escapeSearch(x.business.description).slice(0,380),
+    detail:escapeSearch(x.business.detailed_description).slice(0,560),
+    evidence:x.semanticProof
+})))}
+For EVERY candidate, decide whether its actual advertised offering fulfills the core job.
+Distinguish the primary thing sought from other services commonly found at the same event.
+Examples of exclusions:
+- User needs a photographer: a sound-system rental, designer, event producer, photo-backdrop
+  provider or video editor is NOT a photographer unless they explicitly offer photography.
+- User needs space for a private meeting: a photo studio with photography-only rental is
+  NOT proven to offer a general meeting room; an office, meeting room or clinic rented
+  by the hour for consultations can be suitable.
+- User needs advice: renting a room is not the requested advice.
+Service should be practically usable for the request, including constraints. Never pad.
+Return only accepted candidate IDs, with an evidence-grounded short justification.
+Output JSON {"approved":[{"id":"...","reason":"..."}]}.`,
+                        response_json_schema:{
+                            type:'object',
+                            properties:{approved:{type:'array',items:{type:'object',
+                                properties:{id:{type:'string'},reason:{type:'string'}},
+                                required:['id','reason']}}},
+                            required:['approved']
+                        }
+                    });
+                    const byId = new Map(proposals.map(x=>[x.business.id,x]));
+                    for (const chosen of (verified?.approved || [])) {
+                        const x = byId.get(chosen.id);
+                        if (x && !rankedIds.has(x.business.id) && rankedCandidates.length < 16) {
+                            rankedCandidates.push({...x,reason:chosen.reason});
+                            rankedIds.add(x.business.id);
+                        }
+                    }
+                } catch(e) { console.warn('Recall verification unavailable',String(e)); }
+            }
         }
         const topResults = rankedCandidates.slice(0, 20).map(item => ({
             ...toPublicBusiness(item.business),
