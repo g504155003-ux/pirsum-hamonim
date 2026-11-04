@@ -51,6 +51,7 @@ import GoogleCalendarMonthly from './pages/GoogleCalendarMonthly';
 import TzintukSettings from './pages/TzintukSettings';
 import TzintukAdmin from './pages/TzintukAdmin';
 import TzintukCalendarInfo from './pages/TzintukCalendarInfo';
+import ServiceFinder from './pages/ServiceFinder';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -133,6 +134,7 @@ const AuthenticatedApp = () => {
       <Route path="/TzintukSettings" element={<LayoutWrapper currentPageName="TzintukSettings"><TzintukSettings /></LayoutWrapper>} />
       <Route path="/TzintukAdmin" element={<LayoutWrapper currentPageName="TzintukAdmin"><TzintukAdmin /></LayoutWrapper>} />
       <Route path="/TzintukCalendar" element={<LayoutWrapper currentPageName="TzintukCalendar"><TzintukCalendarInfo /></LayoutWrapper>} />
+      <Route path="/ServiceFinder" element={<LayoutWrapper currentPageName="ServiceFinder"><ServiceFinder /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><DesignerAuthGate><EmailTemplates /></DesignerAuthGate></LayoutWrapper>} />
