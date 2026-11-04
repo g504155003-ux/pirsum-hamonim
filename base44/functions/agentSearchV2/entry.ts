@@ -211,7 +211,9 @@ Deno.serve(async (req) => {
 
             3. Show Results:
                - Use the "CONTEXT FROM DATABASE" to recommend specific businesses. Do not imply that a business provides a service unless its stated description or categories support the claim.
-               - Choose at most five IDs. Only recommend a business if its SPECIFIC stated service solves the request.
+               - Explain the strongest choices first, but show ALL businesses independently verified by
+                 smartSearchV2 for the requested service; do not arbitrarily omit additional valid vendors.
+               - Only recommend businesses whose SPECIFIC stated service solves the request.
                - Exclude businesses that conflict with negation, location or mandatory constraints.
                - Mention ONLY selected business names and their evidence-backed service.
                - If context is empty or irrelevant, explain that there is no confirmed match; set 'should_show_results' to false.
@@ -239,17 +241,21 @@ Deno.serve(async (req) => {
         });
 
         let relatedBusinesses = [];
-        if (llmRes.should_show_results) {
+        if (llmRes.should_show_results || searchResults.length > 0) {
             if (llmRes.recommended_business_ids && llmRes.recommended_business_ids.length > 0) {
                 const businessMap = new Map(searchResults.map(b => [b.id, b]));
                 const selected = new Set();
                 relatedBusinesses = llmRes.recommended_business_ids
                     .filter(id => businessMap.has(id) && !selected.has(id) && selected.add(id))
-                    .slice(0, 5).map(id => businessMap.get(id));
+                    .slice(0, 12).map(id => businessMap.get(id));
+                // The engine has already verified relevance; do not hide valid additional providers
+                // merely because the language model highlighted only three in its explanation.
+                relatedBusinesses.push(...searchResults.filter(b => !selected.has(b.id))
+                    .slice(0, Math.max(0, 12 - relatedBusinesses.length)));
 
             } else {
-                // The AI did not explicitly approve any candidates: no unverified cards.
-                relatedBusinesses = [];
+                // SmartSearchV2 already checked the relevance of each returned business.
+                relatedBusinesses = searchResults.slice(0, 12);
             }
         }
 

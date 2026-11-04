@@ -33,6 +33,18 @@ const toPublicBusiness = b => ({
     temporary_image_expiry_date: b.temporary_image_expiry_date || null
 });
 const escapeSearch = v => String(v || '').toLowerCase().replace(/<[^>]*>/g, ' ').trim();
+// Normalize common Hebrew service variations instead of relying on identical spelling.
+// פרות/פירות and עיצוב/עיצובי are frequent real business-category variations.
+const normalizeServiceText = text => String(text || '').toLowerCase()
+    .replace(/פֵּ?/g, 'פ').replace(/פרות/g, 'פירות')
+    .replace(/עיצובי(?=\s)/g, 'עיצוב')
+    .replace(/\s+/g, ' ').trim();
+const containsService = (haystack, term) => {
+    const h = normalizeServiceText(haystack);
+    const n = normalizeServiceText(term);
+    return n.length > 2 && h.includes(n);
+};
+
 
 // חילוץ טקסט מתוך קונפיגורציית דף הנחיתה האישי (JSON blocks) לצורך חיפוש
 const extractLandingText = (configStr) => {
@@ -95,6 +107,8 @@ export default async function(req) {
                     Don't expand geographic names to nearby cities; location restrictions are evaluated separately.
                     Example "אני צריך עזרה בתהליך פירוד" => primary_services:
                     ["גישור בגירושין","מגשר גירושין","דיני משפחה","טוען רבני","ייעוץ גירושין"].
+                    For "עיצוב פירות לאירוע" include "עיצובי פירות", "מגשי פירות",
+                    "מגשי פרות" and fruit carving. Avoid generic event planners without fruit service.
                     Example "אני רוצה להוציא ספר קודש" => primary_services:
                     ["הוצאה לאור","עריכת ספרים","עימוד ספרים","עיצוב ספרים","דפוס ספרים"].
                     Extract required_location: an exact city or region only when user specified it (e.g. "רק בירושלים" -> "ירושלים"). Do not invent.
@@ -126,6 +140,12 @@ export default async function(req) {
             .map(v => v.trim().toLowerCase())
             .filter(v => v.length >= 3 && v.length <= 45 && !broadStopwords.has(v)))].slice(0, cap);
         const primaryServices = cleanTerms(llmRes?.primary_services, 8);
+        // Domain synonym expansion: do not lose businesses with plural/spelling variations.
+        if (/פירות|פרות/.test(query) && /עיצוב|מגש|אירוע|סידור/.test(query)) {
+            for (const synonym of ['עיצוב פירות', 'עיצובי פירות', 'מגשי פירות', 'מגשי פרות']) {
+                if (!primaryServices.includes(synonym)) primaryServices.push(synonym);
+            }
+        }
         const excludedServices = cleanTerms(llmRes?.excluded_services, 10);
         const requiredLocation = typeof llmRes?.required_location === 'string'
             ? llmRes.required_location.trim().toLowerCase().slice(0, 70) : '';
@@ -179,20 +199,20 @@ export default async function(req) {
             const weakText = [idx?.content, ...(idx?.keywords || []), ...(business.keywords || []),
                 business.seo_title, business.seo_description,
                 ...(recsByBusiness.get(business.id) || [])].join(' ').toLowerCase();
-            const directServices = primaryServices.filter(term => core.includes(term));
-            const describedServices = primaryServices.filter(term => descriptive.includes(term));
+            const directServices = primaryServices.filter(term => containsService(core, term));
+            const describedServices = primaryServices.filter(term => containsService(descriptive, term));
             let strong = 0;
             for (const term of primaryServices) {
-                if (core.includes(term)) strong += 85;
-                else if (descriptive.includes(term)) strong += 38;
+                if (containsService(core, term)) strong += 85;
+                else if (containsService(descriptive, term)) strong += 38;
             }
             for (const term of allRetrievalTerms) {
-                if (core.includes(term)) strong += 13;
-                else if (descriptive.includes(term)) strong += 5;
+                if (containsService(core, term)) strong += 13;
+                else if (containsService(descriptive, term)) strong += 5;
             }
             let weak = 0;
             for (const term of allRetrievalTerms) {
-                if (weakText.includes(term)) weak += 1;
+                if (containsService(weakText, term)) weak += 1;
             }
             const negativeCore = excludedServices.some(term => core.includes(term));
             const positiveCore = directServices.length > 0 || describedServices.length > 0;
@@ -228,7 +248,7 @@ Interpret Hebrew meaning, distinguish primary requested service from an ancillar
 Required location: ${requiredLocation || 'not specified'}.
 Excluded service types: ${JSON.stringify(excludedServices)}.
 Never recommend an excluded service. Honor explicit negatives and mandatory constraints. For vague requests select the most directly applicable professions.
-Use ONLY candidate IDs. If none is a credible match, return an empty array. Do NOT pad results.
+Use ONLY candidate IDs. If none is a credible match, return an empty array. Do NOT pad results. But INCLUDE ALL explicitly relevant vendors, not merely the top three.
 Reject businesses whose apparent match is only a broad ancillary topic (e.g. generic זוגי,
 טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
 Do not select candidates because their descriptions repeat words. Rank high-confidence matches first.
