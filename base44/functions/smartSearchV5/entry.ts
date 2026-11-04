@@ -402,7 +402,31 @@ providers solely to fill the list.`,
                     x.describedServices.length > 0).slice(0, 8);
             }
         }
-        const topResults = rankedCandidates.slice(0, 20).map(item => ({
+        // An exact published business-name request is a direct navigation intent.
+        // Do not let LLM profession inference accidentally suppress a named business.
+        // This rule is generic for ALL business names, not a domain-specific synonym.
+        const normalizedQuery = normalizeServiceText(query)
+            .replace(/[\u0591-\u05c7]/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ')
+            .replace(/\s+/g, ' ').trim();
+        const namedBusinesses = activeBusinesses.filter(b => {
+            const name = normalizeServiceText(b.name)
+                .replace(/[\u0591-\u05c7]/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                .replace(/\s+/g, ' ').trim();
+            if (name.length < 8 || name.split(' ').length < 2) return false;
+            const position = normalizedQuery.indexOf(name);
+            if (position < 0) return false;
+            const prefix = normalizedQuery.slice(Math.max(0,position - 14),position).trim();
+            return !/(?:^|\s)(?:לא|בלי|למעט)$/.test(prefix);
+        }).map(b => ({
+            business: b,
+            relevance: 100,
+            reason: 'התאמה מדויקת לשם העסק שביקשת'
+        }));
+        const namedIds = new Set(namedBusinesses.map(x => x.business.id));
+        const prioritized = [...namedBusinesses,
+            ...rankedCandidates.filter(x => !namedIds.has(x.business.id))];
+
+        const topResults = prioritized.slice(0, 20).map(item => ({
             ...toPublicBusiness(item.business),
             match_reason: item.reason || '',
             relevance: item.relevance || null
