@@ -3,7 +3,7 @@ const source=fs.readFileSync('base44/functions/agentSearch/entry.ts','utf8').rep
 let handler;let calls=[];
 const business={id:'active1',name:'בית העסק לשירות המבוקש',description:'עימוד ספרים',categories:['עימוד ספרים'],locations:['ירושלים'],phone_numbers:[]};
 const mock={functions:{invoke:async(name,data)=>{
- assert.equal(name,'smartSearch');calls.push({kind:'search',query:data.query});return {data:{results:[business]}};
+ assert.equal(name,'smartSearch');calls.push({kind:'search',query:data.query});return {data:{results:[business],search_version:2}};
 }},asServiceRole:{integrations:{Core:{InvokeLLM:async({prompt})=>{
  if(prompt.includes('normalize a Hebrew business-directory')) {
   calls.push({kind:'resolve',prompt});

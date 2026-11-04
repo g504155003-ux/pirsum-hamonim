@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
 
         const searchResponse = await base44.functions.invoke('smartSearch', { query: rawQuery });
         const searchResults = searchResponse.data?.results || [];
-        const searchFailed = searchResponse.status >= 400 || !!searchResponse.data?.error;
+        const searchFailed = searchResponse.status >= 400 || !!searchResponse.data?.error || searchResponse.data?.search_version !== 2;
         if (searchFailed) {
             return Response.json({
                 role: 'assistant', content: 'החיפוש לא זמין כרגע. אנא נסה שוב.',

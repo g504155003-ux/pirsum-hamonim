@@ -69,7 +69,7 @@ export default async function(req) {
         const query = typeof payload?.query === 'string' ? payload.query.trim().slice(0, 350) : '';
 
         if (!query) {
-            return Response.json({ results: [], contentResults: [], keywords: [] });
+            return Response.json({ search_version: 2, results: [], contentResults: [], keywords: [] });
         }
 
         const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
@@ -306,7 +306,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
             return true;
         }).slice(0, 12);
 
-        return Response.json({ results: topResults, contentResults: dedupedContent, keywords });
+        return Response.json({ search_version: 2, results: topResults, contentResults: dedupedContent, keywords });
     } catch (error) {
         console.error('Smart search error:', error);
         return Response.json({ error: error.message }, { status: 500 });

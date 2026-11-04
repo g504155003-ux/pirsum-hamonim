@@ -182,9 +182,14 @@ export default function SearchPage() {
             if (!debouncedSearchTerm || debouncedSearchTerm.length < 2) return null;
             try {
                 const res = await base44.functions.invoke('smartSearch', { query: debouncedSearchTerm });
+                // An older backend must not masquerade as the semantic recommender.
+                if (res.data?.search_version !== 2 || !Array.isArray(res.data?.results)) {
+                    console.warn('Search backend version mismatch');
+                    return { results: [], contentResults: [], failed: true, outdatedBackend: true };
+                }
                 return {
-                    results: res.data?.results || [],
-                    contentResults: res.data?.contentResults || []
+                    results: res.data.results,
+                    contentResults: res.data.contentResults || []
                 };
             } catch (err) {
                 console.error("Smart search failed", err);

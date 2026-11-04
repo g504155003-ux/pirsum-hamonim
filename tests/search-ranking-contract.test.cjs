@@ -18,5 +18,7 @@ const checks = {
   "old search results suppressed":page.includes("isWaitingForNewQuery ? null : smartSearchData"),
   "server failure displays clear message":page.includes("החיפוש החכם אינו זמין כרגע"),
   "no unverified local fallback":!page.includes("clientResults.map(r => r.business)"),
+  "backend version handshake": src.includes("search_version: 2") && page.includes("res.data?.search_version !== 2"),
+  "agent version handshake": agent.includes("searchResponse.data?.search_version !== 2"),
 };
 for (const [name,ok] of Object.entries(checks)) {assert.ok(ok,name);console.log("PASS",name);}
