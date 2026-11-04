@@ -100,6 +100,11 @@ export default async function(req) {
                     keywords: up to 12 specific synonyms for retrieving POSSIBLE candidates, never generic terms
                       such as ייעוץ, שירות, משפחה, מקצועי, ליווי, פתרון, מחיר, בית, עסק.
                     Important: A generic context word does NOT prove a service match. Avoid unrelated professions.
+TRANSFERABLE SERVICE principle: when a service is professionally transferable across
+contexts (e.g. photography at one type of family celebration versus another), include
+the general service and relevant adjacent EVENT TYPE expertise; do not require the
+exact kind of celebration in the listing. Do not confuse related services with the
+requested core service (audio production is not photography).
                     Don't expand geographic names to nearby cities; location restrictions are evaluated separately.
                     Example "אני צריך עזרה בתהליך פירוד" => primary_services:
                     ["גישור בגירושין","מגשר גירושין","דיני משפחה","טוען רבני","ייעוץ גירושין"].
@@ -272,6 +277,10 @@ does NOT mean buying real estate; it means the user accepts a paid service.
 Similarly infer professions, facilities, goods and services from the need for ANY domain,
 but do NOT assume a business offers something unsupported by its listing.
 Do not select a provider who merely works with a concept when the user seeks a facility or product.
+A provider who explicitly does the SAME SERVICE for a related use-case can be relevant.
+For instance, a general event photographer or a wedding photographer may be a candidate
+for another family event's photography; an event DJ or video-only editor is not.
+Distinguish the function/service from context/occasion, for any domain.
 CRITICAL general facility-purpose rule: a space advertised ONLY for a specialized activity
 (e.g. photography studio for shoots, storage room for storage, a therapy office used by its owner)
 does NOT prove suitability for an unrelated activity (e.g. a private business meeting).
@@ -351,6 +360,9 @@ any exact keyword overlap. Evaluate semantic_evidence and descriptions carefully
 Reject businesses whose apparent match is only a broad ancillary topic (e.g. generic זוגי,
 טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
 Do not select candidates because their descriptions repeat words. Rank high-confidence matches first.
+TRANSFERABLE CAPABILITY RULE: if business provides exactly the requested type of service,
+another context or target audience is not automatically disqualifying. A wedding/event photographer
+could photograph another family occasion; never replace photography with event audio or decoration.
 TASK VERB vs TOPIC: publishing a book requires book production, editing, typesetting or print services,
 NOT mere sale of books. Booking a meeting space requires renting a suitable room,
 NOT somebody who conducts meetings. Photographing an event needs photography,
@@ -453,7 +465,12 @@ Examples of exclusions:
   NOT proven to offer a general meeting room; an office, meeting room or clinic rented
   by the hour for consultations can be suitable.
 - User needs advice: renting a room is not the requested advice.
-Service should be practically usable for the request, including constraints. Never pad.
+Service should be practically usable for the request, including constraints.
+Don't over-restrict service context: a general event photographer can shoot a bar mitzvah
+even if the listing only describes wedding photos or family events. A sound engineer, photo
+studio rented to photographers, or event decorator is not a photographer. Apply the same
+transferability-versus-adjacency distinction to all categories.
+Never pad.
 Return only accepted candidate IDs, with an evidence-grounded short justification.
 Output JSON {"approved":[{"id":"...","reason":"..."}]}.`,
                         response_json_schema:{
