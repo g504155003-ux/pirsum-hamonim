@@ -235,7 +235,7 @@ export default async function(req) {
         // This is a discovery stage, NOT a final recommendation: final reranking
         // still checks evidence and the original question.
         const semanticRecalled = new Map();
-        if (candidates.filter(x => x.strong >= 20).length < 7) {
+        const discoverSemantic = async () => {
             const distinct = activeBusinesses.filter(b => !candidates.some(x => x.business.id === b.id));
             const compact = distinct.map(b => ({
                 id: b.id,
@@ -297,7 +297,10 @@ Output JSON: {"matches":[{"id":"...","relevance":85,"evidence":"..."}]}.`,
                         semanticProof: proof, semanticRelevance: Number(match.relevance) });
                 }
             }
-        }
+        };
+        const hasDirectCoverage = candidates.filter(x =>
+            x.directServices.length > 0 || x.describedServices.length > 0).length;
+        if (hasDirectCoverage < 6) await discoverSemantic();
         const mergedCandidates = [...candidates];
         const existingIds = new Set(candidates.map(x => x.business.id));
         for (const item of [...semanticRecalled.values()].sort((a,b) => b.semanticRelevance - a.semanticRelevance)) {
@@ -364,6 +367,18 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                     x.directServices.length > 0 || x.describedServices.length > 0 ||
                     (x.semanticProof && x.semanticRelevance >= 80)).slice(0, 12);
             }
+        }
+        // Recovery for synonym mismatches: an early lexical shortlist can contain many
+        // superficial matches but zero genuinely supported service matches.
+        // Rely on explicit catalog evidence instead of returning an incorrect empty result.
+        if (rankedCandidates.length < 4) {
+            if (semanticRecalled.size === 0) await discoverSemantic();
+            const rankedIds = new Set(rankedCandidates.map(x => x.business.id));
+            const recovered = [...semanticRecalled.values()]
+                .filter(x => x.semanticRelevance >= 83 && !rankedIds.has(x.business.id))
+                .sort((a,b) => b.semanticRelevance - a.semanticRelevance)
+                .slice(0, 12 - rankedCandidates.length);
+            rankedCandidates.push(...recovered);
         }
         const topResults = rankedCandidates.slice(0, 20).map(item => ({
             ...toPublicBusiness(item.business),
