@@ -24,7 +24,7 @@ const sdk={asServiceRole:{entities:{
  ]};}
  if(prompt.includes('Evaluate REAL relevance')) {
   calls.final++;
-  const t=prompt.match(/Candidates: (\[.*?\])\\nCRITICAL:/s);
+  const t=prompt.match(/Candidates: (\[.*?\])\nCRITICAL:/s);
   const arr=JSON.parse(t[1]);
   return {matches:arr.map(b=>({id:b.id,relevance:95,
     direct_fit:b.id!=='photo',reason:b.name}))};
