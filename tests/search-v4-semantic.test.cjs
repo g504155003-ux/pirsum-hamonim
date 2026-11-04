@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const src = fs.readFileSync('base44/functions/smartSearchV4/entry.ts','utf8')
-  .replace(/^import .*;\\s*$/gm,'').replace('export default async function(req)', 'async function search(req)');
+  .replace(/^import .*;\s*$/gm,'').replace('export default async function(req)', 'async function search(req)');
 const future = new Date(Date.now() + 86400000 * 45).toISOString();
 const businesses = [
  {id:'office',name:'חלל עבודה להשכרה',description:'משרד שקט להשכרה לפי שעות',categories:['משרדים להשכרה'],is_active:true,publishing_end_date:future},
@@ -24,7 +24,7 @@ const sdk={asServiceRole:{entities:{
  ]};}
  if(prompt.includes('Evaluate REAL relevance')) {
   calls.final++;
-  const t=prompt.match(/Candidates: (\\[.*?\\])\\nCRITICAL:/s);
+  const t=prompt.match(/Candidates: (\[.*?\])\\nCRITICAL:/s);
   const arr=JSON.parse(t[1]);
   return {matches:arr.map(b=>({id:b.id,relevance:95,
     direct_fit:b.id!=='photo',reason:b.name}))};
