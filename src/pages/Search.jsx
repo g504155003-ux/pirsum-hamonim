@@ -177,11 +177,11 @@ export default function SearchPage() {
 
     // All three search fields use the same validated V3 search API.
     const { data: smartSearchData, isFetching: isSmartSearching } = useQuery({
-        queryKey: ['smartSearchV4', debouncedSearchTerm],
+        queryKey: ['smartSearchV5', debouncedSearchTerm],
         queryFn: async () => {
             if (debouncedSearchTerm.length < 2) return null;
             try {
-                const res = await base44.functions.invoke('smartSearchV4', { query: debouncedSearchTerm });
+                const res = await base44.functions.invoke('smartSearchV5', { query: debouncedSearchTerm });
                 if (res?.data?.search_version !== 2 || !Array.isArray(res?.data?.results)) {
                     return { failed: true, results: [], contentResults: [] };
                 }
