@@ -400,9 +400,16 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
         // is high-confidence evidence even if the LLM omitted it in its selected IDs.
         // This does not apply to single generic terms such as "עיצוב" or "ייעוץ".
         const rankedIdsBeforeRecall = new Set(rankedCandidates.map(x => x.business.id));
+        const userMeaningfulWords = new Set(normalizeServiceText(query).split(/\s+/)
+            .filter(w => w.length >= 4 && !/^(?:מחפש|מחפשת|צריך|צריכה|רוצה|עבור|בשביל|שירות|מישהו|משהו|לתת|שיכול|אפשר|ללא|כולל|האלה)$/.test(w)));
         const strongCategoryEvidence = candidates.filter(item =>
             item.directServices.some(term => {
                 if (term.trim().split(/\s+/).length < 2 || term.length < 7) return false;
+                // The term must reflect the user's *expressed service*, not just a
+                // broad catalog subject invented by the intent-expansion model.
+                const overlap = normalizeServiceText(term).split(/\s+/)
+                    .filter(w => w.length >= 4 && userMeaningfulWords.has(w)).length;
+                if (overlap < 2) return false;
                 const names = [item.business.name, item.business.main_category,
                     item.business.sub_category, ...(item.business.categories || [])];
                 return names.some(x => containsService(x, term));
