@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
     Zap, Mail, MessageSquare, CalendarOff, AlertCircle, 
     Clock, Edit, CheckCircle, ChevronLeft, Star, Image, Palette, Building2, Settings, Trophy, Layers,
-    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame
+    Bell, ArrowUpCircle, Newspaper, SlidersHorizontal, Globe, FileSearch, Megaphone, LayoutTemplate, Trash2, Flame, PhoneCall
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -49,6 +49,7 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         { id: 'bulk-business-seo-pages', label: 'עמודי עסק-קטגוריה-עיר', icon: FileSearch },
         { id: 'landing-pages', label: 'דפי נחיתה של עסקים', icon: LayoutTemplate },
         { id: 'deletion-requests', label: 'בקשות מחיקת עסק', icon: Trash2, countKey: 'pendingDeletionRequests' },
+        { id: 'tzintuk-users', label: 'משתמשי צינתוקים', icon: PhoneCall, countKey: 'tzintukUsers' },
     ];
 
     const handleClick = (id) => {
