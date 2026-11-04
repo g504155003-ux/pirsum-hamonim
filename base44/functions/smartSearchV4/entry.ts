@@ -323,7 +323,7 @@ Output JSON: {"matches":[{"id":"...","relevance":85,"evidence":"..."}]}.`,
         };
         const hasDirectCoverage = candidates.filter(x =>
             x.directServices.length > 0 || x.describedServices.length > 0).length;
-        if (hasDirectCoverage < 6) await discoverSemantic();
+        if (hasDirectCoverage < 3) await discoverSemantic();
         const mergedCandidates = [...candidates];
         const existingIds = new Set(candidates.map(x => x.business.id));
         for (const item of [...semanticRecalled.values()].sort((a,b) => b.semanticRelevance - a.semanticRelevance)) {
