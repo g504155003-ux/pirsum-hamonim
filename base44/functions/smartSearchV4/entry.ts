@@ -371,11 +371,11 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
         // Recovery for synonym mismatches: an early lexical shortlist can contain many
         // superficial matches but zero genuinely supported service matches.
         // Rely on explicit catalog evidence instead of returning an incorrect empty result.
-        if (rankedCandidates.length < 4) {
+        if (rankedCandidates.length === 0) {
             if (semanticRecalled.size === 0) await discoverSemantic();
             const rankedIds = new Set(rankedCandidates.map(x => x.business.id));
             const recovered = [...semanticRecalled.values()]
-                .filter(x => x.semanticRelevance >= 83 && !rankedIds.has(x.business.id))
+                .filter(x => x.semanticRelevance >= 88 && !rankedIds.has(x.business.id))
                 .sort((a,b) => b.semanticRelevance - a.semanticRelevance)
                 .slice(0, 12 - rankedCandidates.length);
             rankedCandidates.push(...recovered);
