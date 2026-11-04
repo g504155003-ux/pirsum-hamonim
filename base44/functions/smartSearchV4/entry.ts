@@ -262,8 +262,13 @@ Think of the job the user needs done and the REAL-WORLD SOLUTIONS that satisfy i
 A request describing an activity may imply a rental, physical facility, service or professional
 whose name has no words in common with the original request.
 Consider every business in this batch; do not restrict yourself to keyword matches.
-Only choose businesses whose actual description, name or categories PROVIDE a credible solution.
-Do NOT select loosely related businesses just because they mention the same general topic.
+Only choose businesses whose actual description, name or categories CLEARLY OFFER what is
+functionally required. Do NOT assume that every rentable facility is suitable for every activity:
+a photo studio for shooting is not proven to be a private meeting space; a therapist
+is not automatically a qualified divorce mediator. Match the *specific service and intended use*,
+not merely adjacent industries.
+Reject businesses that could conceivably adapt their offering but don't advertise a
+suitable service or facility. State the explicit offering that makes the fit direct.
 Honor ALL hard exclusions, location requirements and service constraints.
 Required location: ${requiredLocation || 'not specified'}.
 Excluded services: ${JSON.stringify(excludedServices)}.
@@ -321,6 +326,11 @@ Return JSON: {"matches":[{"id":"catalog-id","confidence":0-100,"reason":"short f
 User: ${query}
 Candidates: ${JSON.stringify(shortlist)}
 CRITICAL: Only choose businesses that demonstrably solve the underlying need.
+Be conservative about FUNCTIONAL SUITABILITY. The provider must explicitly offer
+a service or facility that supports the user's requested activity, not just a loosely
+related profession or room. Do not equate any rental with a suitable meeting room,
+or general relationship counseling with specialized separation mediation.
+Reject optional adjacent providers rather than expanding the answers artificially.
 The user's words may describe a goal rather than a named profession, facility or service.
 A venue or rentable room can meet a request for somewhere to conduct a meeting even if
 the listing never says "meeting"; judge the ACTUAL offer, not exact phrase overlap.
@@ -335,13 +345,18 @@ Reject businesses whose apparent match is only a broad ancillary topic (e.g. gen
 טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
 Do not select candidates because their descriptions repeat words. Rank high-confidence matches first.
 Give reason grounded in the candidate's stated service.
-Return matches as an array of {id, relevance (0-100), reason}. Include only evidence-backed matches with relevance >= 65.`,
+Return matches as an array of {id, relevance (0-100), direct_fit (boolean), reason}.
+direct_fit is true ONLY when this candidate's advertised service directly satisfies the
+required purpose without speculative extra capabilities.
+Include only evidence-backed matches with relevance >= 70; do not include adjacent
+providers solely to fill the list.`,
                     response_json_schema: {
                         type: 'object',
                         properties: {
                             matches: { type: 'array', items: {type:'object', properties: {
-                                id:{type:'string'}, relevance:{type:'number'}, reason:{type:'string'}
-                            }, required:['id','relevance','reason']} }
+                                id:{type:'string'}, relevance:{type:'number'}, direct_fit:{type:'boolean'},
+                                reason:{type:'string'}
+                            }, required:['id','relevance','direct_fit','reason']} }
                         }, required:['matches']
                     }
                 });
@@ -354,7 +369,10 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                     (primaryServices.length === 0 && item.strong >= 25);
                 const used = new Set();
                 rankedCandidates = (judgement?.matches || [])
-                    .filter(x => Number.isFinite(x.relevance) && x.relevance >= 70 && byId.has(x.id) && hasDirectEvidence(byId.get(x.id)) && !used.has(x.id) && used.add(x.id))
+                    .filter(x => Number.isFinite(x.relevance) && x.direct_fit === true &&
+                        x.relevance >= (byId.get(x.id)?.semanticEvidence ? 82 : 70) &&
+                        byId.has(x.id) && hasDirectEvidence(byId.get(x.id)) &&
+                        !used.has(x.id) && used.add(x.id))
                     .sort((a,b) => b.relevance - a.relevance)
                     .map(x => ({...byId.get(x.id), relevance:x.relevance, reason:x.reason}));
             } catch (e) {
