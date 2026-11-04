@@ -84,16 +84,36 @@ export default async function(req) {
             return Response.json({ search_version: 2, results: [], contentResults: [], keywords: [] });
         }
 
-        const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages, llmRes] = await Promise.all([
+        const [allActiveBusinesses, indices, recommendations, seoPages, categoryCityPages] = await Promise.all([
             base44.asServiceRole.entities.Business.filter({ is_active: true }, undefined, 1000),
             base44.asServiceRole.entities.BusinessSearchIndex.filter({}, undefined, 1000),
             base44.asServiceRole.entities.Recommendation.filter({ admin_approved: true }, undefined, 1000),
             base44.asServiceRole.entities.BusinessSeoPage.filter({ is_active: true }, undefined, 1000),
-            base44.asServiceRole.entities.CategoryCityPage.filter({}, undefined, 1000),
-            base44.asServiceRole.integrations.Core.InvokeLLM({
+            base44.asServiceRole.entities.CategoryCityPage.filter({}, undefined, 1000)
+        ]);
+
+        // Give the model the REAL inventory of service categories, instead of
+        // inventing synonyms that may not occur anywhere in the catalog.
+        const realCategories = [...new Set((allActiveBusinesses || [])
+            .filter(isBusinessActiveSubscription)
+            .flatMap(b => (b.categories || []).filter(x => typeof x === 'string' && x.trim())))];
+        const catalogCategoryText = JSON.stringify(realCategories.slice(0, 850));
+        const llmRes = base44.asServiceRole.integrations.Core.InvokeLLM({
                 prompt: `
                     You analyze a Hebrew business-directory query, not a general web search.
                     User Query: "${query}"
+                    ACTUAL AVAILABLE SERVICE CATEGORIES: ${catalogCategoryText}
+                    Also return catalog_categories, a list of up to 12 EXACT category labels
+                    from ACTUAL AVAILABLE SERVICE CATEGORIES that could directly deliver the needed
+                    practical outcome. Interpret the user's need broadly across equivalent
+                    facilities/professions/services but avoid categories with only a TOPICAL
+                    relationship. Do not choose unrelated specialties (such as photography
+                    studio rental when seeking a private consulting meeting room).
+                    Treat "גם בעלות" / "גם בתשלום" as willingness to PAY, not real-estate purchase.
+                    If seeking a photographer for a celebration, a general photographer
+                    and event photographer can be suitable. An event designer or sound engineer is not.
+                    Distinguish an action from a topic: when user wants to publish a book,
+                    "ספרי קודש" alone is not enough; prioritize editing, typesetting, publishing.
                     Identify the ACTUAL service needed, even if the user describes a problem without naming a profession.
                     Respond only in JSON with:
                     primary_services: 2-8 short, DISTINCTIVE Hebrew service/profession names that directly solve the need.
@@ -115,24 +135,27 @@ requested core service (audio production is not photography).
                     Extract required_location: an exact city or region only when user specified it (e.g. "רק בירושלים" -> "ירושלים"). Do not invent.
                     Return required_location as empty string if unspecified.
                     Return excluded_services as a short array of service types explicitly rejected by user ("לא הדפסה" -> ["דפוס","הדפסה"]).
-                    Return {"primary_services":["..."], "keywords":["..."], "required_location":"", "excluded_services":[]}.
+                    Return {"primary_services":["..."], "keywords":["..."], "catalog_categories":["..."], "required_location":"", "excluded_services":[]}.
                 `,
                 response_json_schema: {
                     type: "object",
                     properties: {
                         keywords: { type: "array", items: { type: "string" } },
                         primary_services: { type: "array", items: { type: "string" } },
+                        catalog_categories: { type: "array", items: { type: "string" } },
                         expanded_query: { type: "string" },
                         required_location: { type: "string" },
                         excluded_services: { type: "array", items: { type: "string" } }
                     },
-                    required: ["primary_services", "keywords", "required_location", "excluded_services"]
+                    required: ["primary_services", "keywords", "catalog_categories", "required_location", "excluded_services"]
                 }
             }).catch(err => {
                 console.warn("LLM failed, using fallback:", err);
                 return { keywords: query.split(/\s+/) };
-            })
-        ]);
+            });
+        const chosenCatalogCategories = (Array.isArray(llmRes?.catalog_categories) ?
+            llmRes.catalog_categories : []).filter(v => typeof v === 'string' &&
+                realCategories.includes(v)).slice(0, 15);
 
         const broadStopwords = new Set(['שירות', 'ייעוץ', 'מקצועי', 'משפחה', 'עזרה', 'עסק', 'עסקים', 'פתרון',
             'ליווי', 'מומלץ', 'בית', 'ישראל', 'מחיר', 'טיפול', 'לקוח', 'לקוחות', 'איכות', 'נכון']);
@@ -215,9 +238,11 @@ requested core service (audio production is not photography).
                 literalServiceRequest.length >= 12 &&
                 containsService([business.name, business.description,
                     ...(business.categories || [])].join(' '), literalServiceRequest);
+            const catalogCategoryHits = chosenCatalogCategories.filter(term =>
+                (business.categories || []).includes(term));
             const directServices = primaryServices.filter(term => containsService(core, term));
             const describedServices = primaryServices.filter(term => containsService(descriptive, term));
-            let strong = exactLiteral ? 250 : 0;
+            let strong = exactLiteral ? 250 : catalogCategoryHits.length * 65;
             for (const term of primaryServices) {
                 if (containsService(core, term)) strong += 85;
                 else if (containsService(descriptive, term)) strong += 38;
@@ -234,7 +259,7 @@ requested core service (audio production is not photography).
             const positiveCore = directServices.length > 0 || describedServices.length > 0;
             const disallowed = negativeCore && !positiveCore;
             return { business, score: disallowed ? 0 : strong + Math.min(weak, 12),
-                strong, exactLiteral, directServices, describedServices };
+                strong, exactLiteral, directServices, describedServices, catalogCategoryHits };
         });
         // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
         const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
@@ -343,6 +368,7 @@ Output JSON: {"matches":[{"id":"...","relevance":85,"evidence":"..."}]}.`,
                     subcategory: business.sub_category || '',
                     index: escapeSearch(indexMap.get(business.id)?.content).slice(0, 250),
                     semantic_evidence: mergedCandidates[i]?.semanticProof || '',
+                    catalog_category_evidence: mergedCandidates[i]?.catalogCategoryHits || [],
                 }));
                 const judgement = await base44.asServiceRole.integrations.Core.InvokeLLM({
                     prompt: `Evaluate REAL relevance of each business for the user's ORIGINAL request. Answer in JSON.
@@ -384,6 +410,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 const hasDirectEvidence = item =>
                     item.directServices.length > 0 || item.describedServices.length > 0 ||
                     (primaryServices.length === 0 && item.strong >= 25) ||
+                    item.catalogCategoryHits?.length > 0 ||
                     (item.semanticProof?.length >= 3 && item.semanticRelevance >= 75);
                 const used = new Set();
                 rankedCandidates = (judgement?.matches || [])
@@ -395,6 +422,7 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 // Fallback should favor direct domain signals; do not surface unrelated expanded-word matches.
                 rankedCandidates = mergedCandidates.filter(x =>
                     x.directServices.length > 0 || x.describedServices.length > 0 ||
+                    x.catalogCategoryHits?.length > 0 ||
                     (x.semanticProof && x.semanticRelevance >= 80)).slice(0, 12);
             }
         }
