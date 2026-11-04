@@ -177,8 +177,28 @@ requested core service (audio production is not photography).
             }
         }
         const excludedServices = cleanTerms(llmRes?.excluded_services, 10);
-        const requiredLocation = typeof llmRes?.required_location === 'string'
+        // Ground geographic requirements in actual location labels and the user's text;
+        // never exclude every business on a model-invented or inflected city name.
+        const realLocations = [...new Set((allActiveBusinesses || []).flatMap(b =>
+            [...(b.locations || []), ...(b.addresses || []).map(a => a?.city)]
+                .filter(x => typeof x === 'string' && x.trim())))];
+        const normalizedOriginal = String(query).toLowerCase();
+        const locationsMentioned = realLocations
+            .map(x => x.trim().toLowerCase())
+            .filter(x => x.length >= 3)
+            .filter(x => {
+                const at = normalizedOriginal.indexOf(x);
+                if (at === -1) return false;
+                const before = normalizedOriginal.slice(Math.max(0, at - 6), at);
+                return !/לא\s*[בלמ]?\s*$|בלי\s*[בלמ]?\s*$/.test(before);
+            })
+            .sort((a,b) => b.length - a.length);
+        const proposedLocation = typeof llmRes?.required_location === 'string'
             ? llmRes.required_location.trim().toLowerCase().slice(0, 70) : '';
+        const normalizedProposed = realLocations.map(x => x.trim().toLowerCase())
+            .find(x => proposedLocation === x || proposedLocation.endsWith('ב' + x) ||
+                proposedLocation.endsWith('ל' + x)) || '';
+        const requiredLocation = locationsMentioned[0] || normalizedProposed;
         const excludedArea = (business, area) => {
             const locations = [
                 ...(business.locations || []),
