@@ -167,6 +167,9 @@ export default async function(req) {
         // Include the user wording for literal business names and exact-service searches.
         const originalTerms = cleanTerms([query, ...query.split(/\s+/)], 24);
         const allRetrievalTerms = [...new Set([...keywords, ...originalTerms])];
+        const literalServiceRequest = normalizeServiceText(query)
+            .replace(/^(?:אני\s+)?(?:מחפש(?:ת)?|צריך(?:ה)?|רוצה|דרוש|זקוק(?:ה)?)(?:\s+לי)?\s+/, '')
+            .trim();
         console.log("Search term count:", allRetrievalTerms.length);
 
         const activeBusinesses = (allActiveBusinesses || [])
@@ -201,9 +204,15 @@ export default async function(req) {
             const weakText = [idx?.content, ...(idx?.keywords || []), ...(business.keywords || []),
                 business.seo_title, business.seo_description,
                 ...(recsByBusiness.get(business.id) || [])].join(' ').toLowerCase();
+            // Literal full phrase is direct evidence even when the model fails to
+            // infer the category. It must match the actual service listing.
+            const exactLiteral = literalServiceRequest.split(/\s+/).length >= 3 &&
+                literalServiceRequest.length >= 12 &&
+                containsService([business.name, business.description,
+                    ...(business.categories || [])].join(' '), literalServiceRequest);
             const directServices = primaryServices.filter(term => containsService(core, term));
             const describedServices = primaryServices.filter(term => containsService(descriptive, term));
-            let strong = 0;
+            let strong = exactLiteral ? 250 : 0;
             for (const term of primaryServices) {
                 if (containsService(core, term)) strong += 85;
                 else if (containsService(descriptive, term)) strong += 38;
@@ -220,7 +229,7 @@ export default async function(req) {
             const positiveCore = directServices.length > 0 || describedServices.length > 0;
             const disallowed = negativeCore && !positiveCore;
             return { business, score: disallowed ? 0 : strong + Math.min(weak, 12),
-                strong, directServices, describedServices };
+                strong, exactLiteral, directServices, describedServices };
         });
         // Prioritize relevant evidence, not keyword stuffing; reserve slots for long-tail text matches.
         const ordered = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score);
@@ -342,6 +351,10 @@ any exact keyword overlap. Evaluate semantic_evidence and descriptions carefully
 Reject businesses whose apparent match is only a broad ancillary topic (e.g. generic זוגי,
 טיפול, ייעוץ, פוליגרף when user needs a divorce mediator) rather than the specific professional service.
 Do not select candidates because their descriptions repeat words. Rank high-confidence matches first.
+TASK VERB vs TOPIC: publishing a book requires book production, editing, typesetting or print services,
+NOT mere sale of books. Booking a meeting space requires renting a suitable room,
+NOT somebody who conducts meetings. Photographing an event needs photography,
+NOT merely event audio or event decorations. Apply this distinction in EVERY domain.
 Give reason grounded in the candidate's stated service.
 Return matches as an array of {id, relevance (0-100), reason}. Include only evidence-backed matches with relevance >= 65.`,
                     response_json_schema: {
@@ -371,6 +384,16 @@ Return matches as an array of {id, relevance (0-100), reason}. Include only evid
                 rankedCandidates = mergedCandidates.filter(x =>
                     x.directServices.length > 0 || x.describedServices.length > 0 ||
                     (x.semanticProof && x.semanticRelevance >= 80)).slice(0, 12);
+            }
+        }
+        // An exact user phrase in the offered service should never be lost because
+        // the language model selected a different catalog synonym.
+        const exactSelected = new Set(rankedCandidates.map(x => x.business.id));
+        for (const item of candidates.filter(x => x.exactLiteral && x.score > 0)) {
+            if (!exactSelected.has(item.business.id) && rankedCandidates.length < 20) {
+                rankedCandidates.push({...item, relevance: 95,
+                    reason: 'העסק מציין במפורש את השירות שתואר בבקשת החיפוש'});
+                exactSelected.add(item.business.id);
             }
         }
         // Recall protection for all domains: a direct multiword catalog service match
