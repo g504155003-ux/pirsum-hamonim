@@ -18,7 +18,7 @@ export default function BusinessResultsRow({ ids = [] }) {
             return undefined;
         }
 
-        base44.entities.Business.filter({ id: { $in: missing } }, { limit: 8 })
+        base44.entities.Business.filter({ id: { $in: missing } }, { limit: 12 })
             .then((page) => {
                 (page?.items || []).forEach((biz) => cache.set(biz.id, biz));
                 if (!cancelled) setBusinesses(ids.map((id) => cache.get(id)).filter(Boolean));
@@ -32,9 +32,18 @@ export default function BusinessResultsRow({ ids = [] }) {
 
     if (!businesses.length) return null;
 
+    // הכותרת מציגה את המספר המדויק של הכרטיסיות שמוצגות בפועל,
+    // כדי שהסיכום והכרטיסיות תמיד יהיו תואמים.
+    const countLabel = businesses.length === 1
+        ? 'מצאתי עסק אחד מתאים:'
+        : `מצאתי ${businesses.length} עסקים מתאימים:`;
+
     return (
-        <div className="flex gap-3 overflow-x-auto pb-2 w-full">
-            {businesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
+        <div className="w-full">
+            <p className="text-xs font-bold text-slate-500 mb-1.5">{countLabel}</p>
+            <div className="flex gap-3 overflow-x-auto pb-2 w-full">
+                {businesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
+            </div>
         </div>
     );
 }
