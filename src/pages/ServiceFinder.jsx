@@ -29,7 +29,7 @@ export default function ServiceFinder() {
     const [voiceBusy, setVoiceBusy] = useState(false);
     const [voiceStatus, setVoiceStatus] = useState('');
     useEffect(() => { base44.auth.me().then(u => setVoiceAdmin(u?.role === 'admin')).catch(() => {}); }, []);
-    const enableVoiceExtension = () => setVoiceStatus('יש לבצע הגדרה בממשק הניהול');
+    const enableVoiceExtension = async () => {};
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
