@@ -1,10 +1,13 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Bot, User } from 'lucide-react';
-import ToolCallDisplay from '@/components/service-finder/ToolCallDisplay';
 
 export default function ChatMessage({ message }) {
     const isUser = message.role === 'user';
+    const content = (message.content || '').trim();
+
+    // קריאות כלים והודעות ריקות של העוזר אינן מוצגות למשתמש
+    if (!content) return null;
 
     return (
         <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -41,9 +44,6 @@ export default function ChatMessage({ message }) {
                     </ReactMarkdown>
                 )}
 
-                {message.tool_calls?.map((toolCall, idx) => (
-                    <ToolCallDisplay key={idx} toolCall={toolCall} />
-                ))}
             </div>
         </div>
     );

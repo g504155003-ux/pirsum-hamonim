@@ -11,6 +11,13 @@ import MicButton from '@/components/service-finder/MicButton';
 const AGENT_NAME = 'ServiceFinderAgent';
 const STORAGE_KEY = 'service_finder_conversation_id';
 
+const hasTextAnswer = (list) => {
+    const lastUserIdx = list.map((m) => m.role).lastIndexOf('user');
+    return list.slice(lastUserIdx + 1).some(
+        (m) => m.role === 'assistant' && (m.content || '').trim().length > 0
+    );
+};
+
 const SUGGESTIONS = [
     'קייטרינג לאירוע בירושלים',
     'רואה חשבון בבני ברק',
@@ -33,6 +40,7 @@ export default function ServiceFinder() {
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
+    const awaitingAnswerRef = useRef(false);
 
     const attachConversation = useCallback((conv) => {
         if (unsubscribeRef.current) {
@@ -43,8 +51,13 @@ export default function ServiceFinder() {
         setConversation(conv);
         setMessages(conv.messages || []);
         unsubscribeRef.current = base44.agents.subscribeToConversation(conv.id, (data) => {
-            setMessages(data.messages || []);
-            setIsThinking(false);
+            const list = data.messages || [];
+            setMessages(list);
+            // מפסיקים את מחוון הטעינה רק כשהגיעה תשובת טקסט של העוזר
+            if (awaitingAnswerRef.current && hasTextAnswer(list)) {
+                awaitingAnswerRef.current = false;
+                setIsThinking(false);
+            }
         });
     }, []);
 
@@ -100,11 +113,13 @@ export default function ServiceFinder() {
         setError('');
         setInput('');
         setIsThinking(true);
+        awaitingAnswerRef.current = true;
         setMessages((prev) => [...prev, { role: 'user', content }]);
 
         try {
             await base44.agents.addMessage(conv, { role: 'user', content });
         } catch {
+            awaitingAnswerRef.current = false;
             setIsThinking(false);
             setError('שליחת ההודעה נכשלה. נסה שוב.');
         }
@@ -120,6 +135,7 @@ export default function ServiceFinder() {
     const startNewChat = async () => {
         setError('');
         setIsThinking(false);
+        awaitingAnswerRef.current = false;
         try {
             await createConversation();
         } catch {
@@ -128,6 +144,10 @@ export default function ServiceFinder() {
     };
 
     const hasConversation = messages.length > 0;
+    // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות
+    const visibleMessages = messages.filter(
+        (m) => m.role === 'user' || (m.role === 'assistant' && (m.content || '').trim().length > 0)
+    );
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 flex flex-col gap-4" dir="rtl">
@@ -185,7 +205,7 @@ export default function ServiceFinder() {
                         </div>
                     ) : (
                         <div className="space-y-5">
-                            {messages.map((message, idx) => (
+                            {visibleMessages.map((message, idx) => (
                                 <motion.div
                                     key={`${message.id || idx}-${idx}`}
                                     initial={{ opacity: 0, y: 8 }}
@@ -202,7 +222,7 @@ export default function ServiceFinder() {
                                     </div>
                                     <div className="bg-white border border-slate-100 rounded-2xl px-3.5 py-3 flex items-center gap-2">
                                         <Loader2 className="w-4 h-4 animate-spin text-teal-600" />
-                                        <span className="text-sm text-slate-500">מחפש עבורך...</span>
+                                        <span className="text-sm text-slate-500">מחפש עסקים מתאימים...</span>
                                     </div>
                                 </div>
                             )}
