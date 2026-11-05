@@ -67,16 +67,20 @@ export default async function(req){
     const backup=await yemotApiCall('UploadTextFile',{what:backupName+'-'+label+'.ini',contents:safe});
     if(!backup.ok)return Response.json({error:'Backup failed for '+path},{status:502});
   }
-  await uploadAudio();
-  const music=await yemotApiCall('CreateMusicOnHolds',{folderPath:HOLD_FOLDER,name:HOLD_NAME});
-  if(!music.ok)return Response.json({error:'Could not register hold audio',details:music.error},{status:502});
-  const musicCode=String(music.data?.status||music.data?.data||'');
-  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(musicCode))return Response.json({error:'Invalid music identifier'},{status:502});
-  const applied=await yemotApiCall('UpdateExtension',{
-    path:'ivr2:/1',type:'api',api_wait_answer_music_on_hold:'yes',
-    api_wait_answer_music_on_hold_different:musicCode
-  });
-  if(!applied.ok)return Response.json({error:'Failed setting wait audio',details:applied.error},{status:502});
+  let musicCode=current.api_wait_answer_music_on_hold==='yes' ?
+    String(current.api_wait_answer_music_on_hold_different||'') : '';
+  if(!musicCode){
+    await uploadAudio();
+    const music=await yemotApiCall('CreateMusicOnHolds',{folderPath:HOLD_FOLDER,name:HOLD_NAME});
+    if(!music.ok)return Response.json({error:'Could not register hold audio',details:music.error},{status:502});
+    musicCode=String(music.data?.status||music.data?.data||'');
+    if(!/^[a-zA-Z0-9_-]{1,100}$/.test(musicCode))return Response.json({error:'Invalid music identifier'},{status:502});
+    const applied=await yemotApiCall('UpdateExtension',{
+      path:'ivr2:/1',type:'api',api_wait_answer_music_on_hold:'yes',
+      api_wait_answer_music_on_hold_different:musicCode
+    });
+    if(!applied.ok)return Response.json({error:'Failed setting wait audio',details:applied.error},{status:502});
+  }
   const menus=[];
   for(const path of ['/','/8','/9']){
     const old=state[path].config;
