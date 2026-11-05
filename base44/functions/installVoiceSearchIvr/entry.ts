@@ -9,7 +9,7 @@ export default async function(req){
  const endpoint='https://pirsum-hamonim.com/api/functions/voiceSearchIvr';
  const old=await yemotApiCall('GetTextFile',{what:'ivr2:/1/ext.ini'});
  if(!old.ok)return Response.json({error:'Could not read extension 1'},{status:502});
- const parse=text=>Object.fromEntries(String(text||'').split(String.fromCharCode(10)).filter(x=>x.includes('=')).map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
+ const parse=text=>Object.fromEntries(String(text||'').split(String.fromCharCode(10)).map(x=>x.trim()).filter(x=>x.includes('=')&&!x.startsWith(';')).map(x=>{const i=x.indexOf('=');return[x.slice(0,i).trim(),x.slice(i+1).trim()]}));
  const existing=parse(old.data?.contents);
  if(body.action==='inspect')return Response.json({ok:true,type:existing.type,installed:existing.api_link===endpoint});
  if(body.action!=='install')return Response.json({error:'Invalid action'},{status:400});
