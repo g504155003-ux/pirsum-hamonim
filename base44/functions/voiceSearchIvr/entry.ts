@@ -7,7 +7,8 @@ const ask=(n,s)=>send('read='+t(s)+'=Vr'+n+',,record,/1,,no,no,,1,45');
 const options=(n,s)=>send('read='+t(s)+'=Vm'+n+',no,1,1,7,NO,yes,no,,012345');
 const parse=s=>{try{return JSON.parse(s||'[]')}catch{return []}};
 const help=' לפרטים נוספים הקישו 1, לעסק הבא 2, לשמיעת מספר הטלפון 3, לחיפוש חדש 4, לשאלת המשך 5, לחזרה לתפריט הראשי 0';
-const intro=(b,i,total)=>'עסק '+(i+1)+' מתוך '+total+' '+b.name+'. '+String(b.description||'').slice(0,150)+(b.active_promotion?' יש לעסק מבצע פעיל.':'');
+const spokenBusinessName=name=>String(name||'').trim().split(/\s+/).filter(Boolean).join(', ');
+const intro=(b,i,total)=>'עסק '+(i+1)+' מתוך '+total+'. שם העסק הוא, '+spokenBusinessName(b.name)+'. זהו שם העסק. '+String(b.description||'').slice(0,150)+(b.active_promotion?' יש לעסק מבצע פעיל.':'');
 async function transcribe(api,path){
  const key=secrets.get('YEMOT_API_KEY');
  const r=await fetch('https://www.call2all.co.il/ym/api/DownloadFile',{
