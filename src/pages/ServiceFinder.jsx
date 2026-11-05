@@ -28,7 +28,8 @@ export default function ServiceFinder() {
     const [voiceAdmin, setVoiceAdmin] = useState(false);
     const [voiceSetupStatus, setVoiceSetupStatus] = useState('');
     useEffect(() => { base44.auth.me().then(u => setVoiceAdmin(u?.role === 'admin')).catch(() => {}); }, []);
-    const enableVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'install'}).then(r => setVoiceSetupStatus(r.data?.ok ? 'שלוחה 1 הוגדרה. יש לבצע שיחת ניסיון.' : 'התקנת שלוחה 1 לא אומתה.')).catch(() => setVoiceSetupStatus('הגדרת השלוחה נכשלה.'));
+    const checkVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'verify'}).then(r => setVoiceSetupStatus(r.data?.installed ? 'שלוחה 1 מחוברת לשרת החיפוש. יש לבצע שיחת ניסיון.' : 'שלוחה 1 עדיין לא אומתה. אם בוצעה התקנה, המתן מספר דקות ובדוק שוב.')).catch(() => setVoiceSetupStatus('לא ניתן לבדוק כרגע את הגדרות שלוחה 1.'));
+    const enableVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'install'}).then(r => setVoiceSetupStatus(r.data?.verified || r.data?.installed ? 'שלוחה 1 מחוברת. יש לבצע שיחת ניסיון.' : r.data?.pending ? 'בקשת ההתקנה התקבלה. לימות המשיח עשויות להידרש מספר דקות לעדכון. לחץ בדוק מצב השלוחה.' : 'ההתקנה לא הושלמה: ' + String(r.data?.error || 'שגיאה לא ידועה'))).catch(() => setVoiceSetupStatus('התקנת השלוחה נכשלה.'));
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
