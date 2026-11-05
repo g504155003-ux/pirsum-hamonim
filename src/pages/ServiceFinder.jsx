@@ -28,7 +28,7 @@ export default function ServiceFinder() {
     const [voiceAdmin, setVoiceAdmin] = useState(false);
     const [voiceSetupStatus, setVoiceSetupStatus] = useState('');
     useEffect(() => { base44.auth.me().then(u => setVoiceAdmin(u?.role === 'admin')).catch(() => {}); }, []);
-    const enableVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'install'});
+    const enableVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'install'}).then(r => setVoiceSetupStatus(r.data?.ok ? 'שלוחה 1 הוגדרה. יש לבצע שיחת ניסיון.' : 'התקנת שלוחה 1 לא אומתה.')).catch(() => setVoiceSetupStatus('הגדרת השלוחה נכשלה.'));
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
