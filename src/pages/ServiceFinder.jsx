@@ -34,24 +34,6 @@ export default function ServiceFinder() {
     const [input, setInput] = useState('');
     const [isThinking, setIsThinking] = useState(false);
     const [error, setError] = useState('');
-    const [voiceAdmin, setVoiceAdmin] = useState(false);
-    const [voiceSetupStatus, setVoiceSetupStatus] = useState('');
-    const [holdBusy, setHoldBusy] = useState(false);
-    useEffect(() => { base44.auth.me().then(u => setVoiceAdmin(u?.role === 'admin')).catch(() => {}); }, []);
-    const checkVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'verify'}).then(r => setVoiceSetupStatus(r.data?.installed ? 'שלוחה 1 מחוברת לשרת החיפוש. יש לבצע שיחת ניסיון.' : 'שלוחה 1 עדיין לא אומתה. אם בוצעה התקנה, המתן מספר דקות ובדוק שוב.')).catch(() => setVoiceSetupStatus('לא ניתן לבדוק כרגע את הגדרות שלוחה 1.'));
-    const enableVoice = () => base44.functions.invoke('installVoiceSearchIvr', {action:'install'}).then(r => setVoiceSetupStatus(r.data?.verified || r.data?.installed ? 'שלוחה 1 מחוברת. יש לבצע שיחת ניסיון.' : r.data?.pending ? 'בקשת ההתקנה התקבלה. לימות המשיח עשויות להידרש מספר דקות לעדכון. לחץ בדוק מצב השלוחה.' : 'ההתקנה לא הושלמה: ' + String(r.data?.error || 'שגיאה לא ידועה'))).catch(() => setVoiceSetupStatus('התקנת השלוחה נכשלה.'));
-    const configureHold = async () => {
-        if (holdBusy) return;
-        setHoldBusy(true);
-        setVoiceSetupStatus('מעדכן את הודעת ההמתנה ואת הודעת הכניסה...');
-        try {
-            const res = await base44.functions.invoke('configureVoiceHold', {action: 'apply'});
-            const data = res.data || {};
-            setVoiceSetupStatus(data.verified ? 'הודעת ההמתנה הוגדרה והחיבור אומת. נא לבצע שיחת ניסיון.' : data.pending ? 'העדכון התקבל. ייתכן שיידרשו מספר דקות עד שההגדרות יתעדכנו בקו.' : data.ok ? 'העדכון בוצע. מומלץ לבצע שיחת ניסיון.' : 'לא ניתן להשלים: ' + (data.error || 'שגיאה לא ידועה'));
-        } catch (err) {
-            setVoiceSetupStatus('לא ניתן היה להשלים את העדכון: ' + (err?.response?.data?.error || 'שגיאת תקשורת'));
-        } finally { setHoldBusy(false); }
-    };
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
@@ -175,14 +157,6 @@ export default function ServiceFinder() {
                         <p className="text-slate-500 text-sm">מחפש בעל מקצוע ומעיין בפרופילים מקצועיים</p>
                     </div>
                 </div>
-                {voiceAdmin && <Button onClick={enableVoice}>הפעל חיפוש קולי בשלוחה 1</Button>}
-                {voiceAdmin && <Button variant="outline" onClick={checkVoice}>בדוק מצב השלוחה</Button>}
-                {voiceAdmin && (
-                    <Button variant="outline" disabled={holdBusy} onClick={configureHold}>
-                        {holdBusy ? 'מגדיר הודעות...' : 'הפעל הודעת המתנה ועדכן פתיח הקו'}
-                    </Button>
-                )}
-                {voiceAdmin && voiceSetupStatus && <span className="text-sm">{voiceSetupStatus}</span>}
                 <Button variant="outline" size="sm" onClick={startNewChat} className="gap-1.5 text-xs">
                     <Plus className="w-3.5 h-3.5" />
                     שיחה חדשה
