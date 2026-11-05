@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import ChatMessage from '@/components/service-finder/ChatMessage';
 import MicButton from '@/components/service-finder/MicButton';
+import { groupMessagesWithBusinesses } from '@/components/service-finder/businessToolResults';
 
 // מסך מוצא השירותים — צ'אט עם סוכן החיפוש
 const AGENT_NAME = 'ServiceFinderAgent';
@@ -158,10 +159,9 @@ export default function ServiceFinder() {
     };
 
     const hasConversation = messages.length > 0;
-    // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות
-    const visibleMessages = messages.filter(
-        (m) => m.role === 'user' || (m.role === 'assistant' && (m.content || '').trim().length > 0)
-    );
+    // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,
+    // ומצרפים את העסקים שנמצאו לתשובת הסוכן כדי להציגם ככרטיסיות
+    const visibleMessages = groupMessagesWithBusinesses(messages);
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 flex flex-col gap-4" dir="rtl">
@@ -224,13 +224,13 @@ export default function ServiceFinder() {
                         </div>
                     ) : (
                         <div className="space-y-5">
-                            {visibleMessages.map((message, idx) => (
+                            {visibleMessages.map(({ message, businessIds }, idx) => (
                                 <motion.div
                                     key={`${message.id || idx}-${idx}`}
                                     initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
                                 >
-                                    <ChatMessage message={message} />
+                                    <ChatMessage message={message} businessIds={businessIds} />
                                 </motion.div>
                             ))}
 

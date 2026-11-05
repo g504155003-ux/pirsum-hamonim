@@ -1,13 +1,14 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Bot, User } from 'lucide-react';
+import BusinessResultsRow from '@/components/service-finder/BusinessResultsRow';
 
-export default function ChatMessage({ message }) {
+export default function ChatMessage({ message, businessIds = [] }) {
     const isUser = message.role === 'user';
     const content = (message.content || '').trim();
 
     // קריאות כלים והודעות ריקות של העוזר אינן מוצגות למשתמש
-    if (!content) return null;
+    if (!content && !businessIds.length) return null;
 
     return (
         <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -19,31 +20,34 @@ export default function ChatMessage({ message }) {
                     : <Bot className="w-5 h-5 text-teal-600" />}
             </div>
 
-            <div className={`max-w-[88%] min-w-0 rounded-2xl px-3.5 py-3 text-sm leading-relaxed shadow-sm break-words ${
-                isUser ? 'bg-slate-800 text-white' : 'bg-white border border-slate-100 text-slate-800'
-            }`}>
-                {message.content && (
-                    <ReactMarkdown
-                        components={{
-                            p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
-                            a: ({ node, href, ...props }) => (
-                                <a
-                                    href={href}
-                                    target={href?.startsWith('http') ? '_blank' : undefined}
-                                    rel="noopener noreferrer"
-                                    className="underline font-medium text-teal-600"
-                                    {...props}
-                                />
-                            ),
-                            strong: ({ node, ...props }) => <strong className="font-bold" {...props} />,
-                            ul: ({ node, ...props }) => <ul className="list-disc mr-4 mb-2 space-y-1" {...props} />,
-                            ol: ({ node, ...props }) => <ol className="list-decimal mr-4 mb-2 space-y-1" {...props} />,
-                        }}
-                    >
-                        {message.content}
-                    </ReactMarkdown>
-                )}
+            <div className="flex flex-col gap-2 max-w-[88%] min-w-0 items-start">
+                <div className={`w-full rounded-2xl px-3.5 py-3 text-sm leading-relaxed shadow-sm break-words ${
+                    isUser ? 'bg-slate-800 text-white' : 'bg-white border border-slate-100 text-slate-800'
+                }`}>
+                    {content && (
+                        <ReactMarkdown
+                            components={{
+                                p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+                                a: ({ node, href, ...props }) => (
+                                    <a
+                                        href={href}
+                                        target={href?.startsWith('http') ? '_blank' : undefined}
+                                        rel="noopener noreferrer"
+                                        className="underline font-medium text-teal-600"
+                                        {...props}
+                                    />
+                                ),
+                                strong: ({ node, ...props }) => <strong className="font-bold" {...props} />,
+                                ul: ({ node, ...props }) => <ul className="list-disc mr-4 mb-2 space-y-1" {...props} />,
+                                ol: ({ node, ...props }) => <ol className="list-decimal mr-4 mb-2 space-y-1" {...props} />,
+                            }}
+                        >
+                            {message.content}
+                        </ReactMarkdown>
+                    )}
+                </div>
 
+                {!isUser && <BusinessResultsRow ids={businessIds} />}
             </div>
         </div>
     );
