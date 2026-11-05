@@ -13,6 +13,7 @@ export default async function(req){
  const existing=parse(old.data?.contents);
  if(body.action==='inspect')return Response.json({ok:true,type:existing.type,installed:existing.api_link===endpoint});
  if(body.action!=='install')return Response.json({error:'Invalid action'},{status:400});
+ if(existing.type==='api'&&existing.api_link===endpoint)return Response.json({ok:true,installed:true,unchanged:true});
  const secret=secrets.get('TZINTUK_IVR_SECRET');
  if(!secret)return Response.json({error:'Missing IVR key'},{status:500});
  const backupPath='ivr2:/voice-search-previous-extension1-20261105.ini';
