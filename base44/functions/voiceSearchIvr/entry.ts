@@ -35,7 +35,7 @@ export default async function(req){
  try {
  const p=Object.fromEntries(new URL(req.url).searchParams);
  if(req.method==='POST')Object.assign(p,Object.fromEntries(new URLSearchParams(await req.text())));
- const secret=secrets.get('TZINTUK_IVR_SECRET');
+ const secret=secrets.get('VOICE_SEARCH_IVR_SECRET');
  if(!secret||p.token!==secret)return send('id_list_message='+t('השירות אינו זמין'));
  if(p.hangup==='yes')return send('');
  if(!['/1','1','/1/'].includes(String(p.ApiExtension||'')))return send('go_to_folder=/');
