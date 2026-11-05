@@ -4,7 +4,8 @@ import {yemotApiCall} from '../../shared/tzintukTasks.ts';
 export default async function(req){
  const client=createClientFromRequest(req);
  const user=await client.auth.me().catch(()=>null);
- if(user?.role!=='admin')return Response.json({error:'Forbidden'},{status:403});
+ const setupKey=secrets.get('VOICE_SEARCH_SETUP_TOKEN');
+ if(user?.role!=='admin'&&(!setupKey||req.headers.get('x-voice-setup-token')!==setupKey))return Response.json({error:'Forbidden'},{status:403});
  const body=await req.json().catch(()=>({}));
  const endpoint='https://pirsum-hamonim.com/api/functions/voiceSearchIvr';
  const old=await yemotApiCall('GetTextFile',{what:'ivr2:/1/ext.ini'});
