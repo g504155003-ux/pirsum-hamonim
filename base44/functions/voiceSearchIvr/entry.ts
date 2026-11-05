@@ -38,7 +38,7 @@ export default async function(req){
  const secret=secrets.get('TZINTUK_IVR_SECRET');
  if(!secret||p.token!==secret)return send('id_list_message='+t('השירות אינו זמין'));
  if(p.hangup==='yes')return send('');
- if(!/^\\/1\\/?$/.test(String(p.ApiExtension||'')))return send('go_to_folder=/');
+ if(!['/1','1','/1/'].includes(String(p.ApiExtension||'')))return send('go_to_folder=/');
  const callId=String(p.ApiCallId||'');
  if(!/^[a-zA-Z0-9_-]{6,130}$/.test(callId))return send('id_list_message='+t('שגיאת זיהוי שיחה'));
  const api=createClientFromRequest(req).asServiceRole;
@@ -47,7 +47,7 @@ export default async function(req){
  const history=parse(session?.history), businesses=parse(session?.results);
  const cursor=Math.min(Math.max(0,Number(session?.cursor||0)),Math.max(businesses.length-1,0));
  const fields=Object.keys(p).map(k=>{
-  const m=k.match(/^V(r|m)(\\d+)$/);return m?{key:k,type:m[1],n:Number(m[2])}:null;
+  const m=k.match(/^V(r|m)([0-9]+)$/);return m?{key:k,type:m[1],n:Number(m[2])}:null;
  }).filter(Boolean).sort((x,y)=>y.n-x.n);
  const latest=fields[0],round=(latest?.n||0)+1;
  if(!latest)return ask(1,'ברוכים הבאים לחיפוש העסקים החכם של פרסום המונים. אמרו איזה עסק או שירות אתם מחפשים. בסיום הבקשה נא להקיש על סולמית');
@@ -72,7 +72,7 @@ export default async function(req){
   return options(round,intro(b,cursor,businesses.length)+help);
  }
  const path=String(p[latest.key]||'');
- if(!/^\\/1\\/[a-zA-Z0-9_-]{1,90}\\.wav$/i.test(path))
+ if(!(path.startsWith('/1/') && path.toLowerCase().endsWith('.wav') && /^[a-zA-Z0-9_-]{1,90}$/.test(path.slice(3,-4))))
    return ask(round,'לא התקבלה הקלטה. נא לומר את הבקשה ובסיומה להקיש סולמית');
  if(session?.last_record===path)return options(round,'הבקשה כבר טופלה'+help);
  const query=await transcribe(api,path);
