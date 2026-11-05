@@ -140,6 +140,7 @@ export default function ServiceFinder() {
                         <p className="text-slate-500 text-sm">מחפש בעל מקצוע ומעיין בפרופילים מקצועיים</p>
                     </div>
                 </div>
+                {voiceAdmin && <Button size="sm" onClick={enableVoiceExtension} disabled={voiceBusy}>הפעל חיפוש קולי בשלוחה 1</Button>}
                 <Button variant="outline" size="sm" onClick={startNewChat} className="gap-1.5 text-xs">
                     <Plus className="w-3.5 h-3.5" />
                     שיחה חדשה
