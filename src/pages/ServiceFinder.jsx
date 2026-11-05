@@ -26,6 +26,7 @@ export default function ServiceFinder() {
     const [isThinking, setIsThinking] = useState(false);
     const [error, setError] = useState('');
     const [voiceAdmin, setVoiceAdmin] = useState(false);
+    const [voiceSetupStatus, setVoiceSetupStatus] = useState('');
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
