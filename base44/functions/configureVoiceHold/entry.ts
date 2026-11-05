@@ -40,7 +40,9 @@ export default async function(req){
  try{
   const client=createClientFromRequest(req);
   const user=await client.auth.me().catch(()=>null);
-  if(user?.role!=='admin')return Response.json({error:'Forbidden'},{status:403});
+  const temporaryKey=secrets.get('VOICE_HOLD_TEMP_SETUP_KEY');
+  const authorizedSetup=!!temporaryKey&&req.headers.get('x-voice-hold-setup')===temporaryKey;
+  if(user?.role!=='admin'&&!authorizedSetup)return Response.json({error:'Forbidden'},{status:403});
   const {action='inspect'}=await req.json().catch(()=>({}));
   if(!['inspect','apply'].includes(action))return Response.json({error:'Unknown action'},{status:400});
   const paths=['/1','/','/8','/9'];

@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import ChatMessage from '@/components/service-finder/ChatMessage';
 import MicButton from '@/components/service-finder/MicButton';
 
+// מסך מוצא השירותים — צ'אט עם סוכן החיפוש
 const AGENT_NAME = 'ServiceFinderAgent';
 const STORAGE_KEY = 'service_finder_conversation_id';
 
@@ -176,7 +177,7 @@ export default function ServiceFinder() {
                 </div>
                 {voiceAdmin && <Button onClick={enableVoice}>הפעל חיפוש קולי בשלוחה 1</Button>}
                 {voiceAdmin && <Button variant="outline" onClick={checkVoice}>בדוק מצב השלוחה</Button>}
-                {voiceAdmin && <Button variant="outline" disabled={holdBusy} onClick={configureHold}>{holdBusy ? "מגדיר הודעות..." : "הפעל הודעת המתנה ועדכן פתיח הקו"}</Button>}
+                {voiceAdmin && <Button variant="outline" disabled={holdBusy} onClick={configureHold}>{holdBusy ? "מגדיר הודעות..." : "הפעל הודעת המתנה ועדכן פתיח הקו"}</Button>
                 {voiceAdmin && voiceSetupStatus && <span className="text-sm">{voiceSetupStatus}</span>}
                 <Button variant="outline" size="sm" onClick={startNewChat} className="gap-1.5 text-xs">
                     <Plus className="w-3.5 h-3.5" />
