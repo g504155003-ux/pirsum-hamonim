@@ -49,7 +49,7 @@
     "enabled": true,
     "scope": "both",
     "include_other_conversation_context": false,
-    "instructions": null
+    "instructions": "\u05e9\u05de\u05d5\u05e8 \u05db\u05dc \u05d1\u05e7\u05e9\u05d4 \u05d3\u05e8\u05da \u05d1\u05e7\u05e9\u05ea \u05d8\u05e7\u05d8\u05e1 \u05d0\u05d5 \u05d3\u05e8\u05da \u05d1\u05e7\u05e9\u05ea \u05e7\u05d5\u05dc\u05d9\u05ea"
   },
   "allow_anonymous_access": true,
   "name": "ServiceFinderAgent"
