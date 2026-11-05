@@ -32,9 +32,57 @@ async function findBusinesses(api,history,query){
  return {businesses,history:[...messages,{role:'assistant',content:String(response.data.content||'').slice(0,800)}].slice(-8)};
 }
 export default async function(req){
+ try {
  const p=Object.fromEntries(new URL(req.url).searchParams);
  if(req.method==='POST')Object.assign(p,Object.fromEntries(new URLSearchParams(await req.text())));
- if(p.token!==secrets.get('TZINTUK_IVR_SECRET'))return send('id_list_message='+t('השירות אינו זמין'));
- if(!p.Vr1&&!p.Vm1)return ask(1,'ברוכים הבאים לחיפוש עסקים של פרסום המונים. אמרו מה אתם מחפשים. בסיום הבקשה נא להקיש על סולמית');
- return send('id_list_message='+t('החיפוש אינו זמין כעת'));
+ const secret=secrets.get('TZINTUK_IVR_SECRET');
+ if(!secret||p.token!==secret)return send('id_list_message='+t('השירות אינו זמין'));
+ if(p.hangup==='yes')return send('');
+ if(!/^\\/1\\/?$/.test(String(p.ApiExtension||'')))return send('go_to_folder=/');
+ const callId=String(p.ApiCallId||'');
+ if(!/^[a-zA-Z0-9_-]{6,130}$/.test(callId))return send('id_list_message='+t('שגיאת זיהוי שיחה'));
+ const api=createClientFromRequest(req).asServiceRole;
+ const prior=await api.entities.VoiceSearchSession.filter({call_key:callId},'-created_date',1);
+ let session=prior?.[0]&&Date.now()-Date.parse(prior[0].updated_at)<3600000?prior[0]:null;
+ const history=parse(session?.history), businesses=parse(session?.results);
+ const cursor=Math.min(Math.max(0,Number(session?.cursor||0)),Math.max(businesses.length-1,0));
+ const fields=Object.keys(p).map(k=>{
+  const m=k.match(/^V(r|m)(\\d+)$/);return m?{key:k,type:m[1],n:Number(m[2])}:null;
+ }).filter(Boolean).sort((x,y)=>y.n-x.n);
+ const latest=fields[0],round=(latest?.n||0)+1;
+ if(!latest)return ask(1,'ברוכים הבאים לחיפוש העסקים החכם של פרסום המונים. אמרו איזה עסק או שירות אתם מחפשים. בסיום הבקשה נא להקיש על סולמית');
+ if(round>35)return send('id_list_message='+t('לצורך חיפוש נוסף נא לחייג שוב'));
+ const save=async data=>{
+  const obj={...data,call_key:callId,updated_at:new Date().toISOString()};
+  session=session?.id?await api.entities.VoiceSearchSession.update(session.id,obj):await api.entities.VoiceSearchSession.create(obj);
+ };
+ if(latest.type==='m'){
+  const choice=String(p[latest.key]||'');
+  if(choice==='0')return send('go_to_folder=/');
+  if(choice==='4')return ask(round,'אמרו חיפוש חדש. בסיום הבקשה הקישו סולמית');
+  if(choice==='5')return ask(round,'אמרו שאלת המשך. בסיום הבקשה הקישו סולמית');
+  if(!businesses.length)return options(round,'לא נמצאו תוצאות. לחיפוש חדש הקישו 4, לשאלת המשך 5, לתפריט הראשי 0');
+  if(choice==='2'){
+   const next=(cursor+1)%businesses.length;
+   await save({cursor:next,history:JSON.stringify(history),results:JSON.stringify(businesses)});
+   return options(round,intro(businesses[next],next,businesses.length)+help);
+  }
+  const b=businesses[cursor];
+  if(choice==='3')return options(round,(b.phone?'הטלפון הוא '+b.phone.split('').join(' '):'מספר הטלפון אינו מופיע באתר')+help);
+  return options(round,intro(b,cursor,businesses.length)+help);
+ }
+ const path=String(p[latest.key]||'');
+ if(!/^\\/1\\/[a-zA-Z0-9_-]{1,90}\\.wav$/i.test(path))
+   return ask(round,'לא התקבלה הקלטה. נא לומר את הבקשה ובסיומה להקיש סולמית');
+ if(session?.last_record===path)return options(round,'הבקשה כבר טופלה'+help);
+ const query=await transcribe(api,path);
+ if(query.length<3)return ask(round,'ההקלטה לא זוהתה. נא לנסות שוב ובסיום להקיש סולמית');
+ const results=await findBusinesses(api,history,query);
+ await save({history:JSON.stringify(results.history),results:JSON.stringify(results.businesses),cursor:0,last_record:path});
+ return results.businesses.length?options(round,'נמצאו '+results.businesses.length+' עסקים. '+intro(results.businesses[0],0,results.businesses.length)+help)
+ :options(round,'לא נמצאו עסקים מתאימים. לחיפוש חדש הקישו 4, לשאלת המשך 5, לתפריט הראשי 0');
+ }catch(e){
+  console.error('Voice search failure:',String(e?.message||e).slice(0,120));
+  return send('id_list_message='+t('אירעה תקלה זמנית בחיפוש. נא לנסות שוב מאוחר יותר'));
+ }
 }
