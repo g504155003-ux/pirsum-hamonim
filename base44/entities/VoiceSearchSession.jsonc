@@ -1,0 +1,27 @@
+{
+  "name": "VoiceSearchSession",
+  "type": "object",
+  "properties": {
+    "call_key": {
+      "type": "string"
+    },
+    "history": {
+      "type": "string"
+    },
+    "results": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "last_record": {
+      "type": "string"
+    },
+    "round": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "call_key"
+  ]
+}
