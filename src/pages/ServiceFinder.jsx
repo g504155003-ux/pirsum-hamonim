@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { motion } from 'framer-motion';
 import ChatMessage from '@/components/service-finder/ChatMessage';
+import MicButton from '@/components/service-finder/MicButton';
 
 const AGENT_NAME = 'ServiceFinderAgent';
 const STORAGE_KEY = 'service_finder_conversation_id';
@@ -209,8 +210,14 @@ export default function ServiceFinder() {
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder="איזה שירות או בעל מקצוע אתה מחפש?"
-                            className="bg-white pl-12 h-11 text-base shadow-sm"
+                            className="bg-white pl-24 h-11 text-base shadow-sm"
                             disabled={isThinking || !conversation}
+                        />
+                        <MicButton
+                            className="absolute left-11 top-1 w-9 h-9"
+                            disabled={isThinking || !conversation}
+                            onTranscribed={(text) => sendMessage(text)}
+                            onError={setError}
                         />
                         <Button
                             onClick={() => sendMessage()}
