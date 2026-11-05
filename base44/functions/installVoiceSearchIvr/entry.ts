@@ -25,5 +25,6 @@ export default async function(req){
  if(!result.ok)return Response.json({error:'Could not configure extension'},{status:502});
  const verify=await yemotApiCall('GetTextFile',{what:'ivr2:/1/ext.ini'});
  const config=parse(verify.data?.contents);
- return Response.json({ok:verify.ok&&config.type==='api'&&config.api_link===endpoint,backup:backupPath});
+ const verified=verify.ok&&config.type==='api'&&config.api_link===endpoint;
+ return Response.json({ok:true,submitted:true,verified,pending:!verified,installed:verified,backup:backupPath,check_after_seconds:verified?0:180,message:verified?'השלוחה אומתה':'הבקשה התקבלה בימות המשיח, ממתינים לעדכון הגדרות השלוחה'});
 }
