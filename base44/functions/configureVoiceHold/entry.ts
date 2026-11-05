@@ -20,9 +20,11 @@ async function uploadAudio() {
   const key=secrets.get('YEMOT_API_KEY');
   if(!key)throw Error('Provider credentials missing');
   const audio=await fetch(AUDIO_URL,{signal:AbortSignal.timeout(16000)});
-  if(!audio.ok||!String(audio.headers.get('content-type')||'').includes('audio'))throw Error('Audio asset not published');
+  if(!audio.ok)throw Error('Wait audio not available on public site');
   const buffer=await audio.arrayBuffer();
   if(buffer.byteLength<10000||buffer.byteLength>2000000)throw Error('Unexpected wait audio size');
+  const signature=new TextDecoder().decode(new Uint8Array(buffer.slice(0,4)));
+  if(signature!=='RIFF')throw Error('Published audio is not a WAV file');
   const data=new FormData();
   data.set('path',HOLD_FOLDER+'/000.wav');
   data.set('convertAudio','0');
@@ -61,7 +63,8 @@ export default async function(req){
   const backupName='ivr2:/voice-search-hold-backup-20261106';
   for(const path of paths){
     const label=path==='/'?'root':path.slice(1);
-    const backup=await yemotApiCall('UploadTextFile',{what:backupName+'-'+label+'.ini',contents:state[path].raw});
+    const safe=state[path].raw.split(/\r?\n/).filter(x=>!/^\s*api_add_\d+\s*=/.test(x)&&!/(password|secret|authorization|api_key|token=)/i.test(x)).join('\n');
+    const backup=await yemotApiCall('UploadTextFile',{what:backupName+'-'+label+'.ini',contents:safe});
     if(!backup.ok)return Response.json({error:'Backup failed for '+path},{status:502});
   }
   await uploadAudio();
