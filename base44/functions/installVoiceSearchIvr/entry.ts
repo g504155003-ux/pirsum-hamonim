@@ -5,5 +5,24 @@ export default async function(req){
  const client=createClientFromRequest(req);
  const user=await client.auth.me().catch(()=>null);
  if(user?.role!=='admin')return Response.json({error:'Forbidden'},{status:403});
- return Response.json({error:'Not configured yet'},{status:503});
+ const body=await req.json().catch(()=>({}));
+ const endpoint='https://pirsum-hamonim.com/api/functions/voiceSearchIvr';
+ const old=await yemotApiCall('GetTextFile',{what:'ivr2:/1/ext.ini'});
+ if(!old.ok)return Response.json({error:'Could not read extension 1'},{status:502});
+ const parse=text=>Object.fromEntries(String(text||'').split(String.fromCharCode(10)).filter(x=>x.includes('=')).map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
+ const existing=parse(old.data?.contents);
+ if(body.action==='inspect')return Response.json({ok:true,type:existing.type,installed:existing.api_link===endpoint});
+ if(body.action!=='install')return Response.json({error:'Invalid action'},{status:400});
+ const secret=secrets.get('TZINTUK_IVR_SECRET');
+ if(!secret)return Response.json({error:'Missing IVR key'},{status:500});
+ const backupPath='ivr2:/voice-search-previous-extension1-20261105.ini';
+ const backup=await yemotApiCall('UploadTextFile',{what:backupPath,contents:String(old.data?.contents||'')});
+ if(!backup.ok)return Response.json({error:'Cannot back up original extension'},{status:502});
+ const result=await yemotApiCall('UpdateExtension',{path:'ivr2:/1',type:'api',
+  title:'חיפוש עסקים חכם בקול',api_link:endpoint,api_url_post:'yes',
+  api_add_0:'token='+secret,api_log:'no'});
+ if(!result.ok)return Response.json({error:'Could not configure extension'},{status:502});
+ const verify=await yemotApiCall('GetTextFile',{what:'ivr2:/1/ext.ini'});
+ const config=parse(verify.data?.contents);
+ return Response.json({ok:verify.ok&&config.type==='api'&&config.api_link===endpoint,backup:backupPath});
 }
