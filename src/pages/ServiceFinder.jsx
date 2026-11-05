@@ -27,6 +27,7 @@ export default function ServiceFinder() {
     const [error, setError] = useState('');
     const [voiceAdmin, setVoiceAdmin] = useState(false);
     const [voiceSetupStatus, setVoiceSetupStatus] = useState('');
+    useEffect(() => { base44.auth.me().then(u => setVoiceAdmin(u?.role === 'admin')).catch(() => {}); }, []);
     const scrollRef = useRef(null);
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
