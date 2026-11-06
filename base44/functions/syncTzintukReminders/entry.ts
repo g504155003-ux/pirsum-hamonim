@@ -24,7 +24,7 @@ export default async function(req) {
     const service = base44.asServiceRole;
 
     const rem = await service.entities.TzintukReminder.filter({ user_id: user.id, status: 'pending' }, { limit: 50, sort: 'send_at' });
-    const reminders = rem.items || [];
+    const reminders = (rem.items || []).filter(r=>!r.phone_google_pending);
 
     // ביטולים שהסרת המשימה שלהם מול ימות לא הוכרעה — משלימים עד לאימות בפועל
     const cancRes = await service.entities.TzintukReminder.filter(
@@ -62,6 +62,7 @@ export default async function(req) {
 
     const handled = new Set();
     for (const r of reminders) {
+      if(r.recipient_list && !r.yemot_task_id && r.yemot_sync_status==='unknown' && /^c[0-9a-f]{64}$/.test(r.event_id)) continue;
       if(r.owner_selected===false && !r.recipient_phone) continue;
       // תזמון שלא הוכרע מול הספק ואין לו מזהה משימה: מחפשים לפי התיאור הייחודי.
       // רק קריאה מוצלחת של רשימת המשימות (resolved) מוכיחה שאין משימה — timeout משאיר חסום.

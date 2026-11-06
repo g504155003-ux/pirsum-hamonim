@@ -1,3 +1,4 @@
+import { handlePhoneCalendar } from '../../shared/phoneCalendar.ts';
 import { checkTzintukEntry } from '../../shared/tzintukEntryCheck.ts';
 import { enrollCaller } from '../../shared/tzintukEnrollment.ts';
 import { rows, personalList, verifyPersonalList } from '../../shared/tzintukRecipients.ts';
@@ -113,6 +114,7 @@ export default async function(req) {
     //    טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
+    if (firstSeg === '4') return await handlePhoneCalendar(service,caller,params,readCmd,res,endRes);
     if (firstSeg === '7') {
       const enrollment = await enrollCaller(service,caller,params,readCmd,res);
       if(enrollment instanceof Response) return enrollment;

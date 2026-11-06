@@ -2,6 +2,8 @@
   "name": "TzintukSettings",
   "type": "object",
   "properties": {
+    "phone_event_lock_token":{"type":["string","null"]},
+    "phone_event_lock_until":{"type":["string","null"]},
     "user_id": {
       "type": "string",
       "description": "מזהה המשתמש שבבעלותו ההגדרות"
