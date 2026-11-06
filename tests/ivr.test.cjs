@@ -45,10 +45,9 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(phoneCalendar.parsePhoneEventTime('31022027','1400'),null);
  assert.equal(phoneCalendar.parsePhoneEventTime('10022027','1400').toISOString(),'2027-02-10T12:00:00.000Z');
  const next=new Date(Date.now()+3*86400000).toISOString().slice(0,10).split('-').reverse().join('');
- const code4=await phoneCalendar.phoneCalendarCode('owner','0501111111');
- const p4={ApiExtension:'/4',ApiCallId:'call4',PcCode:code4,PcDay:next,PcTime:'1230',PcLead:'2340',PcConfirm:'1'};
- assert.match(await request({...p4,PcCode:'000000000000'}),/אינו תקין/);
+ const p4={ApiExtension:'/4',ApiCallId:'call4',PcDay:next,PcTime:'1230',PcLead:'2340',PcConfirm:'1'};
  assert.match(await request({...p4,ApiPhone:'0502222222'}),/מספר ראשי מאומת/);
+ assert.match(await request({ApiExtension:'/4'}),/תאריך בשמונה ספרות/);
  assert.match(await request({...p4,PcConfirm:''}),/לאישור הקש אחת/);
  assert.equal(calls.length,0);
  assert.match(await request(p4),/הצינתוק נקבע/);

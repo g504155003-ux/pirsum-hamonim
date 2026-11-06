@@ -28,17 +28,7 @@ export default function TzintukSettings({ embedded = false, onComplete, onBack }
   const [editingPhone,setEditingPhone] = useState(false);
   const [codeRequested,setCodeRequested] = useState(false);
   const [userId,setUserId] = useState('');
-  const [phoneEventCode,setPhoneEventCode]=useState('');
-  const showPhoneEventCode=async()=>{
-    setSaving(true);setError('');
-    try{
-      const r=await base44.functions.invoke('saveTzintukSettings',{action:'phone_calendar_code'});
-      const data=r?.data??r;
-      if(!data?.code)throw new Error(data?.error || 'לא ניתן להציג קוד כרגע');
-      setPhoneEventCode(data.code);
-    }catch(e){setError(e?.response?.data?.error || e.message);}
-    finally{setSaving(false);}
-  };
+
 
   useEffect(() => {
     (async () => {
@@ -235,9 +225,7 @@ export default function TzintukSettings({ embedded = false, onComplete, onBack }
         {authenticated && verified && !embedded && <Card className="mt-4">
           <CardContent className="p-4 space-y-2">
             <h2 className="font-bold">קביעת אירוע מהטלפון — שלוחה 4</h2>
-            <p className="text-sm">חייג מהמספר הראשי המאומת והזן את הקוד האישי. שמור את הקוד לעצמך. האירוע יתווסף ליומן Google בפתיחת היומן באתר.</p>
-            <Button variant="outline" disabled={saving} onClick={showPhoneEventCode}>הצגת קוד אישי</Button>
-            {phoneEventCode && <p role="status" dir="ltr" className="font-mono text-lg">{phoneEventCode}</p>}
+            <p className="text-sm">חייג מהמספר הראשי המאומת. האירוע יתווסף ליומן Google בפתיחת היומן באתר.</p>
           </CardContent>
         </Card>}
         {authenticated && verified && <TzintukRecipients />}

@@ -1,4 +1,3 @@
-import { phoneCalendarCode } from '../../shared/phoneCalendar.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { REMINDER_MINUTES, normalizePhoneIL } from '../../shared/tzintuk.ts';
 import { disablePendingYemotTasks } from '../../shared/tzintukTasks.ts';
@@ -18,12 +17,6 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     const existingRes = await service.entities.TzintukSettings.filter({ user_id: user.id }, { limit: 1 });
     const existing = (existingRes.items || [])[0] || null;
-
-    if(body.action==='phone_calendar_code') {
-      if(!existing?.phone_verified || !existing.list_membership_verified || !existing.service_enabled)
-        return Response.json({error:'יש לאמת מספר ראשי ולהפעיל צינתוקים תחילה'},{status:403});
-      return Response.json({code:await phoneCalendarCode(user.id,normalizePhoneIL(existing.phone))},{headers:{'Cache-Control':'no-store'}});
-    }
 
     // בלי שדות לשמירה — החזרת המצב הנוכחי (הגדרות + שיוך רשימה לתצוגה בלבד)
     const hasPayload = ['phone', 'default_minutes_before', 'service_enabled', 'quiet_start', 'quiet_end']

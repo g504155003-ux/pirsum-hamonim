@@ -1,4 +1,3 @@
-import { secrets } from 'base44:runtime';
 import { rows, verifyPersonalList } from './tzintukRecipients.ts';
 import { normalizePhoneIL, SETTING_KEYS, isInQuietHours, isWithinWindow, MAX_PENDING_REMINDERS } from './tzintuk.ts';
 import { createRunTzintukTask } from './tzintukTasks.ts';
@@ -20,13 +19,6 @@ export function parsePhoneEventTime(day: string, time: string) {
   });
   return candidates.length===1 ? candidates[0] : null;
 }
-export async function phoneCalendarCode(userId: string, phone: string) {
-  const secret=secrets.get('TZINTUK_IVR_SECRET');
-  if (!secret) throw new Error('Phone calendar unavailable');
-  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('calendar4:'+userId+':'+phone));
-  return (new DataView(sig).getBigUint64(0)%1000000000000n).toString().padStart(12,'0');
-}
 const hex = async (s:string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
 const eventTitle='אירוע מהטלפון';
 export async function handlePhoneCalendar(service, caller, p, read, reply, end) {
@@ -36,8 +28,6 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller) || match.length!==1 || normalizePhoneIL(match[0].phone)!==caller)
     return say('יצירת אירוע זמינה לבעל חשבון עם מספר ראשי מאומת ושירות פעיל.');
   const st=match[0];
-  if (!p.PcCode) return input('PcCode','הזן את קוד יצירת האירועים מאתר פרסום המונים ובסיום הקש סולמית','',12);
-  if (String(p.PcCode)!==await phoneCalendarCode(st.user_id,caller)) return say('קוד יצירת האירועים אינו תקין.');
   if (!p.PcDay) return input('PcDay','הקש תאריך בשמונה ספרות. שתי ספרות ליום, שתי ספרות לחודש וארבע ספרות לשנה. בסיום הקש סולמית','',8);
   if (!p.PcTime) return input('PcTime','הקש את שעת האירוע בארבע ספרות. שתי ספרות לשעות ושתי ספרות לדקות. בסיום הקש סולמית','',4);
   const start=parsePhoneEventTime(String(p.PcDay),String(p.PcTime));
