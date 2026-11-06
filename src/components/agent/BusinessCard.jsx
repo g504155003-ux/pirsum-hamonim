@@ -20,11 +20,19 @@ export default function BusinessCard({ biz }) {
             isHighlighted ? 'border-2 border-amber-400 ring-2 ring-amber-100 shadow-md' : 'border border-slate-200'
         }`}>
             <div className="relative h-28 bg-slate-100 overflow-hidden">
-                <img 
-                    src={biz.image_urls?.[0] || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80'} 
-                    alt={biz.name}
-                    className="w-full h-full object-cover"
-                />
+                {biz.image_urls?.[0] ? (
+                    <img 
+                        src={biz.image_urls[0]} 
+                        alt={biz.name}
+                        className="w-full h-full object-cover"
+                    />
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-slate-100 p-3 overflow-hidden">
+                        <span className="text-slate-400 font-black text-xl text-center leading-tight select-none break-words line-clamp-3">
+                            {biz.name}
+                        </span>
+                    </div>
+                )}
                 {isHighlighted && (
                     <div className="absolute top-1.5 right-1.5 left-1.5 flex flex-wrap gap-1">
                         {hasPromo && (
