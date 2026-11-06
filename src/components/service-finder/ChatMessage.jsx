@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { Bot, User } from 'lucide-react';
 import BusinessResultsRow from '@/components/service-finder/BusinessResultsRow';
 
-export default function ChatMessage({ message, businessIds = [] }) {
+export default function ChatMessage({ message, businessIds = [], offerEmail = false }) {
     const isUser = message.role === 'user';
     const content = (message.content || '').trim();
 
@@ -47,7 +47,7 @@ export default function ChatMessage({ message, businessIds = [] }) {
                     )}
                 </div>}
 
-                {!isUser && <BusinessResultsRow ids={businessIds} />}
+                {!isUser && <BusinessResultsRow ids={businessIds} offerEmail={offerEmail} />}
             </div>
         </div>
     );

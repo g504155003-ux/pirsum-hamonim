@@ -1,4 +1,4 @@
-import { parseRequestedCount, needsWrittenAnswer } from '@/components/service-finder/resultPresentation';
+import { parseRequestedCount, needsWrittenAnswer, isEmailOfferReply } from '@/components/service-finder/resultPresentation';
 export { parseRequestedCount } from '@/components/service-finder/resultPresentation';
 
 const ID_PATTERN = /["']id["']\s*:\s*["']([A-Za-z0-9_-]{10,})["']/g;
@@ -33,6 +33,7 @@ export function extractBusinessIds(message) {
 export function groupMessagesWithBusinesses(messages) {
     const groups = [];
     let request = '';
+    let emailReply = false;
     let turn = [];
     const flushTurn = () => {
         const resultSets = turn.flatMap((message) => (message.tool_calls || []).map((call) =>
@@ -42,13 +43,15 @@ export function groupMessagesWithBusinesses(messages) {
         const final = turn.slice(lastToolIndex + 1).reverse().find((message) =>
             typeof message.content === 'string' && message.content.trim());
         if (businessIds.length) {
+            const offerEmail = !needsWrittenAnswer(request) && !emailReply;
             groups.push({
                 message: {
                     ...(final || turn.at(-1)),
                     role: 'assistant',
-                    content: needsWrittenAnswer(request) ? final?.content || '' : '',
+                    content: offerEmail ? '' : final?.content || '',
                 },
                 businessIds,
+                offerEmail,
             });
         } else if (final) {
             groups.push({ message: final, businessIds: [] });
@@ -59,6 +62,7 @@ export function groupMessagesWithBusinesses(messages) {
         if (message.hidden) return;
         if (message.role === 'user') {
             flushTurn();
+            emailReply = Boolean(groups.at(-1)?.offerEmail) && isEmailOfferReply(message.content);
             request = message.content || '';
             groups.push({ message, businessIds: [] });
         } else if (message.role === 'assistant') {

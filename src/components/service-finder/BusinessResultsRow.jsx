@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import BusinessCard from '@/components/agent/BusinessCard';
 import useBusinessResults from '@/components/service-finder/useBusinessResults';
 
-export default function BusinessResultsRow({ ids = [] }) {
+export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
     const { data: businesses = [], isPending, isError, refetch } = useBusinessResults(ids);
     if (!ids.length) return null;
     if (isPending) return (
@@ -34,6 +34,7 @@ export default function BusinessResultsRow({ ids = [] }) {
             <div className="flex gap-3 overflow-x-auto pb-2 w-full">
                 {businesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
             </div>
+            {offerEmail && <p className="mt-2 text-sm text-foreground">האם לשלוח לך את פרטי העסקים למייל?</p>}
         </div>
     );
 }

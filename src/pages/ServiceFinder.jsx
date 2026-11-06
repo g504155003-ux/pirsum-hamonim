@@ -201,13 +201,13 @@ export default function ServiceFinder() {
                         </div>
                     ) : (
                         <div className="space-y-5">
-                            {visibleMessages.map(({ message, businessIds }, idx) => (
+                            {visibleMessages.map(({ message, businessIds, offerEmail }, idx) => (
                                 <motion.div
                                     key={`${message.id || idx}-${idx}`}
                                     initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
                                 >
-                                    <ChatMessage message={message} businessIds={businessIds} />
+                                    <ChatMessage message={message} businessIds={businessIds} offerEmail={offerEmail} />
                                 </motion.div>
                             ))}
 

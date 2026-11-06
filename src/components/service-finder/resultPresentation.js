@@ -18,8 +18,17 @@ export function parseRequestedCount(text = '') {
 
 // Search introductions/counts come from the loaded cards, never from generated text.
 // Explicit profile questions and email actions keep their actual answer.
+const EMAIL_ADDRESS = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+export function isEmailOfferReply(text = '') {
+    const value = String(text).trim();
+    return EMAIL_ADDRESS.test(value) ||
+        /^(?:כן|בטח|בהחלט|בשמחה|אשמח|מאשר)(?=$|[\s,.!?])/.test(value) ||
+        /^(?:לא(?:[,\s]+תודה)?|אין\s+צורך|לא\s+צריך|אולי\s+בהמשך)[\s,.!?]*$/.test(value);
+}
+
 export function needsWrittenAnswer(text = '') {
-    return /(?:ספר|ספרי|תספר|תספרי|מידע)\s+(?:לי\s+)?(?:על|אודות|של|עוד)|פרטים|פרופיל|(?:מה|מהי|מהם|מהן)\s+(?:הכתובת|שעות|מספר|הטלפון|האתר)|טלפון\s+של|כתובת\s+של|שעות\s+(?:הפתיחה|פתיחה|הפעילות)|מייל|דוא[״"']?ל|אימייל|השוואה|להשוות/.test(text);
+    return EMAIL_ADDRESS.test(text) || /(?:ספר|ספרי|תספר|תספרי|מידע)\s+(?:לי\s+)?(?:על|אודות|של|עוד)|פרטים|פרופיל|(?:מה|מהי|מהם|מהן)\s+(?:הכתובת|שעות|מספר|הטלפון|האתר)|טלפון\s+של|כתובת\s+של|שעות\s+(?:הפתיחה|פתיחה|הפעילות)|מייל|דוא[״"']?ל|אימייל|השוואה|להשוות/.test(text);
 }
 
 export function hasFinalAnswer(messages, expectedUserCount = 0) {

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-let groupMessagesWithBusinesses, extractBusinessIds, parseRequestedCount, hasFinalAnswer, getCompletedResultKey, mergeCompleteToolResults;
+let groupMessagesWithBusinesses, extractBusinessIds, parseRequestedCount, hasFinalAnswer, isEmailOfferReply, getCompletedResultKey, mergeCompleteToolResults;
 const business = (id) => ({ id, name: 'עסק לדוגמה' });
 const read = (results, status = 'success') => ({ role: 'assistant', content: '', tool_calls: [{ name: 'read_Business', status, results }] });
 const user = (content) => ({ role: 'user', content });
@@ -12,7 +12,7 @@ const reply = (content) => ({ role: 'assistant', content });
 before(async () => {
     const presentationUrl = pathToFileURL(path.join(__dirname, 'resultPresentation.js')).href;
     const presentation = await import(presentationUrl);
-    ({ parseRequestedCount, hasFinalAnswer } = presentation);
+    ({ parseRequestedCount, hasFinalAnswer, isEmailOfferReply } = presentation);
     ({ getCompletedResultKey, mergeCompleteToolResults } = await import(pathToFileURL(path.join(__dirname, 'conversationResults.js')).href));
     const source = fs.readFileSync(path.join(__dirname, 'businessToolResults.js'), 'utf8')
         .replaceAll("'@/components/service-finder/resultPresentation'", JSON.stringify(presentationUrl));
@@ -54,6 +54,55 @@ test('the last nonempty search forms one card block despite preambles and later 
     assert.equal(groups[1].message.content, '');
 });
 
+test('successful searches offer email independently of generated final text', () => {
+    for (const answer of [null, 'הנה העסקים שמצאתי לבקשתך.', 'האם לשלוח לך את פרטי העסקים למייל?']) {
+        const messages = [user('חפש צלם'), read([business('business_12345678')])];
+        if (answer) messages.push(reply(answer));
+        const groups = groupMessagesWithBusinesses(messages);
+        assert.equal(groups[1].offerEmail, true);
+        assert.equal(groups[1].message.content, '', 'the question is rendered once beneath loaded cards');
+    }
+});
+
+test('empty or failed searches do not offer to email results', () => {
+    for (const tool of [read([]), read([business('business_12345678')], 'failed')]) {
+        const groups = groupMessagesWithBusinesses([user('חפש צלם'), tool, reply('לא נמצאו עסקים')]);
+        assert.equal(groups.some(group => group.offerEmail), false);
+    }
+});
+
+test('email consent and decline keep the actual reply even if the agent rereads businesses', () => {
+    for (const answer of ['כן', 'כן בבקשה', 'לא תודה', 'לא, תודה', 'אין צורך', 'person@example.com']) {
+        assert.equal(isEmailOfferReply(answer), true);
+        const groups = groupMessagesWithBusinesses([
+            user('חפש צלם'), read([business('business_12345678')]), reply('האם לשלוח לך את פרטי העסקים למייל?'),
+            user(answer), read([business('business_12345678')]), reply('תשובת המשך לשליחה'),
+        ]);
+        assert.equal(groups[3].offerEmail, false, answer);
+        assert.equal(groups[3].message.content, 'תשובת המשך לשליחה', answer);
+    }
+});
+
+test('email addresses after consent preserve the sending outcome without repeating the offer', () => {
+    const groups = groupMessagesWithBusinesses([
+        user('חפש צלם'), read([business('business_12345678')]), reply('האם לשלוח לך את פרטי העסקים למייל?'),
+        user('כן'), reply('לאיזו כתובת מייל לשלוח?'),
+        user('person@example.com'), read([business('business_12345678')]), reply('המייל נשלח בהצלחה'),
+    ]);
+    assert.equal(groups[5].offerEmail, false);
+    assert.equal(groups[5].message.content, 'המייל נשלח בהצלחה');
+});
+
+test('a new search after an email offer receives its own offer', () => {
+    const groups = groupMessagesWithBusinesses([
+        user('חפש צלם'), read([business('business_12345678')]), reply('האם לשלוח לך את פרטי העסקים למייל?'),
+        user('עכשיו חפש רואה חשבון'), read([business('business_23456789')]), reply('תוצאות חדשות'),
+    ]);
+    assert.equal(isEmailOfferReply('עכשיו חפש רואה חשבון'), false);
+    assert.equal(groups[3].offerEmail, true);
+    assert.deepEqual(groups[3].businessIds, ['business_23456789']);
+});
+
 test('tool-phase preambles are not displayed while results are pending', () => {
     const groups = groupMessagesWithBusinesses([user('חפש צלם'), reply('אבדוק ואעדכן'), read([], 'running')]);
     assert.equal(groups.length, 1);
@@ -79,6 +128,7 @@ test('profile details and email confirmations remain visible', () => {
     for (const question of ['ספר לי על העסק הזה', 'מה הכתובת של העסק?', 'מה שעות הפתיחה?', 'תן לי את הפרטים המלאים של העסק', 'שלח לי את הפרטים במייל']) {
         const groups = groupMessagesWithBusinesses([user(question), read([business('business_12345678')]), reply('התשובה המלאה')]);
         assert.equal(groups[1].message.content, 'התשובה המלאה', question);
+        assert.equal(groups[1].offerEmail, false, question);
     }
 });
 
