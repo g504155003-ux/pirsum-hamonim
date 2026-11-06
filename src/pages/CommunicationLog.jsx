@@ -279,12 +279,34 @@ export default function CommunicationLog() {
         }
     };
 
+    // מאתרים את כתובת בעל העסק בזמן אמת מכרטיס העסק (ולא מהעותק שנשמר בעת שליחת ההודעה)
+    const resolveContactOwnerEmail = async (item) => {
+        const businessRecord = item.raw?.business_id
+            ? await base44.entities.Business.get(item.raw.business_id).catch(() => null)
+            : null;
+        const ownerEmail = (businessRecord?.owner_email || '').trim();
+        if (!ownerEmail) {
+            alert('לא הוגדר מייל לבעל העסק בכרטיס העסק. עדכן את שדה "מייל בעל העסק" בעסק ונסה שוב.');
+            return null;
+        }
+        if (ownerEmail !== item.raw.business_owner_email) {
+            // מתקנים את הכתובת השמורה בהודעה כדי שהתצוגה והיסטוריית השליחה יהיו נכונות
+            await base44.entities.ContactMessage.update(item.id, {
+                business_owner_email: ownerEmail,
+                business_name: businessRecord?.name || item.raw.business_name,
+            });
+        }
+        return ownerEmail;
+    };
+
     const handleResendContactMessage = async (item) => {
-        if (!confirm(`לשלוח מחדש את ההודעה מ-${item.raw.sender_name} ל-${item.recipient}?`)) return;
         setActionLoading(item.id);
         try {
+            const ownerEmail = await resolveContactOwnerEmail(item);
+            if (!ownerEmail) return;
+            if (!confirm(`לשלוח מחדש את ההודעה מ-${item.raw.sender_name} ל-${ownerEmail}?`)) return;
             const result = await sendEmailViaResend({
-                to: item.raw.business_owner_email,
+                to: ownerEmail,
                 subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
                 html: buildContactMessageEmailHtml(item.raw),
                 from_name: 'פרסום המונים',
@@ -335,15 +357,18 @@ export default function CommunicationLog() {
     };
 
     const handleApproveContactMessage = async (item) => {
-        if (!confirm(`לאשר את ההודעה מ-${item.raw.sender_name} ולשלוח לבעל העסק?`)) return;
         setActionLoading(item.id);
         try {
+            const ownerEmail = await resolveContactOwnerEmail(item);
+            if (!ownerEmail) return;
+            if (!confirm(`לאשר את ההודעה מ-${item.raw.sender_name} ולשלוח ל-${ownerEmail}?`)) return;
             await base44.entities.ContactMessage.update(item.id, {
                 status: 'approved',
                 approved_date: new Date().toISOString(),
+                business_owner_email: ownerEmail,
             });
             await sendEmailViaResend({
-                to: item.raw.business_owner_email,
+                to: ownerEmail,
                 subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
                 html: buildContactMessageEmailHtml(item.raw),
                 from_name: 'פרסום המונים',
