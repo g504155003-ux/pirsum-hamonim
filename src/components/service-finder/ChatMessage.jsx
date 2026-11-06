@@ -21,7 +21,7 @@ export default function ChatMessage({ message, businessIds = [] }) {
             </div>
 
             <div className="flex flex-col gap-2 max-w-[88%] min-w-0 items-start">
-                <div className={`w-full rounded-2xl px-3.5 py-3 text-sm leading-relaxed shadow-sm break-words ${
+                {content && <div className={`w-full rounded-2xl px-3.5 py-3 text-sm leading-relaxed shadow-sm break-words ${
                     isUser ? 'bg-slate-800 text-white' : 'bg-white border border-slate-100 text-slate-800'
                 }`}>
                     {content && (
@@ -42,10 +42,10 @@ export default function ChatMessage({ message, businessIds = [] }) {
                                 ol: ({ node, ...props }) => <ol className="list-decimal mr-4 mb-2 space-y-1" {...props} />,
                             }}
                         >
-                            {message.content}
+                            {content}
                         </ReactMarkdown>
                     )}
-                </div>
+                </div>}
 
                 {!isUser && <BusinessResultsRow ids={businessIds} />}
             </div>

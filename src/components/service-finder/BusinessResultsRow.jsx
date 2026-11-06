@@ -1,36 +1,26 @@
-import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import React from 'react';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import BusinessCard from '@/components/agent/BusinessCard';
-
-// מטמון ברמת המודול כדי לא לשלוף שוב עסקים שכבר הוצגו בשיחה
-const cache = new Map();
+import useBusinessResults from '@/components/service-finder/useBusinessResults';
 
 export default function BusinessResultsRow({ ids = [] }) {
-    const key = ids.join(',');
-    const [businesses, setBusinesses] = useState(() => ids.map((id) => cache.get(id)).filter(Boolean));
-
-    useEffect(() => {
-        let cancelled = false;
-        const missing = ids.filter((id) => !cache.has(id));
-
-        if (!missing.length) {
-            setBusinesses(ids.map((id) => cache.get(id)).filter(Boolean));
-            return undefined;
-        }
-
-        base44.entities.Business.filter({ id: { $in: missing } }, { limit: 12 })
-            .then((page) => {
-                (page?.items || []).forEach((biz) => cache.set(biz.id, biz));
-                if (!cancelled) setBusinesses(ids.map((id) => cache.get(id)).filter(Boolean));
-            })
-            .catch(() => {
-                if (!cancelled) setBusinesses(ids.map((id) => cache.get(id)).filter(Boolean));
-            });
-
-        return () => { cancelled = true; };
-    }, [key]);
-
-    if (!businesses.length) return null;
+    const { data: businesses = [], isPending, isError, refetch } = useBusinessResults(ids);
+    if (!ids.length) return null;
+    if (isPending) return (
+        <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" /> טוען את כרטיסיות העסקים...
+        </div>
+    );
+    if (isError) return (
+        <div role="alert" className="text-sm text-destructive">
+            לא הצלחנו לטעון את כרטיסיות העסקים.
+            <Button variant="link" size="sm" onClick={() => refetch()}>נסה שוב</Button>
+        </div>
+    );
+    if (!businesses.length) return (
+        <p className="text-sm text-muted-foreground">העסקים שנמצאו אינם זמינים כעת להצגה. אפשר לנסות חיפוש אחר.</p>
+    );
 
     // הכותרת מציגה את המספר המדויק של הכרטיסיות שמוצגות בפועל,
     // כדי שהסיכום והכרטיסיות תמיד יהיו תואמים.

@@ -8,17 +8,11 @@ import { motion } from 'framer-motion';
 import ChatMessage from '@/components/service-finder/ChatMessage';
 import MicButton from '@/components/service-finder/MicButton';
 import { groupMessagesWithBusinesses } from '@/components/service-finder/businessToolResults';
+import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
 
 // מסך מוצא השירותים — צ'אט עם סוכן החיפוש
 const AGENT_NAME = 'ServiceFinderAgent';
 const STORAGE_KEY = 'service_finder_conversation_id';
-
-const hasTextAnswer = (list) => {
-    const lastUserIdx = list.map((m) => m.role).lastIndexOf('user');
-    return list.slice(lastUserIdx + 1).some(
-        (m) => m.role === 'assistant' && (m.content || '').trim().length > 0
-    );
-};
 
 const SUGGESTIONS = [
     'קייטרינג לאירוע בירושלים',
@@ -38,6 +32,7 @@ export default function ServiceFinder() {
     const conversationRef = useRef(null);
     const unsubscribeRef = useRef(null);
     const awaitingAnswerRef = useRef(false);
+    const expectedUserCountRef = useRef(0);
 
     const attachConversation = useCallback((conv) => {
         if (unsubscribeRef.current) {
@@ -48,10 +43,13 @@ export default function ServiceFinder() {
         setConversation(conv);
         setMessages(conv.messages || []);
         unsubscribeRef.current = base44.agents.subscribeToConversation(conv.id, (data) => {
+            if (conversationRef.current?.id !== conv.id) return;
             const list = data.messages || [];
+            conversationRef.current = data;
+            setConversation(data);
             setMessages(list);
-            // מפסיקים את מחוון הטעינה רק כשהגיעה תשובת טקסט של העוזר
-            if (awaitingAnswerRef.current && hasTextAnswer(list)) {
+            // Ignore intermediate tool messages and replies from the preceding turn.
+            if (awaitingAnswerRef.current && hasFinalAnswer(list, expectedUserCountRef.current)) {
                 awaitingAnswerRef.current = false;
                 setIsThinking(false);
             }
@@ -95,7 +93,7 @@ export default function ServiceFinder() {
 
     const sendMessage = async (text) => {
         const content = (text ?? input).trim();
-        if (!content || isThinking) return;
+        if (!content || isThinking || awaitingAnswerRef.current) return;
 
         let conv = conversationRef.current;
         if (!conv) {
@@ -110,6 +108,7 @@ export default function ServiceFinder() {
         setError('');
         setInput('');
         setIsThinking(true);
+        expectedUserCountRef.current = (conv.messages || []).filter((message) => message.role === 'user').length + 1;
         awaitingAnswerRef.current = true;
         setMessages((prev) => [...prev, { role: 'user', content }]);
 
