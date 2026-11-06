@@ -6,6 +6,7 @@ import { CHAT_STORAGE_KEY } from '@/components/service-finder/ServiceFinderChat'
 const AGENT_NAME = 'ServiceFinderAgent';
 
 const conversationTitle = (conv) => {
+    if (conv.title && conv.title.trim()) return conv.title.trim();
     const firstUser = (conv.messages || []).find((m) => m.role === 'user' && (m.content || '').trim());
     return firstUser?.content?.trim() || 'שיחה ללא הודעות';
 };
@@ -29,11 +30,11 @@ export default function ChatHistoryPanel({ onSelect, onClose }) {
         (async () => {
             try {
                 const list = await base44.agents.listConversations({
-                    q: { agent_name: AGENT_NAME },
-                    sort: '-updated_date',
+                    agent_name: AGENT_NAME,
                     limit: 50,
                 });
-                if (!cancelled) setItems(Array.isArray(list) ? list : []);
+                const conversations = (Array.isArray(list) ? list : []).filter((conv) => (conv.messages || []).length > 0);
+                if (!cancelled) setItems(conversations);
             } catch {
                 if (!cancelled) setError('לא הצלחנו לטעון את היסטוריית השיחות.');
             } finally {
