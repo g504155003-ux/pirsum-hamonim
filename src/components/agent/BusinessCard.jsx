@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, ExternalLink, Gift } from 'lucide-react';
+import { MapPin, Phone, ExternalLink, Gift, BadgeCheck } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
 export default function BusinessCard({ biz }) {
@@ -9,15 +9,36 @@ export default function BusinessCard({ biz }) {
     const promo = biz.active_promotion;
     const offerUrl = typeof promo?.url === 'string' && /^https:\/\//i.test(promo.url) &&
         new Date(promo.expires_at).getTime() > Date.now() ? promo.url : null;
+    const hasPromo = Boolean(offerUrl);
+    const hasRecommendation = biz.has_recommendation === true;
+    const isHighlighted = hasPromo || hasRecommendation;
 
     return (
-        <div className="w-64 bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition-all flex flex-col flex-shrink-0">
-            <div className="h-28 bg-slate-100 overflow-hidden">
+        <div className={`w-64 bg-white rounded-xl overflow-hidden hover:shadow-md transition-all flex flex-col flex-shrink-0 ${
+            isHighlighted ? 'border-2 border-amber-400 ring-2 ring-amber-100 shadow-md' : 'border border-slate-200'
+        }`}>
+            <div className="relative h-28 bg-slate-100 overflow-hidden">
                 <img 
                     src={biz.image_urls?.[0] || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80'} 
                     alt={biz.name}
                     className="w-full h-full object-cover"
                 />
+                {isHighlighted && (
+                    <div className="absolute top-1.5 right-1.5 left-1.5 flex flex-wrap gap-1">
+                        {hasPromo && (
+                            <span className="inline-flex items-center gap-1 bg-amber-500 text-white text-[11px] font-black px-2 py-0.5 rounded-md shadow-md">
+                                <Gift className="w-3 h-3" />
+                                מבצע פעיל
+                            </span>
+                        )}
+                        {hasRecommendation && (
+                            <span className="inline-flex items-center gap-1 bg-teal-600 text-white text-[11px] font-black px-2 py-0.5 rounded-md shadow-md">
+                                <BadgeCheck className="w-3 h-3" />
+                                מומלץ
+                            </span>
+                        )}
+                    </div>
+                )}
             </div>
             <div className="p-3 flex flex-col gap-1 flex-grow">
                 <h3 className="font-bold text-slate-900 line-clamp-1 text-sm">{biz.name}</h3>
