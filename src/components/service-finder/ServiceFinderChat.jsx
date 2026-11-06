@@ -12,7 +12,8 @@ import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
 import useCompleteToolResults from '@/components/service-finder/useCompleteToolResults';
 
 const AGENT_NAME = 'ServiceFinderAgent';
-const STORAGE_KEY = 'service_finder_conversation_id';
+export const CHAT_STORAGE_KEY = 'service_finder_conversation_id';
+const STORAGE_KEY = CHAT_STORAGE_KEY;
 
 const SUGGESTIONS = [
     'קייטרינג לאירוע בירושלים',
@@ -142,7 +143,22 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
         }
     };
 
-    useImperativeHandle(ref, () => ({ startNewChat }), [startNewChat]);
+    // טעינת שיחה קודמת מההיסטוריה
+    const openConversation = async (conversationId) => {
+        if (!conversationId) return;
+        setError('');
+        setIsThinking(false);
+        awaitingAnswerRef.current = false;
+        const conv = await base44.agents.getConversation(conversationId).catch(() => null);
+        if (!conv) {
+            setError('השיחה לא נמצאה.');
+            return;
+        }
+        localStorage.setItem(STORAGE_KEY, conv.id);
+        attachConversation(conv);
+    };
+
+    useImperativeHandle(ref, () => ({ startNewChat, openConversation }), [startNewChat]);
 
     const hasConversation = messages.length > 0;
     // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,

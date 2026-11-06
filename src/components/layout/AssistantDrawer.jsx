@@ -1,12 +1,19 @@
-import React, { useRef } from 'react';
-import { Bot, X, Plus } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Bot, X, Plus, History } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import ServiceFinderChat from '@/components/service-finder/ServiceFinderChat';
+import ChatHistoryPanel from '@/components/service-finder/ChatHistoryPanel';
 
 // חלון צד של העוזר החכם — נפתח מהאייקון בכותרת בכל עמוד
-export default function AssistantDrawer({ open, onOpenChange }) {
+export default function AssistantDrawer({ open, onOpenChange, user }) {
     const chatRef = useRef(null);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+    const openHistoryConversation = (conversationId) => {
+        setIsHistoryOpen(false);
+        chatRef.current?.openConversation(conversationId);
+    };
 
     return (
         <AnimatePresence>
@@ -38,6 +45,17 @@ export default function AssistantDrawer({ open, onOpenChange }) {
                                 </div>
                             </div>
                             <div className="flex items-center gap-1">
+                                {user && (
+                                    <Button
+                                        variant="ghost"
+                                        onClick={() => setIsHistoryOpen(true)}
+                                        className="text-white hover:bg-white/20 hover:text-white h-10 px-2 sm:px-3 text-[13px] sm:text-sm font-bold gap-1 sm:gap-1.5"
+                                        aria-label="היסטוריית שיחות"
+                                    >
+                                        <History className="w-4 h-4 sm:w-5 sm:h-5" />
+                                        היסטוריה
+                                    </Button>
+                                )}
                                 <Button
                                     variant="ghost"
                                     onClick={() => chatRef.current?.startNewChat()}
@@ -59,7 +77,13 @@ export default function AssistantDrawer({ open, onOpenChange }) {
                             </div>
                         </div>
 
-                        <div className="flex-1 min-h-0 p-4 flex flex-col assistant-chat">
+                        <div className="flex-1 min-h-0 p-4 flex flex-col assistant-chat relative">
+                            {isHistoryOpen && (
+                                <ChatHistoryPanel
+                                    onSelect={openHistoryConversation}
+                                    onClose={() => setIsHistoryOpen(false)}
+                                />
+                            )}
                             <style>{`
                                 .assistant-chat .text-sm { font-size: 16px; line-height: 1.75; }
                                 .assistant-chat .text-xs { font-size: 13.5px; line-height: 1.65; }

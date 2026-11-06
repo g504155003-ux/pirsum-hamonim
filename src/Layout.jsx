@@ -522,7 +522,7 @@ export default function Layout({ children }) {
             <CookieBanner />
             <WhatsAppFloatingButton />
             <EmailDesignerPromoBanner user={user} />
-            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
+            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} user={user} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
