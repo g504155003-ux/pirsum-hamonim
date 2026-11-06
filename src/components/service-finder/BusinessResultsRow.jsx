@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Loader2, LogIn } from 'lucide-react';
+import { Loader2, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import BusinessCard from '@/components/agent/BusinessCard';
@@ -11,6 +11,8 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
     const [emailState, setEmailState] = useState('idle');
     const [sentTo, setSentTo] = useState('');
     const [emailError, setEmailError] = useState('');
+    const [showAll, setShowAll] = useState(false);
+    const [askDismissed, setAskDismissed] = useState(false);
     if (!ids.length) return null;
     if (isPending) return (
         <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -32,6 +34,11 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
     const countLabel = businesses.length === 1
         ? 'מצאתי עסק אחד מתאים:'
         : `מצאתי ${businesses.length} עסקים מתאימים:`;
+
+    const MAX_VISIBLE = 6;
+    const visibleBusinesses = showAll ? businesses : businesses.slice(0, MAX_VISIBLE);
+    const hasMore = businesses.length > MAX_VISIBLE;
+    const featuredCount = businesses.filter((b) => b.has_promotion || b.has_recommendation).length;
 
     const sendByEmail = async () => {
         if (emailState === 'sending') return;
@@ -64,9 +71,48 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
     return (
         <div className="w-full">
             <p className="text-xs font-bold text-slate-500 mb-1.5">{countLabel}</p>
+
+            {featuredCount > 0 && (
+                <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 mb-2">
+                    <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600" />
+                    <p className="text-[13px] leading-relaxed text-amber-900 font-medium">
+                        עסקים עם מבצע פעיל או עם המלצות מוצגים ראשונים ברשימה.
+                    </p>
+                </div>
+            )}
+
             <div className="flex gap-3 overflow-x-auto pb-2 w-full">
-                {businesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
+                {visibleBusinesses.map((biz) => <BusinessCard key={biz.id} biz={biz} />)}
             </div>
+
+            {hasMore && !showAll && !askDismissed && (
+                <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <p className="text-sm font-bold text-slate-700 mb-2">
+                        יש כאן {businesses.length} עסקים. להציג את כולם?
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <Button size="sm" onClick={() => setShowAll(true)} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4">
+                            כן
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setAskDismissed(true)} className="font-bold px-4">
+                            לא
+                        </Button>
+                        <span className="text-xs text-muted-foreground">
+                            מוצגים כרגע {visibleBusinesses.length} מתוך {businesses.length}
+                        </span>
+                    </div>
+                </div>
+            )}
+
+            {hasMore && !showAll && askDismissed && (
+                <button
+                    type="button"
+                    onClick={() => { setAskDismissed(false); setShowAll(true); }}
+                    className="mt-2 text-xs font-bold text-teal-700 hover:text-teal-800 underline"
+                >
+                    להצגת כל {businesses.length} העסקים
+                </button>
+            )}
 
             {offerEmail && emailState === 'idle' && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
