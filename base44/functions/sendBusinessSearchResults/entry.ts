@@ -63,6 +63,7 @@ function buildHtml(businesses) {
     <table width="600" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:600px;width:100%;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;direction:rtl;">
       <tr>
         <td dir="rtl" align="center" style="background:#0d9488;padding:20px 24px;font-family:'Assistant',Arial,sans-serif;color:#ffffff;text-align:center;">
+          <img src="${FALLBACK_IMAGE}" alt="פרסום המונים" width="120" style="display:block;margin:0 auto 8px;border:0;width:120px;max-width:120px;height:auto;border-radius:10px;background:#ffffff;" />
           <div style="font-size:13px;font-weight:600;opacity:0.9;text-align:center;">פרסום המונים</div>
           <div style="font-size:21px;font-weight:800;margin-top:4px;text-align:center;">תוצאות החיפוש שלך</div>
         </td>

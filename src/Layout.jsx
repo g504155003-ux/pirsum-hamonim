@@ -18,6 +18,7 @@ import CookieBanner from "@/components/layout/CookieBanner";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
 import EmailDesignerPromoBanner from "@/components/layout/EmailDesignerPromoBanner";
+import AssistantDrawer from "@/components/layout/AssistantDrawer";
 import {
   Popover,
   PopoverContent,
@@ -40,6 +41,7 @@ export default function Layout({ children }) {
   const [user, setUser] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   // Default SEO meta tags (overridden by individual pages/businesses)
   // Google Search Console verification tags (both domains)
@@ -333,7 +335,7 @@ export default function Layout({ children }) {
             </Link>
 
             {/* עוזר חכם - Row 1 (tablet) */}
-            <Link to={createPageUrl("AgentSearch")} className="hidden md:flex relative group lg:order-3 z-10 shrink-0">
+            <button type="button" onClick={() => setIsAssistantOpen(true)} aria-label="העוזר החכם - מוצא השירותים" className="hidden md:flex relative group lg:order-3 z-10 shrink-0">
                 <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
                     <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
                 </div>
@@ -344,7 +346,7 @@ export default function Layout({ children }) {
                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                   העוזר החכם
                 </div>
-            </Link>
+            </button>
 
             {/* הכלים שלנו - Row 1 (tablet) */}
             <ToolsMenu />
@@ -520,6 +522,7 @@ export default function Layout({ children }) {
             <CookieBanner />
             <WhatsAppFloatingButton />
             <EmailDesignerPromoBanner user={user} />
+            <AssistantDrawer open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
 
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
         
