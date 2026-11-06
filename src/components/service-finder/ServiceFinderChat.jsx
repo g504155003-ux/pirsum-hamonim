@@ -222,7 +222,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                     <div ref={scrollRef} />
                 </div>
 
-                <div className={compact ? 'p-3 bg-slate-100/70 border-t border-slate-200' : 'p-3 bg-slate-50 border-t border-slate-200'}>
+                <div className={compact ? 'px-3 py-4 bg-teal-50 border-t-2 border-teal-100' : 'p-3 bg-slate-50 border-t border-slate-200'}>
                     <div className="flex gap-2 relative">
                         <Input
                             value={input}
@@ -230,12 +230,12 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                             onKeyDown={handleKeyDown}
                             placeholder="איזה שירות או בעל מקצוע אתה מחפש?"
                             className={compact
-                                ? 'bg-white pl-[6.5rem] h-14 text-[16px] rounded-xl shadow-sm border-slate-300'
-                                : 'bg-white pl-24 h-11 text-base shadow-sm'}
+                                ? 'bg-white pl-[7.5rem] h-16 text-[17px] rounded-2xl border-2 border-teal-500 shadow-md ring-4 ring-teal-500/15 focus-visible:ring-teal-500/30 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'
+                                : 'bg-white pl-24 h-11 text-base shadow-sm border-2 border-teal-400 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'}
                             disabled={isBusy || !conversation}
                         />
                         <MicButton
-                            className={compact ? 'absolute left-[3.4rem] top-2 w-10 h-10' : 'absolute left-11 top-1 w-9 h-9'}
+                            className={compact ? 'absolute left-[3.9rem] top-3 w-11 h-11' : 'absolute left-11 top-1 w-9 h-9'}
                             disabled={isBusy || !conversation}
                             onTranscribed={(text) => sendMessage(text)}
                             onError={setError}
@@ -243,7 +243,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                         <Button
                             onClick={() => sendMessage()}
                             disabled={isBusy || !input.trim() || !conversation}
-                            className={`absolute left-2 bg-teal-600 hover:bg-teal-700 text-white p-0 ${compact ? 'top-2 bottom-2 w-10 h-10 rounded-xl' : 'top-1 bottom-1 w-9 h-9 rounded-lg'}`}
+                            className={`absolute bg-teal-600 hover:bg-teal-700 text-white p-0 shadow-md ${compact ? 'left-2.5 top-3 w-11 h-11 rounded-xl' : 'left-1.5 top-1.5 bottom-1.5 w-9 h-9 rounded-lg'}`}
                         >
                             {isBusy ? <Loader2 className={`animate-spin ${compact ? 'w-5 h-5' : 'w-4 h-4'}`} /> : <Send className={`rtl:rotate-180 ${compact ? 'w-5 h-5' : 'w-4 h-4'}`} />}
                         </Button>
