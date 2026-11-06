@@ -3,11 +3,7 @@ import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 const APP_URL = 'https://pirsum-hamonim.com';
 const MAX_RESULTS = 12;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function stripBidi(str) {
-  return String(str ?? '').replace(/[\u202a-\u202e\u200e\u200f\u2066-\u2069]/g, '').trim();
-}
+const FALLBACK_IMAGE = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/029b82c8c_3.png';
 
 function businessUrl(id, name) {
   const shortId = String(id || '').slice(0, 8);
@@ -19,116 +15,111 @@ function businessUrl(id, name) {
   return `${APP_URL}/b/${encodeURIComponent(slug)}`;
 }
 
-function buildHtml(businesses) {
-  const rows = businesses
-    .map((b) => {
-      const category = b.main_category || (b.categories || [])[0] || '—';
-      const area = (b.locations || []).join(', ') || '—';
-      const phones = (b.phone_numbers || []).map((p) => p?.number).filter(Boolean).join(' / ') || '—';
-      const url = businessUrl(b.id, b.name);
-      return `
-      <tr>
-        <td style="padding:14px 12px;border-bottom:1px solid #e5e7eb;font-family:'Assistant',Arial,sans-serif;">
-          <a href="${escapeHtml(url)}" style="color:#0d9488;font-size:16px;font-weight:700;text-decoration:none;">${escapeHtml(b.name)}</a>
-          <div style="color:#475569;font-size:13px;margin-top:4px;">${escapeHtml(category)} · ${escapeHtml(area)}</div>
-        </td>
-        <td style="padding:14px 12px;border-bottom:1px solid #e5e7eb;font-family:'Assistant',Arial,sans-serif;color:#0f172a;font-size:14px;white-space:nowrap;" dir="ltr">${escapeHtml(phones)}</td>
-        <td style="padding:14px 12px;border-bottom:1px solid #e5e7eb;text-align:left;">
-          <a href="${escapeHtml(url)}" style="background:#0d9488;color:#000000;font-family:'Assistant',Arial,sans-serif;font-size:13px;font-weight:700;padding:8px 14px;border-radius:12px;text-decoration:none;display:inline-block;">לפרופיל</a>
-        </td>
-      </tr>`;
-    })
-    .join('');
+function imageOf(business) {
+  const image = (business.image_urls || []).find((url) => typeof url === 'string' && /^https:\/\//i.test(url));
+  return image || FALLBACK_IMAGE;
+}
 
+// כרטיס עסק במייל: תמונה, שם, קטגוריה ואזור, וקישור לדף העסק בלבד.
+// ללא טלפון, ללא וואטסאפ וללא כתובת מייל של העסק.
+function buildCard(business) {
+  const url = businessUrl(business.id, business.name);
+  const category = business.main_category || (business.categories || [])[0] || '';
+  const area = (business.locations || []).join(', ');
+  const meta = [category, area].filter(Boolean).join(' · ');
+  return `
+  <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;border-collapse:separate;">
+    <tr>
+      <td style="padding:0;border-radius:14px 14px 0 0;overflow:hidden;line-height:0;">
+        <img src="${escapeHtml(imageOf(business))}" alt="${escapeHtml(business.name)}" width="536" style="display:block;width:100%;max-width:536px;height:190px;object-fit:cover;border:0;border-radius:14px 14px 0 0;" />
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:16px 20px 4px;font-family:'Assistant',Arial,sans-serif;">
+        <a href="${escapeHtml(url)}" style="color:#0f172a;font-size:18px;font-weight:800;text-decoration:none;line-height:1.3;">${escapeHtml(business.name)}</a>
+        ${meta ? `<div style="color:#64748b;font-size:13px;margin-top:6px;">${escapeHtml(meta)}</div>` : ''}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:14px 20px 20px;">
+        <a href="${escapeHtml(url)}" style="display:inline-block;background:#0d9488;color:#ffffff;font-family:'Assistant',Arial,sans-serif;font-size:14px;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none;">ליצירת קשר עם העסק לחץ כאן</a>
+      </td>
+    </tr>
+  </table>`;
+}
+
+function buildHtml(businesses) {
+  const cards = businesses.map(buildCard).join('');
   return `<!DOCTYPE html>
 <html dir="rtl" lang="he"><body style="margin:0;padding:0;background:#f1f5f9;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;">
   <tr><td align="center">
-    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
-      <tr><td style="background:#0d9488;padding:20px 24px;font-family:'Assistant',Arial,sans-serif;color:#000000;font-size:20px;font-weight:800;">פרסום המונים — תוצאות החיפוש שלך</td></tr>
-      <tr><td style="padding:24px 24px 8px;font-family:'Assistant',Arial,sans-serif;color:#0f172a;font-size:15px;">
-        הנה ${businesses.length} העסקים שמצאנו עבורך:
-      </td></tr>
-      <tr><td style="padding:8px 12px 24px;">
-        <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-      </td></tr>
-      <tr><td style="background:#f1f5f9;padding:16px 24px;font-family:'Assistant',Arial,sans-serif;color:#475569;font-size:12px;text-align:center;">
-        נשלח מ<a href="${APP_URL}" style="color:#0d9488;text-decoration:none;">פרסום המונים</a>
-      </td></tr>
+    <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;">
+      <tr>
+        <td style="background:#0d9488;padding:20px 24px;font-family:'Assistant',Arial,sans-serif;color:#ffffff;">
+          <div style="font-size:13px;font-weight:600;opacity:0.9;">פרסום המונים</div>
+          <div style="font-size:21px;font-weight:800;margin-top:4px;">תוצאות החיפוש שלך</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:22px 24px 10px;font-family:'Assistant',Arial,sans-serif;color:#334155;font-size:15px;line-height:1.6;">
+          הנה ${businesses.length === 1 ? 'העסק שמצאנו' : `${businesses.length} העסקים שמצאנו`} עבורך. לכל עסק יש קישור ישיר לדף שלו, ושם תוכלו ליצור קשר.
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:8px 16px 16px;">${cards}</td>
+      </tr>
+      <tr>
+        <td style="background:#f1f5f9;padding:16px 24px;font-family:'Assistant',Arial,sans-serif;color:#64748b;font-size:12px;text-align:center;">
+          נשלח לחשבון המחובר שלך ב<a href="${APP_URL}" style="color:#0d9488;text-decoration:none;font-weight:600;">פרסום המונים</a>
+        </td>
+      </tr>
     </table>
   </td></tr>
 </table>
 </body></html>`;
 }
 
-async function sendViaResend(to, subject, html) {
-  const key = Deno.env.get('RESEND_API_KEY');
-  if (!key) return { success: false, error: 'RESEND_API_KEY is not configured' };
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: 'פרסום המונים <info@pirsum-hamonim.com>',
-      to: [to],
-      subject,
-      html,
-    }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) return { success: false, error: `Resend error ${res.status}` };
-  const data = await res.json().catch(() => ({}));
-  return { success: true, messageId: data?.id || null };
-}
-
 export default async function (req) {
+  const base44 = createClientFromRequest(req);
+
+  // השליחה מוגבלת לחשבון המחובר בלבד: הנמען הוא תמיד כתובת המייל של המשתמש המחובר.
+  const user = await base44.auth.me().catch(() => null);
+  const to = typeof user?.email === 'string' ? user.email.trim() : '';
+  if (!to) {
+    return Response.json({ error: 'כדי לשלוח את המידע למייל יש להתחבר לחשבון' }, { status: 401 });
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
-    const to = stripBidi(body?.to_email);
     const ids = Array.isArray(body?.business_ids)
       ? [...new Set(body.business_ids.filter((id) => typeof id === 'string' && id.trim()))].slice(0, MAX_RESULTS)
       : [];
 
-    if (!to || to.length > 200 || !EMAIL_RE.test(to)) {
-      return Response.json({ error: 'כתובת מייל לא תקינה' }, { status: 400 });
-    }
     if (ids.length === 0) {
       return Response.json({ error: 'לא נבחרו עסקים לשליחה' }, { status: 400 });
     }
 
-    const base44 = createClientFromRequest(req);
     const found = await base44.asServiceRole.entities.Business.filter({ id: { $in: ids }, is_active: true });
-    const businesses = found.filter((b) => b && b.name);
+    const byId = new Map(found.filter((b) => b && b.name).map((b) => [b.id, b]));
+    const businesses = ids.map((id) => byId.get(id)).filter(Boolean);
     if (businesses.length === 0) {
       return Response.json({ error: 'לא נמצאו עסקים פעילים לשליחה' }, { status: 404 });
     }
 
-    const subject = `תוצאות החיפוש שלך — ${businesses.length} עסקים | פרסום המונים`;
+    const subject = `תוצאות החיפוש שלך — ${businesses.length} ${businesses.length === 1 ? 'עסק' : 'עסקים'} | פרסום המונים`;
     const html = buildHtml(businesses);
 
-    let result = null;
-    try {
-      result = await base44.asServiceRole.integrations.Core.SendEmail({
-        to,
-        subject,
-        html,
-        from_name: 'פרסום המונים',
-        category: 'transactional',
-      });
-    } catch (e) {
-      result = { success: false, message: e?.message };
-    }
+    await base44.asServiceRole.integrations.Core.SendEmail({
+      to,
+      subject,
+      html,
+      from_name: 'פרסום המונים',
+      category: 'transactional',
+    });
 
-    let method = 'send_email';
-    if (!result?.success) {
-      const fallback = await sendViaResend(to, subject, html);
-      if (!fallback.success) {
-        return Response.json({ success: false, error: 'שליחת המייל נכשלה' }, { status: 502 });
-      }
-      method = 'resend';
-    }
-
-    return Response.json({ success: true, sent_to: to, count: businesses.length, method });
+    return Response.json({ success: true, sent_to: to, count: businesses.length });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: error?.message || 'שליחת המייל נכשלה' }, { status: 500 });
   }
 }
