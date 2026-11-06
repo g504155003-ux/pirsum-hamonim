@@ -90,3 +90,9 @@ No Google Tasks integration. Google changes refresh only upon successful site sy
 - Website enrollment instructions now also mention hash completion.
 - Verified full in-memory IVR suite including 1440-minute accepted scheduling, before-event rejection and unsafe numeric input; onboarding UI suite and production build passed. No real calls or tasks created. Live handset confirmation remains pending.
 - Vendor protocol reference: https://f2.freeivr.co.il/topic/56 (third input parameter defaults to unlimited maximum digits).
+
+## Extension 4 — Create event while offline
+- Primary verified callers use their personal 12-digit code from TzintukSettings. Enter DDMMYYYY, HHMM, then a four-digit lead (hours/minutes; e.g. 0040=40 min, 2340=1420 min), then confirm. Initial title is אירוע מהטלפון; duration is 30 minutes.
+- Save a local reminder/event before creating a one-time Yemot task. Repeated requests from the same call use a stable identifier and a per-account claim. Respect simulation, global stop, quiet windows and verified personal list. Never write to Google during the call.
+- On authenticated calendar load, write pending events to the primary Google calendar using stable event IDs; reconcile a conflict only if the event has the matching private marker. No second task is created by this import.
+- Installer actions on configureTzintukEntry are authenticated; only write extension 4 if independently confirmed unused and the published endpoint passes a no-write probe. No root or existing extensions are changed by the installer.

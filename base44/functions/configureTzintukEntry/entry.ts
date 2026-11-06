@@ -7,6 +7,28 @@ function ini(text){return Object.fromEntries(String(text||'').split(/\r?\n/).fil
 export default async function(req){
  if(!secrets.get('YEMOT_API_KEY') || req.headers.get('Authorization')!==secrets.get('YEMOT_API_KEY'))return Response.json({error:'Forbidden'},{status:403});
  const body=await req.json().catch(()=>({}));
+ if(body.action==='calendar4_inspect' || body.action==='calendar4_install'){
+  const title='פרסום המונים - קביעת אירוע';
+  const get=await yemotApiCall('GetTextFile',{what:'ivr2:/4/ext.ini'});
+  const c=ini(get.data?.contents);
+  const missing=!get.ok && !get.inconclusive && /not exist|not found|לא קיים|לא נמצא/i.test(get.error||'');
+  const managed=get.ok && c.title===title && c.type==='api' && c.api_link===endpoint;
+  if(body.action==='calendar4_inspect')return Response.json({missing,managed,occupied:get.ok&&!managed,verified:get.ok||missing});
+  if(managed)return Response.json({ok:true,already_configured:true});
+  if(!missing)return Response.json({error:'שלוחה 4 תפוסה או שלא ניתן לאמת שהיא פנויה'},{status:409});
+  const secret=secrets.get('TZINTUK_IVR_SECRET');
+  if(!secret)return Response.json({error:'IVR secret missing'},{status:400});
+  const probe=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({token:secret,ApiPhone:'0500000000',ApiExtension:'/4'}),signal:AbortSignal.timeout(10000)});
+  if(!probe.ok || !(await probe.text()).includes('מספר ראשי מאומת'))return Response.json({error:'Published route not verified'},{status:409});
+  const result=await yemotApiCall('UpdateExtension',{path:'ivr2:/4',type:'api',title,voice:'ymSimcha',
+   check_api:'no',api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_log:'no',api_hangup_send:'no'});
+  if(!result.ok)return Response.json({error:'לא ניתן לאשר את חיבור השלוחה'},{status:502});
+  const verify=await yemotApiCall('GetTextFile',{what:'ivr2:/4/ext.ini'});
+  const actual=ini(verify.data?.contents);
+  const ok=verify.ok && actual.type==='api' && actual.api_link===endpoint && actual.api_add_0==='token='+secret;
+  return Response.json({ok},{status:ok?200:502});
+ }
  const root=await yemotApiCall('GetTextFile',{what:'ivr2:/ext.ini'});
  if(!root.ok)return Response.json({error:'Cannot read native entry'},{status:502});
  const config=ini(root.data?.contents);
