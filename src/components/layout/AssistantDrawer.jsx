@@ -58,7 +58,10 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                                 )}
                                 <Button
                                     variant="ghost"
-                                    onClick={() => chatRef.current?.startNewChat()}
+                                    onClick={() => {
+                                        setIsHistoryOpen(false);
+                                        chatRef.current?.startNewChat();
+                                    }}
                                     className="text-white hover:bg-white/20 hover:text-white h-10 px-3 text-sm font-bold gap-1.5"
                                     aria-label="שיחה חדשה"
                                 >
@@ -82,6 +85,7 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                                 <ChatHistoryPanel
                                     onSelect={openHistoryConversation}
                                     onClose={() => setIsHistoryOpen(false)}
+                                    onCurrentDeleted={() => chatRef.current?.startNewChat()}
                                 />
                             )}
                             <style>{`
