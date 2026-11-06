@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, ExternalLink, Gift, BadgeCheck } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import PromoImageDialog from '@/components/agent/PromoImageDialog';
 
 export default function BusinessCard({ biz }) {
+    const [isPromoOpen, setIsPromoOpen] = useState(false);
     const phone = biz.phone_numbers?.[0];
     const hasWhatsapp = phone?.has_whatsapp;
     const promo = biz.active_promotion;
@@ -56,12 +58,18 @@ export default function BusinessCard({ biz }) {
                         <Gift className="w-3.5 h-3.5" />
                         מבצע או הודעה מיוחדת בתוקף
                     </div>
-                    <a href={offerUrl} target="_blank" rel="noopener noreferrer"
-                        className="inline-block mt-1 underline font-medium">
+                    <button type="button" onClick={() => setIsPromoOpen(true)}
+                        className="inline-block mt-1 underline font-medium text-right">
                         צפייה בפרטי המבצע או העדכון
-                    </a>
+                    </button>
                 </div>
             )}
+            <PromoImageDialog
+                open={isPromoOpen}
+                onOpenChange={setIsPromoOpen}
+                imageUrl={offerUrl}
+                title={biz.name}
+            />
             <div className="px-3 pb-3 flex gap-2">
                 <Link 
                     to={createBusinessUrl(biz.id, biz.name)}
