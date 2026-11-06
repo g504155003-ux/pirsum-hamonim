@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Tag, X, FileText, Pencil, Navigation, Video } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Pencil, Navigation, Video } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
@@ -9,6 +9,7 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BusinessForm from './BusinessForm';
+import PromoModal from './PromoModal';
 
 const trackEvent = (businessId, eventType) => {
     base44.entities.BusinessAnalyticsEvent.create({
@@ -34,8 +35,6 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         new Date(business.temporary_image_expiry_date) > new Date() &&
         !business.temporary_image_hidden;
     
-    const isPdf = hasActivePromo && business.temporary_image_url.toLowerCase().includes('.pdf');
-
     const imageUrl = (business.image_urls && business.image_urls.length > 0) 
         ? business.image_urls[0] 
         : null;
@@ -62,47 +61,12 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     return (
         <>
         {/* Promo Modal */}
-        {promoModalOpen && hasActivePromo && (
-            <div 
-                className="fixed inset-0 z-[999] bg-black/80 flex items-center justify-center p-4"
-                onClick={() => setPromoModalOpen(false)}
-            >
-                <div className="relative max-w-2xl w-full max-h-[90vh]" onClick={e => e.stopPropagation()}>
-                    <button 
-                        onClick={() => setPromoModalOpen(false)}
-                        className="absolute -top-10 left-0 text-white hover:text-slate-300 transition-colors"
-                    >
-                        <X className="w-7 h-7" />
-                    </button>
-                    <div className="bg-white rounded-2xl overflow-hidden shadow-2xl">
-                        <div className="bg-slate-900 px-4 py-3 flex items-center gap-2">
-                            <Tag className="w-4 h-4 text-red-400" />
-                            <span className="text-white font-bold text-sm">מבצע מיוחד — {business.name}</span>
-                        </div>
-                        {isPdf ? (
-                            <div className="p-8 text-center">
-                                <FileText className="w-16 h-16 text-slate-400 mx-auto mb-4" />
-                                <p className="text-slate-600 mb-4">קובץ מסמך מצורף</p>
-                                <a 
-                                    href={business.temporary_image_url} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="inline-block bg-teal-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-teal-700 transition-colors"
-                                >
-                                    פתח מסמך
-                                </a>
-                            </div>
-                        ) : (
-                            <img 
-                                src={business.temporary_image_url} 
-                                alt={`מבצע - ${business.name}`}
-                                className="w-full object-contain max-h-[70vh]"
-                            />
-                        )}
-                    </div>
-                </div>
-            </div>
-        )}
+        <PromoModal
+            open={promoModalOpen}
+            onClose={() => setPromoModalOpen(false)}
+            url={hasActivePromo ? business.temporary_image_url : null}
+            businessName={business.name}
+        />
 
         <motion.div
             initial={{ opacity: 0, y: 20 }}

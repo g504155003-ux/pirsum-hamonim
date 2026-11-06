@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, ExternalLink, Gift, BadgeCheck } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
-import PromoImageDialog from '@/components/agent/PromoImageDialog';
+import PromoModal from '@/components/PromoModal';
 
 export default function BusinessCard({ biz }) {
     const [isPromoOpen, setIsPromoOpen] = useState(false);
@@ -64,11 +64,11 @@ export default function BusinessCard({ biz }) {
                     </button>
                 </div>
             )}
-            <PromoImageDialog
+            <PromoModal
                 open={isPromoOpen}
-                onOpenChange={setIsPromoOpen}
-                imageUrl={offerUrl}
-                title={biz.name}
+                onClose={() => setIsPromoOpen(false)}
+                url={offerUrl}
+                businessName={biz.name}
             />
             <div className="px-3 pb-3 flex gap-2">
                 <Link 
