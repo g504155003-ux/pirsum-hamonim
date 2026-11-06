@@ -41,7 +41,7 @@ test('failed, stopped, in-progress and non-business tools cannot supply cards', 
     assert.deepEqual(extractBusinessIds({ tool_calls: [{ name: 'read_Category', results: [business('category_12345678')] }] }), []);
 });
 
-test('all tools in one turn form one card block despite preambles and later text', () => {
+test('the last nonempty search forms one card block despite preambles and later text', () => {
     const groups = groupMessagesWithBusinesses([
         user('מצא לי 2 עסקים'), reply('אני מחפש, האם להציג?'),
         read([business('business_12345678')]), reply('מצאתי עסק אחד'),
@@ -50,7 +50,7 @@ test('all tools in one turn form one card block despite preambles and later text
         reply('מצאתי 6 עסקים. רוצה שאציג אותם?'),
     ]);
     assert.equal(groups.length, 2);
-    assert.deepEqual(groups[1].businessIds, ['business_12345678', 'business_23456789']);
+    assert.deepEqual(groups[1].businessIds, ['business_23456789', 'business_12345678']);
     assert.equal(groups[1].message.content, '');
 });
 
@@ -130,4 +130,13 @@ test('stored results only hydrate matching messages and calls, never stale text 
     assert.deepEqual(mergeCompleteToolResults([live], [unrelated]), [live]);
     const otherCall = { ...read([business('other_business_123')]), id: 'current', tool_calls: [{ name: 'read_Category', status: 'success', results: [] }] };
     assert.deepEqual(mergeCompleteToolResults([live], [otherCall]), [live]);
+});
+
+test('a refined business search replaces unrelated exploratory candidates and survives an empty follow-up', () => {
+    const groups = groupMessagesWithBusinesses([
+        user('עיצוב פירות'), read([business('unrelated_12345678')]),
+        read([business('fruit_1234567890'), business('fruit_2345678901')]),
+        read([]), reply('הנה העסקים שמצאתי לבקשתך.'),
+    ]);
+    assert.deepEqual(groups[1].businessIds, ['fruit_1234567890', 'fruit_2345678901']);
 });

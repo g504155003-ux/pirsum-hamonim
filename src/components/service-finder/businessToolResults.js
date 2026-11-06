@@ -28,15 +28,16 @@ export function extractBusinessIds(message) {
     }))];
 }
 
-// One result block per user turn. Tool results survive intermediate messages,
-// later tool calls and missing final text, and never leak into the next turn.
+// One result block per turn, from its last nonempty business search.
+// Earlier exploratory searches must not leak unrelated candidates into the cards.
 export function groupMessagesWithBusinesses(messages) {
     const groups = [];
     let request = '';
     let turn = [];
     const flushTurn = () => {
-        const businessIds = [...new Set(turn.flatMap(extractBusinessIds))]
-            .slice(0, parseRequestedCount(request) || 6);
+        const resultSets = turn.flatMap((message) => (message.tool_calls || []).map((call) =>
+            extractBusinessIds({ tool_calls: [call] }))).filter((ids) => ids.length);
+        const businessIds = (resultSets.at(-1) || []).slice(0, parseRequestedCount(request) || 6);
         const lastToolIndex = turn.map((message) => Boolean(message.tool_calls?.length)).lastIndexOf(true);
         const final = turn.slice(lastToolIndex + 1).reverse().find((message) =>
             typeof message.content === 'string' && message.content.trim());
