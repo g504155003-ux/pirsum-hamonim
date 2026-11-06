@@ -45,10 +45,11 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(phoneCalendar.parsePhoneEventTime('31022027','1400'),null);
  assert.equal(phoneCalendar.parsePhoneEventTime('10022027','1400').toISOString(),'2027-02-10T12:00:00.000Z');
  const next=new Date(Date.now()+3*86400000).toISOString().slice(0,10).split('-').reverse().join('');
- const p4={ApiExtension:'/4',ApiCallId:'call4',PcDay:next,PcTime:'1230',PcLead:'2340',PcConfirm:'1'};
+ const p4={ApiExtension:'/4',ApiCallId:'call4',PcDay:next,PcTime:'1230',PcLead:'2340',PcRecipients:'1'};
  assert.match(await request({...p4,ApiPhone:'0502222222'}),/לאמת תחילה את המספר הראשי/);
  assert.match(await request({ApiExtension:'/4'}),/תאריך בשמונה ספרות/);
- assert.match(await request({...p4,PcConfirm:''}),/לאישור הקש אחת/);
+ const confirm4=await request(p4); assert.match(confirm4,/לאישור הקש אחת/);
+ p4[confirm4.match(/=(PcConfirm[0-9a-f]+),/)[1]]='1';
  assert.equal(calls.length,0);
  assert.match(await request(p4),/הצינתוק נקבע/);
  assert.equal(state.TzintukReminder.at(-1).minutes_before,1420);

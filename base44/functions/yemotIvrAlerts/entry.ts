@@ -133,7 +133,9 @@ export default async function(req) {
         const owner = enrollment?.owner || rows(await service.entities.TzintukSettings.filter({phone:caller,phone_verified:true},{limit:1}))[0];
         const assignment = owner ? rows(await service.entities.TzintukListAssignment.filter({user_id:owner.user_id},{limit:1}))[0] : null;
         if (!assignment) return endRes(params, 'יש להוסיף תחילה את מספר הטלפון בהגדרות הצינתוקים באתר פרסום המונים.');
-        list = assignment.yemot_list;
+        // Existing verified owners on a shared list can enroll in a dedicated list for individual delivery.
+        list = owner?.list_membership_verified && !await verifyPersonalList(assignment.yemot_list,caller)
+          ? await personalList(caller) : assignment.yemot_list;
       }
       for (const invitation of invitations) await service.entities.TzintukRecipient.update(invitation.id,{phone_verified:true});
       const result = await yemotApiCall('UpdateExtension', {path:'ivr2:/7/'+caller,type:'tzintuk',title:'הרשמה אישית',list_tzintuk:list,tzintuk_end:'hangup',voice:'ymSimcha',white_list:'yes'});
