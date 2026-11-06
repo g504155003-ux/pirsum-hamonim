@@ -1,3 +1,4 @@
+import { rows } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
@@ -11,6 +12,25 @@ export default async function(req) {
 
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
 
+    // Stable Calendar event IDs make concurrent opens and retries safe.
+    const svc=base44.asServiceRole;
+    const waiting=rows(await svc.entities.TzintukReminder.filter({user_id:user.id,phone_google_pending:true},{limit:10}));
+    await Promise.allSettled(waiting.map(async r=>{
+      if(!/^c[0-9a-f]{64}$/.test(r.event_id)) return false;
+      const endpoint='https://www.googleapis.com/calendar/v3/calendars/primary/events';
+      const headers={Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'};
+      const response=await fetch(endpoint,{method:'POST',headers,signal:AbortSignal.timeout(6500),body:JSON.stringify({
+        id:r.event_id,summary:r.event_title,start:{dateTime:r.event_start},end:{dateTime:r.event_end},
+        extendedProperties:{private:{pirsumPhoneEvent:r.event_id}}
+      })});
+      if(response.status===409) {
+        const existing=await fetch(endpoint+'/'+r.event_id,{headers,signal:AbortSignal.timeout(4000)});
+        if(!existing.ok || (await existing.json()).extendedProperties?.private?.pirsumPhoneEvent!==r.event_id) return false;
+      } else if(!response.ok) return false;
+      await svc.entities.TzintukReminder.update(r.id,{phone_google_pending:false});
+      return true;
+    }));
+    const phoneSyncPending=await svc.entities.TzintukReminder.count({user_id:user.id,phone_google_pending:true});
     const body = await req.json().catch(() => ({}));
     const timeMin = body.timeMin || new Date().toISOString();
     const timeMax = body.timeMax || null;
@@ -76,6 +96,7 @@ export default async function(req) {
 
     return Response.json({
       connected: true,
+      phone_sync_pending:phoneSyncPending,
       events,
       calendar: calendarName,
       calendars_count: calendars.length || queriedCount,

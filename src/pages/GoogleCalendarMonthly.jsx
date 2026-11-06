@@ -36,6 +36,7 @@ export default function GoogleCalendarMonthly() {
   const [editEvent, setEditEvent] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
 
+  const [phoneSyncPending,setPhoneSyncPending]=useState(0);
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
     try {
@@ -47,6 +48,7 @@ export default function GoogleCalendarMonthly() {
       });
       const data = res?.data ?? res;
       setEvents(data?.events || []);
+      setPhoneSyncPending(data?.phone_sync_pending || 0);
       setCalendarName(data?.calendar || null);
       setConnected(true);
     } catch (err) {
@@ -307,6 +309,7 @@ export default function GoogleCalendarMonthly() {
                 </button>
               </div>
             )}
+            {phoneSyncPending>0 && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">אירועים שנקבעו בטלפון עדיין ממתינים לסנכרון עם יומן Google. אפשר ללחוץ על רענן כדי לנסות שוב.</p>}
             {syncState === 'incomplete' && (
               <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                 <Info className="w-4 h-4 mt-0.5 shrink-0" />
