@@ -152,7 +152,7 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
     return (
         <div className={compact ? 'flex flex-col flex-1 min-h-0 gap-2' : 'flex flex-col gap-4'} dir="rtl">
             {(error || resultsError) && (
-                <div role="alert" className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                <div role="alert" className={`flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 ${compact ? 'text-[15px]' : 'text-sm'}`}>
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     {error || resultsError}
                     {!error && resultsError && <Button variant="link" size="sm" onClick={() => retryResults()}>נסה שוב</Button>}
@@ -160,12 +160,14 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
             )}
 
             {!hasConversation && (
-                <div className="flex flex-wrap gap-2">
+                <div className={compact ? 'flex flex-wrap gap-2 px-1' : 'flex flex-wrap gap-2'}>
                     {SUGGESTIONS.map((suggestion) => (
                         <button
                             key={suggestion}
                             onClick={() => sendMessage(suggestion)}
-                            className="text-sm bg-white border border-slate-200 hover:border-teal-400 hover:text-teal-700 hover:bg-teal-50 px-3 py-1.5 rounded-full transition-colors text-slate-600"
+                            className={`bg-white border border-slate-200 hover:border-teal-400 hover:text-teal-700 hover:bg-teal-50 rounded-full transition-colors text-slate-600 ${
+                                compact ? 'text-[15px] px-4 py-2' : 'text-sm px-3 py-1.5'
+                            }`}
                         >
                             {suggestion}
                         </button>
@@ -187,8 +189,8 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                             <div className="w-14 h-14 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center">
                                 <Bot className="w-7 h-7 text-teal-600" />
                             </div>
-                            <p className="font-bold text-slate-800">ספר לי איזה שירות אתה מחפש</p>
-                            <p className="text-sm text-slate-500 max-w-sm">
+                            <p className={compact ? 'text-lg font-bold text-slate-800' : 'font-bold text-slate-800'}>ספר לי איזה שירות אתה מחפש</p>
+                            <p className={`text-slate-500 max-w-sm ${compact ? 'text-[15px] leading-relaxed' : 'text-sm'}`}>
                                 למשל: "קייטרינג לשמחות בירושלים" או "מעצבת פאות". אפשר גם לשאול על עסק מסוים ולקבל את הפרופיל המלא שלו.
                             </p>
                         </div>
@@ -220,18 +222,20 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                     <div ref={scrollRef} />
                 </div>
 
-                <div className="p-3 bg-slate-50 border-t border-slate-200">
+                <div className={compact ? 'p-3 bg-slate-100/70 border-t border-slate-200' : 'p-3 bg-slate-50 border-t border-slate-200'}>
                     <div className="flex gap-2 relative">
                         <Input
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder="איזה שירות או בעל מקצוע אתה מחפש?"
-                            className="bg-white pl-24 h-11 text-base shadow-sm"
+                            className={compact
+                                ? 'bg-white pl-[6.5rem] h-14 text-[16px] rounded-xl shadow-sm border-slate-300'
+                                : 'bg-white pl-24 h-11 text-base shadow-sm'}
                             disabled={isBusy || !conversation}
                         />
                         <MicButton
-                            className="absolute left-11 top-1 w-9 h-9"
+                            className={compact ? 'absolute left-[3.4rem] top-2 w-10 h-10' : 'absolute left-11 top-1 w-9 h-9'}
                             disabled={isBusy || !conversation}
                             onTranscribed={(text) => sendMessage(text)}
                             onError={setError}
@@ -239,9 +243,9 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                         <Button
                             onClick={() => sendMessage()}
                             disabled={isBusy || !input.trim() || !conversation}
-                            className="absolute left-1 top-1 bottom-1 w-9 h-9 p-0 rounded-lg bg-teal-600 hover:bg-teal-700 text-white"
+                            className={`absolute left-2 bg-teal-600 hover:bg-teal-700 text-white p-0 ${compact ? 'top-2 bottom-2 w-10 h-10 rounded-xl' : 'top-1 bottom-1 w-9 h-9 rounded-lg'}`}
                         >
-                            {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
+                            {isBusy ? <Loader2 className={`animate-spin ${compact ? 'w-5 h-5' : 'w-4 h-4'}`} /> : <Send className={`rtl:rotate-180 ${compact ? 'w-5 h-5' : 'w-4 h-4'}`} />}
                         </Button>
                     </div>
                 </div>

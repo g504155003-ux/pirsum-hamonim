@@ -25,41 +25,46 @@ export default function AssistantDrawer({ open, onOpenChange }) {
                         exit={{ x: 40, opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 320, damping: 32 }}
                         dir="rtl"
-                        className="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-slate-50 shadow-2xl z-[80] flex flex-col"
+                        className="fixed top-0 right-0 h-full w-full sm:w-[470px] bg-slate-50 shadow-2xl z-[80] flex flex-col"
                     >
-                        <div className="bg-teal-600 text-white px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0">
-                            <div className="flex items-center gap-2">
-                                <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
-                                    <Bot className="w-5 h-5" />
+                        <div className="bg-gradient-to-l from-teal-700 to-teal-600 text-white px-5 py-4 flex items-center justify-between gap-2 flex-shrink-0 shadow-sm">
+                            <div className="flex items-center gap-3">
+                                <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                                    <Bot className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-sm leading-tight">מוצא השירותים</p>
-                                    <p className="text-[11px] opacity-85 leading-tight">מחפש בעל מקצוע ומעיין בפרופילים</p>
+                                    <p className="font-extrabold text-lg leading-tight">מוצא השירותים</p>
+                                    <p className="text-[13px] opacity-90 leading-tight mt-0.5">מחפש בעל מקצוע ומעיין בפרופילים</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-1">
                                 <Button
                                     variant="ghost"
-                                    size="icon"
                                     onClick={() => chatRef.current?.startNewChat()}
-                                    className="text-white hover:bg-white/15 hover:text-white"
+                                    className="text-white hover:bg-white/20 hover:text-white h-10 px-3 text-sm font-bold gap-1.5"
                                     aria-label="שיחה חדשה"
                                 >
                                     <Plus className="w-5 h-5" />
+                                    חדש
                                 </Button>
                                 <Button
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => onOpenChange(false)}
-                                    className="text-white hover:bg-white/15 hover:text-white"
+                                    className="text-white hover:bg-white/20 hover:text-white w-10 h-10"
                                     aria-label="סגירה"
                                 >
-                                    <X className="w-5 h-5" />
+                                    <X className="w-6 h-6" />
                                 </Button>
                             </div>
                         </div>
 
-                        <div className="flex-1 min-h-0 p-3 flex flex-col">
+                        <div className="flex-1 min-h-0 p-4 flex flex-col assistant-chat">
+                            <style>{`
+                                .assistant-chat .text-sm { font-size: 16px; line-height: 1.75; }
+                                .assistant-chat .text-xs { font-size: 13.5px; line-height: 1.65; }
+                                .assistant-chat .text-base { font-size: 16px; }
+                            `}</style>
                             <ServiceFinderChat ref={chatRef} compact />
                         </div>
                     </motion.aside>
