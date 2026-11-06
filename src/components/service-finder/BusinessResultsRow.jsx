@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Loader2, LogIn, Sparkles } from 'lucide-react';
+import { Loader2, LogIn, Sparkles, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import BusinessCard from '@/components/agent/BusinessCard';
@@ -115,15 +115,21 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
             )}
 
             {offerEmail && emailState === 'idle' && (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <p className="text-sm text-foreground">האם לשלוח לך את פרטי העסקים למייל?</p>
-                    <Button size="sm" onClick={sendByEmail} className="bg-teal-600 hover:bg-teal-700 text-white">
-                        כן
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => setEmailState('declined')}>
-                        לא
-                    </Button>
-                    <span className="text-xs text-muted-foreground">יישלח לחשבון המחובר שלך</span>
+                <div className="mt-3 rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                        <Mail className="w-3.5 h-3.5 text-teal-600" />
+                        <span className="text-[11px] font-bold text-teal-700">נושא חדש</span>
+                    </div>
+                    <p className="text-sm font-bold text-foreground mb-2">האם לשלוח לך את פרטי העסקים למייל?</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" onClick={sendByEmail} className="bg-teal-600 hover:bg-teal-700 text-white">
+                            כן
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setEmailState('declined')}>
+                            לא
+                        </Button>
+                        <span className="text-xs text-muted-foreground">יישלח לחשבון המחובר שלך</span>
+                    </div>
                 </div>
             )}
 
