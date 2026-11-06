@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-let groupMessagesWithBusinesses, extractBusinessIds, parseRequestedCount, hasFinalAnswer;
+let groupMessagesWithBusinesses, extractBusinessIds, parseRequestedCount, hasFinalAnswer, getCompletedResultKey, mergeCompleteToolResults;
 const business = (id) => ({ id, name: 'עסק לדוגמה' });
 const read = (results, status = 'success') => ({ role: 'assistant', content: '', tool_calls: [{ name: 'read_Business', status, results }] });
 const user = (content) => ({ role: 'user', content });
@@ -13,6 +13,7 @@ before(async () => {
     const presentationUrl = pathToFileURL(path.join(__dirname, 'resultPresentation.js')).href;
     const presentation = await import(presentationUrl);
     ({ parseRequestedCount, hasFinalAnswer } = presentation);
+    ({ getCompletedResultKey, mergeCompleteToolResults } = await import(pathToFileURL(path.join(__dirname, 'conversationResults.js')).href));
     const source = fs.readFileSync(path.join(__dirname, 'businessToolResults.js'), 'utf8')
         .replaceAll("'@/components/service-finder/resultPresentation'", JSON.stringify(presentationUrl));
     ({ groupMessagesWithBusinesses, extractBusinessIds } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`));
@@ -91,4 +92,42 @@ test('intermediate tool text and previous-turn answers do not finish the current
     assert.equal(hasFinalAnswer([user('קודם'), reply('תשובה קודמת')], 2), false);
     assert.equal(hasFinalAnswer([user('צלם'), { ...read([]), content: 'אני מחפש' }], 1), false);
     assert.equal(hasFinalAnswer([user('צלם'), read([]), reply('תשובה סופית')], 1), true);
+});
+
+test('a 50-character stream preview is replaced by the stored business result', () => {
+    const id = '6a203f78a8d606e30ae762b2';
+    const fullResult = `[{\"name\": 'עסק פירות', 'description': '${'תיאור העסק '.repeat(20)}', 'id': '${id}', 'created_date': datetime.datetime(2026, 11, 6)}]`;
+    const fullTool = { ...read(fullResult), id: 'search-message' };
+    const streamedTool = { ...fullTool, tool_calls: fullTool.tool_calls.map(call => ({ ...call, results: call.results.slice(0, 50) })) };
+    const answer = { ...reply('הנה העסקים שמצאתי לבקשתך.'), id: 'answer-message' };
+    const streamed = [user('עיצוב פירות'), streamedTool, answer];
+    assert.deepEqual(extractBusinessIds(streamedTool), []);
+    const restored = mergeCompleteToolResults(streamed, [fullTool]);
+    assert.deepEqual(groupMessagesWithBusinesses(restored)[1].businessIds, [id]);
+    const nextToken = streamed.map(message => message.id === answer.id ? { ...message, content: 'הנה העסקים שמצאתי לבקשתך. טקסט עדכני' } : message);
+    const updated = mergeCompleteToolResults(nextToken, [fullTool]);
+    assert.equal(updated.at(-1).content, 'הנה העסקים שמצאתי לבקשתך. טקסט עדכני');
+    assert.deepEqual(extractBusinessIds(updated[1]), [id]);
+});
+
+test('completion keys stay stable for tokens and new requests, changing once for a new completed turn', () => {
+    const firstTool = { ...read([]), id: 'tool-1' };
+    const firstAnswer = { ...reply('תשובה'), id: 'answer-1' };
+    const initial = [user('פירות'), firstTool];
+    assert.equal(getCompletedResultKey(initial), '');
+    const completed = [...initial, firstAnswer];
+    const key = getCompletedResultKey(completed);
+    assert.ok(key);
+    assert.equal(getCompletedResultKey([...initial, { ...firstAnswer, content: 'תשובה מתעדכנת' }]), key);
+    const nextTurn = [...completed, user('צלם'), { ...read([]), id: 'tool-2' }];
+    assert.equal(getCompletedResultKey(nextTurn), key);
+    assert.notEqual(getCompletedResultKey([...nextTurn, { ...reply('תשובה חדשה'), id: 'answer-2' }]), key);
+});
+
+test('stored results only hydrate matching messages and calls, never stale text or another search', () => {
+    const live = { ...read('preview'), id: 'current', content: 'טקסט חי' };
+    const unrelated = { ...read([business('other_business_123')]), id: 'previous' };
+    assert.deepEqual(mergeCompleteToolResults([live], [unrelated]), [live]);
+    const otherCall = { ...read([business('other_business_123')]), id: 'current', tool_calls: [{ name: 'read_Category', status: 'success', results: [] }] };
+    assert.deepEqual(mergeCompleteToolResults([live], [otherCall]), [live]);
 });

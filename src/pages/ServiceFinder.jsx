@@ -9,6 +9,7 @@ import ChatMessage from '@/components/service-finder/ChatMessage';
 import MicButton from '@/components/service-finder/MicButton';
 import { groupMessagesWithBusinesses } from '@/components/service-finder/businessToolResults';
 import { hasFinalAnswer } from '@/components/service-finder/resultPresentation';
+import useCompleteToolResults from '@/components/service-finder/useCompleteToolResults';
 
 // מסך מוצא השירותים — צ'אט עם סוכן החיפוש
 const AGENT_NAME = 'ServiceFinderAgent';
@@ -33,6 +34,8 @@ export default function ServiceFinder() {
     const unsubscribeRef = useRef(null);
     const awaitingAnswerRef = useRef(false);
     const expectedUserCountRef = useRef(0);
+    const { messages: completeMessages, isLoadingResults, resultsError, retryResults } = useCompleteToolResults(conversation?.id, messages);
+    const isBusy = isThinking || isLoadingResults;
 
     const attachConversation = useCallback((conv) => {
         if (unsubscribeRef.current) {
@@ -93,7 +96,7 @@ export default function ServiceFinder() {
 
     const sendMessage = async (text) => {
         const content = (text ?? input).trim();
-        if (!content || isThinking || awaitingAnswerRef.current) return;
+        if (!content || isBusy || awaitingAnswerRef.current) return;
 
         let conv = conversationRef.current;
         if (!conv) {
@@ -142,7 +145,7 @@ export default function ServiceFinder() {
     const hasConversation = messages.length > 0;
     // מסתירים רשומות של קריאות לכלים והודעות עוזר ריקות,
     // ומצרפים את העסקים שנמצאו לתשובת הסוכן כדי להציגם ככרטיסיות
-    const visibleMessages = groupMessagesWithBusinesses(messages);
+    const visibleMessages = groupMessagesWithBusinesses(completeMessages);
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 flex flex-col gap-4" dir="rtl">
@@ -162,10 +165,11 @@ export default function ServiceFinder() {
                 </Button>
             </div>
 
-            {error && (
-                <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            {(error || resultsError) && (
+                <div role="alert" className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    {error}
+                    {error || resultsError}
+                    {!error && resultsError && <Button variant="link" size="sm" onClick={() => retryResults()}>נסה שוב</Button>}
                 </div>
             )}
 
@@ -185,7 +189,7 @@ export default function ServiceFinder() {
 
             <Card className="flex flex-col overflow-hidden shadow-lg border-slate-200 bg-white/50 backdrop-blur-sm">
                 <div className="p-4 md:p-6 overflow-y-auto" style={{ minHeight: '260px', maxHeight: '65vh' }}>
-                    {!hasConversation && !isThinking ? (
+                    {!hasConversation && !isBusy ? (
                         <div className="h-full flex flex-col items-center justify-center text-center gap-2 py-10">
                             <div className="w-14 h-14 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center">
                                 <Bot className="w-7 h-7 text-teal-600" />
@@ -207,7 +211,7 @@ export default function ServiceFinder() {
                                 </motion.div>
                             ))}
 
-                            {isThinking && (
+                            {isBusy && (
                                 <div className="flex gap-3">
                                     <div className="w-9 h-9 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center flex-shrink-0">
                                         <Bot className="w-5 h-5 text-teal-600" />
@@ -231,20 +235,20 @@ export default function ServiceFinder() {
                             onKeyDown={handleKeyDown}
                             placeholder="איזה שירות או בעל מקצוע אתה מחפש?"
                             className="bg-white pl-24 h-11 text-base shadow-sm"
-                            disabled={isThinking || !conversation}
+                            disabled={isBusy || !conversation}
                         />
                         <MicButton
                             className="absolute left-11 top-1 w-9 h-9"
-                            disabled={isThinking || !conversation}
+                            disabled={isBusy || !conversation}
                             onTranscribed={(text) => sendMessage(text)}
                             onError={setError}
                         />
                         <Button
                             onClick={() => sendMessage()}
-                            disabled={isThinking || !input.trim() || !conversation}
+                            disabled={isBusy || !input.trim() || !conversation}
                             className="absolute left-1 top-1 bottom-1 w-9 h-9 p-0 rounded-lg bg-teal-600 hover:bg-teal-700 text-white"
                         >
-                            {isThinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
+                            {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
                         </Button>
                     </div>
                 </div>
