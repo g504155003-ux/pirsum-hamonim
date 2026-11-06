@@ -27,7 +27,7 @@ async function voiceField(service, ownerId, p, field, label, read, reply) {
   const result=(value)=>({value});
   const ask=(key,msg)=>({response:reply(p,[read(key,msg,1,1,'12')])});
   const opt='Pc'+field+'Opt';
-  if(!p[opt])return ask(opt,'האם תרצה להוסיף '+label+'? להקלטה הקש אחת. להמשך ללא הקלטה הקש שתיים');
+  if(!p[opt])return ask(opt,'האם תרצה להוסיף '+label+'? להקלטה הקש אחת. להמשך ללא '+(field==='Place'?'מיקום':'שם מותאם')+' הקש שתיים');
   if(String(p[opt])!=='1')return result('');
   const call=String(p.ApiCallId||'');
   if(!/^[a-zA-Z0-9_-]{6,130}$/.test(call))return result('');

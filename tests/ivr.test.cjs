@@ -22,7 +22,7 @@ function load(file) {
  if(cache[file])return cache[file].exports;
  const module={exports:{}};cache[file]=module;
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- const req=id=>id.startsWith('npm:')?{createClientFromRequest:()=>client}:id==='base44:runtime'?{secrets:{get:()=> 'test-secret'}}:id.endsWith('tzintukTasks.ts')?tasks:load(require('path').resolve(require('path').dirname(file),id));
+ const req=id=>id.startsWith('npm:')?{createClientFromRequest:()=>client}:id==='base44:runtime'?{secrets:{get:()=> 'test-secret'}}:id.endsWith('tzintukTasks.ts')?tasks:id.endsWith('ivrTranscription.ts')?{transcribeIvrRecording:async(_,path)=>path.includes('place')?'בני ברק':'פגישת תכנון'}:load(require('path').resolve(require('path').dirname(file),id));
  vm.runInNewContext('(function(require,module,exports){'+code+'\n})',{Response,Request,URL,URLSearchParams,Intl,Date,crypto,console,TextEncoder,Set,Map,setTimeout,clearTimeout,AbortSignal,fetch:async()=>Response.json({id:"g1",summary:"Selected event",start:{dateTime:new Date(Date.now()+7200000).toISOString()},end:{dateTime:new Date(Date.now()+10800000).toISOString()}})})(req,module,module.exports);
  return module.exports;
 }
@@ -70,6 +70,22 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,2);
  assert.ok(!calls.some(x=>x.cmd==='CreateTask' && x.data.list==='91001'));
  assert.equal(state.TzintukReminder.at(-1).event_id,state.TzintukReminder.at(-2).event_id);
+ reset();
+ const voice4={ApiExtension:'/4',ApiCallId:'voice4',PcDay:next,PcTime:'1230'};
+ assert.match(await request(voice4),/=PcTitleOpt,/);
+ assert.match(await request({...voice4,PcTitleOpt:'1'}),/=PcTitleRec1,,record,\/4/);
+ assert.match(await request({...voice4,PcTitleOpt:'1',PcTitleRec1:'/4/name.wav'}),/פגישת תכנון.*PcTitleReview1/);
+ Object.assign(voice4,{PcTitleOpt:'1',PcTitleRec1:'/4/name.wav',PcTitleReview1:'1'});
+ assert.match(await request(voice4),/ללא מיקום.*PcPlaceOpt/);
+ Object.assign(voice4,{PcPlaceOpt:'1',PcPlaceRec1:'/4/place.wav'});
+ assert.match(await request(voice4),/בני ברק.*PcPlaceReview1/);
+ Object.assign(voice4,{PcPlaceReview1:'1',PcLead:'0040',PcRecipients:'1'});
+ const voiceConfirm=await request(voice4);
+ assert.match(voiceConfirm,/פגישת תכנון.*בני ברק/);
+ voice4[voiceConfirm.match(/=(PcConfirm[0-9a-f]+),/)[1]]='1';
+ assert.match(await request(voice4),/הצינתוק נקבע/);
+ assert.equal(state.TzintukReminder.at(-1).event_title,'פגישת תכנון');
+ assert.equal(state.TzintukReminder.at(-1).event_location,'בני ברק');
  console.log('PASS: phone calendar input, owner authentication, confirmation, local save and duplicate call suppression.');
  reset(); assert.match(await request({ApiExtension:''}),/ממתינה לך הודעה על אירוע ביומן Google/);
  assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);

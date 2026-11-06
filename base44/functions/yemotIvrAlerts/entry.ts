@@ -119,7 +119,7 @@ export default async function(req) {
       // Diagnostic calls only read the initial prompt, never accept confirmation data.
       if(params.mode==='calendar4_probe') {
         if(!secret || String(params.token || '')!==secret) return endRes(params,'שירות זה אינו זמין כרגע.');
-        return await handlePhoneCalendar(service,caller,params.probeRecipients==='yes' ? {PcDay:String(params.PcDay||''),PcTime:'1200',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'0040'} : {},readCmd,res,endRes);
+        return await handlePhoneCalendar(service,caller,params.probeRecipients==='yes' ? {PcDay:String(params.PcDay||''),PcTime:'1200',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'0040'} : params.probeVoice==='yes' ? {PcDay:String(params.PcDay||''),PcTime:'1200',...(params.probePlace==='yes'?{PcTitleOpt:'2'}:{})} : {},readCmd,res,endRes);
       }
       return await handlePhoneCalendar(service,caller,params,readCmd,res,endRes);
     }
