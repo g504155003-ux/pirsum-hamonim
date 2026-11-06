@@ -410,7 +410,10 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     useEffect(() => {
         if (!business) return;
 
-        const title = effectiveBusiness.seo_title || `${effectiveBusiness.name} - פרסום המונים`;
+        const defaultTitle = window.location.pathname.startsWith('/b/')
+            ? effectiveBusiness.name
+            : `${effectiveBusiness.name} - פרסום המונים`;
+        const title = effectiveBusiness.seo_title || defaultTitle;
         document.title = title;
 
         const stripHtml = (html) => html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
