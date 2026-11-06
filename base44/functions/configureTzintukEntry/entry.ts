@@ -13,13 +13,15 @@ export default async function(req){
   const secret=secrets.get('TZINTUK_IVR_SECRET');
   if(!config.ok || c.api_link!==endpoint || c.type!=='api' || !secret || c.api_add_0!=='token='+secret)
    return Response.json({error:'Extension configuration did not match'},{status:409});
-  const call=async phone=> {
+  const call=async (phone, extra={})=> {
    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({token:secret,ApiPhone:phone,ApiExtension:'/4',mode:'calendar4_probe'}),signal:AbortSignal.timeout(10000)});
+    body:new URLSearchParams({token:secret,ApiPhone:phone,ApiExtension:'/4',mode:'calendar4_probe',...extra}),signal:AbortSignal.timeout(10000)});
    return r.ok?await r.text():'';
   };
   const [registered,unregistered]=await Promise.all([call(String(body.phone||'')),call('0500000000')]);
-  return Response.json({verifiedPhoneStartsWithDate:registered.includes('=PcDay,'), asksForCode:registered.includes('=PcCode,'), unverifiedMessageUpdated:unregistered.includes('יש לאמת תחילה את המספר הראשי')});
+  const probeDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+3*86400000)).replace(/[^0-9]/g,'');
+  const menu=await call(String(body.phone||''),{probeRecipients:'yes',PcDay:probeDay});
+  return Response.json({recipientMenuLive:menu.includes('=PcRecipients,'),extraRecipientChoice:menu.includes('לבחירת מספרים נוספים'),verifiedPhoneStartsWithDate:registered.includes('=PcDay,'), asksForCode:registered.includes('=PcCode,'), unverifiedMessageUpdated:unregistered.includes('יש לאמת תחילה את המספר הראשי')});
  }
 
  if(body.action==='calendar4_inspect' || body.action==='calendar4_install'){
