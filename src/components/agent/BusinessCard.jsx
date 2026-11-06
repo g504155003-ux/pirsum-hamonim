@@ -14,6 +14,7 @@ export default function BusinessCard({ biz }) {
     const hasPromo = Boolean(offerUrl);
     const hasRecommendation = biz.has_recommendation === true;
     const isHighlighted = hasPromo || hasRecommendation;
+    const imageUrl = biz.image_urls?.[0] || null;
 
     return (
         <div className={`w-64 bg-white rounded-xl overflow-hidden hover:shadow-md transition-all flex flex-col flex-shrink-0 ${
@@ -21,10 +22,18 @@ export default function BusinessCard({ biz }) {
         }`}>
             <div className="relative h-28 bg-slate-100 overflow-hidden">
                 <img 
-                    src={biz.image_urls?.[0] || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80'} 
+                    src={imageUrl || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80'} 
                     alt={biz.name}
                     className="w-full h-full object-cover"
                 />
+                {imageUrl && (
+                    <>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                        <h3 className="absolute bottom-1.5 right-2 left-2 text-white font-black text-sm leading-tight line-clamp-1 drop-shadow">
+                            {biz.name}
+                        </h3>
+                    </>
+                )}
                 {isHighlighted && (
                     <div className="absolute top-1.5 right-1.5 left-1.5 flex flex-wrap gap-1">
                         {hasPromo && (
@@ -43,7 +52,9 @@ export default function BusinessCard({ biz }) {
                 )}
             </div>
             <div className="p-3 flex flex-col gap-1 flex-grow">
-                <h3 className="font-bold text-slate-900 line-clamp-1 text-sm">{biz.name}</h3>
+                {!imageUrl && (
+                    <h3 className="font-bold text-slate-900 line-clamp-1 text-sm">{biz.name}</h3>
+                )}
                 <p className="text-xs text-slate-500 line-clamp-2 flex-grow">{biz.description}</p>
                 {biz.locations?.length > 0 && (
                     <div className="flex items-center gap-1 text-xs text-slate-400">
