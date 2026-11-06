@@ -11,7 +11,7 @@ const pickMimeType = () => {
     return MIME_CANDIDATES.find((type) => MediaRecorder.isTypeSupported(type)) || '';
 };
 
-export default function MicButton({ onTranscribed, onError, disabled, className }) {
+export default function MicButton({ onTranscribed, onError, disabled, className, iconClassName = 'w-4 h-4' }) {
     const [isRecording, setIsRecording] = useState(false);
     const [isTranscribing, setIsTranscribing] = useState(false);
     const recorderRef = useRef(null);
@@ -113,11 +113,11 @@ export default function MicButton({ onTranscribed, onError, disabled, className 
             )}
         >
             {isTranscribing ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className={`animate-spin ${iconClassName}`} />
             ) : isRecording ? (
-                <Square className="w-4 h-4" />
+                <Square className={iconClassName} />
             ) : (
-                <Mic className="w-4 h-4" />
+                <Mic className={iconClassName} />
             )}
         </Button>
     );

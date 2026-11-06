@@ -230,12 +230,15 @@ const ServiceFinderChat = forwardRef(function ServiceFinderChat({ compact = fals
                             onKeyDown={handleKeyDown}
                             placeholder="איזה שירות או בעל מקצוע אתה מחפש?"
                             className={compact
-                                ? 'bg-white pl-[7.5rem] h-16 text-[17px] rounded-2xl border-2 border-teal-500 shadow-md ring-4 ring-teal-500/15 focus-visible:ring-teal-500/30 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'
-                                : 'bg-white pl-24 h-11 text-base shadow-sm border-2 border-teal-400 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'}
+                                ? 'bg-white pl-[7.5rem] h-16 text-[17px] font-bold text-teal-700 rounded-2xl border-2 border-teal-500 shadow-md ring-4 ring-teal-500/15 focus-visible:ring-teal-500/30 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'
+                                : 'bg-white pl-24 h-11 text-base font-bold text-teal-700 shadow-sm border-2 border-teal-400 placeholder:text-teal-700 placeholder:font-bold placeholder:opacity-100'}
                             disabled={isBusy || !conversation}
                         />
                         <MicButton
-                            className={compact ? 'absolute left-[3.9rem] top-3 w-11 h-11' : 'absolute left-11 top-1 w-9 h-9'}
+                            className={compact
+                                ? 'absolute left-[3.9rem] top-3 w-11 h-11 rounded-xl bg-teal-600 border-2 border-teal-600 text-white shadow-md hover:bg-teal-700 hover:border-teal-700 hover:text-white'
+                                : 'absolute left-11 top-1 w-9 h-9 bg-teal-50 border-teal-400 text-teal-700 hover:bg-teal-100 hover:text-teal-800 hover:border-teal-500'}
+                            iconClassName={compact ? 'w-5 h-5' : 'w-4 h-4'}
                             disabled={isBusy || !conversation}
                             onTranscribed={(text) => sendMessage(text)}
                             onError={setError}
