@@ -1,5 +1,6 @@
+import { transcribeIvrRecording } from './ivrTranscription.ts';
 import { rows, verifyPersonalList, personalList } from './tzintukRecipients.ts';
-import { normalizePhoneIL, SETTING_KEYS, isInQuietHours, isWithinWindow, MAX_PENDING_REMINDERS } from './tzintuk.ts';
+import { normalizePhoneIL, sanitizeYemotText, SETTING_KEYS, isInQuietHours, isWithinWindow, MAX_PENDING_REMINDERS } from './tzintuk.ts';
 import { createRunTzintukTask } from './tzintukTasks.ts';
 
 export function parsePhoneLead(raw: string) {
@@ -21,6 +22,41 @@ export function parsePhoneEventTime(day: string, time: string) {
 }
 const hex = async (s:string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
 const eventTitle='אירוע מהטלפון';
+// Yemot returns prior fields on each round. Cache only bounded transcript text per authenticated call.
+async function voiceField(service, ownerId, p, field, label, read, reply) {
+  const result=(value)=>({value});
+  const ask=(key,msg)=>({response:reply(p,[read(key,msg,1,1,'12')])});
+  const opt='Pc'+field+'Opt';
+  if(!p[opt])return ask(opt,'האם תרצה להוסיף '+label+'? להקלטה הקש אחת. להמשך ללא הקלטה הקש שתיים');
+  if(String(p[opt])!=='1')return result('');
+  const call=String(p.ApiCallId||'');
+  if(!/^[a-zA-Z0-9_-]{6,130}$/.test(call))return result('');
+  const prefix='Pc'+field;
+  const record=(i)=>({response:reply(p,['read=t-'+sanitizeYemotText('אמור בקצרה את '+label+' ובסיום הקש סולמית')+'='+prefix+'Rec'+i+',,record,/4,,no,no,,1,15'])});
+  const rounds=[1,2,3];
+  for(const i of rounds){
+    const path=String(p[prefix+'Rec'+i]||'');
+    if(!path)return record(i);
+    const key='calendar4:'+await hex(ownerId+':'+call+':'+field+':'+path);
+    let transcript='';
+    if(/^\/4\/[a-zA-Z0-9_-]{1,90}\.wav$/i.test(path)){
+      const hit=rows(await service.entities.VoiceSearchSession.filter({call_key:key},{limit:1}))[0];
+      if(hit && Date.now()-Date.parse(hit.updated_at)<3600000)transcript=hit.results||'';
+      else if(!hit){
+        try{transcript=(await transcribeIvrRecording(service,path)).replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,150);}catch{/* allow retry */}
+        await service.entities.VoiceSearchSession.create({call_key:key,results:transcript,updated_at:new Date().toISOString()});
+      }
+    }
+    const confirm=prefix+'Review'+i;
+    const choice=String(p[confirm]||'');
+    if(!choice)return {response:reply(p,[read(confirm,transcript?
+      'נקלט '+transcript+'. לאישור הקש אחת. להקלטה מחדש הקש שתיים. לדילוג הקש שלוש':
+      'לא הצלחנו לזהות את ההקלטה. לניסיון נוסף הקש שתיים. לדילוג הקש שלוש',1,1,transcript?'123':'23')])};
+    if(choice==='1' && transcript)return result(transcript);
+    if(choice!=='2')return result('');
+  }
+  return result('');
+}
 export async function handlePhoneCalendar(service, caller, p, read, reply, end) {
   const say=(msg)=>end(p,msg);
   const input=(key,msg,max='',min=1,keys='')=>reply(p,[read(key,msg,max,min,keys)]);
@@ -32,6 +68,12 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   if (!p.PcTime) return input('PcTime','הקש את שעת האירוע בארבע ספרות. שתי ספרות לשעות ושתי ספרות לדקות. בסיום הקש סולמית','',4);
   const start=parsePhoneEventTime(String(p.PcDay),String(p.PcTime));
   if (!start || start.getTime()<=Date.now()) return say('התאריך או השעה אינם תקינים או שכבר עברו. חייג שוב להזנה מחדש.');
+  const title=await voiceField(service,st.user_id,p,'Title','שם האירוע',read,reply);
+  if(title.response)return title.response;
+  const place=await voiceField(service,st.user_id,p,'Place','מקום האירוע',read,reply);
+  if(place.response)return place.response;
+  const chosenTitle=title.value||eventTitle;
+  const location=place.value||null;
   if (!p.PcLead) return input('PcLead','הקש ארבע ספרות לצינתוק לפני האירוע. שתי ספרות לשעות ושתי ספרות לדקות. לדוגמה אפס אפס ארבע אפס הן ארבעים דקות. בסיום הקש סולמית','',4);
   const lead=parsePhoneLead(String(p.PcLead));
   if (lead===null || lead<2) return say('יש להקיש ארבע ספרות, לפחות שתי דקות, כאשר שתי ספרות הדקות הן בין אפס לחמישים ותשע.');
@@ -57,10 +99,10 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   if(choice!=='1' && (!/^[1-9]{1,9}$/.test(digits) || [...digits].some(n=>+n>options.length))) return say('בחירת הנמענים אינה תקינה.');
   const targets=[...(choice==='2'?[]:[{phone:caller,id:null,list:null}]),
     ...(choice==='1'?[]:[...new Set(digits)].map(n=>{const x=options[+n-1];return {phone:normalizePhoneIL(x.phone),id:x.id,list:String(x.yemot_list)};}))];
-  const confirmKey='PcConfirm'+(await hex(JSON.stringify([p.PcDay,p.PcTime,p.PcLead,targets]))).slice(0,16);
+  const confirmKey='PcConfirm'+(await hex(JSON.stringify([p.PcDay,p.PcTime,p.PcLead,chosenTitle,location,targets]))).slice(0,16);
   if (!p[confirmKey]) {
     if(Object.keys(p).some(k=>k.startsWith('PcConfirm'))) return say('פרטי הבחירה השתנו. חייג שוב.');
-    return input(confirmKey,'אירוע בתאריך '+fmt.format(start)+' עם צינתוק בתאריך '+fmt.format(send)+' למספרים המסתיימים ב '+targets.map(t=>t.phone.slice(-4)).join(' וגם ')+' . לאישור הקש אחת. לביטול הקש שתיים',1,1,'12');
+    return input(confirmKey,chosenTitle+(location?' במקום '+location:'')+'. האירוע בתאריך '+fmt.format(start)+' עם צינתוק בתאריך '+fmt.format(send)+' למספרים המסתיימים ב '+targets.map(t=>t.phone.slice(-4)).join(' וגם ')+' . לאישור הקש אחת. לביטול הקש שתיים',1,1,'12');
   }
   if (String(p[confirmKey])!=='1') return say('הפעולה בוטלה.');
   const call=String(p.ApiCallId||'');
@@ -91,10 +133,10 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
         target.list=primary && (simulation || await verifyPersonalList(primary,caller)) ? primary : await personalList(caller);
       }
       if (!target.list || (!simulation && !await verifyPersonalList(target.list,target.phone)))
-        return say('למספר המסתיים ב '+target.phone.slice(-4)+' אין רשימה אישית מאומתת. יש להשלים הרשמה אישית בשלוחה שבע מהמספר הזה. האירוע לא נשמר.');
+        return say('ההרשמה הקודמת לצינתוקים עדיין בתוקף. כדי שרק המספר המסתיים ב '+target.phone.slice(-4)+' יקבל את הצינתוק, נדרשת הצטרפות חד פעמית גם לרשימה אישית. חייג מהמספר הזה לשלוחה שבע ואשר הצטרפות. לאחר מכן חזור לשלוחה ארבע. האירוע עדיין לא נשמר.');
     }
     const common={user_id:st.user_id,user_email:st.user_email,calendar_id:'primary',event_id:eventId,
-      event_title:eventTitle,event_start:start.toISOString(),event_end:new Date(start.getTime()+1800000).toISOString(),all_day:false,
+      event_title:chosenTitle,event_location:location,event_start:start.toISOString(),event_end:new Date(start.getTime()+1800000).toISOString(),all_day:false,
       minutes_before:lead,send_at:when,status:simulation?'simulated':'pending',scheduling_path:'yemot',
       yemot_sync_status:simulation?null:'unknown'};
     let parent;

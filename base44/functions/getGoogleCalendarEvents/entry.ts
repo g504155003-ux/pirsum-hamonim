@@ -23,7 +23,7 @@ export default async function(req) {
       const endpoint='https://www.googleapis.com/calendar/v3/calendars/primary/events';
       const headers={Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'};
       const response=await fetch(endpoint,{method:'POST',headers,signal:AbortSignal.timeout(6500),body:JSON.stringify({
-        id:r.event_id,summary:r.event_title,start:{dateTime:r.event_start},end:{dateTime:r.event_end},
+        id:r.event_id,summary:r.event_title,...(r.event_location?{location:r.event_location}:{}),start:{dateTime:r.event_start},end:{dateTime:r.event_end},
         extendedProperties:{private:{pirsumPhoneEvent:r.event_id}}
       })});
       if(response.status===409) {

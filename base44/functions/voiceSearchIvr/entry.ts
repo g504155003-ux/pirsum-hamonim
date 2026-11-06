@@ -1,3 +1,4 @@
+import { transcribeIvrRecording } from '../../shared/ivrTranscription.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { sanitizeYemotText } from '../../shared/tzintuk.ts';
@@ -9,19 +10,6 @@ const parse=s=>{try{return JSON.parse(s||'[]')}catch{return []}};
 const help=' לפרטים נוספים הקישו 1, לעסק הבא 2, לשמיעת מספר הטלפון 3, לחיפוש חדש 4, לשאלת המשך 5, לחזרה לתפריט הראשי 0';
 const spokenBusinessName=name=>String(name||'').trim().split(/\s+/).filter(Boolean).join(', ');
 const intro=(b,i,total)=>'עסק '+(i+1)+' מתוך '+total+'. שם העסק הוא, '+spokenBusinessName(b.name)+'. מידע על העסק, '+String(b.description||'').slice(0,150)+(b.active_promotion?' יש לעסק מבצע פעיל.':'');
-async function transcribe(api,path){
- const key=secrets.get('YEMOT_API_KEY');
- const r=await fetch('https://www.call2all.co.il/ym/api/DownloadFile',{
-  method:'POST',headers:{Authorization:key,'Content-Type':'application/x-www-form-urlencoded'},
-  body:new URLSearchParams({path:'ivr2:'+path}),signal:AbortSignal.timeout(18000)});
- if(!r.ok)throw Error('Voice download failed');
- const bytes=await r.arrayBuffer();
- if(bytes.byteLength<800||bytes.byteLength>5000000)throw Error('Voice size invalid');
- const upload=await api.integrations.Core.UploadPrivateFile({file:new File([bytes],'voice.wav',{type:'audio/wav'})});
- const url=await api.integrations.Core.CreateFileSignedUrl({file_uri:upload.file_uri,expires_in:300});
- const result=await api.integrations.Core.TranscribeAudio({audio_url:url.signed_url});
- return String(typeof result==='string'?result:result?.transcript||'').trim().slice(0,400);
-}
 async function findBusinesses(api,history,query){
  const messages=[...history,{role:'user',content:query}].slice(-8);
  const response=await api.functions.invoke('agentSearchV5',{messages,mode:'search'});
@@ -76,7 +64,7 @@ export default async function(req){
  if(!(path.startsWith('/1/') && path.toLowerCase().endsWith('.wav') && /^[a-zA-Z0-9_-]{1,90}$/.test(path.slice(3,-4))))
    return ask(round,'לא התקבלה הקלטה. נא לומר את הבקשה ובסיומה להקיש סולמית');
  if(session?.last_record===path)return options(round,'הבקשה כבר טופלה'+help);
- const query=await transcribe(api,path);
+ const query=await transcribeIvrRecording(api,path);
  if(query.length<3)return ask(round,'ההקלטה לא זוהתה. נא לנסות שוב ובסיום להקיש סולמית');
  const results=await findBusinesses(api,history,query);
  await save({history:JSON.stringify(results.history),results:JSON.stringify(results.businesses),cursor:0,last_record:path});
