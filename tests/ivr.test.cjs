@@ -36,6 +36,28 @@ function reset() {
 }
 async function request(p={}) {const r=await handler(new Request('https://test/ivr',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:'test-secret',ApiPhone:'0501111111',ApiExtension:'3',...p})}));return r.text();}
 (async()=>{
+ reset();
+ const phoneCalendar=load(require('path').resolve('base44/shared/phoneCalendar.ts'));
+ assert.equal(phoneCalendar.parsePhoneLead('0040'),40);
+ assert.equal(phoneCalendar.parsePhoneLead('2340'),1420);
+ assert.equal(phoneCalendar.parsePhoneLead('0060'),null);
+ assert.equal(phoneCalendar.parsePhoneLead('40'),null);
+ assert.equal(phoneCalendar.parsePhoneEventTime('31022027','1400'),null);
+ assert.equal(phoneCalendar.parsePhoneEventTime('10022027','1400').toISOString(),'2027-02-10T12:00:00.000Z');
+ const next=new Date(Date.now()+3*86400000).toISOString().slice(0,10).split('-').reverse().join('');
+ const code4=await phoneCalendar.phoneCalendarCode('owner','0501111111');
+ const p4={ApiExtension:'/4',ApiCallId:'call4',PcCode:code4,PcDay:next,PcTime:'1230',PcLead:'2340',PcConfirm:'1'};
+ assert.match(await request({...p4,PcCode:'000000000000'}),/אינו תקין/);
+ assert.match(await request({...p4,ApiPhone:'0502222222'}),/מספר ראשי מאומת/);
+ assert.match(await request({...p4,PcConfirm:''}),/לאישור הקש אחת/);
+ assert.equal(calls.length,0);
+ assert.match(await request(p4),/הצינתוק נקבע/);
+ assert.equal(state.TzintukReminder.at(-1).minutes_before,1420);
+ assert.equal(state.TzintukReminder.at(-1).phone_google_pending,true);
+ assert.equal(calls.filter(c=>c.cmd==='CreateTask').length,1);
+ assert.match(await request(p4),/כבר נשמר/);
+ assert.equal(calls.filter(c=>c.cmd==='CreateTask').length,1);
+ console.log('PASS: phone calendar input, owner authentication, confirmation, local save and duplicate call suppression.');
  reset(); assert.match(await request({ApiExtension:''}),/ממתינה לך הודעה על אירוע ביומן Google/);
  assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);
  assert.match(await request({token:''}),/אינו זמין/);
