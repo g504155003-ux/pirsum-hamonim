@@ -118,7 +118,7 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
       <div className="mt-3 rounded-xl border-2 border-teal-200 bg-teal-50/70 p-3">
                     <div className="flex items-center gap-1.5 mb-1.5">
                         <Mail className="w-3.5 h-3.5 text-teal-600" />
-                        <span className="text-[11px] font-bold text-teal-700 hidden">נושא חדש</span>
+                        
                     </div>
                     <p className="text-sm font-bold text-foreground mb-2">האם לשלוח לך את פרטי העסקים למייל?</p>
                     <div className="flex flex-wrap items-center gap-2">
