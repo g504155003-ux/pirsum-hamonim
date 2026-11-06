@@ -28,6 +28,9 @@ export default function JoinUs() {
 
     // אם cityParam היא שכונה - נציג גם את עיר-האם
     const parentCity = NEIGHBORHOOD_TO_CITY[cityParam];
+    const categoryCitySlug = `${categoryParam}-${cityParam}`
+        .replace(/\s+/g, '-')
+        .replace(/[^\u0590-\u05FFa-zA-Z0-9-]/g, '');
     const fullLocationLabel = parentCity ? `${cityParam}, ${parentCity}` : cityParam;
 
     useEffect(() => {
@@ -141,7 +144,7 @@ export default function JoinUs() {
                             <ChevronLeft className="w-4 h-4 text-slate-500" />
                             {categoryParam && cityParam && (
                                 <>
-                                    <Link to={`${createPageUrl("CategoryCity")}?category=${encodeURIComponent(categoryParam)}&city=${encodeURIComponent(cityParam)}`} className="text-slate-300 hover:text-white text-sm transition-colors">
+                                    <Link to={`/c/${encodeURIComponent(categoryCitySlug)}`} className="text-slate-300 hover:text-white text-sm transition-colors">
                                         {categoryParam} ב{cityParam}{parentCity ? `, ${parentCity}` : ''}
                                     </Link>
                                     <ChevronLeft className="w-4 h-4 text-slate-500" />
