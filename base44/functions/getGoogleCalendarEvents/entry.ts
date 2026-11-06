@@ -15,7 +15,10 @@ export default async function(req) {
     // Stable Calendar event IDs make concurrent opens and retries safe.
     const svc=base44.asServiceRole;
     const waiting=rows(await svc.entities.TzintukReminder.filter({user_id:user.id,phone_google_pending:true},{limit:10}));
-    await Promise.allSettled(waiting.map(async r=>{
+    const batches=new Map();
+    for(const row of waiting) batches.set(row.event_id,[...(batches.get(row.event_id)||[]),row]);
+    await Promise.allSettled([...batches.values()].map(async group=>{
+      const r=group[0];
       if(!/^c[0-9a-f]{64}$/.test(r.event_id)) return false;
       const endpoint='https://www.googleapis.com/calendar/v3/calendars/primary/events';
       const headers={Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'};
@@ -27,7 +30,7 @@ export default async function(req) {
         const existing=await fetch(endpoint+'/'+r.event_id,{headers,signal:AbortSignal.timeout(4000)});
         if(!existing.ok || (await existing.json()).extendedProperties?.private?.pirsumPhoneEvent!==r.event_id) return false;
       } else if(!response.ok) return false;
-      await svc.entities.TzintukReminder.update(r.id,{phone_google_pending:false});
+      await Promise.all(group.map(row=>svc.entities.TzintukReminder.update(row.id,{phone_google_pending:false})));
       return true;
     }));
     const phoneSyncPending=await svc.entities.TzintukReminder.count({user_id:user.id,phone_google_pending:true});

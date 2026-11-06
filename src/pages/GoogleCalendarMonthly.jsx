@@ -185,7 +185,7 @@ export default function GoogleCalendarMonthly() {
       const res = await base44.functions.invoke('deleteGoogleCalendarEvent', { event_id: ev.id });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
-      if (reminderByEvent[ev.id]) {
+      if (reminderByEvent[ev.id] || /^c[0-9a-f]{64}$/.test(ev.id)) {
         await base44.functions.invoke('scheduleTzintukReminder', {
           action: 'cancel', event: { event_id: ev.id, occurrence_id: null },
         }).catch(() => null);

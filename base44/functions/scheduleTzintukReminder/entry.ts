@@ -80,6 +80,11 @@ export default async function(req) {
     if(!verified || !verified.phone_verified || !verified.list_membership_verified || !verified.service_enabled)
       return reject('יש להשלים הרשמה ואימות טלפון בהגדרות הצינתוקים לפני קביעת תזכורת',403);
 
+    if(/^c[0-9a-f]{64}$/.test(String(body.event?.event_id || ''))) {
+      const activePhone=rows(await service.entities.TzintukReminder.filter({user_id:user.id,event_id:body.event.event_id,status:{$in:['pending','claimed','unknown']}},{limit:1}));
+      if(activePhone.length) return reject('לאירוע זה כבר יש צינתוקים שנקבעו מהטלפון. בטל אותם לפני קביעת תזכורת חדשה.',409);
+    }
+
     // action = schedule (הפעלה חדשה או שינוי תזכורת קיימת לאותו אירוע, בלי אירוע כפול)
     const ev = body.event || {};
     const minutes = Number(body.minutes_before);

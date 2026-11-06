@@ -274,7 +274,8 @@ export default async function(req) {
 
       const asRes = await service.entities.TzintukListAssignment.filter({ user_id: r.user_id }, { limit: 1 });
       const recipient = memberships.find(x=>x.user_id===r.user_id && x.calendar_id===r.calendar_id);
-      const list = recipient?.yemot_list || (asRes.items || [])[0]?.yemot_list;
+      const list = (normalizePhoneIL(r.recipient_phone)===caller ? r.recipient_list : null) ||
+        recipient?.yemot_list || (asRes.items || [])[0]?.yemot_list;
       if (!list) return res(params, [menuRead(i, nextRound, 'לא נמצאה רשימת צינתוקים מאומתת.')]);
       // A list must contain exactly this caller; never snooze an entire household list.
       const members = await yemotApiCall('TzintukimListManagement', {action:'getlistEnteres', TzintukimList:String(list)});
