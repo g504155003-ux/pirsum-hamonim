@@ -45,11 +45,20 @@ export default function useBusinessResults(ids) {
             const ordered = ids
                 .map((id) => byId.get(id))
                 .filter(Boolean)
-                .map((business) => ({
-                    ...business,
-                    has_promotion: isPromoActive(business.active_promotion),
-                    has_recommendation: (recommendationCounts.get(business.id) || 0) > 0,
-                }));
+                .map((business) => {
+                    // המבצע נשמר בשדות התמונה הזמנית — בונים ממנו אובייקט מבצע לתצוגה
+                    const promo = {
+                        url: business.temporary_image_url,
+                        expires_at: business.temporary_image_expiry_date,
+                    };
+                    const promoActive = business.temporary_image_hidden !== true && isPromoActive(promo);
+                    return {
+                        ...business,
+                        active_promotion: promoActive ? promo : null,
+                        has_promotion: promoActive,
+                        has_recommendation: (recommendationCounts.get(business.id) || 0) > 0,
+                    };
+                });
 
             // עסקים עם מבצע פעיל או לפחות המלצה מוצגים ראשונים, וסדר המקורי נשמר בין השאר
             return [
