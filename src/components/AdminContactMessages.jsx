@@ -42,9 +42,20 @@ export default function AdminContactMessages() {
 
     const handleApprove = async (message) => {
         try {
+            // מאתרים את כתובת בעל העסק בזמן אמת מכרטיס העסק — ולא מהעותק שנשמר בעת שליחת ההודעה
+            const businessRecord = message.business_id
+                ? await base44.entities.Business.get(message.business_id).catch(() => null)
+                : null;
+            const ownerEmail = (businessRecord?.owner_email || '').trim();
+
+            if (!ownerEmail) {
+                alert('לא הוגדר מייל לבעל העסק בכרטיס העסק. עדכן את שדה "מייל בעל העסק" בעסק ונסה שוב.');
+                return;
+            }
+
             // שליחת המייל לבעל העסק
             const response = await sendEmailViaResend({
-                to: message.business_owner_email,
+                to: ownerEmail,
                 subject: `הודעה חדשה מלקוח פוטנציאלי - ${message.business_name}`,
                 html: `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
@@ -79,7 +90,9 @@ export default function AdminContactMessages() {
             // עדכון סטטוס ההודעה — רק אחרי שהשליחה הצליחה
             await base44.entities.ContactMessage.update(message.id, {
                 status: 'approved',
-                approved_date: new Date().toISOString()
+                approved_date: new Date().toISOString(),
+                business_owner_email: ownerEmail,
+                business_name: businessRecord?.name || message.business_name
             });
 
             // שליחת אישור לשולח ההודעה שההודעה שלו הועברה לבעל העסק
@@ -95,7 +108,7 @@ export default function AdminContactMessages() {
                             <p><strong>פרטי העסק:</strong></p>
                             <ul>
                                 <li><strong>שם העסק:</strong> ${message.business_name}</li>
-                                <li><strong>מייל בעל העסק:</strong> <a href="mailto:${message.business_owner_email}" style="color: #0d9488; text-decoration: none;">${message.business_owner_email}</a></li>
+                                <li><strong>מייל בעל העסק:</strong> <a href="mailto:${ownerEmail}" style="color: #0d9488; text-decoration: none;">${ownerEmail}</a></li>
                             </ul>
                             <p><strong>תוכן ההודעה ששלחת:</strong></p>
                             <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0;">
@@ -103,12 +116,12 @@ export default function AdminContactMessages() {
                             </div>
                             <hr>
                             <p>💡 <strong>חשוב לדעת:</strong> אם לא קיבלת מענה מבעל העסק, מומלץ לפנות אליו ישירות מהמייל האישי שלך או ליצור קשר טלפוני.</p>
-                            <p>לצורך כך, זו כתובת המייל של בעל העסק: <a href="mailto:${message.business_owner_email}" style="color: #0d9488; text-decoration: none; font-weight: bold;">${message.business_owner_email}</a></p>
+                            <p>לצורך כך, זו כתובת המייל של בעל העסק: <a href="mailto:${ownerEmail}" style="color: #0d9488; text-decoration: none; font-weight: bold;">${ownerEmail}</a></p>
                             <p style="font-size: 12px; color: #666; margin-top: 20px;">מייל זה נשלח ממערכת פרסום המונים — העסקים של הקהילה</p>
                         </div>
                     `,
                     from_name: 'פרסום המונים',
-                    reply_to: message.business_owner_email
+                    reply_to: ownerEmail
                 });
             } catch (senderError) {
                 console.error("Failed to send confirmation to sender:", senderError);
@@ -201,7 +214,7 @@ export default function AdminContactMessages() {
                                                     <AlertDialogDescription>
                                                         האם אתה בטוח שברצונך לאשר ולשלוח את ההודעה הזו לבעל העסק?
                                                         <br />
-                                                        ההודעה תישלח מיד לכתובת: {message.business_owner_email}
+                                                        ההודעה תישלח למייל בעל העסק המוגדר בכרטיס העסק.
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>

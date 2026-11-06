@@ -374,7 +374,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     );
     
     const acceptContact = effectiveBusiness.accept_contact_from_website || false;
-    const businessOwnerEmail = acceptContact ? (business.owner_email || business.created_by) : null;
+    const businessOwnerEmail = acceptContact ? (business.owner_email || null) : null;
 
     const openGallery = (index) => {
         setGalleryStartIndex(index);
