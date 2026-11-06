@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { buildContactOwnerEmail } from '@/lib/contactMessageEmail';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,27 +54,18 @@ export default function AdminContactMessages() {
                 return;
             }
 
-            // שליחת המייל לבעל העסק
+            // שליחת המייל לבעל העסק (תבנית משותפת — זהה לשליחה חוזרת ביומן התקשורת)
+            const ownerEmailContent = buildContactOwnerEmail({
+                business_name: message.business_name,
+                sender_name: message.sender_name,
+                sender_email: message.sender_email,
+                message: message.message,
+            });
             const response = await sendEmailViaResend({
                 to: ownerEmail,
-                subject: `הודעה חדשה מלקוח פוטנציאלי - ${message.business_name}`,
-                html: `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
-                        <p>לקוח פוטנציאלי שלח אליך הודעה לגבי העסק שלך: <strong>${message.business_name}</strong></p>
-                        <hr>
-                        <p><strong>שם השולח:</strong> ${message.sender_name}</p>
-                        <p><strong>אימייל השולח:</strong> ${message.sender_email}</p>
-                        <p><strong>תוכן ההודעה:</strong></p>
-                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0; color: #334155;">
-                            ${message.message.replace(/\n/g, '<br>')}
-                        </div>
-                        <hr>
-                        <p>תוכל להשיב לשולח ישירות במייל: <a href="mailto:${message.sender_email}" style="color: #0d9488; text-decoration: none;">${message.sender_email}</a></p>
-                        <p style="font-size: 12px; color: #666; margin-top: 20px;">💡 טיפ: לחיצה על "תשובה" תשלח את המייל ישירות ללקוח.</p>
-                    </div>
-                `,
-                from_name: 'פרסום המונים - הודעת לקוח',
+                subject: ownerEmailContent.subject,
+                html: ownerEmailContent.html,
+                from_name: ownerEmailContent.from_name,
                 reply_to: message.sender_email
             });
 
@@ -92,7 +84,11 @@ export default function AdminContactMessages() {
                 status: 'approved',
                 approved_date: new Date().toISOString(),
                 business_owner_email: ownerEmail,
-                business_name: businessRecord?.name || message.business_name
+                business_name: businessRecord?.name || message.business_name,
+                // שומרים את התוכן שנשלח בפועל — שליחה חוזרת תהיה זהה לחלוטין
+                sent_subject: ownerEmailContent.subject,
+                sent_html: ownerEmailContent.html,
+                sent_from_name: ownerEmailContent.from_name
             });
 
             // שליחת אישור לשולח ההודעה שההודעה שלו הועברה לבעל העסק

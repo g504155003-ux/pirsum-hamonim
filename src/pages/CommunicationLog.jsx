@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { buildSentEmailPreview } from '@/lib/sentEmailPreview';
-import { buildContactMessageEmailHtml } from '@/lib/contactMessageEmail';
+import { buildContactMessageEmailHtml, buildContactOwnerEmail, resolveContactOwnerEmailContent } from '@/lib/contactMessageEmail';
 
 const ADMIN_EMAIL_TYPES = {
     message: { label: 'הודעת מנהל', color: 'bg-slate-100 text-slate-700' },
@@ -305,12 +305,14 @@ export default function CommunicationLog() {
             const ownerEmail = await resolveContactOwnerEmail(item);
             if (!ownerEmail) return;
             if (!confirm(`לשלוח מחדש את ההודעה מ-${item.raw.sender_name} ל-${ownerEmail}?`)) return;
+            // משתמשים בדיוק בנושא ובגוף שנשלחו לבעל העסק במקור
+            const original = resolveContactOwnerEmailContent(item.raw);
             const result = await sendEmailViaResend({
                 to: ownerEmail,
-                subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
-                html: buildContactMessageEmailHtml(item.raw),
-                from_name: 'פרסום המונים',
-                reply_to: item.raw.sender_email,
+                subject: original.subject,
+                html: original.html,
+                from_name: original.from_name,
+                reply_to: original.reply_to,
             });
             const res = result?.data || result;
             if (!res || res.success === false) {
@@ -362,16 +364,21 @@ export default function CommunicationLog() {
             const ownerEmail = await resolveContactOwnerEmail(item);
             if (!ownerEmail) return;
             if (!confirm(`לאשר את ההודעה מ-${item.raw.sender_name} ולשלוח ל-${ownerEmail}?`)) return;
+            // אותה תבנית בדיוק כמו באישור המנהל — נשמרת לצורך שליחה חוזרת זהה
+            const ownerEmailContent = buildContactOwnerEmail(item.raw);
             await base44.entities.ContactMessage.update(item.id, {
                 status: 'approved',
                 approved_date: new Date().toISOString(),
                 business_owner_email: ownerEmail,
+                sent_subject: ownerEmailContent.subject,
+                sent_html: ownerEmailContent.html,
+                sent_from_name: ownerEmailContent.from_name,
             });
             await sendEmailViaResend({
                 to: ownerEmail,
-                subject: `📨 הודעה חדשה מ-${item.raw.sender_name}`,
-                html: buildContactMessageEmailHtml(item.raw),
-                from_name: 'פרסום המונים',
+                subject: ownerEmailContent.subject,
+                html: ownerEmailContent.html,
+                from_name: ownerEmailContent.from_name,
                 reply_to: item.raw.sender_email,
             });
             await loadAll();
