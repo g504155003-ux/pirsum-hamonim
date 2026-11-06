@@ -114,7 +114,15 @@ export default async function(req) {
     //    טלפון מאומת ורשימה מאומתת של משתמש מורשה בלבד.
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
-    if (firstSeg === '4') return await handlePhoneCalendar(service,caller,params,readCmd,res,endRes);
+    if (firstSeg === '4') {
+      // Extension 4 authenticates by the verified primary phone, without a separate PIN.
+      // Diagnostic calls only read the initial prompt, never accept confirmation data.
+      if(params.mode==='calendar4_probe') {
+        if(!secret || String(params.token || '')!==secret) return endRes(params,'שירות זה אינו זמין כרגע.');
+        return await handlePhoneCalendar(service,caller,{},readCmd,res,endRes);
+      }
+      return await handlePhoneCalendar(service,caller,params,readCmd,res,endRes);
+    }
     if (firstSeg === '7') {
       const enrollment = await enrollCaller(service,caller,params,readCmd,res);
       if(enrollment instanceof Response) return enrollment;

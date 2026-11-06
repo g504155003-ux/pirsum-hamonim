@@ -26,7 +26,7 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   const input=(key,msg,max='',min=1,keys='')=>reply(p,[read(key,msg,max,min,keys)]);
   const match=rows(await service.entities.TzintukSettings.filter({phone:{$in:[caller,'972'+caller.slice(1)]},phone_verified:true,list_membership_verified:true,service_enabled:true},{limit:2}));
   if (!/^0(?:5\d{8}|[23489]\d{7})$/.test(caller) || match.length!==1 || normalizePhoneIL(match[0].phone)!==caller)
-    return say('יצירת אירוע זמינה לבעל חשבון עם מספר ראשי מאומת ושירות פעיל.');
+    return say('כדי לקבוע אירוע מהטלפון, יש לאמת תחילה את המספר הראשי בהגדרות הצינתוק באתר פרסום המונים.');
   const st=match[0];
   if (!p.PcDay) return input('PcDay','הקש תאריך בשמונה ספרות. שתי ספרות ליום, שתי ספרות לחודש וארבע ספרות לשנה. בסיום הקש סולמית','',8);
   if (!p.PcTime) return input('PcTime','הקש את שעת האירוע בארבע ספרות. שתי ספרות לשעות ושתי ספרות לדקות. בסיום הקש סולמית','',4);

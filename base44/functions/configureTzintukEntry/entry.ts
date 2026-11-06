@@ -7,6 +7,21 @@ function ini(text){return Object.fromEntries(String(text||'').split(/\r?\n/).fil
 export default async function(req){
  if(!secrets.get('YEMOT_API_KEY') || req.headers.get('Authorization')!==secrets.get('YEMOT_API_KEY'))return Response.json({error:'Forbidden'},{status:403});
  const body=await req.json().catch(()=>({}));
+ if(body.action==='calendar4_probe'){
+  const config=await yemotApiCall('GetTextFile',{what:'ivr2:/4/ext.ini'});
+  const c=ini(config.data?.contents);
+  const secret=secrets.get('TZINTUK_IVR_SECRET');
+  if(!config.ok || c.api_link!==endpoint || c.type!=='api' || !secret || c.api_add_0!=='token='+secret)
+   return Response.json({error:'Extension configuration did not match'},{status:409});
+  const call=async phone=> {
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({token:secret,ApiPhone:phone,ApiExtension:'/4',mode:'calendar4_probe'}),signal:AbortSignal.timeout(10000)});
+   return r.ok?await r.text():'';
+  };
+  const [registered,unregistered]=await Promise.all([call(String(body.phone||'')),call('0500000000')]);
+  return Response.json({verifiedPhoneStartsWithDate:registered.includes('=PcDay,'), asksForCode:registered.includes('=PcCode,'), unverifiedMessageUpdated:unregistered.includes('יש לאמת תחילה את המספר הראשי')});
+ }
+
  if(body.action==='calendar4_inspect' || body.action==='calendar4_install'){
   const title='פרסום המונים - קביעת אירוע';
   const get=await yemotApiCall('GetTextFile',{what:'ivr2:/4/ext.ini'});
@@ -20,7 +35,7 @@ export default async function(req){
   if(!secret)return Response.json({error:'IVR secret missing'},{status:400});
   const probe=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
    body:new URLSearchParams({token:secret,ApiPhone:'0500000000',ApiExtension:'/4'}),signal:AbortSignal.timeout(10000)});
-  if(!probe.ok || !(await probe.text()).includes('מספר ראשי מאומת'))return Response.json({error:'Published route not verified'},{status:409});
+  if(!probe.ok || !(await probe.text()).includes('לאמת תחילה את המספר הראשי'))return Response.json({error:'Published route not verified'},{status:409});
   const result=await yemotApiCall('UpdateExtension',{path:'ivr2:/4',type:'api',title,voice:'ymSimcha',
    check_api:'no',api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_log:'no',api_hangup_send:'no'});
   if(!result.ok)return Response.json({error:'לא ניתן לאשר את חיבור השלוחה'},{status:502});
