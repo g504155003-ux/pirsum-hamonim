@@ -88,9 +88,14 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
             )}
 
             {emailState === 'sent' && (
-                <p className="mt-2 text-sm text-teal-700 font-medium" dir="rtl">
-                    המייל נשלח לכתובת <span dir="ltr">{sentTo}</span>
-                </p>
+                <div className="mt-2 space-y-1" dir="rtl">
+                    <p className="text-sm text-teal-700 font-medium">
+                        המייל נשלח לכתובת <span dir="ltr">{sentTo}</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                        לא רואה את המייל בתיבה? ייתכן שהוא נכנס לתיקיית הספאם. כדאי לבדוק שם, ולסמן אותו כ״לא ספאם״ כדי שהמיילים הבאים יגיעו ישירות לתיבה הראשית.
+                    </p>
+                </div>
             )}
 
             {emailState === 'declined' && (
