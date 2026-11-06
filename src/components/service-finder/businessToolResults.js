@@ -3,6 +3,8 @@ export { parseRequestedCount } from '@/components/service-finder/resultPresentat
 
 const ID_PATTERN = /["']id["']\s*:\s*["']([A-Za-z0-9_-]{10,})["']/g;
 const RUNNING_OR_FAILED = ['pending', 'running', 'in_progress', 'failed', 'error', 'stopped', 'waiting_for_user_input'];
+// חיפוש העסקים מתבצע בכלי מנוע החיפוש של האתר; קריאת Business משמשת לפרופיל עסק בודד.
+const BUSINESS_TOOL_PATTERN = /^(?:read[_\s]*Business|agentBusinessSearch|agent_business_search)$/i;
 
 function idsFromResult(result) {
     if (typeof result === 'string') {
@@ -23,7 +25,7 @@ function idsFromResult(result) {
 
 export function extractBusinessIds(message) {
     return [...new Set((message?.tool_calls || []).flatMap((call) => {
-        if (!/^read[_\s]*Business$/i.test(call?.name || '') || RUNNING_OR_FAILED.includes(call.status)) return [];
+        if (!BUSINESS_TOOL_PATTERN.test(call?.name || '') || RUNNING_OR_FAILED.includes(call.status)) return [];
         return idsFromResult(call.results);
     }))];
 }
@@ -38,7 +40,8 @@ export function groupMessagesWithBusinesses(messages) {
     const flushTurn = () => {
         const resultSets = turn.flatMap((message) => (message.tool_calls || []).map((call) =>
             extractBusinessIds({ tool_calls: [call] }))).filter((ids) => ids.length);
-        const businessIds = (resultSets.at(-1) || []).slice(0, parseRequestedCount(request) || 6);
+        // רק העסקים שהמנוע אימת כרלוונטיים מוצגים — אין השלמה למספר קבוע.
+        const businessIds = (resultSets.at(-1) || []).slice(0, parseRequestedCount(request) || 20);
         const lastToolIndex = turn.map((message) => Boolean(message.tool_calls?.length)).lastIndexOf(true);
         const final = turn.slice(lastToolIndex + 1).reverse().find((message) =>
             typeof message.content === 'string' && message.content.trim());
