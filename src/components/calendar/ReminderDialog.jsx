@@ -19,7 +19,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
 
-  const recipientState=useReminderRecipients(open,reminder?.selected_recipient_ids);
+  const recipientState=useReminderRecipients(open && !reminder?.phoneOrigin,reminder?.selected_recipient_ids);
   const now = useNow(open);
   const { eventStart, minutesLeft, options: allowedMinutes } = getReminderWindow(event?.start, now);
   const allowedKey = allowedMinutes.join(',');
@@ -90,10 +90,10 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
       });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
-      onSaved?.(null);
       if (data?.warning) {
         setWarning(data.warning);
       } else {
+        onSaved?.(null);
         onClose();
       }
     } catch (err) {
@@ -115,7 +115,18 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <ReminderRecipients state={recipientState} disabled={saving} />
+          {!reminder?.phoneOrigin && <ReminderRecipients state={recipientState} disabled={saving} />}
+          {reminder?.phoneOrigin && <div className="space-y-2 text-sm rounded-lg border p-3">
+            <p className="font-semibold">צינתוקים שנקבעו בטלפון</p>
+            <p>התזמונים הקיימים מוצגים כאן. ביטול יבטל את הצינתוקים לאירוע זה לכל הנמענים, בלי למחוק את האירוע מהיומן.</p>
+            {reminder.deliveries.map(r=><div key={r.id} className="border-t pt-2">
+              <span>מספר מסתיים ב־{r.recipient_phone?.slice(-4) || 'ראשי'} · </span>
+              <span>{r.send_at ? format(new Date(r.send_at),'d/MM HH:mm') : ''}</span>
+              <div>{r.status==='cancelled' && r.yemot_sync_status==='unknown' ? 'הביטול אצל הספק טרם אומת' :
+                REMINDER_STATUS_LABELS[r.status] || r.status}
+                {r.yemot_sync_status && ' · '+(YEMOT_SYNC_LABELS[r.yemot_sync_status] || r.yemot_sync_status)}</div>
+            </div>)}
+          </div>}
           <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
             <div className="font-semibold text-slate-900 text-sm">{event.title}</div>
             <div className="text-xs text-slate-500 mt-0.5">
@@ -144,7 +155,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
             </div>
           )}
 
-          <div className="space-y-2">
+          {!reminder?.phoneOrigin && <div className="space-y-2">
             <Label>זמן ההתראה לפני הפגישה</Label>
             <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
             {allowedMinutes.length ? (
@@ -161,7 +172,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
                 אין די זמן לקביעת תזכורת לפני הפגישה הזו — הזמן הקצר ביותר הוא {MIN_REMINDER_LEAD} דקות לפניה.
               </p>
             )}
-          </div>
+          </div>}
 
           <p className="text-xs text-slate-500 leading-relaxed">{TZINTUK_NOTICE}</p>
           {error && (
@@ -184,13 +195,13 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
                 disabled={saving}
               >
                 <BellOff className="w-4 h-4 ml-2" />
-                ביטול התזכורת
+                {reminder?.phoneOrigin ? 'ביטול כל הצינתוקים לאירוע' : 'ביטול התזכורת'}
               </Button>
             )}
-            <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={handleSave} disabled={saving}>
+            {!reminder?.phoneOrigin && <Button type="button" className="bg-teal-600 hover:bg-teal-700" onClick={handleSave} disabled={saving}>
               <Bell className="w-4 h-4 ml-2" />
               {saving ? 'שומר…' : reminder ? 'עדכון תזכורת' : 'הפעלת תזכורת'}
-            </Button>
+            </Button>}
           </DialogFooter>
         </div>
       </DialogContent>

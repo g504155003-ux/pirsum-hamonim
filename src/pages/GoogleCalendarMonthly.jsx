@@ -1,3 +1,4 @@
+import { calendarReminderGroups } from '@/lib/calendarReminderGroups';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
@@ -71,7 +72,7 @@ export default function GoogleCalendarMonthly() {
         setTzSettings({ settings: null, assignment: null });
       }
       try {
-        const rem = await base44.entities.TzintukReminder.filter({ user_id: me.id, status: 'pending' }, { limit: 50 });
+        const rem = await base44.entities.TzintukReminder.filter({ user_id: me.id, $or:[{status:{$in:['pending','claimed','unknown']}},{status:'cancelled',yemot_sync_status:'unknown'}] }, { limit: 50 });
         setReminders((rem?.items ?? rem) || []);
       } catch {
         setReminders([]);
@@ -80,7 +81,7 @@ export default function GoogleCalendarMonthly() {
         const syncRes = await base44.functions.invoke('syncTzintukReminders', {});
         const sdata = syncRes?.data ?? syncRes;
         setSyncState(sdata?.complete === false ? 'incomplete' : 'ok');
-        const rem2 = await base44.entities.TzintukReminder.filter({ user_id: me.id, status: 'pending' }, { limit: 50 });
+        const rem2 = await base44.entities.TzintukReminder.filter({ user_id: me.id, $or:[{status:{$in:['pending','claimed','unknown']}},{status:'cancelled',yemot_sync_status:'unknown'}] }, { limit: 50 });
         setReminders((rem2?.items ?? rem2) || []);
       } catch {
         setSyncState('incomplete');
@@ -208,9 +209,7 @@ export default function GoogleCalendarMonthly() {
   }, [events, selectedDate]);
 
   const reminderByEvent = useMemo(() => {
-    const map = {};
-    reminders.forEach((r) => { if (r.event_id && !r.recipient_phone && !r.is_ivr_deferral) map[r.event_id] = r; });
-    return map;
+    return calendarReminderGroups(reminders);
   }, [reminders]);
 
   if (loading) {
@@ -360,8 +359,9 @@ export default function GoogleCalendarMonthly() {
                                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                                     <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-100 px-2 py-0.5 text-teal-700">
                                       <BellRing className="w-3 h-3" />
-                                      {REMINDER_STATUS_LABELS[reminder.status] || reminder.status}
+                                      {reminder.cancellationPending ? 'ביטול בימות טרם אומת' : REMINDER_STATUS_LABELS[reminder.status] || reminder.status}
                                     </span>
+                                    {reminder.phoneOrigin && <span className="text-slate-500">נקבע בטלפון · {reminder.deliveries.length} תזכורות</span>}
                                     {reminder.status === 'pending' && (
                                       <span className="text-slate-500">
                                         שליחה: {format(new Date(reminder.send_at), 'd/MM HH:mm')}

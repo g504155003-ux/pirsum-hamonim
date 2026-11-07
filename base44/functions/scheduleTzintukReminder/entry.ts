@@ -3,7 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 import { CONNECTOR_ID, REMINDER_MINUTES, MAX_PENDING_REMINDERS, SETTING_KEYS, isInQuietHours, isWithinWindow } from '../../shared/tzintuk.ts';
 import {
   TASK_DESCRIPTION_PREFIX, createRunTzintukTask, updateRunTzintukTaskTime,
-  removeYemotTask, disableRunTzintukTask, getTaskData,
+  removeYemotTask, disableRunTzintukTask, getTaskData, findTaskByDescription,
 } from '../../shared/tzintukTasks.ts';
 
 // אין תקרת משימות קשיחה: בבדיקה ישירה מול הספק אושרו 11 משימות מתוזמנות במקביל.
@@ -38,16 +38,27 @@ export default async function(req) {
       const rem = await service.entities.TzintukReminder.filter({ user_id: user.id, event_id: ev.event_id }, { limit: 50 });
       const matches = (rem.items || []).filter((r) =>
         (r.occurrence_id || null) === (ev.occurrence_id || null) &&
-        ['pending', 'claimed', 'unknown'].includes(r.status)
+        (['pending', 'claimed', 'unknown'].includes(r.status) || (r.status==='cancelled' && r.yemot_sync_status==='unknown'))
       );
       const results = [];
       for (const m of matches) {
         let providerCancelled = true; // אין משימה בימות — ביטול מקומי מספיק
         let providerError = null;
-        if (m.yemot_task_id && m.yemot_sync_status !== 'disabled') {
+        let taskId=m.yemot_task_id;
+        if(!taskId && m.scheduling_path==='yemot' && m.yemot_sync_status==='unknown') {
+          const found=await findTaskByDescription(TASK_DESCRIPTION_PREFIX+m.id);
+          if(found.ok) {
+            taskId=found.taskId;
+            await service.entities.TzintukReminder.update(m.id,{yemot_task_id:taskId});
+          } else if(!found.resolved) {
+            providerCancelled=false;
+            providerError='לא ניתן עדיין לאמת אם קיימת משימה אצל הספק';
+          }
+        }
+        if (taskId && m.yemot_sync_status !== 'disabled') {
           // המשימה רצה על שרתי ימות. מחיקה, ואם לא הוכרע — גם השבתה (active=0),
           // ואימות שאין משימה. שני המסלולים נבדקים לפני שמכריזים "לא מוכרע".
-          const outcome = await removeYemotTask(m.yemot_task_id);
+          const outcome = await removeYemotTask(taskId);
           if (!outcome.ok) {
             providerCancelled = false;
             providerError = outcome.error;

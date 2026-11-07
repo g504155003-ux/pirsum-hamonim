@@ -264,6 +264,24 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.ok(calls.some(x=>x.cmd==='RemoveTask'));
  setupSelection();await saveSelection(['owner']);cancellation={ok:false};calls=[];
  assert.equal((await saveSelection(['family'])).status,409);assert.equal(calls.filter(x=>x.cmd==='CreateTask').length,0);
+ setupSelection();
+ state.TzintukReminder=[
+   {id:'pc1',user_id:'owner',calendar_id:'primary',event_id:'c'+'a'.repeat(64),status:'pending',recipient_phone:'0501111111',yemot_task_id:123,yemot_sync_status:'ok'},
+   {id:'pc2',user_id:'owner',calendar_id:'primary',event_id:'c'+'a'.repeat(64),status:'pending',recipient_phone:'0502222222',yemot_task_id:124,yemot_sync_status:'ok'},
+   {id:'foreign-pc',user_id:'other',event_id:'c'+'a'.repeat(64),status:'pending',yemot_task_id:125}
+ ];
+ let cancelled4=await scheduling(new Request('https://test/cancel',{method:'POST',body:JSON.stringify({action:'cancel',event:{event_id:'c'+'a'.repeat(64)}})}));
+ assert.equal((await cancelled4.json()).cancelled,2);
+ assert.equal(calls.filter(x=>x.cmd==='RemoveTask').length,2);
+ assert.equal(state.TzintukReminder[2].status,'pending');
+ setupSelection();state.TzintukReminder=[{id:'unknown4',user_id:'owner',event_id:'unknown-g',status:'unknown',scheduling_path:'yemot',yemot_sync_status:'unknown'}];
+ tasks.findTaskByDescription=async()=>({ok:false,resolved:false});
+ cancelled4=await scheduling(new Request('https://test/cancel',{method:'POST',body:JSON.stringify({action:'cancel',event:{event_id:'unknown-g'}})}));
+ assert.ok((await cancelled4.json()).warning);assert.equal(state.TzintukReminder[0].yemot_sync_status,'unknown');
+ tasks.findTaskByDescription=async()=>({ok:true,taskId:888,resolved:true});
+ cancelled4=await scheduling(new Request('https://test/cancel',{method:'POST',body:JSON.stringify({action:'cancel',event:{event_id:'unknown-g'}})}));
+ assert.equal((await cancelled4.json()).cancelled,1);assert.equal(state.TzintukReminder[0].yemot_sync_status,'disabled');
+ console.log('PASS: phone reminder cancellation across all event recipients, owner isolation and unresolved task reconciliation.');
  console.log('PASS: explicit recipients — primary only, family only, both, duplicate IDs, unauthorized/unverified/calendar rejection, simulation, legacy-edit preservation and IVR isolation.');
  console.log('PASS: native-menu entry check — personal alert, unknown caller, future reminder, disabled service, family isolation, DB failure and timeout.');
  console.log('PASS: self-enrollment without admin, account binding, wrong caller, code consumption, verification gates, five-attempt limit and existing assignment preservation.');
