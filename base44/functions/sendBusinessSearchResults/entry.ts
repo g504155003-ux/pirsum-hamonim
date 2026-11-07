@@ -117,13 +117,19 @@ export default async function (req) {
     const subject = `תוצאות החיפוש שלך — ${businesses.length} ${businesses.length === 1 ? 'עסק' : 'עסקים'} | פרסום המונים`;
     const html = buildHtml(businesses);
 
-    await base44.asServiceRole.integrations.Core.SendEmail({
+    // השליחה מתבצעת דרך sendEmailViaResend (כמו notifyContactMessage) — ה-HTML מעוצב במלואו
+    const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
       to,
       subject,
       html,
       from_name: 'פרסום המונים',
-      category: 'transactional',
+      raw_html: true,
     });
+
+    if (!(res?.data?.success || res?.success)) {
+      const reason = res?.data?.error || res?.data?.message || 'שליחת המייל נכשלה';
+      return Response.json({ error: reason }, { status: 502 });
+    }
 
     return Response.json({ success: true, sent_to: to, count: businesses.length });
   } catch (error) {
