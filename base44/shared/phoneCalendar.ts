@@ -1,3 +1,4 @@
+import { sendPhoneEventSummaryEmail } from './phoneEventSummaryEmail.ts';
 import { transcribeIvrRecording } from './ivrTranscription.ts';
 import { rows, verifyPersonalList, personalList } from './tzintukRecipients.ts';
 import { normalizePhoneIL, sanitizeYemotText, SETTING_KEYS, isInQuietHours, isWithinWindow, MAX_PENDING_REMINDERS } from './tzintuk.ts';
@@ -141,6 +142,7 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
       yemot_sync_status:simulation?null:'unknown'};
     let parent;
     let scheduled=0;
+    const deliveries=[];
     for (const target of targets) {
       const saved=await service.entities.TzintukReminder.create({...common,phone_google_pending:true,
         recipient_list:target.list,recipient_phone:target.phone,recipient_id:target.id,
@@ -149,13 +151,15 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
       if(simulation)continue;
       const result=await createRunTzintukTask({description:'Tzrem:'+saved.id,sendAtISO:when,list:target.list});
       if(result.ok)scheduled++;
+      deliveries.push({phone:target.phone,ok:result.ok,unknown:!!result.inconclusive});
       await service.entities.TzintukReminder.update(saved.id,{yemot_task_id:result.taskId||null,
         yemot_sync_status:result.ok?'ok':result.inconclusive?'unknown':'error',yemot_sync_error:result.error||null,
         yemot_scheduled_at:result.ok?when:null,status:result.ok||result.inconclusive?'pending':'failed'});
     }
     if (simulation) return say('האירוע נשמר. מצב הדמיה פעיל ולכן לא נקבע צינתוק אמיתי.');
+    const emailMessage=await sendPhoneEventSummaryEmail(service,parent,deliveries,assignment);
     return say((scheduled===targets.length?'האירוע נשמר והצינתוק נקבע לכל המספרים שנבחרו.':
-      scheduled?'האירוע נשמר. צינתוק נקבע רק לחלק מהמספרים שנבחרו.':'האירוע נשמר אך קביעת הצינתוק לא אומתה.')+' האירוע יתווסף ליומן גוגל בפתיחת היומן באתר.');
+      scheduled?'האירוע נשמר. צינתוק נקבע רק לחלק מהמספרים שנבחרו.':'האירוע נשמר אך קביעת הצינתוק לא אומתה.')+' האירוע יתווסף ליומן גוגל בפתיחת היומן באתר.'+emailMessage);
   } finally {
     await service.entities.TzintukSettings.updateMany({id:st.id,phone_event_lock_token:lock},{$set:{phone_event_lock_token:null,phone_event_lock_until:null}});
   }

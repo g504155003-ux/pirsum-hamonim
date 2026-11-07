@@ -115,7 +115,7 @@ export default async function(req) {
     //    מספר טלפון בבקשה לא מאומתת אינו חושף אירעות.
     const caller = normalizePhoneIL(params.ApiPhone || params.ApiCallerId || '');
     if (firstSeg === '4') {
-      // Extension 4 authenticates by the verified primary phone, without a separate PIN.
+      // Extension 4 authenticates by the verified primary phone; saves event, schedules selected recipients and sends one system-template email.
       // Diagnostic calls only read the initial prompt, never accept confirmation data.
       if(params.mode==='calendar4_probe') {
         if(!secret || String(params.token || '')!==secret) return endRes(params,'שירות זה אינו זמין כרגע.');

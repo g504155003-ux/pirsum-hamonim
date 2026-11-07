@@ -2,6 +2,9 @@
   "name": "TzintukReminder",
   "type": "object",
   "properties": {
+    "phone_summary_email_status":{"type":["string","null"],"enum":["sending","sent","failed","unknown",null]},
+    "phone_summary_email_sent_at":{"type":["string","null"]},
+    "phone_summary_email_id":{"type":["string","null"]},
     "phone_google_pending":{"type":"boolean"},
     "selected_recipient_ids": {"type":["array","null"],"items":{"type":"string"},"description":"Explicit per-event recipients; owner is the primary phone. Null preserves legacy behavior."},
     "owner_selected": {"type":"boolean","default":true,"description":"False makes this parent a grouping record only, never a primary-phone delivery."},
