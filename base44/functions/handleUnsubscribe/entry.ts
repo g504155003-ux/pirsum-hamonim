@@ -51,7 +51,8 @@ Deno.serve(async (req) => {
                     to: 'g504155003@gmail.com',
                     subject: `ביטול הרשמה - ${safeEmail}`,
                     html: emailContent,
-                    from_name: 'פרסום המונים - מערכת'
+                    from_name: 'פרסום המונים - מערכת',
+                    admin_copy: true
                 });
             } catch (emailError) {
                 console.error('Failed to send admin notification:', emailError);

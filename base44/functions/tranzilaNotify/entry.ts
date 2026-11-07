@@ -3,7 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const ADMIN_EMAIL = 'g504155003@gmail.com';
 
-async function sendEmail(to, subject, html) {
+async function sendEmail(to, subject, html, cc) {
     if (!RESEND_API_KEY) return;
     const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -15,7 +15,8 @@ async function sendEmail(to, subject, html) {
             from: 'פרסום המונים <info@pirsum-hamonim.com>',
             to: [to],
             subject,
-            html
+            html,
+            ...(Array.isArray(cc) && cc.length > 0 ? { cc } : {})
         })
     });
     console.log(`[tranzilaNotify] email to ${to}: ${res.status}`);
@@ -178,7 +179,7 @@ Deno.serve(async (req) => {
 
             await Promise.all([
                 ownerEmail ? sendEmail(ownerEmail, `✅ התשלום התקבל! העסק "${businessName}" ממתין לאישור`, ownerHtml) : Promise.resolve(),
-                sendEmail(ADMIN_EMAIL, `💳 תשלום חדש — ${businessName} ממתין לאישורך`, adminHtml)
+                sendEmail(ADMIN_EMAIL, `💳 תשלום חדש — ${businessName} ממתין לאישורך`, adminHtml, ['chevijega@gmail.com'])
             ]);
 
             console.log(`[tranzilaNotify] emails sent for business ${business.id} to ${ownerEmail} + admin`);

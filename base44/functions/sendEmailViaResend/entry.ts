@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted, admin_copy } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
         // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
@@ -106,8 +106,9 @@ Deno.serve(async (req) => {
 
         const replyToAddress = reply_to || business_email || 'info@pirsum-hamonim.com';
 
-        // אוטומטית: כל מייל ל-g504155003@gmail.com יקבל עותק ל-chevijega@gmail.com
-        const ccList = to === 'g504155003@gmail.com' ? ['chevijega@gmail.com'] : [];
+        // עותק למנהל הנוסף נשלח רק כאשר השליחה מוגדרת כהתראת מנהל (admin_copy: true).
+        // מייל רגיל הממוען לכתובת המנהל נשלח אך ורק לכתובת שאליה הוא ממוען.
+        const ccList = admin_copy && to !== 'chevijega@gmail.com' ? ['chevijega@gmail.com'] : [];
 
         const emailData = {
             from: `${displayName} <info@pirsum-hamonim.com>`,
