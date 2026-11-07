@@ -62,15 +62,17 @@ function buildHtml(businesses) {
   <tr><td align="center">
     <table width="600" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:600px;width:100%;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;direction:rtl;">
       <tr>
-        <td dir="rtl" align="center" style="background:#0d9488;padding:20px 24px;font-family:'Assistant',Arial,sans-serif;color:#ffffff;text-align:center;">
-          <img src="${FALLBACK_IMAGE}" alt="פרסום המונים" width="120" style="display:block;margin:0 auto 8px;border:0;width:120px;max-width:120px;height:auto;border-radius:10px;background:#ffffff;" />
-          <div style="font-size:13px;font-weight:600;opacity:0.9;text-align:center;">פרסום המונים</div>
-          <div style="font-size:21px;font-weight:800;margin-top:4px;text-align:center;">תוצאות החיפוש שלך</div>
+        <td dir="rtl" align="center" style="background:linear-gradient(to bottom right, #1a1a1a, #000000);padding:30px 20px;font-family:'Heebo','Assistant',Arial,sans-serif;text-align:center;">
+          <div style="color:#ffffff;font-size:24px;font-weight:800;letter-spacing:1px;text-align:center;">פרסום המונים</div>
+          <div style="color:#cbd5e1;font-size:14px;margin-top:8px;letter-spacing:0.5px;text-align:center;">אתר לפרסום עסקים ובעלי מקצוע למגזר החרדי</div>
         </td>
       </tr>
       <tr>
-        <td dir="rtl" align="right" style="padding:22px 24px 10px;font-family:'Assistant',Arial,sans-serif;color:#334155;font-size:15px;line-height:1.7;text-align:right;">
-          הנה ${businesses.length === 1 ? 'העסק שמצאנו' : `${businesses.length} העסקים שמצאנו`} עבורך. לכל עסק יש קישור ישיר לדף שלו, ושם תוכלו ליצור קשר.
+        <td dir="rtl" align="right" style="padding:28px 24px 10px;font-family:'Assistant',Arial,sans-serif;text-align:right;">
+          <div style="color:#0f172a;font-size:22px;font-weight:800;line-height:1.3;text-align:right;">תוצאות החיפוש שלך</div>
+          <div style="color:#334155;font-size:15px;line-height:1.7;margin-top:12px;text-align:right;">
+            הנה ${businesses.length === 1 ? 'העסק שמצאנו' : `${businesses.length} העסקים שמצאנו`} עבורך. לכל עסק יש קישור ישיר לדף שלו, ושם תוכלו ליצור קשר.
+          </div>
         </td>
       </tr>
       <tr>
