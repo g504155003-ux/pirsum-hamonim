@@ -207,6 +207,9 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             <Input id="ev-loc" value={location} onChange={(e) => setLocation(e.target.value)} />
           </div>
           {!allDay && (
+            <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
+          )}
+          {!allDay && (
             <div className="flex items-center justify-between rounded-lg border-2 border-teal-300 bg-teal-50/50 p-3">
               <div>
                 <Label className="flex items-center gap-2">
@@ -226,7 +229,6 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
                   <Button type="button" variant="outline" onClick={()=>setShowPhoneSetup(true)}>מעבר להגדרת מספר טלפון לצינתוק</Button>
                 </div> : <ReminderRecipients state={recipientState} disabled={saving} />}
               <Label>זמן ההתראה לפני הפגישה</Label>
-              <ReminderTimeHint now={now} eventStart={eventStart} minutesLeft={minutesLeft} />
               {allowedMinutes.length ? (
                 <Select value={remMinutes} onValueChange={setRemMinutes}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
