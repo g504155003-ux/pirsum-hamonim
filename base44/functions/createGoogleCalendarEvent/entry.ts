@@ -1,3 +1,4 @@
+import { googleEmailReminder, validateGoogleEmailMinutes } from '../../shared/googleEmailReminder.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 
 const CONNECTOR_ID = '6ad167cfe53c852bbc3415c6';
@@ -14,9 +15,16 @@ export default async function(req) {
     if (!title) return Response.json({ error: 'חובה להזין כותרת לאירוע' }, { status: 400 });
     if (!body.start) return Response.json({ error: 'חובה להזין תאריך/שעת התחלה' }, { status: 400 });
 
+    let emailMinutes;
+    try {emailMinutes=validateGoogleEmailMinutes(body.google_email_minutes);}
+    catch(e){return Response.json({error:e.message},{status:400});}
+    if(emailMinutes!==null && (allDay || new Date(body.start).getTime()-emailMinutes*60000<=Date.now()))
+      return Response.json({error:'יש לבחור תזכורת מייל שמועדה בעתיד עבור אירוע עם שעה מוגדרת'},{status:400});
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
 
+    const emailReminder=await googleEmailReminder(accessToken,emailMinutes);
     const eventBody = {
+      ...(emailReminder?{reminders:emailReminder}:{}),
       summary: title,
       ...(body.location ? { location: body.location } : {}),
       ...(body.description ? { description: body.description } : {}),

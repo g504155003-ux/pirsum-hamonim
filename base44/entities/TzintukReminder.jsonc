@@ -2,6 +2,7 @@
   "name": "TzintukReminder",
   "type": "object",
   "properties": {
+    "google_email_minutes":{"type":["number","null"]},
     "phone_summary_email_status":{"type":["string","null"],"enum":["sending","sent","failed","unknown",null]},
     "phone_summary_email_sent_at":{"type":["string","null"]},
     "phone_summary_email_id":{"type":["string","null"]},

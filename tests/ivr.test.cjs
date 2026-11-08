@@ -45,7 +45,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.equal(phoneCalendar.parsePhoneEventTime('31022027','1400'),null);
  assert.equal(phoneCalendar.parsePhoneEventTime('10022027','1400').toISOString(),'2027-02-10T12:00:00.000Z');
  const next=new Date(Date.now()+3*86400000).toISOString().slice(0,10).split('-').reverse().join('');
- const p4={ApiExtension:'/4',ApiCallId:'call4',PcDay:next,PcTime:'1230',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'2340',PcRecipients:'1'};
+ const p4={ApiExtension:'/4',ApiCallId:'call4',PcDay:next,PcTime:'1230',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'2340',PcGoogleEmail:'2',PcRecipients:'1'};
  assert.match(await request({...p4,ApiPhone:'0502222222'}),/לאמת תחילה את המספר הראשי/);
  assert.match(await request({ApiExtension:'/4'}),/תאריך בשמונה ספרות/);
  const confirm4=await request(p4); assert.match(confirm4,/לאישור הקש אחת/);
@@ -61,7 +61,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  state.TzintukRecipient=[{id:'family4',user_id:'owner',calendar_id:'primary',status:'active',phone:'0502222222',phone_verified:true,membership_verified:true,yemot_list:'family-list'}];
  const shared=[{active:1,phone:'0501111111'},{active:1,phone:'0509999999'}];
  api=async(cmd,data)=>({ok:true,data:{enteres:data.TzintukimList==='91001'?shared:data.TzintukimList==='family-list'?[{active:1,phone:'0502222222'}]:[{active:1,phone:'0501111111'}]}});
- const p4multi={ApiExtension:'/4',ApiCallId:'multi4',PcDay:next,PcTime:'1230',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'0040',PcRecipients:'3'};
+ const p4multi={ApiExtension:'/4',ApiCallId:'multi4',PcDay:next,PcTime:'1230',PcTitleOpt:'2',PcPlaceOpt:'2',PcLead:'0040',PcGoogleEmail:'2',PcRecipients:'3'};
  let menu4=await request(p4multi);assert.match(menu4,/2222/);
  p4multi[menu4.match(/=(PcPick[0-9a-f]+),/)[1]]='11';
  menu4=await request(p4multi);assert.match(menu4,/1111 וגם 2222/);
@@ -79,7 +79,7 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  assert.match(await request(voice4),/ללא מיקום.*PcPlaceOpt/);
  Object.assign(voice4,{PcPlaceOpt:'1',PcPlaceRec1:'/4/place.wav'});
  assert.match(await request(voice4),/בני ברק.*PcPlaceReview1/);
- Object.assign(voice4,{PcPlaceReview1:'1',PcLead:'0040',PcRecipients:'1'});
+ Object.assign(voice4,{PcPlaceReview1:'1',PcLead:'0040',PcGoogleEmail:'2',PcRecipients:'1'});
  const voiceConfirm=await request(voice4);
  assert.match(voiceConfirm,/פגישת תכנון.*בני ברק/);
  voice4[voiceConfirm.match(/=(PcConfirm[0-9a-f]+),/)[1]]='1';

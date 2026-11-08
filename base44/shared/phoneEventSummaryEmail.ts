@@ -6,6 +6,7 @@ export function phoneEventSummaryBody(event, deliveries) {
  '<p>כדי להוסיף אותו גם ליומן Google שלך, יש לפתוח את היומן באתר כאשר החיבור ל־Google פעיל.</p>'+
  '<table role="presentation" style="width:100%;border-collapse:collapse;line-height:1.8;">'+
  [['אירוע',event.event_title],['מועד האירוע',date(event.event_start)],...(event.event_location?[['מיקום',event.event_location]]:[]),
+ ...(event.google_email_minutes!==undefined && event.google_email_minutes!==null?[['תזכורת מייל דרך Google',event.google_email_minutes+' דקות לפני האירוע — תוגדר רק לאחר כניסה ליומן באתר, לפני מועד התזכורת']]:[]),
  ['מועד הצינתוק',date(event.send_at)],['הקדמה לאירוע',Math.floor(event.minutes_before/60)+' שעות ו־'+event.minutes_before%60+' דקות']]
  .map(([label,value])=>'<tr><td style="padding:6px;font-weight:bold;">'+escape(label)+'</td><td style="padding:6px;">'+escape(value)+'</td></tr>').join('')+
  '</table><h3>נמענים ומצב התזמון</h3><ul>'+deliveries.map(r=>'<li><span dir="ltr">'+escape(r.phone)+'</span> — '+status(r)+'</li>').join('')+'</ul>'+

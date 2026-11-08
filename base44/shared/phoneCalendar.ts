@@ -80,6 +80,15 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   if (lead===null || lead<2) return say('יש להקיש ארבע ספרות, לפחות שתי דקות, כאשר שתי ספרות הדקות הן בין אפס לחמישים ותשע.');
   const send=new Date(start.getTime()-lead*60000);
   if (send.getTime()<Date.now()+60000) return say('מועד הצינתוק קרוב מדי או שכבר עבר. קבע מועד מאוחר יותר.');
+  if(!p.PcGoogleEmail) return input('PcGoogleEmail','האם תרצה גם תזכורת מייל דרך יומן גוגל? לאישור הקש אחת. להמשך ללא תזכורת מייל הקש שתיים',1,1,'12');
+  if(!['1','2'].includes(String(p.PcGoogleEmail)))return say('בחירה לא תקינה. חייג שוב.');
+  let googleEmailMinutes=null;
+  if(String(p.PcGoogleEmail)==='1') {
+    if(!p.PcEmailLead)return input('PcEmailLead','הקש ארבע ספרות לזמן תזכורת המייל לפני האירוע. שתי ספרות לשעות ושתי ספרות לדקות. בסיום הקש סולמית','',4);
+    googleEmailMinutes=parsePhoneLead(String(p.PcEmailLead));
+    if(googleEmailMinutes===null || start.getTime()-googleEmailMinutes*60000<=Date.now())
+      return say('מועד תזכורת המייל אינו תקין או שכבר עבר. חייג שוב.');
+  }
   const extra=rows(await service.entities.TzintukRecipient.filter({user_id:st.user_id,calendar_id:'primary',status:'active',phone_verified:true,membership_verified:true},{limit:20}))
     .filter(x=>normalizePhoneIL(x.phone)!==caller && x.yemot_list)
     .sort((a,b)=>String(a.id).localeCompare(String(b.id)));
@@ -100,10 +109,10 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
   if(choice!=='1' && (!/^[1-9]{1,9}$/.test(digits) || [...digits].some(n=>+n>options.length))) return say('בחירת הנמענים אינה תקינה.');
   const targets=[...(choice==='2'?[]:[{phone:caller,id:null,list:null}]),
     ...(choice==='1'?[]:[...new Set(digits)].map(n=>{const x=options[+n-1];return {phone:normalizePhoneIL(x.phone),id:x.id,list:String(x.yemot_list)};}))];
-  const confirmKey='PcConfirm'+(await hex(JSON.stringify([p.PcDay,p.PcTime,p.PcLead,chosenTitle,location,targets]))).slice(0,16);
+  const confirmKey='PcConfirm'+(await hex(JSON.stringify([p.PcDay,p.PcTime,p.PcLead,chosenTitle,location,googleEmailMinutes,targets]))).slice(0,16);
   if (!p[confirmKey]) {
     if(Object.keys(p).some(k=>k.startsWith('PcConfirm'))) return say('פרטי הבחירה השתנו. חייג שוב.');
-    return input(confirmKey,chosenTitle+(location?' במקום '+location:'')+'. האירוע בתאריך '+fmt.format(start)+' עם צינתוק בתאריך '+fmt.format(send)+' למספרים המסתיימים ב '+targets.map(t=>t.phone.slice(-4)).join(' וגם ')+' . לאישור הקש אחת. לביטול הקש שתיים',1,1,'12');
+    return input(confirmKey,chosenTitle+(location?' במקום '+location:'')+'. האירוע בתאריך '+fmt.format(start)+' עם צינתוק בתאריך '+fmt.format(send)+' למספרים המסתיימים ב '+targets.map(t=>t.phone.slice(-4)).join(' וגם ')+(googleEmailMinutes!==null?' . תזכורת מייל דרך גוגל '+googleEmailMinutes+' דקות לפני האירוע. יש להיכנס ליומן באתר לפני מועד התזכורת כדי להפעיל אותה':'')+' . לאישור הקש אחת. לביטול הקש שתיים',1,1,'12');
   }
   if (String(p[confirmKey])!=='1') return say('הפעולה בוטלה.');
   const call=String(p.ApiCallId||'');
@@ -137,7 +146,7 @@ export async function handlePhoneCalendar(service, caller, p, read, reply, end) 
         return say('ההרשמה הקודמת לצינתוקים עדיין בתוקף. כדי שרק המספר המסתיים ב '+target.phone.slice(-4)+' יקבל את הצינתוק, נדרשת הצטרפות חד פעמית גם לרשימה אישית. חייג מהמספר הזה לשלוחה שבע ואשר הצטרפות. לאחר מכן חזור לשלוחה ארבע. האירוע עדיין לא נשמר.');
     }
     const common={user_id:st.user_id,user_email:st.user_email,calendar_id:'primary',event_id:eventId,
-      event_title:chosenTitle,event_location:location,event_start:start.toISOString(),event_end:new Date(start.getTime()+1800000).toISOString(),all_day:false,
+      event_title:chosenTitle,event_location:location,google_email_minutes:googleEmailMinutes,event_start:start.toISOString(),event_end:new Date(start.getTime()+1800000).toISOString(),all_day:false,
       minutes_before:lead,send_at:when,status:simulation?'simulated':'pending',scheduling_path:'yemot',
       yemot_sync_status:simulation?null:'unknown'};
     let parent;

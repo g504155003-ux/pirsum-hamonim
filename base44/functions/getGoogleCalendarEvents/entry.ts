@@ -1,3 +1,4 @@
+import { googleEmailReminder } from '../../shared/googleEmailReminder.ts';
 import { rows } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 
@@ -20,15 +21,23 @@ export default async function(req) {
     await Promise.allSettled([...batches.values()].map(async group=>{
       const r=group[0];
       if(!/^c[0-9a-f]{64}$/.test(r.event_id)) return false;
+      const emailReminder=await googleEmailReminder(accessToken,r.google_email_minutes);
       const endpoint='https://www.googleapis.com/calendar/v3/calendars/primary/events';
       const headers={Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'};
       const response=await fetch(endpoint,{method:'POST',headers,signal:AbortSignal.timeout(6500),body:JSON.stringify({
-        id:r.event_id,summary:r.event_title,...(r.event_location?{location:r.event_location}:{}),start:{dateTime:r.event_start},end:{dateTime:r.event_end},
+        id:r.event_id,summary:r.event_title,...(emailReminder?{reminders:emailReminder}:{}),...(r.event_location?{location:r.event_location}:{}),start:{dateTime:r.event_start},end:{dateTime:r.event_end},
         extendedProperties:{private:{pirsumPhoneEvent:r.event_id}}
       })});
       if(response.status===409) {
         const existing=await fetch(endpoint+'/'+r.event_id,{headers,signal:AbortSignal.timeout(4000)});
-        if(!existing.ok || (await existing.json()).extendedProperties?.private?.pirsumPhoneEvent!==r.event_id) return false;
+        if(!existing.ok) return false;
+        const present=await existing.json();
+        if(present.extendedProperties?.private?.pirsumPhoneEvent!==r.event_id) return false;
+        if(emailReminder && !present.reminders?.overrides?.some(x=>x.method==='email' && x.minutes===r.google_email_minutes)){
+          const patch=await fetch(endpoint+'/'+r.event_id,{method:'PATCH',headers,signal:AbortSignal.timeout(6500),
+            body:JSON.stringify({reminders:emailReminder})});
+          if(!patch.ok)return false;
+        }
       } else if(!response.ok) return false;
       await Promise.all(group.map(row=>svc.entities.TzintukReminder.update(row.id,{phone_google_pending:false})));
       return true;

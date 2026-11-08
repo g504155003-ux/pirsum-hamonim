@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Bell, AlertCircle } from 'lucide-react';
+import { Bell, Mail, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { TZINTUK_NOTICE } from '@/lib/tzintukLabels';
 import { friendlyCalendarError } from '@/lib/calendarErrorMessages';
@@ -37,6 +37,8 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
   const [location, setLocation] = useState('');
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [remMinutes, setRemMinutes] = useState('30');
+  const [googleEmailEnabled,setGoogleEmailEnabled]=useState(false);
+  const [googleEmailMinutes,setGoogleEmailMinutes]=useState('30');
   const [savedEvent, setSavedEvent] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +67,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       setError('');
       setAllDay(false);
       setReminderEnabled(false);
-      setRemMinutes('30');
+      setRemMinutes('30');setGoogleEmailEnabled(false);setGoogleEmailMinutes('30');
       setSavedEvent(null);setShowPhoneSetup(false);
     }
   }, [open, selectedDate]);
@@ -99,6 +101,9 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
       setError(`אין די זמן בין מועד התזכורת למועד הפגישה — הפגישה מתחילה בעוד פחות מ־${MIN_REMINDER_LEAD} דקות. בחר מועד התחלה מאוחר יותר או בטל את התזכורת.`);
       return;
     }
+    if(googleEmailEnabled && !allDay && (!eventStartValue || eventStartValue.getTime()-Number(googleEmailMinutes)*60000<=Date.now())) {
+      setError('מועד תזכורת המייל כבר עבר. בחר זמן התראה קצר יותר או מועד אירוע מאוחר יותר.');return;
+    }
     setSaving(true);
     try {
       const startISO = allDay ? date : new Date(`${date}T${startTime}`).toISOString();
@@ -109,6 +114,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
         end: endISO,
         allDay,
         location: location.trim() || undefined,
+        google_email_minutes:googleEmailEnabled && !allDay ? Number(googleEmailMinutes) : null,
       });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
@@ -212,6 +218,20 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
               <Switch checked={reminderEnabled} onCheckedChange={setReminderEnabled} />
             </div>
           )}
+          {!allDay && <div className="rounded-lg border border-slate-200 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="ev-google-email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-teal-600" />תזכורת מייל דרך גוגל</Label>
+              <Switch id="ev-google-email" checked={googleEmailEnabled} onCheckedChange={setGoogleEmailEnabled} disabled={saving || !!savedEvent} />
+            </div>
+            <p className="text-xs text-slate-500">Google תשלח את התזכורת למייל של חשבון היומן, גם כשהאתר סגור.</p>
+            {googleEmailEnabled && <div className="space-y-2">
+              <Label>מתי לקבל מייל לפני האירוע?</Label>
+              <Select value={googleEmailMinutes} onValueChange={setGoogleEmailMinutes} disabled={saving || !!savedEvent}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{[5,10,15,30,60,120,1440,2880,10080].map(m=><SelectItem key={m} value={String(m)}>{m>=1440 ? (m/1440)+' ימים' : m>=60 ? (m/60)+' שעות' : m+' דקות'}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>}
+          </div>}
           {reminderEnabled && !allDay && (
             <div className="space-y-2">
               {!recipientState.loading && !recipientState.error && recipientState.options.length===0 ?
