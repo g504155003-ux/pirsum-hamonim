@@ -164,7 +164,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md" dir="rtl">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto" dir="rtl">
         <DialogHeader>
           <DialogTitle>הוספת אירוע ליומן</DialogTitle>
         </DialogHeader>

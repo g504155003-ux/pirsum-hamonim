@@ -11,7 +11,8 @@ export default async function(req){
  const body=await req.json().catch(()=>({}));
  if(body.action==='send_calendar4_demo_email'){
   // One authorized sample to the app owner only. Replay never sends a second email.
-  const service=createClientFromRequest(req).asServiceRole;
+  const sdkHeaders=new Headers(req.headers); sdkHeaders.delete('Authorization');
+  const service=createClientFromRequest(new Request(req.url,{headers:sdkHeaders})).asServiceRole;
   const key='calendar4_demo_email_20261108_g504155003';
   const page=await service.entities.SystemSetting.filter({key},{limit:1});
   if((Array.isArray(page)?page:page.items||[]).length)return Response.json({error:'Demo email was already attempted; no retry was sent'},{status:409});
