@@ -1,4 +1,4 @@
-import { googleEmailReminder } from '../../shared/googleEmailReminder.ts';
+import { googleEmailReminder, mergeGoogleEmailReminder } from '../../shared/googleEmailReminder.ts';
 import { rows } from '../../shared/tzintukRecipients.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.53';
 
@@ -16,6 +16,7 @@ export default async function(req) {
     // Stable Calendar event IDs make concurrent opens and retries safe.
     const svc=base44.asServiceRole;
     const waiting=rows(await svc.entities.TzintukReminder.filter({user_id:user.id,phone_google_pending:true},{limit:10}));
+    const phoneEmailLate=waiting.some(r=>r.google_email_minutes!=null && new Date(r.event_start).getTime()-r.google_email_minutes*60000<=Date.now());
     const batches=new Map();
     for(const row of waiting) batches.set(row.event_id,[...(batches.get(row.event_id)||[]),row]);
     await Promise.allSettled([...batches.values()].map(async group=>{
@@ -35,7 +36,7 @@ export default async function(req) {
         if(present.extendedProperties?.private?.pirsumPhoneEvent!==r.event_id) return false;
         if(emailReminder && !present.reminders?.overrides?.some(x=>x.method==='email' && x.minutes===r.google_email_minutes)){
           const patch=await fetch(endpoint+'/'+r.event_id,{method:'PATCH',headers,signal:AbortSignal.timeout(6500),
-            body:JSON.stringify({reminders:emailReminder})});
+            body:JSON.stringify({reminders:present.reminders?.useDefault===false?mergeGoogleEmailReminder(present.reminders.overrides||[],r.google_email_minutes):emailReminder})});
           if(!patch.ok)return false;
         }
       } else if(!response.ok) return false;
@@ -109,6 +110,7 @@ export default async function(req) {
     return Response.json({
       connected: true,
       phone_sync_pending:phoneSyncPending,
+      phone_email_reminder_late:phoneEmailLate,
       events,
       calendar: calendarName,
       calendars_count: calendars.length || queriedCount,

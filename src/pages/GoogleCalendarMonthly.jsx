@@ -38,6 +38,7 @@ export default function GoogleCalendarMonthly() {
   const [editOpen, setEditOpen] = useState(false);
 
   const [phoneSyncPending,setPhoneSyncPending]=useState(0);
+  const [phoneEmailLate,setPhoneEmailLate]=useState(false);
   const fetchEvents = useCallback(async (mDate) => {
     setError('');
     try {
@@ -50,6 +51,7 @@ export default function GoogleCalendarMonthly() {
       const data = res?.data ?? res;
       setEvents(data?.events || []);
       setPhoneSyncPending(data?.phone_sync_pending || 0);
+      setPhoneEmailLate(!!data?.phone_email_reminder_late);
       setCalendarName(data?.calendar || null);
       setConnected(true);
     } catch (err) {
@@ -308,6 +310,7 @@ export default function GoogleCalendarMonthly() {
                 </button>
               </div>
             )}
+            {phoneEmailLate && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">אירוע מהטלפון נוסף ליומן לאחר מועד תזכורת המייל שבחרת. אין להסתמך על שליחת מייל למועד שכבר עבר.</p>}
             {phoneSyncPending>0 && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">אירועים שנקבעו בטלפון עדיין ממתינים לסנכרון עם יומן Google. אפשר ללחוץ על רענן כדי לנסות שוב.</p>}
             {syncState === 'incomplete' && (
               <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">

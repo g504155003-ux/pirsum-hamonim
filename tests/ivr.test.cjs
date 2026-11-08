@@ -113,6 +113,14 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  const html=summaryEmail.phoneEventSummaryBody({...state.TzintukReminder.at(-1),event_title:'<script>bad</script>',event_location:'<b>place</b>'},[{phone:'0501111111',ok:false,unknown:true}]);
  assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));assert.match(html,/התזמון טרם אומת/);
  console.log('PASS: account-owned system-template email, correct button, acknowledged-send announcement, duplicate suppression, timeout preserves scheduled task and HTML escaping.');
+ reset();
+ const googleMail4={...p4,ApiCallId:'google-mail-only4',PcGoogleEmail:'1',PcEmailLead:'0010'};
+ for(const k of Object.keys(googleMail4))if(k.startsWith('PcConfirm'))delete googleMail4[k];
+ const gmConfirm=await request(googleMail4);assert.match(gmConfirm,/תזכורת מייל דרך גוגל 10 דקות/);
+ googleMail4[gmConfirm.match(/=(PcConfirm[0-9a-f]+),/)[1]]='1';
+ await request(googleMail4);
+ assert.equal(state.TzintukReminder.at(-1).google_email_minutes,10);
+ console.log('PASS: optional Google email reminder recorded from IVR for later authenticated sync.');
  console.log('PASS: phone calendar input, owner authentication, confirmation, local save and duplicate call suppression.');
  reset(); assert.match(await request({ApiExtension:''}),/ממתינה לך הודעה על אירוע ביומן Google/);
  assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);
