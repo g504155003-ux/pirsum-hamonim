@@ -121,6 +121,11 @@ async function request(p={}) {const r=await handler(new Request('https://test/iv
  await request(googleMail4);
  assert.equal(state.TzintukReminder.at(-1).google_email_minutes,10);
  console.log('PASS: optional Google email reminder recorded from IVR for later authenticated sync.');
+ const googleStatusHtml=summaryEmail.phoneEventSummaryBody({...state.TzintukReminder.at(-1),google_email_minutes:10},[]);
+ assert.match(googleStatusHtml,/נבחרה קבלת תזכורת במייל/);
+ assert.match(googleStatusHtml,/ממתינה להפעלה ביומן Google — עדיין לא פעילה/);
+ assert.match(googleStatusHtml,/מועד התזכורת המתוכנן/);
+ assert.ok(!summaryEmail.phoneEventSummaryBody({...state.TzintukReminder.at(-1),google_email_minutes:null},[]).includes('נבחרה קבלת תזכורת במייל'));
  console.log('PASS: phone calendar input, owner authentication, confirmation, local save and duplicate call suppression.');
  reset(); assert.match(await request({ApiExtension:''}),/ממתינה לך הודעה על אירוע ביומן Google/);
  assert.match(await request(),/אירוע בדיקה.*פרטי הבדיקה.*לביטול תזכורת נוספת/);
