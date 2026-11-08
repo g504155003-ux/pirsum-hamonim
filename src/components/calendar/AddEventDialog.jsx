@@ -207,7 +207,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             <Input id="ev-loc" value={location} onChange={(e) => setLocation(e.target.value)} />
           </div>
           {!allDay && (
-            <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
+            <div className="flex items-center justify-between rounded-lg border-2 border-teal-300 bg-teal-50/50 p-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-teal-600" />
@@ -219,7 +219,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
             </div>
           )}
           {reminderEnabled && !allDay && (
-            <div className="space-y-2">
+            <div className="space-y-2 rounded-lg border-2 border-teal-300 bg-teal-50/50 p-3">
               {!recipientState.loading && !recipientState.error && recipientState.options.length===0 ?
                 <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-3">
                   <p className="text-sm">כדי לקבל צינתוק על אירוע ביומן, יש להגדיר ולאמת תחילה מספר טלפון.</p>
@@ -243,7 +243,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
               )}
             </div>
           )}
-          {!allDay && <div className="rounded-lg border border-slate-200 p-3 space-y-3">
+          {!allDay && <div className="rounded-lg border-2 border-violet-300 bg-violet-50/50 p-3 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="ev-google-email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-teal-600" />תזכורת מייל דרך גוגל</Label>
               <Switch id="ev-google-email" checked={googleEmailEnabled} onCheckedChange={setGoogleEmailEnabled} disabled={saving || !!savedEvent} />
