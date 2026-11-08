@@ -22,7 +22,8 @@ export default async function(req){
   const probeDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+3*86400000)).replace(/[^0-9]/g,'');
   const menu=await call(String(body.phone||''),{probeRecipients:'yes',PcDay:probeDay});
   const [title,place]=await Promise.all([call(String(body.phone||''),{probeVoice:'yes',PcDay:probeDay}),call(String(body.phone||''),{probeVoice:'yes',probePlace:'yes',PcDay:probeDay})]);
-  return Response.json({titlePromptLive:title.includes('=PcTitleOpt,'),placePromptLive:place.includes('=PcPlaceOpt,'),recipientMenuLive:menu.includes('=PcRecipients,'),extraRecipientChoice:menu.includes('לבחירת מספרים נוספים'),verifiedPhoneStartsWithDate:registered.includes('=PcDay,'), asksForCode:registered.includes('=PcCode,'), unverifiedMessageUpdated:unregistered.includes('יש לאמת תחילה את המספר הראשי')});
+  const googleEmail=await call(String(body.phone||''),{probeGoogleEmail:'yes',PcDay:probeDay});
+  return Response.json({googleEmailPromptLive:googleEmail.includes('=PcGoogleEmail,'),titlePromptLive:title.includes('=PcTitleOpt,'),placePromptLive:place.includes('=PcPlaceOpt,'),recipientMenuLive:menu.includes('=PcRecipients,'),extraRecipientChoice:menu.includes('לבחירת מספרים נוספים'),verifiedPhoneStartsWithDate:registered.includes('=PcDay,'), asksForCode:registered.includes('=PcCode,'), unverifiedMessageUpdated:unregistered.includes('יש לאמת תחילה את המספר הראשי')});
  }
 
  if(body.action==='calendar4_inspect' || body.action==='calendar4_install'){
