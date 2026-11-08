@@ -218,20 +218,6 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
               <Switch checked={reminderEnabled} onCheckedChange={setReminderEnabled} />
             </div>
           )}
-          {!allDay && <div className="rounded-lg border border-slate-200 p-3 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="ev-google-email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-teal-600" />תזכורת מייל דרך גוגל</Label>
-              <Switch id="ev-google-email" checked={googleEmailEnabled} onCheckedChange={setGoogleEmailEnabled} disabled={saving || !!savedEvent} />
-            </div>
-            <p className="text-xs text-slate-500">Google תשלח את התזכורת למייל של חשבון היומן, גם כשהאתר סגור.</p>
-            {googleEmailEnabled && <div className="space-y-2">
-              <Label>מתי לקבל מייל לפני האירוע?</Label>
-              <Select value={googleEmailMinutes} onValueChange={setGoogleEmailMinutes} disabled={saving || !!savedEvent}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{[5,10,15,30,60,120,1440,2880,10080].map(m=><SelectItem key={m} value={String(m)}>{m>=1440 ? (m/1440)+' ימים' : m>=60 ? (m/60)+' שעות' : m+' דקות'}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>}
-          </div>}
           {reminderEnabled && !allDay && (
             <div className="space-y-2">
               {!recipientState.loading && !recipientState.error && recipientState.options.length===0 ?
@@ -257,6 +243,20 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
               )}
             </div>
           )}
+          {!allDay && <div className="rounded-lg border border-slate-200 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="ev-google-email" className="flex items-center gap-2"><Mail className="w-4 h-4 text-teal-600" />תזכורת מייל דרך גוגל</Label>
+              <Switch id="ev-google-email" checked={googleEmailEnabled} onCheckedChange={setGoogleEmailEnabled} disabled={saving || !!savedEvent} />
+            </div>
+            <p className="text-xs text-slate-500">Google תשלח את התזכורת למייל של חשבון היומן, גם כשהאתר סגור.</p>
+            {googleEmailEnabled && <div className="space-y-2">
+              <Label>מתי לקבל מייל לפני האירוע?</Label>
+              <Select value={googleEmailMinutes} onValueChange={setGoogleEmailMinutes} disabled={saving || !!savedEvent}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{[5,10,15,30,60,120,1440,2880,10080].map(m=><SelectItem key={m} value={String(m)}>{m>=1440 ? (m/1440)+' ימים' : m>=60 ? (m/60)+' שעות' : m+' דקות'}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>}
+          </div>}
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-2.5 text-sm text-red-700">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
