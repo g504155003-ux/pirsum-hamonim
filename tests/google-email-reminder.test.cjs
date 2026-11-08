@@ -6,7 +6,7 @@ const load=file=>{
  const requireMock=id=>id.startsWith('npm:')?{createClientFromRequest:()=>tokenClient}:load(path.resolve(path.dirname(file),id));
  const fakeFetch=async(url,opts)=>{
   requests.push({url,opts});
-  if(url.includes('calendarList'))return Response.json({defaultReminders:[{method:'popup',minutes:10}]});
+  if(url.includes('maxResults=1'))return Response.json({defaultReminders:[{method:'popup',minutes:10}]});
   return Response.json({id:'event1',summary:'test',start:{dateTime:'2028-01-01T10:00:00Z'},end:{dateTime:'2028-01-01T11:00:00Z'}});
  };
  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;

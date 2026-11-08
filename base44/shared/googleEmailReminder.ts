@@ -17,7 +17,7 @@ export function mergeGoogleEmailReminder(defaults, minutes) {
 export async function googleEmailReminder(accessToken,value) {
  const minutes=validateGoogleEmailMinutes(value);
  if(minutes===null)return undefined;
- const r=await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList/primary',{
+ const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?maxResults=1',{
   headers:{Authorization:'Bearer '+accessToken},signal:AbortSignal.timeout(8000)});
  if(!r.ok)throw new Error('לא הצלחנו לקרוא את ברירות המחדל של היומן. תזכורת המייל לא נשמרה; נסה שוב.');
  const calendar=await r.json();
