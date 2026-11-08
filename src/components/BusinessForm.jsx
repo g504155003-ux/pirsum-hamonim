@@ -134,12 +134,39 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const [lightboxUrl, setLightboxUrl] = useState(null);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState(null);
 
-  const handleDownload = (url, filename) => {
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename || 'download';
-    a.target = '_blank';
-    a.click();
+  const handleDownload = async (url, filename = 'image.jpg') => {
+    const nameFromUrl = (() => {
+      try {
+        const path = new URL(url, window.location.href).pathname;
+        return decodeURIComponent(path.split('/').pop() || '');
+      } catch {
+        return '';
+      }
+    })();
+    const extFromUrl = nameFromUrl.match(/\.(jpe?g|png|webp|gif|avif|svg)$/i)?.[0]?.toLowerCase();
+    const baseName = filename.replace(/\.\w+$/, '') || 'image';
+    const finalName = `${baseName}${extFromUrl || '.jpg'}`;
+
+    const triggerSave = (href, revoke) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = finalName;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (revoke) setTimeout(() => URL.revokeObjectURL(href), 15000);
+    };
+
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      triggerSave(URL.createObjectURL(blob), true);
+    } catch {
+      // אם הדפדפן חוסם שליפת הבתים (CORS) — מורידים דרך קישור ישיר
+      triggerSave(url, false);
+    }
   };
 
   const [dragOverTemp, setDragOverTemp] = useState(false);
