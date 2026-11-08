@@ -1,3 +1,5 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { phoneEventSummaryBody } from '../../shared/phoneEventSummaryEmail.ts';
 import {secrets} from 'base44:runtime';
 import {yemotApiCall} from '../../shared/tzintukTasks.ts';
 const nativeText='ברוכים הבאים לפרסום המונים לשמיעת התראות היומן הקישו 3 להרשמה לצינתוקים הקישו 7';
@@ -7,6 +9,26 @@ function ini(text){return Object.fromEntries(String(text||'').split(/\r?\n/).fil
 export default async function(req){
  if(!secrets.get('YEMOT_API_KEY') || req.headers.get('Authorization')!==secrets.get('YEMOT_API_KEY'))return Response.json({error:'Forbidden'},{status:403});
  const body=await req.json().catch(()=>({}));
+ if(body.action==='send_calendar4_demo_email'){
+  // One authorized sample to the app owner only. Replay never sends a second email.
+  const service=createClientFromRequest(req).asServiceRole;
+  const key='calendar4_demo_email_20261108_g504155003';
+  const page=await service.entities.SystemSetting.filter({key},{limit:1});
+  if((Array.isArray(page)?page:page.items||[]).length)return Response.json({error:'Demo email was already attempted; no retry was sent'},{status:409});
+  await service.entities.SystemSetting.create({key,is_enabled:false});
+  const start=new Date(Date.now()+2*86400000);
+  const event={event_title:'פגישת תכנון — אירוע לדוגמה',event_start:start.toISOString(),
+   event_location:'רחוב רבי עקיבא 15, בני ברק — מיקום לדוגמה',minutes_before:40,
+   send_at:new Date(start.getTime()-40*60000).toISOString(),google_email_minutes:30};
+  const html='<div dir="rtl" style="padding:14px;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;"><strong>מייל לדוגמה בלבד</strong><p>לא נוצר אירוע ביומן, לא נקבע צינתוק ולא הופעלה תזכורת Google. כל הפרטים להמחשה בלבד.</p></div>'+
+   phoneEventSummaryBody(event,[{phone:'0504155003',ok:true}]);
+  const response=await service.functions.invoke('sendEmailViaResend',{to:'g504155003@gmail.com',
+   subject:'מייל לדוגמה — סיכום אירוע מהטלפון ותזכורת Google',html,raw_html:false,from_name:'פרסום המונים'});
+  const data=response?.data ?? response;
+  return Response.json({success:data?.success===true && !!data.messageId && !data.deferred,
+   status:data?.status||null,messageId:data?.messageId||null,error:data?.error||null});
+ }
+
  if(body.action==='calendar4_probe'){
   const config=await yemotApiCall('GetTextFile',{what:'ivr2:/4/ext.ini'});
   const c=ini(config.data?.contents);
