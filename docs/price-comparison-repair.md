@@ -13,7 +13,7 @@ Pre-change commit: 8b0a3cfa4db4107610ffdfa3f999ac4653f6739f
 - Five grouping regression tests and seven discovery tests.
 
 ## Validation
-12 Node tests passed. Vite build passed before the final autocomplete change; rerun build at checkpoint.
+12 Node tests passed. Vite build passed again after the final autocomplete change. Browser verification and public deployment remain pending.
 Portal root responded HTTP 200 with Price files dated 2026-11-09. Follow-up requests to category pages 2/3/4/5 and a second root request timed out. No XML download or ingestion was validated. The category mapping must be verified live before use.
 Discovery tests are synthetic, using the filename structure observed in the live portal. They do not demonstrate complete portal pagination or XML ingestion.
 
