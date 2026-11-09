@@ -1,4 +1,4 @@
-# Price comparison repair — 2026-11-09
+# Price comparison repair — updated 2026-11-10
 
 ## Recovery
 Pre-change Base44 checkpoint: 6af21bd4ae91da2910e99bfa
@@ -14,16 +14,26 @@ Pre-change commit: 8b0a3cfa4db4107610ffdfa3f999ac4653f6739f
 
 ## Validation
 12 Node tests passed. Vite build passed again after the final autocomplete change. Browser verification and public deployment remain pending.
-Portal root responded HTTP 200 with Price files dated 2026-11-09. Follow-up requests to category pages 2/3/4/5 and a second root request timed out. No XML download or ingestion was validated. The category mapping must be verified live before use.
+Live portal category labels verified: 2=PricesFull and 4=PromosFull. Sending the root session cookies, Referer and X-Requested-With succeeded for a full price file. Network timeouts remain intermittent. A complete price snapshot for branch 012/subchain 015 was downloaded, strictly parsed and imported into Supabase; promotion download is not yet verified.
 Discovery tests are synthetic, using the filename structure observed in the live portal. They do not demonstrate complete portal pagination or XML ingestion.
 
 ## Not activated
-No public deployment in this change. No old workflows enabled. No database rows changed.
-No PostgreSQL instance, importer, API, or GitHub scheduled import has been provisioned.
-Discovery helpers are not an operational importer.
+No public website deployment. Old Base44 workflows remain disabled. Daily database imports are not scheduled. The website still reads its legacy Base44 data; the new API is a one-branch pilot.
+
+## Supabase implementation and pilot
+- Project cjwaywprzeirpiwdocaj; PostgreSQL 17; existing empty project in ap-southeast-2.
+- Private price_data schema: branches, products, prices, promotions, source_files, import_runs. All six tables have RLS and no anon/authenticated table access. The no-policy INFO advisories are intentional for service-role-only tables.
+- price_import_full is service-role-only, transactional, locked per branch/type; validates identity/count/hash, rejects old snapshots and changed content under the same filename.
+- SQL regression suite in tests/price-database.sql passed: initial import, replay no-op, rollback, hash mismatch, older file, anonymous denial, replacement, empty promotion snapshot. Test transaction rolled back; no fixture records remain.
+- Imported real PriceFull7290027600007-015-012-20261109-185129.gz: 5,939 records; sum of prices 113512.8000 matches the parsed file exactly. This sum is a validation checksum, not a shopping-basket price.
+- public.price_search: bounded paginated read-only API with name/identifier search, branch prices and original unit labels; response explicitly says coverage=pilot. HTTP tests passed for name, barcode and non-overlapping pages. Anonymous import returned 401/42501 as expected.
+- HTTP search observations from Base44 sandbox: approximately 0.94–1.17 seconds on this pilot; not a full-scale load test.
+- 12 Node and 8 Python tests pass locally and in the GitHub validation test job.
+- GitHub source validation run 42719438456 is being checked. It downloads samples only, has no database credentials, and is not daily sync.
+- Earlier isolated branch shufersal-source-probe has a successful temporary PostgreSQL test (42544495761). It uses a disposable runner database, not the persistent Supabase database. Reuse verified source-handling lessons rather than activate another production database.
 
 ## Next dependency and acceptance gates
-Connect a database/hosting provider (Supabase suggested). Never place database passwords or service-role keys in source or public browser config.
+Supabase is connected and the first persistent import is complete. Never place database passwords or service-role keys in source or public browser config.
 1. Provision isolated PostgreSQL schema with branch-scoped prices, promotion conditions, source timestamps, successful-file ledger and run status.
 2. Verify full XML and promotion schema on real files, source pagination, branch IDs, amounts, quantities and membership conditions.
 3. Implement transactional replacement per branch; failed or truncated files must leave existing data intact. Handle empty valid promo snapshots explicitly.
