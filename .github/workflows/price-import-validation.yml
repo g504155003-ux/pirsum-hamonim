@@ -1,0 +1,54 @@
+name: Price import validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/price-import/**'
+      - 'tests/price-grouping.test.mjs'
+      - 'tests/shufersal-discovery.test.mjs'
+      - 'tests/test_price_snapshot.py'
+      - '.github/workflows/price-import-validation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: price-import-validation
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/price-grouping.test.mjs tests/shufersal-discovery.test.mjs
+      - run: python3 tests/test_price_snapshot.py
+  source-check:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download complete prices for pilot branch
+        run: node tools/price-import/collect-shufersal.mjs 12 PriceFull /tmp/price-source-check
+      - name: Download complete promotions for pilot branch
+        run: node tools/price-import/collect-shufersal.mjs 12 PromoFull /tmp/price-source-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shufersal-source-check
+          path: /tmp/price-source-check
+          retention-days: 3
+          if-no-files-found: warn
