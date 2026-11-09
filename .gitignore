@@ -29,3 +29,7 @@ dist-ssr
 
 .env
 base44/.app.jsonc
+
+# Price importer Python caches
+__pycache__/
+*.py[cod]
