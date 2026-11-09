@@ -15,46 +15,7 @@ import SearchAutocomplete from "@/components/pricecomparison/SearchAutocomplete"
 import SubChainPriceGroup from "@/components/pricecomparison/SubChainPriceGroup";
 import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
 
-// קיבוץ תוצאות מחיר לפי תת-רשת — המחיר זהה לכל הסניפים בתוך תת-רשת
-function groupPricesBySubChain(prices) {
-  const map = new Map();
-  for (const p of prices) {
-    const key = p.sub_chain || "אחר";
-    if (!map.has(key)) {
-      map.set(key, {
-        sub_chain: key,
-        price: p.price,
-        unit_price: p.unit_price,
-        promos: p.promos || [],
-        branches: []
-      });
-    }
-    const g = map.get(key);
-    g.branches.push({
-      branch_id: p.branch_id,
-      branch_name: p.branch_name,
-      city: p.city
-    });
-    // מאחדים מבצעים מכל הסניפים (ייחודיים לפי תיאור)
-    if (p.promos && p.promos.length > 0) {
-      const seen = new Set(g.promos.map(x => x.description));
-      for (const promo of p.promos) {
-        if (!seen.has(promo.description)) {
-          g.promos.push(promo);
-          seen.add(promo.description);
-        }
-      }
-    }
-  }
-  // מיון סניפים לפי שם בתוך כל קבוצה
-  const groups = Array.from(map.values());
-  for (const g of groups) {
-    g.branches.sort((a, b) => (a.branch_name || "").localeCompare(b.branch_name || "", "he"));
-  }
-  // מיון קבוצות מהזול ליקר
-  groups.sort((a, b) => a.price - b.price);
-  return groups;
-}
+import { groupPricesBySubChain } from "@/components/pricecomparison/groupPrices";
 
 const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
 
@@ -143,7 +104,7 @@ function PriceCard({ priceEntry, isMin, rank }) {
 
 function ProductResult({ product, onAddToCart, inCart, onBranchClick }) {
   const savings = product.max_price - product.min_price;
-  // קיבוץ לפי תת-רשת — המחיר זהה לכל הסניפים בתוך תת-רשת
+  // קיבוץ רק כשמחיר ותנאי המבצע זהים
   const groups = groupPricesBySubChain(product.prices || []);
 
   return (
@@ -185,9 +146,9 @@ function ProductResult({ product, onAddToCart, inCart, onBranchClick }) {
       <div className="p-4 space-y-2">
         {groups.map((group, idx) => (
           <SubChainPriceGroup
-            key={group.sub_chain}
+            key={group.group_key}
             group={group}
-            isMin={idx === 0}
+            isMin={group.price === groups[0]?.price}
             rank={idx + 1}
             onBranchClick={onBranchClick}
           />
@@ -234,9 +195,18 @@ export default function PriceComparison() {
     if (showPromos) { setShowPromos(false); return; }
     setShowPromos(true);
     setPromosLoading(true);
-    const res = await getActivePromos({ sub_chain: subChain, limit: 300 });
-    setPromos(res.data?.promos || []);
-    setPromosLoading(false);
+    setError(null);
+    setPromos([]);
+    try {
+      const res = await getActivePromos({ sub_chain: subChain, limit: 300 });
+      if (res.data?.error) throw new Error(res.data.error);
+      setPromos(res.data?.promos || []);
+    } catch {
+      setError("לא הצלחנו לטעון את המבצעים. אפשר לנסות שוב.");
+      setShowPromos(false);
+    } finally {
+      setPromosLoading(false);
+    }
   };
 
   const addToCart = (product) => {
@@ -257,13 +227,16 @@ export default function PriceComparison() {
       ...(subChain !== "all" && { sub_chain: subChain })
     };
 
-    const res = await searchGroceryPrices(payload);
-    if (res.data?.results) {
+    setResults([]);
+    try {
+      const res = await searchGroceryPrices(payload);
+      if (!Array.isArray(res.data?.results)) throw new Error("Invalid search response");
       setResults(res.data.results);
-    } else {
-      setError(res.data?.error || "שגיאה בחיפוש");
+    } catch {
+      setError("לא הצלחנו לחפש כרגע. נסה שוב בעוד רגע.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
