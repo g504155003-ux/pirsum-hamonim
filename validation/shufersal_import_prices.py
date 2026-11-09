@@ -145,7 +145,7 @@ def fetch_with_retry(url, timeout, maximum, phase):
 def fetch_listing(category, store):
     query = urlencode({"catID": category, "storeId": store, "sort": "Time", "sortdir": "DESC"})
     url = urljoin(PORTAL, f"FileObject/UpdateCategory?{query}")
-    return fetch_with_retry(url, timeout=12, maximum=2 * 1024 * 1024,
+    return fetch_with_retry(url, timeout=45, maximum=2 * 1024 * 1024,
                             phase="listing").decode("utf-8")
 
 
