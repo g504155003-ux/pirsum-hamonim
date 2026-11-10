@@ -14,7 +14,7 @@ Pre-change commit: 8b0a3cfa4db4107610ffdfa3f999ac4653f6739f
 
 ## Validation
 12 Node tests passed. Vite build passed again after the final autocomplete change. Browser verification and public deployment remain pending.
-Live portal category labels verified: 2=PricesFull and 4=PromosFull. Sending the root session cookies, Referer and X-Requested-With succeeded for a full price file. Network timeouts remain intermittent. A complete price snapshot for branch 012/subchain 015 was downloaded, strictly parsed and imported into Supabase; promotion download is not yet verified.
+Live portal category labels verified: 2=PricesFull and 4=PromosFull. Sending the root session cookies, Referer and X-Requested-With succeeded for a full price file. Network timeouts remain intermittent. A complete price snapshot for branch 012/subchain 015 was downloaded, strictly parsed and imported into Supabase; the complete promotion snapshot was also downloaded, parsed and imported (684 promotions).
 Discovery tests are synthetic, using the filename structure observed in the live portal. They do not demonstrate complete portal pagination or XML ingestion.
 
 ## Not activated
@@ -28,8 +28,12 @@ No public website deployment. Old Base44 workflows remain disabled. Daily databa
 - Imported real PriceFull7290027600007-015-012-20261109-185129.gz: 5,939 records; sum of prices 113512.8000 matches the parsed file exactly. This sum is a validation checksum, not a shopping-basket price.
 - public.price_search: bounded paginated read-only API with name/identifier search, branch prices and original unit labels; response explicitly says coverage=pilot. HTTP tests passed for name, barcode and non-overlapping pages. Anonymous import returned 401/42501 as expected.
 - HTTP search observations from Base44 sandbox: approximately 0.94–1.17 seconds on this pilot; not a full-scale load test.
-- 12 Node and 8 Python tests pass locally and in the GitHub validation test job.
-- GitHub source validation run 42719438456 is being checked. It downloads samples only, has no database credentials, and is not daily sync.
+- 14 Node and 20 Python tests now pass locally, including promotion restrictions, invalid structure, authorization policy and skip-before-download.
+- GitHub source validation run 42727688625 succeeded for both full files. This workflow downloads samples only and is not daily sync.
+- Imported PromoFull7290027600007-015-012-20261109-185129.gz: 684 promotion definitions, not 684 unique products; full membership/coupon/group conditions preserved. Naive promotion times currently interpreted in Asia/Jerusalem; raw source times retained in terms.
+- price-import-gateway Edge Function verifies GitHub-signed OIDC tokens, issuer/audience/expiry, immutable repository and owner IDs, main branch and exact price-sync workflow. Only branch 012/subchain 015 is accepted. No Supabase secret is copied to GitHub. Unsigned and forged requests returned 401.
+- service-only price_import_status enables skipping completed files before blob download. Initial GitHub authenticated end-to-end verification is in progress; schedule remains off.
+- Security advisors report intentional public SECURITY DEFINER access on price_search. Reviewed: static bounded SELECT of public product/branch prices only, empty search_path, no dynamic SQL, and no access to customer data or writes. Private tables remain inaccessible. Reference: https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable
 - Earlier isolated branch shufersal-source-probe has a successful temporary PostgreSQL test (42544495761). It uses a disposable runner database, not the persistent Supabase database. Reuse verified source-handling lessons rather than activate another production database.
 
 ## Next dependency and acceptance gates
