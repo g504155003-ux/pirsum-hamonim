@@ -57,15 +57,16 @@ with args as (
  'name',b.name,'city',b.city,'sub_chain',b.sub_chain_name,'snapshot_time',f.source_time,
  'stale',f.source_time<(now() at time zone 'Asia/Jerusalem')-interval '48 hours')
  order by b.name) branches
- from price_data.promotions m join price_data.branches b using(chain_id,sub_chain_id,branch_id)
+ from (select chain_id,sub_chain_id,branch_id,description,starts_at,ends_at,item_codes,file_name,
+ terms-'PromotionID'-'PromotionUpdateTime' terms from price_data.promotions) m
+ join price_data.branches b using(chain_id,sub_chain_id,branch_id)
  join price_data.source_files f on f.chain_id=m.chain_id and f.file_name=m.file_name,args a
  where m.chain_id=p.chain_id and m.item_codes ? p.item_code and m.starts_at<=now() and m.ends_at>now()
  and (a.sub='' or m.sub_chain_id=a.sub) and (a.branch='' or m.branch_id=a.branch)
  and exists(select 1 from jsonb_array_elements(m.terms->'Groups'->'Group') grp,
  jsonb_array_elements(grp->'PromotionItems'->'PromotionItem') it
  where it->>'ItemCode'=p.item_code and it->>'ItemType'=p.item_type)
- group by m.description,m.starts_at,m.ends_at,m.terms-'Groups'-'PromotionID'-'PromotionUpdateTime',
- m.terms->'Groups'->'Group',md5((m.terms-'PromotionID'-'PromotionUpdateTime')::text)
+ group by m.description,m.starts_at,m.ends_at,m.terms
  ) g
  ) offers
 )
