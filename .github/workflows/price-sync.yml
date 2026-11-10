@@ -1,0 +1,35 @@
+name: Shufersal Supabase pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/price-sync.yml'
+permissions:
+  contents: read
+concurrency:
+  group: shufersal-supabase-pilot
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify parsing and authorization policy
+        run: |
+          python3 tests/test_price_snapshot.py
+          node --test tests/price-import-policy.test.mjs tests/price-grouping.test.mjs tests/shufersal-discovery.test.mjs
+      - name: Verify complete snapshots through authenticated gateway
+        run: python3 tools/price-import/sync_pilot.py --verify-replay
+      - name: Verify completed files skip before download
+        run: python3 tools/price-import/sync_pilot.py
