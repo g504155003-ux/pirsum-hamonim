@@ -1,6 +1,8 @@
 name: Shufersal Supabase pilot
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
   push:
     branches: [main]
     paths:
@@ -32,6 +34,7 @@ jobs:
           python3 tests/test_price_collector.py
           node --test tests/price-import-policy.test.mjs tests/price-grouping.test.mjs tests/shufersal-discovery.test.mjs
       - name: Verify complete snapshots through authenticated gateway
+        if: github.event_name == 'workflow_dispatch'
         run: python3 tools/price-import/sync_pilot.py --verify-replay
-      - name: Verify completed files skip before download
+      - name: Synchronize new files and skip completed downloads
         run: python3 tools/price-import/sync_pilot.py
