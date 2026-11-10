@@ -48,8 +48,13 @@ def parse_snapshot(xml_bytes, filename):
             parsed=dt.datetime.fromisoformat(value)
             if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=ZoneInfo("Asia/Jerusalem"))
             return parsed.isoformat()
+        children=list(container)
+        if any(child.tag != "Promotion" for child in children):
+            raise ValueError("Unexpected promotion element; refusing snapshot replacement")
+        count=container.get("Count")
+        if count is not None and int(count)!=len(children): raise ValueError("Count mismatch")
         rows=[];seen=set()
-        for promo in container.findall("Promotion"):
+        for promo in children:
             pid=val(promo,"PromotionID");description=val(promo,"PromotionDescription")
             if not pid or not description or pid in seen: raise ValueError("Missing/duplicate promotion identity")
             seen.add(pid)
