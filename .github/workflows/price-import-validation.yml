@@ -49,6 +49,8 @@ jobs:
         run: python3 tools/price-import/collect_shufersal.py 12 PriceFull /tmp/price-source-check
       - name: Download complete promotions for pilot branch
         run: python3 tools/price-import/collect_shufersal.py 12 PromoFull /tmp/price-source-check
+      - name: Validate complete source XML and identities
+        run: python3 tools/price-import/validate_downloads.py /tmp/price-source-check
       - uses: actions/upload-artifact@v4
         if: always()
         with:
