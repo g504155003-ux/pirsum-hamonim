@@ -24,7 +24,7 @@ def fetch(url,limit):
         body=response.read(limit+1)
     if len(body)>limit:raise ValueError("Source response exceeds size limit")
     return body
-def collect(store,kind,out_dir):
+def collect(store,kind,out_dir,already_completed=None):
     if not re.fullmatch(r"\d+",store):raise ValueError("Invalid store")
     category={"PriceFull":2,"PromoFull":4}[kind]
     last=None
@@ -35,7 +35,10 @@ def collect(store,kind,out_dir):
             files=[x for x in parser.files if x["kind"]==kind and int(x["branch_id"])==int(store)]
             if not files:raise ValueError("No complete snapshot listed for branch")
             f=max(files,key=lambda x:x["source_time"])
-            compressed=fetch(f.pop("url"),25_000_000)
+            signed_url=f.pop("url")
+            if already_completed and already_completed(f):
+                return dict(f,skipped=True)
+            compressed=fetch(signed_url,25_000_000)
             with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as source:xml=source.read(100_000_001)
             if len(xml)>100_000_000:raise ValueError("Expanded XML too large")
             folder=Path(out_dir);folder.mkdir(parents=True,exist_ok=True)
