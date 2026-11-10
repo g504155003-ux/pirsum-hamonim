@@ -1,0 +1,52 @@
+"""GitHub OIDC authenticated pilot. Never requires a Supabase secret in GitHub."""
+import json, os, sys, tempfile, time
+from pathlib import Path
+from urllib.request import Request,urlopen
+from urllib.parse import urlencode
+from urllib.error import HTTPError
+from collect_shufersal import collect
+from parse_snapshot import parse_snapshot
+
+ENDPOINT="https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-gateway"
+AUDIENCE="pirsum-hamonim-price-import"
+class Gateway:
+    def __init__(self): self.token=None;self.renew_at=0
+    def call(self,body):
+        if time.monotonic()>=self.renew_at:
+            url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+            url+=("&" if "?" in url else "?")+urlencode({"audience":AUDIENCE})
+            request=Request(url,headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+            with urlopen(request,timeout=30) as r:self.token=json.load(r)["value"]
+            self.renew_at=time.monotonic()+120
+        raw=json.dumps(body,ensure_ascii=False,separators=(",",":")).encode()
+        if len(raw)>12_000_000:raise ValueError("Snapshot exceeds gateway bound")
+        request=Request(ENDPOINT,data=raw,headers={"Authorization":"Bearer "+self.token,"Content-Type":"application/json"})
+        try:
+            with urlopen(request,timeout=60) as r:return json.load(r)
+        except HTTPError as error:
+            # Response contains only our gateway's fixed error codes, no credentials.
+            detail=error.read(1000).decode(errors="replace")
+            raise RuntimeError("Gateway HTTP "+str(error.code)+": "+detail) from None
+
+def main():
+    gateway=Gateway();summary=[]
+    verify_replay="--verify-replay" in sys.argv
+    def completed(f):
+        result=gateway.call({"action":"status","p_meta":dict(f,file_name=f["name"])})
+        return result["completed"]
+    with tempfile.TemporaryDirectory(prefix="price-sync-") as folder:
+        for kind in ("PriceFull","PromoFull"):
+            f=collect("12",kind,folder,None if verify_replay else completed)
+            if f.get("skipped"):
+                summary.append({"kind":kind,"file_name":f["name"],"status":"skipped_before_download"})
+            else:
+                payload=parse_snapshot(Path(f["xmlPath"]).read_bytes(),f["name"])
+                result=gateway.call(dict(payload,action="import"))
+                summary.append(dict(result,kind=kind,file_name=f["name"]))
+    print(json.dumps(summary,ensure_ascii=False))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
+            report.write("### Shufersal pilot branch 012\n\n")
+            for row in summary:
+                report.write("- "+row["kind"]+": "+row["status"]+" ("+row["file_name"]+")\n")
+if __name__=="__main__":main()
