@@ -1,603 +1,154 @@
-import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { Search, ShoppingCart, Tag, TrendingDown, Store, RefreshCw, ChevronDown, ChevronUp, Loader2, AlertCircle, Plus, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Search, Tag, ShoppingCart, Loader2, Plus, Check } from "lucide-react";
 import { addToShoppingList, getShoppingList } from "./ShoppingList";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { searchGroceryPrices } from "@/functions/searchGroceryPrices";
-import { getActivePromos } from "@/functions/getActivePromos";
-import { getShufersalBranches } from "@/functions/getShufersalBranches";
-import BranchProductsModal from "@/components/pricecomparison/BranchProductsModal";
-import SearchAutocomplete from "@/components/pricecomparison/SearchAutocomplete";
-import SubChainPriceGroup from "@/components/pricecomparison/SubChainPriceGroup";
-import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
+import { priceRpc } from "@/components/pricecomparison/priceApi";
 
-import { groupPricesBySubChain } from "@/components/pricecomparison/groupPrices";
+const PAGE = 20;
+const money = value => Number(value).toLocaleString("he-IL",{style:"currency",currency:"ILS"});
+const date = value => value ? new Date(value).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"}) : "טרם עודכן";
+const id = p => [p.chain_id,p.item_type,p.barcode].join(":");
 
-const DEFAULT_SUB_CHAIN_OPTION = { value: "all", label: "כל תתי-הרשתות" };
-
-function PromoTag({ promo }) {
-  return (
-    <div className="flex items-start gap-1.5 bg-orange-50 border border-orange-200 rounded-lg px-2 py-1 mt-1">
-      <Tag className="w-3 h-3 text-orange-500 mt-0.5 shrink-0" />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-orange-700 leading-tight">{promo.description}</p>
-        <div className="flex gap-2 mt-0.5 flex-wrap">
-          {promo.min_qty > 1 && (
-            <span className="text-xs text-orange-500">כמות מינ׳: {promo.min_qty}</span>
-          )}
-          {promo.promo_price > 0 && (
-            <span className="text-xs text-orange-600 font-bold">{promo.promo_price.toFixed(2)} ₪</span>
-          )}
-          {promo.end_date && (
-            <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
-          )}
-        </div>
-      </div>
+function Offer({ offer }) {
+  const c = offer.conditions || {};
+  const groups = offer.groups || [];
+  return <div className="rounded-xl border border-orange-100 bg-orange-50 p-3 text-sm">
+    <h4 className="font-bold text-orange-900">{offer.description}</h4>
+    <div className="flex flex-wrap gap-2 my-2">
+      {c.ClubID && !/^0(?:\s|$)/.test(c.ClubID) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/,"")}</span>}
+      {c.AdditionalIsCoupon === "1" && <span className="rounded bg-white px-2 py-1">נדרש קופון</span>}
+      {c.IsGiftItem === "1" && <span className="rounded bg-white px-2 py-1">מבצע מתנה — לפי התנאים</span>}
+      <span>עד {date(offer.ends_at)}</span>
     </div>
-  );
+    {groups.map((g,i)=><div key={i} className="text-slate-700">
+      {Number(g.MinPurchaseAmount)>0 && <p>סכום קנייה מינימלי: {money(g.MinPurchaseAmount)}</p>}
+      {(g.matching_items || []).map((item,j)=><p key={j}>
+        {Number(item.MinQty)>1 && <>כמות מינימלית: {item.MinQty}. </>}
+        {Number(item.MaxQty)>0 && <>כמות מרבית: {item.MaxQty}. </>}
+        {item.bIsWeighted==="1" && <>מוצר שקיל. </>}
+      </p>)}
+    </div>)}
+    {groups.length>1 && <p className="mt-1">המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
+    {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
+    {c.Remarks && <p>{c.Remarks}</p>}
+    {c.PromotionStartHour && <p>שעות: {c.PromotionStartHour}–{c.PromotionEndHour}</p>}
+    {c.PromotionDays && <p>ימי המבצע כפי שפורסמו: {c.PromotionDays}</p>}
+    <details className="mt-2">
+      <summary className="cursor-pointer font-semibold text-orange-800">זמין ב־{offer.branches.length} סניפים — לרשימה ולמועד העדכון</summary>
+      <ul className="mt-2 space-y-1">{offer.branches.map(b=><li key={b.sub_chain_id+":"+b.branch_id}>
+        {b.name}{b.city ? " · "+b.city : ""} — קובץ {date(b.snapshot_time)}
+        {b.stale && <strong className="text-amber-800"> · הנתונים לא עודכנו מעל 48 שעות</strong>}
+      </li>)}</ul>
+    </details>
+  </div>;
 }
 
-function PriceCard({ priceEntry, isMin, rank }) {
-  const hasPromos = priceEntry.promos && priceEntry.promos.length > 0;
-
-  return (
-    <div className={`relative p-3 rounded-xl border transition-all ${
-      isMin
-        ? "bg-green-50 border-green-200 shadow-sm"
-        : hasPromos
-          ? "bg-orange-50/30 border-orange-100"
-          : "bg-white border-slate-100 hover:border-slate-200"
-    }`}>
-      {isMin && (
-        <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-          הכי זול
-        </div>
-      )}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2 flex-1 min-w-0">
-          <span className="text-xs text-slate-400 mt-0.5 w-5 shrink-0">#{rank}</span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-slate-800 truncate">{priceEntry.branch_name}</p>
-            <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-              {priceEntry.city && (
-                <span className="text-xs text-slate-400">{priceEntry.city}</span>
-              )}
-              <Badge
-                variant="outline"
-                className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[priceEntry.sub_chain] || "bg-slate-100 text-slate-600"}`}
-              >
-                {priceEntry.sub_chain}
-              </Badge>
-              {hasPromos && (
-                <Badge className="text-xs px-1.5 py-0 bg-orange-500 text-white border-0">
-                  🏷️ {priceEntry.promos.length > 1 ? `${priceEntry.promos.length} מבצעים` : 'מבצע'}
-                </Badge>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <span className={`text-lg font-bold ${isMin ? "text-green-600" : "text-slate-800"}`}>
-            {priceEntry.price.toFixed(2)} ₪
-          </span>
-          {priceEntry.unit_price > 0 && (
-            <span className="text-xs text-slate-400 block">ל-100 גר': {priceEntry.unit_price.toFixed(2)} ₪</span>
-          )}
-        </div>
-      </div>
-
-      {/* מבצעים */}
-      {hasPromos && (
-        <div className="mt-1 space-y-1 mr-7">
-          {priceEntry.promos.map((promo, i) => (
-            <PromoTag key={i} promo={promo} />
-          ))}
-        </div>
-      )}
+function Product({ product, inCart, onAdd }) {
+  const groups = new Map();
+  for (const p of product.prices || []) {
+    const key = JSON.stringify([p.sub_chain_id,p.price,p.unit_price,p.unit_of_measure]);
+    if (!groups.has(key)) groups.set(key,{...p,branches:[]});
+    groups.get(key).branches.push(p);
+  }
+  return <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="p-4 flex justify-between items-start gap-3 border-b border-slate-100">
+      <div><h2 className="font-bold text-slate-900">{product.product_name}</h2><p className="text-xs text-slate-500 mt-1">קוד מוצר: {product.barcode}</p></div>
+      <button onClick={()=>onAdd(product)} disabled={inCart} className="shrink-0 flex gap-1 items-center text-sm rounded-lg border px-3 py-2 text-red-700 disabled:text-green-700">
+        {inCart ? <Check size={15}/> : <Plus size={15}/>} {inCart ? "ברשימה" : "לרשימה"}
+      </button>
     </div>
-  );
-}
-
-function ProductResult({ product, onAddToCart, inCart, onBranchClick }) {
-  const savings = product.max_price - product.min_price;
-  // קיבוץ רק כשמחיר ותנאי המבצע זהים
-  const groups = groupPricesBySubChain(product.prices || []);
-
-  return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      {/* Product Header */}
-      <div className="p-4 border-b border-slate-50">
-      <div className="flex items-start justify-between gap-3">
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-bold text-slate-900">{product.product_name}</h3>
-        </div>
-        <p className="text-xs text-slate-400 mt-1">ברקוד: {product.barcode}</p>
-      </div>
-      <div className="flex flex-col items-end gap-2 shrink-0">
-        <button
-          onClick={() => onAddToCart(product)}
-          disabled={inCart}
-          className={`flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-full font-bold transition-all border ${
-            inCart
-              ? 'bg-green-50 text-green-600 border-green-200 cursor-default'
-              : 'bg-white text-red-600 border-red-200 hover:bg-red-50'
-          }`}
-        >
-          {inCart ? <><Check className="w-3 h-3" /> ברשימה</> : <><Plus className="w-3 h-3" /> הוסף לרשימה</>}
-        </button>
-        <div className="text-xl font-black text-green-600">{product.min_price.toFixed(2)} ₪</div>
-        <div className="text-xs text-slate-500">מינימום</div>
-        {savings > 0.1 && (
-          <div className="flex items-center gap-1 text-xs text-amber-600">
-            <TrendingDown className="w-3 h-3" />
-            <span>חסכון עד {savings.toFixed(2)} ₪</span>
-          </div>
-        )}
-      </div>
-      </div>
-      </div>
-
-      {/* רשימת רשתות — ממוין מהזול ליקר */}
-      <div className="p-4 space-y-2">
-        {groups.map((group, idx) => (
-          <SubChainPriceGroup
-            key={group.group_key}
-            group={group}
-            isMin={group.price === groups[0]?.price}
-            rank={idx + 1}
-            onBranchClick={onBranchClick}
-          />
-        ))}
-      </div>
+    <div className="p-4 space-y-3">
+      {[...groups.values()].map((g,i)=><details key={i} className="rounded-xl bg-slate-50 p-3">
+        <summary className="cursor-pointer">
+          <strong>{money(g.price)}</strong> · {g.sub_chain || "שופרסל"} · {g.branches.length} סניפים
+          {Number(g.unit_price)>0 && g.unit_of_measure && <span className="text-xs text-slate-500 block mt-1">{money(g.unit_price)} ל־{g.unit_of_measure}</span>}
+        </summary>
+        <ul className="text-sm mt-2 space-y-2">{g.branches.map(b=><li key={b.branch_id}>
+          {b.branch_name} {b.city && "· "+b.city}<span className="text-xs text-slate-500 block">קובץ מחירים: {date(b.snapshot_time)}</span>
+          {b.stale && <span className="text-amber-800">לא עודכן מעל 48 שעות</span>}
+        </li>)}</ul>
+      </details>)}
+      {(product.offers || []).map((o,i)=><Offer key={i} offer={o}/>)}
+      {!!product.offers?.length && <p className="text-xs text-slate-500">המחירים לעיל הם מחירי המוצר בקובץ המחירים. מימוש מבצע כפוף לכמות, למועדון וליתר התנאים המפורטים.</p>}
     </div>
-  );
+  </article>;
 }
 
 export default function PriceComparison() {
-  const [query, setQuery] = useState("");
-  const [subChain, setSubChain] = useState("all");
-  const [cartItems, setCartItems] = useState(() => getShoppingList().map(i => i.barcode));
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [searched, setSearched] = useState(false);
-  const [dbStats, setDbStats] = useState(null);
-  const [showPromos, setShowPromos] = useState(false);
-  const [promos, setPromos] = useState([]);
-  const [promosLoading, setPromosLoading] = useState(false);
-  const [subChains, setSubChains] = useState([DEFAULT_SUB_CHAIN_OPTION]);
-  const [branches, setBranches] = useState([]);
-  const [selectedBranch, setSelectedBranch] = useState(null);
-  const [expandedSubChain, setExpandedSubChain] = useState(null);
-
-  useEffect(() => {
-    // הנח שיש נתונים — הבדיקה הישירה לישות לא עובדת לאנונימים
-    setDbStats({ hasData: true });
-
-    // טעינת סניפים דרך backend — עובד גם לאנונימיים
-    getShufersalBranches({}).then(res => {
-      const branchList = res.data?.branches || [];
-      setBranches(branchList);
-      const unique = [...new Set(branchList.map(b => b.sub_chain).filter(Boolean))].sort();
-      setSubChains([
-        DEFAULT_SUB_CHAIN_OPTION,
-        ...unique.map(sc => ({ value: sc, label: sc }))
-      ]);
-    }).catch(() => {});
-  }, []);
-
-  const handleShowPromos = async () => {
-    if (showPromos) { setShowPromos(false); return; }
-    setShowPromos(true);
-    setPromosLoading(true);
-    setError(null);
-    setPromos([]);
+  const [query,setQuery]=useState("");
+  const [view,setView]=useState({mode:"promotions",query:"",sub:"",branch:""});
+  const [coverage,setCoverage]=useState([]);
+  const [rows,setRows]=useState([]);
+  const [more,setMore]=useState(false);
+  const [offset,setOffset]=useState(0);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
+  const [cart,setCart]=useState(()=>getShoppingList().map(p=>p.barcode));
+  const [retry,setRetry]=useState(0);
+  const request=useRef(0);
+  const controller=useRef(null);
+  useEffect(()=>{
+    const c=new AbortController();
+    priceRpc("price_coverage",{},c.signal).then(r=>setCoverage(r.branches || [])).catch(e=>{if(e.name!=="AbortError") setError("לא ניתן לטעון את רשימת הסניפים כרגע.");});
+    return ()=>c.abort();
+  },[retry]);
+  async function load(start,append) {
+    const sequence=++request.current;
+    controller.current?.abort();
+    const c=new AbortController();controller.current=c;
+    setLoading(true);setError("");
     try {
-      const res = await getActivePromos({ sub_chain: subChain, limit: 300 });
-      if (res.data?.error) throw new Error(res.data.error);
-      setPromos(res.data?.promos || []);
-    } catch {
-      setError("לא הצלחנו לטעון את המבצעים. אפשר לנסות שוב.");
-      setShowPromos(false);
-    } finally {
-      setPromosLoading(false);
-    }
-  };
-
-  const addToCart = (product) => {
-    addToShoppingList({ barcode: product.barcode, product_name: product.product_name });
-    setCartItems(getShoppingList().map(i => i.barcode));
-  };
-
-  const handleSearch = async (e) => {
-    e?.preventDefault();
-    if (!query.trim()) return;
-
-    setLoading(true);
-    setError(null);
-    setSearched(true);
-
-    const payload = {
-      query: query.trim(),
-      ...(subChain !== "all" && { sub_chain: subChain })
-    };
-
-    setResults([]);
-    try {
-      const res = await searchGroceryPrices(payload);
-      if (!Array.isArray(res.data?.results)) throw new Error("Invalid search response");
-      setResults(res.data.results);
-    } catch {
-      setError("לא הצלחנו לחפש כרגע. נסה שוב בעוד רגע.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div dir="rtl" className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Header */}
-      <div className="bg-gradient-to-l from-red-700 to-red-600 text-white">
-        <div className="max-w-4xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-3 mb-2">
-            <img
-              src="https://res.cloudinary.com/shufersal/image/upload/f_auto,q_auto/prod/site_resources/general_images/shufersal_red_logo.gif"
-              alt="שופרסל"
-              className="h-10 bg-white px-2 py-1 rounded-lg"
-            />
-            <div>
-              <h1 className="text-2xl font-black">השוואת מחירים</h1>
-              <p className="text-red-100 text-sm">שופרסל — כל תתי-הרשתות</p>
-            </div>
-          </div>
-
-          {/* Search Form */}
-          <form onSubmit={handleSearch} className="mt-5 flex flex-col sm:flex-row gap-3">
-            <SearchAutocomplete
-              value={query}
-              onChange={setQuery}
-              subChain={subChain}
-              placeholder="חפש מוצר... (לחם, חלב, ביצים)"
-              onSelect={(item) => {
-                // בחירה מההצעות → מציג מיידית את התוצאות של אותו מוצר
-                setQuery(item.product_name);
-                setResults([item]);
-                setSearched(true);
-                setError(null);
-              }}
-            />
-            <Select value={subChain} onValueChange={setSubChain}>
-              <SelectTrigger className="h-12 bg-white text-slate-900 border-0 rounded-xl shadow-md w-full sm:w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {subChains.map(sc => (
-                  <SelectItem key={sc.value} value={sc.value}>{sc.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              type="submit"
-              disabled={loading || !query.trim()}
-              className="h-12 px-6 bg-white text-red-600 hover:bg-red-50 font-bold rounded-xl shadow-md border-0"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
-            </Button>
-          </form>
-
-          {/* Sub-chain badges + הסבר */}
-          <div className="mt-4">
-            <p className="text-red-100 text-xs mb-2 flex items-center gap-1">
-              <Store className="w-3 h-3" />
-              לחץ על שם רשת כדי לפתוח את רשימת הסניפים שלה — ומשם תוכל לצפות בכל המוצרים והמחירים של אותו סניף ספציפי
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {subChains.slice(1).map(sc => (
-                <div key={sc.value} className="relative">
-                  <button
-                    onClick={() => setExpandedSubChain(expandedSubChain === sc.value ? null : sc.value)}
-                    className={`text-xs px-3 py-1 rounded-full border transition-all flex items-center gap-1 ${
-                      expandedSubChain === sc.value
-                        ? "bg-white text-red-600 border-white font-bold"
-                        : "bg-red-600 text-white border-red-400 hover:bg-red-500"
-                    }`}
-                  >
-                    {sc.label}
-                    <span className="opacity-70 text-[10px]">{expandedSubChain === sc.value ? '▲' : '▼'}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            {/* רשימת סניפים של הרשת הנבחרת */}
-            {expandedSubChain && (
-              <div className="mt-3 p-3 bg-white/10 rounded-xl border border-white/20">
-                <p className="text-white text-xs font-bold mb-2">
-                  סניפי {expandedSubChain} ({branches.filter(b => b.sub_chain === expandedSubChain).length}):
-                </p>
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-                  {branches.filter(b => b.sub_chain === expandedSubChain).map(branch => (
-                    <button
-                      key={branch.branch_id}
-                      onClick={() => { setSelectedBranch(branch); setExpandedSubChain(null); }}
-                      className="text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/30 text-white border border-white/25 hover:border-white/50 transition-all whitespace-nowrap"
-                    >
-                      {branch.name}
-                      {branch.city ? ` · ${branch.city}` : ''}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* מודל מוצרי סניף */}
-          {selectedBranch && (
-            <BranchProductsModal
-              branch={selectedBranch}
-              onClose={() => setSelectedBranch(null)}
-            />
-          )}
-
-          {/* כפתורי פעולה */}
-          <div className="mt-4 flex items-center gap-3">
-            <Link to="/ShoppingList">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm bg-white/90 text-slate-700 hover:bg-white transition-all">
-                <ShoppingCart className="w-4 h-4" />
-                רשימת קניות
-                {cartItems.length > 0 && (
-                  <span className="bg-red-500 text-white text-xs font-black rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartItems.length}
-                  </span>
-                )}
-              </button>
-            </Link>
-            <button
-              onClick={handleShowPromos}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
-                showPromos
-                  ? "bg-orange-500 text-white"
-                  : "bg-white/90 text-orange-600 hover:bg-white"
-              }`}
-            >
-              <Tag className="w-4 h-4" />
-              {showPromos ? "הסתר מבצעים" : "מוצרים במבצע"}
-            </button>
-          </div>
+      const r=await priceRpc("price_catalog",{p_query:view.query,p_mode:view.mode,p_sub_chain:view.sub,p_branch:view.branch,p_limit:PAGE,p_offset:start},c.signal);
+      if(sequence!==request.current) return;
+      if(!Array.isArray(r.results)) throw new Error("Invalid response");
+      setRows(prev=>append ? [...new Map([...prev,...r.results].map(p=>[id(p),p])).values()] : r.results);
+      setOffset(start+r.results.length);setMore(r.has_more===true);
+    } catch(e) {
+      if(e.name!=="AbortError" && sequence===request.current) setError("לא הצלחנו לטעון את הנתונים. אפשר לנסות שוב.");
+    } finally { if(sequence===request.current) setLoading(false); }
+  }
+  useEffect(()=>{
+    setRows([]);setOffset(0);setMore(false);load(0,false);
+    return ()=>{request.current++;controller.current?.abort();};
+  },[view,retry]);
+  const subs=[...new Map(coverage.map(b=>[b.sub_chain_id,b.sub_chain || b.sub_chain_id])).entries()];
+  function add(p){addToShoppingList({barcode:p.barcode,product_name:p.product_name});setCart(getShoppingList().map(x=>x.barcode));}
+  return <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
+    <header className="bg-gradient-to-l from-red-700 to-red-600 text-white">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-black">השוואת מחירים ומבצעים</h1>
+        <p className="mt-2 text-red-100">שופרסל · מחיר, תנאי מבצע והסניפים שבהם הוא זמין</p>
+        <form onSubmit={e=>{e.preventDefault();if(query.trim().length>=2)setView({...view,mode:"search",query:query.trim()});}} className="mt-5 flex gap-2">
+          <input aria-label="חיפוש מוצר" value={query} onChange={e=>setQuery(e.target.value)} placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2}/>
+          <button aria-label="חיפוש" disabled={query.trim().length<2} className="bg-white text-red-700 rounded-xl p-3 disabled:opacity-50"><Search/></button>
+        </form>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <select aria-label="תת רשת" value={view.sub} onChange={e=>setView({...view,sub:e.target.value,branch:""})} className="rounded-lg p-2 text-slate-800">
+            <option value="">כל הרשתות המחוברות</option>{subs.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+          <select aria-label="סניף" value={view.branch} onChange={e=>setView({...view,branch:e.target.value})} className="rounded-lg p-2 text-slate-800 max-w-full">
+            <option value="">כל הסניפים המחוברים</option>{coverage.filter(b=>!view.sub||b.sub_chain_id===view.sub).map(b=><option key={b.sub_chain_id+":"+b.branch_id} value={b.branch_id}>{b.name}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <button onClick={()=>{setQuery("");setView({...view,mode:"promotions",query:""});}} className="flex gap-2 items-center rounded-xl bg-orange-500 px-4 py-2 font-bold"><Tag size={18}/>מוצרים במבצע</button>
+          <button onClick={()=>{setQuery("");setView({...view,mode:"branch",query:""});}} className="rounded-xl bg-white/15 px-4 py-2">כל המוצרים</button>
+          <Link to="/ShoppingList" className="flex gap-2 items-center rounded-xl bg-white text-red-700 px-4 py-2"><ShoppingCart size={18}/>רשימת קניות ({cart.length})</Link>
         </div>
       </div>
-
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-6">
-
-        {/* תצוגת מוצרים במבצע */}
-        {showPromos && (
-          <div className="mb-6">
-            <h2 className="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
-              <Tag className="w-5 h-5 text-orange-500" />
-              מוצרים במבצע
-              {!promosLoading && <span className="text-sm font-normal text-slate-400">({promos.length} מוצרים)</span>}
-            </h2>
-            {promosLoading ? (
-              <div className="text-center py-10">
-                <Loader2 className="w-8 h-8 animate-spin text-orange-500 mx-auto mb-2" />
-                <p className="text-slate-400 text-sm">טוען מבצעים...</p>
-              </div>
-            ) : promos.length === 0 ? (
-              <p className="text-slate-400 text-center py-8">לא נמצאו מבצעים פעילים</p>
-            ) : (
-              <div className="space-y-3">
-                {promos.map(product => {
-                  // סה"כ חיסכון ממוצע על כל המבצעים של המוצר
-                  const promosWithSavings = product.promos.filter(p => p.savings != null);
-                  const totalSavings = promosWithSavings.reduce((s, p) => s + p.savings, 0);
-                  const avgSavings = promosWithSavings.length > 0 ? totalSavings / promosWithSavings.length : null;
-                  const bestSavings = promosWithSavings.length > 0 ? Math.max(...promosWithSavings.map(p => p.savings)) : null;
-                  const bestPct = promosWithSavings.length > 0 ? Math.max(...promosWithSavings.map(p => p.savings_pct || 0)) : null;
-                  const bestSavingsPerUnit = promosWithSavings.filter(p => p.savings_per_unit).length > 0
-                    ? Math.max(...promosWithSavings.filter(p => p.savings_per_unit).map(p => p.savings_per_unit))
-                    : null;
-
-                  return (
-                    <div key={product.barcode} className="bg-white rounded-xl border border-orange-100 shadow-sm overflow-hidden">
-                      {/* כותרת מוצר */}
-                      <div className="px-4 py-3 border-b border-orange-50 flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-bold text-slate-800">{product.product_name || product.barcode}</p>
-                          <p className="text-xs text-slate-400">ברקוד: {product.barcode}</p>
-                        </div>
-                        <div className="flex flex-col items-end gap-1">
-                          <Badge className="bg-orange-500 text-white border-0 shrink-0">
-                            🏷️ {product.promos.length > 1 ? `${product.promos.length} מבצעים` : 'מבצע'}
-                          </Badge>
-                          {bestPct != null && (
-                            <span className="text-xs font-bold text-green-600">חיסכון עד {bestPct}%</span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* סיכום חיסכון */}
-                      {(bestSavings != null || bestSavingsPerUnit != null) && (
-                        <div className="px-4 py-2 bg-green-50 border-b border-green-100 flex flex-wrap gap-4 text-sm">
-                          {bestSavings != null && (
-                            <span className="text-green-700 font-semibold">
-                              💰 חיסכון מקסימלי: <strong>{bestSavings.toFixed(2)} ₪</strong>
-                            </span>
-                          )}
-                          {bestSavingsPerUnit != null && (
-                            <span className="text-green-600">
-                              ⚖️ חיסכון לגרם: <strong>{bestSavingsPerUnit.toFixed(3)} ₪/100גר'</strong>
-                            </span>
-                          )}
-                          {promosWithSavings.length > 1 && avgSavings != null && (
-                            <span className="text-slate-500 text-xs">
-                              (ממוצע: {avgSavings.toFixed(2)} ₪)
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* רשימת מבצעים */}
-                      <div className="p-3 space-y-2">
-                        {product.promos.map((promo, i) => (
-                          <div key={i} className="bg-orange-50 rounded-lg px-3 py-2">
-                            <div className="flex items-start gap-3">
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-semibold text-orange-800">{promo.description}</p>
-                                <div className="flex flex-wrap gap-2 mt-1">
-                                  <span className="text-xs text-slate-500">{promo.branch_name}</span>
-                                  {promo.city && <span className="text-xs text-slate-400">• {promo.city}</span>}
-                                  {promo.sub_chain_name && (
-                                    <Badge variant="outline" className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[promo.sub_chain_name] || "bg-slate-100 text-slate-600"}`}>
-                                      {promo.sub_chain_name}
-                                    </Badge>
-                                  )}
-                                  {promo.end_date && (
-                                    <span className="text-xs text-slate-400">עד {new Date(promo.end_date).toLocaleDateString('he-IL')}</span>
-                                  )}
-                                </div>
-                              </div>
-                              {/* מחירים */}
-                              <div className="flex flex-col items-end shrink-0 gap-0.5">
-                                {promo.promo_price > 0 && (
-                                  <div className="text-right">
-                                    <span className="text-base font-black text-orange-600">{promo.promo_price.toFixed(2)} ₪</span>
-                                    {promo.min_qty > 1 && (
-                                      <span className="text-xs text-orange-500 block">ל-{promo.min_qty} יחידות</span>
-                                    )}
-                                    {(!promo.min_qty || promo.min_qty <= 1) && (
-                                      <span className="text-xs text-orange-400 block">ל-1 יחידה</span>
-                                    )}
-                                  </div>
-                                )}
-                                {promo.regular_price != null && (
-                                  <div className="text-right">
-                                    <span className="text-xs text-slate-400 line-through">{promo.regular_price.toFixed(2)} ₪</span>
-                                    <span className="text-xs text-slate-300 block">מחיר רגיל ליחידה</span>
-                                  </div>
-                                )}
-                                {promo.savings_pct != null && (
-                                  <span className="text-xs font-bold text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full">
-                                    -{promo.savings_pct}%
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            {/* חיסכון לגרם */}
-                            {promo.savings_per_unit != null && (
-                              <div className="mt-1.5 flex gap-3 text-xs text-slate-500">
-                                {promo.unit_price != null && (
-                                  <span>מחיר רגיל ל-100גר': {promo.unit_price.toFixed(2)} ₪</span>
-                                )}
-                                <span className="text-green-600 font-medium">
-                                  חיסכון: {promo.savings_per_unit.toFixed(3)} ₪/100גר'
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* No data yet */}
-        {dbStats?.hasData === false && (
-          <div className="text-center py-16">
-            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <ShoppingCart className="w-8 h-8 text-slate-400" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-700 mb-2">מסד הנתונים ריק</h2>
-            <p className="text-slate-500 mb-4 max-w-sm mx-auto">
-              יש לבצע סנכרון ראשוני של המחירים מהאתר. גש ללוח הניהול כדי להתחיל.
-            </p>
-          </div>
-        )}
-
-        {/* Loading */}
-        {loading && (
-          <div className="text-center py-16">
-            <Loader2 className="w-10 h-10 animate-spin text-red-500 mx-auto mb-3" />
-            <p className="text-slate-500">מחפש מחירים...</p>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && !loading && (
-          <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <p>{error}</p>
-          </div>
-        )}
-
-        {/* Results */}
-        {!loading && searched && results.length === 0 && !error && (
-          <div className="text-center py-16">
-            <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-slate-600 mb-1">לא נמצאו תוצאות</h3>
-            <p className="text-slate-400">נסה מילת חיפוש אחרת</p>
-          </div>
-        )}
-
-        {!loading && results.length > 0 && (
-          <>
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-slate-600 font-medium">
-                נמצאו <span className="text-red-600 font-bold">{results.length}</span> מוצרים
-              </p>
-              {dbStats?.lastUpdate && (
-                <p className="text-xs text-slate-400">
-                  עדכון אחרון: {new Date(dbStats.lastUpdate).toLocaleDateString('he-IL')}
-                </p>
-              )}
-            </div>
-            <div className="space-y-4">
-              {results.map(product => (
-                <ProductResult
-                  key={product.barcode}
-                  product={product}
-                  onAddToCart={addToCart}
-                  inCart={cartItems.includes(product.barcode)}
-                  onBranchClick={(b) => setSelectedBranch(b)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* Empty state - before search */}
-        {!searched && !loading && dbStats?.hasData !== false && (
-          <div className="text-center py-16">
-            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-5">
-              <Tag className="w-10 h-10 text-red-400" />
-            </div>
-            <h2 className="text-2xl font-black text-slate-800 mb-2">חסוך בקניות!</h2>
-            <p className="text-slate-500 max-w-sm mx-auto">
-              חפש מוצר וגלה את המחיר הכי זול בכל סניפי שופרסל — יש, דיל, שלי, BE ועוד
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              {["לחם אחיד", "חלב 3%", "ביצים", "שמן זית", "קוטג'"].map(term => (
-                <button
-                  key={term}
-                  onClick={() => { setQuery(term); }}
-                  className="px-4 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 rounded-full text-sm transition-colors"
-                >
-                  {term}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+    </header>
+    <div className="max-w-4xl mx-auto px-4 py-6">
+      <details className="bg-white border rounded-xl p-3 mb-5 text-sm">
+        <summary className="cursor-pointer">כיסוי ההשוואה: {coverage.length} סניפים מחוברים — רשימה ומועדי עדכון</summary>
+        <p className="my-2 text-slate-500">התוצאות מתייחסות לסניפים המופיעים כאן בלבד. מידע מקבצי שקיפות המחירים של הרשת.</p>
+        <ul className="space-y-2 max-h-64 overflow-y-auto">{coverage.map(b=><li key={b.sub_chain_id+":"+b.branch_id}>{b.name} · מחירים: {date(b.price_time)} · מבצעים: {date(b.promo_time)}{b.stale && <strong className="text-amber-800"> · נדרש עדכון</strong>}</li>)}</ul>
+      </details>
+      <h2 className="text-xl font-bold mb-4">{view.mode==="promotions" ? "מוצרים במבצע" : view.mode==="search" ? "תוצאות עבור "+view.query : "כל המוצרים"} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
+      {error && <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">{error} <button className="underline font-bold" onClick={()=>setRetry(x=>x+1)}>נסה שוב</button></div>}
+      <div className="space-y-4">{rows.map(p=><Product key={id(p)} product={p} inCart={cart.includes(p.barcode)} onAdd={add}/>)}</div>
+      {loading && <div role="status" className="flex justify-center items-center gap-2 p-8"><Loader2 className="animate-spin"/>טוען נתונים...</div>}
+      {!loading && !error && rows.length===0 && <p className="text-center p-10 text-slate-500">לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
+      {!loading && more && <button onClick={()=>load(offset,true)} className="block mx-auto my-6 rounded-xl bg-red-600 text-white px-8 py-3">הצג מוצרים נוספים</button>}
     </div>
-  );
+  </main>;
 }
