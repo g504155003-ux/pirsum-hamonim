@@ -28,7 +28,7 @@ function Offer({ offer }) {
         {item.bIsWeighted==="1" && <>מוצר שקיל. </>}
       </p>)}
     </div>)}
-    {groups.length>1 && <p className="mt-1">המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
+    {groups.some(g=>g.total_groups>1) && <p className="mt-1">המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
     {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
     {c.Remarks && <p>{c.Remarks}</p>}
     {c.PromotionStartHour && <p>שעות: {c.PromotionStartHour}–{c.PromotionEndHour}</p>}
