@@ -38,10 +38,11 @@ Deno.serve(async (req: Request) => {
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
     body = JSON.parse(new TextDecoder().decode(bytes));
   } catch { return reply({ error: "invalid_json" }, 400); }
-  // Intentionally restricted to the verified pilot branch until broader source validation.
+  // Three explicitly verified branches; bulk expansion requires separate capacity validation.
   const meta = body?.p_meta;
-  if (!meta || meta.chain_id !== "7290027600007" || meta.sub_chain_id !== "015" ||
-      meta.branch_id !== "012" || !["PriceFull", "PromoFull"].includes(meta.kind))
+  const branches = ["015:012","002:095","002:096"];
+  if (!meta || meta.chain_id !== "7290027600007" ||
+      !branches.includes(meta.sub_chain_id+":"+meta.branch_id) || !["PriceFull", "PromoFull"].includes(meta.kind))
     return reply({ error: "outside_pilot_scope" }, 400);
   let rpc: string; let args;
   if (body.action === "status") {
