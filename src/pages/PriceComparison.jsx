@@ -16,7 +16,7 @@ function Offer({ offer }) {
     <h4 className="font-bold text-orange-900">{offer.description}</h4>
     <div className="flex flex-wrap gap-2 my-2">
       {c.ClubID && !/^0(?:\s|$)/.test(c.ClubID) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/,"")}</span>}
-      {c.AdditionalIsCoupon === "1" && <span className="rounded bg-white px-2 py-1">נדרש קופון</span>}
+      {c.AdditionalIsCoupon === "1" && <span className="rounded bg-white px-2 py-1">הטבת קופון — אין בהכרח הנחה על המוצר עצמו</span>}
       {c.IsGiftItem === "1" && <span className="rounded bg-white px-2 py-1">מבצע מתנה — לפי התנאים</span>}
       <span>עד {date(offer.ends_at)}</span>
     </div>
@@ -30,6 +30,7 @@ function Offer({ offer }) {
     </div>)}
     {groups.some(g=>g.total_groups>1) && <p className="mt-1">המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
     {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
+    {Number(c.RedemptionLimit)>0 && <p>מגבלת מימוש: {c.RedemptionLimit}</p>}
     {c.Remarks && <p>{c.Remarks}</p>}
     {c.PromotionStartHour && <p>שעות: {c.PromotionStartHour}–{c.PromotionEndHour}</p>}
     {c.PromotionDays && <p>ימי המבצע כפי שפורסמו: {c.PromotionDays}</p>}
@@ -143,7 +144,7 @@ export default function PriceComparison() {
         <p className="my-2 text-slate-500">התוצאות מתייחסות לסניפים המופיעים כאן בלבד. מידע מקבצי שקיפות המחירים של הרשת.</p>
         <ul className="space-y-2 max-h-64 overflow-y-auto">{coverage.map(b=><li key={b.sub_chain_id+":"+b.branch_id}>{b.name} · מחירים: {date(b.price_time)} · מבצעים: {date(b.promo_time)}{b.stale && <strong className="text-amber-800"> · נדרש עדכון</strong>}</li>)}</ul>
       </details>
-      <h2 className="text-xl font-bold mb-4">{view.mode==="promotions" ? "מוצרים במבצע" : view.mode==="search" ? "תוצאות עבור "+view.query : "כל המוצרים"} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
+      <h2 className="text-xl font-bold mb-4">{view.mode==="promotions" ? "מוצרים המשתתפים במבצעים ובהטבות" : view.mode==="search" ? "תוצאות עבור "+view.query : "כל המוצרים"} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
       {error && <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">{error} <button className="underline font-bold" onClick={()=>setRetry(x=>x+1)}>נסה שוב</button></div>}
       <div className="space-y-4">{rows.map(p=><Product key={id(p)} product={p} inCart={cart.includes(p.barcode)} onAdd={add}/>)}</div>
       {loading && <div role="status" className="flex justify-center items-center gap-2 p-8"><Loader2 className="animate-spin"/>טוען נתונים...</div>}
