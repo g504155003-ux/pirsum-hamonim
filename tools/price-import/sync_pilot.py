@@ -28,21 +28,29 @@ class Gateway:
             detail=error.read(1000).decode(errors="replace")
             raise RuntimeError("Gateway HTTP "+str(error.code)+": "+detail) from None
 
-def main():
-    gateway=Gateway();summary=[]
-    verify_replay="--verify-replay" in sys.argv
+def sync(gateway, verify_replay=False):
+    summary=[]
     def completed(f):
         result=gateway.call({"action":"status","p_meta":dict(f,file_name=f["name"])})
         return result["completed"]
     with tempfile.TemporaryDirectory(prefix="price-sync-") as folder:
         for kind in ("PriceFull","PromoFull"):
-            f=collect("12",kind,folder,None if verify_replay else completed)
-            if f.get("skipped"):
-                summary.append({"kind":kind,"file_name":f["name"],"status":"skipped_before_download"})
-            else:
-                payload=parse_snapshot(Path(f["xmlPath"]).read_bytes(),f["name"])
-                result=gateway.call(dict(payload,action="import"))
-                summary.append(dict(result,kind=kind,file_name=f["name"]))
+            try:
+                f=collect("12",kind,folder,None if verify_replay else completed)
+                if f.get("skipped"):
+                    summary.append({"kind":kind,"file_name":f["name"],"status":"skipped_before_download"})
+                else:
+                    payload=parse_snapshot(Path(f["xmlPath"]).read_bytes(),f["name"])
+                    result=gateway.call(dict(payload,action="import"))
+                    summary.append(dict(result,kind=kind,file_name=f["name"]))
+            except Exception as error:
+                # Never discard the successful stage or prevent the other file type from updating.
+                summary.append({"kind":kind,"status":"failed","error_type":type(error).__name__})
+                print(kind+" failed: "+type(error).__name__,file=sys.stderr)
+    return summary
+
+def main():
+    summary=sync(Gateway(),"--verify-replay" in sys.argv)
     print(json.dumps(summary,ensure_ascii=False))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
