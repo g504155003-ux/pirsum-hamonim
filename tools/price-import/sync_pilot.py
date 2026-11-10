@@ -28,34 +28,35 @@ class Gateway:
             detail=error.read(1000).decode(errors="replace")
             raise RuntimeError("Gateway HTTP "+str(error.code)+": "+detail) from None
 
-def sync(gateway, verify_replay=False):
+def sync(gateway, verify_replay=False, stores=("12",)):
     summary=[]
     def completed(f):
         result=gateway.call({"action":"status","p_meta":dict(f,file_name=f["name"])})
         return result["completed"]
     with tempfile.TemporaryDirectory(prefix="price-sync-") as folder:
-        for kind in ("PriceFull","PromoFull"):
-            try:
-                f=collect("12",kind,folder,None if verify_replay else completed)
-                if f.get("skipped"):
-                    summary.append({"kind":kind,"file_name":f["name"],"status":"skipped_before_download"})
-                else:
-                    payload=parse_snapshot(Path(f["xmlPath"]).read_bytes(),f["name"])
-                    result=gateway.call(dict(payload,action="import"))
-                    summary.append(dict(result,kind=kind,file_name=f["name"]))
-            except Exception as error:
-                # Never discard the successful stage or prevent the other file type from updating.
-                summary.append({"kind":kind,"status":"failed","error_type":type(error).__name__})
-                print(kind+" failed: "+type(error).__name__,file=sys.stderr)
+        for store in stores:
+            for kind in ("PriceFull","PromoFull"):
+                try:
+                    f=collect(store,kind,folder,None if verify_replay else completed)
+                    if f.get("skipped"):
+                        summary.append({"branch_id":store,"kind":kind,"file_name":f["name"],"status":"skipped_before_download"})
+                    else:
+                        payload=parse_snapshot(Path(f["xmlPath"]).read_bytes(),f["name"])
+                        result=gateway.call(dict(payload,action="import"))
+                        summary.append(dict(result,branch_id=store,kind=kind,file_name=f["name"]))
+                except Exception as error:
+                    # Never discard the successful stage or prevent the other file type from updating.
+                    summary.append({"branch_id":store,"kind":kind,"status":"failed","error_type":type(error).__name__})
+                    print(kind+" failed: "+type(error).__name__,file=sys.stderr)
     return summary
 
 def main():
-    summary=sync(Gateway(),"--verify-replay" in sys.argv)
+    summary=sync(Gateway(),"--verify-replay" in sys.argv,stores=("12","95","96"))
     print(json.dumps(summary,ensure_ascii=False))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
-            report.write("### Shufersal pilot branch 012\n\n")
+            report.write("### Shufersal pilot branches 012, 095, 096\n\n")
             for row in summary:
-                report.write("- "+row["kind"]+": "+row["status"]+" ("+row.get("file_name","no completed file")+")\n")
+                report.write("- "+row.get("branch_id","")+" "+row["kind"]+": "+row["status"]+" ("+row.get("file_name","no completed file")+")\n")
     if any(row["status"]=="failed" for row in summary): raise SystemExit(1)
 if __name__=="__main__":main()
