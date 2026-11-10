@@ -5,6 +5,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlencode,urlsplit
 from urllib.request import Request,urlopen
+from urllib.error import HTTPError
 from parse_snapshot import NAME
 PORTAL="https://prices.shufersal.co.il/"
 HOST="pricesprodpublic.blob.core.windows.net"
@@ -20,8 +21,12 @@ class Links(HTMLParser):
         self.files.append(dict(name=name,kind=kind,chain_id=chain,sub_chain_id=sub,branch_id=branch,source_time=stamp.isoformat(),url=url))
 def fetch(url,limit):
     req=Request(url,headers={"User-Agent":"Pirsum-Hamonim Price Importer/1.0"})
-    with urlopen(req,timeout=45) as response:
-        body=response.read(limit+1)
+    try:
+        with urlopen(req,timeout=45) as response:
+            body=response.read(limit+1)
+    except HTTPError as error:
+        stage="listing" if urlsplit(url).hostname=="prices.shufersal.co.il" else "blob"
+        raise RuntimeError("Source "+stage+" HTTP "+str(error.code)) from None
     if len(body)>limit:raise ValueError("Source response exceeds size limit")
     return body
 def collect(store,kind,out_dir,already_completed=None):
@@ -50,6 +55,6 @@ def collect(store,kind,out_dir,already_completed=None):
             last=error
             if attempt==0:time.sleep(2)
     # Do not log signed URLs or their query strings.
-    raise RuntimeError("Source download failed after two attempts: "+type(last).__name__)
+    raise RuntimeError("Source download failed after two attempts: "+(str(last) if isinstance(last,RuntimeError) else type(last).__name__))
 if __name__=="__main__":
     print(json.dumps(collect(*sys.argv[1:]),ensure_ascii=False))
