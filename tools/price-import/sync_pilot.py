@@ -56,5 +56,6 @@ def main():
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as report:
             report.write("### Shufersal pilot branch 012\n\n")
             for row in summary:
-                report.write("- "+row["kind"]+": "+row["status"]+" ("+row["file_name"]+")\n")
+                report.write("- "+row["kind"]+": "+row["status"]+" ("+row.get("file_name","no completed file")+")\n")
+    if any(row["status"]=="failed" for row in summary): raise SystemExit(1)
 if __name__=="__main__":main()
