@@ -8,6 +8,9 @@ on:
       - 'tests/price-grouping.test.mjs'
       - 'tests/shufersal-discovery.test.mjs'
       - 'tests/test_price_snapshot.py'
+      - 'tests/test_price_collector.py'
+      - 'tests/price-import-policy.test.mjs'
+      - 'supabase/functions/price-import-gateway/**'
       - '.github/workflows/price-import-validation.yml'
 permissions:
   contents: read
@@ -28,8 +31,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test tests/price-grouping.test.mjs tests/shufersal-discovery.test.mjs
+      - run: node --test tests/price-grouping.test.mjs tests/shufersal-discovery.test.mjs tests/price-import-policy.test.mjs
       - run: python3 tests/test_price_snapshot.py
+      - run: python3 tests/test_price_collector.py
   source-check:
     needs: tests
     runs-on: ubuntu-latest
