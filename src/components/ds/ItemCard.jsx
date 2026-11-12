@@ -43,7 +43,7 @@ export default function ItemCard({ variant = 'regular', image, title, descriptio
             {tags.map((t) => <Badge key={t} tone="soft" className="font-medium">{t}</Badge>)}
           </div>
         )}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--ds-border-soft)] pt-4">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ds-border-soft)] pt-4">
           <Price price={price} was={was} />
           {onCta && <Button variant="soft" pill={false} onClick={onCta} arrow>{ctaLabel}</Button>}
         </div>

@@ -232,7 +232,7 @@ export function TagTicker({ variant = 'strip' }) {
             {r.map((t, i) => (
               variant === 'strip'
                 ? <span key={i} className="flex items-center gap-8 text-[16px]"><b className="font-black">חדש</b><span>{t}</span><span aria-hidden>✦</span></span>
-                : <span key={i} className="rounded-full bg-[var(--ds-yellow)]/40 px-4 py-1.5 text-[15px]"><b>חדש</b> · {t}</span>
+                : <span key={i} className="rounded-full bg-[rgba(251,196,3,0.4)] px-4 py-1.5 text-[15px]"><b>חדש</b> · {t}</span>
             ))}
           </div>
         ))}
@@ -316,9 +316,9 @@ export function AudienceSection({ variant = 'cream' }) {
   return (
     <Section id="audience" tone="cream">
       <SectionHead title={<>זה <Highlight>בשבילכם</Highlight> אם…</>} className="mb-10" />
-      <div className={cn('grid gap-5 sm:grid-cols-2', p.audience.length >= 3 && 'lg:grid-cols-3')}>
+      <div className="flex flex-wrap justify-center gap-5">
         {p.audience.map((a) => (
-          <Card key={a.title} tone={variant === 'soft' ? 'soft' : 'white'} className={cn('flex flex-col gap-3 p-6', variant !== 'soft' && 'border-t-[6px] border-t-[var(--ds-yellow)] shadow-none')}>
+          <Card key={a.title} tone={variant === 'soft' ? 'soft' : 'white'} className={cn('flex w-full flex-col gap-3 p-6 sm:w-[calc(50%-10px)]', p.audience.length !== 4 ? 'lg:w-[calc(33.333%-14px)]' : 'lg:w-[calc(50%-10px)]', variant !== 'soft' && 'border-t-[6px] border-t-[var(--ds-yellow)] shadow-none')}>
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
               <Check className="h-4 w-4" strokeWidth={3} />
               <span className="absolute -left-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" aria-hidden />
@@ -672,10 +672,11 @@ function InfoItem({ icon: Icon, label, children, light }) {
 
 // All contact details, each row only if filled (phones: all listed — decision 17; extra addresses — decision 16)
 function ContactInfo({ light, columns }) {
+  // columns: 2 | 3 — layout of the details grid
   const p = usePage();
   const tel = (n) => <a href={`tel:${n}`} dir="ltr" onClick={() => trackEvent(p.id, 'phone_call')} className="hover:underline">{n}</a>;
   return (
-    <div className={cn('grid gap-5', columns && 'sm:grid-cols-2 lg:grid-cols-3')}>
+    <div className={cn('grid gap-5 [overflow-wrap:anywhere]', columns && 'sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
       {p.phones.length > 0 && <InfoItem icon={Phone} light={light} label={p.phones.length > 1 ? 'טלפונים' : 'טלפון'}><div className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{tel(x.number)}</span>)}</div></InfoItem>}
       {p.whatsapp && <InfoItem icon={MessageCircle} light={light} label="וואטסאפ"><a href={whatsappHref(p.whatsapp.number)} target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:underline" onClick={() => trackEvent(p.id, 'whatsapp_click')}>{p.whatsapp.number}</a></InfoItem>}
       {p.email && <InfoItem icon={Mail} light={light} label="אימייל"><a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a></InfoItem>}
@@ -776,7 +777,7 @@ export function ContactSplit() {
         <div className="flex flex-col gap-6">
           <p className="ds-xs flex items-center gap-2 font-bold text-[var(--ds-green-text)]"><span className="h-0.5 w-6 bg-current" />פרטי קשר</p>
           <h2 className="ds-display">נשמח לחזור אליכם</h2>
-          <ContactInfo columns />
+          <ContactInfo columns={3} />
         </div>
         {p.acceptsContact && (
           <Card tone="blue" className="relative z-10 p-7 shadow-[var(--ds-shadow-float)]">
@@ -821,7 +822,7 @@ export function ContactCompact() {
       <Card className="grid overflow-hidden lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-6 bg-[var(--ds-blue)] p-8 text-white lg:p-10">
           <h2 className="ds-h1 text-white">נשמח לחזור אליכם</h2>
-          <ContactInfo light columns />
+          <ContactInfo light columns={2} />
         </div>
         {p.acceptsContact && (
           <div className="p-8 lg:p-10">
