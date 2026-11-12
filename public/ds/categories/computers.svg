@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>מחשבים וטכנולוגיה</title>
+  <style>
+    .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:type 3.2s steps(8) infinite}
+    .l2{animation-name:type2}.l3{animation-name:type3}
+    .cur{animation:cur 3.2s linear infinite}
+    @keyframes type{0%{stroke-dashoffset:1}20%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes type2{0%,22%{stroke-dashoffset:1}42%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes type3{0%,44%{stroke-dashoffset:1}60%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes cur{0%,62%{opacity:0}63%,72%{opacity:1}73%,80%{opacity:0}81%,90%{opacity:1}91%,100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.ln{stroke-dashoffset:0}}
+  </style>
+  <path d="M11 40H53L54.1 48H9.9Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="11" width="36" height="27" rx="3"/>
+    <path d="M28 44h8"/>
+    <path class="ln" pathLength="1" d="M44 19H30"/>
+    <path class="ln l2" pathLength="1" d="M44 24.5H22"/>
+    <path class="ln l3" pathLength="1" d="M44 30H34"/>
+  </g>
+  <circle class="cur" cx="30" cy="30" r="2.4" fill="#4fbf26"/>
+</svg>

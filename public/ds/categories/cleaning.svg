@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>ניקיון ותחזוקה</title>
+  <style>
+    .drop{animation:spray 1.4s ease-out infinite}
+    .d2{animation-name:spray2;animation-delay:.15s}.d3{animation-name:spray3;animation-delay:.3s}
+    .spark{transform-origin:11px 40px;animation:twinkle 1.4s ease-in-out infinite}
+    @keyframes spray{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(-12px,-5px) scale(1);opacity:0}}
+    @keyframes spray2{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(-13px,0) scale(1);opacity:0}}
+    @keyframes spray3{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(-12px,5px) scale(1);opacity:0}}
+    @keyframes twinkle{0%,100%{transform:scale(.5) rotate(0);opacity:.3}50%{transform:scale(1) rotate(45deg);opacity:1}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M27.6 30H44.4L48 56H24Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 30v-7h10v7"/>
+    <path d="M44 23V16q0-2-2-2H25l-4 4h-1"/>
+    <path d="M33 23l-3 6"/>
+    <path class="spark" d="M11 35v10M6 40h10" stroke-width="2"/>
+  </g>
+  <g fill="#4fbf26">
+    <circle class="drop" cx="18" cy="18" r="2.2"/>
+    <circle class="drop d2" cx="18" cy="18" r="2.2"/>
+    <circle class="drop d3" cx="18" cy="18" r="2.2"/>
+  </g>
+</svg>

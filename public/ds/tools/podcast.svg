@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>פודקסטים</title>
+  <style>
+    .wave{transform-origin:32px 20px;animation:wave 1.6s ease-out infinite}
+    .w2{animation-delay:.4s}
+    .air{transform-origin:45px 5px;animation:air 1.6s ease-in-out infinite}
+    @keyframes wave{0%{opacity:0;transform:scale(.85)}30%{opacity:.9}100%{opacity:0;transform:scale(1.15)}}
+    @keyframes air{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M23.2 48H40.8L43 58H21Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="25" y="6" width="14" height="26" rx="7"/>
+    <path d="M25 15h5M25 21h5" stroke-width="2"/>
+    <path d="M19 24c0 9 6 14 13 14s13-5 13-14M32 38v10"/>
+    <path class="wave" d="M14 13c-3 4-3 10 0 14M50 13c3 4 3 10 0 14"/>
+    <path class="wave w2" d="M9 9c-5 7-5 15 0 22M55 9c5 7 5 15 0 22"/>
+  </g>
+  <circle class="air" cx="45" cy="5" r="3.2" fill="#4fbf26"/>
+</svg>

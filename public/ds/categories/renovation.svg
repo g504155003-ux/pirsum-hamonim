@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>שיפוצים ובנייה</title>
+  <style>
+    .level{transform-origin:32px 17px;animation:tilt 2.4s ease-in-out infinite alternate}
+    .bubble{animation:slide 2.4s ease-in-out infinite alternate}
+    @keyframes tilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+    @keyframes slide{from{transform:translateX(5px)}to{transform:translateX(-5px)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M15.6 30H48.4L52 56H12Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 56V45q0-2 2-2h5q2 0 2 2v11"/>
+    <rect x="20" y="37" width="8" height="8" rx="1.5"/>
+  </g>
+  <g class="level">
+    <rect x="9" y="12" width="46" height="10" rx="3" stroke="#11457a" stroke-width="2.5"/>
+    <path d="M24 12v10M40 12v10" stroke="#11457a" stroke-width="1.8" opacity=".45"/>
+    <circle class="bubble" cx="32" cy="17" r="3" fill="#4fbf26"/>
+  </g>
+</svg>

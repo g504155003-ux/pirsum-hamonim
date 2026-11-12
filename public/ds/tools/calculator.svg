@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>מחשבון</title>
+  <style>
+    .press{animation:press 2.4s ease-in-out infinite}
+    .digits{stroke-dasharray:1;animation:digits 2.4s steps(4) infinite}
+    @keyframes press{
+      0%,8%{transform:translate(0,0)}
+      12%,25%{transform:translate(-8px,0)}
+      30%,43%{transform:translate(-16px,7px)}
+      48%,61%{transform:translate(-8px,14px)}
+      66%,90%{transform:translate(0,14px)}
+      100%{transform:translate(0,0)}}
+    @keyframes digits{0%{stroke-dashoffset:1}66%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:1}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.digits{stroke-dashoffset:0}}
+  </style>
+  <path d="M17.1 8H46.9L53 52H11Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="19" y="14" width="26" height="9" rx="2"/>
+    <path class="digits" pathLength="1" d="M41 18.5H27"/>
+  </g>
+  <g fill="#11457a">
+    <circle cx="24" cy="31" r="2.2"/><circle cx="32" cy="31" r="2.2"/><circle cx="40" cy="31" r="2.2"/>
+    <circle cx="24" cy="38" r="2.2"/><circle cx="32" cy="38" r="2.2"/><circle cx="40" cy="38" r="2.2"/>
+    <circle cx="24" cy="45" r="2.2"/><circle cx="32" cy="45" r="2.2"/><circle cx="40" cy="45" r="2.2"/>
+  </g>
+  <circle class="press" cx="40" cy="31" r="3.4" fill="#4fbf26"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>מזון וקייטרינג</title>
+  <style>
+    .lid{transform-origin:32px 31px;animation:lid 2s ease-in-out infinite}
+    .steam{animation:steam 2s ease-out infinite}
+    .steam.s2{animation-delay:.6s}
+    @keyframes lid{0%,55%,100%{transform:translateY(0) rotate(0)}65%{transform:translateY(-3px) rotate(-5deg)}75%{transform:translateY(0) rotate(0)}85%{transform:translateY(-2px) rotate(4deg)}}
+    @keyframes steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.9}100%{transform:translateY(-4px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M18.1 32H45.9L49 54H15Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15.5 38H10M48.5 38H54"/>
+    <path class="steam" d="M24 15c-2-3 2-5 0-8"/>
+    <path class="steam s2" d="M40 15c-2-3 2-5 0-8"/>
+    <g class="lid">
+      <path d="M14 31C16 23 48 23 50 31Z"/>
+      <circle cx="32" cy="21.5" r="3.5" fill="#4fbf26" stroke="none"/>
+    </g>
+  </g>
+</svg>

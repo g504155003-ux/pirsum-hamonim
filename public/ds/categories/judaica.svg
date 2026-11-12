@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>יודאיקה וספרים</title>
+  <style>
+    .read{animation:read 3.6s ease-in-out infinite}
+    @keyframes read{
+      0%{transform:translate(0,0);opacity:0}
+      5%{opacity:1}
+      27%{transform:translate(-13px,0)}
+      31%{transform:translate(0,5px)}
+      58%{transform:translate(-13px,5px)}
+      62%{transform:translate(0,10px)}
+      85%{transform:translate(-10px,10px);opacity:1}
+      95%,100%{transform:translate(-10px,10px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M26.8 42H37.2L40 58H24Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 22c-6-4-14-4-22-2v20c8-2 16-2 22 2Zm0 0c6-4 14-4 22-2v20c-8-2-16-2-22 2Z"/>
+    <path d="M37 26h13M37 31h13M37 36h10M14 26h13M14 31h13M17 36h10" stroke-width="1.8" opacity=".45"/>
+  </g>
+  <circle class="read" cx="50" cy="26" r="2.6" fill="#4fbf26"/>
+</svg>

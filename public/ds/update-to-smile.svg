@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" width="320" height="220" fill="none">
+  <title>נקודת עדכון שהופכת לחיוך</title>
+  <!--
+    Plays once (3.6s): the green dot pulses like a notification, splits into two eyes,
+    the smile draws itself and the eyelets pop. After that the eyes blink every few seconds.
+    Transparent background.
+  -->
+  <defs>
+    <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.6"/>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
+    </filter>
+  </defs>
+  <style>
+    .eye{animation:split 3.6s cubic-bezier(.5,0,.3,1) both, blink 5s ease-in-out 4.6s infinite}
+    .eyeL{transform-origin:65px 45px;--dx:15px}
+    .eyeR{transform-origin:95px 45px;--dx:-15px}
+    .ping{transform-origin:80px 50px;opacity:0;animation:ping 3.6s ease-out both}
+    .ping2{animation-name:ping2}
+    .arc{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.6s ease-in-out both}
+    .let{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop 3.6s both}
+    .letR{animation-name:popR}
+    @keyframes split{
+      0%{transform:translate(var(--dx),5px) scale(2.8)}
+      9%{transform:translate(var(--dx),5px) scale(3.05)}
+      18%{transform:translate(var(--dx),5px) scale(2.8)}
+      27%{transform:translate(var(--dx),5px) scale(3.05)}
+      36%,44%{transform:translate(var(--dx),5px) scale(2.8)}
+      52%{transform:translate(calc(var(--dx) * .6),5px) scale(1.9,2.2)}
+      64%{transform:translate(calc(var(--dx) * -.08),0) scale(.92,1.08)}
+      72%,100%{transform:translate(0,0) scale(1)}}
+    @keyframes ping{0%{opacity:.45;transform:scale(1)}18%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+    @keyframes ping2{0%,18%{opacity:0;transform:scale(1)}19%{opacity:.45;transform:scale(1)}37%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+    @keyframes draw{0%,57%{stroke-dashoffset:1;opacity:0}58%{stroke-dashoffset:1;opacity:1}82%,100%{stroke-dashoffset:0;opacity:1}}
+    @keyframes pop{0%,56%{transform:scale(0)}63%{transform:scale(1.3)}68%,100%{transform:scale(1)}}
+    @keyframes popR{0%,78%{transform:scale(0)}85%{transform:scale(1.3)}90%,100%{transform:scale(1)}}
+    @keyframes blink{0%,92%,100%{transform:scale(1)}96%{transform:scale(1,.12)}}
+    @media (prefers-reduced-motion:reduce){
+      *{animation:none!important}
+      .arc{stroke-dashoffset:0}.let{transform:none}.ping{display:none}}
+  </style>
+
+  <circle class="ping" cx="80" cy="50" r="28" fill="#4fbf26"/>
+  <circle class="ping ping2" cx="80" cy="50" r="28" fill="#4fbf26"/>
+
+  <g filter="url(#goo)">
+    <circle class="eye eyeL" cx="65" cy="45" r="10" fill="#4fbf26"/>
+    <circle class="eye eyeR" cx="95" cy="45" r="10" fill="#4fbf26"/>
+  </g>
+
+  <path class="arc" pathLength="1" d="M43 66C55 91 105 91 117 66" stroke="#11457a" stroke-width="4.5" stroke-linecap="round"/>
+  <g class="let">
+    <circle cx="43" cy="66" r="6.5" fill="#11457a"/>
+    <circle cx="43" cy="66" r="2.2" fill="#ffffff"/>
+  </g>
+  <g class="let letR">
+    <circle cx="117" cy="66" r="6.5" fill="#11457a"/>
+    <circle cx="117" cy="66" r="2.2" fill="#ffffff"/>
+  </g>
+</svg>

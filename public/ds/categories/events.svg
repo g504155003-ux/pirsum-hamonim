@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>אירועים</title>
+  <style>
+    .balloon{transform-origin:32px 32px;animation:sway 2.4s ease-in-out infinite alternate}
+    .conf{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+    .c2{animation-delay:.5s}.c3{animation-delay:1s}
+    @keyframes sway{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-1.5px)}}
+    @keyframes twinkle{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1);opacity:1}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M18.5 38H45.5L48 56H16Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#11457a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="14" y="32" width="36" height="6" rx="2"/>
+    <path d="M32 38v18"/>
+    <path d="M32 32c-3-5-9-5-7-1M32 32c3-5 9-5 7-1"/>
+  </g>
+  <g class="balloon">
+    <path d="M32 31c-2-6 2-9 0-14" stroke="#11457a" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M30.5 17.5h3l-1.5-2Z" fill="#4fbf26"/>
+    <ellipse cx="32" cy="9.5" rx="6" ry="7" fill="#4fbf26"/>
+  </g>
+  <circle class="conf" cx="14" cy="18" r="1.8" fill="#11457a"/>
+  <circle class="conf c2" cx="51" cy="14" r="1.8" fill="#fbc403"/>
+  <path class="conf c3" d="M48 25l4-2M12 9l3 2" stroke="#11457a" stroke-width="2" stroke-linecap="round"/>
+</svg>

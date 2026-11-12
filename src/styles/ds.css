@@ -1,0 +1,130 @@
+/*
+ * מ'חדש design system — tokens extracted from Figma file iKHwCMuz6iy3O6ufJ4GqIE
+ * (home 331:243, business templates 358:91 / 472:335 / 409:492 / 472:825).
+ * Everything is namespaced with --ds-* / .ds-* so the existing shadcn tokens keep working
+ * until each screen is migrated.
+ */
+
+@font-face { font-family: 'OZMaadim'; font-weight: 300; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-Light.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 400; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 500; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 600; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 700; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 800; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-ExtraBold.woff2') format('woff2'); }
+@font-face { font-family: 'OZMaadim'; font-weight: 900; font-display: swap; src: url('/fonts/ozmaadim/OZMaadim-Black.woff2') format('woff2'); }
+
+:root {
+  /* Brand */
+  --ds-blue: #11457a;          /* חיוך — primary text + primary fill */
+  --ds-yellow: #fbc403;        /* שקית */
+  --ds-green: #4fbf26;         /* נקודת עדכון */
+  --ds-green-text: #2e8a14;    /* green on light backgrounds (AA) */
+  --ds-danger: #ff6565;
+
+  /* Text */
+  --ds-ink: #11457a;
+  --ds-ink-muted: #5b7593;
+  --ds-ink-subtle: #6783a1;
+  --ds-ink-neutral: #737373;
+
+  /* Surfaces */
+  --ds-surface: #ffffff;
+  --ds-surface-blue: #eef3f9;  /* placeholders, chips, secondary buttons */
+  --ds-surface-cream: #fffaeb; /* yellow @8% on white — section bands */
+  --ds-surface-gray: #f6f6f6;
+  --ds-blue-tint: rgba(17, 69, 122, 0.08);
+  --ds-green-tint: rgba(79, 191, 38, 0.14);
+  --ds-yellow-tint: rgba(251, 196, 3, 0.10);
+
+  /* Lines */
+  --ds-border: #c7c7c7;
+  --ds-border-soft: rgba(17, 69, 122, 0.15);
+  --ds-border-strong: var(--ds-blue);
+
+  /* Radii */
+  --ds-r-sm: 8px;
+  --ds-r-md: 14px;
+  --ds-r-lg: 20px;
+  --ds-r-xl: 24px;
+  --ds-r-pill: 999px;
+
+  /* Shadows */
+  --ds-shadow-card: 0 0 20px rgba(17, 69, 122, 0.15);
+  --ds-shadow-raised: 0 8px 20px rgba(17, 69, 122, 0.28);
+  --ds-shadow-float: 0 13px 33px rgba(17, 69, 122, 0.25);
+
+  /* Type scale (px) */
+  --ds-fs-display: 44px;
+  --ds-fs-h1: 37px;
+  --ds-fs-h2: 30px;
+  --ds-fs-h3: 22px;
+  --ds-fs-h4: 18px;
+  --ds-fs-body-lg: 16px;
+  --ds-fs-body: 15px;
+  --ds-fs-sm: 13px;
+  --ds-fs-xs: 12px;
+
+  /* Layout */
+  --ds-container: 1194px;      /* content width */
+  --ds-side-banner: 234px;     /* advert column next to content */
+  --ds-gutter: 16px;
+  --ds-section-y: 72px;
+}
+
+.ds-root {
+  font-family: 'OZMaadim', 'Assistant', system-ui, sans-serif;
+  color: var(--ds-ink);
+  font-size: var(--ds-fs-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ds-container {
+  width: 100%;
+  max-width: calc(var(--ds-container) + 2 * var(--ds-gutter));
+  margin-inline: auto;
+  padding-inline: var(--ds-gutter);
+}
+
+.ds-section { padding-block: var(--ds-section-y); }
+.ds-section--cream { background: var(--ds-surface-cream); }
+.ds-section--blue { background: var(--ds-surface-blue); }
+
+.ds-display { font-size: var(--ds-fs-display); font-weight: 900; line-height: 1.12; }
+.ds-h1 { font-size: var(--ds-fs-h1); font-weight: 900; line-height: 1.18; }
+.ds-h2 { font-size: var(--ds-fs-h2); font-weight: 900; line-height: 1.2; }
+.ds-h3 { font-size: var(--ds-fs-h3); font-weight: 900; line-height: 1.25; }
+.ds-h4 { font-size: var(--ds-fs-h4); font-weight: 800; line-height: 1.3; }
+.ds-body-lg { font-size: var(--ds-fs-body-lg); line-height: 1.5; }
+.ds-body { font-size: var(--ds-fs-body); line-height: 1.5; }
+.ds-sm { font-size: var(--ds-fs-sm); }
+.ds-xs { font-size: var(--ds-fs-xs); }
+.ds-muted { color: var(--ds-ink-muted); }
+
+@media (max-width: 767px) {
+  :root {
+    --ds-fs-display: 32px;
+    --ds-fs-h1: 28px;
+    --ds-fs-h2: 24px;
+    --ds-fs-h3: 19px;
+    --ds-section-y: 48px;
+  }
+}
+
+/* Green update dot with halo + optional pulse */
+:where(.ds-dot) { position: relative; }
+.ds-dot { display: inline-block; width: 30px; height: 30px; }
+.ds-dot::before, .ds-dot::after {
+  content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; background: var(--ds-green);
+}
+.ds-dot::before { width: 28px; height: 28px; opacity: 0.25; }
+.ds-dot::after { width: 17px; height: 17px; }
+.ds-dot--pulse::before { animation: ds-dot-pulse 2.4s ease-in-out infinite; }
+@keyframes ds-dot-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.35; }
+  50% { transform: scale(1.15); opacity: 0.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-dot--pulse::before { animation: none; }
+}
