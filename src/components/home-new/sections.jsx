@@ -132,7 +132,7 @@ function BusinessFeedCard({ b }) {
           <Thumb src={b.image} className="aspect-[16/7] w-full" />
           {b.category && <Badge tone="yellow" className="absolute right-3 top-3">{b.category}</Badge>}
           <div className="absolute -bottom-9 left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[var(--ds-shadow-card)]">
-            {b.logo ? <img src={b.logo} alt="" className="h-full w-full object-cover" /> : <span className="text-[24px] font-black text-[var(--ds-blue)]">{b.name?.[0]}</span>}
+            {b.logo ? <img src={b.logo} alt="" className="h-full w-full object-cover" /> : <span className="text-[24px] font-black text-[var(--ds-blue)]">{(b.businessName || b.name)?.[0]}</span>}
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-2 p-5 pt-11">
@@ -152,10 +152,13 @@ export function WhatsNew({ feed }) {
   const [tab, setTab] = useState('all');
   const tabs = [['all', 'הכול'], feed.newest.length && ['biz', 'עסקים חדשים'], feed.deals.length && ['deals', 'מבצעים'], feed.products.length && ['products', 'מוצרים ושירותים']].filter(Boolean);
   const items = useMemo(() => {
-    const deals = feed.deals.map((d) => ({ ...d.business, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
-    const products = feed.products.map((p) => ({ ...p.business, key: `p${p.id}`, name: p.name, description: p.description || p.business.name, image: p.image_url || p.business.image, category: 'מוצר חדש', created: p.created_date }));
+    const deals = feed.deals.map((d) => ({ ...d.business, businessName: d.business.name, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
+    const products = feed.products.map((p) => ({ ...p.business, businessName: p.business.name, key: `p${p.id}`, name: p.name, description: p.description || p.business.name, image: p.image_url || p.business.image, category: 'מוצר חדש', created: p.created_date }));
     const biz = feed.newest.map((b) => ({ ...b, key: `b${b.id}`, category: b.category || 'עסק חדש' }));
-    const pick = { biz, deals, products, all: [...biz, ...deals, ...products].sort((a, b) => new Date(b.created) - new Date(a.created)) };
+    // "הכול": take turns — a new business, a deal, a product — so no single kind floods the feed
+    const all = [];
+    for (let i = 0; all.length < 6 && i < 12; i++) [biz[i], deals[i], products[i]].forEach((x) => x && all.length < 6 && all.push(x));
+    const pick = { biz, deals, products, all };
     return (pick[tab] || []).slice(0, 6);
   }, [feed, tab]);
   if (!feed.newest.length && !feed.deals.length && !feed.products.length) return null;
