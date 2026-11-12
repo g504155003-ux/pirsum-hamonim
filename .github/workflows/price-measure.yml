@@ -1,0 +1,23 @@
+name: Shufersal compression measurement
+# Read-only one-off. Downloads public price files and prints counts.
+# Touches no database and needs no secrets. Runs only from this branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/price-measure']
+permissions:
+  contents: read
+concurrency:
+  group: price-measure
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Measure
+        run: python3 tools/price-import/measure_compression.py --max-branches 20
