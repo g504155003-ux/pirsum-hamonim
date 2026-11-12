@@ -16,7 +16,6 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef(null);
   const debounceRef = useRef(null);
-  const lastQueryRef = useRef("");
 
   // סגירה בלחיצה מחוץ לקופסה
   useEffect(() => {
@@ -33,6 +32,7 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     const trimmed = value.trim();
+    let cancelled = false;
 
     if (trimmed.length < 3) {
       setSuggestions([]);
@@ -42,13 +42,12 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
     }
 
     debounceRef.current = setTimeout(async () => {
-      lastQueryRef.current = trimmed;
       setLoadingSugg(true);
       const payload = { query: trimmed, ...(subChain !== "all" && { sub_chain: subChain }) };
       const res = await searchGroceryPrices(payload).catch(() => null);
 
       // אם המשתמש המשיך להקליד והשאילתה התעדכנה — מתעלמים מתוצאה ישנה
-      if (lastQueryRef.current !== trimmed) return;
+      if (cancelled) return;
 
       const results = res?.data?.results || [];
       // התאמה לפי מילים — כל מילה חייבת להופיע בשם המוצר, ללא תלות בסדר או במרחק ביניהן
@@ -65,6 +64,7 @@ export default function SearchAutocomplete({ value, onChange, onSelect, subChain
     }, 300);
 
     return () => {
+      cancelled = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [value, subChain]);

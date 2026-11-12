@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseFileName,discoverFiles,selectLatestFull,planFullImports,publicMetadata} from "../tools/price-import/shufersal-discovery.mjs";
+const name=(kind="PriceFull",date="20261109",branch="001")=>kind+"7290027600007-001-"+branch+"-"+date+"-180000.gz";
+const file=(...args)=>parseFileName(name(...args));
+test("observed live Shufersal filename preserves leading zeros",()=>{assert.equal(file("Price").storeId,"001");assert.equal(file().sourceTime,"2026-11-09T18:00:00");});
+test("invalid filenames and dates are rejected",()=>{for(const n of ["x.gz",name().replace("20261109","20260230"),name().replace("180000","250000"),"../"+name()])assert.equal(parseFileName(n),null);});
+test("type identification distinguishes full and delta",()=>{assert.equal(file("Price").type,"Price");assert.equal(file("PromoFull").type,"PromoFull");});
+test("latest full chosen independently per store and data type",()=>{const result=selectLatestFull([file("PriceFull","20261108"),file(),file("Price","20261110"),file("PromoFull"),file("PriceFull","20261109","002")]);assert.equal(result.length,3);assert.ok(result.some(x=>x.type==="PromoFull"));assert.ok(result.every(x=>x.sortTime.startsWith("20261109")));});
+test("successful files skipped; failed or unknown files remain pending",()=>{assert.equal(planFullImports([file()],[name()]).length,0);assert.equal(planFullImports([file()],[]).length,1);});
+test("HTML discovery decodes signed URLs without making signatures file identities",()=>{const base="https://pricesprodpublic.blob.core.windows.net/price/"+name(); const result=discoverFiles('<a href="'+base+'?a=1&amp;b=2">one</a><a href="'+base+'?a=3">two</a>');assert.equal(result.length,1);assert.equal(result[0].name,name());assert.ok(!JSON.stringify(publicMetadata(result[0])).includes("https:"));});
+test("foreign hosts and chains excluded",()=>{const result=discoverFiles('<a href="https://evil.example/'+name()+'">bad</a><a href="https://pricesprodpublic.blob.core.windows.net/price/'+name().replace("7290027600007","1234567890123")+'">bad</a>');assert.equal(result.length,0);});

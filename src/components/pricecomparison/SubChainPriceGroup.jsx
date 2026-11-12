@@ -5,7 +5,7 @@ import { SUB_CHAIN_COLORS } from "./subChainColors";
 
 /**
  * שורה מקובצת לפי תת-רשת:
- * - מציגה את שם התת-רשת + המחיר (זהה לכל הסניפים בתוכה)
+ * - מציגה את שם התת-רשת + המחיר (זהה רק לסניפים שבקבוצה זו)
  * - לחיצה על השורה מציגה את רשימת הסניפים (ממוינת לפי שם)
  */
 export default function SubChainPriceGroup({ group, isMin, rank, onBranchClick }) {
