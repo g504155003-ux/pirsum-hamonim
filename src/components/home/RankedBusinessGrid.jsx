@@ -13,6 +13,7 @@ export default function RankedBusinessGrid({
     onCategoryClick,
     pageSize = 24,
     isLoading,
+    rotatePromo = false,
 }) {
     const [visible, setVisible] = useState(pageSize);
     const shown = items.slice(0, visible);
@@ -44,6 +45,7 @@ export default function RankedBusinessGrid({
                         recommendationCount={recommendationCounts[business.id] || 0}
                         user={user}
                         onCategoryClick={onCategoryClick}
+                        rotatePromo={rotatePromo}
                     />
                 ))}
             </div>
