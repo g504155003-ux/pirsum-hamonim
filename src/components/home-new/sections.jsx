@@ -44,10 +44,10 @@ export function HomeHero({ feed, banners }) {
         <h1 className="text-center text-[40px] font-black leading-tight lg:text-[64px]">
           <span className="text-[var(--ds-ink)]">מה חדש?</span> <span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
-        <Smile className="mx-auto -mb-6 mt-1 w-[180px] lg:-mb-9 lg:w-[260px]" />
+        <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
         <div className="relative px-4 pb-8 pt-12 lg:px-10 lg:pt-16">
-          {/* the bag: rounded yellow trapezoid (narrower at the top), drawn behind the search */}
-          <div aria-hidden className="absolute inset-0 origin-bottom rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(-7deg)]" />
+          {/* the bag: rounded yellow trapezoid, wide at the top and narrower at the bottom (Figma 333:331) */}
+          <div aria-hidden className="absolute inset-0 origin-top rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(7deg)]" />
           <div className="relative">
           <form onSubmit={submit} className="mx-auto grid max-w-[1000px] items-center gap-2 rounded-[var(--ds-r-lg)] bg-white p-3 shadow-[var(--ds-shadow-card)] md:grid-cols-[1.6fr_1fr_1fr_auto]">
             <label className="flex flex-col px-3">
