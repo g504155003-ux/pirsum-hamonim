@@ -5,7 +5,7 @@ import AddRecommendation from '@/components/AddRecommendation';
 import { PageContext } from './context';
 import { useBusinessPage } from './useBusinessPage';
 import {
-  HeroSplit, HeroBanner, HeroDark, HeroGrid, TagTicker, Gallery,
+  HeroSplit, HeroBanner, HeroDark, HeroGrid, TagTicker,
   DealSection, AudienceSection, WhatWeDoSection, AdvantagesSection, UrgencyBanner,
   CatalogBanner, ReviewsSection, ProductsGrid, ProductsFeatured, StickyContact,
   ContactSplit, ContactCards, ContactCompact,
@@ -17,7 +17,6 @@ export const TEMPLATES = {
   service_a: (p) => [
     <HeroSplit key="hero" />,
     <TagTicker key="tags" variant="pills" />,
-    <Gallery key="gallery" />,
     <DealSection key="deal" />,
     <AudienceSection key="aud" variant="soft" />,
     <WhatWeDoSection key="about" />,
@@ -28,7 +27,6 @@ export const TEMPLATES = {
   service_b: (p) => [
     <HeroBanner key="hero" />,
     <TagTicker key="tags" variant="strip" />,
-    <Gallery key="gallery" />,
     <DealSection key="deal" />,
     <AudienceSection key="aud" />,
     <WhatWeDoSection key="about" />,
@@ -39,7 +37,6 @@ export const TEMPLATES = {
   // Product templates: when the deal has an end date it is shown once, as the countdown banner
   products_a: (p) => [
     <HeroDark key="hero" />,
-    <Gallery key="gallery" />,
     <ProductsGrid key="products" aside={<StickyContact />} />,
     <AdvantagesSection key="adv" variant="cards" />,
     <UrgencyBanner key="now" />,
@@ -50,7 +47,6 @@ export const TEMPLATES = {
   ],
   products_b: (p) => [
     <HeroGrid key="hero" />,
-    <Gallery key="gallery" skip={4} />,
     <ProductsFeatured key="products" />,
     <AdvantagesSection key="adv" variant="numbers" />,
     <UrgencyBanner key="now" />,

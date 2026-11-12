@@ -20,6 +20,37 @@ function Img({ src, alt = '', className }) {
   return src ? <img src={src} alt={alt} loading="lazy" className={cn('object-cover', className)} /> : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
+// Hero images rotate (crossfade) when the business has more than one; pauses on hover
+export function Slides({ images, alt = '', className, interval = 5000, delay = 0, dots = true }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = images.length;
+  useEffect(() => {
+    if (n < 2 || paused) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let t;
+    const start = setTimeout(() => { t = setInterval(() => setI((x) => (x + 1) % n), interval); }, delay);
+    return () => { clearTimeout(start); clearInterval(t); };
+  }, [n, paused, interval, delay]);
+  if (!n) return <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
+  return (
+    <div className={cn('relative overflow-hidden', className)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {images.map((src, k) => (
+        <img key={src} src={src} alt={k === i ? alt : ''} loading={k === 0 ? 'eager' : 'lazy'}
+          className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-1000', k === i ? 'opacity-100' : 'opacity-0')} />
+      ))}
+      {dots && n > 1 && (
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+          {images.map((src, k) => (
+            <button key={src} type="button" aria-label={`תמונה ${k + 1}`} onClick={() => setI(k)}
+              className={cn('h-2 rounded-full bg-white/90 shadow transition-all', k === i ? 'w-5' : 'w-2 opacity-60')} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Logo({ src, size = 'md', className }) {
   if (!src) return null;
   const s = size === 'lg' ? 'h-[150px] w-[150px] lg:h-[218px] lg:w-[218px] border-[6px]' : size === 'sm' ? 'h-12 w-12 border-2' : 'h-[110px] w-[110px] border-4';
@@ -123,7 +154,7 @@ export function HeroSplit() {
         </div>
         {p.images[0] && (
           <div className="relative mx-auto w-full max-w-[460px] lg:w-[460px]">
-            <Img src={p.images[0]} alt={p.name} className="aspect-[460/560] w-full rounded-[var(--ds-r-xl)]" />
+            <Slides images={p.images} alt={p.name} className="aspect-[460/560] w-full rounded-[var(--ds-r-xl)]" />
             <OpenBubble className="absolute right-4 top-4" />
             <Rating className="absolute bottom-5 right-5" />
           </div>
@@ -141,7 +172,7 @@ export function HeroBanner() {
       <div className="mx-auto max-w-[1632px] px-4 lg:px-6">
         {p.images[0] && (
           <div className="relative">
-            <Img src={p.images[0]} alt={p.name} className="h-[260px] w-full rounded-[var(--ds-r-xl)] sm:h-[360px] lg:h-[470px]" />
+            <Slides images={p.images} alt={p.name} className="h-[260px] w-full rounded-[var(--ds-r-xl)] sm:h-[360px] lg:h-[470px]" />
             <div className="absolute right-4 top-4 flex flex-col items-start gap-2">
               <OpenBubble />
               <Rating />
@@ -167,7 +198,7 @@ export function HeroDark() {
   const p = usePage();
   return (
     <section className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[var(--ds-blue)] lg:min-h-[560px]">
-      {p.images[0] && <Img src={p.images[0]} alt={p.name} className="absolute inset-0 h-full w-full" />}
+      {p.images[0] && <Slides images={p.images} alt={p.name} dots={false} className="!absolute inset-0 h-full w-full" />}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,20,35,.75),rgba(10,20,35,.45))]" aria-hidden />
       <div className="relative flex flex-col items-center gap-4 px-4 py-16 text-center text-white">
         <OpenBubble />
@@ -188,7 +219,8 @@ export function HeroDark() {
 // Products B (472:825): copy on the right, 2×2 image grid on the left
 export function HeroGrid() {
   const p = usePage();
-  const grid = p.images.slice(0, 4);
+  // up to 4 cells; with more than 4 images each cell rotates through its share, staggered
+  const grid = p.images.slice(0, 4).map((_, c) => p.images.filter((__, j) => j % 4 === c));
   return (
     <section className="bg-[var(--ds-surface-cream)] py-10 lg:py-14">
       <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,560px)_minmax(0,780px)] lg:justify-between')}>
@@ -209,7 +241,7 @@ export function HeroGrid() {
         </div>
         {grid.length > 0 && (
           <div className={cn('grid gap-4', grid.length > 1 && 'grid-cols-2')}>
-            {grid.map((src, i) => <Img key={src} src={src} alt="" className={cn('w-full rounded-[var(--ds-r-lg)]', grid.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square')} />)}
+            {grid.map((imgs, i) => <Slides key={imgs[0]} images={imgs} dots={false} delay={i * 1200} className={cn('w-full rounded-[var(--ds-r-lg)]', grid.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square')} />)}
           </div>
         )}
       </div>
@@ -238,32 +270,6 @@ export function TagTicker({ variant = 'strip' }) {
         ))}
       </div>
     </div>
-  );
-}
-
-// Extra images (decision 15): shown only when there are more than 4
-export function Gallery({ skip = 1 }) {
-  const p = usePage();
-  const rest = p.images.slice(skip);
-  const [open, setOpen] = useState(null);
-  if (p.images.length <= 4 || !rest.length) return null;
-  return (
-    <section className="py-8">
-      <div className="mx-auto max-w-[1488px] px-4 lg:px-6">
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {rest.map((src, i) => (
-            <button key={src} type="button" onClick={() => setOpen(i)} className="shrink-0">
-              <Img src={src} className="h-[140px] w-[200px] rounded-[var(--ds-r-md)] lg:h-[180px] lg:w-[260px]" />
-            </button>
-          ))}
-        </div>
-      </div>
-      {open != null && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4" onClick={() => setOpen(null)} role="dialog" aria-label="גלריה">
-          <img src={rest[open]} alt="" className="max-h-[90vh] max-w-[95vw] rounded-[var(--ds-r-md)]" />
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -456,17 +462,16 @@ export function UrgencyBanner() {
 // Catalog / guide download (first PDF in the banner, the rest as links — decision 18)
 export function CatalogBanner() {
   const p = usePage();
-  const [form, setForm] = useState({ name: '', contact: '' });
+  const [form, setForm] = useState({ name: '', email: '' });
   const [sent, setSent] = useState(false);
   if (!p.pdfs.length) return null;
   const main = p.pdfs[0];
   const open = () => window.open(main.url, '_blank', 'noopener');
   const onSubmit = async (e) => {
     e.preventDefault();
-    const isEmail = form.contact.includes('@');
-    if (p.acceptsContact && form.name && form.contact) {
+    if (p.acceptsContact && form.name && form.email) {
       try {
-        await submitLead(p, { name: form.name, email: isEmail ? form.contact : '', phone: isEmail ? '' : form.contact, subject: `בקשת ${main.name || 'קטלוג'}` });
+        await submitLead(p, { name: form.name, email: form.email, subject: `בקשת ${main.name || 'קטלוג'}` });
       } catch (_) {}
     }
     setSent(true);
@@ -481,7 +486,7 @@ export function CatalogBanner() {
             {p.acceptsContact && (
               <>
                 <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className="h-11 min-w-0 flex-1 rounded-[var(--ds-r-sm)] px-3 outline-none" />
-                <input required value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="אימייל או טלפון" className="h-11 min-w-0 flex-1 rounded-[var(--ds-r-sm)] border-[var(--ds-border-soft)] px-3 outline-none sm:border-s" />
+                <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" className="h-11 min-w-0 flex-1 rounded-[var(--ds-r-sm)] border-[var(--ds-border-soft)] px-3 outline-none sm:border-s" />
               </>
             )}
             <Button type="submit" pill={false} arrow><Download className="h-4 w-4" />{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
