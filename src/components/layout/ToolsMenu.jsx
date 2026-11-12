@@ -9,17 +9,17 @@ const tools = [
   { id: 'tzintuk-calendar', label: 'התראות יומן גוגל לטלפון הכשר', to: '/TzintukCalendar', icon: BellRing, badge: 'חדש' },
 ];
 
-export default function ToolsMenu() {
+export default function ToolsMenu({ label = 'הכלים שלנו', triggerClassName, showIcon = true }) {
   const navigate = useNavigate();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="hidden md:flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap lg:order-6"
+          className={triggerClassName || "hidden md:flex items-center gap-1.5 text-sm md:text-xs lg:text-sm font-bold px-3 md:px-2 md:py-1 lg:px-3 lg:py-1.5 rounded-full bg-gradient-to-l from-teal-50 to-teal-100 text-teal-700 border border-teal-200 hover:from-teal-100 hover:to-teal-200 hover:border-teal-300 transition-all shadow-sm hover:shadow-md whitespace-nowrap lg:order-6"}
         >
-          <Sparkles className="w-4 h-4" />
-          הכלים שלנו
+          {showIcon && <Sparkles className="w-4 h-4" />}
+          {label}
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
       </DropdownMenuTrigger>

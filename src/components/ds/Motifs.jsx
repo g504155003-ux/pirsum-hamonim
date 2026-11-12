@@ -26,13 +26,28 @@ export function Dot({ pulse = false, className }) {
   return <span className={cn('ds-dot', pulse && 'ds-dot--pulse', className)} aria-hidden />;
 }
 
-// Logo mark: bag + smile + dot
+// Logo mark (Figma header logo): yellow bag, blue smile with open ring ends, green dot on the top-right corner
 export function LogoMark({ className }) {
   return (
-    <span className={cn('relative inline-block', className)} aria-hidden>
-      <Bag className="h-full w-full" />
-      <Smile className="absolute inset-x-[18%] top-[22%] w-[64%]" />
-      <Dot className="absolute -top-2 -left-2 scale-75" />
+    <svg viewBox="0 0 100 94" className={className} aria-hidden>
+      <path d="M14 6h72c5 0 9 4 9.5 9l4.4 66c.4 6.6-4.8 12.2-11.4 12.2H11.5C4.9 93.2-.3 87.6.1 81L4.5 15C5 10 9 6 14 6z" fill="var(--ds-yellow)" />
+      <path d="M24 26c5 17 15 25 26 25s21-8 26-25" fill="none" stroke="var(--ds-blue)" strokeWidth="4.2" strokeLinecap="round" />
+      <circle cx="24" cy="23" r="4.3" fill="white" stroke="var(--ds-blue)" strokeWidth="2.6" />
+      <circle cx="76" cy="23" r="4.3" fill="white" stroke="var(--ds-blue)" strokeWidth="2.6" />
+      <circle cx="92" cy="7" r="6.5" fill="var(--ds-green)" />
+    </svg>
+  );
+}
+
+// Full logo: wordmark "מ׳חדש" (bars under מ ח ד, as in the Figma logo) + mark
+export function Logo({ className, markClassName }) {
+  const bar = 'relative after:absolute after:bottom-[-0.12em] after:left-1/2 after:h-[0.07em] after:w-[0.32em] after:-translate-x-1/2 after:rounded-full after:bg-current';
+  return (
+    <span className={cn('inline-flex items-center gap-[0.25em] font-black leading-none text-[var(--ds-blue)]', className)} aria-label="מ׳חדש" role="img">
+      <LogoMark className={cn('h-[1.15em] w-auto shrink-0', markClassName)} />
+      <span aria-hidden className="tracking-[-0.02em]">
+        <span className={bar}>מ</span>׳<span className={bar}>ח</span><span className={bar}>ד</span>ש
+      </span>
     </span>
   );
 }

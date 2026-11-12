@@ -7,4 +7,4 @@ export { default as ItemCard } from './ItemCard';
 export { default as Bubble } from './Bubble';
 export { default as SectionHead, Highlight } from './SectionHead';
 export { Stars, RatingPill, RatingSummary, ReviewCard } from './Rating';
-export { Bag, Smile, Dot, LogoMark } from './Motifs';
+export { Bag, Smile, Dot, LogoMark, Logo } from './Motifs';

@@ -12,7 +12,7 @@ import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
 
-export default function MegaMenu() {
+export default function MegaMenu({ label = 'קטגוריות', triggerClassName, showIcon = true }) {
     const [isOpen, setIsOpen] = useState(false);
     const [hoveredIndex, setHoveredIndex] = useState(0);
     const menuRef = useRef(null);
@@ -81,14 +81,15 @@ export default function MegaMenu() {
             <button
                 ref={triggerRef}
                 onClick={() => setIsOpen(v => !v)}
-                className={`group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-all duration-200 ${
+                aria-expanded={isOpen}
+                className={triggerClassName ? `group ${triggerClassName}` : `group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-all duration-200 ${
                     isOpen
                         ? 'bg-teal-50 text-teal-700'
                         : 'text-slate-600 hover:text-teal-600 hover:bg-teal-50'
                 }`}
             >
-                <LayoutGrid className="w-4 h-4" />
-                קטגוריות
+                {showIcon && <LayoutGrid className="w-4 h-4" />}
+                {label}
                 <motion.div
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={{ duration: 0.2 }}

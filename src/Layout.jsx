@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, Sparkles } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
-import MegaMenu from "@/components/layout/MegaMenu";
-import ToolsMenu from "@/components/layout/ToolsMenu";
-import BusinessIndexMenu from "@/components/layout/BusinessIndexMenu";
+import SiteHeader from "@/components/layout/SiteHeader";
+import SiteFooter from "@/components/layout/SiteFooter";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
 import TourSpotlight from "@/components/onboarding/TourSpotlight";
-import HeaderSearch from "@/components/layout/HeaderSearch";
 import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
 import CookieBanner from "@/components/layout/CookieBanner";
@@ -19,14 +16,6 @@ import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton";
 import EmailDesignerPromoBanner from "@/components/layout/EmailDesignerPromoBanner";
 import AssistantDrawer from "@/components/layout/AssistantDrawer";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger } from
-"@/components/ui/popover";
-import AccessibilityMenu from "@/components/AccessibilityMenu";
-import { Button } from "@/components/ui/button";
-import { AnimatePresence, motion } from "framer-motion";
 
 const clearBusinessIdAndNavigate = (navigate) => {
   const url = new URL(window.location.href);
@@ -258,14 +247,6 @@ export default function Layout({ children }) {
     finally(() => setIsCheckingAuth(false));
   }, [location.pathname]);
 
-  const navItems = [
-  { name: "עמוד הבית", path: createPageUrl("Home") },
-  // { name: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
-  { name: "אודות", path: createPageUrl("About") },
-  { name: "שאלות ותשובות", path: createPageUrl("FAQ") },
-  { name: "צור קשר", path: createPageUrl("Contact") }];
-
-
   // Mobile State
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const isHomePage = location.pathname === createPageUrl("Home") || location.pathname === '/';
@@ -316,205 +297,20 @@ export default function Layout({ children }) {
           }
         `}</style>
         
-        {/* Header */}
-        <header className="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-100">
-          <div className="container mx-auto px-4 h-16 md:h-auto lg:h-20 flex justify-between items-center md:flex-wrap md:gap-2 md:py-2 lg:flex-nowrap lg:gap-3 lg:py-0">
-            
-            {/* Logo - Row 1 (tablet) / rightmost (desktop) */}
-            <Link to={createPageUrl("Home")} className="flex items-center gap-2 order-2 md:order-first lg:order-1 mr-auto md:mr-0 flex-shrink-0">
-               <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight relative inline-block">
-                 פרסום המונים
-                 <span className="text-teal-600 text-3xl">.</span>
-                 <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ delay: 0.5, duration: 0.8 }}
-                  className="absolute -bottom-1 right-0 h-1 bg-gradient-to-r from-teal-500 to-transparent rounded-full" />
-                
-               </h1>
-            </Link>
+        <SiteHeader
+          user={user}
+          isCheckingAuth={isCheckingAuth}
+          onOpenMenu={() => setIsMobileMenuOpen(true)}
+          onOpenAssistant={() => setIsAssistantOpen(true)} />
 
-            {/* עוזר חכם - Row 1 (tablet) */}
-            <button type="button" onClick={() => setIsAssistantOpen(true)} aria-label="העוזר החכם - מוצא השירותים" className="hidden md:flex relative group lg:order-3 z-10 shrink-0">
-                <div className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 bg-teal-50 hover:bg-teal-100 text-teal-600 hover:text-teal-700 rounded-full transition-all border border-teal-100 hover:border-teal-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-1">
-                    <Bot className="w-5 h-5 lg:w-6 lg:h-6" />
-                </div>
-                <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-teal-500"></span>
-                </span>
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                  העוזר החכם
-                </div>
-            </button>
+        <MobileSidebar
+          isOpen={isMobileMenuOpen}
+          onOpenChange={setIsMobileMenuOpen}
+          user={user} />
 
-            {/* הכלים שלנו - Row 1 (tablet) */}
-            <ToolsMenu />
-
-            {/* האיזור האישי - Row 1 (tablet) */}
-            {!isCheckingAuth && (
-            user ?
-            <button onClick={() => {window.location.href = createPageUrl('Dashboard');}} className="hidden md:block text-slate-900 hover:text-teal-600 font-bold whitespace-nowrap lg:order-9 text-base md:text-base lg:text-base">
-                  האיזור האישי
-                </button> :
-
-            <button
-              onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="hidden md:block text-slate-900 font-bold hover:text-teal-600 text-sm md:text-xs lg:text-sm whitespace-nowrap lg:order-9">
-
-                  האיזור האישי
-                </button>)
-
-            }
-
-            {/* פרסם עסק בחינם - Row 1 (tablet) */}
-            {!isCheckingAuth && (
-            user ?
-            <Link to={createPageUrl("Dashboard")} className="hidden md:block lg:order-10">
-                  <Button id="tour-add-business" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 text-sm md:text-xs whitespace-nowrap">
-                   פרסם עסק בחינם !
-                  </Button>
-                </Link> :
-
-            <Button
-              id="tour-add-business-guest"
-              onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-              className="hidden md:inline-flex bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-6 shadow-md hover:shadow-lg transition-all text-sm md:text-xs whitespace-nowrap lg:order-10">
-              
-                  פרסם עסק בחינם!
-                </Button>)
-
-            }
-
-            {/* Avatar - Row 1 (tablet, logged in only) */}
-            {user &&
-            <Popover>
-                <PopoverTrigger asChild>
-                    <button className="hidden md:flex w-10 h-10 rounded-full bg-slate-100 items-center justify-center text-slate-700 font-bold hover:bg-slate-200 transition-colors lg:order-11">
-                        {user.full_name?.charAt(0) || <UserIcon className="w-5 h-5" />}
-                    </button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-56 p-2">
-                    <div className="p-2 border-b border-slate-100 mb-2">
-                        <p className="font-bold text-slate-900">{user.full_name}</p>
-                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                    </div>
-                    {user.role === 'admin' &&
-                <Link to={createPageUrl("Admin")}>
-                            <Button variant="ghost" className="w-full justify-start mb-1">
-                                <Shield className="w-4 h-4 ml-2" />
-                                ניהול
-                            </Button>
-                        </Link>
-                }
-                    <Button
-                  variant="ghost"
-                  className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-                  onClick={() => base44.auth.logout()}>
-                  
-                        התנתק
-                    </Button>
-                </PopoverContent>
-              </Popover>
-            }
-
-            {/* נגישות - Row 1 (tablet) */}
-            <div className="hidden md:flex lg:order-12">
-              <AccessibilityMenu />
-            </div>
-
-            {/* Break - forces Row 2 on tablet (hidden on mobile + desktop) */}
-            <div className="hidden md:block md:basis-full md:h-0 lg:hidden" aria-hidden="true" />
-
-            {/* Search - Row 2 (tablet) */}
-            <div id="tour-search-desktop" className="hidden md:block flex-1 md:max-w-none md:mx-0 md:min-w-0 lg:max-w-xl lg:order-2">
-                <HeaderSearch />
-            </div>
-
-            {/* קטגוריות (MegaMenu) - Row 2 (tablet) */}
-            <div className="hidden md:block lg:order-4">
-              <MegaMenu />
-            </div>
-
-            {/* Divider */}
-            <div className="hidden md:block w-px h-6 bg-slate-200 mx-2 md:mx-1 lg:mx-2 lg:order-5"></div>
-
-            {/* navItems - Row 2 (tablet) */}
-            <nav id="tour-nav-desktop" className="hidden md:flex items-center md:gap-5 lg:gap-6 lg:order-7 lg:flex-shrink-0">
-              {navItems.map((item) =>
-              <Link
-                key={item.name}
-                to={item.path}
-                className={`transition-colors hover:text-teal-700 md:text-base ${
-                item.name === 'עמוד הבית' ?
-                `text-teal-600 font-extrabold text-lg lg:text-xl hover:text-teal-700 ${location.pathname === item.path ? 'text-teal-700' : ''}` :
-                `text-base lg:text-base font-medium hover:text-teal-600 ${
-                location.pathname === item.path ? "text-slate-900 font-bold" : "text-slate-600"}`}`
-                }>
-                
-                    {item.name}
-                  </Link>
-              )}
-            </nav>
-
-            {/* מועדפים - Row 2 (tablet, logged in only) */}
-            {user &&
-            <Link to={createPageUrl("Favorites")} className="hidden md:block text-slate-600 hover:text-slate-900 font-medium lg:order-8 text-base md:text-base lg:text-base">
-                מועדפים
-              </Link>
-            }
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center gap-1 order-1">
-                 {/* Menu Button - Right side (Start) */}
-                 <button
-                onClick={() => setIsMobileMenuOpen(true)}
-                className="p-2 text-slate-700 hover:bg-slate-50 rounded-lg">
-                
-                    <Menu className="w-6 h-6" />
-                 </button>
-
-                  {/* Accessibility - Mobile */}
-                  <AccessibilityMenu className="w-10 h-10" />
-
-                 {/* פרסם עסק - Mobile */}
-                 {!isCheckingAuth && (
-              user ?
-              <Link to={createPageUrl("Dashboard")} className="ml-2">
-                             <Button className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8">
-                                פרסם עסק בחינם !
-                            </Button>
-                        </Link> :
-
-              <Button
-                onClick={() => base44.auth.redirectToLogin(createPageUrl("Dashboard"))}
-                className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg px-3 text-xs h-8 ml-2">
-                
-                            פרסם עסק
-                        </Button>)
-
-              }
-            </div>
-
-            {/* Logo Re-positioning for Mobile (Left side / End) */}
-            {/* Note: In RTL flex, order-1 is Right, order-2 is Left. 
-                       Default: Logo is 1st child. 
-                       We want Logo to be Last visually on mobile (Left side).
-                       So we give Logo 'order-2' and Actions 'order-1'.
-                    */}
-            </div>
-
-            <MobileSidebar
-            isOpen={isMobileMenuOpen}
-            onOpenChange={setIsMobileMenuOpen}
-            user={user} />
-          
-
-            <MobileSearchDrawer
-            isOpen={isSearchOpen}
-            onOpenChange={setIsSearchOpen} />
-          
-            </header>
+        <MobileSearchDrawer
+          isOpen={isSearchOpen}
+          onOpenChange={setIsSearchOpen} />
 
             <BusinessJoinTicker />
             
@@ -533,28 +329,7 @@ export default function Layout({ children }) {
             </div>
         </main>
         
-        <footer className="bg-slate-900 text-white py-12 mt-auto pb-24 md:pb-12">
-            <div className="container mx-auto px-4">
-                <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
-                     <div>
-                        <h2 className="text-2xl font-black mb-2">פרסום המונים.</h2>
-                        <p className="text-slate-400 text-sm">הפלטפורמה המובילה לעסקים בקהילה.</p>
-                     </div>
-                     <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-                         <Link to="/SiteIndex" className="text-slate-300 hover:text-white transition-colors text-sm font-medium">מפת אתר</Link>
-                         <Link to={createPageUrl("AccessibilityStatement")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">הצהרת נגישות</Link>
-                         <Link to={createPageUrl("TermsOfService")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">תקנון</Link>
-                         <Link to={createPageUrl("PrivacyPolicy")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">מדיניות פרטיות</Link>
-                         <Link to={createPageUrl("Contact")} className="text-slate-300 hover:text-white transition-colors text-sm font-medium">צור קשר</Link>
-                     </div>
-                </div>
-                <div className="border-t border-slate-800 pt-8 text-center md:text-right">
-                    <p className="text-slate-500 text-xs">
-                        &copy; {new Date().getFullYear()} פרסום המונים. כל הזכויות שמורות. נבנה עבור הקהילה.
-                    </p>
-                </div>
-            </div>
-        </footer>
+        <SiteFooter user={user} onOpenAssistant={() => setIsAssistantOpen(true)} />
       </div>
       </OnboardingProvider>);
 
