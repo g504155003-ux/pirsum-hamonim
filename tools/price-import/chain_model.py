@@ -1,0 +1,197 @@
+"""Grouped chain snapshot: one product per barcode, one row per distinct price.
+
+Pure data shaping. No network and no database access in this module.
+"""
+import hashlib
+import xml.etree.ElementTree as ET
+
+ITEM_ATTRS = ("RewardType", "MinQty", "MaxQty", "DiscountRate", "DiscountedPrice",
+              "DiscountedPricePerMida", "bIsWeighted", "IsGiftItem")
+BROAD_PROMOTION = 1000          # more products than this = store-wide benefit, items not listed
+
+
+def norm_id(value):
+    value = (value or "").strip()
+    return str(int(value)) if value.isdigit() else value
+
+
+def text(node, key):
+    value = node.findtext(key)
+    return value.strip() if value and value.strip() else ""
+
+
+def gtin_valid(digits):
+    padded = digits.zfill(14)
+    total = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(padded[:13]))
+    return (10 - total % 10) % 10 == int(padded[13])
+
+
+def product_key(chain_id, code, item_type, weighted=False):
+    """('', barcode) for a real retail barcode shared by every chain, otherwise
+    (chain_id, 'type:code') so a chain's internal code never matches another chain's."""
+    code = (code or "").strip()
+    if item_type == "1" and code.isdigit():
+        stripped = code.lstrip("0")
+        size = len(stripped)
+        in_store = (size in (12, 13) and stripped[0] == "2")       # variable-weight / in-store ranges
+        if not in_store and gtin_valid(stripped) and (11 <= size <= 14 or (size == 8 and not weighted)):
+            return ("", stripped)
+    return (chain_id, (item_type or "?") + ":" + code)
+
+
+class ChainModel:
+    def __init__(self, chain_id):
+        self.chain_id = chain_id
+        self.stores = {}            # (sub, store) -> dict with store_no and file info
+        self.products = {}          # key -> [idx, name, manufacturer, unit_qty, unit_of_measure, quantity, weighted]
+        self.prices = {}            # product idx -> {(price, unit_price): mask}
+        self.promo_ids = {}         # promotion id -> pid_no
+        self.variants = {}          # (pid_no, digest) -> [header dict, mask, description, start, end]
+        self.attr_ids = {}          # item attribute tuple -> attr_no
+        self.items = {}             # (pid_no, group, product idx, attr_no) -> mask
+        self.stats = dict(price_rows=0, duplicate_items=0, promo_rows=0, promo_item_refs=0,
+                          promo_items_unknown_product=0)
+
+    # ---- stores -------------------------------------------------------------
+    def store(self, sub, store):
+        key = (norm_id(sub), norm_id(store))
+        if key not in self.stores:
+            self.stores[key] = dict(store_no=len(self.stores))
+        return self.stores[key]
+
+    def add_store_details(self, xml_bytes):
+        root = ET.fromstring(xml_bytes)
+        found = 0
+        for sub in root.iter("SubChain"):
+            sub_id, sub_name = norm_id(text(sub, "SubChainID")), text(sub, "SubChainName")
+            for node in sub.iter("Store"):
+                key = (sub_id, norm_id(text(node, "StoreID")))
+                if key in self.stores:
+                    found += 1
+                    self.stores[key].update(name=text(node, "StoreName"), sub_chain_name=sub_name,
+                                            address=text(node, "Address"), city_code=text(node, "City"),
+                                            zip=text(node, "ZIPCode"))
+        return found
+
+    # ---- prices -------------------------------------------------------------
+    def add_price_file(self, xml_bytes, meta):
+        root = ET.fromstring(xml_bytes)
+        self._check_identity(root, meta)
+        info = self.store(meta["sub"], meta["branch"])
+        info.update(price_file=meta["name"], price_time=meta["source_time"])
+        bit = 1 << info["store_no"]
+        seen = set()
+        for item in root.iter("Item"):
+            code, price = text(item, "ItemCode"), text(item, "ItemPrice")
+            if not code or not price:
+                continue
+            weighted = text(item, "bIsWeighted") == "1"
+            key = product_key(self.chain_id, code, text(item, "ItemType"), weighted)
+            if key in seen:
+                self.stats["duplicate_items"] += 1
+                continue
+            seen.add(key)
+            record = self.products.get(key)
+            if record is None:
+                record = self.products[key] = [
+                    len(self.products), text(item, "ItemName"),
+                    text(item, "ManufactureName") or text(item, "ManufacturerName"),
+                    text(item, "UnitQty"), text(item, "UnitOfMeasure"), text(item, "Quantity"), weighted]
+            slot = self.prices.setdefault(record[0], {})
+            pk = (price, text(item, "UnitOfMeasurePrice"))
+            slot[pk] = slot.get(pk, 0) | bit
+            self.stats["price_rows"] += 1
+
+    # ---- promotions ---------------------------------------------------------
+    def add_promo_file(self, xml_bytes, meta):
+        root = ET.fromstring(xml_bytes)
+        self._check_identity(root, meta)
+        info = self.store(meta["sub"], meta["branch"])
+        info.update(promo_file=meta["name"], promo_time=meta["source_time"])
+        bit = 1 << info["store_no"]
+        for promo in root.iter("Promotion"):
+            pid = text(promo, "PromotionID")
+            if not pid:
+                continue
+            self.stats["promo_rows"] += 1
+            pid_no = self.promo_ids.setdefault(pid, len(self.promo_ids))
+            header = {}
+            groups = []
+            for child in promo:
+                if child.tag == "Groups":
+                    for group in child.iter("Group"):
+                        groups.append({g.tag: (g.text or "").strip() for g in group
+                                       if g.tag != "PromotionItems" and (g.text or "").strip()})
+                elif child.tag not in ("PromotionUpdateTime", "PromotionUpdateDate") and not len(child):
+                    if (child.text or "").strip():
+                        header[child.tag] = child.text.strip()
+            header["Groups"] = groups
+            digest = hashlib.sha1(repr(sorted(header.items(), key=lambda kv: kv[0])).encode()).digest()[:10]
+            variant = self.variants.get((pid_no, digest))
+            if variant is None:
+                variant = self.variants[(pid_no, digest)] = [header, 0]
+            variant[1] |= bit
+            for group in promo.iter("Group"):
+                gid = text(group, "GroupID") or "1"
+                for item in group.iter("PromotionItem"):
+                    self.stats["promo_item_refs"] += 1
+                    key = product_key(self.chain_id, text(item, "ItemCode"), text(item, "ItemType"),
+                                      text(item, "bIsWeighted") == "1")
+                    record = self.products.get(key)
+                    if record is None:
+                        self.stats["promo_items_unknown_product"] += 1
+                        continue
+                    attrs = tuple(text(item, a) for a in ITEM_ATTRS)
+                    attr_no = self.attr_ids.setdefault(attrs, len(self.attr_ids))
+                    ikey = (pid_no, gid, record[0], attr_no)
+                    self.items[ikey] = self.items.get(ikey, 0) | bit
+
+    def _check_identity(self, root, meta):
+        if text(root, "ChainID") != self.chain_id or norm_id(text(root, "SubChainID")) != norm_id(meta["sub"]) \
+                or norm_id(text(root, "StoreID")) != norm_id(meta["branch"]):
+            raise ValueError("XML identity differs from filename")
+
+    # ---- output -------------------------------------------------------------
+    def build(self):
+        """Rows ready for upload. Masks become numbered store sets shared by all tables."""
+        width = (len(self.stores) + 7) // 8
+        set_no = {}
+
+        def sid(mask):
+            if mask not in set_no:
+                set_no[mask] = len(set_no)
+            return set_no[mask]
+
+        products_per_promo = {}
+        for (pid_no, _gid, pidx, _attr) in self.items:
+            products_per_promo.setdefault(pid_no, set()).add(pidx)
+        broad = {p for p, members in products_per_promo.items() if len(members) > BROAD_PROMOTION}
+
+        prices = [[pidx, price, unit or None, sid(mask)]
+                  for pidx, slot in self.prices.items() for (price, unit), mask in slot.items()]
+        pid_names = {no: pid for pid, no in self.promo_ids.items()}
+        promotions = []
+        for (pid_no, _digest), (header, mask) in self.variants.items():
+            terms = dict(header)
+            if pid_no in broad:
+                terms["BroadPromotion"] = len(products_per_promo[pid_no])
+            promotions.append([pid_no, pid_names[pid_no], terms.pop("PromotionDescription", ""),
+                               terms.pop("PromotionStartDateTime", ""), terms.pop("PromotionEndDateTime", ""),
+                               terms, sid(mask)])
+        attr_rows = {no: dict((k, v) for k, v in zip(ITEM_ATTRS, attrs) if v)
+                     for attrs, no in self.attr_ids.items()}
+        items = [[pid_no, int(gid) if gid.isdigit() else 1, pidx, attr_no, sid(mask)]
+                 for (pid_no, gid, pidx, attr_no), mask in self.items.items() if pid_no not in broad]
+        used_attrs = {row[3] for row in items}
+        stores = [[info["store_no"], sub, store, info.get("name") or "", info.get("sub_chain_name") or "",
+                   info.get("city_code") or "", info.get("address") or "", info.get("zip") or "",
+                   info.get("price_file"), info.get("price_time"), info.get("promo_file"), info.get("promo_time")]
+                  for (sub, store), info in sorted(self.stores.items(), key=lambda kv: kv[1]["store_no"])]
+        sets = [[no, mask.to_bytes(width, "little").hex(), bin(mask).count("1")]
+                for mask, no in set_no.items()]
+        products = [[rec[0], scope, code, rec[1], rec[2], rec[3], rec[4], rec[5] or None, rec[6]]
+                    for (scope, code), rec in self.products.items()]
+        return dict(stores=stores, products=products, sets=sets, prices=prices, promotions=promotions,
+                    item_attrs=[[no, attr_rows[no]] for no in sorted(used_attrs)], promo_items=items,
+                    broad_promotions=len(broad),
+                    promo_item_rows_dropped_as_broad=len(self.items) - len(items))
