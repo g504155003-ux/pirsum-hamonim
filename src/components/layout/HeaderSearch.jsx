@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const typeIcon = { 'קטגוריה': Tag, 'עיר': MapPin, 'מילת מפתח': Hash, 'הצעה חכמה': Sparkles };
 
-export default function HeaderSearch() {
+export default function HeaderSearch({ expanded = false }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -92,7 +92,7 @@ export default function HeaderSearch() {
   return (
     <motion.div
       ref={containerRef}
-      animate={{ width: isFocused ? 560 : 130 }}
+      animate={{ width: expanded ? '100%' : isFocused ? 560 : 130 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
       className="relative hidden md:block max-w-full">
       
@@ -104,6 +104,7 @@ export default function HeaderSearch() {
           onChange={(e) => setSearchTerm(e.target.value)}
           onFocus={() => {setIsFocused(true);if (searchTerm.trim().length >= 1) setIsOpen(true);}}
           onBlur={() => setIsFocused(false)}
+          autoFocus={expanded}
           className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all pr-8 pl-4" />
         
                 <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-teal-500 transition-colors" />
