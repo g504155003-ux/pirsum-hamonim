@@ -119,7 +119,7 @@ def measure_prices(files):
     products = defaultdict(dict)                 # (code,type) -> {(price,unit_price): bitmask}
     rows = gz_bytes = failed = 0
     with cf.ThreadPoolExecutor(6) as pool:
-        for f, result in zip(files, pool.map(lambda x: safe(download_xml, x), files)):
+        for f, result in bounded(pool, files):
             if result is None:
                 failed += 1
                 continue
@@ -172,7 +172,7 @@ def measure_promos(files):
     big = 0                                      # promotions listing more than 500 items
     json_bytes = unique_bytes = terms_bytes = 0
     with cf.ThreadPoolExecutor(6) as pool:
-        for f, result in zip(files, pool.map(lambda x: safe(download_xml, x), files)):
+        for f, result in bounded(pool, files):
             if result is None:
                 failed += 1
                 continue
@@ -218,6 +218,15 @@ def measure_promos(files):
                 distinct_promotion_item_pairs=len(item_pairs),
                 promotions_with_over_500_items=big,
                 shrink_factor=round(rows / len(by_content), 1) if by_content else None)
+
+
+def bounded(pool, files, size=8):
+    """Download a few files at a time so finished XML never piles up in memory."""
+    for start in range(0, len(files), size):
+        chunk = files[start:start + size]
+        yield from zip(chunk, pool.map(lambda x: safe(download_xml, x), chunk))
+        if start % 80 == 0:
+            print(f"  processed {start + len(chunk)} of {len(files)}", flush=True)
 
 
 def safe(fn, arg):
