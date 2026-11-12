@@ -92,6 +92,7 @@ export default function DesignSystem() {
           <div className="flex flex-col gap-10">
             <SectionHead title="מוצרים ושירותים" highlight="חדשים" subtitle="כל מה שנוסף לאינדקס לאחרונה — מוצר, שירות או בעל מקצוע" link="#" linkLabel="לכל החדשים" />
             <SectionHead title="מה" highlight="חדש?" subtitle="מתעדכן בכל כניסה" />
+            <p className="ds-display">מה <Highlight>חדש</Highlight>? יש <Highlight dot={false}>חדש!</Highlight></p>
           </div>
         </Block>
 

@@ -126,28 +126,30 @@
 }
 
 /*
- * Highlighted word in a heading (Figma "Section head", 331:318 / 331:381).
- * All sizes in em of the heading font, measured at 37.17px:
- *  - symmetric trapezoid, wider at the bottom, each side slanting 0.14 × its height
- *  - starts 0.215em below the top of the 1.4 line box, ends at the line box bottom (height 1.19em)
- *  - 0.29em wider than the word on each side
- *  - the dot is centred on the trapezoid's top-left corner: halo 0.76em @22%, core 0.45em
+ * Highlighted word in a heading — measured from the approved reference ("מה חדש"), in em of the heading font:
+ *  - rounded trapezoid (corner radius 0.127em), wider at the bottom, sides slanting 0.108 × height
+ *  - height 1.222em: from 0.90em above the baseline to 0.32em below it,
+ *    i.e. the same ~0.3em of yellow above and below the letters
+ *  - 0.30em of yellow beyond the word on each side at the bottom edge; a regular space follows
+ *  - the dot is centred on the top edge, 0.194em in from the bottom-left: halo 0.76em @22%, core 0.45em
+ * The shape itself is an SVG drawn by <Highlight> so the corner rounding stays exact at any width.
  */
 .ds-hl {
   position: relative;
   isolation: isolate;
   display: inline-block;
-  padding-inline: 0.29em;
-  margin-inline: -0.29em; /* the yellow bleeds past the word without shifting the text */
+  padding-inline: 0.30em;
   line-height: 1.4;
 }
-.ds-hl::before {
-  content: '';
+.ds-hl__shape {
   position: absolute;
-  inset: 0.215em 0 0 0;
+  top: 0.11em;            /* baseline sits 1.01em below the top of a 1.4 line box */
+  left: 0;
+  width: 100%;
+  height: 1.222em;
   z-index: -1;
-  background: var(--ds-yellow);
-  clip-path: polygon(0.1666em 0, calc(100% - 0.1666em) 0, 100% 100%, 0 100%);
+  overflow: visible;
+  fill: var(--ds-yellow);
 }
 .ds-hl__dot, .ds-hl__dot::after {
   position: absolute;
@@ -155,8 +157,8 @@
   background: var(--ds-green);
 }
 .ds-hl__dot {
-  left: 0.1666em;
-  top: 0.215em;
+  left: 0.194em;
+  top: 0.11em;
   width: 0.76em;
   height: 0.76em;
   transform: translate(-50%, -50%);
