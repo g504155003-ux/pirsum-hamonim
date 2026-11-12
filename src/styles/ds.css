@@ -180,3 +180,19 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-dot--pulse::before, .ds-hl__dot--pulse { animation: none; }
 }
+
+/* Scrolling strip (TagTicker) — the content is rendered twice, so -50% loops seamlessly */
+.ds-marquee { animation: ds-marquee 40s linear infinite; }
+.ds-marquee:hover { animation-play-state: paused; }
+@keyframes ds-marquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+/* Yellow starburst sticker ("מבצע" on the deal image) */
+.ds-starburst {
+  background: var(--ds-yellow);
+  clip-path: polygon(50% 0, 61% 12%, 77% 6%, 80% 22%, 96% 26%, 89% 41%, 100% 54%, 86% 63%, 91% 80%, 74% 81%, 68% 97%, 54% 88%, 40% 100%, 33% 85%, 16% 90%, 16% 73%, 0 66%, 11% 52%, 2% 37%, 17% 31%, 18% 14%, 34% 14%);
+  filter: drop-shadow(0 6px 10px rgba(17, 69, 122, 0.25));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-marquee { animation: none; }
+}

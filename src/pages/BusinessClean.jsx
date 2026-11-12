@@ -4,12 +4,13 @@
  */
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { recordViewCount } from '@/functions/recordViewCount';
 import BusinessDetails from '@/components/BusinessDetails';
 import BusinessSeoLinks from '@/components/business/BusinessSeoLinks';
 import LandingPageRenderer from '@/components/landing/LandingPageRenderer';
+import BusinessTemplatePage, { isNewTemplate } from '@/components/business-templates/BusinessTemplatePage';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { extractShortIdFromSlug } from '@/components/business/businessSlug';
 import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
@@ -17,6 +18,7 @@ import { getBusinessByShortId } from '@/functions/getBusinessByShortId';
 export default function BusinessClean() {
     const { slug } = useParams();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const shortId = extractShortIdFromSlug(slug);
 
     const { data: business, isLoading, error } = useQuery({
@@ -98,10 +100,16 @@ export default function BusinessClean() {
         try { landingConfig = JSON.parse(business.landing_page_config); } catch { landingConfig = null; }
     }
 
+    // ?template=service_a|service_b|products_a|products_b previews a template without saving it
+    const previewTemplate = searchParams.get('template');
+    const template = isNewTemplate(previewTemplate) ? previewTemplate : business.page_template;
+
     return (
         <>
             {landingConfig ? (
                 <LandingPageRenderer config={landingConfig} business={business} />
+            ) : isNewTemplate(template) ? (
+                <BusinessTemplatePage business={business} template={template} />
             ) : (
                 <BusinessDetails business={business} onBack={() => navigate(-1)} />
             )}
