@@ -148,6 +148,15 @@ def measure_prices(files):
     by_sub = sum(1 for p in products.values() for mask in p.values()
                  for sm in sub_mask.values() if mask & sm)
     branch_sets = {mask for p in products.values() for mask in p.values()}
+    types = defaultdict(int)
+    shape = defaultdict(int)
+    for code, itype in products:
+        types[itype or "missing"] += 1
+        digits = code.isdigit()
+        shape["ean13_729" if digits and len(code) == 13 and code.startswith("729")
+              else "ean13_other" if digits and len(code) == 13
+              else "ean8_or_12" if digits and len(code) in (8, 12)
+              else "short_internal" if digits and len(code) < 8 else "other"] += 1
     spread = defaultdict(int)
     for p in products.values():
         n = len(p)
@@ -159,6 +168,7 @@ def measure_prices(files):
                 distinct_branch_sets=len(branch_sets),
                 shrink_factor=round(rows / grouped, 1) if grouped else None,
                 shrink_factor_by_subchain=round(rows / by_sub, 1) if by_sub else None,
+                products_by_item_type=dict(types), products_by_code_shape=dict(shape),
                 products_by_number_of_distinct_prices=dict(spread))
 
 
@@ -169,6 +179,8 @@ def measure_promos(files):
     by_terms = set()                             # definition without update date and item list
     item_refs = 0
     item_pairs = set()                           # (promotion id, item code) stored once
+    lists = defaultdict(set)                     # promotion id -> distinct item-list digests
+    list_sizes = {}
     big = 0                                      # promotions listing more than 500 items
     json_bytes = unique_bytes = terms_bytes = 0
     with cf.ThreadPoolExecutor(6) as pool:
@@ -192,6 +204,9 @@ def measure_promos(files):
                 by_id.add(pid)
                 codes = [c.text.strip() for c in promo.iter("ItemCode") if c.text]
                 item_refs += len(codes)
+                ld = hashlib.sha1(",".join(sorted(codes)).encode()).digest()[:8]
+                lists[pid].add(ld)
+                list_sizes[ld] = len(codes)
                 big += len(codes) > 500
                 for code in codes:
                     item_pairs.add(hash((pid, code)))
@@ -217,6 +232,10 @@ def measure_promos(files):
                 item_references_today_model=item_refs,
                 distinct_promotion_item_pairs=len(item_pairs),
                 promotions_with_over_500_items=big,
+                promotion_ids_with_one_item_list=sum(1 for v in lists.values() if len(v) == 1),
+                promotion_ids_with_several_item_lists=sum(1 for v in lists.values() if len(v) > 1),
+                distinct_item_lists=len(list_sizes),
+                item_rows_if_each_distinct_list_stored_once=sum(list_sizes.values()),
                 shrink_factor=round(rows / len(by_content), 1) if by_content else None)
 
 
