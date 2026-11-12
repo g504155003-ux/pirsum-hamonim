@@ -222,8 +222,8 @@ export function HeroGrid() {
 // Scrolling "חדש" strip built from the business tags (decision 12 — to confirm with Chani)
 export function TagTicker({ variant = 'strip' }) {
   const p = usePage();
-  if (!p.tags.length) return null;
-  const row = [...p.tags, ...p.tags, ...p.tags];
+  if (p.tags.length < 3) return null; // with 1–2 tags the strip just repeats the same word
+  const row = [...p.tags, ...p.tags];
   return (
     <div className={cn('overflow-hidden py-3', variant === 'strip' ? 'bg-[var(--ds-yellow)]' : 'bg-white py-6')} dir="rtl">
       <div className="ds-marquee flex w-max gap-8 whitespace-nowrap">
