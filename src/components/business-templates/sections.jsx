@@ -201,6 +201,7 @@ export function HeroDark() {
       {p.images[0] && <Slides images={p.images} alt={p.name} dots={false} className="!absolute inset-0 h-full w-full" />}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,20,35,.75),rgba(10,20,35,.45))]" aria-hidden />
       <div className="relative flex flex-col items-center gap-4 px-4 py-16 text-center text-white">
+        <Logo src={p.logo} />
         <OpenBubble />
         <h1 className="ds-display text-white">{p.name}</h1>
         {p.description && <p className="ds-body-lg max-w-[620px] text-white/85">{p.description}</p>}
@@ -225,12 +226,10 @@ export function HeroGrid() {
     <section className="bg-[var(--ds-surface-cream)] py-10 lg:py-14">
       <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,560px)_minmax(0,780px)] lg:justify-between')}>
         <div className="flex flex-col items-start gap-5">
-          {(p.logo || p.category) && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white py-1.5 pe-4 ps-1.5 shadow-[var(--ds-shadow-card)]">
-              <Logo src={p.logo} size="sm" className="h-8 w-8 border-0 shadow-none" />
-              {p.category && <b className="ds-sm">{p.category}</b>}
-            </span>
-          )}
+          <div className="flex items-center gap-4">
+            <Logo src={p.logo} />
+            {p.category && <span className="rounded-full bg-white px-4 py-1.5 ds-sm font-bold shadow-[var(--ds-shadow-card)]">{p.category}</span>}
+          </div>
           <h1 className="ds-display lg:text-[64px]">{p.name}</h1>
           {p.description && <p className="ds-body-lg text-[var(--ds-ink-muted)]">{p.description}</p>}
           <OpenBubble />
@@ -780,7 +779,10 @@ export function ContactSplit() {
     <section id="contact" className="relative overflow-hidden pt-14 lg:pt-20">
       <div className="mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:grid-cols-[1fr_520px] lg:px-6">
         <div className="flex flex-col gap-6">
-          <p className="ds-xs flex items-center gap-2 font-bold text-[var(--ds-green-text)]"><span className="h-0.5 w-6 bg-current" />פרטי קשר</p>
+          <div className="flex items-center gap-3">
+            <Logo src={p.logo} size="sm" className="h-14 w-14" />
+            <p className="ds-xs flex items-center gap-2 font-bold text-[var(--ds-green-text)]"><span className="h-0.5 w-6 bg-current" />פרטי קשר · {p.name}</p>
+          </div>
           <h2 className="ds-display">נשמח לחזור אליכם</h2>
           <ContactInfo columns={3} />
         </div>
@@ -810,7 +812,10 @@ export function ContactCards() {
           </Card>
         )}
         <Card tone="blue" className="flex flex-col gap-6 p-7">
-          <h3 className="ds-h3 text-white">פרטי קשר</h3>
+          <div className="flex items-center gap-3">
+            <Logo src={p.logo} size="sm" className="h-14 w-14" />
+            <h3 className="ds-h3 text-white">פרטי קשר</h3>
+          </div>
           <ContactInfo light />
           <MapPanel className="h-[220px] rounded-[var(--ds-r-md)]" />
         </Card>
@@ -826,6 +831,7 @@ export function ContactCompact() {
     <Section id="contact">
       <Card className="grid overflow-hidden lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-6 bg-[var(--ds-blue)] p-8 text-white lg:p-10">
+          <Logo src={p.logo} size="sm" className="h-16 w-16" />
           <h2 className="ds-h1 text-white">נשמח לחזור אליכם</h2>
           <ContactInfo light columns={2} />
         </div>
