@@ -192,6 +192,7 @@ export default function HomePage() {
                                             recommendationCounts={recommendationCounts}
                                             onCategoryClick={handleCategoryClick}
                                             isLoading={isLoading}
+                                            rotatePromo={s.key === 'promos'}
                                         />
                                         {idx < sections.length - 1 && (
                                             <ListPromoStrip

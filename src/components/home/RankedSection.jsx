@@ -6,7 +6,7 @@ import SectionHeader from './SectionHeader';
  * מקטע עסקים מדורג בעמוד הבית — כותרת + עד `limit` כרטיסי עסקים.
  * מוסתר כשאין פריטים (למעט מצב טעינה — אז מציג שלד).
  */
-export default function RankedSection({ id, title, subtitle, to, buttonText, icon, iconClassName, items, limit = 6, user, recommendationCounts = {}, onCategoryClick, isLoading }) {
+export default function RankedSection({ id, title, subtitle, to, buttonText, icon, iconClassName, items, limit = 6, user, recommendationCounts = {}, onCategoryClick, isLoading, rotatePromo = false }) {
     if (!isLoading && (!items || items.length === 0)) return null;
     const shown = (items || []).slice(0, limit);
 
@@ -28,6 +28,7 @@ export default function RankedSection({ id, title, subtitle, to, buttonText, ico
                             recommendationCount={recommendationCounts[business.id] || 0}
                             user={user}
                             onCategoryClick={onCategoryClick}
+                            rotatePromo={rotatePromo}
                         />
                     ))}
                 </div>

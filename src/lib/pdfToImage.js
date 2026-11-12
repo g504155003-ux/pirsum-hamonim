@@ -1,0 +1,75 @@
+import pdfjsLib from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
+
+// ספריית PDF.js החינמית (Mozilla) — מריצה את המרת ה-PDF לתמונה בדפדפן
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+const CACHE_PREFIX = 'promo_pdf_img:';
+const memory = new Map();
+const pending = new Map();
+
+export const isPdfUrl = (url) => !!url && /\.pdf(\?|$)/i.test(url);
+
+const readStored = (url) => {
+    try {
+        return localStorage.getItem(CACHE_PREFIX + url);
+    } catch {
+        return null;
+    }
+};
+
+const storeInCache = (url, dataUrl) => {
+    if (dataUrl.length > 1500000) return;
+    try {
+        localStorage.setItem(CACHE_PREFIX + url, dataUrl);
+    } catch {
+        // אין מקום באחסון — נסתפק במטמון שבזיכרון
+    }
+};
+
+const renderFirstPage = async (url) => {
+    const pdf = await pdfjsLib.getDocument({ url }).promise;
+    const page = await pdf.getPage(1);
+    const unscaled = page.getViewport({ scale: 1 });
+    const scale = Math.min(2, 1000 / Math.max(1, unscaled.width));
+    const viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: context, viewport }).promise;
+
+    return canvas.toDataURL('image/jpeg', 0.85);
+};
+
+/**
+ * המרת העמוד הראשון של מודעת PDF לתמונת נתיב נתונים.
+ * התוצאה נשמרת במטמון כדי שלא תבוצע המרה חוזרת בכל רינדור.
+ */
+export async function pdfToImageUrl(url) {
+    if (!url) return null;
+    if (memory.has(url)) return memory.get(url);
+
+    const stored = readStored(url);
+    if (stored) {
+        memory.set(url, stored);
+        return stored;
+    }
+
+    if (pending.has(url)) return pending.get(url);
+
+    const job = renderFirstPage(url)
+        .then((dataUrl) => {
+            memory.set(url, dataUrl);
+            storeInCache(url, dataUrl);
+            return dataUrl;
+        })
+        .finally(() => pending.delete(url));
+
+    pending.set(url, job);
+    return job;
+}
