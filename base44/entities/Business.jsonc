@@ -122,6 +122,22 @@
           },
           "original_filename": {
             "type": "string"
+          },
+          "cover_url": {
+            "type": "string",
+            "description": "\u05ea\u05de\u05d5\u05e0\u05ea \u05db\u05e8\u05d9\u05db\u05d4 \u05dc\u05d1\u05d0\u05e0\u05e8 \u05d4\u05e7\u05d8\u05dc\u05d5\u05d2 (\u05d9\u05d7\u05e1 A4)"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "description": "\u05e2\u05d3 3 \u05e0\u05e7\u05d5\u05d3\u05d5\u05ea '\u05de\u05d4 \u05d9\u05e9 \u05d1\u05e4\u05e0\u05d9\u05dd'"
+          },
+          "page_count": {
+            "type": "number",
+            "description": "\u05de\u05e1\u05e4\u05e8 \u05e2\u05de\u05d5\u05d3\u05d9\u05dd \u2014 \u05de\u05d7\u05d5\u05e9\u05d1 \u05d0\u05d5\u05d8\u05d5\u05de\u05d8\u05d9\u05ea \u05de\u05d4\u05e7\u05d5\u05d1\u05e5"
           }
         }
       },
@@ -630,6 +646,111 @@
       "type": "number",
       "default": 0,
       "description": "\u05de\u05e1\u05e4\u05e8 \u05d4\u05e6\u05e4\u05d9\u05d5\u05ea \u05d1\u05e2\u05ea \u05e9\u05dc\u05d9\u05d7\u05ea \u05de\u05d9\u05d9\u05dc \u05d4\u05e1\u05d9\u05db\u05d5\u05dd \u05d4\u05d0\u05d7\u05e8\u05d5\u05df \u2014 \u05de\u05e9\u05de\u05e9 \u05dc\u05d7\u05d9\u05e9\u05d5\u05d1 \u05e6\u05e4\u05d9\u05d5\u05ea \u05d4\u05d7\u05d5\u05d3\u05e9 \u05d4\u05d0\u05d7\u05e8\u05d5\u05df."
+    },
+    "logo_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05dc\u05d5\u05d2\u05d5 \u05d4\u05e2\u05e1\u05e7 (\u05de\u05d5\u05e6\u05d2 \u05d1\u05d4\u05d9\u05e8\u05d5, \u05d1\u05e2\u05de\u05d5\u05d3\u05d4 \u05d4\u05d3\u05d1\u05d9\u05e7\u05d4 \u05d5\u05d1\u05db\u05e8\u05d8\u05d9\u05e1)"
+    },
+    "founded_year": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "\u05e9\u05e0\u05ea \u05d4\u05e7\u05de\u05d4 \u2014 \u05de\u05de\u05e0\u05d4 \u05de\u05d7\u05d5\u05e9\u05d1 '\u05d5\u05ea\u05e7 X \u05e9\u05e0\u05d9\u05dd'"
+    },
+    "public_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "\u05d0\u05d9\u05de\u05d9\u05d9\u05dc \u05e6\u05d9\u05d1\u05d5\u05e8\u05d9 \u05dc\u05d4\u05e6\u05d2\u05d4 \u05d1\u05d3\u05e3 \u05d4\u05e2\u05e1\u05e7 (owner_email \u05de\u05e9\u05de\u05e9 \u05dc\u05e0\u05d9\u05d4\u05d5\u05dc \u05d1\u05dc\u05d1\u05d3 \u05d5\u05d0\u05d9\u05e0\u05d5 \u05de\u05d5\u05e6\u05d2)"
+    },
+    "business_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "service",
+        "products",
+        null
+      ],
+      "description": "\u05e1\u05d5\u05d2 \u05d4\u05e2\u05e1\u05e7 \u2014 \u05e7\u05d5\u05d1\u05e2 \u05d0\u05d9\u05dc\u05d5 \u05ea\u05d1\u05e0\u05d9\u05d5\u05ea \u05d3\u05e3 \u05d6\u05de\u05d9\u05e0\u05d5\u05ea: service (\u05e0\u05d5\u05ea\u05df \u05e9\u05d9\u05e8\u05d5\u05ea) \u05d0\u05d5 products (\u05de\u05d5\u05db\u05e8 \u05de\u05d5\u05e6\u05e8\u05d9\u05dd)"
+    },
+    "page_template": {
+      "type": "string",
+      "enum": [
+        "classic",
+        "service_a",
+        "service_b",
+        "products_a",
+        "products_b"
+      ],
+      "default": "classic",
+      "description": "\u05ea\u05d1\u05e0\u05d9\u05ea \u05d3\u05e3 \u05d4\u05e2\u05e1\u05e7. classic = \u05d4\u05ea\u05d1\u05e0\u05d9\u05ea \u05d4\u05e7\u05d9\u05d9\u05de\u05ea (\u05d1\u05e8\u05d9\u05e8\u05ea \u05de\u05d7\u05d3\u05dc \u05dc\u05db\u05dc \u05d4\u05e2\u05e1\u05e7\u05d9\u05dd \u05d4\u05e7\u05d9\u05d9\u05de\u05d9\u05dd); service_a/b \u05d5-products_a/b = \u05d4\u05ea\u05d1\u05e0\u05d9\u05d5\u05ea \u05d4\u05d7\u05d3\u05e9\u05d5\u05ea"
+    },
+    "audience_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "maxItems": 5,
+      "default": [],
+      "description": "'\u05d6\u05d4 \u05d1\u05e9\u05d1\u05d9\u05dc\u05db\u05dd \u05d0\u05dd\u2026' \u2014 \u05e2\u05d3 5 \u05de\u05e6\u05d1\u05d9\u05dd \u05e9\u05d4\u05e2\u05e1\u05e7 \u05e4\u05d5\u05ea\u05e8 (\u05db\u05d5\u05ea\u05e8\u05ea + \u05d8\u05e7\u05e1\u05d8)"
+    },
+    "advantages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "maxItems": 3,
+      "default": [],
+      "description": "\u05d1\u05d9\u05d3\u05d5\u05dc\u05d9\u05dd / \u05d4\u05d9\u05ea\u05e8\u05d5\u05e0\u05d5\u05ea \u05e9\u05dc\u05e0\u05d5 \u2014 \u05e2\u05d3 3 (\u05db\u05d5\u05ea\u05e8\u05ea + \u05d8\u05e7\u05e1\u05d8)"
+    },
+    "process_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "maxItems": 6,
+      "default": [],
+      "description": "\u05ea\u05d4\u05dc\u05d9\u05da \u05d4\u05e2\u05d1\u05d5\u05d3\u05d4 \u2014 \u05e2\u05d3 6 \u05e9\u05dc\u05d1\u05d9\u05dd (\u05db\u05d5\u05ea\u05e8\u05ea + \u05ea\u05d9\u05d0\u05d5\u05e8 \u05e7\u05e6\u05e8)"
     }
   },
   "required": [
