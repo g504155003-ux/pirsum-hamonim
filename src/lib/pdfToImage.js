@@ -8,7 +8,7 @@ const CACHE_PREFIX = 'promo_pdf_img:';
 const memory = new Map();
 const pending = new Map();
 
-export const isPdfUrl = (url) => !!url && /\.pdf(\?|$)/i.test(url);
+export const isPdfUrl = (url) => !!url && /\.pdf([?#]|$)/i.test(url);
 
 const readStored = (url) => {
     try {
@@ -27,11 +27,25 @@ const storeInCache = (url, dataUrl) => {
     }
 };
 
+/** טעינת ה-PDF: קודם כמחרוזת בייטים (עמיד יותר), ואם לא — ישירות מה-URL */
+const loadDocument = async (url) => {
+    try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (res.ok) {
+            const data = await res.arrayBuffer();
+            return await pdfjsLib.getDocument({ data }).promise;
+        }
+    } catch {
+        // ממשיכים לניסיון השני
+    }
+    return pdfjsLib.getDocument({ url }).promise;
+};
+
 const renderFirstPage = async (url) => {
-    const pdf = await pdfjsLib.getDocument({ url }).promise;
+    const pdf = await loadDocument(url);
     const page = await pdf.getPage(1);
     const unscaled = page.getViewport({ scale: 1 });
-    const scale = Math.min(2, 1000 / Math.max(1, unscaled.width));
+    const scale = Math.min(2, 1000 / Math.max(1, unscaled.width), 1200 / Math.max(1, unscaled.height));
     const viewport = page.getViewport({ scale });
 
     const canvas = document.createElement('canvas');

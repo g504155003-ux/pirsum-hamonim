@@ -45,15 +45,16 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     const promoIsVideo = !!promoUrl && /\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(promoUrl);
     const canRotate = !!rotatePromo && !!imageUrl && !!promoUrl && !promoIsVideo;
 
-    // מודעת מבצע שמגיעה כ-PDF — מומרת לתמונה (המרה אחת לכל מודעה)
+    // מודעת מבצע שמגיעה כ-PDF — מומרת לתמונה (המרה אחת לכל מודעה), גם כשאין תמונת עסק
     useEffect(() => {
-        if (!canRotate || !promoIsPdf || promoImage) return;
+        if (!promoIsPdf || promoImage) return;
+        if (imageUrl && !rotatePromo) return; // המודעה אינה מוצגת בכרטיס זה
         let alive = true;
         pdfToImageUrl(promoUrl)
             .then((src) => { if (alive && src) setPromoImage(src); })
             .catch(() => {});
         return () => { alive = false; };
-    }, [canRotate, promoIsPdf, promoUrl, promoImage]);
+    }, [promoIsPdf, promoUrl, imageUrl, rotatePromo, promoImage]);
 
     // מחזור בכרטיס: תמונת העסק 2 שניות → מודעת המבצע 3 שניות → חוזר חלילה
     useEffect(() => {
@@ -64,8 +65,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
 
     if (!business) return null;
 
-    const promoImageSrc = promoIsPdf ? promoImage : promoUrl;
-    const showingPromo = canRotate && showPromo && !!promoImageSrc;
+    const promoImageSrc = promoIsPdf ? promoImage : (promoIsVideo ? null : promoUrl);
+    // בלי תמונת עסק — מוצגת מודעת המבצע עצמה; עם תמונת עסק — מחזור ביניהן
+    const showingPromo = !!promoImageSrc && (!imageUrl || (canRotate && showPromo));
     const displayedImage = showingPromo ? promoImageSrc : imageUrl;
 
     const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number;
