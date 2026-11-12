@@ -20,4 +20,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Measure
-        run: python3 tools/price-import/measure_compression.py
+        run: python3 tools/price-import/probe.py
