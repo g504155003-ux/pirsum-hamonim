@@ -166,7 +166,11 @@ def measure_promos(files):
     rows = failed = 0
     by_id = set()
     by_content = set()
-    json_bytes = unique_bytes = 0
+    by_terms = set()                             # definition without update date and item list
+    item_refs = 0
+    item_pairs = set()                           # (promotion id, item code) stored once
+    big = 0                                      # promotions listing more than 500 items
+    json_bytes = unique_bytes = terms_bytes = 0
     with cf.ThreadPoolExecutor(6) as pool:
         for f, result in zip(files, pool.map(lambda x: safe(download_xml, x), files)):
             if result is None:
@@ -186,6 +190,21 @@ def measure_promos(files):
                 json_bytes += len(body)
                 digest = hashlib.sha1(body).digest()
                 by_id.add(pid)
+                codes = [c.text.strip() for c in promo.iter("ItemCode") if c.text]
+                item_refs += len(codes)
+                big += len(codes) > 500
+                for code in codes:
+                    item_pairs.add(hash((pid, code)))
+                for tag in ("PromotionUpdateDate", "Groups", "PromotionItems"):
+                    for parent in list(promo.iter()):
+                        for child in list(parent):
+                            if child.tag == tag:
+                                parent.remove(child)
+                terms = ET.tostring(promo)
+                td = hashlib.sha1(terms).digest()
+                if td not in by_terms:
+                    by_terms.add(td)
+                    terms_bytes += len(terms)
                 if digest not in by_content:
                     by_content.add(digest)
                     unique_bytes += len(body)
@@ -193,6 +212,11 @@ def measure_promos(files):
                 distinct_identical_definitions=len(by_content),
                 xml_megabytes_today_model=round(json_bytes / 1e6, 1),
                 xml_megabytes_stored_once=round(unique_bytes / 1e6, 1),
+                distinct_terms_without_items=len(by_terms),
+                terms_megabytes_stored_once=round(terms_bytes / 1e6, 1),
+                item_references_today_model=item_refs,
+                distinct_promotion_item_pairs=len(item_pairs),
+                promotions_with_over_500_items=big,
                 shrink_factor=round(rows / len(by_content), 1) if by_content else None)
 
 
@@ -210,15 +234,15 @@ def main():
         limit = int(sys.argv[sys.argv.index("--max-branches") + 1])
     report = {}
     files = sorted(discover("PriceFull"), key=lambda f: (f["sub"], int(f["branch"])))
+    print(f"PriceFull: {len(files)} branches found", flush=True)
     if limit:
         files = files[:limit]
-    print(f"PriceFull: {len(files)} branches found", flush=True)
     report["prices"] = measure_prices(files)
     if "--no-promos" not in sys.argv:
         promos = sorted(discover("PromoFull"), key=lambda f: (f["sub"], int(f["branch"])))
+        print(f"PromoFull: {len(promos)} branches found", flush=True)
         if limit:
             promos = promos[:limit]
-        print(f"PromoFull: {len(promos)} branches found", flush=True)
         report["promotions"] = measure_promos(promos)
     out = json.dumps(report, ensure_ascii=False, indent=2)
     print(out)
