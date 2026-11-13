@@ -4,7 +4,7 @@ from http.cookiejar import CookieJar
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-BASE = "https://url.publishedprices.co.il"
+BASE = "https://url.retail.publishedprices.co.il"
 USER = sys.argv[1] if len(sys.argv) > 1 else "osherad"
 opener = build_opener(HTTPCookieProcessor(CookieJar()))
 UA = {"User-Agent": "Pirsum-Hamonim Price Importer/2.0"}
