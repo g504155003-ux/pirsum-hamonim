@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Tag, ShoppingCart, Loader2 } from "lucide-react";
+import { Tag, ShoppingCart, Loader2 } from "lucide-react";
 import { addToShoppingList, getShoppingList } from "./ShoppingList";
 import { priceRpc } from "@/components/pricecomparison/priceApi";
 import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard";
+import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 
 const PAGE = 20;
-const EMPTY = { mode: "promotions", query: "", chain: "", sub: "", city: "", store: "" };
+const EMPTY = { mode: "promotions", query: "", label: "", chain: "", sub: "", city: "", store: "" };
 const selectClass = "rounded-lg p-2 text-slate-800 max-w-full";
 
 export default function PriceComparison() {
@@ -75,7 +76,7 @@ export default function PriceComparison() {
     setCart(getShoppingList().map(x => x.barcode));
   }
   const heading = view.mode === "promotions" ? "מוצרים המשתתפים במבצעים ובהטבות"
-    : view.mode === "search" ? "תוצאות עבור " + view.query : "כל המוצרים";
+    : view.mode === "search" ? (view.label || "תוצאות עבור " + view.query) : "כל המוצרים";
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
@@ -85,12 +86,13 @@ export default function PriceComparison() {
           <p className="mt-2 text-red-100">
             {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
-          <form className="mt-5 flex gap-2"
-            onSubmit={e => { e.preventDefault(); if (query.trim().length >= 2) setView({ ...view, mode: "search", query: query.trim() }); }}>
-            <input aria-label="חיפוש מוצר" value={query} onChange={e => setQuery(e.target.value)}
-              placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2} />
-            <button aria-label="חיפוש" disabled={query.trim().length < 2} className="bg-white text-red-700 rounded-xl p-3 disabled:opacity-50"><Search /></button>
-          </form>
+          <ProductSuggest value={query} onChange={setQuery}
+            onSearch={text => setView({ ...view, mode: "search", query: text, label: "" })}
+            onPick={item => {
+              setQuery(item.product_name);
+              // "#<id>" asks the catalog for exactly this product.
+              setView({ ...view, mode: "search", query: "#" + item.product_id, label: item.product_name });
+            }} />
           <div className="flex flex-wrap gap-2 mt-3">
             {coverage.chains.length > 1 && (
               <select aria-label="רשת" value={view.chain} className={selectClass}
@@ -125,9 +127,9 @@ export default function PriceComparison() {
             )}
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", query: "" }); }}
+            <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", query: "", label: "" }); }}
               className="flex gap-2 items-center rounded-xl bg-orange-500 px-4 py-2 font-bold"><Tag size={18} />מוצרים במבצע</button>
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", query: "" }); }}
+            <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", query: "", label: "" }); }}
               className="rounded-xl bg-white/15 px-4 py-2">כל המוצרים</button>
             <Link to="/ShoppingList" className="flex gap-2 items-center rounded-xl bg-white text-red-700 px-4 py-2">
               <ShoppingCart size={18} />רשימת קניות ({cart.length})
