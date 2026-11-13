@@ -90,6 +90,10 @@ class ChainModel:
             sub_names[sub_id] = sub_name
             for node in sub.iter("Store"):
                 key = (sub_id, norm_id(text(node, "StoreID")))
+                if key not in self.stores:                  # sub-chain ids of the two files do not always agree
+                    same = [k for k in self.stores if k[1] == key[1]]
+                    if len(same) == 1:
+                        key = same[0]
                 if key in self.stores:
                     found += 1
                     self.stores[key].update(name=text(node, "StoreName"), sub_chain_name=sub_name,

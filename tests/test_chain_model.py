@@ -103,6 +103,12 @@ class SharedServer(unittest.TestCase):
             "<Store><StoreID>034</StoreID><StoreName>עד הלום</StoreName><City>155</City></Store></Stores></SubChain></SubChains></Root>").encode("utf-16"))
         info = m.stores[("1", "34")]
         self.assertEqual((info["name"], info["sub_chain_name"]), ("עד הלום", "אושר עד"))
+    def test_store_named_even_when_sub_chain_ids_differ(self):
+        m = ChainModel(C, "טיב טעם")
+        m.add_price_file(price_xml("000", "523", [("7290000066318", "1", "חלב", "5.90")]), meta("000", "523"))
+        found = m.add_store_details(("<Root><SubChains><SubChain><SubChainID>001</SubChainID><SubChainName>טיב</SubChainName><Stores>"
+            "<Store><StoreID>523</StoreID><StoreName>נתניה</StoreName><City>7400</City></Store></Stores></SubChain></SubChains></Root>").encode())
+        self.assertEqual((found, m.stores[("0", "523")]["name"]), (1, "נתניה"))
     def test_placeholders_dropped(self):
         from chain_model import known
         self.assertEqual((known("לא ידוע"), known("תנובה")), ("", "תנובה"))
