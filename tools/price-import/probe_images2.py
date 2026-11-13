@@ -1,14 +1,16 @@
-"""Diagnostic: what does the shop return for a product, and where are its image URLs?"""
-import re, sys, json
+"""Diagnostic: is the image CDN reachable, and does a URL work without the per-product prefix?"""
+import sys
 sys.path.insert(0, "tools/price-import")
 from probe_images import get
-for code in ("7290020216953", "7290116936307"):
-    for url in (f"https://www.shufersal.co.il/online/he/p/P_{code}/json", f"https://www.shufersal.co.il/online/he/p/P_{code}",
-                f"https://www.shufersal.co.il/online/he/search/results?q={code}&limit=3"):
-        status, raw = get(url)
-        text = raw.decode("utf-8", "replace")
-        imgs = sorted(set(re.findall(r"https?:[\\/]+[^\"'\s<>]+?\.(?:png|jpe?g|webp)[^\"'\s<>]{0,40}", text)))
-        print("=====", url, status, len(text))
-        print("title:", re.findall(r"<title>(.*?)</title>", text, re.S)[:1])
-        print("images:", len(imgs)); [print("  ", i[:230]) for i in imgs if code in i or "product" in i.lower()][:8]
-        print("has code:", text.count(code), "| cloudinary:", text.count("cloudinary"), "| snippet:", re.sub(r"\s+", " ", text[:300]))
+B = "https://res.cloudinary.com/shufersal/image/upload/f_auto,q_auto/v1551800922/prod/product_images/"
+tests = [("known zoom", B + "products_zoom/IIS46_Z_P_7290020216953_1.png"),
+         ("known medium guess", B + "products_medium/IIS46_M_P_7290020216953_1.png"),
+         ("known 3", B + "products_medium/SXW30_M_P_7290014002203_1.png"),
+         ("no prefix zoom", B + "products_zoom/Z_P_7290020216953_1.png"),
+         ("no prefix plain", B + "products_zoom/P_7290020216953_1.png"),
+         ("no version", "https://res.cloudinary.com/shufersal/image/upload/prod/product_images/products_zoom/IIS46_Z_P_7290020216953_1.png"),
+         ("wrong prefix", B + "products_zoom/OWB44_Z_P_7290020216953_1.png"),
+         ("small transform", "https://res.cloudinary.com/shufersal/image/upload/f_auto,q_auto,w_160/prod/product_images/products_zoom/IIS46_Z_P_7290020216953_1.png")]
+for name, url in tests:
+    status, raw = get(url)
+    print(f"{name:20} {status} {len(raw)} bytes")
