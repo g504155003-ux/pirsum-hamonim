@@ -152,7 +152,11 @@ class Markings(unittest.TestCase):
         self.assertEqual(out["products"][0][3], "חלב")
         self.assertEqual(out["chain_items"][0], [0, "חלב", 0.75, "kg", {"special_price": True, "notes": ["מ. לאחר הפסח"]}])
         self.assertEqual(out["chain_items"][1], [1, "אבוקדו", 1.0, "kg", None])
-        self.assertEqual(out["product_tags"], [[0, "לנדא"]])
+        self.assertEqual(out["product_tags"], [["", "7290000066318", "לנדא"]])
+        past = (f"<Root><Items><Item><ItemCode>7290000072623</ItemCode><ItemType>1</ItemType><ItemName>קטשופ {{לנדא}}</ItemName></Item>"
+                f"<Item><ItemCode>77</ItemCode><ItemType>1</ItemType><ItemName>כרוב {{לנדא}} {{שקית}}</ItemName></Item></Items></Root>").encode()
+        self.assertEqual(m.add_past_markings(past), 2)        # products no longer on sale keep their kashrut tag
+        self.assertEqual(m.build()["product_tags"], [["", "7290000066318", "לנדא"], ["", "7290000072623", "לנדא"], [C, "1:77", "לנדא"]])
         self.assertEqual(out["stores"][0][13], True)
         self.assertEqual(len(out["prices"]), 2)
     def test_file_list_rows(self):

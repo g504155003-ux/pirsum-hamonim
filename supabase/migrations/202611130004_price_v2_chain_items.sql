@@ -10,10 +10,12 @@ create table if not exists price_v2.chain_items (
  tags jsonb,
  primary key (run_id, product_id)
 );
+-- Kashrut tags belong to the barcode itself, so they stay for every chain that sells it,
+-- also after the chain that reported them stops listing the product.
 create table if not exists price_v2.product_tags (
- product_id integer not null, tag text not null, source_chain text not null,
+ scope text not null default '', code text not null, tag text not null, source_chain text not null,
  seen_at timestamptz not null default now(),
- primary key (product_id, tag)
+ primary key (scope, code, tag)
 );
 alter table price_v2.chain_items enable row level security;
 alter table price_v2.product_tags enable row level security;
@@ -61,12 +63,13 @@ begin
    join price_v2.run_products rp on rp.run_id = p_run and rp.idx = (x->>0)::integer
    join price_v2.products p on p.product_id = rp.product_id;
  elsif p_table = 'product_tags' then
-   insert into price_v2.product_tags(product_id, tag, source_chain)
-   select rp.product_id, left(x->>1, 60), c
+   if exists (select 1 from jsonb_array_elements(p_rows) x where (x->>0) not in ('', c))
+   then raise exception 'Invalid tag scope'; end if;
+   insert into price_v2.product_tags(scope, code, tag, source_chain)
+   select distinct x->>0, x->>1, left(x->>2, 60), c
    from jsonb_array_elements(p_rows) x
-   join price_v2.run_products rp on rp.run_id = p_run and rp.idx = (x->>0)::integer
-   where coalesce(x->>1, '') <> ''
-   on conflict (product_id, tag) do update set seen_at = now(), source_chain = excluded.source_chain;
+   where coalesce(x->>1, '') <> '' and coalesce(x->>2, '') <> ''
+   on conflict (scope, code, tag) do update set seen_at = now();
  elsif p_table = 'sets' then
    insert into price_v2.store_sets(run_id, set_no, bitmap, store_count)
    select p_run, (x->>0)::integer, decode(x->>1, 'hex'), (x->>2)::smallint
@@ -297,7 +300,7 @@ with args as (
    'quantity', p.quantity, 'unit_qty', p.unit_qty, 'unit_of_measure', p.unit_of_measure, 'is_weighted', p.is_weighted,
    'kashrut', coalesce((select jsonb_agg(jsonb_build_object('tag', t.tag, 'source', sc.name) order by t.tag)
        from price_v2.product_tags t left join price_v2.chains sc on sc.chain_id = t.source_chain
-       where t.product_id = p.product_id), '[]'::jsonb),
+       where t.scope = p.scope and t.code = p.code), '[]'::jsonb),
    'min_price', (select min(low) from chain_prices cp where cp.product_id = sel.product_id),
    'chains', coalesce((select jsonb_agg(cp.data order by cp.low, cp.chain_id) from chain_prices cp where cp.product_id = sel.product_id), '[]'::jsonb),
    'offers', coalesce((select o.data from offers o where o.product_id = sel.product_id), '[]'::jsonb)) product

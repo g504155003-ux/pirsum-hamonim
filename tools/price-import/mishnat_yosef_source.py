@@ -82,3 +82,13 @@ def stores_xml():
     if not stores:
         raise RuntimeError("stores file not listed")
     return unpack(_get(stores[-1]["url"], 5_000_000))
+
+
+def past_price_lists():
+    """Earlier complete price lists still published (about three months), newest first, one per day."""
+    seen, out = set(), []
+    for f in sorted((f for f in files() if f["kind"] == "PriceFull"), key=lambda f: f["source_time"], reverse=True)[1:]:
+        if f["source_time"][:10] not in seen:
+            seen.add(f["source_time"][:10])
+            out.append(f)
+    return out

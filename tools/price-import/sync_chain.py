@@ -135,6 +135,14 @@ def main():
     except Exception as error:  # noqa: BLE001
         named = 0
         print("stores file unavailable: " + type(error).__name__, file=sys.stderr)
+    past = 0
+    if hasattr(source, "past_price_lists") and model.markings:
+        for f in source.past_price_lists():
+            try:
+                past += model.add_past_markings(source.download(f))
+            except Exception as error:  # noqa: BLE001 - history is a bonus, never a reason to fail
+                print("  earlier list skipped: " + type(error).__name__, file=sys.stderr)
+        print(f"kashrut markings found in earlier price lists: {past}", flush=True)
     data = model.build()
     counts = {t: len(data[t]) for t in TABLES if t not in UNCOUNTED}
     report = dict(chain=chain, stores_listed=listed_p, price_files_failed=failed_p, promo_files_listed=listed_m,

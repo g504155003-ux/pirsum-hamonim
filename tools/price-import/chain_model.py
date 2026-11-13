@@ -120,6 +120,7 @@ class ChainModel:
         self.nationwide = nationwide    # one price list for the whole country (no city)
         self.item_info = {}             # product idx -> [chain's own name, pack amount, pack unit, tags dict]
         self.kashrut = {}               # product idx -> set of kashrut tags
+        self.past_kashrut = {}          # product key -> kashrut tags seen in the chain's earlier price lists
         self.stores = {}            # (sub, store) -> dict with store_no and file info
         self.products = {}          # key -> [idx, name, manufacturer, unit_qty, unit_of_measure, quantity, weighted]
         self.prices = {}            # product idx -> {(price, unit_price): mask}
@@ -204,6 +205,17 @@ class ChainModel:
             pk = (price, text(item, "UnitOfMeasurePrice"))
             slot[pk] = slot.get(pk, 0) | bit
             self.stats["price_rows"] += 1
+
+    def add_past_markings(self, xml_bytes):
+        """An earlier price list of the same chain: only its kashrut markings are kept."""
+        found = 0
+        for item in ET.fromstring(xml_bytes).iter("Item"):
+            _name, kashrut, _extra = split_markings(text(item, "ItemName"))
+            if kashrut and text(item, "ItemCode"):
+                key = product_key(self.chain_id, text(item, "ItemCode"), text(item, "ItemType"), text(item, "bIsWeighted") == "1")
+                self.past_kashrut.setdefault(key, set()).update(kashrut)
+                found += 1
+        return found
 
     # ---- promotions ---------------------------------------------------------
     def add_promo_file(self, xml_bytes, meta):
@@ -299,7 +311,11 @@ class ChainModel:
                     for (scope, code), rec in self.products.items()]
         chain_items = [[pidx, name, qty, unit, tags or None]
                        for pidx, (name, qty, unit, tags) in self.item_info.items()]
-        product_tags = [[pidx, tag] for pidx, tags in self.kashrut.items() for tag in sorted(tags)]
+        keys = {rec[0]: key for key, rec in self.products.items()}
+        tagged = {keys[pidx]: set(tags) for pidx, tags in self.kashrut.items()}
+        for key, tags in self.past_kashrut.items():         # reported in earlier price lists of this chain
+            tagged.setdefault(key, set()).update(tags)
+        product_tags = [[scope, code, tag] for (scope, code), tags in sorted(tagged.items()) for tag in sorted(tags)]
         return dict(chain_items=chain_items, product_tags=product_tags,
                     stores=stores, products=products, sets=sets, prices=prices, promotions=promotions,
                     item_attrs=[[no, attr_rows[no]] for no in sorted(used_attrs)], promo_items=items,
