@@ -1,6 +1,6 @@
-// Only this repository, only the v2 import workflow, only these branches.
+// Only this repository, only the v2 import workflow, only the main branch.
 const REPO = "g504155003-ux/pirsum-hamonim";
-const BRANCHES = ["refs/heads/main", "refs/heads/claude/price-v2"];
+const BRANCHES = ["refs/heads/main"];
 export const CHAINS = ["7290027600007"];
 export function allowedClaims(p) {
   if (!BRANCHES.includes(p.ref)) return false;
