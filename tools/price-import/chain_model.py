@@ -69,6 +69,19 @@ def pack_size(quantity, unit_qty, weighted=False):
 
 # Markings some chains write inside braces in the item name.
 KASHRUT_TAGS = {"לנדא": "לנדא", 'בד"ץ בית חלקיה': 'בד"ץ בית חלקיה', "לנדא-ב. חלקיה": "לנדא-ב. חלקיה"}
+# The same supervising bodies written as plain words in the item name (most meat, fish and poultry).
+# Only unambiguous wordings are listed; the name itself is left as the chain wrote it.
+Q = r'["״”\']?'
+KASHRUT_WORDS = [
+    (re.compile(r"בית\s+חלקיה"), 'בד"ץ בית חלקיה'),
+    (re.compile(r"(?<![א-ת])ה?עד" + Q + r"ח(?![א-ת])|העדה\s+החרדית"), 'בד"ץ העדה החרדית'),
+    (re.compile(r"(?<![א-ת])לנדא(?![א-ת])"), "לנדא"),
+    (re.compile(r"מחפוד"), "הרב מחפוד"),
+    (re.compile(r"שארית\s+ישראל"), 'בד"ץ שארית ישראל'),
+    (re.compile(r"(?<![א-ת])בעלז(?![א-ת])|מחזיקי\s+הדת"), 'בד"ץ מחזיקי הדת'),
+    (re.compile(r"הרב\s+רובין"), "הרב רובין"),
+    (re.compile(r"חת" + Q + r"ס(?![א-ת])|חתם\s+סופר"), "חתם סופר"),
+]
 SPECIAL_PRICE_TAGS = {"מ.מ.", "מ.מ"}
 PRODUCTION_NOTE = re.compile(r"לאחר הפסח|מאינו יהודי")
 
@@ -90,6 +103,9 @@ def split_markings(name):
         return match.group(0)
     clean = re.sub(r"\{([^{}]*)\}", take, name or "")
     clean = re.sub(r"\(\s*מ\.מ\.?\s*\)", lambda m: extra.__setitem__("special_price", True) or "", clean)
+    for pattern, tag in KASHRUT_WORDS:
+        if tag not in kashrut and pattern.search(clean):
+            kashrut.append(tag)
     return re.sub(r"\s+", " ", clean).strip(" -"), kashrut, extra
 
 

@@ -140,6 +140,18 @@ class Markings(unittest.TestCase):
         self.assertEqual(split_markings('ממרח פלפלים - My VILLAGE {בד"ץ בית חלקיה}'), ("ממרח פלפלים - My VILLAGE", ['בד"ץ בית חלקיה'], {}))
         self.assertEqual(split_markings("חלב 3%"), ("חלב 3%", [], {}))
         self.assertEqual(split_markings("בושם ברברי לונדון - BURBERRY {112}"), ("בושם ברברי לונדון - BURBERRY", [], {}))
+    def test_kashrut_written_as_plain_words(self):
+        from chain_model import split_markings
+        k = lambda name: split_markings(name)[1]
+        self.assertEqual(split_markings('קרטון חזה עוף קפוא בד"צ בית חלקיה'), ('קרטון חזה עוף קפוא בד"צ בית חלקיה', ['בד"ץ בית חלקיה'], {}))
+        self.assertEqual(k('קרטון פילה סלמון נורבגי בד"ץ העד"ח - קייטי'), ['בד"ץ העדה החרדית'])
+        self.assertEqual(k('קרטון צלעות בקר קפוא (מס 2) בד"צ עד"ח'), ['בד"ץ העדה החרדית'])
+        self.assertEqual(k("קרטון מושט עם עור עד״ח - קייטי"), ['בד"ץ העדה החרדית'])
+        self.assertEqual(k("שלישיית קלחי תירס {לנדא-ב. חלקיה}"), ["לנדא-ב. חלקיה"])       # the braces marking wins, no second tag
+        self.assertEqual(k('כבד צלוי - בד"צ בית חלקיה {לנדא}'), ["לנדא", 'בד"ץ בית חלקיה'])
+        self.assertEqual(k("קישקע ממולא בשרי קפוא גלאט עוף"), [])                              # a level, not a supervising body
+        self.assertEqual(k("מעדחים ועדחן"), [])                                                # not a whole word
+        self.assertEqual(k("חלב 3%"), [])
     def test_model_keeps_chain_details(self):
         def item(code, name, price, qty="0.75", unit='ק"ג'):
             return (f"<Item><ItemCode>{code}</ItemCode><ItemType>1</ItemType><ItemName>{name}</ItemName><ItemPrice>{price}</ItemPrice>"
