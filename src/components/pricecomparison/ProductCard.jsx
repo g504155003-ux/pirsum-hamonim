@@ -20,6 +20,49 @@ function mergeOffers(offers) {
   return [...merged.values()];
 }
 
+const UNIT_LABEL = { kg: "ק\"ג", l: "ליטר" };
+const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[chain.pack_unit] || ""}` : "";
+
+// Decide how the chains of one product can be compared fairly.
+// Same pack size everywhere: by shelf price. Different pack sizes: by price per kilogram / litre.
+// A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
+export function compareChains(chains) {
+  const sized = chains.filter(c => Number(c.pack_qty) > 0 && c.pack_unit);
+  const notes = {};
+  let mode = "shelf";
+  if (sized.length >= 2) {
+    const sameUnit = sized.every(c => c.pack_unit === sized[0].pack_unit);
+    const sizes = sized.map(c => Number(c.pack_qty));
+    if (sameUnit && Math.max(...sizes) / Math.min(...sizes) > 1.15) mode = "unit";
+  }
+  const value = c => mode === "unit" ? Number(c.unit_price) : Number(c.min_price);
+  let comparable = mode === "unit" ? sized : chains.slice();
+  if (mode === "unit") {
+    for (const c of chains) if (!sized.includes(c)) notes[c.chain_id] = "אין נתוני משקל להשוואה";
+  } else if (chains.length >= 2) {
+    // without pack sizes, a price several times the others' usually means another pack
+    const sorted = chains.map(c => Number(c.min_price)).sort((a, b) => a - b);
+    const median = sorted[Math.floor((sorted.length - 1) / 2)];
+    comparable = chains.filter(c => {
+      const ratio = Number(c.min_price) / median;
+      const known = sized.includes(c) && sized.length >= 2;
+      if (!known && (ratio > 3 || ratio < 1 / 3)) { notes[c.chain_id] = "ייתכן שגודל האריזה שונה"; return false; }
+      return true;
+    });
+  }
+  const ordered = [...comparable].sort((a, b) => value(a) - value(b))
+    .concat(chains.filter(c => !comparable.includes(c)));
+  return { mode, ordered, notes, cheapest: comparable.length >= 2 ? ordered[0] : null, unit: sized[0]?.pack_unit };
+}
+
+const CLOSED_AFTER_HOURS = 30;
+function saleClosed(chain) {
+  if (chain.kind !== "weekly_sale" || !chain.price_time) return false;
+  // price_time is Israel wall-clock time without a zone
+  const now = new Date(new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" }).replace(" ", "T"));
+  return (now - new Date(chain.price_time)) / 36e5 > CLOSED_AFTER_HOURS;
+}
+
 function subChainText(group) {
   const subs = group.sub_chains || [];
   if (!subs.length) return "";
@@ -66,10 +109,13 @@ function Offer({ offer, shelfPrice, showChain }) {
 }
 
 export default function ProductCard({ product, inCart, onAdd }) {
-  const chains = product.chains || [];
+  const comparison = compareChains(product.chains || []);
+  const chains = comparison.ordered;
   const offers = mergeOffers(product.offers || []);
   const several = chains.length > 1;
-  const cheapest = chains[0];
+  const cheapest = comparison.cheapest;
+  const byUnit = comparison.mode === "unit";
+  const kashrut = product.kashrut || [];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -80,8 +126,25 @@ export default function ProductCard({ product, inCart, onAdd }) {
             {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: {product.barcode}
             {product.manufacturer && !/^-+$/.test(product.manufacturer) ? " · " + product.manufacturer : ""}
           </p>
+          {kashrut.length > 0 && (
+            <p className="flex flex-wrap gap-1 mt-1">
+              {kashrut.map(k => (
+                <span key={k.tag} className="rounded bg-blue-50 border border-blue-100 text-blue-900 text-xs px-2 py-0.5"
+                  title={k.source ? `לפי הסימון של ${k.source}` : undefined}>
+                  כשרות{k.source ? ` לפי ${k.source}` : ""}: {k.tag}
+                </span>
+              ))}
+            </p>
+          )}
           {several && cheapest && (
-            <p className="text-sm text-green-700 font-semibold mt-1">הזול ביותר: {money(cheapest.min_price)} ב{cheapest.chain_name}</p>
+            <p className="text-sm text-green-700 font-semibold mt-1">
+              {byUnit
+                ? `הזול ביותר ל${UNIT_LABEL[comparison.unit] || "יחידה"}: ${money(cheapest.unit_price)} ב${cheapest.chain_name}`
+                : `הזול ביותר: ${money(cheapest.min_price)} ב${cheapest.chain_name}`}
+            </p>
+          )}
+          {several && byUnit && (
+            <p className="text-xs text-slate-500 mt-0.5">גודל האריזה שונה בין הרשתות, ולכן ההשוואה היא לפי מחיר ל{UNIT_LABEL[comparison.unit] || "יחידה"}.</p>
           )}
         </div>
         <button onClick={() => onAdd(product)} disabled={inCart}
@@ -99,7 +162,23 @@ export default function ProductCard({ product, inCart, onAdd }) {
                   ? money(chain.min_price)
                   : `${money(chain.min_price)} – ${money(chain.max_price)}`}
               </span>
+              {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs font-normal px-2 py-0.5">מחיר מיוחד</span>}
+              {(chain.tags?.notes || []).map(note => (
+                <span key={note} className="rounded bg-slate-100 text-slate-700 text-xs font-normal px-2 py-0.5">{note}</span>
+              ))}
             </h3>
+            {(chain.kind === "weekly_sale" || chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
+              <div className="text-xs text-slate-600 mb-2 space-y-0.5">
+                {chain.kind === "weekly_sale" && (saleClosed(chain)
+                  ? <p className="text-amber-800 font-semibold">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
+                  : <p>מכירה שבועית בהזמנה מראש</p>)}
+                {chain.item_name && <p>ברשת: {chain.item_name}</p>}
+                {chain.pack_qty && (several || chain.kind === "weekly_sale") && (
+                  <p>אריזה: {packText(chain)}{chain.unit_price ? ` · ${money(chain.unit_price)} ל${UNIT_LABEL[chain.pack_unit]}` : ""}</p>
+                )}
+                {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
+              </div>
+            )}
             <div className="space-y-2">
               {chain.prices.map(group => (
                 <div key={group.set_no} className="rounded-xl bg-slate-50 p-3">
