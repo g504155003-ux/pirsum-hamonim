@@ -39,6 +39,60 @@ def known(value):
     return "" if value in ("לא ידוע", "---", "-", "כללי") else value
 
 
+def number(value):
+    """'כ1.2' (about 1.2), '1,5' and plain numbers; anything else is no number."""
+    m = re.search(r"\d+(?:[.,]\d+)?", value or "")
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def pack_size(quantity, unit_qty, weighted=False):
+    """Content of one pack as (amount, 'kg' | 'l'), so prices of different pack sizes can be compared.
+    A weighed item is priced per kilogram. Unknown or implausible sizes give (None, None)."""
+    unit = (unit_qty or "").replace("'", "").replace('"', "").replace("״", "")
+    if weighted:
+        return 1.0, "kg"
+    amount = number(quantity)
+    if not amount:
+        return None, None
+    if "קילו" in unit or unit == "קג":
+        kind = "kg"
+    elif "גרם" in unit or unit in ("גר", "ג"):
+        amount, kind = amount / 1000, "kg"
+    elif "מיליליטר" in unit or unit in ("מל",):
+        amount, kind = amount / 1000, "l"
+    elif "ליטר" in unit:
+        kind = "l"
+    else:
+        return None, None
+    return (round(amount, 4), kind) if 0.001 <= amount <= 50 else (None, None)
+
+
+# Markings some chains write inside braces in the item name.
+KASHRUT_TAGS = {"לנדא": "לנדא", 'בד"ץ בית חלקיה': 'בד"ץ בית חלקיה', "לנדא-ב. חלקיה": "לנדא-ב. חלקיה"}
+SPECIAL_PRICE_TAGS = {"מ.מ.", "מ.מ"}
+PRODUCTION_NOTE = re.compile(r"לאחר הפסח|מאינו יהודי")
+
+
+def split_markings(name):
+    """(name without the recognised markings, kashrut tags, chain-only tags dict).
+    Markings we do not recognise stay in the name exactly as the chain wrote them."""
+    kashrut, extra = [], {}
+    def take(match):
+        tag = match.group(1).strip()
+        if tag in KASHRUT_TAGS:
+            kashrut.append(KASHRUT_TAGS[tag]); return ""
+        if tag in SPECIAL_PRICE_TAGS:
+            extra["special_price"] = True; return ""
+        if tag.isdigit():                                   # internal catalogue number
+            return ""
+        if PRODUCTION_NOTE.search(tag):
+            extra.setdefault("notes", []).append(tag); return ""
+        return match.group(0)
+    clean = re.sub(r"\{([^{}]*)\}", take, name or "")
+    clean = re.sub(r"\(\s*מ\.מ\.?\s*\)", lambda m: extra.__setitem__("special_price", True) or "", clean)
+    return re.sub(r"\s+", " ", clean).strip(" -"), kashrut, extra
+
+
 def gtin_valid(digits):
     padded = digits.zfill(14)
     total = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(padded[:13]))
@@ -59,9 +113,14 @@ def product_key(chain_id, code, item_type, weighted=False):
 
 
 class ChainModel:
-    def __init__(self, chain_id, chain_name=""):
+    def __init__(self, chain_id, chain_name="", markings=False, nationwide=False):
         self.chain_id = chain_id
         self.chain_name = chain_name
+        self.markings = markings        # the chain writes {markings} in item names
+        self.nationwide = nationwide    # one price list for the whole country (no city)
+        self.item_info = {}             # product idx -> [chain's own name, pack amount, pack unit, tags dict]
+        self.kashrut = {}               # product idx -> set of kashrut tags
+        self.past_kashrut = {}          # product key -> kashrut tags seen in the chain's earlier price lists
         self.stores = {}            # (sub, store) -> dict with store_no and file info
         self.products = {}          # key -> [idx, name, manufacturer, unit_qty, unit_of_measure, quantity, weighted]
         self.prices = {}            # product idx -> {(price, unit_price): mask}
@@ -118,20 +177,45 @@ class ChainModel:
                 continue
             weighted = text(item, "bIsWeighted") == "1"
             key = product_key(self.chain_id, code, text(item, "ItemType"), weighted)
-            if key in seen:
+            name, kashrut, extra = text(item, "ItemName"), [], {}
+            if self.markings:
+                name, kashrut, extra = split_markings(name)
+            if key in seen:                                 # the same product listed twice: keep its markings
                 self.stats["duplicate_items"] += 1
+                pidx = self.products[key][0]
+                self.kashrut.setdefault(pidx, set()).update(kashrut)
+                if extra and pidx in self.item_info:
+                    self.item_info[pidx][3].update(extra)
                 continue
             seen.add(key)
             record = self.products.get(key)
             if record is None:
+                amount = number(text(item, "Quantity"))
                 record = self.products[key] = [
-                    len(self.products), text(item, "ItemName"),
+                    len(self.products), name,
                     known(text(item, "ManufactureName") or text(item, "ManufacturerName")),
-                    known(text(item, "UnitQty")), text(item, "UnitOfMeasure"), text(item, "Quantity"), weighted]
+                    known(text(item, "UnitQty")), known(text(item, "UnitOfMeasure")).replace("null", ""),
+                    amount if amount is not None else "", weighted]
+            if record[0] not in self.item_info:
+                qty, unit = pack_size(text(item, "Quantity"), text(item, "UnitQty"), weighted)
+                self.item_info[record[0]] = [name, qty, unit, extra]
+            if kashrut:
+                self.kashrut.setdefault(record[0], set()).update(kashrut)
             slot = self.prices.setdefault(record[0], {})
             pk = (price, text(item, "UnitOfMeasurePrice"))
             slot[pk] = slot.get(pk, 0) | bit
             self.stats["price_rows"] += 1
+
+    def add_past_markings(self, xml_bytes):
+        """An earlier price list of the same chain: only its kashrut markings are kept."""
+        found = 0
+        for item in ET.fromstring(xml_bytes).iter("Item"):
+            _name, kashrut, _extra = split_markings(text(item, "ItemName"))
+            if kashrut and text(item, "ItemCode"):
+                key = product_key(self.chain_id, text(item, "ItemCode"), text(item, "ItemType"), text(item, "bIsWeighted") == "1")
+                self.past_kashrut.setdefault(key, set()).update(kashrut)
+                found += 1
+        return found
 
     # ---- promotions ---------------------------------------------------------
     def add_promo_file(self, xml_bytes, meta):
@@ -219,13 +303,21 @@ class ChainModel:
         stores = [[info["store_no"], sub, store, info.get("name") or "", info.get("sub_chain_name") or "",
                    info.get("city_code") or "", info.get("address") or "", info.get("zip") or "",
                    info.get("price_file"), info.get("price_time"), info.get("promo_file"), info.get("promo_time"),
-                   city_name(info.get("city_code"))]
+                   city_name(info.get("city_code")), self.nationwide]
                   for (sub, store), info in sorted(self.stores.items(), key=lambda kv: kv[1]["store_no"])]
         sets = [[no, mask.to_bytes(width, "little").hex(), bin(mask).count("1")]
                 for mask, no in set_no.items()]
-        products = [[rec[0], scope, code, rec[1], rec[2], rec[3], rec[4], rec[5] or None, rec[6]]
+        products = [[rec[0], scope, code, rec[1], rec[2], rec[3], rec[4], rec[5] if rec[5] != "" else None, rec[6]]
                     for (scope, code), rec in self.products.items()]
-        return dict(stores=stores, products=products, sets=sets, prices=prices, promotions=promotions,
+        chain_items = [[pidx, name, qty, unit, tags or None]
+                       for pidx, (name, qty, unit, tags) in self.item_info.items()]
+        keys = {rec[0]: key for key, rec in self.products.items()}
+        tagged = {keys[pidx]: set(tags) for pidx, tags in self.kashrut.items()}
+        for key, tags in self.past_kashrut.items():         # reported in earlier price lists of this chain
+            tagged.setdefault(key, set()).update(tags)
+        product_tags = [[scope, code, tag] for (scope, code), tags in sorted(tagged.items()) for tag in sorted(tags)]
+        return dict(chain_items=chain_items, product_tags=product_tags,
+                    stores=stores, products=products, sets=sets, prices=prices, promotions=promotions,
                     item_attrs=[[no, attr_rows[no]] for no in sorted(used_attrs)], promo_items=items,
                     broad_promotions=len(broad),
                     promo_item_rows_dropped_as_broad=len(self.items) - len(items))

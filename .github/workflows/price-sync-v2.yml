@@ -8,6 +8,10 @@ on:
         description: 'Only download and count, upload nothing'
         type: boolean
         default: false
+      force:
+        description: 'Import even when the published files are not newer than what is stored'
+        type: boolean
+        default: false
   schedule:
     - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
     # Osher Ad only. Its files appear around 07:10-08:00 Israel time and are removed later in the day.
@@ -23,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chain: [shufersal, osherad]
+        chain: [shufersal, osherad, mishnatyosef]
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
@@ -42,9 +46,12 @@ jobs:
         if: github.event_name != 'schedule' || github.event.schedule == '41 3 * * *' || matrix.chain == 'osherad'
         env:
           DRY_INPUT: ${{ inputs.dry_run }}
+          FORCE_INPUT: ${{ inputs.force }}
         run: |
           if [ "$DRY_INPUT" = "true" ]; then
             python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }} --dry-run
+          elif [ "$FORCE_INPUT" = "true" ]; then
+            python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }} --force
           else
             python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }}
           fi

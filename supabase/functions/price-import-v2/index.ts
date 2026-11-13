@@ -4,7 +4,7 @@ import { allowedClaims, CHAINS } from "./policy.mjs";
 const jwks = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
 const reply = (data: unknown, status = 200) => Response.json(data, { status });
 const MAX_BYTES = 12_000_000;
-const TABLES = ["stores", "products", "sets", "prices", "promotions", "item_attrs", "promo_items"];
+const TABLES = ["stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items"];
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
