@@ -1,0 +1,16 @@
+name: Site probe (temporary)
+on:
+  push:
+    branches: ['claude/mishnat-yosef-probe']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/price-import/probe_site.py https://chp-kt.pages.dev/
