@@ -36,7 +36,7 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   }, []);
 
   function pick(item) {
-    skip.current = true;
+    skip.current = (item.product_name || "").trim() !== text;
     setOpen(false);
     onPick(item);
   }
