@@ -114,5 +114,54 @@ class SharedServer(unittest.TestCase):
         self.assertEqual((known("לא ידוע"), known("תנובה")), ("", "תנובה"))
 
 
+class PackSizes(unittest.TestCase):
+    def test_units(self):
+        from chain_model import pack_size
+        self.assertEqual(pack_size("750", "גרם"), (0.75, "kg"))
+        self.assertEqual(pack_size("0.75", 'ק"ג'), (0.75, "kg"))
+        self.assertEqual(pack_size("1.2", "קילוגרם"), (1.2, "kg"))
+        self.assertEqual(pack_size("כ5", 'ק"ג'), (5.0, "kg"))
+        self.assertEqual(pack_size("500", "מיליליטר"), (0.5, "l"))
+        self.assertEqual(pack_size("2", "ליטר"), (2.0, "l"))
+        self.assertEqual(pack_size("1", "יחידות"), (None, None))
+        self.assertEqual(pack_size("", 'ק"ג'), (None, None))
+        self.assertEqual(pack_size("100", "ליטר"), (None, None))        # implausible, e.g. a perfume listed as 100 litres
+        self.assertEqual(pack_size("1", "יחידה", weighted=True), (1.0, "kg"))   # weighed goods are priced per kg
+
+
+class Markings(unittest.TestCase):
+    def test_split(self):
+        from chain_model import split_markings
+        self.assertEqual(split_markings("ראש כרוב אדום גדול {לנדא} {שקית}"), ("ראש כרוב אדום גדול {שקית}", ["לנדא"], {}))
+        self.assertEqual(split_markings("אבוקדו {מ.מ.}"), ("אבוקדו", [], {"special_price": True}))
+        self.assertEqual(split_markings("פיתות עגולות עשירייה {לנדא} {מ} {נ. לאחר הפסח}"),
+                         ("פיתות עגולות עשירייה {מ}", ["לנדא"], {"notes": ["נ. לאחר הפסח"]}))
+        self.assertEqual(split_markings("ענבים ירוקים {ג} (מ.מ)"), ("ענבים ירוקים {ג}", [], {"special_price": True}))
+        self.assertEqual(split_markings('ממרח פלפלים - My VILLAGE {בד"ץ בית חלקיה}'), ("ממרח פלפלים - My VILLAGE", ['בד"ץ בית חלקיה'], {}))
+        self.assertEqual(split_markings("חלב 3%"), ("חלב 3%", [], {}))
+    def test_model_keeps_chain_details(self):
+        def item(code, name, price, qty="0.75", unit='ק"ג'):
+            return (f"<Item><ItemCode>{code}</ItemCode><ItemType>1</ItemType><ItemName>{name}</ItemName><ItemPrice>{price}</ItemPrice>"
+                    f"<UnitOfMeasurePrice>{price}</UnitOfMeasurePrice><Quantity>{qty}</Quantity><UnitQty>{unit}</UnitQty></Item>")
+        body = item("7290000066318", "חלב {לנדא} {מ.מ.}", "5.9") + item("7290000066318", "חלב {מ. לאחר הפסח}", "5.9") + item("12", "אבוקדו", "8", "כ1", 'ק"ג')
+        xml = f"<Root><ChainID>{C}</ChainID><SubChainID>001</SubChainID><StoreID>1</StoreID><Items>{body}</Items></Root>".encode()
+        m = ChainModel(C, "משנת יוסף", markings=True, nationwide=True)
+        m.add_price_file(xml, meta("001", "001"))
+        out = m.build()
+        self.assertEqual(out["products"][0][3], "חלב")
+        self.assertEqual(out["chain_items"][0], [0, "חלב", 0.75, "kg", {"special_price": True, "notes": ["מ. לאחר הפסח"]}])
+        self.assertEqual(out["chain_items"][1], [1, "אבוקדו", 1.0, "kg", None])
+        self.assertEqual(out["product_tags"], [[0, "לנדא"]])
+        self.assertEqual(out["stores"][0][13], True)
+        self.assertEqual(len(out["prices"]), 2)
+    def test_file_list_rows(self):
+        from mishnat_yosef_source import parse_row
+        good = dict(name="PriceFull5144744100002-001-001-20261113-000003.xml.gz",
+                    url="https://kt-prices.s3.eu-central-003.backblazeb2.com/PriceFull5144744100002-001-001-20261113-000003.xml.gz")
+        self.assertEqual(parse_row(good)["source_time"], "2026-11-13T00:00:03")
+        self.assertIsNone(parse_row(dict(good, url="https://evil.example/PriceFull5144744100002-001-001-20261113-000003.xml.gz")))
+        self.assertIsNone(parse_row(dict(name="Price5144744100002-001-001-20261113-220001.xml.gz", url=good["url"])))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,7 +16,8 @@ ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v
 AUDIENCE = "pirsum-hamonim-price-import"
 MAX_FAILED_SHARE = 0.05          # more missing stores than this: keep yesterday's snapshot
 CHUNK_BYTES = 4_000_000
-TABLES = ("stores", "products", "sets", "prices", "promotions", "item_attrs", "promo_items")
+TABLES = ("stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items")
+UNCOUNTED = ("product_tags",)      # shared across runs, so not part of the run's row check
 
 
 COVERAGE = "https://cjwaywprzeirpiwdocaj.supabase.co/rest/v1/rpc/price_v2_coverage"
@@ -125,7 +126,8 @@ def main():
     if not dry and not limit and "--force" not in sys.argv and nothing_new(source, imported_times(source.CHAIN_ID)):
         print("The published files are already imported; nothing to do", flush=True)
         return
-    model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME)
+    model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME, markings=getattr(source, "MARKINGS", False),
+                       nationwide=getattr(source, "NATIONWIDE", False))
     listed_p, failed_p = collect(source, model, "PriceFull", model.add_price_file, limit)
     listed_m, failed_m = collect(source, model, "PromoFull", model.add_promo_file, limit)
     try:
@@ -134,7 +136,7 @@ def main():
         named = 0
         print("stores file unavailable: " + type(error).__name__, file=sys.stderr)
     data = model.build()
-    counts = {t: len(data[t]) for t in TABLES}
+    counts = {t: len(data[t]) for t in TABLES if t not in UNCOUNTED}
     report = dict(chain=chain, stores_listed=listed_p, price_files_failed=failed_p, promo_files_listed=listed_m,
                   promo_files_failed=failed_m, stores_named=named, rows=counts,
                   broad_promotions=data["broad_promotions"],
@@ -147,6 +149,10 @@ def main():
         with open(summary, "a") as fh:
             fh.write("### Chain import " + ("(dry run)" if dry else "") + "\n\n```json\n"
                      + json.dumps(report, ensure_ascii=False, indent=2) + "\n```\n")
+    if listed_p and not counts["prices"]:
+        # a weekly sale between two sales publishes an empty list: the last sale stays on display
+        print("The published price list is empty; the existing snapshot is kept", flush=True)
+        return
     if not listed_p:
         # e.g. the chain has not published today's files yet: nothing to replace, not an error
         print("No complete price files are published right now; the existing snapshot is kept", flush=True)
@@ -162,7 +168,7 @@ def main():
     for table in TABLES:
         for batch in chunks(data[table]):
             gateway.call(dict(action="load", run_id=run, table=table, rows=batch))
-        print(f"  uploaded {table}: {counts[table]}", flush=True)
+        print(f"  uploaded {table}: {len(data[table])}", flush=True)
     result = gateway.call(dict(action="finish", run_id=run, counts=counts, summary=report))
     print(json.dumps(result), flush=True)
     for table in TABLES + ("run_products",):

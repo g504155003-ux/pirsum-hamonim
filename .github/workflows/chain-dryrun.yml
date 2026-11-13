@@ -1,0 +1,42 @@
+name: Chain dry run (temporary)
+on:
+  push:
+    branches: ['claude/mishnat-yosef']
+permissions:
+  contents: read
+jobs:
+  dry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tests/test_chain_model.py
+      - run: python3 tools/price-import/sync_chain.py --chain mishnatyosef --dry-run
+      - run: python3 tools/price-import/sync_chain.py --chain osherad --dry-run
+      - name: Sample of what would be stored
+        run: |
+          python3 - <<'PY'
+          import sys, json
+          sys.path.insert(0, "tools/price-import")
+          import chains
+          from chain_model import ChainModel
+          for name in ("mishnatyosef", "osherad"):
+              src = chains.get(name)
+              m = ChainModel(src.CHAIN_ID, src.CHAIN_NAME, markings=getattr(src, "MARKINGS", False), nationwide=getattr(src, "NATIONWIDE", False))
+              for f in src.discover("PriceFull")[:2]:
+                  m.add_price_file(src.download(f), f)
+              m.add_store_details(src.stores_xml())
+              d = m.build()
+              sized = sum(1 for r in d["chain_items"] if r[2])
+              print("SAMPLE", name, "items", len(d["chain_items"]), "with pack size", sized, "kashrut tags", len(d["product_tags"]),
+                    "special price", sum(1 for r in d["chain_items"] if r[4] and r[4].get("special_price")),
+                    "notes", sum(1 for r in d["chain_items"] if r[4] and r[4].get("notes")))
+              print("  store", json.dumps(d["stores"][0], ensure_ascii=False))
+              for r in d["chain_items"][:6] + [r for r in d["chain_items"] if r[4]][:4]:
+                  print("  ", json.dumps(r, ensure_ascii=False))
+              left = sorted({t for r in d["chain_items"] for t in __import__("re").findall(r"\{[^}]*\}", r[1] or "")})
+              print("  markings left in names:", json.dumps(left[:40], ensure_ascii=False))
+          PY
