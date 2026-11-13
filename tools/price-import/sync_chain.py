@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-import shufersal_source as source
+import chains
 from chain_model import ChainModel
 
 ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v2"
@@ -63,7 +63,7 @@ def chunks(rows):
         yield batch
 
 
-def collect(model, kind, adder, limit=None):
+def collect(source, model, kind, adder, limit=None):
     files = source.discover(kind)
     if limit:
         files = files[:limit]
@@ -94,9 +94,11 @@ def collect(model, kind, adder, limit=None):
 def main():
     dry = "--dry-run" in sys.argv
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
-    model = ChainModel(source.CHAIN_ID)
-    listed_p, failed_p = collect(model, "PriceFull", model.add_price_file, limit)
-    listed_m, failed_m = collect(model, "PromoFull", model.add_promo_file, limit)
+    chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
+    source = chains.get(chain)
+    model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME)
+    listed_p, failed_p = collect(source, model, "PriceFull", model.add_price_file, limit)
+    listed_m, failed_m = collect(source, model, "PromoFull", model.add_promo_file, limit)
     try:
         named = model.add_store_details(source.stores_xml())
     except Exception as error:  # noqa: BLE001
@@ -104,7 +106,7 @@ def main():
         print("stores file unavailable: " + type(error).__name__, file=sys.stderr)
     data = model.build()
     counts = {t: len(data[t]) for t in TABLES}
-    report = dict(stores_listed=listed_p, price_files_failed=failed_p, promo_files_listed=listed_m,
+    report = dict(chain=chain, stores_listed=listed_p, price_files_failed=failed_p, promo_files_listed=listed_m,
                   promo_files_failed=failed_m, stores_named=named, rows=counts,
                   broad_promotions=data["broad_promotions"],
                   promo_item_rows_dropped_as_broad=data["promo_item_rows_dropped_as_broad"],
@@ -116,7 +118,13 @@ def main():
         with open(summary, "a") as fh:
             fh.write("### Chain import " + ("(dry run)" if dry else "") + "\n\n```json\n"
                      + json.dumps(report, ensure_ascii=False, indent=2) + "\n```\n")
-    if not listed_p or failed_p > listed_p * MAX_FAILED_SHARE or failed_m > max(listed_m, 1) * MAX_FAILED_SHARE:
+    if not listed_p:
+        # e.g. the chain has not published today's files yet: nothing to replace, not an error
+        print("No complete price files are published right now; the existing snapshot is kept", flush=True)
+        if "--require-files" in sys.argv:
+            raise SystemExit(1)
+        return
+    if failed_p > listed_p * MAX_FAILED_SHARE or failed_m > max(listed_m, 1) * MAX_FAILED_SHARE:
         raise SystemExit("Too many source files failed; the existing snapshot is kept")
     if dry or limit:
         return
