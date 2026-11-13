@@ -9,7 +9,8 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '41 3 * * *'
+    - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
+    - cron: '41 6 * * *'   # Osher Ad only: its files appear 07:10-08:00 Israel time and are removed later
 permissions:
   contents: read
 jobs:
@@ -33,6 +34,7 @@ jobs:
           python-version: '3.12'
       - run: python3 tests/test_chain_model.py
       - name: Import
+        if: github.event.schedule != '41 6 * * *' || matrix.chain == 'osherad'
         env:
           DRY_INPUT: ${{ inputs.dry_run }}
         run: |

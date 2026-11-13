@@ -18,10 +18,16 @@
 `price_v2_catalog`, `price_v2_coverage`, `price_v2_stores`, `price_v2_set_stores`. הטבלאות עצמן סגורות.
 העמוד: `src/pages/PriceComparison.jsx`, `src/components/pricecomparison/{ProductCard,StoreList,priceApi}`.
 
+## רשתות מחוברות
+- שופרסל — `shufersal_source.py` (פורטל עצמאי). קבצים מלאים ב־03:00.
+- אושר עד — `cerberus_source.py`, משתמש `osherad` בשרת המשותף `url.retail.publishedprices.co.il` (FTPS, שם משתמש בלבד).
+  קובצי PriceFull/PromoFull מופיעים בין 07:10 ל־08:00 ונמחקים בהמשך היממה (בלילה יש בחשבון רק קובצי Stores), ולכן יש לה תזמון נוסף ב־06:41 UTC.
+- 13.11.2026: אושר עד 23 סניפים, 9,515 מוצרים, 19,484 שורות מחיר; 4,959 מוצרים משותפים עם שופרסל לפי ברקוד.
+
 ## הוספת רשת
-1. מודול מקור חדש בסגנון `shufersal_source.py` (discover / download / stores_xml, CHAIN_ID, CHAIN_NAME).
+1. רשת מהשרת המשותף: שורה אחת ב־`tools/price-import/chains.py` (`CerberusSource(user, chain_id, name)`). רשת אחרת: מודול מקור בסגנון `shufersal_source.py` (discover / download / stores_xml, CHAIN_ID, CHAIN_NAME).
 2. הוספת קוד הרשת ל־`CHAINS` ב־`supabase/functions/price-import-v2/policy.mjs` ופריסה מחדש.
-3. הרצה ב־`sync_chain.py` עם המקור החדש. ברקודים קיימים לא נשמרים שוב; שם המוצר נשאר של הרשת הראשונה שסיפקה אותו.
+3. הוספת שם הרשת ל־matrix ב־`price-sync-v2.yml`; הרצה: `sync_chain.py --chain <name>`. ברקודים קיימים לא נשמרים שוב; שם המוצר נשאר של הרשת הראשונה שסיפקה אותו.
 
 ## מדידות (שופרסל, 12.11.2026)
 425 סניפים · 38,801 מוצרים · 94,374 שורות מחיר (במקום 2,367,636) · 15,546 מבצעים · כ־45MB לתמונת מצב אחת.
