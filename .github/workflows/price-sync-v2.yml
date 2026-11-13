@@ -1,0 +1,39 @@
+name: Chain grouped import (v2)
+# Daily grouped snapshot: one product per barcode, one row per distinct price.
+# Writes only to the price_v2 tables through the OIDC gateway; no stored secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only download and count, upload nothing'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '41 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: price-sync-v2
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tests/test_chain_model.py
+      - name: Import
+        env:
+          DRY_INPUT: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_INPUT" = "true" ]; then
+            python3 tools/price-import/sync_chain.py --dry-run
+          else
+            python3 tools/price-import/sync_chain.py
+          fi

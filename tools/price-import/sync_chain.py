@@ -1,0 +1,137 @@
+"""Daily grouped import of a whole chain. GitHub OIDC authenticated; no stored secret.
+
+  python3 sync_chain.py --dry-run     download, group, print counts; nothing is uploaded
+  python3 sync_chain.py               the same, then replace the chain's snapshot atomically
+"""
+import concurrent.futures as cf
+import json, os, sys, time
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+import shufersal_source as source
+from chain_model import ChainModel
+
+ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v2"
+AUDIENCE = "pirsum-hamonim-price-import"
+MAX_FAILED_SHARE = 0.05          # more missing stores than this: keep yesterday's snapshot
+CHUNK_BYTES = 4_000_000
+TABLES = ("stores", "products", "sets", "prices", "promotions", "item_attrs", "promo_items")
+
+
+class Gateway:
+    def __init__(self):
+        self.token, self.renew_at = None, 0
+
+    def call(self, body):
+        if time.monotonic() >= self.renew_at:
+            url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+            url += ("&" if "?" in url else "?") + urlencode({"audience": AUDIENCE})
+            request = Request(url, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+            with urlopen(request, timeout=30) as r:
+                self.token = json.load(r)["value"]
+            self.renew_at = time.monotonic() + 120
+        raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+        last = None
+        for attempt in range(3):
+            request = Request(ENDPOINT, data=raw, headers={"Authorization": "Bearer " + self.token,
+                                                           "Content-Type": "application/json"})
+            try:
+                with urlopen(request, timeout=120) as r:
+                    return json.load(r)
+            except HTTPError as error:
+                detail = error.read(600).decode(errors="replace")      # fixed gateway codes only
+                last = RuntimeError("Gateway HTTP " + str(error.code) + ": " + detail)
+                if error.code < 500:
+                    break
+            except Exception as error:  # noqa: BLE001
+                last = RuntimeError("Gateway " + type(error).__name__)
+            time.sleep(3 * (attempt + 1))
+        raise last
+
+
+def chunks(rows):
+    batch, size = [], 0
+    for row in rows:
+        cost = len(json.dumps(row, ensure_ascii=False))
+        if batch and (size + cost > CHUNK_BYTES or len(batch) >= 8000):
+            yield batch
+            batch, size = [], 0
+        batch.append(row)
+        size += cost
+    if batch:
+        yield batch
+
+
+def collect(model, kind, adder, limit=None):
+    files = source.discover(kind)
+    if limit:
+        files = files[:limit]
+    print(f"{kind}: {len(files)} stores listed", flush=True)
+    failed = 0
+
+    def get(f):
+        try:
+            return source.download(f)
+        except Exception as error:  # noqa: BLE001
+            print("  download failed: " + type(error).__name__, file=sys.stderr, flush=True)
+            return None
+
+    with cf.ThreadPoolExecutor(6) as pool:
+        for start in range(0, len(files), 8):
+            part = files[start:start + 8]
+            for f, xml in zip(part, pool.map(get, part)):
+                try:
+                    if xml is None:
+                        raise ValueError("download")
+                    adder(xml, f)
+                except Exception as error:  # noqa: BLE001
+                    failed += 1
+                    print(f"  skipped {f['name']}: {type(error).__name__}", file=sys.stderr, flush=True)
+    return len(files), failed
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
+    model = ChainModel(source.CHAIN_ID)
+    listed_p, failed_p = collect(model, "PriceFull", model.add_price_file, limit)
+    listed_m, failed_m = collect(model, "PromoFull", model.add_promo_file, limit)
+    try:
+        named = model.add_store_details(source.stores_xml())
+    except Exception as error:  # noqa: BLE001
+        named = 0
+        print("stores file unavailable: " + type(error).__name__, file=sys.stderr)
+    data = model.build()
+    counts = {t: len(data[t]) for t in TABLES}
+    report = dict(stores_listed=listed_p, price_files_failed=failed_p, promo_files_listed=listed_m,
+                  promo_files_failed=failed_m, stores_named=named, rows=counts,
+                  broad_promotions=data["broad_promotions"],
+                  promo_item_rows_dropped_as_broad=data["promo_item_rows_dropped_as_broad"],
+                  payload_megabytes={t: round(len(json.dumps(data[t], ensure_ascii=False)) / 1e6, 1) for t in TABLES},
+                  source=model.stats)
+    print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as fh:
+            fh.write("### Chain import " + ("(dry run)" if dry else "") + "\n\n```json\n"
+                     + json.dumps(report, ensure_ascii=False, indent=2) + "\n```\n")
+    if not listed_p or failed_p > listed_p * MAX_FAILED_SHARE or failed_m > max(listed_m, 1) * MAX_FAILED_SHARE:
+        raise SystemExit("Too many source files failed; the existing snapshot is kept")
+    if dry or limit:
+        return
+    gateway = Gateway()
+    run = gateway.call(dict(action="begin", chain_id=source.CHAIN_ID, name=source.CHAIN_NAME))["run_id"]
+    for table in TABLES:
+        for batch in chunks(data[table]):
+            gateway.call(dict(action="load", run_id=run, table=table, rows=batch))
+        print(f"  uploaded {table}: {counts[table]}", flush=True)
+    result = gateway.call(dict(action="finish", run_id=run, counts=counts, summary=report))
+    print(json.dumps(result), flush=True)
+    for table in TABLES + ("run_products",):
+        gateway.call(dict(action="cleanup", chain_id=source.CHAIN_ID, table=table))
+    print("previous snapshot removed", flush=True)
+
+
+if __name__ == "__main__":
+    main()
