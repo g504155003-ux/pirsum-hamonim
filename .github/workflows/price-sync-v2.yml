@@ -1,21 +1,15 @@
 name: Chain grouped import (v2)
-# Builds the grouped snapshot (one product per barcode, one row per distinct price).
-# New tables only; the pilot workflow and its tables are not touched.
+# Daily grouped snapshot: one product per barcode, one row per distinct price.
+# Writes only to the price_v2 tables through the OIDC gateway; no stored secrets.
 on:
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Only download and count, upload nothing'
         type: boolean
-        default: true
-  push:
-    branches: ['claude/price-v2']
-    paths:
-      - '.github/workflows/price-sync-v2.yml'
-      - 'tools/price-import/sync_chain.py'
-      - 'tools/price-import/chain_model.py'
-      - 'tools/price-import/shufersal_source.py'
-      - 'tools/price-import/run-mode'
+        default: false
+  schedule:
+    - cron: '41 3 * * *'
 permissions:
   contents: read
 concurrency:
@@ -38,8 +32,7 @@ jobs:
         env:
           DRY_INPUT: ${{ inputs.dry_run }}
         run: |
-          mode="$(cat tools/price-import/run-mode 2>/dev/null || echo dry)"
-          if [ "$DRY_INPUT" = "true" ] || { [ -z "$DRY_INPUT" ] && [ "$mode" != "upload" ]; }; then
+          if [ "$DRY_INPUT" = "true" ]; then
             python3 tools/price-import/sync_chain.py --dry-run
           else
             python3 tools/price-import/sync_chain.py
