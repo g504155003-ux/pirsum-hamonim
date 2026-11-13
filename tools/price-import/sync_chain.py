@@ -19,6 +19,32 @@ CHUNK_BYTES = 4_000_000
 TABLES = ("stores", "products", "sets", "prices", "promotions", "item_attrs", "promo_items")
 
 
+COVERAGE = "https://cjwaywprzeirpiwdocaj.supabase.co/rest/v1/rpc/price_v2_coverage"
+PUBLIC_KEY = "sb_publishable_ZmWO1jxpFJy60R9OzxA9Kg_RG7h2cHO"      # the site's public read-only key
+
+
+def imported_times(chain_id):
+    """Newest price/promotion file times already in the database for this chain (None, None if unknown)."""
+    try:
+        request = Request(COVERAGE, data=b"{}", headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"})
+        with urlopen(request, timeout=30) as r:
+            for chain in json.load(r).get("chains", []):
+                if chain.get("chain_id") == chain_id:
+                    return chain.get("price_time"), chain.get("promo_time")
+    except Exception as error:  # noqa: BLE001 - when unsure, import
+        print("coverage check unavailable: " + type(error).__name__, file=sys.stderr)
+    return None, None
+
+
+def nothing_new(source, have):
+    """True when the newest published files are the ones already imported."""
+    if not have[0]:
+        return False
+    newest = [max((f["source_time"] for f in source.discover(kind)), default="") for kind in ("PriceFull", "PromoFull")]
+    print(f"newest published: prices {newest[0] or '-'}, promotions {newest[1] or '-'}; imported: {have[0]}, {have[1]}", flush=True)
+    return bool(newest[0]) and newest[0] <= have[0] and newest[1] <= (have[1] or "")
+
+
 class Gateway:
     def __init__(self):
         self.token, self.renew_at = None, 0
@@ -96,6 +122,9 @@ def main():
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
     chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
     source = chains.get(chain)
+    if not dry and not limit and "--force" not in sys.argv and nothing_new(source, imported_times(source.CHAIN_ID)):
+        print("The published files are already imported; nothing to do", flush=True)
+        return
     model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME)
     listed_p, failed_p = collect(source, model, "PriceFull", model.add_price_file, limit)
     listed_m, failed_m = collect(source, model, "PromoFull", model.add_promo_file, limit)
