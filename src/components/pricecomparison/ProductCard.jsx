@@ -5,6 +5,21 @@ export const money = value => Number(value).toLocaleString("he-IL", { style: "cu
 export const dateTime = value => value ? new Date(value).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }) : "טרם עודכן";
 const day = value => value ? new Date(value).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" }) : "";
 
+const qty = value => Number(value).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+
+// One product can sit in several item groups of the same promotion; show that promotion once.
+function mergeOffers(offers) {
+  const merged = new Map();
+  for (const offer of offers) {
+    const key = [offer.chain_id, offer.promotion_id, offer.promo_set, offer.item_set].join(":");
+    const current = merged.get(key);
+    if (!current) { merged.set(key, { ...offer }); continue; }
+    const a = Number(current.item?.MinQty) || 0, b = Number(offer.item?.MinQty) || 0;
+    if (b > a) current.item = offer.item;
+  }
+  return [...merged.values()];
+}
+
 function subChainText(group) {
   const subs = group.sub_chains || [];
   if (!subs.length) return "";
@@ -33,8 +48,8 @@ function Offer({ offer, shelfPrice, showChain }) {
         {offer.ends_at && <span>עד {day(offer.ends_at)}</span>}
       </div>
       <div className="text-slate-700 space-y-0.5">
-        {minQty > 1 && <p>כמות מינימלית: {item.MinQty}</p>}
-        {Number(item.MaxQty) > 0 && <p>כמות מרבית: {item.MaxQty}</p>}
+        {minQty > 1 && <p>כמות מינימלית: {qty(item.MinQty)}</p>}
+        {Number(item.MaxQty) > 0 && <p>כמות מרבית: {qty(item.MaxQty)}</p>}
         {Number(group.MinPurchaseAmount) > 0 && <p>סכום קנייה מינימלי: {money(group.MinPurchaseAmount)}</p>}
         {offer.total_groups > 1 && <p>המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
         {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
@@ -52,7 +67,7 @@ function Offer({ offer, shelfPrice, showChain }) {
 
 export default function ProductCard({ product, inCart, onAdd }) {
   const chains = product.chains || [];
-  const offers = product.offers || [];
+  const offers = mergeOffers(product.offers || []);
   const several = chains.length > 1;
   const cheapest = chains[0];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
