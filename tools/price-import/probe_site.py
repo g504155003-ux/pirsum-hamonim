@@ -15,7 +15,12 @@ prev = None; last_items = None
 for r in full:
     try:
         raw = get(r["url"])
-        root = ET.fromstring(gzip.GzipFile(fileobj=io.BytesIO(raw)).read() if raw[:2] == b"\x1f\x8b" else raw)
+        import zipfile
+        if raw[:2] == b"PK":
+            z = zipfile.ZipFile(io.BytesIO(raw)); raw = z.read(z.namelist()[0])
+        elif raw[:2] == b"\x1f\x8b":
+            raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
+        root = ET.fromstring(raw)
     except Exception as error:  # noqa: BLE001
         print("DAY", r["date"][:10], "unreadable:", type(error).__name__, len(raw) if "raw" in dir() else 0, raw[:60] if "raw" in dir() else b""); continue
     items = [(i.findtext("ItemCode"), i.findtext("ItemName"), i.findtext("ItemPrice"), i.findtext("PriceUpdateTime"), i.findtext("ItemType"), i.findtext("ItemStatus")) for i in root.iter("Item")]
