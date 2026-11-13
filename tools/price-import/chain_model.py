@@ -3,7 +3,21 @@
 Pure data shaping. No network and no database access in this module.
 """
 import hashlib
+import json
+import os
+import re
 import xml.etree.ElementTree as ET
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cities.json"), encoding="utf-8") as _fh:
+    CITIES = json.load(_fh)          # official settlement code -> name (data.gov.il)
+
+
+def city_name(value):
+    """Chains publish either the official settlement code or free text."""
+    value = re.sub(r"\s+", " ", (value or "")).strip()
+    if value.isdigit():
+        return CITIES.get(str(int(value)))
+    return value or None
 
 ITEM_ATTRS = ("RewardType", "MinQty", "MaxQty", "DiscountRate", "DiscountedPrice",
               "DiscountedPricePerMida", "bIsWeighted", "IsGiftItem")
@@ -62,8 +76,10 @@ class ChainModel:
     def add_store_details(self, xml_bytes):
         root = ET.fromstring(xml_bytes)
         found = 0
+        sub_names = {}
         for sub in root.iter("SubChain"):
             sub_id, sub_name = norm_id(text(sub, "SubChainID")), text(sub, "SubChainName")
+            sub_names[sub_id] = sub_name
             for node in sub.iter("Store"):
                 key = (sub_id, norm_id(text(node, "StoreID")))
                 if key in self.stores:
@@ -71,6 +87,9 @@ class ChainModel:
                     self.stores[key].update(name=text(node, "StoreName"), sub_chain_name=sub_name,
                                             address=text(node, "Address"), city_code=text(node, "City"),
                                             zip=text(node, "ZIPCode"))
+        for (sub_id, _store), info in self.stores.items():      # stores missing from the list keep their sub-chain name
+            if not info.get("sub_chain_name") and sub_names.get(sub_id):
+                info["sub_chain_name"] = sub_names[sub_id]
         return found
 
     # ---- prices -------------------------------------------------------------
@@ -185,7 +204,8 @@ class ChainModel:
         used_attrs = {row[3] for row in items}
         stores = [[info["store_no"], sub, store, info.get("name") or "", info.get("sub_chain_name") or "",
                    info.get("city_code") or "", info.get("address") or "", info.get("zip") or "",
-                   info.get("price_file"), info.get("price_time"), info.get("promo_file"), info.get("promo_time")]
+                   info.get("price_file"), info.get("price_time"), info.get("promo_file"), info.get("promo_time"),
+                   city_name(info.get("city_code"))]
                   for (sub, store), info in sorted(self.stores.items(), key=lambda kv: kv[1]["store_no"])]
         sets = [[no, mask.to_bytes(width, "little").hex(), bin(mask).count("1")]
                 for mask, no in set_no.items()]

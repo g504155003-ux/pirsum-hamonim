@@ -1,6 +1,6 @@
 import sys, unittest
 sys.path.insert(0, "tools/price-import")
-from chain_model import ChainModel, product_key, gtin_valid, norm_id
+from chain_model import ChainModel, product_key, gtin_valid, norm_id, city_name
 
 C = "7290027600007"
 def price_xml(sub, store, items):
@@ -32,6 +32,12 @@ class Keys(unittest.TestCase):
         self.assertEqual(product_key(C, "7290000066318", "0"), (C, "0:7290000066318"))
         self.assertEqual(product_key(C, "7290000066319", "1")[0], C)          # bad check digit
         self.assertEqual(product_key(C, "2000000000008", "1")[0], C)          # in-store range
+    def test_city_codes_become_names(self):
+        self.assertEqual(city_name("3000"), "ירושלים")
+        self.assertEqual(city_name("0070"), "אשדוד")
+        self.assertEqual(city_name(" בני  ברק "), "בני ברק")
+        self.assertIsNone(city_name("999999"))
+        self.assertIsNone(city_name(""))
     def test_ids(self):
         self.assertEqual(norm_id("012"), "12")
 
@@ -57,6 +63,16 @@ class Grouping(unittest.TestCase):
         row = self.out["promotions"][0]
         self.assertEqual(row[1:3], ["77", "מבצע"])
         self.assertNotIn("PromotionDescription", row[5])
+    def test_store_details_and_sub_chain_fallback(self):
+        xml = ("<Chain><SubChains><SubChain><SubChainID>2</SubChainID><SubChainName>דיל</SubChainName><Stores>"
+               "<Store><StoreID>95</StoreID><StoreName>דיל חדרה</StoreName><Address>א</Address><City>6500</City><ZIPCode>1</ZIPCode></Store>"
+               "</Stores></SubChain></SubChains></Chain>").encode()
+        self.assertEqual(self.m.add_store_details(xml), 1)
+        rows = {(r[1], r[2]): r for r in self.m.build()["stores"]}
+        self.assertEqual(rows[("2", "95")][3:5], ["דיל חדרה", "דיל"])
+        self.assertEqual(rows[("2", "95")][12], "חדרה")
+        self.assertEqual(rows[("2", "96")][3:5], ["", "דיל"])      # not in the list: name empty, sub-chain known
+        self.assertIsNone(rows[("15", "12")][12])
     def test_identity_mismatch_rejected(self):
         with self.assertRaises(ValueError):
             self.m.add_price_file(price_xml("002", "095", []), meta("002", "096"))
