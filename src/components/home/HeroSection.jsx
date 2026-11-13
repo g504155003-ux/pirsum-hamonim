@@ -7,7 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 
 import HeroCarousel from './HeroCarousel';
-import DoubleFeaturedBanners from './DoubleFeaturedBanners';
+import HomeBanners from './HomeBanners';
 import NewsletterBanner from './NewsletterBanner';
 
 export default function HeroSection() {
@@ -175,7 +175,7 @@ export default function HeroSection() {
 
             {/* Featured Banners — DoubleFeaturedBanners כולל תמיכה ב-hide_business_text */}
             <div className="w-full px-0 relative z-10 mb-3 sm:mb-4 md:mb-6">
-                <DoubleFeaturedBanners />
+                <HomeBanners />
             </div>
 
             {/* שורת החיפוש — מוצגת בין הבאנרים לכותרת */}

@@ -1,0 +1,2 @@
+// באנר Easy-click — מוצג בדף הבית במקום שני הבאנרים הקיימים כשהמתג בניהול הבאנרים פעיל.
+export const EASYCLICK_BANNER_URL = 'https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=22&slot=header';
