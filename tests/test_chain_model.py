@@ -82,5 +82,31 @@ class Grouping(unittest.TestCase):
         self.assertEqual(m.stats["duplicate_items"], 1)
         self.assertEqual(len(m.build()["prices"]), 1)
 
+class SharedServer(unittest.TestCase):
+    def test_file_names(self):
+        import datetime as dt
+        from cerberus_source import CerberusSource, parse_name
+        f = parse_name("PriceFull7290103152017-001-034-20261113-051500.gz", "7290103152017")
+        self.assertEqual((f["kind"], f["sub"], f["branch"], f["source_time"]), ("PriceFull", "001", "034", "2026-11-13T05:15:00"))
+        self.assertEqual(parse_name("promofull7290103152017-034-202611130515.gz", "7290103152017")["sub"], None)
+        self.assertIsNone(parse_name("Price7290103152017-001-034-20261113-051500.gz", "7290103152017"))
+        self.assertIsNone(parse_name("PriceFull7290000000000-001-034-20261113-051500.gz", "7290103152017"))
+        src = CerberusSource("x", "7290103152017", "אושר עד")
+        src._names = ["PriceFull7290103152017-001-034-20261112-051500.gz", "PriceFull7290103152017-001-034-20261113-051500.gz",
+                      "PriceFull7290103152017-001-009-20261001-051500.gz", "Stores7290103152017-000-20261112-080500.xml"]
+        found = src.discover("PriceFull", today=dt.datetime(2026, 11, 13, 9))
+        self.assertEqual([f["name"] for f in found], ["PriceFull7290103152017-001-034-20261113-051500.gz"])   # newest, stale store dropped
+    def test_numeric_sub_chain_name_becomes_chain_name(self):
+        m = ChainModel(C, "אושר עד")
+        m.add_price_file(price_xml("001", "034", [("7290000066318", "1", "חלב", "5.90")]), dict(meta("001", "034"), sub=None))
+        m.add_store_details(("<Root><SubChains><SubChain><SubChainID>001</SubChainID><SubChainName>1</SubChainName><Stores>"
+            "<Store><StoreID>034</StoreID><StoreName>עד הלום</StoreName><City>155</City></Store></Stores></SubChain></SubChains></Root>").encode("utf-16"))
+        info = m.stores[("1", "34")]
+        self.assertEqual((info["name"], info["sub_chain_name"]), ("עד הלום", "אושר עד"))
+    def test_placeholders_dropped(self):
+        from chain_model import known
+        self.assertEqual((known("לא ידוע"), known("תנובה")), ("", "תנובה"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -34,6 +34,11 @@ def text(node, key):
     return value.strip() if value and value.strip() else ""
 
 
+def known(value):
+    """Chains write placeholders where they have no value."""
+    return "" if value in ("לא ידוע", "---", "-", "כללי") else value
+
+
 def gtin_valid(digits):
     padded = digits.zfill(14)
     total = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(padded[:13]))
@@ -54,8 +59,9 @@ def product_key(chain_id, code, item_type, weighted=False):
 
 
 class ChainModel:
-    def __init__(self, chain_id):
+    def __init__(self, chain_id, chain_name=""):
         self.chain_id = chain_id
+        self.chain_name = chain_name
         self.stores = {}            # (sub, store) -> dict with store_no and file info
         self.products = {}          # key -> [idx, name, manufacturer, unit_qty, unit_of_measure, quantity, weighted]
         self.prices = {}            # product idx -> {(price, unit_price): mask}
@@ -79,6 +85,8 @@ class ChainModel:
         sub_names = {}
         for sub in root.iter("SubChain"):
             sub_id, sub_name = norm_id(text(sub, "SubChainID")), text(sub, "SubChainName")
+            if not sub_name or sub_name.isdigit():          # some chains publish "1" as the sub-chain name
+                sub_name = self.chain_name
             sub_names[sub_id] = sub_name
             for node in sub.iter("Store"):
                 key = (sub_id, norm_id(text(node, "StoreID")))
@@ -114,8 +122,8 @@ class ChainModel:
             if record is None:
                 record = self.products[key] = [
                     len(self.products), text(item, "ItemName"),
-                    text(item, "ManufactureName") or text(item, "ManufacturerName"),
-                    text(item, "UnitQty"), text(item, "UnitOfMeasure"), text(item, "Quantity"), weighted]
+                    known(text(item, "ManufactureName") or text(item, "ManufacturerName")),
+                    known(text(item, "UnitQty")), text(item, "UnitOfMeasure"), text(item, "Quantity"), weighted]
             slot = self.prices.setdefault(record[0], {})
             pk = (price, text(item, "UnitOfMeasurePrice"))
             slot[pk] = slot.get(pk, 0) | bit
@@ -166,6 +174,8 @@ class ChainModel:
                     self.items[ikey] = self.items.get(ikey, 0) | bit
 
     def _check_identity(self, root, meta):
+        if meta.get("sub") is None:                         # file names of some chains carry no sub-chain
+            meta["sub"] = text(root, "SubChainID") or "0"
         if text(root, "ChainID") != self.chain_id or norm_id(text(root, "SubChainID")) != norm_id(meta["sub"]) \
                 or norm_id(text(root, "StoreID")) != norm_id(meta["branch"]):
             raise ValueError("XML identity differs from filename")

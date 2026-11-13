@@ -12,11 +12,15 @@ on:
     - cron: '41 3 * * *'
 permissions:
   contents: read
-concurrency:
-  group: price-sync-v2
-  cancel-in-progress: false
 jobs:
   sync:
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: [shufersal, osherad]
+    concurrency:
+      group: price-sync-v2-${{ matrix.chain }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -33,7 +37,7 @@ jobs:
           DRY_INPUT: ${{ inputs.dry_run }}
         run: |
           if [ "$DRY_INPUT" = "true" ]; then
-            python3 tools/price-import/sync_chain.py --dry-run
+            python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }} --dry-run
           else
-            python3 tools/price-import/sync_chain.py
+            python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }}
           fi
