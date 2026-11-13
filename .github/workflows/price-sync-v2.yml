@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chain: [shufersal, osherad]
+        chain: [shufersal, osherad, mishnatyosef]
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
