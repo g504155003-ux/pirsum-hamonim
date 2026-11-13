@@ -150,7 +150,12 @@ export default function PriceComparison() {
             ))}
           </ul>
         </details>
-        <h2 className="text-xl font-bold mb-4">{heading} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
+        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
+        {view.chain && (
+          <p className="text-sm text-slate-600 mb-4">
+            מוצגים המוצרים של {coverage.chains.find(c => c.chain_id === view.chain)?.name || "הרשת שנבחרה"}, ולצדם המחירים בשאר הרשתות להשוואה.
+          </p>
+        )}
         {error && (
           <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
             {error} <button className="underline font-bold" onClick={() => setRetry(x => x + 1)}>נסה שוב</button>
