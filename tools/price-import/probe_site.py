@@ -13,7 +13,11 @@ full = sorted((r for r in rows if r["type"] == "PriceFull"), key=lambda r: r["da
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 prev = None; last_items = None
 for r in full:
-    root = ET.fromstring(gzip.GzipFile(fileobj=io.BytesIO(get(r["url"]))).read())
+    try:
+        raw = get(r["url"])
+        root = ET.fromstring(gzip.GzipFile(fileobj=io.BytesIO(raw)).read() if raw[:2] == b"\x1f\x8b" else raw)
+    except Exception as error:  # noqa: BLE001
+        print("DAY", r["date"][:10], "unreadable:", type(error).__name__, len(raw) if "raw" in dir() else 0, raw[:60] if "raw" in dir() else b""); continue
     items = [(i.findtext("ItemCode"), i.findtext("ItemName"), i.findtext("ItemPrice"), i.findtext("PriceUpdateTime"), i.findtext("ItemType"), i.findtext("ItemStatus")) for i in root.iter("Item")]
     cur = {(c, n): p for c, n, p, *_ in items}
     day = dt.datetime.strptime(r["date"][:10], "%Y-%m-%d")
