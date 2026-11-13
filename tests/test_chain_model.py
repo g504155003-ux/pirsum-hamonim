@@ -139,6 +139,7 @@ class Markings(unittest.TestCase):
         self.assertEqual(split_markings("ענבים ירוקים {ג} (מ.מ)"), ("ענבים ירוקים {ג}", [], {"special_price": True}))
         self.assertEqual(split_markings('ממרח פלפלים - My VILLAGE {בד"ץ בית חלקיה}'), ("ממרח פלפלים - My VILLAGE", ['בד"ץ בית חלקיה'], {}))
         self.assertEqual(split_markings("חלב 3%"), ("חלב 3%", [], {}))
+        self.assertEqual(split_markings("בושם ברברי לונדון - BURBERRY {112}"), ("בושם ברברי לונדון - BURBERRY", [], {}))
     def test_model_keeps_chain_details(self):
         def item(code, name, price, qty="0.75", unit='ק"ג'):
             return (f"<Item><ItemCode>{code}</ItemCode><ItemType>1</ItemType><ItemName>{name}</ItemName><ItemPrice>{price}</ItemPrice>"

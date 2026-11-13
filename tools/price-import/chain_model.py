@@ -83,6 +83,8 @@ def split_markings(name):
             kashrut.append(KASHRUT_TAGS[tag]); return ""
         if tag in SPECIAL_PRICE_TAGS:
             extra["special_price"] = True; return ""
+        if tag.isdigit():                                   # internal catalogue number
+            return ""
         if PRODUCTION_NOTE.search(tag):
             extra.setdefault("notes", []).append(tag); return ""
         return match.group(0)
