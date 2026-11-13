@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 tools/price-import/probe_cerberus.py osherad
+      - run: python3 tools/price-import/probe_cerberus.py osherad RamiLevi yohananof TivTaam
