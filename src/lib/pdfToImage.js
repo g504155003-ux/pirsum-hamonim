@@ -1,8 +1,28 @@
-import pdfjsLib from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
+// ספריית PDF.js החינמית (Mozilla) — מריצה את המרת ה-PDF לתמונה בדפדפן.
+// הספרייה נטענת באופן עצל (רק כשבאמת יש מודעת PDF), כדי שתקלה בטעינתה
+// לא תפיל את כל האתר — ואז הכרטיס פשוט ימשיך להציג את שם העסק.
+let pdfjsPromise = null;
 
-// ספריית PDF.js החינמית (Mozilla) — מריצה את המרת ה-PDF לתמונה בדפדפן
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+const loadPdfJs = () => {
+    if (!pdfjsPromise) {
+        pdfjsPromise = Promise.all([
+            import('pdfjs-dist'),
+            import('pdfjs-dist/build/pdf.worker.min.js?url'),
+        ]).then(([mod, worker]) => {
+            const lib = mod?.GlobalWorkerOptions ? mod : (mod?.default || mod);
+            const options = lib?.GlobalWorkerOptions || mod?.default?.GlobalWorkerOptions;
+            if (!options || typeof lib?.getDocument !== 'function') {
+                throw new Error('pdfjs unavailable');
+            }
+            options.workerSrc = worker.default;
+            return lib;
+        }).catch((err) => {
+            pdfjsPromise = null;
+            throw err;
+        });
+    }
+    return pdfjsPromise;
+};
 
 const CACHE_PREFIX = 'promo_pdf_img:';
 const memory = new Map();
@@ -29,6 +49,7 @@ const storeInCache = (url, dataUrl) => {
 
 /** טעינת ה-PDF: קודם כמחרוזת בייטים (עמיד יותר), ואם לא — ישירות מה-URL */
 const loadDocument = async (url) => {
+    const pdfjsLib = await loadPdfJs();
     try {
         const res = await fetch(url, { mode: 'cors' });
         if (res.ok) {
