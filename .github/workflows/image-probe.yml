@@ -1,0 +1,17 @@
+name: Product image feasibility probe
+# Read-only one-off; touches no database and needs no secrets.
+on:
+  push:
+    branches: ['claude/image-probe']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/price-import/probe_images.py 200
