@@ -25,16 +25,30 @@ PUBLIC_KEY = "sb_publishable_ZmWO1jxpFJy60R9OzxA9Kg_RG7h2cHO"      # the site's 
 
 
 def imported_times(chain_id):
-    """Newest price/promotion file times already in the database for this chain (None, None if unknown)."""
+    """Newest price/promotion file times and the store count already in the database for this chain
+    (None, None, 0 if unknown)."""
     try:
         request = Request(COVERAGE, data=b"{}", headers={"apikey": PUBLIC_KEY, "Content-Type": "application/json"})
         with urlopen(request, timeout=30) as r:
             for chain in json.load(r).get("chains", []):
                 if chain.get("chain_id") == chain_id:
-                    return chain.get("price_time"), chain.get("promo_time")
+                    return chain.get("price_time"), chain.get("promo_time"), int(chain.get("stores") or 0)
     except Exception as error:  # noqa: BLE001 - when unsure, import
         print("coverage check unavailable: " + type(error).__name__, file=sys.stderr)
-    return None, None
+    return None, None, 0
+
+
+MIN_PUBLISHED_SHARE = 0.8        # fewer stores than this share of what we hold: the chain is still publishing
+
+
+def still_publishing(source, have):
+    """Chains upload store by store. Importing while most stores are missing would replace a full
+    snapshot with a fragment, so wait for a later run instead."""
+    published = len(source.discover("PriceFull"))
+    if have[2] and 0 < published < have[2] * MIN_PUBLISHED_SHARE:
+        print(f"Only {published} of {have[2]} stores have published so far; waiting for the rest", flush=True)
+        return True
+    return False
 
 
 def nothing_new(source, have):
@@ -123,9 +137,13 @@ def main():
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
     chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
     source = chains.get(chain)
-    if not dry and not limit and "--force" not in sys.argv and nothing_new(source, imported_times(source.CHAIN_ID)):
-        print("The published files are already imported; nothing to do", flush=True)
-        return
+    if not dry and not limit and "--force" not in sys.argv:
+        have = imported_times(source.CHAIN_ID)
+        if nothing_new(source, have):
+            print("The published files are already imported; nothing to do", flush=True)
+            return
+        if still_publishing(source, have):
+            return
     model = ChainModel(source.CHAIN_ID, source.CHAIN_NAME, markings=getattr(source, "MARKINGS", False),
                        nationwide=getattr(source, "NATIONWIDE", False))
     listed_p, failed_p = collect(source, model, "PriceFull", model.add_price_file, limit)
