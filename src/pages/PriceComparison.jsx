@@ -96,7 +96,12 @@ export default function PriceComparison() {
           <div className="flex flex-wrap gap-2 mt-3">
             {coverage.chains.length > 1 && (
               <select aria-label="רשת" value={view.chain} className={selectClass}
-                onChange={e => setView({ ...view, chain: e.target.value, sub: "", store: "" })}>
+                onChange={e => {
+                  const picked = coverage.chains.find(c => c.chain_id === e.target.value);
+                  // A chain that publishes no promotions file would show an empty "on promotion" list: show all its products.
+                  const mode = picked && !picked.promo_time && view.mode === "promotions" ? "branch" : view.mode;
+                  setView({ ...view, mode, chain: e.target.value, sub: "", store: "" });
+                }}>
                 <option value="">כל הרשתות</option>
                 {coverage.chains.map(c => <option key={c.chain_id} value={c.chain_id}>{c.name}</option>)}
               </select>
@@ -165,7 +170,17 @@ export default function PriceComparison() {
           {rows.map(p => <ProductCard key={p.product_id} product={p} inCart={cart.includes(p.barcode)} onAdd={add} />)}
         </div>
         {loading && <div role="status" className="flex justify-center items-center gap-2 p-8"><Loader2 className="animate-spin" />טוען נתונים...</div>}
-        {!loading && !error && rows.length === 0 && <p className="text-center p-10 text-slate-500">לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
+        {!loading && !error && rows.length === 0 && (
+          <div className="text-center p-10 text-slate-500">
+            {view.mode === "promotions" ? (
+              <>
+                <p>לא נמצאו מוצרים במבצע בבחירה הזו.</p>
+                <button onClick={() => setView({ ...view, mode: "branch", query: "", label: "" })}
+                  className="mt-3 rounded-xl bg-red-600 text-white px-6 py-2">הצג את כל המוצרים</button>
+              </>
+            ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
+          </div>
+        )}
         {!loading && more && <button onClick={() => load(offset, true)} className="block mx-auto my-6 rounded-xl bg-red-600 text-white px-8 py-3">הצג מוצרים נוספים</button>}
       </div>
     </main>
