@@ -7,7 +7,12 @@ import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard"
 import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 
 const PAGE = 20;
-const EMPTY = { mode: "promotions", query: "", label: "", chain: "", sub: "", city: "", store: "" };
+// "chain" is a display chain: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
+const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "" };
+function splitChain(value) {
+  const cut = value.indexOf(":");
+  return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
+}
 const selectClass = "rounded-lg p-2 text-slate-800 max-w-full";
 
 export default function PriceComparison() {
@@ -28,31 +33,33 @@ export default function PriceComparison() {
   useEffect(() => {
     const c = new AbortController();
     priceRpc("price_v2_coverage", {}, c.signal)
-      .then(r => setCoverage({ chains: r.chains || [], cities: r.cities || [] }))
+      .then(r => setCoverage({ chains: r.brands || r.chains || [], cities: r.cities || [] }))
       .catch(e => { if (e.name !== "AbortError") setError("לא ניתן לטעון את רשימת הרשתות כרגע."); });
     return () => c.abort();
   }, [retry]);
 
-  // The store list is loaded only once the visitor narrowed it down to a sub-chain or a city.
+  const [chainId, brand] = splitChain(view.chain);
+
+  // The store list is loaded only once the visitor narrowed it down to a chain or a city.
   useEffect(() => {
-    if (!view.sub && !view.city) { setStores([]); return; }
+    if (!view.chain && !view.city) { setStores([]); return; }
     const c = new AbortController();
-    priceRpc("price_v2_stores", { p_chain: view.chain, p_sub_chain: view.sub, p_city: view.city }, c.signal)
+    priceRpc("price_v2_stores", { p_chain: chainId, p_sub_chain: brand, p_city: view.city }, c.signal)
       .then(r => setStores(r.stores || []))
       .catch(e => { if (e.name !== "AbortError") setStores([]); });
     return () => c.abort();
-  }, [view.chain, view.sub, view.city]);
+  }, [view.chain, view.city]);
 
   async function load(start, append) {
     const sequence = ++request.current;
     controller.current?.abort();
     const c = new AbortController(); controller.current = c;
     setLoading(true); setError("");
-    const [storeChain, storeSub, storeId] = view.store ? view.store.split(":") : ["", "", ""];
+    const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
     try {
       const r = await priceRpc("price_v2_catalog", {
         p_query: view.query, p_mode: view.mode,
-        p_chain: storeChain || view.chain, p_sub_chain: storeSub || view.sub,
+        p_chain: storeChain || chainId, p_sub_chain: brand,
         p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start,
       }, c.signal);
       if (sequence !== request.current) return;
@@ -68,8 +75,6 @@ export default function PriceComparison() {
     return () => { request.current++; controller.current?.abort(); };
   }, [view, retry]);
 
-  const chain = coverage.chains.find(c => c.chain_id === view.chain) || (coverage.chains.length === 1 ? coverage.chains[0] : null);
-  const subs = chain?.sub_chains || [];
   const totalStores = coverage.chains.reduce((sum, c) => sum + c.stores, 0);
   function add(p) {
     addToShoppingList({ barcode: p.barcode, product_name: p.product_name });
@@ -100,17 +105,10 @@ export default function PriceComparison() {
                   const picked = coverage.chains.find(c => c.chain_id === e.target.value);
                   // A chain that publishes no promotions file would show an empty "on promotion" list: show all its products.
                   const mode = picked && !picked.promo_time && view.mode === "promotions" ? "branch" : view.mode;
-                  setView({ ...view, mode, chain: e.target.value, sub: "", store: "" });
+                  setView({ ...view, mode, chain: e.target.value, store: "" });
                 }}>
                 <option value="">כל הרשתות</option>
                 {coverage.chains.map(c => <option key={c.chain_id} value={c.chain_id}>{c.name}</option>)}
-              </select>
-            )}
-            {!!subs.length && (
-              <select aria-label="תת רשת" value={view.sub} className={selectClass}
-                onChange={e => setView({ ...view, chain: chain.chain_id, sub: e.target.value, store: "" })}>
-                <option value="">כל תתי־הרשתות</option>
-                {subs.map(s => <option key={s.sub_chain_id} value={s.sub_chain_id}>{s.name} ({s.stores})</option>)}
               </select>
             )}
             {!!coverage.cities.length && (
@@ -125,7 +123,7 @@ export default function PriceComparison() {
                 onChange={e => setView({ ...view, store: e.target.value })}>
                 <option value="">כל הסניפים ({stores.length})</option>
                 {stores.map(s => {
-                  const key = [s.chain_id, s.sub_chain_id, s.store_id].join(":");
+                  const key = [s.chain_id, s.store_id].join(":");
                   return <option key={key} value={key}>{s.name}</option>;
                 })}
               </select>
