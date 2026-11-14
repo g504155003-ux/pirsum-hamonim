@@ -79,19 +79,23 @@ function Offer({ offer, shelfPrice, showChain }) {
   const isCoupon = c.AdditionalIsCoupon === "1";
   // The published price is shown only when it is unambiguous: a single unit, cheaper than the shelf price.
   const showPrice = !isCoupon && discounted > 0 && !(minQty > 1) && shelfPrice && discounted < Number(shelfPrice);
+  // "3 for 10": the published price is the total for the minimum quantity.
+  const bundle = !isCoupon && discounted > 0 && minQty > 1 && Number.isInteger(minQty);
+  const bundleSaves = bundle && shelfPrice && discounted < minQty * Number(shelfPrice) - 0.005;
   return (
     <div className="rounded-xl border border-orange-100 bg-orange-50 p-3 text-sm">
       <h4 className="font-bold text-orange-900">{offer.description}</h4>
       <div className="flex flex-wrap gap-2 my-2 items-center">
         {showChain && <span className="rounded bg-white px-2 py-1">{offer.chain_name}</span>}
         {showPrice && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">מחיר במבצע: {money(discounted)}</span>}
+        {bundle && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">{minQty} ב־{money(discounted)}</span>}
+        {bundleSaves && <span className="rounded bg-white px-2 py-1">{money(discounted / minQty)} ליחידה במקום {money(shelfPrice)}</span>}
         {c.ClubID && !/^0(?:\s|$)/.test(c.ClubID) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/, "")}</span>}
         {isCoupon && <span className="rounded bg-white px-2 py-1">הטבת קופון — אין בהכרח הנחה על המוצר עצמו</span>}
-        {(c.IsGiftItem === "1" || item.IsGiftItem === "1") && <span className="rounded bg-white px-2 py-1">מבצע מתנה — לפי התנאים</span>}
         {offer.ends_at && <span>עד {day(offer.ends_at)}</span>}
       </div>
       <div className="text-slate-700 space-y-0.5">
-        {minQty > 1 && <p>כמות מינימלית: {qty(item.MinQty)}</p>}
+        {minQty > 1 && !bundle && <p>כמות מינימלית: {qty(item.MinQty)}</p>}
         {Number(item.MaxQty) > 0 && <p>כמות מרבית: {qty(item.MaxQty)}</p>}
         {Number(group.MinPurchaseAmount) > 0 && <p>סכום קנייה מינימלי: {money(group.MinPurchaseAmount)}</p>}
         {offer.total_groups > 1 && <p>המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
