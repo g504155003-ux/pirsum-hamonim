@@ -180,5 +180,18 @@ class Markings(unittest.TestCase):
         self.assertIsNone(parse_row(dict(name="Price5144744100002-001-001-20261113-220001.xml.gz", url=good["url"])))
 
 
+class ImportDecisions(unittest.TestCase):
+    def test_wait_while_most_stores_are_missing(self):
+        import sync_chain
+        class Source:
+            def __init__(self, n): self.n = n
+            def discover(self, kind): return [dict(source_time="2026-11-14T07:50:00")] * self.n
+        self.assertTrue(sync_chain.still_publishing(Source(2), ("t", "t", 24)))
+        self.assertFalse(sync_chain.still_publishing(Source(23), ("t", "t", 24)))
+        self.assertFalse(sync_chain.still_publishing(Source(2), (None, None, 0)))      # first import of a chain
+        self.assertFalse(sync_chain.still_publishing(Source(0), ("t", "t", 24)))      # nothing published: handled elsewhere
+        self.assertFalse(sync_chain.nothing_new(Source(2), (None, None, 0)))
+
+
 if __name__ == "__main__":
     unittest.main()
