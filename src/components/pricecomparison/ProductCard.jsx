@@ -35,7 +35,7 @@ export function compareChains(chains) {
     const sizes = sized.map(c => Number(c.pack_qty));
     if (sameUnit && Math.max(...sizes) / Math.min(...sizes) > 1.15) mode = "unit";
   }
-  const value = c => mode === "unit" ? Number(c.unit_price) : Number(c.min_price);
+  const value = c => chainValue(c, mode);
   let comparable = mode === "unit" ? sized : chains.slice();
   if (mode === "unit") {
     for (const c of chains) if (!sized.includes(c)) notes[c.chain_id] = "אין נתוני משקל להשוואה";
@@ -53,6 +53,38 @@ export function compareChains(chains) {
   const ordered = [...comparable].sort((a, b) => value(a) - value(b))
     .concat(chains.filter(c => !comparable.includes(c)));
   return { mode, ordered, notes, cheapest: comparable.length >= 2 ? ordered[0] : null, unit: sized[0]?.pack_unit };
+}
+
+// The price a chain is compared by: its promotion price when one applies to a single unit, else the shelf price.
+const bestPrice = c => Number(c.best_price ?? c.min_price);
+export function chainValue(c, mode) {
+  if (mode !== "unit") return bestPrice(c);
+  return c.promo_price && Number(c.pack_qty) > 0 ? bestPrice(c) / Number(c.pack_qty) : Number(c.unit_price);
+}
+
+const openToAll = c => !c.ClubID || /^0(?:\s|$)/.test(c.ClubID);
+// A promotion anyone gets on one unit, with no further condition: only this kind lowers the compared price.
+function singleUnitPrice(offer) {
+  const c = offer.conditions || {}, item = offer.item || {}, group = offer.group || {};
+  const price = Number(item.DiscountedPrice);
+  if (!(price > 0) || c.AdditionalIsCoupon === "1" || !openToAll(c) || Number(item.MinQty) > 1) return null;
+  if (offer.total_groups > 1 || Number(group.MinPurchaseAmount) > 0) return null;
+  return price;
+}
+function withPromoPrices(chains, offers) {
+  return chains.map(chain => {
+    const prices = offers.filter(o => (o.chain_keys || [o.chain_id]).includes(chain.chain_id))
+      .map(singleUnitPrice).filter(p => p && p < Number(chain.min_price));
+    const promo = prices.length ? Math.min(...prices) : null;
+    return { ...chain, promo_price: promo, best_price: promo ?? chain.min_price };
+  });
+}
+
+// "מוג 3" in a promotion title means "limited to 3"; the limit is shown on its own line, so drop it from the title.
+function offerTitle(offer) {
+  const text = String(offer.description || "");
+  if (!(Number(offer.conditions?.RedemptionLimit) > 0)) return text;
+  return text.replace(/(^|\s)מוג(?:בל)?\s*ל?[-־]?\s*\d+\S*(?=\s|$)/g, "$1").replace(/\s{2,}/g, " ").trim() || text;
 }
 
 const CLOSED_AFTER_HOURS = 30;
@@ -77,13 +109,13 @@ function Offer({ offer, shelfPrice, showChain }) {
   const bundleSaves = bundle && shelfPrice && discounted < minQty * Number(shelfPrice) - 0.005;
   return (
     <div className="rounded-xl border border-orange-100 bg-orange-50 p-3 text-sm">
-      <h4 className="font-bold text-orange-900">{offer.description}</h4>
+      <h4 className="font-bold text-orange-900">{offerTitle(offer)}</h4>
       <div className="flex flex-wrap gap-2 my-2 items-center">
         {showChain && <span className="rounded bg-white px-2 py-1">{offer.chain_name}</span>}
         {showPrice && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">מחיר במבצע: {money(discounted)}</span>}
         {bundle && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">{minQty} ב־{money(discounted)}</span>}
-        {bundleSaves && <span className="rounded bg-white px-2 py-1">{money(discounted / minQty)} ליחידה במקום {money(shelfPrice)}</span>}
-        {c.ClubID && !/^0(?:\s|$)/.test(c.ClubID) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/, "")}</span>}
+        {bundle && <span className="rounded bg-white px-2 py-1 font-semibold">{money(discounted / minQty)} ליחידה{bundleSaves ? ` במקום ${money(shelfPrice)}` : ""}</span>}
+        {!openToAll(c) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/, "")}</span>}
         {isCoupon && <span className="rounded bg-white px-2 py-1">הטבת קופון — אין בהכרח הנחה על המוצר עצמו</span>}
         {offer.ends_at && <span>עד {day(offer.ends_at)}</span>}
       </div>
@@ -93,7 +125,7 @@ function Offer({ offer, shelfPrice, showChain }) {
         {Number(group.MinPurchaseAmount) > 0 && <p>סכום קנייה מינימלי: {money(group.MinPurchaseAmount)}</p>}
         {offer.total_groups > 1 && <p>המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
         {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
-        {Number(c.RedemptionLimit) > 0 && <p>מגבלת מימוש: {c.RedemptionLimit}</p>}
+        {Number(c.RedemptionLimit) > 0 && <p>מוגבל ל־{c.RedemptionLimit} במחיר המבצע</p>}
         {c.Remarks && <p>{c.Remarks}</p>}
         {c.PromotionStartHour && <p>שעות: {c.PromotionStartHour}–{c.PromotionEndHour}</p>}
         {c.PromotionDays && <p>ימי המבצע כפי שפורסמו: {c.PromotionDays}</p>}
@@ -106,9 +138,9 @@ function Offer({ offer, shelfPrice, showChain }) {
 }
 
 export default function ProductCard({ product, inCart, onAdd }) {
-  const comparison = compareChains(product.chains || []);
-  const chains = comparison.ordered;
   const offers = mergeOffers(product.offers || []);
+  const comparison = compareChains(withPromoPrices(product.chains || [], offers));
+  const chains = comparison.ordered;
   const several = chains.length > 1;
   const cheapest = comparison.cheapest;
   const byUnit = comparison.mode === "unit";
@@ -141,8 +173,9 @@ export default function ProductCard({ product, inCart, onAdd }) {
           {several && cheapest && (
             <p className="text-sm text-green-700 font-semibold mt-1">
               {byUnit
-                ? `הזול ביותר ל${UNIT_LABEL[comparison.unit] || "יחידה"}: ${money(cheapest.unit_price)} ב${cheapest.chain_name}`
-                : `הזול ביותר: ${money(cheapest.min_price)} ב${cheapest.chain_name}`}
+                ? `הזול ביותר ל${UNIT_LABEL[comparison.unit] || "יחידה"}: ${money(chainValue(cheapest, "unit"))} ב${cheapest.chain_name}`
+                : `הזול ביותר: ${money(chainValue(cheapest, "shelf"))} ב${cheapest.chain_name}`}
+              {cheapest.promo_price ? " (מחיר מבצע, בסניפים המשתתפים)" : ""}
             </p>
           )}
           {several && byUnit && (
@@ -164,6 +197,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
                   ? money(chain.min_price)
                   : `${money(chain.min_price)} – ${money(chain.max_price)}`}
               </span>
+              {chain.promo_price && <span className="rounded bg-orange-600 text-white text-xs font-normal px-2 py-0.5">במבצע: {money(chain.promo_price)}</span>}
               {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs font-normal px-2 py-0.5">מחיר מיוחד</span>}
               {(chain.tags?.notes || []).map(note => (
                 <span key={note} className="rounded bg-slate-100 text-slate-700 text-xs font-normal px-2 py-0.5">{note}</span>
