@@ -4,14 +4,14 @@ import { priceRpc } from "./priceApi";
 
 // Stores of one price group or one offer. Short lists arrive with the product;
 // long ones are fetched only when the visitor opens them.
-export default function StoreList({ count, stores, runId, setNo, setNo2 = null, label }) {
+export default function StoreList({ count, stores, runId, setNo, setNo2 = null, brand = null, label }) {
   const [loaded, setLoaded] = useState(stores || null);
   const [state, setState] = useState("idle");
   async function open(event) {
     if (!event.target.open || loaded || state === "loading") return;
     setState("loading");
     try {
-      const r = await priceRpc("price_v2_set_stores", { p_run: runId, p_set: setNo, p_set2: setNo2 });
+      const r = await priceRpc("price_v2_set_stores", { p_run: runId, p_set: setNo, p_set2: setNo2, p_brand: brand });
       setLoaded(r.stores || []);
       setState("idle");
     } catch {
