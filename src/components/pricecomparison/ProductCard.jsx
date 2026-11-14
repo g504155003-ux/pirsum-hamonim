@@ -73,10 +73,16 @@ function singleUnitPrice(offer) {
 }
 function withPromoPrices(chains, offers) {
   return chains.map(chain => {
-    const prices = offers.filter(o => (o.chain_keys || [o.chain_id]).includes(chain.chain_id))
-      .map(singleUnitPrice).filter(p => p && p < Number(chain.min_price));
+    const mine = offers.filter(o => (o.chain_keys || [o.chain_id]).includes(chain.chain_id));
+    const prices = mine.map(singleUnitPrice).filter(p => p && p < Number(chain.min_price));
     const promo = prices.length ? Math.min(...prices) : null;
-    return { ...chain, promo_price: promo, best_price: promo ?? chain.min_price };
+    // where that promotion price applies: store names when the lists are short, else a store count
+    const at = mine.filter(o => promo && singleUnitPrice(o) === promo);
+    const named = at.every(o => Array.isArray(o.stores));
+    const names = [...new Set(at.flatMap(o => (o.stores || []).map(s => s.name)))];
+    const count = at.reduce((sum, o) => sum + (o.store_count || 0), 0);
+    const promo_where = !promo ? "" : named && names.length <= 6 ? names.join(", ") : `${named ? names.length : count} סניפים`;
+    return { ...chain, promo_price: promo, promo_where, best_price: promo ?? chain.min_price };
   });
 }
 
@@ -175,7 +181,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
               {byUnit
                 ? `הזול ביותר ל${UNIT_LABEL[comparison.unit] || "יחידה"}: ${money(chainValue(cheapest, "unit"))} ב${cheapest.chain_name}`
                 : `הזול ביותר: ${money(chainValue(cheapest, "shelf"))} ב${cheapest.chain_name}`}
-              {cheapest.promo_price ? " (מחיר מבצע, בסניפים המשתתפים)" : ""}
+              {cheapest.promo_price ? ` (מחיר מבצע — ${cheapest.promo_where})` : ""}
             </p>
           )}
           {several && byUnit && (
@@ -197,7 +203,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
                   ? money(chain.min_price)
                   : `${money(chain.min_price)} – ${money(chain.max_price)}`}
               </span>
-              {chain.promo_price && <span className="rounded bg-orange-600 text-white text-xs font-normal px-2 py-0.5">במבצע: {money(chain.promo_price)}</span>}
+              {chain.promo_price && <span className="rounded bg-orange-600 text-white text-xs font-normal px-2 py-0.5">במבצע: {money(chain.promo_price)} · {chain.promo_where}</span>}
               {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs font-normal px-2 py-0.5">מחיר מיוחד</span>}
               {(chain.tags?.notes || []).map(note => (
                 <span key={note} className="rounded bg-slate-100 text-slate-700 text-xs font-normal px-2 py-0.5">{note}</span>
