@@ -46,3 +46,11 @@
 - הפיילוט הישן (`price_data`, `price-sync.yml`, `price-import-gateway`) רץ במקביל עד שהעמוד החדש יפורסם וייבדק, ואז יימחק.
 - 36 סניפים בלי שם בקובץ Stores הרשמי; 40 בלי עיר.
 - פרסום העמוד לאתר החי טרם בוצע.
+
+## Sub-chains shown as chains
+
+A chain that publishes several sub-chains (Shufersal: Deal, Sheli, Express, Be, Yesh Chesed ...) is shown to
+visitors as separate chains, keyed by the published sub-chain *name* (the ids in the store file are not
+consistent). `price_v2_coverage` returns them under `brands` (id `"<chain id>:<name>"`); `chains` keeps one
+entry per publishing chain because the importer reads it. `price_v2_catalog` returns one entry per brand in
+`chains`, and `p_sub_chain` / `p_brand` take the brand name.
