@@ -63,13 +63,6 @@ function saleClosed(chain) {
   return (now - new Date(chain.price_time)) / 36e5 > CLOSED_AFTER_HOURS;
 }
 
-function subChainText(group) {
-  const subs = group.sub_chains || [];
-  if (!subs.length) return "";
-  const shown = subs.slice(0, 3).map(s => `${s.sub_chain} (${s.stores})`).join(", ");
-  return subs.length > 3 ? `${shown} ועוד` : shown;
-}
-
 function Offer({ offer, shelfPrice, showChain }) {
   const c = offer.conditions || {};
   const item = offer.item || {};
@@ -121,6 +114,11 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const byUnit = comparison.mode === "unit";
   const kashrut = product.kashrut || [];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
+  // An offer can be valid in several display chains; compare it with the lowest shelf price among them.
+  const offerShelf = offer => {
+    const prices = (offer.chain_keys || [offer.chain_id]).map(k => Number(shelfByChain[k])).filter(v => v > 0);
+    return prices.length ? Math.min(...prices) : undefined;
+  };
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="p-4 flex justify-between items-start gap-3 border-b border-slate-100">
@@ -193,15 +191,14 @@ export default function ProductCard({ product, inCart, onAdd }) {
                       <span className="text-xs text-slate-500"> · {money(group.unit_price)} ל־{product.unit_of_measure}</span>
                     )}
                   </p>
-                  {subChainText(group) && <p className="text-xs text-slate-500 mt-1">{subChainText(group)}</p>}
-                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} />
+                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} />
                 </div>
               ))}
             </div>
           </section>
         ))}
         {offers.map((offer, index) => (
-          <Offer key={index} offer={offer} shelfPrice={shelfByChain[offer.chain_id]} showChain={several} />
+          <Offer key={index} offer={offer} shelfPrice={offerShelf(offer)} showChain={several} />
         ))}
         {!!offers.length && (
           <p className="text-xs text-slate-500">המחירים לעיל הם מחירי המדף בקובצי המחירים. מימוש מבצע כפוף לכמות, למועדון וליתר התנאים המפורטים.</p>
