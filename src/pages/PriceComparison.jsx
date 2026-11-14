@@ -59,7 +59,8 @@ export default function PriceComparison() {
     try {
       const r = await priceRpc("price_v2_catalog", {
         p_query: view.query, p_mode: view.mode,
-        p_chain: storeChain || chainId, p_sub_chain: brand,
+        p_chain: storeChain || chainId,
+        p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
         p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start,
       }, c.signal);
       if (sequence !== request.current) return;
