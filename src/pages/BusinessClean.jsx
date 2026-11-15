@@ -100,9 +100,9 @@ export default function BusinessClean() {
         try { landingConfig = JSON.parse(business.landing_page_config); } catch { landingConfig = null; }
     }
 
-    // ?template=service_a|service_b|products_a|products_b previews a template without saving it
+    // ?template=service_a|service_b|products_a|products_b|classic previews a template without saving it
     const previewTemplate = searchParams.get('template');
-    const template = isNewTemplate(previewTemplate) ? previewTemplate : business.page_template;
+    const template = (isNewTemplate(previewTemplate) || previewTemplate === 'classic') ? previewTemplate : business.page_template;
 
     return (
         <>
