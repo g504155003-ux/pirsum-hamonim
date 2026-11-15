@@ -261,6 +261,49 @@ export function WhatsNew({ feed, user }) {
 
 // ---------- the 3-question bot ----------
 
+// Inline copy of update-to-smile.svg (inline, so the animation starts when it mounts — an <img> shares one clock per URL).
+// Classes prefixed "dts-" so they don't leak into the page.
+const SMILE_CSS = `
+.dts-eye{animation:dts-split 3.6s cubic-bezier(.5,0,.3,1) both, dts-blink 5s ease-in-out 4.6s infinite}
+.dts-eyeL{transform-origin:65px 45px;--dx:15px}
+.dts-eyeR{transform-origin:95px 45px;--dx:-15px}
+.dts-ping{transform-origin:80px 50px;opacity:0;animation:dts-ping 3.6s ease-out both}
+.dts-ping2{animation-name:dts-ping2}
+.dts-arc{stroke-dasharray:1;stroke-dashoffset:1;animation:dts-draw 3.6s ease-in-out both}
+.dts-let{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:dts-pop 3.6s both}
+.dts-letR{animation-name:dts-popR}
+@keyframes dts-split{0%{transform:translate(var(--dx),5px) scale(2.8)}9%{transform:translate(var(--dx),5px) scale(3.05)}18%{transform:translate(var(--dx),5px) scale(2.8)}27%{transform:translate(var(--dx),5px) scale(3.05)}36%,44%{transform:translate(var(--dx),5px) scale(2.8)}52%{transform:translate(calc(var(--dx) * .6),5px) scale(1.9,2.2)}64%{transform:translate(calc(var(--dx) * -.08),0) scale(.92,1.08)}72%,100%{transform:translate(0,0) scale(1)}}
+@keyframes dts-ping{0%{opacity:.45;transform:scale(1)}18%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+@keyframes dts-ping2{0%,18%{opacity:0;transform:scale(1)}19%{opacity:.45;transform:scale(1)}37%{opacity:0;transform:scale(1.7)}100%{opacity:0}}
+@keyframes dts-draw{0%,57%{stroke-dashoffset:1;opacity:0}58%{stroke-dashoffset:1;opacity:1}82%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes dts-pop{0%,56%{transform:scale(0)}63%{transform:scale(1.3)}68%,100%{transform:scale(1)}}
+@keyframes dts-popR{0%,78%{transform:scale(0)}85%{transform:scale(1.3)}90%,100%{transform:scale(1)}}
+@keyframes dts-blink{0%,92%,100%{transform:scale(1)}96%{transform:scale(1,.12)}}
+@media (prefers-reduced-motion:reduce){.dts-eye,.dts-ping,.dts-arc,.dts-let{animation:none!important}.dts-arc{stroke-dashoffset:0}.dts-let{transform:none}.dts-ping{display:none}}
+`;
+function SmileSvg() {
+  return (
+    <svg viewBox="0 0 160 110" fill="none" className="h-full w-full">
+      <style>{SMILE_CSS}</style>
+      <defs>
+        <filter id="dts-goo" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" />
+          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+        </filter>
+      </defs>
+      <circle className="dts-ping" cx="80" cy="50" r="28" fill="#4fbf26" />
+      <circle className="dts-ping dts-ping2" cx="80" cy="50" r="28" fill="#4fbf26" />
+      <g filter="url(#dts-goo)">
+        <circle className="dts-eye dts-eyeL" cx="65" cy="45" r="10" fill="#4fbf26" />
+        <circle className="dts-eye dts-eyeR" cx="95" cy="45" r="10" fill="#4fbf26" />
+      </g>
+      <path className="dts-arc" pathLength="1" d="M43 66C55 91 105 91 117 66" stroke="#11457a" strokeWidth="4.5" strokeLinecap="round" />
+      <g className="dts-let"><circle cx="43" cy="66" r="6.5" fill="#11457a" /><circle cx="43" cy="66" r="2.2" fill="#ffffff" /></g>
+      <g className="dts-let dts-letR"><circle cx="117" cy="66" r="6.5" fill="#11457a" /><circle cx="117" cy="66" r="2.2" fill="#ffffff" /></g>
+    </svg>
+  );
+}
+
 // The green update-dot that turns into the מ'חדש smile (assets/animations/update-to-smile.svg).
 // The image is only mounted once the block scrolls into view, so the 3.6s animation plays where people can see it.
 function DotToSmile({ className }) {
@@ -275,7 +318,7 @@ function DotToSmile({ className }) {
   }, [seen]);
   return (
     <div ref={ref} className={className} aria-hidden>
-      {seen && <img src="/ds/update-to-smile.svg" alt="" className="h-full w-full" />}
+      {seen && <SmileSvg />}
     </div>
   );
 }
