@@ -261,6 +261,25 @@ export function WhatsNew({ feed, user }) {
 
 // ---------- the 3-question bot ----------
 
+// The green update-dot that turns into the מ'חדש smile (assets/animations/update-to-smile.svg).
+// The image is only mounted once the block scrolls into view, so the 3.6s animation plays where people can see it.
+function DotToSmile({ className }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  return (
+    <div ref={ref} className={className} aria-hidden>
+      {seen && <img src="/ds/update-to-smile.svg" alt="" className="h-full w-full" />}
+    </div>
+  );
+}
+
 const NEEDS = ['בעל מקצוע', 'מוצר לקנייה', 'שירות לאירוע'];
 
 export function BotQuiz({ feed }) {
@@ -286,7 +305,7 @@ export function BotQuiz({ feed }) {
     <Shell>
       <Card tone="cream" className="grid items-center gap-8 p-6 lg:grid-cols-[1fr_1.3fr] lg:p-10">
         <div className="relative">
-          <Dot pulse className="mb-4" />
+          <DotToSmile className="-ms-3 mb-1 h-[88px] w-[128px]" />
           <h2 className="ds-h1">לא יודעים מה לחפש?<br />הבוט ישאל 3 שאלות קצרות<br />ויכוון אתכם</h2>
         </div>
         <Card className="flex flex-col gap-4 p-6">
