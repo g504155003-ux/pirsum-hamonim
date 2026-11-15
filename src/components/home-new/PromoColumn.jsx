@@ -27,7 +27,7 @@ export default function PromoColumn({ ad }) {
   return (
     <div className="pointer-events-none absolute inset-0 hidden xl:block">
       <div className="mx-auto h-full max-w-[1480px] px-6">
-        <aside className="pointer-events-auto h-full w-[234px] pt-6">
+        <aside className="pointer-events-auto ms-auto h-full w-[234px] pt-6">
           <div className="sticky top-[112px] min-h-[600px] overflow-hidden rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)] [&_.container]:p-0">
             <EasyClickBanner scriptUrl={ad.scriptUrl} />
           </div>
