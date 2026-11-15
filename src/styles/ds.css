@@ -274,3 +274,6 @@
 /* word counter and status chips stay readable but calmer */
 .ds-form .bg-red-50 { background: rgba(255, 101, 101, 0.1) !important; }
 .ds-form .rounded-lg { border-radius: var(--ds-r-sm); }
+/* side navigation items: same size as the rest of the UI */
+.ds-form .space-y-1 > button.text-xl { font-size: 15px !important; padding-top: 8px !important; padding-bottom: 8px !important; color: var(--ds-ink-muted) !important; }
+.ds-form .space-y-1 > button.text-xl:hover { color: var(--ds-blue) !important; }
