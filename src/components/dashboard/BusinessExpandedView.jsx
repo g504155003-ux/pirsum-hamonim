@@ -196,7 +196,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <LayoutTemplate className="w-5 h-5" />
                         <div className="text-right">
                             <div className="font-bold">עיצוב דף העסק</div>
-                            <div className="text-xs text-blue-100 font-normal">תבנית, לוגו, מבצעים ומוצרים</div>
+                            <div className="text-xs text-blue-100 font-normal">פרטים, תבנית, לוגו, מבצעים ומוצרים</div>
                         </div>
                     </Link>
                 </Button>

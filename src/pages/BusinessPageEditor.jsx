@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Loader2, Check } from 'lucide-react';
@@ -10,6 +10,9 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button, Card, Chip, Badge, SectionHead } from '@/components/ds';
 import { Field, Text, ItemsEditor, ImageUpload, ShowRule, inputCls } from '@/components/page-editor/fields';
 import { DealsEditor, ProductsEditor } from '@/components/page-editor/RecordsEditors';
+
+// The existing "עריכת פרטים" form (name, description, images, phones, addresses, hours, files…) as the main tab
+const BusinessForm = lazy(() => import('@/components/BusinessForm'));
 
 // "עיצוב דף העסק" — where the owner picks a template and fills the content of the new business pages.
 // Page fields follow the same rule as "עריכת פרטים": on an active business (non-admin) they are saved
@@ -33,12 +36,12 @@ const parsePending = (b) => {
   try { return typeof b.pending_changes === 'string' ? JSON.parse(b.pending_changes) : b.pending_changes; } catch { return {}; }
 };
 
-const TABS = [['template', 'תבנית'], ['brand', 'מיתוג'], ['content', 'תוכן הדף'], ['catalog', 'קטלוג'], ['deal', 'מבצע / חידוש'], ['products', 'מוצרים ושירותים']];
+const TABS = [['details', 'פרטי העסק'], ['template', 'תבנית'], ['brand', 'מיתוג'], ['content', 'תוכן הדף'], ['catalog', 'קטלוג'], ['deal', 'מבצע / חידוש'], ['products', 'מוצרים ושירותים']];
 
 export default function BusinessPageEditor() {
   const qc = useQueryClient();
   const id = new URLSearchParams(window.location.search).get('id');
-  const [tab, setTab] = useState('template');
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'details');
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
@@ -129,6 +132,24 @@ export default function BusinessPageEditor() {
         <div className="mt-6 flex flex-wrap gap-2">{TABS.map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>
 
         <Card className="mt-6 flex flex-col gap-6 p-6 lg:p-8">
+          {tab === 'details' && (
+            <>
+              <ShowRule>פרטי הבסיס של העסק — מופיעים בכל התבניות ובכרטיס העסק באתר. בעסק פעיל השינויים עוברים אישור לפני שהם מוצגים.</ShowRule>
+              <Suspense fallback={<Loader2 className="h-6 w-6 animate-spin text-[var(--ds-blue)]" />}>
+                <BusinessForm
+                  key={business.updated_date}
+                  business={business}
+                  isAdmin={isAdmin}
+                  onSave={() => {
+                    qc.invalidateQueries({ queryKey: ['editor-business', id] });
+                    qc.invalidateQueries({ queryKey: ['business-clean'] });
+                    qc.invalidateQueries({ queryKey: ['userBusinesses'] });
+                  }}
+                />
+              </Suspense>
+            </>
+          )}
+
           {tab === 'template' && (
             <>
               <ShowRule>עסק שלא בחר תבנית ממשיך להיות מוצג בתבנית הקיימת. אפשר להחליף תבנית בכל רגע — התוכן נשמר.</ShowRule>
