@@ -110,12 +110,52 @@ function offerTitle(offer) {
   return text.replace(/(^|\s)מוג(?:בל)?\s*ל?[-־]?\s*\d+\S*(?=\s|$)/g, "$1").replace(/\s{2,}/g, " ").trim() || text;
 }
 
-const CLOSED_AFTER_HOURS = 30;
+// A weekly sale's list is published towards Friday and stays up until Tuesday: the sale runs to the end of the
+// Tuesday that follows the list's time. Times are Israel wall-clock without a zone.
+function saleEnd(chain) {
+  if (chain.kind !== "weekly_sale" || !chain.price_time) return null;
+  const end = new Date(String(chain.price_time).slice(0, 10) + "T23:59:59");
+  end.setDate(end.getDate() + (2 - end.getDay() + 7) % 7);
+  return end;
+}
 function saleClosed(chain) {
-  if (chain.kind !== "weekly_sale" || !chain.price_time) return false;
-  // price_time is Israel wall-clock time without a zone
+  const end = saleEnd(chain);
+  if (!end) return false;
   const now = new Date(new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" }).replace(" ", "T"));
-  return (now - new Date(chain.price_time)) / 36e5 > CLOSED_AFTER_HOURS;
+  return now > end;
+}
+const shortDate = date => `${date.getDate()}.${date.getMonth() + 1}`;
+
+// What an offer costs per unit when it states a price: a plain promotion, or a quantity deal ("4 for 100").
+function offerUnitPrice(offer) {
+  const item = offer.item || {};
+  const price = Number(item.DiscountedPrice), minQty = Number(item.MinQty);
+  if (!(price > 0) || offer.conditions?.AdditionalIsCoupon === "1") return null;
+  return minQty > 1 ? (Number.isInteger(minQty) ? price / minQty : null) : price;
+}
+
+// Every price of every chain as one list, cheapest first: a chain's stores can sit on both sides of another chain.
+// Chains that cannot be compared (unknown or different pack) go last; an offer without a stated price sits just
+// above its chain's cheapest shelf price.
+function priceRows(chains, offers, comparison) {
+  const rows = [];
+  for (const chain of chains) {
+    const comparable = !comparison.notes[chain.chain_id];
+    const factor = comparison.mode === "unit" && Number(chain.pack_qty) > 0 ? 1 / Number(chain.pack_qty) : 1;
+    const at = price => comparable ? Number(price) * factor : Infinity;
+    for (const group of chain.prices) rows.push({ kind: "shelf", chain, group, value: at(group.price), order: 1 });
+    for (const offer of offers.filter(o => o.chain_id === chain.chain_id)) {
+      const unit = offerUnitPrice(offer);
+      rows.push({ kind: "offer", chain, offer, value: at(unit ?? chain.min_price), order: 0 });
+    }
+  }
+  rows.sort((a, b) => (a.value - b.value) || (a.order - b.order));
+  const seen = new Set();
+  for (const row of rows) {
+    if (row.kind !== "shelf" || seen.has(row.chain.chain_id)) continue;
+    seen.add(row.chain.chain_id); row.first = true;
+  }
+  return rows;
 }
 
 function Offer({ offer, shelfPrice, showChain }) {
@@ -171,6 +211,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
   // offers of stores that carry no shelf price for this product (rare) are listed after the chains
   const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
+  const rows = priceRows(chains, offers, comparison);
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="p-4 flex justify-between items-start gap-3 border-b border-slate-100">
