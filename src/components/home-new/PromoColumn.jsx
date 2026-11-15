@@ -34,8 +34,14 @@ function useStickyTop(ref) {
       setTop(Math.max(headerH, layerTop) + 20);
     };
     update();
+    // the strips above the page (header, ticker) load after mount — re-measure when anything above moves
+    const ro = new ResizeObserver(update);
+    const header = document.querySelector('header');
+    if (header) ro.observe(header);
+    if (ref.current?.parentElement) ro.observe(ref.current.parentElement);
+    const timers = [300, 1000, 2500].map((ms) => setTimeout(update, ms));
     window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    return () => { ro.disconnect(); timers.forEach(clearTimeout); window.removeEventListener('resize', update); };
   }, [ref]);
   return top;
 }
