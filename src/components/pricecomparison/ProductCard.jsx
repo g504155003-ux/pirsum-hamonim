@@ -71,9 +71,26 @@ function singleUnitPrice(offer) {
   if (offer.total_groups > 1 || Number(group.MinPurchaseAmount) > 0) return null;
   return price;
 }
+// A chain sometimes leaves an older price promotion open after publishing a cheaper one for the very same stores.
+// The buyer gets the lower price, so the dearer duplicate is not shown.
+function dropSuperseded(offers) {
+  const where = o => o.chain_id + "|" + (Array.isArray(o.stores) ? o.stores.map(s => s.store_id).sort().join(",") : o.item_set + ":" + o.promo_set);
+  const lowest = new Map();
+  for (const o of offers) {
+    const price = singleUnitPrice(o);
+    if (price && !(lowest.get(where(o)) <= price)) lowest.set(where(o), price);
+  }
+  return offers.filter(o => { const price = singleUnitPrice(o); return !price || price <= lowest.get(where(o)); });
+}
+// Within a chain: plain price promotions first (cheapest first), then quantity deals and the rest.
+function offersOf(offers, chainId) {
+  const rank = o => singleUnitPrice(o) ?? Infinity;
+  return offers.filter(o => o.chain_id === chainId).sort((a, b) => rank(a) - rank(b));
+}
+
 function withPromoPrices(chains, offers) {
   return chains.map(chain => {
-    const mine = offers.filter(o => (o.chain_keys || [o.chain_id]).includes(chain.chain_id));
+    const mine = offers.filter(o => o.chain_id === chain.chain_id);
     const prices = mine.map(singleUnitPrice).filter(p => p && p < Number(chain.min_price));
     const promo = prices.length ? Math.min(...prices) : null;
     // where that promotion price applies: store names when the lists are short, else a store count
@@ -137,14 +154,14 @@ function Offer({ offer, shelfPrice, showChain }) {
         {c.PromotionDays && <p>ימי המבצע כפי שפורסמו: {c.PromotionDays}</p>}
       </div>
       <StoreList count={offer.store_count} stores={offer.stores} runId={offer.run_id}
-        setNo={offer.item_set} setNo2={offer.promo_set}
+        setNo={offer.item_set} setNo2={offer.promo_set} brand={offer.brand} chain={offer.chain_name}
         label={`זמין ב־${offer.store_count} סניפים — לרשימה`} />
     </div>
   );
 }
 
 export default function ProductCard({ product, inCart, onAdd }) {
-  const offers = mergeOffers(product.offers || []);
+  const offers = dropSuperseded(mergeOffers(product.offers || []));
   const comparison = compareChains(withPromoPrices(product.chains || [], offers));
   const chains = comparison.ordered;
   const several = chains.length > 1;
@@ -152,11 +169,8 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const byUnit = comparison.mode === "unit";
   const kashrut = product.kashrut || [];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
-  // An offer can be valid in several display chains; compare it with the lowest shelf price among them.
-  const offerShelf = offer => {
-    const prices = (offer.chain_keys || [offer.chain_id]).map(k => Number(shelfByChain[k])).filter(v => v > 0);
-    return prices.length ? Math.min(...prices) : undefined;
-  };
+  // offers of stores that carry no shelf price for this product (rare) are listed after the chains
+  const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="p-4 flex justify-between items-start gap-3 border-b border-slate-100">
@@ -221,6 +235,13 @@ export default function ProductCard({ product, inCart, onAdd }) {
                 {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
               </div>
             )}
+            {offersOf(offers, chain.chain_id).length > 0 && (
+              <div className="space-y-2 mb-2">
+                {offersOf(offers, chain.chain_id).map((offer, index) => (
+                  <Offer key={index} offer={offer} shelfPrice={chain.min_price} showChain={false} />
+                ))}
+              </div>
+            )}
             <div className="space-y-2">
               {chain.prices.map(group => (
                 <div key={group.set_no} className="rounded-xl bg-slate-50 p-3">
@@ -231,14 +252,14 @@ export default function ProductCard({ product, inCart, onAdd }) {
                       <span className="text-xs text-slate-500"> · {money(group.unit_price)} ל־{product.unit_of_measure}</span>
                     )}
                   </p>
-                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} />
+                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
                 </div>
               ))}
             </div>
           </section>
         ))}
-        {offers.map((offer, index) => (
-          <Offer key={index} offer={offer} shelfPrice={offerShelf(offer)} showChain={several} />
+        {orphanOffers.map((offer, index) => (
+          <Offer key={index} offer={offer} shelfPrice={undefined} showChain />
         ))}
         {!!offers.length && (
           <p className="text-xs text-slate-500">המחירים לעיל הם מחירי המדף בקובצי המחירים. מימוש מבצע כפוף לכמות, למועדון וליתר התנאים המפורטים.</p>
