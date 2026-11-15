@@ -136,6 +136,7 @@ export default function BusinessPageEditor() {
             <>
               <ShowRule>פרטי הבסיס של העסק — מופיעים בכל התבניות ובכרטיס העסק באתר. בעסק פעיל השינויים עוברים אישור לפני שהם מוצגים.</ShowRule>
               <Suspense fallback={<Loader2 className="h-6 w-6 animate-spin text-[var(--ds-blue)]" />}>
+                <div className="ds-form">
                 <BusinessForm
                   key={business.updated_date}
                   business={business}
@@ -146,6 +147,7 @@ export default function BusinessPageEditor() {
                     qc.invalidateQueries({ queryKey: ['userBusinesses'] });
                   }}
                 />
+                </div>
               </Suspense>
             </>
           )}

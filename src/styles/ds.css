@@ -196,3 +196,81 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-marquee { animation: none; }
 }
+
+/*
+ * .ds-form — dresses the existing business details form (components/BusinessForm.jsx) in the
+ * מ'חדש language without touching its logic: font, sizes, brand colors instead of teal/slate,
+ * rounded fields, design-system cards, side navigation and the save bar.
+ */
+.ds-form { font-family: 'OZMaadim', 'Assistant', system-ui, sans-serif; color: var(--ds-ink); }
+.ds-form * { font-family: inherit; }
+
+/* headings and labels: one scale */
+.ds-form h2 { font-size: var(--ds-fs-h2) !important; font-weight: 900 !important; color: var(--ds-ink) !important; }
+.ds-form .md\:text-3xl { font-size: var(--ds-fs-h3) !important; font-weight: 900 !important; color: var(--ds-ink); }
+.ds-form label.md\:text-2xl, .ds-form label.md\:text-xl, .ds-form .md\:text-2xl.font-bold { font-size: 16px !important; font-weight: 800 !important; color: var(--ds-ink) !important; }
+.ds-form .text-slate-800, .ds-form .text-gray-800, .ds-form .text-slate-900 { color: var(--ds-ink) !important; }
+.ds-form .text-slate-500, .ds-form .text-slate-600, .ds-form .text-gray-500, .ds-form .text-muted-foreground { color: var(--ds-ink-muted) !important; }
+
+/* cards */
+.ds-form .rounded-xl.border, .ds-form .rounded-2xl.border {
+  border-radius: var(--ds-r-lg) !important;
+  border-color: var(--ds-border-soft) !important;
+  box-shadow: var(--ds-shadow-card) !important;
+}
+
+/* fields */
+.ds-form input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+.ds-form textarea,
+.ds-form button[role=combobox] {
+  min-height: 44px;
+  border-radius: var(--ds-r-sm) !important;
+  border: 1px solid var(--ds-border-soft) !important;
+  background: #fff;
+  font-size: 15px !important;
+  color: var(--ds-ink);
+  box-shadow: none !important;
+}
+.ds-form textarea { padding-top: 10px; padding-bottom: 10px; line-height: 1.5; }
+.ds-form input:focus, .ds-form textarea:focus, .ds-form button[role=combobox]:focus {
+  outline: none !important;
+  border-color: var(--ds-blue) !important;
+  box-shadow: 0 0 0 3px rgba(17, 69, 122, 0.15) !important;
+}
+.ds-form input::placeholder, .ds-form textarea::placeholder { color: var(--ds-ink-subtle); }
+.ds-form .ql-toolbar.ql-snow { border-color: var(--ds-border-soft) !important; border-radius: var(--ds-r-sm) var(--ds-r-sm) 0 0; background: var(--ds-surface-blue); }
+.ds-form .ql-container.ql-snow { border-color: var(--ds-border-soft) !important; border-radius: 0 0 var(--ds-r-sm) var(--ds-r-sm); font-size: 15px; }
+
+/* teal → brand */
+.ds-form .text-teal-600, .ds-form .text-teal-700, .ds-form .text-teal-800, .ds-form .text-teal-900,
+.ds-form .hover\:text-teal-700:hover, .ds-form .hover\:text-teal-800:hover, .ds-form .hover\:text-teal-900:hover { color: var(--ds-blue) !important; }
+.ds-form .bg-teal-600 { background: var(--ds-blue) !important; }
+.ds-form .hover\:bg-teal-700:hover { background: #0d3866 !important; }
+.ds-form .bg-teal-50, .ds-form .hover\:bg-teal-50:hover, .ds-form .hover\:bg-teal-100:hover { background: var(--ds-surface-blue) !important; }
+.ds-form .border-teal-100, .ds-form .border-teal-200, .ds-form .border-teal-300 { border-color: var(--ds-border-soft) !important; }
+
+/* side navigation (accordion): open group gets the yellow tint, items in brand blue */
+.ds-form [data-state=open].data-\[state\=open\]\:bg-teal-50 { background: var(--ds-yellow-tint) !important; color: var(--ds-blue) !important; }
+.ds-form .hover\:bg-slate-50:hover { background: var(--ds-surface-blue) !important; }
+.ds-form .bg-slate-50 { background: var(--ds-surface-blue) !important; }
+
+/* buttons: the dark save button becomes the brand pill */
+.ds-form .bg-slate-900 {
+  background: var(--ds-blue) !important;
+  border-radius: var(--ds-r-pill) !important;
+  font-size: 16px !important;
+  box-shadow: var(--ds-shadow-raised) !important;
+}
+.ds-form .hover\:bg-slate-800:hover { background: #0d3866 !important; }
+.ds-form button.bg-primary, .ds-form a.bg-primary { background: var(--ds-blue) !important; border-radius: var(--ds-r-pill) !important; }
+
+/* sticky save bar */
+.ds-form .sticky.bottom-0 {
+  border-radius: var(--ds-r-lg) !important;
+  border-color: var(--ds-border-soft) !important;
+  box-shadow: var(--ds-shadow-float) !important;
+}
+
+/* word counter and status chips stay readable but calmer */
+.ds-form .bg-red-50 { background: rgba(255, 101, 101, 0.1) !important; }
+.ds-form .rounded-lg { border-radius: var(--ds-r-sm); }
