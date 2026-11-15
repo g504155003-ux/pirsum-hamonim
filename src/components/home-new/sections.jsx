@@ -131,7 +131,7 @@ function BusinessFeedCard({ b }) {
         <div className="relative">
           <Thumb src={b.image} className="aspect-[16/7] w-full" />
           {b.category && <Badge tone="yellow" className="absolute right-3 top-3">{b.category}</Badge>}
-          <div className="absolute -bottom-9 left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[var(--ds-shadow-card)]">
+          <div className="absolute -bottom-9 left-1/2 z-10 flex h-[72px] w-[72px] -translate-x-1/2 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[var(--ds-shadow-card)]">
             {b.logo ? <img src={b.logo} alt="" className="h-full w-full object-cover" /> : <span className="text-[24px] font-black text-[var(--ds-blue)]">{(b.businessName || b.name)?.[0]}</span>}
           </div>
         </div>
