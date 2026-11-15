@@ -23,12 +23,16 @@ export default function PriceComparison() {
   const [rows, setRows] = useState([]);
   const [more, setMore] = useState(false);
   const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(null);
+  const [totalError, setTotalError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cart, setCart] = useState(() => getShoppingList().map(p => p.barcode));
   const [retry, setRetry] = useState(0);
   const request = useRef(0);
   const controller = useRef(null);
+  const loadingRef = useRef(false);
+  const loadMoreRef = useRef(null);
 
   useEffect(() => {
     const c = new AbortController();
@@ -51,6 +55,8 @@ export default function PriceComparison() {
   }, [view.chain, view.city]);
 
   async function load(start, append) {
+    if (append && loadingRef.current) return;
+    loadingRef.current = true;
     const sequence = ++request.current;
     controller.current?.abort();
     const c = new AbortController(); controller.current = c;
@@ -69,12 +75,51 @@ export default function PriceComparison() {
       setOffset(start + r.results.length); setMore(r.has_more === true);
     } catch (e) {
       if (e.name !== "AbortError" && sequence === request.current) setError("לא הצלחנו לטעון את הנתונים. אפשר לנסות שוב.");
-    } finally { if (sequence === request.current) setLoading(false); }
+    } finally {
+      if (sequence === request.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    }
   }
   useEffect(() => {
-    setRows([]); setOffset(0); setMore(false); load(0, false);
-    return () => { request.current++; controller.current?.abort(); };
+    setRows([]); setOffset(0); setMore(false);
+    load(0, false);
+    return () => {
+      request.current++;
+      controller.current?.abort();
+      loadingRef.current = false;
+    };
   }, [view, retry]);
+
+  // Exact count is requested once for each filter/search selection, never per page.
+  useEffect(() => {
+    const c = new AbortController();
+    setTotal(null);
+    setTotalError(false);
+    const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
+    priceRpc("price_v2_total", {
+      p_query: view.query, p_mode: view.mode,
+      p_chain: storeChain || chainId,
+      p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
+      p_store: storeId, p_city: view.city,
+    }, c.signal).then(r => {
+      if (Number.isSafeInteger(Number(r.total)) && Number(r.total) >= 0) setTotal(Number(r.total));
+      else setTotalError(true);
+    }).catch(e => { if (e.name !== "AbortError") setTotalError(true); });
+    return () => c.abort();
+  }, [view, retry]);
+
+  // The sentinel enters the viewport near the bottom and fetches 20 more items automatically.
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el || !more || loading || error) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !loadingRef.current) load(offset, true);
+    }, { rootMargin: "360px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [view, retry, offset, more, loading, error]);
 
   const totalStores = coverage.chains.reduce((sum, c) => sum + c.stores, 0);
   function add(p) {
@@ -154,7 +199,7 @@ export default function PriceComparison() {
             ))}
           </ul>
         </details>
-        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading} <span className="text-sm font-normal text-slate-500">({rows.length} מוצגים)</span></h2>
+        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
         {view.chain && (
           <p className="text-sm text-slate-600 mb-4">
             מוצגים המוצרים של {coverage.chains.find(c => c.chain_id === view.chain)?.name || "הרשת שנבחרה"}, ולצדם המחירים בשאר הרשתות להשוואה.
@@ -180,7 +225,7 @@ export default function PriceComparison() {
             ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
           </div>
         )}
-        {!loading && more && <button onClick={() => load(offset, true)} className="block mx-auto my-6 rounded-xl bg-red-600 text-white px-8 py-3">הצג מוצרים נוספים</button>}
+        {more && <div ref={loadMoreRef} aria-hidden="true" className="h-1 w-full" />}
       </div>
     </main>
   );
