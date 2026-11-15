@@ -3,23 +3,40 @@
 // לא תפיל את כל האתר — ואז הכרטיס פשוט ימשיך להציג את שם העסק.
 let pdfjsPromise = null;
 
+// הספרייה נטענת מ-CDN ולא נארזת לתוך האתר — כך שגם אם החבילה חסרה בסביבת הבנייה,
+// האתר נבנה כרגיל וההמרה פשוט לא תתבצע.
+const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
+
+const loadScript = (src) => new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+        if (existing.dataset.loaded === 'true') { resolve(); return; }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`failed to load ${src}`)), { once: true });
+        return;
+    }
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => { script.dataset.loaded = 'true'; resolve(); };
+    script.onerror = () => reject(new Error(`failed to load ${src}`));
+    document.head.appendChild(script);
+});
+
 const loadPdfJs = () => {
     if (!pdfjsPromise) {
-        pdfjsPromise = Promise.all([
-            import('pdfjs-dist'),
-            import('pdfjs-dist/build/pdf.worker.min.js?url'),
-        ]).then(([mod, worker]) => {
-            const lib = mod?.GlobalWorkerOptions ? mod : (mod?.default || mod);
-            const options = lib?.GlobalWorkerOptions || mod?.default?.GlobalWorkerOptions;
-            if (!options || typeof lib?.getDocument !== 'function') {
-                throw new Error('pdfjs unavailable');
-            }
-            options.workerSrc = worker.default;
-            return lib;
-        }).catch((err) => {
-            pdfjsPromise = null;
-            throw err;
-        });
+        pdfjsPromise = loadScript(`${PDFJS_BASE}/pdf.min.js`)
+            .then(() => {
+                const lib = window.pdfjsLib;
+                if (!lib || typeof lib.getDocument !== 'function') {
+                    throw new Error('pdfjs unavailable');
+                }
+                lib.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.js`;
+                return lib;
+            }).catch((err) => {
+                pdfjsPromise = null;
+                throw err;
+            });
     }
     return pdfjsPromise;
 };
