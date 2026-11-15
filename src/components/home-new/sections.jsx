@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing } from 'lucide-react';
+import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -156,16 +156,16 @@ function BusinessFeedCard({ b }) {
 // Scope filters (Figma): "מה חדש בקהילה שלי" (the user's communities + interests from the personal area),
 // "מה חדש בארץ" (everything), "קרוב אליי ▾" (a city — the user's home city by default).
 const NATIONWIDE = 'ארצי';
-const inCity = (x, city) => x.cities?.includes(city) || x.cities?.includes(NATIONWIDE);
+const inCities = (x, cities) => x.cities?.includes(NATIONWIDE) || cities.some((c) => x.cities?.includes(c));
 const inMyCommunity = (x, user) =>
   (x.communities || []).some((c) => (user.communities || []).includes(c)) || (user.interests || []).includes(x.mainCategory);
 
 export function WhatsNew({ feed, user }) {
   const hasPrefs = !!user && ((user.communities || []).length > 0 || (user.interests || []).length > 0);
   const [scope, setScope] = useState(null); // community | country | near
-  const [nearCity, setNearCity] = useState('');
+  const [nearCities, setNearCities] = useState(null); // null = not touched yet → the user's home city
   const activeScope = scope || (hasPrefs ? 'community' : 'country');
-  const city = nearCity || user?.home_city || '';
+  const cities = nearCities ?? (user?.home_city ? [user.home_city] : []);
 
   const pool = useMemo(() => {
     const deals = feed.deals.map((d) => ({ ...d.business, businessName: d.business.name, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
@@ -180,14 +180,15 @@ export function WhatsNew({ feed, user }) {
   const items = useMemo(() => {
     let list = pool;
     if (activeScope === 'community' && hasPrefs) list = pool.filter((x) => inMyCommunity(x, user));
-    if (activeScope === 'near' && city) list = pool.filter((x) => inCity(x, city));
+    if (activeScope === 'near' && cities.length) list = pool.filter((x) => inCities(x, cities));
     return list.slice(0, 6);
-  }, [pool, activeScope, hasPrefs, user, city]);
+  }, [pool, activeScope, hasPrefs, user, cities]);
 
   if (!pool.length) return null;
 
   const needPrefs = activeScope === 'community' && !hasPrefs;
-  const needCity = activeScope === 'near' && !city;
+  const needCity = activeScope === 'near' && !cities.length;
+  const setCities = (list) => { setNearCities(list); setScope('near'); };
   const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
 
   return (
@@ -198,8 +199,9 @@ export function WhatsNew({ feed, user }) {
         <Chip active={activeScope === 'country'} onClick={() => setScope('country')}>מה חדש בארץ</Chip>
         <div onClickCapture={() => setScope('near')}>
           <Select
-            value={city}
-            onChange={(v) => { setNearCity(v); setScope('near'); }}
+            multiple
+            value={cities}
+            onChange={setCities}
             options={feed.cities}
             placeholder="קרוב אליי"
             searchPlaceholder="חיפוש עיר…"
@@ -209,11 +211,18 @@ export function WhatsNew({ feed, user }) {
             )}
           />
         </div>
+        {/* the chosen cities as light tags after the field */}
+        {cities.map((c) => (
+          <span key={c} className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] pe-2 ps-3 text-[13px] font-semibold text-[var(--ds-blue)]">
+            {c}
+            <button type="button" aria-label={`הסרת ${c}`} onClick={() => setCities(cities.filter((x) => x !== c))} className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-white"><X className="h-3 w-3" /></button>
+          </span>
+        ))}
       </div>
       {needPrefs || needCity ? (
         <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
           <p className="ds-body font-semibold">
-            {needPrefs ? 'סמנו באזור האישי לאילו קהילות אתם שייכים ומה מעניין אתכם — ונראה לכם כאן את מה שחדש אצלכם.' : 'בחרו עיר מהרשימה ונראה לכם מה חדש קרוב אליכם.'}
+            {needPrefs ? 'סמנו באזור האישי לאילו קהילות אתם שייכים ומה מעניין אתכם — ונראה לכם כאן את מה שחדש אצלכם.' : 'בחרו עיר אחת או כמה מהרשימה ונראה לכם מה חדש קרוב אליכם.'}
           </p>
           {needPrefs && <Button type="button" onClick={toPrefs}>{user ? 'לסימון באזור האישי' : 'כניסה וסימון'}</Button>}
         </Card>
@@ -223,7 +232,7 @@ export function WhatsNew({ feed, user }) {
         </div>
       ) : (
         <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
-          <p className="ds-body font-semibold">{activeScope === 'near' ? `עדיין אין חדש ב${city}.` : 'עדיין אין חדש בקהילה שלכם.'}</p>
+          <p className="ds-body font-semibold">{activeScope === 'near' ? `עדיין אין חדש ב${cities.join(', ')}.` : 'עדיין אין חדש בקהילה שלכם.'}</p>
           <Button type="button" variant="outline" onClick={() => setScope('country')}>לכל מה שחדש בארץ</Button>
         </Card>
       )}

@@ -6,11 +6,18 @@ import { cn } from '@/lib/utils';
 
 // Dropdown in the מ'חדש look (replaces the browser's native <select>).
 // options: array of strings or {value, label}. A filter box appears when the list is long.
-export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', className, triggerClassName }) {
+// multiple: value is an array; picking toggles an option and keeps the list open; the trigger shows the placeholder (+ count).
+export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', multiple = false, className, triggerClassName }) {
   const [open, setOpen] = useState(false);
   const items = (options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
-  const current = items.find((o) => o.value === value);
-  const pick = (v) => { onChange(v); setOpen(false); };
+  const chosen = multiple ? (value || []) : [];
+  const current = multiple ? null : items.find((o) => o.value === value);
+  const isSelected = (v) => (multiple ? chosen.includes(v) : v === value);
+  const pick = (v) => {
+    if (multiple) { onChange(chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v]); return; }
+    onChange(v);
+    setOpen(false);
+  };
   const searchable = items.length > 8;
 
   return (
@@ -21,7 +28,7 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
           aria-expanded={open}
           className={cn('flex h-11 w-full min-w-0 items-center justify-between gap-2 text-start text-[16px] font-bold text-[var(--ds-ink)] outline-none', triggerClassName)}
         >
-          <span className="truncate">{current ? current.label : (allLabel || placeholder)}</span>
+          <span className="truncate">{multiple ? (chosen.length ? `${placeholder} · ${chosen.length}` : placeholder) : current ? current.label : (allLabel || placeholder)}</span>
           <ChevronDown className={cn('h-4 w-4 shrink-0 text-[var(--ds-blue)] transition-transform', open && 'rotate-180')} />
         </button>
       </PopoverTrigger>
@@ -42,11 +49,14 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
           )}
           <CommandList className="max-h-[300px] overflow-y-auto p-1.5 [scrollbar-width:thin]">
             <CommandEmpty className="py-6 text-center text-[14px] text-[var(--ds-ink-muted)]">לא נמצאו תוצאות</CommandEmpty>
-            {allLabel && (
+            {allLabel && !multiple && (
               <Option label={allLabel} selected={!value} onSelect={() => pick('')} />
             )}
+            {multiple && chosen.length > 0 && (
+              <Option label="ניקוי הבחירה" selected={false} onSelect={() => onChange([])} />
+            )}
             {items.map((o) => (
-              <Option key={o.value} label={o.label} selected={o.value === value} onSelect={() => pick(o.value)} />
+              <Option key={o.value} label={o.label} selected={isSelected(o.value)} onSelect={() => pick(o.value)} />
             ))}
           </CommandList>
         </Command>
