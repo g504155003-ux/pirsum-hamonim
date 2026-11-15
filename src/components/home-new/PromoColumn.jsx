@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import EasyClickBanner from '@/components/home/EasyClickBanner';
@@ -21,14 +21,34 @@ export function usePromoColumn() {
   return { scriptUrl: setting.script_url || EASYCLICK_BANNER_URL };
 }
 
-// Absolute layer over the page sections: a 234px column at the left edge of the 1480px grid, with a sticky card inside.
+// Absolute layer over the page sections: a 234px column at the left edge of the 1480px grid.
+// The card starts 20px below the top of the opening and stays there while scrolling (sticky),
+// running down to 20px above the bottom of the screen.
+function useStickyTop(ref) {
+  const [top, setTop] = useState(151);
+  useEffect(() => {
+    const update = () => {
+      const header = document.querySelector('header');
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+      const layerTop = ref.current ? ref.current.getBoundingClientRect().top + window.scrollY : 0;
+      setTop(Math.max(headerH, layerTop) + 20);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [ref]);
+  return top;
+}
+
 export default function PromoColumn({ ad }) {
+  const layerRef = useRef(null);
+  const top = useStickyTop(layerRef);
   if (!ad) return null;
   return (
-    <div className="pointer-events-none absolute inset-0 hidden xl:block">
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 hidden xl:block">
       <div className="mx-auto h-full max-w-[1480px] px-6">
-        <aside className="pointer-events-auto ms-auto h-full w-[234px] pt-6">
-          <div className="sticky top-[112px] min-h-[600px] overflow-hidden rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)] [&_.container]:p-0">
+        <aside className="pointer-events-auto ms-auto h-full w-[234px] pt-5">
+          <div style={{ top, height: `calc(100vh - ${top + 20}px)` }} className="sticky overflow-hidden rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)] [&_.container]:p-0">
             <EasyClickBanner scriptUrl={ad.scriptUrl} />
           </div>
         </aside>

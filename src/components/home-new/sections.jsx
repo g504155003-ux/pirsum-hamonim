@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -30,6 +30,20 @@ export function HomeHero({ feed }) {
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
   const [category, setCategory] = useState('');
+  // the cream opening fills the rest of the first screen (below the site header)
+  const heroRef = useRef(null);
+  const [minH, setMinH] = useState(null);
+  useEffect(() => {
+    const fit = () => {
+      const el = heroRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setMinH(Math.max(window.innerHeight - top, 560));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   const submit = (e) => {
     e.preventDefault();
     const p = new URLSearchParams();
@@ -39,8 +53,8 @@ export function HomeHero({ feed }) {
     navigate(`/Search?${p.toString()}`);
   };
   return (
-    <section className="bg-[var(--ds-surface-cream)] pb-10 pt-10 lg:pt-14">
-      <div className="home-inner mx-auto max-w-[1240px] px-4 lg:px-6">
+    <section ref={heroRef} style={minH ? { minHeight: minH } : undefined} className="flex flex-col bg-[var(--ds-surface-cream)] pb-8 pt-10 lg:pt-14">
+      <div className="home-inner mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-4 lg:px-6">
         <h1 className="text-center text-[40px] font-black leading-tight lg:text-[64px]">
           <span className="text-[var(--ds-ink)]">מה חדש?</span> <span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
@@ -80,36 +94,32 @@ export function HomeHero({ feed }) {
           )}
           </div>
         </div>
-        <FreshRow items={feed.fresh} />
+        <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
       </div>
     </section>
   );
 }
 
 function FreshRow({ items }) {
-  const ref = useRef(null);
   if (!items.length) return null;
-  const scroll = (dir) => ref.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
+  // two copies side by side; .ds-marquee slides by one copy and loops (pauses on hover)
+  const loop = [...items, ...items];
   return (
     <div className="mt-10">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="ds-h3">טרי מהשבוע</h2>
-        <div className="flex gap-2">
-          <button type="button" aria-label="הקודם" onClick={() => scroll(1)} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--ds-yellow)] bg-white text-[var(--ds-blue)] hover:bg-[var(--ds-yellow-tint)]"><ChevronRight className="h-4 w-4" /></button>
-          <button type="button" aria-label="הבא" onClick={() => scroll(-1)} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--ds-yellow)] bg-white text-[var(--ds-blue)] hover:bg-[var(--ds-yellow-tint)]"><ChevronLeft className="h-4 w-4" /></button>
+      <h2 className="ds-h3 mb-4">טרי מהשבוע</h2>
+      <div className="overflow-hidden [mask-image:linear-gradient(to_left,transparent,#000_4%,#000_96%,transparent)]">
+        <div className="ds-marquee flex w-max gap-4 pb-2" style={{ animationDuration: `${Math.max(items.length * 6, 30)}s` }}>
+          {loop.map((x, i) => (
+            <Link key={`${x.key}-${i}`} to={x.url} aria-hidden={i >= items.length || undefined} tabIndex={i >= items.length ? -1 : undefined} className="flex w-[220px] shrink-0 items-start gap-3 rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-3 hover:shadow-[var(--ds-shadow-card)]">
+              <Thumb src={x.image} className="h-12 w-12 shrink-0 rounded-[var(--ds-r-sm)]" />
+              <div className="min-w-0 flex-1">
+                <Badge tone="yellow" className="mb-1">{x.tag}</Badge>
+                <p className="ds-sm line-clamp-2 font-bold">{x.title}</p>
+                {x.sub && <p className="ds-xs truncate text-[var(--ds-ink-muted)]">{x.sub}</p>}
+              </div>
+            </Link>
+          ))}
         </div>
-      </div>
-      <div ref={ref} className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
-        {items.map((x) => (
-          <Link key={x.key} to={x.url} className="flex w-[200px] shrink-0 snap-start items-start gap-3 rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-3 hover:shadow-[var(--ds-shadow-card)]">
-            <Thumb src={x.image} className="h-12 w-12 shrink-0 rounded-[var(--ds-r-sm)]" />
-            <div className="min-w-0 flex-1">
-              <Badge tone="yellow" className="mb-1">{x.tag}</Badge>
-              <p className="ds-sm line-clamp-2 font-bold">{x.title}</p>
-              {x.sub && <p className="ds-xs truncate text-[var(--ds-ink-muted)]">{x.sub}</p>}
-            </div>
-          </Link>
-        ))}
       </div>
     </div>
   );
