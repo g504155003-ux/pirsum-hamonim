@@ -206,8 +206,11 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
   const rows = priceRows(chains, offers, comparison);
   const featured = cheapest || chains[0] || null;
-  const featuredValue = featured ? chainValue(featured, byUnit ? "unit" : "shelf") : null;
+  // The highlighted price is for the actual package, not a normalized kg/liter price.
+  const featuredValue = featured ? Number(featured.best_price ?? featured.min_price) : null;
   const hasFeaturedPrice = Number.isFinite(featuredValue) && featuredValue > 0;
+  const unitPrice = featured && byUnit && !comparison.notes[featured.chain_id] ? chainValue(featured, "unit") : null;
+  const hasUnitPrice = Number.isFinite(unitPrice) && unitPrice > 0;
   const isClosedWeeklySale = featured?.kind === "weekly_sale" && saleClosed(featured);
   const unitLabel = UNIT_LABEL[comparison.unit] || "יחידה";
   const isSimplePromo = !!featured?.promo_price && Number(featured.promo_price) < Number(featured.min_price);
@@ -241,6 +244,12 @@ export default function ProductCard({ product, inCart, onAdd }) {
             {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
             {!!featured?.pack_qty && <span>{packText(featured)}</span>}
           </div>
+          {product.barcode != null && String(product.barcode).trim() !== "" && (
+            <p className="mt-1 flex items-center justify-center gap-1 text-center text-[11px] text-slate-500">
+              <Barcode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi dir="ltr">{product.barcode}</bdi>
+            </p>
+          )}
         </div>
 
         {!!kashrut.length && (
@@ -259,13 +268,14 @@ export default function ProductCard({ product, inCart, onAdd }) {
           <div className="flex items-end justify-between gap-2 pt-3">
             <div className="min-w-0">
               <p className="mb-1 text-xs font-medium text-[#847b75]">
-                {isClosedWeeklySale ? "מחיר המכירה האחרונה" : isSimplePromo ? "מחיר במבצע" : "מחיר מדף החל מ־"}
+                {isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
               </p>
               {hasFeaturedPrice ? (
                 <strong className="block whitespace-nowrap text-[30px] font-black leading-none tracking-tight text-[#196b34]" dir="ltr">
                   {money(featuredValue)}
                 </strong>
               ) : <strong className="text-base font-bold text-slate-500">מחיר לא זמין</strong>}
+              {hasUnitPrice && <p className="mt-1 text-xs font-semibold text-slate-600">{money(unitPrice)} ל{unitLabel}</p>}
             </div>
             {!!featured && isSimplePromo && !byUnit && (
               <div className="text-left">
@@ -279,7 +289,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
             <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#ecf6e8] px-2 py-2 text-center text-xs font-bold text-[#285d30]">
               <ShoppingBasket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0">
-                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? "המחיר הזול ביותר: " : "מחיר ברשת: "}
+                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? (byUnit ? "הזול ביותר ל" + unitLabel + ": " : "המחיר הזול ביותר: ") : "מחיר ברשת: "}
                 {featured.chain_name}
               </span>
             </div>
@@ -289,16 +299,17 @@ export default function ProductCard({ product, inCart, onAdd }) {
             <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
           )}
           {several && byUnit && (
-            <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">ההשוואה לפי מחיר ל{unitLabel} עקב גדלי אריזה שונים</p>
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">השוואת הרשתות לפי מחיר ל{unitLabel} בגלל אריזות בגדלים שונים; המחירים הגדולים הם מחירי האריזות</p>
           )}
 
           {several && (
             <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
               {otherChains.map(c => {
-                const v = chainValue(c, byUnit ? "unit" : "shelf");
+                const v = Number(c.best_price ?? c.min_price);
+                const unit = byUnit ? chainValue(c, "unit") : null;
                 return <div key={c.chain_id} className="flex items-baseline justify-between gap-2 text-xs text-slate-700">
                   <span className="min-w-0 truncate">{c.chain_name}</span>
-                  <span className="shrink-0 font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}</span>
+                  <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
                 </div>;
               })}
               {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
