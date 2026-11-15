@@ -1,4 +1,4 @@
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Package, Tag, Store, ChevronDown, ShoppingBasket, Barcode, Info } from "lucide-react";
 import StoreList from "./StoreList";
 
 export const money = value => Number(value).toLocaleString("he-IL", { style: "currency", currency: "ILS" });
@@ -203,92 +203,164 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const byUnit = comparison.mode === "unit";
   const kashrut = product.kashrut || [];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
-  // offers of stores that carry no shelf price for this product (rare) are listed after the chains
   const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
   const rows = priceRows(chains, offers, comparison);
+  const featured = cheapest || chains[0] || null;
+  const featuredValue = featured ? chainValue(featured, byUnit ? "unit" : "shelf") : null;
+  const hasFeaturedPrice = Number.isFinite(featuredValue) && featuredValue > 0;
+  const isClosedWeeklySale = featured?.kind === "weekly_sale" && saleClosed(featured);
+  const unitLabel = UNIT_LABEL[comparison.unit] || "יחידה";
+  const isSimplePromo = !!featured?.promo_price && Number(featured.promo_price) < Number(featured.min_price);
+  const title = String(product.product_name || "מוצר ללא שם");
+  const otherChains = chains.filter(c => !comparison.notes[c.chain_id]).slice(0, 2);
+
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="p-4 flex justify-between items-start gap-3 border-b border-slate-100">
-        <div>
-          <h2 className="font-bold text-slate-900">{product.product_name}</h2>
-          <p className="text-xs text-slate-500 mt-1">
-            {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: {product.barcode}
-            {product.manufacturer && !/^-+$/.test(product.manufacturer) ? " · " + product.manufacturer : ""}
-          </p>
-          {kashrut.length > 0 && (
-            <p className="flex flex-wrap gap-1 mt-1">
-              {kashrut.map(k => (
-                <span key={k.tag} className="rounded bg-blue-50 border border-blue-100 text-blue-900 text-xs px-2 py-0.5"
-                  title={k.source ? `לפי הסימון של ${k.source}` : undefined}>
-                  כשרות{k.source ? ` לפי ${k.source}` : ""}: {k.tag}
-                </span>
-              ))}
-            </p>
+    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#ede7e3] bg-white shadow-[0_4px_15px_rgba(64,30,20,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d8b9ba] hover:shadow-[0_12px_30px_rgba(64,30,20,.12)]">
+      {/* Future barcode imagery will use this fixed image area, without changing the card layout. */}
+      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#faf4ee] via-[#fffcf9] to-[#f1e9e3]">
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#eaded2]/60" aria-hidden="true" />
+        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#f2ded6]/45" aria-hidden="true" />
+        <div className="relative flex flex-col items-center gap-1.5 text-[#b29c91]">
+          <Package className="h-14 w-14 stroke-[1.1]" aria-hidden="true" />
+          <span className="text-[11px] font-medium">תמונת מוצר תוצג כאן</span>
+        </div>
+        {!!offers.length && (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#a71326] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+            <Tag className="h-3.5 w-3.5" aria-hidden="true" /> מבצע
+          </span>
+        )}
+        {isClosedWeeklySale && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">המכירה נסגרה</span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+        <div className="min-h-[75px]">
+          <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#292127]" title={title}>{title}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-600">
+            {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
+            {!!featured?.pack_qty && <span>{packText(featured)}</span>}
+          </div>
+        </div>
+
+        {!!kashrut.length && (
+          <div className="mb-2 mt-1 flex flex-wrap justify-center gap-1">
+            {kashrut.slice(0, 2).map(k => (
+              <span key={k.tag} title={k.source ? "לפי הסימון של " + k.source : undefined}
+                className="max-w-full truncate rounded-full border border-[#dce7de] bg-[#f4faf5] px-2 py-0.5 text-[10px] font-semibold text-[#356348]">
+                כשרות{k.source ? " לפי " + k.source : ""}: {k.tag}
+              </span>
+            ))}
+            {kashrut.length > 2 && <span className="text-[10px] text-slate-500">ועוד {kashrut.length - 2}</span>}
+          </div>
+        )}
+
+        <div className="mt-auto">
+          <div className="flex items-end justify-between gap-2 pt-3">
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-medium text-[#847b75]">
+                {isClosedWeeklySale ? "מחיר המכירה האחרונה" : isSimplePromo ? "מחיר במבצע" : "מחיר מדף החל מ־"}
+              </p>
+              {hasFeaturedPrice ? (
+                <strong className="block whitespace-nowrap text-[30px] font-black leading-none tracking-tight text-[#196b34]" dir="ltr">
+                  {money(featuredValue)}
+                </strong>
+              ) : <strong className="text-base font-bold text-slate-500">מחיר לא זמין</strong>}
+            </div>
+            {!!featured && isSimplePromo && !byUnit && (
+              <div className="text-left">
+                <span className="text-[11px] text-slate-500">מחיר מדף</span>
+                <span className="block text-sm text-slate-500 line-through">{money(featured.min_price)}</span>
+              </div>
+            )}
+          </div>
+
+          {!!featured && (
+            <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#ecf6e8] px-2 py-2 text-center text-xs font-bold text-[#285d30]">
+              <ShoppingBasket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0">
+                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? "המחיר הזול ביותר: " : "מחיר ברשת: "}
+                {featured.chain_name}
+              </span>
+            </div>
           )}
-          {several && cheapest && (
-            <p className="text-sm text-green-700 font-semibold mt-1">
-              {byUnit
-                ? `הזול ביותר ל${UNIT_LABEL[comparison.unit] || "יחידה"}: ${money(chainValue(cheapest, "unit"))} ב${cheapest.chain_name}`
-                : `הזול ביותר: ${money(chainValue(cheapest, "shelf"))} ב${cheapest.chain_name}`}
-              {cheapest.promo_price ? ` (מחיר מבצע — ${cheapest.promo_where})` : ""}
-            </p>
+
+          {featured?.promo_where && isSimplePromo && !isClosedWeeklySale && (
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
           )}
           {several && byUnit && (
-            <p className="text-xs text-slate-500 mt-0.5">גודל האריזה שונה בין הרשתות, ולכן ההשוואה היא לפי מחיר ל{UNIT_LABEL[comparison.unit] || "יחידה"}.</p>
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">ההשוואה לפי מחיר ל{unitLabel} עקב גדלי אריזה שונים</p>
+          )}
+
+          {several && (
+            <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
+              {otherChains.map(c => {
+                const v = chainValue(c, byUnit ? "unit" : "shelf");
+                return <div key={c.chain_id} className="flex items-baseline justify-between gap-2 text-xs text-slate-700">
+                  <span className="min-w-0 truncate">{c.chain_name}</span>
+                  <span className="shrink-0 font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}</span>
+                </div>;
+              })}
+              {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
+            </div>
           )}
         </div>
-        <button onClick={() => onAdd(product)} disabled={inCart}
-          className="shrink-0 flex gap-1 items-center text-sm rounded-lg border px-3 py-2 text-red-700 disabled:text-green-700">
-          {inCart ? <Check size={15} /> : <Plus size={15} />} {inCart ? "ברשימה" : "לרשימה"}
-        </button>
       </div>
-      <div className="p-4 space-y-2">
-        {rows.map((row, index) => {
-          const chain = row.chain;
-          if (row.kind === "offer") {
-            return <Offer key={"o" + index} offer={row.offer} shelfPrice={chain.min_price} showChain />;
-          }
-          const group = row.group;
-          const end = saleEnd(chain);
-          return (
-            <div key={chain.chain_id + ":" + group.set_no} className="rounded-xl bg-slate-50 p-3">
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <strong className="text-slate-900">{chain.chain_name}</strong>
-                <strong className="text-lg">{money(group.price)}</strong>
-                <span className="text-slate-700">· {group.store_count} סניפים</span>
-                {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
-                  <span className="text-xs text-slate-500">· {money(group.unit_price)} ל־{product.unit_of_measure}</span>
-                )}
-                {byUnit && Number(chain.pack_qty) > 0 && (
-                  <span className="text-xs text-slate-600">· {money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
-                )}
-                {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs px-2 py-0.5">מחיר מיוחד</span>}
-                {(chain.tags?.notes || []).map(note => (
-                  <span key={note} className="rounded bg-slate-200 text-slate-700 text-xs px-2 py-0.5">{note}</span>
-                ))}
-              </p>
-              {chain.kind === "weekly_sale" && (saleClosed(chain)
-                ? <p className="text-xs text-amber-800 font-semibold mt-1">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
-                : <p className="text-xs text-slate-700 mt-1">מכירה שבועית בהזמנה מראש{end ? ` · בתוקף עד יום שלישי ${shortDate(end)}` : ""}</p>)}
-              {row.first && (chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
-                <div className="text-xs text-slate-600 mt-1 space-y-0.5">
-                  {chain.item_name && <p>ברשת: {chain.item_name}</p>}
-                  {chain.pack_qty && (several || chain.kind === "weekly_sale") && (
-                    <p>אריזה: {packText(chain)}{chain.unit_price ? ` · ${money(chain.unit_price)} ל${UNIT_LABEL[chain.pack_unit]}` : ""}</p>
+
+      <div className="mt-auto px-4 pb-4">
+        <details className="group/details">
+          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#85182d] hover:text-[#b4233c] [&::-webkit-details-marker]:hidden">
+            השוואת מחירים וסניפים
+            <ChevronDown className="h-4 w-4 transition-transform group-open/details:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#eee7e1] bg-[#fffaf7] p-2">
+            {rows.map((row, index) => {
+              const chain = row.chain;
+              if (row.kind === "offer") {
+                return <Offer key={"o" + index} offer={row.offer} shelfPrice={chain.min_price} showChain />;
+              }
+              const group = row.group;
+              const end = saleEnd(chain);
+              return (
+                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#eee5df] bg-white p-2.5">
+                  <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <strong className="text-sm text-slate-900">{chain.chain_name}</strong>
+                    <strong className="text-base font-extrabold text-[#196b34]">{money(group.price)}</strong>
+                    <span className="text-xs text-slate-600">{group.store_count} סניפים</span>
+                    {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
+                      <span className="text-[11px] text-slate-500">{money(group.unit_price)} ל־{product.unit_of_measure}</span>
+                    )}
+                    {byUnit && Number(chain.pack_qty) > 0 && (
+                      <span className="text-[11px] text-slate-600">{money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
+                    )}
+                    {chain.tags?.special_price && <span className="rounded bg-amber-100 px-1.5 text-[11px] text-amber-900">מחיר מיוחד</span>}
+                    {(chain.tags?.notes || []).map(note => <span key={note} className="rounded bg-slate-100 px-1.5 text-[11px] text-slate-700">{note}</span>)}
+                  </p>
+                  {chain.kind === "weekly_sale" && (saleClosed(chain)
+                    ? <p className="mt-1 text-xs font-semibold text-amber-800">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
+                    : <p className="mt-1 text-xs text-slate-700">מכירה שבועית בהזמנה מראש{end ? " · בתוקף עד יום שלישי " + shortDate(end) : ""}</p>)}
+                  {row.first && (chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
+                    <div className="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                      {chain.item_name && <p>ברשת: {chain.item_name}</p>}
+                      {chain.pack_qty && (several || chain.kind === "weekly_sale") && <p>אריזה: {packText(chain)}{chain.unit_price ? " · " + money(chain.unit_price) + " ל" + UNIT_LABEL[chain.pack_unit] : ""}</p>}
+                      {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
+                    </div>
                   )}
-                  {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
+                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
                 </div>
-              )}
-              <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
-            </div>
-          );
-        })}
-        {orphanOffers.map((offer, index) => (
-          <Offer key={index} offer={offer} shelfPrice={undefined} showChain />
-        ))}
-        {!!offers.length && (
-          <p className="text-xs text-slate-500">המחירים לעיל הם מחירי המדף בקובצי המחירים. מימוש מבצע כפוף לכמות, למועדון וליתר התנאים המפורטים.</p>
-        )}
+              );
+            })}
+            {orphanOffers.map((offer, index) => <Offer key={index} offer={offer} shelfPrice={undefined} showChain />)}
+            {!!offers.length && <p className="text-[11px] leading-relaxed text-slate-600">מחירי המדף הם לפי קובצי הרשתות. מימוש מבצע כפוף לכמות, למועדון ולתנאים המפורטים.</p>}
+            {!!kashrut.length && <div className="border-t border-[#eee6e0] pt-2 text-[11px] text-slate-700">כשרויות: {kashrut.map(k => k.tag).join(" · ")}</div>}
+            <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>
+          </div>
+        </details>
+        <button type="button" onClick={() => onAdd(product)} disabled={inCart}
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#bb2536] to-[#850b20] px-3 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition-colors hover:from-[#a01a2f] hover:to-[#70091a] disabled:cursor-default disabled:from-[#e6f2e7] disabled:to-[#e6f2e7] disabled:text-[#286642]">
+          {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+          {inCart ? "נוסף לרשימה" : "הוספה לרשימה"}
+        </button>
       </div>
     </article>
   );
