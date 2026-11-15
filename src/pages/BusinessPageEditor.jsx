@@ -121,7 +121,7 @@ export default function BusinessPageEditor() {
 
   return (
     <div dir="rtl" className="ds-root min-h-screen bg-[var(--ds-surface-cream)] pb-28">
-      <div className="mx-auto max-w-[1000px] px-4 pt-8">
+      <div className="mx-auto max-w-[1200px] px-4 pt-8">
         <Link to={createPageUrl('Dashboard')} className="ds-sm inline-flex items-center gap-1 font-semibold hover:underline"><ArrowRight className="h-4 w-4" />חזרה לאזור האישי</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <SectionHead title="עיצוב דף" highlight="העסק" subtitle={business.name} />
@@ -240,7 +240,7 @@ export default function BusinessPageEditor() {
 
       {pageTab && (
         <div className="fixed inset-x-0 bottom-[72px] z-40 border-t md:bottom-0 border-[var(--ds-border-soft)] bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-[1000px] flex-wrap items-center gap-4 px-4 py-3">
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4 px-4 py-3">
             <Button onClick={save} disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}שמירת דף העסק</Button>
             {message && <span className={cn('ds-sm', message.ok ? 'text-[var(--ds-green-text)]' : 'text-[var(--ds-danger)]')}>{message.text}</span>}
             {!message && business.is_active && !isAdmin && <span className="ds-xs text-[var(--ds-ink-muted)]">השינויים בתבנית, במיתוג ובתוכן עוברים אישור לפני שהם מוצגים</span>}
