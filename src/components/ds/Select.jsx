@@ -9,11 +9,13 @@ import { cn } from '@/lib/utils';
 // multiple: value is an array; picking toggles an option and keeps the list open; the trigger shows the placeholder (+ count).
 export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', multiple = false, className, triggerClassName }) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const items = (options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
   const chosen = multiple ? (value || []) : [];
   const current = multiple ? null : items.find((o) => o.value === value);
   const isSelected = (v) => (multiple ? chosen.includes(v) : v === value);
   const pick = (v) => {
+    setSearch('');
     if (multiple) { onChange(chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v]); return; }
     onChange(v);
     setOpen(false);
@@ -21,7 +23,7 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
   const searchable = items.length > 8;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(''); }}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -43,7 +45,7 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
             <div className="border-b border-[var(--ds-border-soft)] p-2">
               <div className="flex items-center gap-2 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)] px-3 [&_[cmdk-input-wrapper]]:w-full [&_[cmdk-input-wrapper]]:border-0 [&_[cmdk-input-wrapper]]:px-0 [&_[cmdk-input-wrapper]_svg]:hidden">
                 <Search className="h-4 w-4 shrink-0 text-[var(--ds-ink-muted)]" />
-                <CommandInput placeholder={searchPlaceholder} className="h-10 border-0 bg-transparent p-0 text-[14px] placeholder:text-[var(--ds-ink-muted)]" />
+                <CommandInput value={search} onValueChange={setSearch} placeholder={searchPlaceholder} className="h-10 border-0 bg-transparent p-0 text-[14px] placeholder:text-[var(--ds-ink-muted)]" />
               </div>
             </div>
           )}
