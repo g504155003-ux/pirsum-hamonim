@@ -10,6 +10,7 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button, Card, Chip, Badge, SectionHead } from '@/components/ds';
 import { Field, Text, ItemsEditor, ImageUpload, ShowRule, inputCls } from '@/components/page-editor/fields';
 import { DealsEditor, ProductsEditor } from '@/components/page-editor/RecordsEditors';
+import { COMMUNITIES } from '@/lib/communities';
 
 // The existing "עריכת פרטים" form (name, description, images, phones, addresses, hours, files…) as the main tab
 const BusinessForm = lazy(() => import('@/components/BusinessForm'));
@@ -18,7 +19,7 @@ const BusinessForm = lazy(() => import('@/components/BusinessForm'));
 // Page fields follow the same rule as "עריכת פרטים": on an active business (non-admin) they are saved
 // as pending changes for admin approval; deals and products are published right away.
 
-const PAGE_FIELDS = ['page_template', 'business_type', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'];
+const PAGE_FIELDS = ['page_template', 'business_type', 'communities', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'];
 
 const TEMPLATES = {
   service: [
@@ -186,6 +187,17 @@ export default function BusinessPageEditor() {
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="שנת הקמה" hint='מוצג כ"ותק X שנים"'><input type="number" min="1900" max={new Date().getFullYear()} className={inputCls} value={form.founded_year ?? ''} onChange={(e) => set('founded_year')(e.target.value)} /></Field>
                 <Field label="אימייל להצגה בדף" hint="המייל שאיתו אתם מתחברים לא מוצג באתר"><Text type="email" dir="ltr" value={form.public_email} onChange={set('public_email')} placeholder="mail@business.co.il" /></Field>
+              </div>
+              <div className="flex flex-col gap-2 border-t border-[var(--ds-border-soft)] pt-5">
+                <span className="ds-sm font-bold">לאילו קהילות העסק פונה?</span>
+                <span className="ds-xs text-[var(--ds-ink-muted)]">גולשים שסימנו את הקהילה שלהם יראו את החדשות שלכם ב"מה חדש בקהילה שלי" בדף הבית.</span>
+                <div className="flex flex-wrap gap-2">
+                  {COMMUNITIES.map((c) => {
+                    const list = form.communities || [];
+                    const on = list.includes(c);
+                    return <Chip key={c} className="gap-1.5" active={on} onClick={() => set('communities')(on ? list.filter((x) => x !== c) : [...list, c])}>{on && <Check className="h-3.5 w-3.5" />}{c}</Chip>;
+                  })}
+                </div>
               </div>
             </>
           )}

@@ -153,27 +153,80 @@ function BusinessFeedCard({ b }) {
   );
 }
 
-export function WhatsNew({ feed }) {
-  const [tab, setTab] = useState('all');
-  const tabs = [['all', 'הכול'], feed.newest.length && ['biz', 'עסקים חדשים'], feed.deals.length && ['deals', 'מבצעים'], feed.products.length && ['products', 'מוצרים ושירותים']].filter(Boolean);
-  const items = useMemo(() => {
+// Scope filters (Figma): "מה חדש בקהילה שלי" (the user's communities + interests from the personal area),
+// "מה חדש בארץ" (everything), "קרוב אליי ▾" (a city — the user's home city by default).
+const NATIONWIDE = 'ארצי';
+const inCity = (x, city) => x.cities?.includes(city) || x.cities?.includes(NATIONWIDE);
+const inMyCommunity = (x, user) =>
+  (x.communities || []).some((c) => (user.communities || []).includes(c)) || (user.interests || []).includes(x.mainCategory);
+
+export function WhatsNew({ feed, user }) {
+  const hasPrefs = !!user && ((user.communities || []).length > 0 || (user.interests || []).length > 0);
+  const [scope, setScope] = useState(null); // community | country | near
+  const [nearCity, setNearCity] = useState('');
+  const activeScope = scope || (hasPrefs ? 'community' : 'country');
+  const city = nearCity || user?.home_city || '';
+
+  const pool = useMemo(() => {
     const deals = feed.deals.map((d) => ({ ...d.business, businessName: d.business.name, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
     const products = feed.products.map((p) => ({ ...p.business, businessName: p.business.name, key: `p${p.id}`, name: p.name, description: p.description || p.business.name, image: p.image_url || p.business.image, category: 'מוצר חדש', created: p.created_date }));
     const biz = feed.newest.map((b) => ({ ...b, key: `b${b.id}`, category: b.category || 'עסק חדש' }));
-    // "הכול": take turns — a new business, a deal, a product — so no single kind floods the feed
-    const all = [];
-    for (let i = 0; all.length < 6 && i < 12; i++) [biz[i], deals[i], products[i]].forEach((x) => x && all.length < 6 && all.push(x));
-    const pick = { biz, deals, products, all };
-    return (pick[tab] || []).slice(0, 6);
-  }, [feed, tab]);
-  if (!feed.newest.length && !feed.deals.length && !feed.products.length) return null;
+    // take turns — a new business, a deal, a product — so no single kind floods the feed
+    const mixed = [];
+    for (let i = 0; i < Math.max(biz.length, deals.length, products.length); i++) [biz[i], deals[i], products[i]].forEach((x) => x && mixed.push(x));
+    return mixed;
+  }, [feed]);
+
+  const items = useMemo(() => {
+    let list = pool;
+    if (activeScope === 'community' && hasPrefs) list = pool.filter((x) => inMyCommunity(x, user));
+    if (activeScope === 'near' && city) list = pool.filter((x) => inCity(x, city));
+    return list.slice(0, 6);
+  }, [pool, activeScope, hasPrefs, user, city]);
+
+  if (!pool.length) return null;
+
+  const needPrefs = activeScope === 'community' && !hasPrefs;
+  const needCity = activeScope === 'near' && !city;
+  const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
+
   return (
     <Shell id="whats-new">
-      <SectionHead title="מה" highlight="חדש" subtitle="מה השתנה מאז הכניסה הקודמת" link="/NewestBusinesses" linkLabel="לכל העסקים" className="mb-6" />
-      {tabs.length > 2 && <div className="mb-8 flex flex-wrap gap-2">{tabs.map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
+      <SectionHead title="מה" highlight="חדש" link="/NewestBusinesses" linkLabel="לכל העסקים" className="mb-6" />
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        <Chip active={activeScope === 'community'} onClick={() => setScope('community')}>מה חדש בקהילה שלי</Chip>
+        <Chip active={activeScope === 'country'} onClick={() => setScope('country')}>מה חדש בארץ</Chip>
+        <div onClickCapture={() => setScope('near')}>
+          <Select
+            value={city}
+            onChange={(v) => { setNearCity(v); setScope('near'); }}
+            options={feed.cities}
+            placeholder="קרוב אליי"
+            searchPlaceholder="חיפוש עיר…"
+            triggerClassName={cn(
+              'h-8 w-auto gap-1.5 rounded-full px-4 text-[13px] font-semibold',
+              activeScope === 'near' ? 'bg-[var(--ds-blue)] text-white [&_svg]:text-white' : 'border border-[var(--ds-border-soft)] bg-white text-[var(--ds-blue)] hover:border-[var(--ds-blue)]'
+            )}
+          />
+        </div>
       </div>
+      {needPrefs || needCity ? (
+        <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
+          <p className="ds-body font-semibold">
+            {needPrefs ? 'סמנו באזור האישי לאילו קהילות אתם שייכים ומה מעניין אתכם — ונראה לכם כאן את מה שחדש אצלכם.' : 'בחרו עיר מהרשימה ונראה לכם מה חדש קרוב אליכם.'}
+          </p>
+          {needPrefs && <Button type="button" onClick={toPrefs}>{user ? 'לסימון באזור האישי' : 'כניסה וסימון'}</Button>}
+        </Card>
+      ) : items.length ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
+        </div>
+      ) : (
+        <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
+          <p className="ds-body font-semibold">{activeScope === 'near' ? `עדיין אין חדש ב${city}.` : 'עדיין אין חדש בקהילה שלכם.'}</p>
+          <Button type="button" variant="outline" onClick={() => setScope('country')}>לכל מה שחדש בארץ</Button>
+        </Card>
+      )}
     </Shell>
   );
 }

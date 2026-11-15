@@ -36,6 +36,7 @@ import PromotionSender from '@/components/PromotionSender';
 import PromotionTargetSelector from '@/components/dashboard/PromotionTargetSelector';
 import NewBusinessWizard from '@/components/NewBusinessWizard';
 import AiBusinessWizard from '@/components/dashboard/AiBusinessWizard';
+import MyPreferences from '@/components/dashboard/MyPreferences';
 
 const StatusBadge = ({ business }) => {
     // עסק שטרם אושר
@@ -349,6 +350,8 @@ export default function Dashboard() {
                 {user && !showNewBusinessWizard && !showAiWizard && (
                     <PendingRecommendations userEmail={user.email} />
                 )}
+
+                {user && !showNewBusinessWizard && !showAiWizard && <MyPreferences user={user} />}
 
                 {businesses.length === 0 && !draftBusiness && !showNewBusinessWizard && !showAiWizard && (
                     <div className="bg-slate-50 rounded-3xl p-8 md:p-12 text-center border-2 border-dashed border-slate-200 flex flex-col items-center justify-center space-y-6">

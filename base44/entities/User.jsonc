@@ -2,6 +2,9 @@
   "name": "User",
   "type": "object",
   "properties": {
+    "communities": {"type": "array", "items": {"type": "string"}, "default": [], "description": "הקהילות שהמשתמש משתייך אליהן (אזור אישי)"},
+    "home_city": {"type": "string", "description": "העיר שבה המשתמש גר (אזור אישי)"},
+    "interests": {"type": "array", "items": {"type": "string"}, "default": [], "description": "תחומי עניין — שמות קטגוריות-על (אזור אישי)"},
     "preferred_display_name": {
       "type": "string",
       "description": "\u05d4\u05e9\u05dd \u05d4\u05de\u05d5\u05e2\u05d3\u05e3 \u05dc\u05d4\u05e6\u05d2\u05d4 \u05d1\u05d4\u05de\u05dc\u05e6\u05d5\u05ea"

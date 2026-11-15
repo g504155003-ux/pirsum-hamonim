@@ -4,6 +4,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 // כל שדה אחר (is_active, payment_*, total_recipients_sent, recipients_history,
 // admin_approved, email_verified, וכו') נחסם בצד השרת.
 const ALLOWED_OWNER_FIELDS = new Set([
+    'communities',
     'name',
     'description',
     'detailed_description',

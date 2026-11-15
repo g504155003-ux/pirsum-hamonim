@@ -60,7 +60,7 @@ export default function HomePage() {
       <div className={promo ? 'home-has-aside relative' : 'relative'}>
         <PromoColumn ad={promo} />
         <HomeHero feed={feed} />
-        <WhatsNew feed={feed} />
+        <WhatsNew feed={feed} user={user} />
         <BotQuiz feed={feed} />
         <DealsSection feed={feed} />
         <ProductsSection feed={feed} />
