@@ -82,12 +82,6 @@ function dropSuperseded(offers) {
   }
   return offers.filter(o => { const price = singleUnitPrice(o); return !price || price <= lowest.get(where(o)); });
 }
-// Within a chain: plain price promotions first (cheapest first), then quantity deals and the rest.
-function offersOf(offers, chainId) {
-  const rank = o => singleUnitPrice(o) ?? Infinity;
-  return offers.filter(o => o.chain_id === chainId).sort((a, b) => rank(a) - rank(b));
-}
-
 function withPromoPrices(chains, offers) {
   return chains.map(chain => {
     const mine = offers.filter(o => o.chain_id === chain.chain_id);
@@ -248,57 +242,47 @@ export default function ProductCard({ product, inCart, onAdd }) {
           {inCart ? <Check size={15} /> : <Plus size={15} />} {inCart ? "ברשימה" : "לרשימה"}
         </button>
       </div>
-      <div className="p-4 space-y-4">
-        {chains.map(chain => (
-          <section key={chain.chain_id}>
-            <h3 className="flex flex-wrap items-baseline gap-2 font-bold text-slate-800 mb-2">
-              {chain.chain_name}
-              <span className="text-sm font-normal text-slate-500">
-                {chain.min_price === chain.max_price
-                  ? money(chain.min_price)
-                  : `${money(chain.min_price)} – ${money(chain.max_price)}`}
-              </span>
-              {chain.promo_price && <span className="rounded bg-orange-600 text-white text-xs font-normal px-2 py-0.5">במבצע: {money(chain.promo_price)} · {chain.promo_where}</span>}
-              {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs font-normal px-2 py-0.5">מחיר מיוחד</span>}
-              {(chain.tags?.notes || []).map(note => (
-                <span key={note} className="rounded bg-slate-100 text-slate-700 text-xs font-normal px-2 py-0.5">{note}</span>
-              ))}
-            </h3>
-            {(chain.kind === "weekly_sale" || chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
-              <div className="text-xs text-slate-600 mb-2 space-y-0.5">
-                {chain.kind === "weekly_sale" && (saleClosed(chain)
-                  ? <p className="text-amber-800 font-semibold">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
-                  : <p>מכירה שבועית בהזמנה מראש</p>)}
-                {chain.item_name && <p>ברשת: {chain.item_name}</p>}
-                {chain.pack_qty && (several || chain.kind === "weekly_sale") && (
-                  <p>אריזה: {packText(chain)}{chain.unit_price ? ` · ${money(chain.unit_price)} ל${UNIT_LABEL[chain.pack_unit]}` : ""}</p>
+      <div className="p-4 space-y-2">
+        {rows.map((row, index) => {
+          const chain = row.chain;
+          if (row.kind === "offer") {
+            return <Offer key={"o" + index} offer={row.offer} shelfPrice={chain.min_price} showChain />;
+          }
+          const group = row.group;
+          const end = saleEnd(chain);
+          return (
+            <div key={chain.chain_id + ":" + group.set_no} className="rounded-xl bg-slate-50 p-3">
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <strong className="text-slate-900">{chain.chain_name}</strong>
+                <strong className="text-lg">{money(group.price)}</strong>
+                <span className="text-slate-700">· {group.store_count} סניפים</span>
+                {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
+                  <span className="text-xs text-slate-500">· {money(group.unit_price)} ל־{product.unit_of_measure}</span>
                 )}
-                {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
-              </div>
-            )}
-            {offersOf(offers, chain.chain_id).length > 0 && (
-              <div className="space-y-2 mb-2">
-                {offersOf(offers, chain.chain_id).map((offer, index) => (
-                  <Offer key={index} offer={offer} shelfPrice={chain.min_price} showChain={false} />
+                {byUnit && Number(chain.pack_qty) > 0 && (
+                  <span className="text-xs text-slate-600">· {money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
+                )}
+                {chain.tags?.special_price && <span className="rounded bg-amber-100 text-amber-900 text-xs px-2 py-0.5">מחיר מיוחד</span>}
+                {(chain.tags?.notes || []).map(note => (
+                  <span key={note} className="rounded bg-slate-200 text-slate-700 text-xs px-2 py-0.5">{note}</span>
                 ))}
-              </div>
-            )}
-            <div className="space-y-2">
-              {chain.prices.map(group => (
-                <div key={group.set_no} className="rounded-xl bg-slate-50 p-3">
-                  <p>
-                    <strong className="text-lg">{money(group.price)}</strong>
-                    <span className="text-slate-700"> · {group.store_count} סניפים</span>
-                    {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
-                      <span className="text-xs text-slate-500"> · {money(group.unit_price)} ל־{product.unit_of_measure}</span>
-                    )}
-                  </p>
-                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
+              </p>
+              {chain.kind === "weekly_sale" && (saleClosed(chain)
+                ? <p className="text-xs text-amber-800 font-semibold mt-1">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
+                : <p className="text-xs text-slate-700 mt-1">מכירה שבועית בהזמנה מראש{end ? ` · בתוקף עד יום שלישי ${shortDate(end)}` : ""}</p>)}
+              {row.first && (chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
+                <div className="text-xs text-slate-600 mt-1 space-y-0.5">
+                  {chain.item_name && <p>ברשת: {chain.item_name}</p>}
+                  {chain.pack_qty && (several || chain.kind === "weekly_sale") && (
+                    <p>אריזה: {packText(chain)}{chain.unit_price ? ` · ${money(chain.unit_price)} ל${UNIT_LABEL[chain.pack_unit]}` : ""}</p>
+                  )}
+                  {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
                 </div>
-              ))}
+              )}
+              <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
             </div>
-          </section>
-        ))}
+          );
+        })}
         {orphanOffers.map((offer, index) => (
           <Offer key={index} offer={offer} shelfPrice={undefined} showChain />
         ))}
