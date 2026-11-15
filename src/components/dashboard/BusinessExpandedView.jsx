@@ -190,6 +190,18 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                 </Button>
 
                 <Button
+          asChild
+          className="h-auto py-6 px-6 bg-[#11457a] hover:bg-[#0d3866] text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+                    <Link to={`/BusinessPageEditor?id=${business.id}`}>
+                        <LayoutTemplate className="w-5 h-5" />
+                        <div className="text-right">
+                            <div className="font-bold">עיצוב דף העסק</div>
+                            <div className="text-xs text-blue-100 font-normal">תבנית, לוגו, מבצעים ומוצרים</div>
+                        </div>
+                    </Link>
+                </Button>
+
+                <Button
           onClick={() => setShowInsights(true)}
           className="h-auto py-6 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
 

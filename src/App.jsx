@@ -8,6 +8,7 @@ import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import AllReviews from './pages/AllReviews';
 import DesignSystem from './pages/DesignSystem';
+import BusinessPageEditor from './pages/BusinessPageEditor';
 import SiteIndex from './pages/SiteIndex';
 import BusinessSeoPage from './pages/BusinessSeoPage';
 import BusinessClean from './pages/BusinessClean';
@@ -110,6 +111,7 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/design-system" element={<DesignSystem />} />
+      <Route path="/BusinessPageEditor" element={<LayoutWrapper currentPageName="BusinessPageEditor"><BusinessPageEditor /></LayoutWrapper>} />
       <Route path="/AllReviews" element={<LayoutWrapper currentPageName="AllReviews"><AllReviews /></LayoutWrapper>} />
       <Route path="/SiteIndex" element={<LayoutWrapper currentPageName="SiteIndex"><SiteIndex /></LayoutWrapper>} />
       <Route path="/b/:slug" element={<LayoutWrapper currentPageName="Business"><BusinessClean /></LayoutWrapper>} />
