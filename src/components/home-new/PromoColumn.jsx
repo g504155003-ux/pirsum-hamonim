@@ -8,7 +8,7 @@ import { EASYCLICK_BANNER_URL } from '@/lib/externalBanner';
 // The home page's paid placement, moved from the wide strip under the search to a narrow, tall column on the left (Figma 331:243).
 // Shown only while the admin's Easy-click switch is on (same setting as HomeBanners); otherwise the page keeps its normal width.
 
-export function useSideAd() {
+export function usePromoColumn() {
   const { data: setting } = useQuery({
     queryKey: ['bannerDisplaySetting', BANNER_SETTING_KEY],
     queryFn: async () => {
@@ -22,10 +22,10 @@ export function useSideAd() {
 }
 
 // Absolute layer over the page sections: a 234px column at the left edge of the 1480px grid, with a sticky card inside.
-export default function SideAd({ ad }) {
+export default function PromoColumn({ ad }) {
   if (!ad) return null;
   return (
-    <div aria-label="פרסום" className="pointer-events-none absolute inset-0 hidden xl:block">
+    <div className="pointer-events-none absolute inset-0 hidden xl:block">
       <div className="mx-auto h-full max-w-[1480px] px-6">
         <aside className="pointer-events-auto h-full w-[234px] pt-6">
           <div className="sticky top-[112px] min-h-[600px] overflow-hidden rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)] [&_.container]:p-0">

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import HomePreloader from '@/components/layout/HomePreloader';
-import SideAd, { useSideAd } from '@/components/home-new/SideAd';
+import PromoColumn, { usePromoColumn } from '@/components/home-new/PromoColumn';
 import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
 import {
@@ -20,7 +20,7 @@ export default function HomePage() {
   const [user, setUser] = useState(null);
   const feed = useHomeFeed();
 
-  const sideAd = useSideAd();
+  const promo = usePromoColumn();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -57,8 +57,8 @@ export default function HomePage() {
   return (
     <div dir="rtl" className="ds-root min-h-screen bg-white">
       <HomePreloader />
-      <div className={sideAd ? 'home-has-aside relative' : 'relative'}>
-        <SideAd ad={sideAd} />
+      <div className={promo ? 'home-has-aside relative' : 'relative'}>
+        <PromoColumn ad={promo} />
         <HomeHero feed={feed} />
         <WhatsNew feed={feed} />
         <BotQuiz feed={feed} />

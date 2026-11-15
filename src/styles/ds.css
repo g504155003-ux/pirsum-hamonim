@@ -278,7 +278,7 @@
 .ds-form .space-y-1 > button.text-xl { font-size: 15px !important; padding-top: 8px !important; padding-bottom: 8px !important; color: var(--ds-ink-muted) !important; }
 .ds-form .space-y-1 > button.text-xl:hover { color: var(--ds-blue) !important; }
 
-/* Home: room for the side ad column (SideAd.jsx) — content shifts right, the 234px column sits on the left */
+/* Home: room for the side ad column (PromoColumn.jsx) — content shifts right, the 234px column sits on the left */
 @media (min-width: 1280px) {
   .home-has-aside .home-inner {
     max-width: 1480px;
