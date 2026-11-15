@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Search } from "lucide-react";
+import { priceRpc } from "./priceApi";
+import { money } from "./ProductCard";
+
+const MIN_CHARS = 3;
+
+// Search box with a drop-down of matching products once three characters are typed.
+// Picking a row shows that one product; Enter (or the last row) runs the ordinary search.
+export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
+  const [items, setItems] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [active, setActive] = useState(-1);
+  const box = useRef(null);
+  const skip = useRef(false);            // do not reopen the list for the text we just filled in
+  const text = value.trim();
+
+  useEffect(() => {
+    if (skip.current) { skip.current = false; return; }
+    if (text.length < MIN_CHARS) { setItems([]); setOpen(false); setLoading(false); return; }
+    const c = new AbortController();
+    setLoading(true);
+    const timer = setTimeout(() => {
+      priceRpc("price_v2_suggest", { p_query: text, p_limit: 20 }, c.signal)
+        .then(r => { setItems(r.suggestions || []); setOpen(true); setActive(-1); setLoading(false); })
+        .catch(e => { if (e.name !== "AbortError") { setItems([]); setLoading(false); } });
+    }, 250);
+    return () => { clearTimeout(timer); c.abort(); };
+  }, [text]);
+
+  useEffect(() => {
+    const close = e => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  function pick(item) {
+    skip.current = (item.product_name || "").trim() !== text;
+    setOpen(false);
+    onPick(item);
+  }
+  function submit() {
+    if (text.length < 2) return;
+    setOpen(false);
+    onSearch(text);
+  }
+  function onKeyDown(e) {
+    if (e.key === "Escape") { setOpen(false); return; }
+    if (!open) return;
+    const last = items.length;             // index of the "all results" row
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(a => (a >= last ? 0 : a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(a => (a <= 0 ? last : a - 1)); }
+    else if (e.key === "Enter" && active >= 0 && active < items.length) { e.preventDefault(); pick(items[active]); }
+  }
+  const rowClass = index => "w-full text-right px-3 py-2 flex justify-between items-baseline gap-3 "
+    + (index === active ? "bg-red-50" : "hover:bg-slate-50");
+
+  return (
+    <div ref={box} className="relative mt-5">
+      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); submit(); }}>
+        <input aria-label="חיפוש מוצר" value={value} onChange={e => onChange(e.target.value)}
+          onFocus={() => { if (items.length && text.length >= MIN_CHARS) setOpen(true); }} onKeyDown={onKeyDown}
+          role="combobox" aria-expanded={open} aria-controls="product-suggestions" aria-autocomplete="list" autoComplete="off"
+          placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2} />
+        <button aria-label="חיפוש" disabled={text.length < 2} className="bg-white text-red-700 rounded-xl p-3 disabled:opacity-50">
+          {loading ? <Loader2 className="animate-spin" /> : <Search />}
+        </button>
+      </form>
+      {open && (
+        <ul id="product-suggestions" role="listbox"
+          className="absolute z-30 right-0 left-0 mt-1 max-h-80 overflow-y-auto rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 divide-y divide-slate-100">
+          {items.length === 0 && <li className="px-3 py-3 text-sm text-slate-500">לא נמצאו מוצרים שמתאימים ל"{text}"</li>}
+          {items.map((item, index) => (
+            <li key={item.product_id} role="option" aria-selected={index === active}>
+              <button type="button" className={rowClass(index)} onMouseEnter={() => setActive(index)} onClick={() => pick(item)}>
+                <span>
+                  <span className="font-semibold">{item.product_name}</span>
+                  {item.manufacturer && !/^-+$/.test(item.manufacturer) && <span className="block text-xs text-slate-500">{item.manufacturer}</span>}
+                </span>
+                {item.min_price != null && <span className="shrink-0 text-sm text-slate-600">מ־{money(item.min_price)}</span>}
+              </button>
+            </li>
+          ))}
+          {items.length > 0 && (
+            <li role="option" aria-selected={active === items.length}>
+              <button type="button" onMouseEnter={() => setActive(items.length)} onClick={submit}
+                className={rowClass(items.length) + " text-red-700 font-semibold"}>
+                הצג את כל התוצאות עבור "{text}"
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}

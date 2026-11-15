@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Pencil, Navigation, Video } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
+import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
 
 const trackEvent = (businessId, eventType) => {
     base44.entities.BusinessAnalyticsEvent.create({
@@ -20,24 +21,54 @@ const trackEvent = (businessId, eventType) => {
     }).catch(() => {});
 };
 
-export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user, distanceKm }) {
+export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user, distanceKm, rotatePromo = false }) {
     const navigate = useNavigate();
     const [promoModalOpen, setPromoModalOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
+    const [showPromo, setShowPromo] = useState(false);
+    const [promoImage, setPromoImage] = useState(null);
     const isAdmin = user?.role === 'admin';
-    
-    if (!business) return null;
 
     // Check if business has active promo
-    const hasActivePromo = business.temporary_image_url &&
-        business.temporary_image_expiry_date &&
+    const hasActivePromo = !!business?.temporary_image_url &&
+        !!business?.temporary_image_expiry_date &&
         !isNaN(new Date(business.temporary_image_expiry_date).getTime()) &&
         new Date(business.temporary_image_expiry_date) > new Date() &&
-        !business.temporary_image_hidden;
+        !business?.temporary_image_hidden;
     
-    const imageUrl = (business.image_urls && business.image_urls.length > 0) 
+    const imageUrl = (business?.image_urls && business.image_urls.length > 0) 
         ? business.image_urls[0] 
         : null;
+
+    const promoUrl = hasActivePromo ? business.temporary_image_url : null;
+    const promoIsPdf = isPdfUrl(promoUrl);
+    const promoIsVideo = !!promoUrl && /\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(promoUrl);
+    const canRotate = !!rotatePromo && !!imageUrl && !!promoUrl && !promoIsVideo;
+
+    // מודעת מבצע שמגיעה כ-PDF — מומרת לתמונה (המרה אחת לכל מודעה), גם כשאין תמונת עסק
+    useEffect(() => {
+        if (!promoIsPdf || promoImage) return;
+        if (imageUrl && !rotatePromo) return; // המודעה אינה מוצגת בכרטיס זה
+        let alive = true;
+        pdfToImageUrl(promoUrl)
+            .then((src) => { if (alive && src) setPromoImage(src); })
+            .catch(() => {});
+        return () => { alive = false; };
+    }, [promoIsPdf, promoUrl, imageUrl, rotatePromo, promoImage]);
+
+    // מחזור בכרטיס: תמונת העסק 2 שניות → מודעת המבצע 3 שניות → חוזר חלילה
+    useEffect(() => {
+        if (!canRotate) return;
+        const timer = setTimeout(() => setShowPromo((prev) => !prev), showPromo ? 3000 : 2000);
+        return () => clearTimeout(timer);
+    }, [canRotate, showPromo]);
+
+    if (!business) return null;
+
+    const promoImageSrc = promoIsPdf ? promoImage : (promoIsVideo ? null : promoUrl);
+    // בלי תמונת עסק — מוצגת מודעת המבצע עצמה; עם תמונת עסק — מחזור ביניהן
+    const showingPromo = !!promoImageSrc && (!imageUrl || (canRotate && showPromo));
+    const displayedImage = showingPromo ? promoImageSrc : imageUrl;
 
     const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number;
     const mainPhone = business.phone_numbers?.[0]?.number;
@@ -83,9 +114,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             )}
             {/* Image Section */}
             <div className="relative h-20 sm:h-40 overflow-hidden bg-slate-100">
-                {imageUrl ? (
+                {displayedImage ? (
                     <img 
-                        src={imageUrl} 
+                        src={displayedImage} 
                         alt={business.name} 
                         className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700"
                     />

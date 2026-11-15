@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import HomePreloader from '@/components/layout/HomePreloader';
-import DoubleFeaturedBanners from '@/components/home/DoubleFeaturedBanners';
+import HomeBanners from '@/components/home/HomeBanners';
 import HeroCarousel from '@/components/home/HeroCarousel';
 import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
@@ -12,7 +12,7 @@ import {
 } from '@/components/home-new/sections';
 
 // Home page in the מ'חדש language (Figma 331:243) — "בכל כניסה — יש חדש".
-// The paid placements of the previous home page (featured banners, and the business carousel
+// The paid placements of the previous home page (featured banners or the admin's external banner, and the business carousel
 // when the admin picked "carousel" mode) are kept, right under the hero search.
 
 export default function HomePage() {
@@ -63,7 +63,7 @@ export default function HomePage() {
 
   const banners = (
     <>
-      <DoubleFeaturedBanners />
+      <HomeBanners />
       {carouselMode && <div className="mt-6"><HeroCarousel /></div>}
     </>
   );

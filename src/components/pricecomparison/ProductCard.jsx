@@ -1,0 +1,378 @@
+import { Check, Plus, Package, Tag, Store, ChevronDown, ShoppingBasket, Barcode, Info } from "lucide-react";
+import StoreList from "./StoreList";
+
+export const money = value => Number(value).toLocaleString("he-IL", { style: "currency", currency: "ILS" });
+export const dateTime = value => value ? new Date(value).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }) : "טרם עודכן";
+const day = value => value ? new Date(value).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" }) : "";
+
+const qty = value => Number(value).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+
+// One product can sit in several item groups of the same promotion; show that promotion once.
+function mergeOffers(offers) {
+  const merged = new Map();
+  for (const offer of offers) {
+    const key = [offer.chain_id, offer.promotion_id, offer.promo_set, offer.item_set].join(":");
+    const current = merged.get(key);
+    if (!current) { merged.set(key, { ...offer }); continue; }
+    const a = Number(current.item?.MinQty) || 0, b = Number(offer.item?.MinQty) || 0;
+    if (b > a) current.item = offer.item;
+  }
+  return [...merged.values()];
+}
+
+const UNIT_LABEL = { kg: "ק\"ג", l: "ליטר" };
+const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[chain.pack_unit] || ""}` : "";
+
+// Decide how the chains of one product can be compared fairly.
+// Same pack size everywhere: by shelf price. Different pack sizes: by price per kilogram / litre.
+// A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
+export function compareChains(chains) {
+  const sized = chains.filter(c => Number(c.pack_qty) > 0 && c.pack_unit);
+  const notes = {};
+  let mode = "shelf";
+  if (sized.length >= 2) {
+    const sameUnit = sized.every(c => c.pack_unit === sized[0].pack_unit);
+    const sizes = sized.map(c => Number(c.pack_qty));
+    if (sameUnit && Math.max(...sizes) / Math.min(...sizes) > 1.15) mode = "unit";
+  }
+  const value = c => chainValue(c, mode);
+  let comparable = mode === "unit" ? sized : chains.slice();
+  if (mode === "unit") {
+    for (const c of chains) if (!sized.includes(c)) notes[c.chain_id] = "אין נתוני משקל להשוואה";
+  } else if (chains.length >= 2) {
+    // without pack sizes, a price several times the others' usually means another pack
+    const sorted = chains.map(c => Number(c.min_price)).sort((a, b) => a - b);
+    const median = sorted[Math.floor((sorted.length - 1) / 2)];
+    comparable = chains.filter(c => {
+      const ratio = Number(c.min_price) / median;
+      const known = sized.includes(c) && sized.length >= 2;
+      if (!known && (ratio > 3 || ratio < 1 / 3)) { notes[c.chain_id] = "ייתכן שגודל האריזה שונה"; return false; }
+      return true;
+    });
+  }
+  const ordered = [...comparable].sort((a, b) => value(a) - value(b))
+    .concat(chains.filter(c => !comparable.includes(c)));
+  return { mode, ordered, notes, cheapest: comparable.length >= 2 ? ordered[0] : null, unit: sized[0]?.pack_unit };
+}
+
+// The price a chain is compared by: its promotion price when one applies to a single unit, else the shelf price.
+const bestPrice = c => Number(c.best_price ?? c.min_price);
+export function chainValue(c, mode) {
+  if (mode !== "unit") return bestPrice(c);
+  return c.promo_price && Number(c.pack_qty) > 0 ? bestPrice(c) / Number(c.pack_qty) : Number(c.unit_price);
+}
+
+const openToAll = c => !c.ClubID || /^0(?:\s|$)/.test(c.ClubID);
+// A promotion anyone gets on one unit, with no further condition: only this kind lowers the compared price.
+function singleUnitPrice(offer) {
+  const c = offer.conditions || {}, item = offer.item || {}, group = offer.group || {};
+  const price = Number(item.DiscountedPrice);
+  if (!(price > 0) || c.AdditionalIsCoupon === "1" || !openToAll(c) || Number(item.MinQty) > 1) return null;
+  if (offer.total_groups > 1 || Number(group.MinPurchaseAmount) > 0) return null;
+  return price;
+}
+// A chain sometimes leaves an older price promotion open after publishing a cheaper one for the very same stores.
+// The buyer gets the lower price, so the dearer duplicate is not shown.
+function dropSuperseded(offers) {
+  const where = o => o.chain_id + "|" + (Array.isArray(o.stores) ? o.stores.map(s => s.store_id).sort().join(",") : o.item_set + ":" + o.promo_set);
+  const lowest = new Map();
+  for (const o of offers) {
+    const price = singleUnitPrice(o);
+    if (price && !(lowest.get(where(o)) <= price)) lowest.set(where(o), price);
+  }
+  return offers.filter(o => { const price = singleUnitPrice(o); return !price || price <= lowest.get(where(o)); });
+}
+function withPromoPrices(chains, offers) {
+  return chains.map(chain => {
+    const mine = offers.filter(o => o.chain_id === chain.chain_id);
+    const prices = mine.map(singleUnitPrice).filter(p => p && p < Number(chain.min_price));
+    const promo = prices.length ? Math.min(...prices) : null;
+    // where that promotion price applies: store names when the lists are short, else a store count
+    const at = mine.filter(o => promo && singleUnitPrice(o) === promo);
+    const named = at.every(o => Array.isArray(o.stores));
+    const names = [...new Set(at.flatMap(o => (o.stores || []).map(s => s.name)))];
+    const count = at.reduce((sum, o) => sum + (o.store_count || 0), 0);
+    const promo_where = !promo ? "" : named && names.length <= 6 ? names.join(", ") : `${named ? names.length : count} סניפים`;
+    return { ...chain, promo_price: promo, promo_where, best_price: promo ?? chain.min_price };
+  });
+}
+
+// "מוג 3" in a promotion title means "limited to 3"; the limit is shown on its own line, so drop it from the title.
+function offerTitle(offer) {
+  const text = String(offer.description || "");
+  if (!(Number(offer.conditions?.RedemptionLimit) > 0)) return text;
+  return text.replace(/(^|\s)מוג(?:בל)?\s*ל?[-־]?\s*\d+\S*(?=\s|$)/g, "$1").replace(/\s{2,}/g, " ").trim() || text;
+}
+
+// A weekly sale's list is published towards Friday and stays up until Tuesday: the sale runs to the end of the
+// Tuesday that follows the list's time. Times are Israel wall-clock without a zone.
+function saleEnd(chain) {
+  if (chain.kind !== "weekly_sale" || !chain.price_time) return null;
+  const end = new Date(String(chain.price_time).slice(0, 10) + "T23:59:59");
+  end.setDate(end.getDate() + (2 - end.getDay() + 7) % 7);
+  return end;
+}
+function saleClosed(chain) {
+  const end = saleEnd(chain);
+  if (!end) return false;
+  const now = new Date(new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" }).replace(" ", "T"));
+  return now > end;
+}
+const shortDate = date => `${date.getDate()}.${date.getMonth() + 1}`;
+
+// What an offer costs per unit when it states a price: a plain promotion, or a quantity deal ("4 for 100").
+function offerUnitPrice(offer) {
+  const item = offer.item || {};
+  const price = Number(item.DiscountedPrice), minQty = Number(item.MinQty);
+  if (!(price > 0) || offer.conditions?.AdditionalIsCoupon === "1") return null;
+  return minQty > 1 ? (Number.isInteger(minQty) ? price / minQty : null) : price;
+}
+
+// Every price of every chain as one list, cheapest first: a chain's stores can sit on both sides of another chain.
+// Chains that cannot be compared (unknown or different pack) go last; an offer without a stated price sits just
+// above its chain's cheapest shelf price.
+function priceRows(chains, offers, comparison) {
+  const rows = [];
+  for (const chain of chains) {
+    const comparable = !comparison.notes[chain.chain_id];
+    const factor = comparison.mode === "unit" && Number(chain.pack_qty) > 0 ? 1 / Number(chain.pack_qty) : 1;
+    const at = price => comparable ? Number(price) * factor : Infinity;
+    for (const group of chain.prices) rows.push({ kind: "shelf", chain, group, value: at(group.price), order: 1 });
+    for (const offer of offers.filter(o => o.chain_id === chain.chain_id)) {
+      const unit = offerUnitPrice(offer);
+      rows.push({ kind: "offer", chain, offer, value: at(unit ?? chain.min_price), order: 0 });
+    }
+  }
+  rows.sort((a, b) => (a.value - b.value) || (a.order - b.order));
+  const seen = new Set();
+  for (const row of rows) {
+    if (row.kind !== "shelf" || seen.has(row.chain.chain_id)) continue;
+    seen.add(row.chain.chain_id); row.first = true;
+  }
+  return rows;
+}
+
+function Offer({ offer, shelfPrice, showChain }) {
+  const c = offer.conditions || {};
+  const item = offer.item || {};
+  const group = offer.group || {};
+  const minQty = Number(item.MinQty);
+  const discounted = Number(item.DiscountedPrice);
+  const isCoupon = c.AdditionalIsCoupon === "1";
+  // The published price is shown only when it is unambiguous: a single unit, cheaper than the shelf price.
+  const showPrice = !isCoupon && discounted > 0 && !(minQty > 1) && shelfPrice && discounted < Number(shelfPrice);
+  // "3 for 10": the published price is the total for the minimum quantity.
+  const bundle = !isCoupon && discounted > 0 && minQty > 1 && Number.isInteger(minQty);
+  const bundleSaves = bundle && shelfPrice && discounted < minQty * Number(shelfPrice) - 0.005;
+  return (
+    <div className="rounded-xl border border-orange-100 bg-orange-50 p-3 text-sm">
+      <h4 className="font-bold text-orange-900">{offerTitle(offer)}</h4>
+      <div className="flex flex-wrap gap-2 my-2 items-center">
+        {showChain && <span className="rounded bg-white px-2 py-1">{offer.chain_name}</span>}
+        {showPrice && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">מחיר במבצע: {money(discounted)}</span>}
+        {bundle && <span className="rounded bg-orange-600 text-white px-2 py-1 font-bold">{minQty} ב־{money(discounted)}</span>}
+        {bundle && <span className="rounded bg-white px-2 py-1 font-semibold">{money(discounted / minQty)} ליחידה{bundleSaves ? ` במקום ${money(shelfPrice)}` : ""}</span>}
+        {!openToAll(c) && <span className="rounded bg-white px-2 py-1">לחברי {c.ClubID.replace(/^\d+\s*-\s*/, "")}</span>}
+        {isCoupon && <span className="rounded bg-white px-2 py-1">הטבת קופון — אין בהכרח הנחה על המוצר עצמו</span>}
+        {offer.ends_at && <span>עד {day(offer.ends_at)}</span>}
+      </div>
+      <div className="text-slate-700 space-y-0.5">
+        {minQty > 1 && !bundle && <p>כמות מינימלית: {qty(item.MinQty)}</p>}
+        {Number(item.MaxQty) > 0 && <p>כמות מרבית: {qty(item.MaxQty)}</p>}
+        {Number(group.MinPurchaseAmount) > 0 && <p>סכום קנייה מינימלי: {money(group.MinPurchaseAmount)}</p>}
+        {offer.total_groups > 1 && <p>המבצע כולל כמה קבוצות מוצרים; יש לעמוד בתנאי השילוב.</p>}
+        {c.AdditionalRestrictions && c.AdditionalRestrictions !== "0" && <p>תנאים נוספים: {c.AdditionalRestrictions}</p>}
+        {Number(c.RedemptionLimit) > 0 && <p>מוגבל ל־{c.RedemptionLimit} במחיר המבצע</p>}
+        {c.Remarks && <p>{c.Remarks}</p>}
+        {c.PromotionStartHour && <p>שעות: {c.PromotionStartHour}–{c.PromotionEndHour}</p>}
+        {c.PromotionDays && <p>ימי המבצע כפי שפורסמו: {c.PromotionDays}</p>}
+      </div>
+      <StoreList count={offer.store_count} stores={offer.stores} runId={offer.run_id}
+        setNo={offer.item_set} setNo2={offer.promo_set} brand={offer.brand} chain={offer.chain_name}
+        label={`זמין ב־${offer.store_count} סניפים — לרשימה`} />
+    </div>
+  );
+}
+
+export default function ProductCard({ product, inCart, onAdd }) {
+  const offers = dropSuperseded(mergeOffers(product.offers || []));
+  const comparison = compareChains(withPromoPrices(product.chains || [], offers));
+  const chains = comparison.ordered;
+  const several = chains.length > 1;
+  const cheapest = comparison.cheapest;
+  const byUnit = comparison.mode === "unit";
+  const kashrut = product.kashrut || [];
+  const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
+  const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
+  const rows = priceRows(chains, offers, comparison);
+  const featured = cheapest || chains[0] || null;
+  // The highlighted price is for the actual package, not a normalized kg/liter price.
+  const featuredValue = featured ? Number(featured.best_price ?? featured.min_price) : null;
+  const hasFeaturedPrice = Number.isFinite(featuredValue) && featuredValue > 0;
+  const unitPrice = featured && byUnit && !comparison.notes[featured.chain_id] ? chainValue(featured, "unit") : null;
+  const hasUnitPrice = Number.isFinite(unitPrice) && unitPrice > 0;
+  const isClosedWeeklySale = featured?.kind === "weekly_sale" && saleClosed(featured);
+  const unitLabel = UNIT_LABEL[comparison.unit] || "יחידה";
+  const isSimplePromo = !!featured?.promo_price && Number(featured.promo_price) < Number(featured.min_price);
+  const title = String(product.product_name || "מוצר ללא שם");
+  const otherChains = chains.filter(c => !comparison.notes[c.chain_id]).slice(0, 2);
+
+  return (
+    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#ede7e3] bg-white shadow-[0_4px_15px_rgba(64,30,20,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d8b9ba] hover:shadow-[0_12px_30px_rgba(64,30,20,.12)]">
+      {/* Future barcode imagery will use this fixed image area, without changing the card layout. */}
+      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#faf4ee] via-[#fffcf9] to-[#f1e9e3]">
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#eaded2]/60" aria-hidden="true" />
+        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#f2ded6]/45" aria-hidden="true" />
+        <div className="relative flex flex-col items-center gap-1.5 text-[#b29c91]">
+          <Package className="h-14 w-14 stroke-[1.1]" aria-hidden="true" />
+          <span className="text-[11px] font-medium">תמונת מוצר תוצג כאן</span>
+        </div>
+        {!!offers.length && (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#a71326] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+            <Tag className="h-3.5 w-3.5" aria-hidden="true" /> מבצע
+          </span>
+        )}
+        {isClosedWeeklySale && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">המכירה נסגרה</span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+        <div className="min-h-[75px]">
+          <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#292127]" title={title}>{title}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-600">
+            {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
+            {!!featured?.pack_qty && <span>{packText(featured)}</span>}
+          </div>
+          {product.barcode != null && String(product.barcode).trim() !== "" && (
+            <p className="mt-1 flex items-center justify-center gap-1 text-center text-[11px] text-slate-500">
+              <Barcode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi dir="ltr">{product.barcode}</bdi>
+            </p>
+          )}
+        </div>
+
+        {!!kashrut.length && (
+          <div className="mb-2 mt-1 flex flex-wrap justify-center gap-1">
+            {kashrut.slice(0, 2).map(k => (
+              <span key={k.tag} title={k.source ? "לפי הסימון של " + k.source : undefined}
+                className="max-w-full truncate rounded-full border border-[#dce7de] bg-[#f4faf5] px-2 py-0.5 text-[10px] font-semibold text-[#356348]">
+                כשרות{k.source ? " לפי " + k.source : ""}: {k.tag}
+              </span>
+            ))}
+            {kashrut.length > 2 && <span className="text-[10px] text-slate-500">ועוד {kashrut.length - 2}</span>}
+          </div>
+        )}
+
+        <div className="mt-auto">
+          <div className="flex items-end justify-between gap-2 pt-3">
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-medium text-[#847b75]">
+                {isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
+              </p>
+              {hasFeaturedPrice ? (
+                <strong className="block whitespace-nowrap text-[30px] font-black leading-none tracking-tight text-[#196b34]" dir="ltr">
+                  {money(featuredValue)}
+                </strong>
+              ) : <strong className="text-base font-bold text-slate-500">מחיר לא זמין</strong>}
+              {hasUnitPrice && <p className="mt-1 text-xs font-semibold text-slate-600">{money(unitPrice)} ל{unitLabel}</p>}
+            </div>
+            {!!featured && isSimplePromo && !byUnit && (
+              <div className="text-left">
+                <span className="text-[11px] text-slate-500">מחיר מדף</span>
+                <span className="block text-sm text-slate-500 line-through">{money(featured.min_price)}</span>
+              </div>
+            )}
+          </div>
+
+          {!!featured && (
+            <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#ecf6e8] px-2 py-2 text-center text-xs font-bold text-[#285d30]">
+              <ShoppingBasket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0">
+                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? (byUnit ? "הזול ביותר ל" + unitLabel + ": " : "המחיר הזול ביותר: ") : "מחיר ברשת: "}
+                {featured.chain_name}
+              </span>
+            </div>
+          )}
+
+          {featured?.promo_where && isSimplePromo && !isClosedWeeklySale && (
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
+          )}
+          {several && byUnit && (
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">השוואת הרשתות לפי מחיר ל{unitLabel} בגלל אריזות בגדלים שונים; המחירים הגדולים הם מחירי האריזות</p>
+          )}
+
+          {several && (
+            <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
+              {otherChains.map(c => {
+                const v = Number(c.best_price ?? c.min_price);
+                const unit = byUnit ? chainValue(c, "unit") : null;
+                return <div key={c.chain_id} className="flex items-baseline justify-between gap-2 text-xs text-slate-700">
+                  <span className="min-w-0 truncate">{c.chain_name}</span>
+                  <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
+                </div>;
+              })}
+              {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-auto px-4 pb-4">
+        <details className="group/details">
+          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#85182d] hover:text-[#b4233c] [&::-webkit-details-marker]:hidden">
+            השוואת מחירים וסניפים
+            <ChevronDown className="h-4 w-4 transition-transform group-open/details:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#eee7e1] bg-[#fffaf7] p-2">
+            {rows.map((row, index) => {
+              const chain = row.chain;
+              if (row.kind === "offer") {
+                return <Offer key={"o" + index} offer={row.offer} shelfPrice={chain.min_price} showChain />;
+              }
+              const group = row.group;
+              const end = saleEnd(chain);
+              return (
+                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#eee5df] bg-white p-2.5">
+                  <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <strong className="text-sm text-slate-900">{chain.chain_name}</strong>
+                    <strong className="text-base font-extrabold text-[#196b34]">{money(group.price)}</strong>
+                    <span className="text-xs text-slate-600">{group.store_count} סניפים</span>
+                    {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
+                      <span className="text-[11px] text-slate-500">{money(group.unit_price)} ל־{product.unit_of_measure}</span>
+                    )}
+                    {byUnit && Number(chain.pack_qty) > 0 && (
+                      <span className="text-[11px] text-slate-600">{money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
+                    )}
+                    {chain.tags?.special_price && <span className="rounded bg-amber-100 px-1.5 text-[11px] text-amber-900">מחיר מיוחד</span>}
+                    {(chain.tags?.notes || []).map(note => <span key={note} className="rounded bg-slate-100 px-1.5 text-[11px] text-slate-700">{note}</span>)}
+                  </p>
+                  {chain.kind === "weekly_sale" && (saleClosed(chain)
+                    ? <p className="mt-1 text-xs font-semibold text-amber-800">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
+                    : <p className="mt-1 text-xs text-slate-700">מכירה שבועית בהזמנה מראש{end ? " · בתוקף עד יום שלישי " + shortDate(end) : ""}</p>)}
+                  {row.first && (chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
+                    <div className="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                      {chain.item_name && <p>ברשת: {chain.item_name}</p>}
+                      {chain.pack_qty && (several || chain.kind === "weekly_sale") && <p>אריזה: {packText(chain)}{chain.unit_price ? " · " + money(chain.unit_price) + " ל" + UNIT_LABEL[chain.pack_unit] : ""}</p>}
+                      {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
+                    </div>
+                  )}
+                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
+                </div>
+              );
+            })}
+            {orphanOffers.map((offer, index) => <Offer key={index} offer={offer} shelfPrice={undefined} showChain />)}
+            {!!offers.length && <p className="text-[11px] leading-relaxed text-slate-600">מחירי המדף הם לפי קובצי הרשתות. מימוש מבצע כפוף לכמות, למועדון ולתנאים המפורטים.</p>}
+            {!!kashrut.length && <div className="border-t border-[#eee6e0] pt-2 text-[11px] text-slate-700">כשרויות: {kashrut.map(k => k.tag).join(" · ")}</div>}
+            <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>
+          </div>
+        </details>
+        <button type="button" onClick={() => onAdd(product)} disabled={inCart}
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#bb2536] to-[#850b20] px-3 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition-colors hover:from-[#a01a2f] hover:to-[#70091a] disabled:cursor-default disabled:from-[#e6f2e7] disabled:to-[#e6f2e7] disabled:text-[#286642]">
+          {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+          {inCart ? "נוסף לרשימה" : "הוספה לרשימה"}
+        </button>
+      </div>
+    </article>
+  );
+}

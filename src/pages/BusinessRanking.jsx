@@ -113,6 +113,7 @@ export default function BusinessRanking() {
                     recommendationCounts={recommendationCounts}
                     onCategoryClick={handleCategoryClick}
                     isLoading={isLoading}
+                    rotatePromo={type === 'promos'}
                 />
             </div>
         </div>

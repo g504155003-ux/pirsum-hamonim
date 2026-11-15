@@ -12,7 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.60",
+    "@base44/sdk": "^0.8.61",
     "@base44/vite-plugin": "^1.0.52",
     "@fingerprintjs/fingerprintjs": "^4.6.2",
     "@hello-pangea/dnd": "^17.0.0",
@@ -65,6 +65,7 @@
     "moment": "^2.30.1",
     "next-themes": "^0.4.4",
     "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "^3.11.174",
     "react": "^18.2.0",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.2.0",

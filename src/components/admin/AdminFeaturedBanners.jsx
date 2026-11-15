@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import CustomBannerForm from './CustomBannerForm';
+import AdminBannerModeToggle from './AdminBannerModeToggle';
 import { INTERNAL_PAGES } from './internalPages';
 
 const MAX_BANNERS = 2;
@@ -243,6 +244,8 @@ export default function AdminFeaturedBanners() {
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
+                <AdminBannerModeToggle />
+
                 <p className="text-sm text-slate-500">
                     בחר עד {MAX_BANNERS} באנרים שיוצגו בעמוד הבית — עסקים מהאתר, או באנרים מותאמים אישית (תמונה + טקסט).
                 </p>

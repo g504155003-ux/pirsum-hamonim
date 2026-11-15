@@ -1,0 +1,17 @@
+// Only this repository, only the v2 import workflow, only the main branch.
+const REPO = "g504155003-ux/pirsum-hamonim";
+const BRANCHES = ["refs/heads/main"];
+export const CHAINS = ["7290027600007", "7290103152017", "5144744100002"];   // Shufersal, Osher Ad, Mishnat Yosef
+export function allowedClaims(p) {
+  if (!BRANCHES.includes(p.ref)) return false;
+  const subjects = [
+    "repo:" + REPO + ":ref:" + p.ref,
+    "repo:g504155003-ux@354216622/pirsum-hamonim@1450666990:ref:" + p.ref,
+  ];
+  return p.repository_id === "1450666990" &&
+    p.repository_owner_id === "354216622" &&
+    p.repository === REPO &&
+    p.workflow_ref === REPO + "/.github/workflows/price-sync-v2.yml@" + p.ref &&
+    ["push", "workflow_dispatch", "schedule"].includes(p.event_name) &&
+    subjects.includes(p.sub);
+}
