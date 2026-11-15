@@ -1,0 +1,73 @@
+import React, { useState } from 'react';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+
+// Dropdown in the מ'חדש look (replaces the browser's native <select>).
+// options: array of strings or {value, label}. A filter box appears when the list is long.
+export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', className, triggerClassName }) {
+  const [open, setOpen] = useState(false);
+  const items = (options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+  const current = items.find((o) => o.value === value);
+  const pick = (v) => { onChange(v); setOpen(false); };
+  const searchable = items.length > 8;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-expanded={open}
+          className={cn('flex h-11 w-full min-w-0 items-center justify-between gap-2 text-start text-[16px] font-bold text-[var(--ds-ink)] outline-none', triggerClassName)}
+        >
+          <span className="truncate">{current ? current.label : (allLabel || placeholder)}</span>
+          <ChevronDown className={cn('h-4 w-4 shrink-0 text-[var(--ds-blue)] transition-transform', open && 'rotate-180')} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        sideOffset={10}
+        dir="rtl"
+        className={cn('ds-root w-[260px] overflow-hidden rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-0 shadow-[var(--ds-shadow-raised)]', className)}
+      >
+        <Command dir="rtl" className="bg-white">
+          {searchable && (
+            <div className="border-b border-[var(--ds-border-soft)] p-2">
+              <div className="flex items-center gap-2 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)] px-3 [&_[cmdk-input-wrapper]]:w-full [&_[cmdk-input-wrapper]]:border-0 [&_[cmdk-input-wrapper]]:px-0 [&_[cmdk-input-wrapper]_svg]:hidden">
+                <Search className="h-4 w-4 shrink-0 text-[var(--ds-ink-muted)]" />
+                <CommandInput placeholder={searchPlaceholder} className="h-10 border-0 bg-transparent p-0 text-[14px] placeholder:text-[var(--ds-ink-muted)]" />
+              </div>
+            </div>
+          )}
+          <CommandList className="max-h-[300px] overflow-y-auto p-1.5 [scrollbar-width:thin]">
+            <CommandEmpty className="py-6 text-center text-[14px] text-[var(--ds-ink-muted)]">לא נמצאו תוצאות</CommandEmpty>
+            {allLabel && (
+              <Option label={allLabel} selected={!value} onSelect={() => pick('')} />
+            )}
+            {items.map((o) => (
+              <Option key={o.value} label={o.label} selected={o.value === value} onSelect={() => pick(o.value)} />
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Option({ label, selected, onSelect }) {
+  return (
+    <CommandItem
+      value={label}
+      onSelect={onSelect}
+      className={cn(
+        'flex cursor-pointer items-center justify-between gap-2 rounded-[var(--ds-r-sm)] px-3 py-2 text-[15px] font-semibold text-[var(--ds-ink)]',
+        'data-[selected=true]:bg-[var(--ds-surface-blue)] data-[selected=true]:text-[var(--ds-blue)] aria-selected:bg-[var(--ds-surface-blue)] aria-selected:text-[var(--ds-blue)]',
+        selected && 'bg-[var(--ds-yellow-tint)] font-bold text-[var(--ds-blue)]'
+      )}
+    >
+      <span className="truncate">{label}</span>
+      {selected && <Check className="h-4 w-4 shrink-0 text-[var(--ds-blue)]" />}
+    </CommandItem>
+  );
+}

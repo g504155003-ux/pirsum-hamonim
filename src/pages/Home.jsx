@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import HomePreloader from '@/components/layout/HomePreloader';
-import HomeBanners from '@/components/home/HomeBanners';
-import HeroCarousel from '@/components/home/HeroCarousel';
+import SideAd, { useSideAd } from '@/components/home-new/SideAd';
 import { useOnboarding } from '@/components/onboarding/OnboardingContext';
 import { useHomeFeed } from '@/components/home-new/useHomeFeed';
 import {
@@ -12,8 +10,8 @@ import {
 } from '@/components/home-new/sections';
 
 // Home page in the מ'חדש language (Figma 331:243) — "בכל כניסה — יש חדש".
-// The paid placements of the previous home page (featured banners or the admin's external banner, and the business carousel
-// when the admin picked "carousel" mode) are kept, right under the hero search.
+// The paid placement (the admin's Easy-click banner) sits in a narrow, tall column on the left of the sections.
+// The wide featured banners and the business carousel of the previous home page are off for now (her decision, 15.11.2026).
 
 export default function HomePage() {
   const { startTour } = useOnboarding();
@@ -22,12 +20,7 @@ export default function HomePage() {
   const [user, setUser] = useState(null);
   const feed = useHomeFeed();
 
-  const { data: heroBoxModeSettings = [] } = useQuery({
-    queryKey: ['heroBoxModeSetting'],
-    queryFn: () => base44.entities.SystemSetting.filter({ key: 'hero_box_mode' }),
-    staleTime: 1000 * 60 * 10,
-  });
-  const carouselMode = heroBoxModeSettings?.[0]?.value === 'carousel';
+  const sideAd = useSideAd();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -61,24 +54,20 @@ export default function HomePage() {
     m.content = description;
   }, []);
 
-  const banners = (
-    <>
-      <HomeBanners />
-      {carouselMode && <div className="mt-6"><HeroCarousel /></div>}
-    </>
-  );
-
   return (
     <div dir="rtl" className="ds-root min-h-screen bg-white">
       <HomePreloader />
-      <HomeHero feed={feed} banners={banners} />
-      <WhatsNew feed={feed} />
-      <BotQuiz feed={feed} />
-      <DealsSection feed={feed} />
-      <ProductsSection feed={feed} />
-      <ToolsBlock user={user} />
-      <NewsSection feed={feed} />
-      <CategoriesSection feed={feed} />
+      <div className={sideAd ? 'home-has-aside relative' : 'relative'}>
+        <SideAd ad={sideAd} />
+        <HomeHero feed={feed} />
+        <WhatsNew feed={feed} />
+        <BotQuiz feed={feed} />
+        <DealsSection feed={feed} />
+        <ProductsSection feed={feed} />
+        <ToolsBlock user={user} />
+        <NewsSection feed={feed} />
+        <CategoriesSection feed={feed} />
+      </div>
       <JoinBanner user={user} />
     </div>
   );

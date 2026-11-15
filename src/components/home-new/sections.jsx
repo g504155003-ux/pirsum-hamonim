@@ -6,6 +6,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { Button, Badge, Chip, Card, Price, SectionHead, Highlight, Smile, Dot } from '@/components/ds';
+import Select from '@/components/ds/Select';
 
 const slug = (name) => encodeURIComponent((name || '').trim().replace(/\s+/g, '-'));
 const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? null : `${d.getDate()}.${d.getMonth() + 1}`; };
@@ -13,7 +14,7 @@ const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? null : `
 export function Shell({ id, tone, children, className }) {
   return (
     <section id={id} className={cn('py-14 lg:py-20', tone === 'cream' && 'bg-[var(--ds-surface-cream)]', className)}>
-      <div className="mx-auto w-full max-w-[1240px] px-4 lg:px-6">{children}</div>
+      <div className="home-inner mx-auto w-full max-w-[1240px] px-4 lg:px-6">{children}</div>
     </section>
   );
 }
@@ -24,7 +25,7 @@ function Thumb({ src, className }) {
 
 // ---------- hero: title, the bag with the search, category chips, "טרי מהשבוע" ----------
 
-export function HomeHero({ feed, banners }) {
+export function HomeHero({ feed }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [city, setCity] = useState('');
@@ -37,10 +38,9 @@ export function HomeHero({ feed, banners }) {
     if (category) p.set('category', category);
     navigate(`/Search?${p.toString()}`);
   };
-  const select = 'h-11 w-full min-w-0 appearance-none bg-transparent text-[16px] font-bold text-[var(--ds-ink)] outline-none';
   return (
     <section className="bg-[var(--ds-surface-cream)] pb-10 pt-10 lg:pt-14">
-      <div className="mx-auto max-w-[1240px] px-4 lg:px-6">
+      <div className="home-inner mx-auto max-w-[1240px] px-4 lg:px-6">
         <h1 className="text-center text-[40px] font-black leading-tight lg:text-[64px]">
           <span className="text-[var(--ds-ink)]">מה חדש?</span> <span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
@@ -58,22 +58,16 @@ export function HomeHero({ feed, banners }) {
               </span>
             </label>
             {feed.cities.length > 0 && (
-              <label className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
+              <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
                 <span className="ds-xs text-[var(--ds-ink-muted)]">אזור</span>
-                <select value={city} onChange={(e) => setCity(e.target.value)} className={select}>
-                  <option value="">כל האזורים</option>
-                  {feed.cities.map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </label>
+                <Select value={city} onChange={setCity} options={feed.cities} allLabel="כל האזורים" searchPlaceholder="חיפוש עיר או אזור…" />
+              </div>
             )}
             {feed.categories.length > 0 && (
-              <label className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
+              <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
                 <span className="ds-xs text-[var(--ds-ink-muted)]">תחום</span>
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className={select}>
-                  <option value="">כל התחומים</option>
-                  {feed.categories.map((c) => <option key={c.name}>{c.name}</option>)}
-                </select>
-              </label>
+                <Select value={category} onChange={setCategory} options={feed.categories.map((c) => c.name)} allLabel="כל התחומים" searchPlaceholder="חיפוש תחום…" />
+              </div>
             )}
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
@@ -86,7 +80,6 @@ export function HomeHero({ feed, banners }) {
           )}
           </div>
         </div>
-        {banners && <div className="mt-8">{banners}</div>}
         <FreshRow items={feed.fresh} />
       </div>
     </section>
@@ -102,19 +95,19 @@ function FreshRow({ items }) {
       <div className="mb-4 flex items-center justify-between">
         <h2 className="ds-h3">טרי מהשבוע</h2>
         <div className="flex gap-2">
-          <button type="button" aria-label="הקודם" onClick={() => scroll(1)} className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ds-border-soft)] bg-white"><ChevronRight className="h-4 w-4" /></button>
-          <button type="button" aria-label="הבא" onClick={() => scroll(-1)} className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--ds-border-soft)] bg-white"><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" aria-label="הקודם" onClick={() => scroll(1)} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--ds-yellow)] bg-white text-[var(--ds-blue)] hover:bg-[var(--ds-yellow-tint)]"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" aria-label="הבא" onClick={() => scroll(-1)} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--ds-yellow)] bg-white text-[var(--ds-blue)] hover:bg-[var(--ds-yellow-tint)]"><ChevronLeft className="h-4 w-4" /></button>
         </div>
       </div>
       <div ref={ref} className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
         {items.map((x) => (
           <Link key={x.key} to={x.url} className="flex w-[200px] shrink-0 snap-start items-start gap-3 rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-3 hover:shadow-[var(--ds-shadow-card)]">
+            <Thumb src={x.image} className="h-12 w-12 shrink-0 rounded-[var(--ds-r-sm)]" />
             <div className="min-w-0 flex-1">
               <Badge tone="yellow" className="mb-1">{x.tag}</Badge>
               <p className="ds-sm line-clamp-2 font-bold">{x.title}</p>
               {x.sub && <p className="ds-xs truncate text-[var(--ds-ink-muted)]">{x.sub}</p>}
             </div>
-            <Thumb src={x.image} className="h-12 w-12 shrink-0 rounded-[var(--ds-r-sm)]" />
           </Link>
         ))}
       </div>
