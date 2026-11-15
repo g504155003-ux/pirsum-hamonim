@@ -60,10 +60,10 @@ export const TEMPLATES = {
 export const isNewTemplate = (t) => Object.prototype.hasOwnProperty.call(TEMPLATES, t);
 
 export default function BusinessTemplatePage({ business, template }) {
-  const page = useBusinessPage(business);
   const [presetSubject, setPresetSubject] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const page = useBusinessPage(business, user);
 
   useEffect(() => {
     window.scrollTo(0, 0);

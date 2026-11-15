@@ -481,6 +481,7 @@ export function CatalogBanner() {
       <div className="grid items-center gap-12 lg:grid-cols-[1fr_440px]">
         <div className="flex flex-col items-start gap-4">
           <h2 className="ds-h1">הורידו את {main.name || 'הקטלוג המלא'}</h2>
+          {main.highlights.length > 0 && <ul className="flex flex-col gap-2 ds-body sm:flex-row sm:flex-wrap sm:gap-6">{main.highlights.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>}
           <form onSubmit={onSubmit} className="flex w-full max-w-[600px] flex-col gap-2 rounded-[var(--ds-r-lg)] bg-white p-2 shadow-[var(--ds-shadow-card)] sm:flex-row">
             {p.acceptsContact && (
               <>
@@ -491,7 +492,7 @@ export function CatalogBanner() {
             <Button type="submit" pill={false} arrow><Download className="h-4 w-4" />{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
           </form>
           {sent && <p className="ds-sm text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
-          <p className="ds-xs text-[var(--ds-ink-muted)]">· קובץ PDF</p>
+          <p className="ds-xs text-[var(--ds-ink-muted)]">· קובץ PDF{main.pages ? ` · ${main.pages} עמודים` : ''}</p>
           {p.pdfs.length > 1 && (
             <ul className="flex flex-wrap gap-3 pt-2">
               {p.pdfs.slice(1).map((f) => (
@@ -504,10 +505,12 @@ export function CatalogBanner() {
           <span className="absolute inset-0 translate-x-8 rotate-[8deg] rounded-[var(--ds-r-lg)] bg-[var(--ds-surface-blue)] shadow-[var(--ds-shadow-card)]" aria-hidden />
           <span className="absolute inset-0 translate-x-4 rotate-[4deg] rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)]" aria-hidden />
           <span className="absolute inset-0 flex flex-col justify-end overflow-hidden rounded-[var(--ds-r-lg)] bg-[var(--ds-blue)] p-6 text-start text-white shadow-[var(--ds-shadow-float)]">
-            {p.logo && <img src={p.logo} alt="" className="absolute left-1/2 top-12 h-24 w-24 -translate-x-1/2 rounded-full border-4 border-white object-cover" />}
-            <span className="mb-2 h-1 w-10 rounded-full bg-[var(--ds-yellow)]" />
-            <b className="text-[24px] font-black leading-tight">{main.name || 'הקטלוג המלא'}</b>
-            <span className="ds-xs text-white/70">{p.name}</span>
+            {main.cover && <img src={main.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+            {main.cover && <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--ds-blue)] to-transparent" aria-hidden />}
+            {!main.cover && p.logo && <img src={p.logo} alt="" className="absolute left-1/2 top-12 h-24 w-24 -translate-x-1/2 rounded-full border-4 border-white object-cover" />}
+            <span className="relative mb-2 h-1 w-10 rounded-full bg-[var(--ds-yellow)]" />
+            <b className="relative text-[24px] font-black leading-tight">{main.name || 'הקטלוג המלא'}</b>
+            <span className="relative ds-xs text-white/70">{p.name}</span>
           </span>
           <span className="absolute -bottom-4 left-8 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-[var(--ds-green)] text-white shadow-[var(--ds-shadow-raised)]"><Download className="h-6 w-6" /></span>
         </button>

@@ -26,6 +26,16 @@ const ALLOWED_OWNER_FIELDS = new Set([
     'seo_description',
     'keywords',
     'referral_source',
+    // דף העסק החדש (תבניות מ'חדש)
+    'logo_url',
+    'founded_year',
+    'public_email',
+    'business_type',
+    'page_template',
+    'audience_points',
+    'advantages',
+    'process_steps',
+    'pdf_details',
     // ניהול pending changes – מותר לבעל עסק להגיש שינויים ממתינים לעסק פעיל
     'has_pending_changes',
     'pending_changes',

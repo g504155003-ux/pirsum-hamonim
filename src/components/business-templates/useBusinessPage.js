@@ -73,8 +73,10 @@ function relativeDate(iso) {
   return 'לפני יותר משנה';
 }
 
-export function useBusinessPage(business) {
-  const b = useMemo(() => withPendingChanges(business), [business]);
+// Pending (not yet approved) edits are shown only to the owner and to admins — the public sees the approved record
+export function useBusinessPage(business, viewer) {
+  const canSeePending = !!viewer && (viewer.role === 'admin' || viewer.email === business?.owner_email || viewer.email === business?.created_by);
+  const b = useMemo(() => (canSeePending ? withPendingChanges(business) : { ...business }), [business, canSeePending]);
   const id = business?.id;
 
   const { data: reviews = [] } = useQuery({
@@ -128,7 +130,12 @@ export function useBusinessPage(business) {
     .map((p) => (typeof p === 'string' ? { number: p, has_whatsapp: false } : p))
     .filter((p) => filled(p?.number));
   const whatsapp = phones.find((p) => p.has_whatsapp) || null;
-  const pdfs = (b.pdf_files || []).filter((f) => f?.url && !f.hidden);
+  // catalog extras (cover, highlights, pages) live in pdf_details, matched by url
+  const pdfExtra = Object.fromEntries((b.pdf_details || []).filter((d) => d?.url).map((d) => [d.url, d]));
+  const pdfs = (b.pdf_files || []).filter((f) => f?.url && !f.hidden).map((f) => {
+    const x = pdfExtra[f.url] || {};
+    return { ...f, cover: x.cover_url || null, highlights: (x.highlights || []).filter(filled), pages: x.page_count || null };
+  });
   const addresses = (b.addresses || []).filter((a) => filled(a?.address) || filled(a?.city));
   const addressText = (a) => (a ? (filled(a.address) ? a.address : [a.street, a.number, a.city].filter(Boolean).join(' ')) : null);
   const hasHours = hasOpeningHours(b);

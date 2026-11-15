@@ -44,6 +44,15 @@ const isVideoUrl = (url) => {
   return /\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/.test(lower);
 };
 
+const parsePending = (b) => {
+  if (!b?.has_pending_changes || !b.pending_changes) return {};
+  try {
+    return typeof b.pending_changes === 'string' ? JSON.parse(b.pending_changes) : b.pending_changes;
+  } catch {
+    return {};
+  }
+};
+
 export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin, isWizardDraft }) {
   // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
   const effectiveBusiness = React.useMemo(() => {
@@ -655,7 +664,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         if (business.is_active && !isAdmin) {
           const updatedBusiness = await base44.functions.invoke('updateOwnBusiness', {
             businessId: business.id,
-            data: { has_pending_changes: true, pending_changes: JSON.stringify(finalData) }
+            // keep pending edits made elsewhere (e.g. the page-design editor) that this form doesn't contain
+            data: { has_pending_changes: true, pending_changes: JSON.stringify({ ...parsePending(business), ...finalData }) }
           });
 
           const updateBody = `<div dir="rtl"><h3>עסק מאושר עודכן על ידי בעל העסק וממתין לאישור השינויים</h3><p><strong>שם העסק:</strong> ${business.name}</p><p><strong>בעל העסק:</strong> ${business.created_by}</p><p>השינויים שמורים ומחכים לאישור. העסק ימשיך להיות מפורסם עם הפרטים הקיימים עד לאישור.</p></div>`;
