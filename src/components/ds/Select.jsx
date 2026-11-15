@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils';
 
 // Dropdown in the מ'חדש look (replaces the browser's native <select>).
 // options: array of strings or {value, label}. A filter box appears when the list is long.
+// creatable: when the typed text isn't on the list, offer to use it as is.
 // multiple: value is an array; picking toggles an option and keeps the list open; the trigger shows the placeholder (+ count).
-export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', multiple = false, className, triggerClassName }) {
+export default function Select({ value, onChange, options, placeholder = 'הכול', allLabel, searchPlaceholder = 'חיפוש…', multiple = false, creatable = false, className, triggerClassName }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const items = (options || []).map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
@@ -20,7 +21,9 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
     onChange(v);
     setOpen(false);
   };
-  const searchable = items.length > 8;
+  const searchable = items.length > 8 || creatable;
+  const typed = search.trim().replace(/\s+/g, ' ');
+  const canCreate = creatable && typed && !items.some((o) => o.label === typed);
 
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(''); }}>
@@ -50,7 +53,8 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
             </div>
           )}
           <CommandList className="max-h-[300px] overflow-y-auto p-1.5 [scrollbar-width:thin]">
-            <CommandEmpty className="py-6 text-center text-[14px] text-[var(--ds-ink-muted)]">לא נמצאו תוצאות</CommandEmpty>
+            {!canCreate && <CommandEmpty className="py-6 text-center text-[14px] text-[var(--ds-ink-muted)]">לא נמצאו תוצאות</CommandEmpty>}
+            {canCreate && <Option label={`הוספת "${typed}"`} value={typed} selected={false} onSelect={() => pick(typed)} />}
             {allLabel && !multiple && (
               <Option label={allLabel} selected={!value} onSelect={() => pick('')} />
             )}
@@ -67,10 +71,10 @@ export default function Select({ value, onChange, options, placeholder = 'הכו
   );
 }
 
-function Option({ label, selected, onSelect }) {
+function Option({ label, value, selected, onSelect }) {
   return (
     <CommandItem
-      value={label}
+      value={value || label}
       onSelect={onSelect}
       className={cn(
         'flex cursor-pointer items-center justify-between gap-2 rounded-[var(--ds-r-sm)] px-3 py-2 text-[15px] font-semibold text-[var(--ds-ink)]',

@@ -2,17 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { COMMUNITIES } from '@/lib/communities';
-import { Button, Card, Chip } from '@/components/ds';
+import { useCommunities, registerCommunities } from '@/lib/communities';
+import ISRAEL_CITIES from '@/lib/israelCities.json';
+import TagPicker from '@/components/ds/TagPicker';
+import { Button, Card } from '@/components/ds';
 import Select from '@/components/ds/Select';
 
 // "ההעדפות שלי" in the personal area: communities, home city and interests.
 // They drive the "מה חדש" filters on the home page (בקהילה שלי / קרוב אליי). Saved on the user record.
 
-const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export default function MyPreferences({ user }) {
   const qc = useQueryClient();
+  const communityOptions = useCommunities();
   const [communities, setCommunities] = useState([]);
   const [city, setCity] = useState('');
   const [interests, setInterests] = useState([]);
@@ -31,7 +33,8 @@ export default function MyPreferences({ user }) {
   const { data: cities = [] } = useQuery({
     queryKey: ['pref-cities'],
     staleTime: 1000 * 60 * 30,
-    queryFn: async () => [...new Set((await base44.entities.City.list('name', 500)).map((c) => c.name?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')),
+    // every locality in Israel (CBS list) + the cities already used on the site
+    queryFn: async () => [...new Set([...ISRAEL_CITIES, ...(await base44.entities.City.list('name', 500).catch(() => [])).map((c) => c.name?.trim())].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')),
   });
   const { data: categories = [] } = useQuery({
     queryKey: ['pref-categories'],
@@ -46,6 +49,7 @@ export default function MyPreferences({ user }) {
     setState('saving');
     try {
       await base44.auth.updateMe({ communities, home_city: city || null, interests });
+      await registerCommunities(communities, communityOptions);
       setBase({ communities, city, interests });
       qc.invalidateQueries();
       setState('saved');
@@ -67,32 +71,20 @@ export default function MyPreferences({ user }) {
 
         <section className="flex flex-col gap-3">
           <h3 className="ds-sm font-bold">לאיזו קהילה אני משתייך/ת?</h3>
-          <div className="flex flex-wrap gap-2">
-            {COMMUNITIES.map((c) => (
-              <Chip key={c} className="gap-1.5" active={communities.includes(c)} onClick={() => setCommunities((l) => toggle(l, c))}>
-                {communities.includes(c) && <Check className="h-3.5 w-3.5" />}{c}
-              </Chip>
-            ))}
-          </div>
+          <TagPicker options={communityOptions} value={communities} onChange={setCommunities} addPlaceholder="הקהילה שלי לא ברשימה — הקלידו והוסיפו" />
         </section>
 
         <section className="flex flex-col gap-3">
           <h3 className="ds-sm font-bold">באיזו עיר אני גר/ה?</h3>
           <div className="max-w-[320px] rounded-[var(--ds-r-sm)] border border-[var(--ds-border-soft)] bg-white px-3">
-            <Select value={city} onChange={setCity} options={cities} allLabel="לא נבחרה עיר" searchPlaceholder="חיפוש עיר…" />
+            <Select creatable value={city} onChange={setCity} options={cities} allLabel="לא נבחרה עיר" searchPlaceholder="חיפוש או הקלדת עיר…" />
           </div>
         </section>
 
         {categories.length > 0 && (
           <section className="flex flex-col gap-3">
             <h3 className="ds-sm font-bold">תחומי עניין</h3>
-            <div className="flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <Chip key={c} className="gap-1.5" active={interests.includes(c)} onClick={() => setInterests((l) => toggle(l, c))}>
-                  {interests.includes(c) && <Check className="h-3.5 w-3.5" />}{c}
-                </Chip>
-              ))}
-            </div>
+            <TagPicker options={categories} value={interests} onChange={setInterests} addPlaceholder="תחום נוסף? הקלידו והוסיפו" />
           </section>
         )}
 

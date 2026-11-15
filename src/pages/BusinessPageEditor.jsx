@@ -10,7 +10,8 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button, Card, Chip, Badge, SectionHead } from '@/components/ds';
 import { Field, Text, ItemsEditor, ImageUpload, ShowRule, inputCls } from '@/components/page-editor/fields';
 import { DealsEditor, ProductsEditor } from '@/components/page-editor/RecordsEditors';
-import { COMMUNITIES } from '@/lib/communities';
+import { useCommunities, registerCommunities } from '@/lib/communities';
+import TagPicker from '@/components/ds/TagPicker';
 
 // The existing "עריכת פרטים" form (name, description, images, phones, addresses, hours, files…) as the main tab
 const BusinessForm = lazy(() => import('@/components/BusinessForm'));
@@ -41,6 +42,7 @@ const TABS = [['details', 'פרטי העסק'], ['template', 'תבנית'], ['br
 
 export default function BusinessPageEditor() {
   const qc = useQueryClient();
+  const communityOptions = useCommunities();
   const id = new URLSearchParams(window.location.search).get('id');
   const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') || 'details');
   const [form, setForm] = useState(null);
@@ -86,6 +88,7 @@ export default function BusinessPageEditor() {
     // drop empty list items
     ['audience_points', 'advantages', 'process_steps'].forEach((k) => { data[k] = (data[k] || []).filter((x) => x?.title?.trim()); });
     try {
+      await registerCommunities(data.communities, communityOptions);
       if (business.is_active && !isAdmin) {
         await base44.functions.invoke('updateOwnBusiness', {
           businessId: business.id,
@@ -191,13 +194,7 @@ export default function BusinessPageEditor() {
               <div className="flex flex-col gap-2 border-t border-[var(--ds-border-soft)] pt-5">
                 <span className="ds-sm font-bold">לאילו קהילות העסק פונה?</span>
                 <span className="ds-xs text-[var(--ds-ink-muted)]">גולשים שסימנו את הקהילה שלהם יראו את החדשות שלכם ב"מה חדש בקהילה שלי" בדף הבית.</span>
-                <div className="flex flex-wrap gap-2">
-                  {COMMUNITIES.map((c) => {
-                    const list = form.communities || [];
-                    const on = list.includes(c);
-                    return <Chip key={c} className="gap-1.5" active={on} onClick={() => set('communities')(on ? list.filter((x) => x !== c) : [...list, c])}>{on && <Check className="h-3.5 w-3.5" />}{c}</Chip>;
-                  })}
-                </div>
+                <TagPicker options={communityOptions} value={form.communities || []} onChange={set('communities')} addPlaceholder="קהילה שלא ברשימה? הקלידו והוסיפו" />
               </div>
             </>
           )}
