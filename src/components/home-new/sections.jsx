@@ -127,28 +127,38 @@ function FreshRow({ items }) {
 
 // ---------- מה חדש ----------
 
+// Card per Figma 331:717 ("מה חדש"): 0.5px blue border, 25px radius, soft blue glow; logo (97px) on the image edge;
+// SemiBold 22.5px title, Light 14.4px text, a hairline, then views + city chips. Category tag top-left, yellow-tinted.
+const FEED_CHIP = 'inline-flex h-6 items-center gap-1.5 rounded-full bg-[rgba(102,118,135,0.1)] px-2.5 text-[13.3px] text-[var(--ds-blue)]';
 function BusinessFeedCard({ b }) {
   return (
-    <Link to={b.url} className="group block">
-      <Card className="flex h-full flex-col overflow-hidden transition-shadow group-hover:shadow-[var(--ds-shadow-raised)]">
+    <Link to={b.url} className="group block h-full">
+      <div className="flex h-full flex-col overflow-hidden rounded-[25px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.15)] transition-shadow group-hover:shadow-[0_0_28px_rgba(17,69,122,0.26)]">
         <div className="relative">
-          <Thumb src={b.image} className="aspect-[16/7] w-full" />
-          {b.category && <Badge tone="yellow" className="absolute right-3 top-3">{b.category}</Badge>}
+          <Thumb src={b.image} className="aspect-[384/169] w-full" />
+          {b.category && (
+            <span className="absolute left-5 top-4 inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{b.category}</span>
+          )}
           {b.logo && (
-            <div className="absolute -bottom-9 left-1/2 z-10 h-[72px] w-[72px] -translate-x-1/2 overflow-hidden rounded-full border-4 border-white bg-white shadow-[var(--ds-shadow-card)]">
+            <div className="absolute -bottom-12 left-1/2 z-10 h-[97px] w-[97px] -translate-x-1/2 overflow-hidden rounded-full border-[3px] border-white bg-white shadow-[0_4px_14px_rgba(17,69,122,0.25)]">
               <img src={b.logo} alt="" className="h-full w-full object-cover" />
             </div>
           )}
         </div>
-        <div className={b.logo ? 'flex flex-1 flex-col gap-2 p-5 pt-11' : 'flex flex-1 flex-col gap-2 p-5'}>
-          <h3 className="ds-h3 line-clamp-1">{b.name}</h3>
-          {b.description && <p className="ds-sm line-clamp-2 text-[var(--ds-ink-neutral)]">{b.description}</p>}
-          <div className="mt-auto flex flex-wrap gap-2 border-t border-[var(--ds-border-soft)] pt-3 ds-xs">
-            {b.city && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] px-2.5 py-1"><MapPin className="h-3 w-3" />{b.city}</span>}
-            {b.views > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] px-2.5 py-1"><Eye className="h-3 w-3" />{b.views} צפיות</span>}
-          </div>
+        <div className={cn('flex flex-1 flex-col px-5 pb-4', b.logo ? 'pt-[61px]' : 'pt-5')}>
+          <h3 className="line-clamp-1 text-[22.5px] font-semibold leading-[1.4] text-[var(--ds-blue)]">{b.name}</h3>
+          {b.description && <p className="mt-2 line-clamp-2 text-[14.4px] font-light leading-[1.4] text-black">{b.description}</p>}
+          {(b.views > 0 || b.city) && (
+            <div className="mt-auto pt-6">
+              <div className="h-px bg-[rgba(17,69,122,0.13)]" />
+              <div className="mt-3 flex flex-wrap gap-2">
+                {b.views > 0 && <span className={FEED_CHIP}><Eye className="h-4 w-4" />{b.views} צפיות</span>}
+                {b.city && <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{b.city}</span>}
+              </div>
+            </div>
+          )}
         </div>
-      </Card>
+      </div>
     </Link>
   );
 }
@@ -227,7 +237,7 @@ export function WhatsNew({ feed, user }) {
           {needPrefs && <Button type="button" onClick={toPrefs}>{user ? 'לסימון באזור האישי' : 'כניסה וסימון'}</Button>}
         </Card>
       ) : items.length ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
         </div>
       ) : (
