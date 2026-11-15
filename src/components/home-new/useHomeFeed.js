@@ -35,6 +35,14 @@ export function useHomeFeed() {
     },
   });
 
+  // ?preview_business=<id> puts that business first in "מה חדש" (design checks with the hidden test business)
+  const previewId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('preview_business') : null;
+  const { data: previewBiz = null } = useQuery({
+    queryKey: ['home-preview-business', previewId],
+    enabled: !!previewId,
+    queryFn: async () => (await base44.entities.Business.filter({ id: previewId }))[0] || null,
+  });
+
   const { data: news = [] } = useQuery({
     queryKey: ['home-news'],
     staleTime: 1000 * 60 * 5,
@@ -68,7 +76,7 @@ export function useHomeFeed() {
 
   const productCards = products.map((p) => ({ ...p, business: biz(byId[p.business_id]) }));
 
-  const newest = (home.newest || []).slice(0, 12).map(biz);
+  const newest = [...(previewBiz ? [previewBiz] : []), ...(home.newest || []).filter((b) => b.id !== previewBiz?.id)].slice(0, 12).map(biz);
 
   // "טרי מהשבוע": the freshest mix of deals, products and new businesses
   const fresh = [

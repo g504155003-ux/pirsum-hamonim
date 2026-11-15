@@ -129,6 +129,16 @@ function FreshRow({ items }) {
 
 // Card per Figma 331:717 ("מה חדש"): 0.5px blue border, 25px radius, soft blue glow; logo (97px) on the image edge;
 // SemiBold 22.5px title, Light 14.4px text, a hairline, then views + city chips. Category tag top-left, yellow-tinted.
+// Default avatar silhouette (head + shoulders) for a business without a logo
+function EmptyProfile() {
+  return (
+    <svg viewBox="0 0 97 97" aria-hidden className="h-full w-full">
+      <circle cx="48.5" cy="38" r="17" fill="#b9c8da" />
+      <path d="M14 92c3-19 17-30 34.5-30S80 73 83 92z" fill="#b9c8da" />
+    </svg>
+  );
+}
+
 const FEED_CHIP = 'inline-flex h-6 items-center gap-1.5 rounded-full bg-[rgba(102,118,135,0.1)] px-2.5 text-[13.3px] text-[var(--ds-blue)]';
 function BusinessFeedCard({ b }) {
   return (
@@ -139,13 +149,12 @@ function BusinessFeedCard({ b }) {
           {b.category && (
             <span className="absolute left-5 top-4 inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{b.category}</span>
           )}
-          {b.logo && (
-            <div className="absolute -bottom-12 left-1/2 z-10 h-[97px] w-[97px] -translate-x-1/2 overflow-hidden rounded-full border-[3px] border-white bg-white shadow-[0_4px_14px_rgba(17,69,122,0.25)]">
-              <img src={b.logo} alt="" className="h-full w-full object-cover" />
-            </div>
-          )}
+          {/* logo; without one — an empty profile placeholder */}
+          <div className="absolute -bottom-12 left-1/2 z-10 h-[97px] w-[97px] -translate-x-1/2 overflow-hidden rounded-full border-[3px] border-white bg-[var(--ds-surface-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.25)]">
+            {b.logo ? <img src={b.logo} alt="" className="h-full w-full object-cover" /> : <EmptyProfile />}
+          </div>
         </div>
-        <div className={cn('flex flex-1 flex-col px-5 pb-4', b.logo ? 'pt-[61px]' : 'pt-5')}>
+        <div className="flex flex-1 flex-col px-5 pb-4 pt-[61px]">
           <h3 className="line-clamp-1 text-[22.5px] font-semibold leading-[1.4] text-[var(--ds-blue)]">{b.name}</h3>
           {b.description && <p className="mt-2 line-clamp-2 text-[14.4px] font-light leading-[1.4] text-black">{b.description}</p>}
           {(b.views > 0 || b.city) && (
