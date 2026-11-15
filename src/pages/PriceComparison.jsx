@@ -141,7 +141,7 @@ export default function PriceComparison() {
           </div>
         </div>
       </header>
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="max-w-[1480px] mx-auto px-4 py-6">
         <details className="bg-white border rounded-xl p-3 mb-5 text-sm">
           <summary className="cursor-pointer">כיסוי ההשוואה: {coverage.chains.length} רשתות, {totalStores} סניפים — מועדי עדכון</summary>
           <p className="my-2 text-slate-500">המידע מקובצי שקיפות המחירים שהרשתות מפרסמות לפי חוק.</p>
@@ -165,7 +165,7 @@ export default function PriceComparison() {
             {error} <button className="underline font-bold" onClick={() => setRetry(x => x + 1)}>נסה שוב</button>
           </div>
         )}
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {rows.map(p => <ProductCard key={p.product_id} product={p} inCart={cart.includes(p.barcode)} onAdd={add} />)}
         </div>
         {loading && <div role="status" className="flex justify-center items-center gap-2 p-8"><Loader2 className="animate-spin" />טוען נתונים...</div>}
