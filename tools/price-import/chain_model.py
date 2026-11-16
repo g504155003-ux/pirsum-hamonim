@@ -280,7 +280,10 @@ class ChainModel:
     def _check_identity(self, root, meta):
         if meta.get("sub") is None:                         # file names of some chains carry no sub-chain
             meta["sub"] = text(root, "SubChainID") or "0"
-        if text(root, "ChainID") != self.chain_id or norm_id(text(root, "SubChainID")) != norm_id(meta["sub"]) \
+        # Netiv HaChesed writes SubChainID 000 inside its promotion files; a zero sub-chain means "not stated".
+        xml_sub = norm_id(text(root, "SubChainID"))
+        sub_ok = xml_sub == norm_id(meta["sub"]) or xml_sub == norm_id("0")
+        if text(root, "ChainID") != self.chain_id or not sub_ok \
                 or norm_id(text(root, "StoreID")) != norm_id(meta["branch"]):
             raise ValueError("XML identity differs from filename")
 
