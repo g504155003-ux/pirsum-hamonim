@@ -7,6 +7,7 @@ CHAINS = {
     "shufersal": lambda: shufersal_source,
     "osherad": lambda: CerberusSource("osherad", "7290103152017", "אושר עד"),
     "mishnatyosef": lambda: mishnat_yosef_source,
+    "ramilevy": lambda: CerberusSource("RamiLevi", "7290058140886", "רמי לוי"),
     # Used only for dry-run checks of the shared-server reader; not uploaded.
     "tivtaam": lambda: CerberusSource("TivTaam", "7290873255550", "טיב טעם"),
 }
