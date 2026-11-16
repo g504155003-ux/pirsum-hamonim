@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       only:
-        description: 'Import just this chain (shufersal / osherad / mishnatyosef / ramilevy / netivhesed); empty = all'
+        description: 'Import just this chain (shufersal / osherad / mishnatyosef / ramilevy / netivhesed / maayan2000); empty = all'
         type: string
         default: ''
   schedule:
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chain: [shufersal, osherad, mishnatyosef, ramilevy, netivhesed]
+        chain: [shufersal, osherad, mishnatyosef, ramilevy, netivhesed, maayan2000]
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
