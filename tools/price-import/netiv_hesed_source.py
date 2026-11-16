@@ -2,11 +2,12 @@
 
 The page lists one day's files (?Date=YYYY-MM-DD); today's page is empty until the morning upload (about 05:15
 Israel time), so the last few days are read and the newest full file per store is taken. Read-only.
-The site answers only to addresses in Israel, so this reader has to run on a machine located there.
+The site answers only to addresses in Israel. When IL_RELAY_URL and IL_RELAY_TOKEN are set, every request goes
+through our small relay in Tel Aviv (tools/relay/netiv_relay_lambda.py); otherwise the site is asked directly.
 """
 import datetime as dt
-import gzip, io, re, zipfile
-from urllib.parse import quote
+import gzip, io, os, re, zipfile
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -20,8 +21,14 @@ KINDS = {"pricefull": "PriceFull", "promofull": "PromoFull", "stores": "Stores"}
 _files = None
 
 
-def _get(url, limit):
-    request = Request(url, headers={"User-Agent": "Pirsum-Hamonim Price Importer/2.0"})
+def _get(path, limit):
+    relay, token = os.environ.get("IL_RELAY_URL", ""), os.environ.get("IL_RELAY_TOKEN", "")
+    if relay and token:
+        if not relay.startswith("https://"):
+            raise ValueError("relay address must be https")
+        request = Request(relay.rstrip("/") + "/?" + urlencode({"path": path}), headers={"x-relay-token": token})
+    else:
+        request = Request(BASE.rstrip("/") + path, headers={"User-Agent": "Pirsum-Hamonim Price Importer/2.0"})
     with urlopen(request, timeout=60) as r:
         body = r.read(limit + 1)
     if len(body) > limit:
@@ -52,7 +59,7 @@ def files(today=None):
         found = {}
         for back in range(LOOKBACK_DAYS):
             day = today - dt.timedelta(days=back)
-            html = _get(BASE + "?Date=" + day.isoformat(), 5_000_000).decode("utf-8", "replace")
+            html = _get("/?Date=" + day.isoformat(), 5_000_000).decode("utf-8", "replace")
             for f in parse_listing(html):
                 found[f["name"]] = f
         _files = list(found.values())
@@ -86,7 +93,7 @@ def unpack(raw):
 
 
 def _download(name, limit):
-    return unpack(_get(BASE + "Prices/Download?fileName=" + quote(name), limit))
+    return unpack(_get("/Prices/Download?fileName=" + quote(name), limit))
 
 
 def download(f):
