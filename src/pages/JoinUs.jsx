@@ -5,15 +5,16 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
+import { Highlight } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
-    { icon: '🎯', title: 'חשיפה ממוקדת', text: 'הגע לקהל החרדי שמחפש בדיוק את השירות שלך' },
-    { icon: '📧', title: 'פרסום ישיר במייל', text: 'הגענו לאלפי נמענים חרדיים בכל חודש' },
-    { icon: '⭐', title: 'המלצות אמיתיות', text: 'לקוחות מרוצים ממליצים עליך בפלטפורמה' },
-    { icon: '📊', title: 'לוח בקרה מלא', text: 'נהל את הפרסום, עקוב אחרי צפיות והמלצות' },
-    { icon: '💰', title: 'מחיר משתלם', text: 'רק 19 ₪ לחודש - פחות מכוס קפה ביום' },
-    { icon: '🚀', title: 'הקמה מהירה', text: 'בתוך דקות העסק שלך מפורסם ומוצג' },
+    { icon: 'target', title: 'חשיפה ממוקדת', text: 'הגע לקהל החרדי שמחפש בדיוק את השירות שלך' },
+    { icon: 'mail', title: 'פרסום ישיר במייל', text: 'הגענו לאלפי נמענים חרדיים בכל חודש' },
+    { icon: 'star', title: 'המלצות אמיתיות', text: 'לקוחות מרוצים ממליצים עליך בפלטפורמה' },
+    { icon: 'dashboard', title: 'לוח בקרה מלא', text: 'נהל את הפרסום, עקוב אחרי צפיות והמלצות' },
+    { icon: 'price', title: 'מחיר משתלם', text: 'רק 19 ₪ לחודש - פחות מכוס קפה ביום' },
+    { icon: 'rocket', title: 'הקמה מהירה', text: 'בתוך דקות העסק שלך מפורסם ומוצג' },
 ];
 
 export default function JoinUs() {
@@ -221,13 +222,17 @@ export default function JoinUs() {
 
                 {/* Benefits */}
                 <section>
-                    <h2 className="text-2xl md:text-3xl font-black text-slate-900 text-center mb-10">למה לפרסם אצלנו?</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <h2 className="ds-root mb-10 text-center text-2xl font-black text-[var(--ds-blue)] md:text-3xl">למה לפרסם <Highlight>אצלנו?</Highlight></h2>
+                    <div className="ds-root grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                         {BENEFITS.map((b, i) => (
-                            <div key={i} className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all">
-                                <div className="text-3xl mb-3">{b.icon}</div>
-                                <h3 className="font-bold text-slate-900 text-base mb-2">{b.title}</h3>
-                                <p className="text-slate-500 text-sm leading-relaxed">{b.text}</p>
+                            <div key={i} className="group flex items-start gap-4 rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.35)] bg-white p-6 shadow-[0_4px_18px_rgba(17,69,122,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(17,69,122,0.6)] hover:shadow-[0_10px_28px_rgba(17,69,122,0.12)]">
+                                <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[18px] bg-[var(--ds-surface-blue)] transition-transform duration-300 group-hover:scale-105">
+                                    <img src={`/ds/benefits/${b.icon}.svg`} alt="" className="h-14 w-14" />
+                                </div>
+                                <div className="min-w-0 pt-1">
+                                    <h3 className="mb-1.5 text-[17px] font-black text-[var(--ds-blue)]">{b.title}</h3>
+                                    <p className="text-[14px] leading-relaxed text-[var(--ds-ink-subtle)]">{b.text}</p>
+                                </div>
                             </div>
                         ))}
                     </div>

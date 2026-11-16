@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>הקמה מהירה</title>
+  <style>
+    .ship{animation:lift 2.4s ease-in-out infinite}
+    .flame{transform-box:fill-box;transform-origin:top;animation:flick .25s ease-in-out infinite alternate}
+    @keyframes lift{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+    @keyframes flick{from{transform:scaleY(.7)}to{transform:scaleY(1.15)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M15.6 36H48.4L52 56H12Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <g class="ship">
+    <path class="flame" d="M28.5 42Q32 54 35.5 42Z" fill="#4fbf26"/>
+    <g stroke="#11457a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M25 33L19.5 39V42.5H25.5M39 33L44.5 39V42.5H38.5" fill="#fff"/>
+      <path d="M32 8Q40 15 40 27V41H24V27Q24 15 32 8Z" fill="#fff"/>
+      <circle cx="32" cy="24" r="3.5"/>
+    </g>
+  </g>
+</svg>

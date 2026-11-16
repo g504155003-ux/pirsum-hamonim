@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>המלצות אמיתיות</title>
+  <style>
+    .star{transform-origin:32px 30px;animation:wink 2.4s ease-in-out infinite}
+    .spark{transform-origin:49px 15px;animation:spark 2.4s ease-in-out infinite}
+    @keyframes wink{0%,60%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-12deg) scale(1.1)}38%{transform:rotate(6deg) scale(1)}}
+    @keyframes spark{0%,15%{transform:scale(0)}30%{transform:scale(1.3)}45%,70%{transform:scale(1)}90%,100%{transform:scale(0)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M15.6 34H48.4L52 54H12Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
+  <path class="star" d="M32 15L35.5 25.2L46.3 25.7L37.7 31.9L40.2 43.3L32 38L23.8 43.3L26.3 31.9L17.7 25.7L28.5 25.2Z" fill="#fff" stroke="#11457a" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle class="spark" cx="49" cy="15" r="3.4" fill="#4fbf26"/>
+</svg>
