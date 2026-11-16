@@ -312,3 +312,8 @@
   .ds-btn-clouds::before { transform: none; transition: opacity .2s; }
   .ds-btn-clouds:hover { transform: none; }
 }
+
+/* Card images grow a little inside their frame when the card (or the image) is hovered */
+.ds-zoom-img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .ds-zoom-img { transition: none; } .group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: none; } }

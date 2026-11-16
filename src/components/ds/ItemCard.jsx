@@ -7,7 +7,7 @@ import Price from './Price';
 
 function Media({ image, alt, className }) {
   return image
-    ? <img src={image} alt={alt} loading="lazy" className={cn('object-cover', className)} />
+    ? <div className={cn('ds-zoom-frame overflow-hidden', className)}><img src={image} alt={alt} loading="lazy" className="ds-zoom-img h-full w-full object-cover" /></div>
     : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
@@ -15,7 +15,7 @@ function Media({ image, alt, className }) {
 export default function ItemCard({ variant = 'regular', image, title, description, tags = [], badge, price, was, ctaLabel = 'רוצה את זה', onCta, className }) {
   if (variant === 'compact') {
     return (
-      <Card className={cn('flex items-center gap-4 p-4', className)}>
+      <Card className={cn('group flex items-center gap-4 p-4', className)}>
         <Media image={image} alt={title} className="h-[110px] w-[110px] shrink-0 rounded-[var(--ds-r-md)]" />
         <div className="min-w-0 flex-1">
           {badge && <Badge className="mb-1">{badge}</Badge>}
@@ -30,7 +30,7 @@ export default function ItemCard({ variant = 'regular', image, title, descriptio
     );
   }
   return (
-    <Card className={cn('flex flex-col overflow-hidden', className)}>
+    <Card className={cn('group flex flex-col overflow-hidden', className)}>
       <div className="relative">
         <Media image={image} alt={title} className="aspect-[8/5] w-full" />
         {badge && <Badge className="absolute right-3 top-3">{badge}</Badge>}

@@ -17,7 +17,7 @@ export function Section({ id, tone, className, children }) {
 }
 
 function Img({ src, alt = '', className }) {
-  return src ? <img src={src} alt={alt} loading="lazy" className={cn('object-cover', className)} /> : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
+  return src ? <div className={cn('ds-zoom-frame overflow-hidden', className)}><img src={src} alt={alt} loading="lazy" className="ds-zoom-img h-full w-full object-cover" /></div> : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
 // Hero images rotate (crossfade) when the business has more than one; pauses on hover

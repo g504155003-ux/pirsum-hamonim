@@ -21,7 +21,10 @@ export function Shell({ id, tone, children, className }) {
 }
 
 function Thumb({ src, className }) {
-  return src ? <img src={src} alt="" loading="lazy" className={cn('object-cover', className)} /> : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
+  // the image grows a little inside its frame when the card (.group) is hovered
+  return src
+    ? <div className={cn('ds-zoom-frame overflow-hidden', className)}><img src={src} alt="" loading="lazy" className="ds-zoom-img h-full w-full object-cover" /></div>
+    : <div className={cn('bg-[var(--ds-surface-blue)]', className)} aria-hidden />;
 }
 
 // ---------- hero: title, the bag with the search, category chips, "טרי מהשבוע" ----------
