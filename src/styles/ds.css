@@ -288,25 +288,27 @@
 
 
 /* Blue button that fills with darker-blue clouds on hover, then stays flat (bot quiz "הבא"). */
-.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; }
+.ds-btn-clouds.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ds-btn-clouds:hover { transform: scale(1.06); }
 .ds-btn-clouds::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   inset: -50% -30%;
   background:
-    radial-gradient(closest-side at 20% 70%, #072646 0 60%, transparent 100%),
-    radial-gradient(closest-side at 55% 40%, #072646 0 60%, transparent 100%),
-    radial-gradient(closest-side at 85% 65%, #072646 0 60%, transparent 100%),
-    radial-gradient(140% 160% at 50% 50%, #072646 0 60%, transparent 80%);
+    radial-gradient(closest-side at 20% 70%, #041a33 0 60%, transparent 100%),
+    radial-gradient(closest-side at 55% 40%, #041a33 0 60%, transparent 100%),
+    radial-gradient(closest-side at 85% 65%, #041a33 0 60%, transparent 100%),
+    radial-gradient(140% 160% at 50% 50%, #041a33 0 60%, transparent 80%);
   background-size: 50% 80%, 55% 85%, 50% 80%, 100% 100%;
   background-repeat: no-repeat;
   filter: blur(4px);
   opacity: 0;
   transform: translate(-60%, 50%) scale(.3);
-  transition: transform .65s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
+  transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
 }
 .ds-btn-clouds:hover::before, .ds-btn-clouds:focus-visible::before { opacity: 1; transform: none; }
-.ds-btn-clouds > [aria-hidden] { display: inline-block; transition: transform .35s ease; }
-.ds-btn-clouds:hover > [aria-hidden] { transform: translateX(-4px); }
+.ds-btn-clouds > [aria-hidden] { display: inline-block; transition: transform .4s cubic-bezier(.2,.8,.2,1), color .3s ease; }
+.ds-btn-clouds:hover > [aria-hidden] { transform: translateX(-7px); color: var(--ds-yellow); }
 @media (prefers-reduced-motion: reduce) {
   .ds-btn-clouds::before { transform: none; transition: opacity .2s; }
+  .ds-btn-clouds:hover { transform: none; }
 }
