@@ -5,7 +5,7 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
-import { SectionHead, Highlight, LogoMark } from '@/components/ds';
+import { SectionHead, Highlight, LogoMark, Smile, Button as DsButton } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
@@ -130,86 +130,96 @@ export default function JoinUs() {
         };
     }, [categoryParam, cityParam]);
 
+    const startJoin = async () => {
+        const isAuth = await base44.auth.isAuthenticated();
+        if (isAuth) {
+            navigate(createPageUrl("Dashboard") + "?action=new");
+        } else {
+            base44.auth.redirectToLogin(window.location.origin + createPageUrl("Dashboard") + "?action=new");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-slate-50" dir="rtl">
-            {/* Hero */}
-            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white py-16 md:py-24 relative overflow-hidden">
-                <div className="absolute inset-0 opacity-5">
-                    <div className="absolute top-10 right-10 w-64 h-64 bg-teal-400 rounded-full blur-3xl" />
-                    <div className="absolute bottom-10 left-10 w-96 h-96 bg-amber-400 rounded-full blur-3xl" />
-                </div>
-                <div className="container mx-auto px-4 max-w-4xl relative z-10 text-center">
+            {/* Hero: same language as the home opening (cream band, yellow words, the smile, the yellow bag holding a white card) */}
+            <section className="ds-root bg-[var(--ds-surface-cream)] pb-14 pt-10 lg:pb-20 lg:pt-14">
+                <div className="mx-auto w-full max-w-[1100px] px-4 text-center lg:px-6">
                     {(categoryParam || cityParam) && (
-                        <div className="flex items-center justify-center gap-2 mb-6 flex-wrap">
-                            <Link to={createPageUrl("Home")} className="text-slate-400 hover:text-white text-sm transition-colors">דף הבית</Link>
-                            <ChevronLeft className="w-4 h-4 text-slate-500" />
+                        <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[14px] text-[var(--ds-ink-subtle)]">
+                            <Link to={createPageUrl("Home")} className="hover:text-[var(--ds-blue)]">דף הבית</Link>
+                            <ChevronLeft className="h-4 w-4" />
                             {categoryParam && cityParam && (
                                 <>
-                                    <Link to={`/c/${encodeURIComponent(categoryCitySlug)}`} className="text-slate-300 hover:text-white text-sm transition-colors">
+                                    <Link to={`/c/${encodeURIComponent(categoryCitySlug)}`} className="hover:text-[var(--ds-blue)]">
                                         {categoryParam} ב{cityParam}{parentCity ? `, ${parentCity}` : ''}
                                     </Link>
-                                    <ChevronLeft className="w-4 h-4 text-slate-500" />
+                                    <ChevronLeft className="h-4 w-4" />
                                 </>
                             )}
-                            <span className="text-white text-sm">הצטרף אלינו</span>
+                            <span className="font-bold text-[var(--ds-blue)]">הצטרף אלינו</span>
                         </div>
                     )}
 
-                    <div className="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/30 rounded-full px-4 py-2 text-amber-300 text-sm font-bold mb-6">
-                        🎁 מבצע השקה: הצטרפו לפרסם את העסק אצלנו וקבלו - 3 חודשים חינם!
+                    <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-bold text-[var(--ds-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.08)]">
+                        <span className="relative flex h-2.5 w-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-[var(--ds-green)] opacity-60" /><span className="relative h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" /></span>
+                        מבצע השקה: הצטרפו לפרסם את העסק אצלנו וקבלו - 3 חודשים חינם!
                     </div>
 
-                    <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
+                    <h1 className="text-[36px] font-black leading-tight text-[var(--ds-ink)] lg:text-[60px]">
                         {categoryParam && cityParam
-                            ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span> <span className="text-white">ב{cityParam}{parentCity ? `, ${parentCity}` : ''}</span></>
+                            ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">{categoryParam}</span> <span>ב{cityParam}{parentCity ? `, ${parentCity}` : ''}</span></>
                             : categoryParam
-                                ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-teal-400">{categoryParam}</span></>
-                                : <><span>הצטרף לפלטפורמה</span><br /><span className="text-teal-400">המובילה לקהילה</span></>
+                                ? <><span>פרסם את העסק שלך בתחום</span><br /><span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">{categoryParam}</span></>
+                                : <><span className="whitespace-nowrap">הצטרף לפלטפורמה</span><br /><span className="whitespace-nowrap text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">המובילה לקהילה</span></>
                         }
                     </h1>
-                    {categoryParam && cityParam && (
-                        <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-white text-sm mb-6">
-                            <MapPin className="w-4 h-4 text-teal-300" />
-                            <span>
-                                {parentCity
-                                    ? `פרסום ממוקד לתושבי שכונת ${cityParam} וכל ${parentCity}`
-                                    : `פרסום ממוקד לתושבי ${cityParam}`}
-                            </span>
-                        </div>
-                    )}
-                    <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-8">
-                        {stats.businesses > 0
-                            ? `הצטרף ל-${stats.businesses}+ עסקים שכבר מפרסמים ומגיעים לאלפי לקוחות חרדיים בכל חודש`
-                            : 'הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך'}
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-4 mb-10">
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <CheckCircle className="w-4 h-4 text-teal-400" /> ללא התחייבות
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <CheckCircle className="w-4 h-4 text-teal-400" /> הקמה תוך דקות
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <CheckCircle className="w-4 h-4 text-teal-400" /> רק 19 ₪ לחודש
-                        </div>
-                    </div>
 
-                    <div className="flex flex-wrap justify-center gap-8">
-                        <div className="text-center">
-                            <div className="text-3xl font-black text-white">{stats.businesses}+</div>
-                            <div className="text-slate-400 text-sm">עסקים פעילים</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-3xl font-black text-white">{stats.categories}+</div>
-                            <div className="text-slate-400 text-sm">קטגוריות</div>
-                        </div>
-                        <div className="text-center">
-                            <div className="text-3xl font-black text-white">₪19</div>
-                            <div className="text-slate-400 text-sm">לחודש בלבד</div>
+                    <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
+                    <div className="relative px-4 pb-8 pt-12 lg:px-10 lg:pt-16">
+                        {/* the bag: rounded yellow trapezoid, wide at the top and narrower at the bottom */}
+                        <div aria-hidden className="absolute inset-0 origin-top rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(7deg)]" />
+                        <div className="relative mx-auto grid max-w-[900px] items-center gap-6 rounded-[var(--ds-r-lg)] bg-white p-6 text-start shadow-[var(--ds-shadow-card)] md:grid-cols-[1fr_auto] lg:p-8">
+                            <div>
+                                {categoryParam && cityParam && (
+                                    <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[13px] font-bold text-[var(--ds-blue)]">
+                                        <MapPin className="h-4 w-4" />
+                                        {parentCity
+                                            ? `פרסום ממוקד לתושבי שכונת ${cityParam} וכל ${parentCity}`
+                                            : `פרסום ממוקד לתושבי ${cityParam}`}
+                                    </div>
+                                )}
+                                <p className="text-[18px] leading-relaxed text-[var(--ds-ink)] lg:text-[20px]">
+                                    {stats.businesses > 0
+                                        ? `הצטרף ל-${stats.businesses}+ עסקים שכבר מפרסמים ומגיעים לאלפי לקוחות חרדיים בכל חודש`
+                                        : 'הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך'}
+                                </p>
+                                <div className="mt-4 flex flex-wrap gap-2">
+                                    {['ללא התחייבות', 'הקמה תוך דקות', 'רק 19 ₪ לחודש'].map((t) => (
+                                        <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[14px] font-bold text-[var(--ds-blue)]">
+                                            <Check className="h-3.5 w-3.5 text-[var(--ds-green)]" strokeWidth={3} />{t}
+                                        </span>
+                                    ))}
+                                </div>
+                                <DsButton size="lg" pill={false} onClick={startJoin} className="mt-6">
+                                    התחל עכשיו - 3 חודשים חינם <span aria-hidden>←</span>
+                                </DsButton>
+                            </div>
+                            <div className="grid grid-cols-3 gap-3 md:w-[300px]">
+                                {[
+                                    [stats.businesses ? `${stats.businesses}+` : '…', 'עסקים פעילים'],
+                                    [stats.categories ? `${stats.categories}+` : '…', 'קטגוריות'],
+                                    ['₪19', 'לחודש בלבד'],
+                                ].map(([n, l]) => (
+                                    <div key={l} className="rounded-[18px] bg-[var(--ds-surface-cream)] px-2 py-4 text-center">
+                                        <div className="text-[26px] font-black leading-none text-[var(--ds-blue)]">{n}</div>
+                                        <div className="mt-1.5 text-[12.5px] text-[var(--ds-ink-subtle)]">{l}</div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             {/* תוכן SEO ייחודי לקטגוריה×עיר */}
             {categoryParam && cityParam && (
@@ -240,7 +250,7 @@ export default function JoinUs() {
 
                 {/* Pricing */}
                 <section className="ds-root flex justify-center">
-                    <div className="grid w-full max-w-[880px] grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
                         {/* Plan card */}
                         <div className="relative flex flex-col rounded-[28px] border-[0.5px] border-[rgba(17,69,122,0.35)] bg-white p-8 shadow-[0_14px_40px_rgba(17,69,122,0.10)]">
                             <span className="self-start rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[13px] font-bold text-[var(--ds-blue)]">מסלול עסק בקהילה</span>
@@ -282,14 +292,7 @@ export default function JoinUs() {
                             <p className="mt-3 max-w-[300px] text-[16px] leading-relaxed text-white/75">הצטרפו עכשיו ופרסמו את העסק שלכם בתוך דקות</p>
                             <button
                                 type="button"
-                                onClick={async () => {
-                                    const isAuth = await base44.auth.isAuthenticated();
-                                    if (isAuth) {
-                                        navigate(createPageUrl("Dashboard") + "?action=new");
-                                    } else {
-                                        base44.auth.redirectToLogin(window.location.origin + createPageUrl("Dashboard") + "?action=new");
-                                    }
-                                }}
+                                onClick={startJoin}
                                 className="ds-btn-clouds ds-btn-clouds--yellow mt-8 inline-flex h-[54px] items-center gap-3 rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] px-7 text-[17px] font-black text-[var(--ds-blue)]"
                             >
                                 התחילו עכשיו - 3 חודשים חינם
