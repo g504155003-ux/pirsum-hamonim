@@ -755,10 +755,6 @@ export function UrgencyBanner() {
                 </div>
               </div>
               <div className="absolute inset-x-6 top-[220px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
-              <div className="flex flex-col gap-2 px-7 pt-14">
-                <b className={cn('text-[18px] font-black leading-tight', BLUE)}>{d.title}</b>
-                <span className={cn('text-[13px]', MUTED)}>{dealBadge(d)}</span>
-              </div>
             </div>
             <span className="absolute -left-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
             <span className="absolute -right-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
@@ -845,7 +841,7 @@ export function CatalogBanner() {
           {main.highlights.length > 0 && <ul className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row sm:justify-between">{main.highlights.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-semibold', BLUE)}><GreenCheck size={24} />{x}</li>)}</ul>}
           <form onSubmit={onSubmit} className={cn('flex w-full max-w-[640px] flex-col gap-1 rounded-[14px] bg-white p-1.5 sm:flex-row sm:items-center', SOFT_SHADOW)}>
             {fields}
-            <Button type="submit" pill={false} className="rounded-[8px] px-[30px] text-[15px]">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
+            <Button type="submit" pill={false} arrow className="rounded-[8px] px-[30px] text-[15px]">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
           </form>
           {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
           <p className="text-[12px] text-[rgba(17,69,122,0.65)]">· קובץ PDF</p>
@@ -1063,9 +1059,9 @@ export function ProductsFeatured() {
     <Section id="products" className="lg:!pb-24 lg:!pt-10">
       <Head title="מה אפשר להזמין מאיתנו" subtitle="כל פריט הוא נקודת פנייה — לחיצה פותחת טופס עם הפריט כבר מסומן" link={t.canShowAll ? 'לכל המוצרים' : null} onLink={t.showAll} className="mb-9" />
       <ProductTabs {...t} />
-      <div className={cn('grid gap-6', featured && 'lg:grid-cols-[1fr_440px]')}>
+      <div className={cn('grid gap-6', featured && 'lg:grid-cols-[440px_1fr]')}>
         {rest.length > 0 && (
-          <div className="grid content-start gap-5 md:grid-cols-2">
+          <div className={cn('grid content-start gap-5 md:grid-cols-2', featured && 'lg:col-start-2 lg:row-start-1')}>
             {rest.map((x) => (
               <div key={x.id} className="group flex items-center gap-[18px] rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white py-4 pe-[18px] ps-4">
                 <Img src={x.image_url} alt={x.name} className="h-[110px] w-[110px] shrink-0 rounded-[14px]" />
@@ -1083,7 +1079,7 @@ export function ProductsFeatured() {
           </div>
         )}
         {featured && (
-          <div className={cn('group flex flex-col overflow-hidden rounded-[25px] bg-[var(--ds-blue)] lg:col-start-2 lg:row-start-1', SOFT_SHADOW)}>
+          <div className={cn('group flex flex-col overflow-hidden rounded-[25px] bg-[var(--ds-blue)] lg:col-start-1 lg:row-start-1', SOFT_SHADOW)}>
             <div className="relative">
               <Img src={featured.image_url} alt={featured.name} className="h-[230px] w-full" />
               {featured.badge && <span className={cn(TAG, 'absolute left-[18px] top-[21px]')}>{featured.badge}</span>}
@@ -1294,8 +1290,8 @@ export function ContactSplit() {
             {item('וואטסאפ', p.whatsapp && waLink(p))}
             {item('אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
             {item('כתובת', p.addresses[0])}
-            {item('שעות פעילות', hl, p.openStatus === 'open' && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />)}
             {item('אזור שירות', p.serviceArea)}
+            {item('שעות פעילות', hl, p.openStatus === 'open' && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />)}
             {item('אתר', p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '')}</a>)}
           </div>
         </div>
@@ -1328,13 +1324,7 @@ export function ContactCards() {
   return (
     <Section id="contact" className="lg:!py-[60px]">
       <Head title="נשמח לחזור אליכם" className="mb-6" />
-      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[1fr_431px]')}>
-        {p.acceptsContact && (
-          <div className={cn('rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
-            <h3 className={cn('mb-6 text-[20px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
-            <LeadForm />
-          </div>
-        )}
+      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[431px_1fr]')}>
         <div className="flex flex-col gap-[15px] rounded-[23px] bg-[var(--ds-blue)] p-7 text-white">
           <div className="flex items-center gap-3">
             <Logo src={p.logo} size="sm" className="h-14 w-14" />
@@ -1353,6 +1343,12 @@ export function ContactCards() {
           )}
           <MapPanel className="h-[182px] rounded-[16px] bg-white/[0.08]" />
         </div>
+        {p.acceptsContact && (
+          <div className={cn('rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+            <h3 className={cn('mb-6 text-[20px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
+            <LeadForm />
+          </div>
+        )}
       </div>
     </Section>
   );
