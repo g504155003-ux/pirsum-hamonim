@@ -24,8 +24,37 @@ const routeNameMap = {
     "AccessibilityStatement": "הצהרת נגישות",
     "Dashboard": "לוח בקרה",
     "Admin": "ניהול מערכת",
-    "Business": "דף עסק"
+    "Business": "דף עסק",
+    "JoinUs": "הצטרפות לקהילה",
+    "BusinessMap": "עסקים במפה",
+    "Alephon": "האלפון",
+    "AllReviews": "המלצות מהקהילה",
+    "SiteIndex": "מפת אתר",
+    "PriceComparison": "השוואת מחירים",
+    "ShoppingList": "רשימת קניות",
+    "TzintukSettings": "הגדרות צינתוקים",
+    "TzintukCalendar": "תזכורות יומן לטלפון",
+    "ServiceFinder": "איתור שירות",
+    "UserGuide": "מדריך למשתמש",
+    "BusinessPageEditor": "עיצוב דף העסק",
+    "notification-preferences": "העדפות התראות",
+    "GoogleCalendarConnect": "חיבור יומן גוגל",
+    "GoogleCalendarMonthly": "יומן חודשי",
+    "AdminAnalytics": "נתוני ניהול",
+    "AdminSearchLab": "מעבדת חיפוש",
+    "AdminPromoBusinesses": "עסקים מקודמים",
+    "AdminWeeklyNewsletter": "ניוזלטר שבועי",
+    "AdminNotificationMatrix": "מטריצת התראות",
+    "TzintukAdmin": "ניהול צינתוקים",
+    "CommunicationLog": "יומן תקשורת",
+    "GmailConnectors": "חיבורי Gmail",
+    "GoogleAnalytics": "Google Analytics",
+    "SearchConsole": "Search Console",
+    "SyncDashboard": "סנכרון נתונים"
 };
+
+// pages that draw their own breadcrumb trail inside the page header
+const pagesWithOwnTrail = ["category", "all-categories", "newest", "rankings"];
 
 // עמודים ששייכים לאיזור האישי — השורש שלהם הוא לוח הבקרה ולא דף הבית
 const personalAreaPages = {
@@ -92,7 +121,7 @@ export default function AppBreadcrumbs() {
     }, [currentPage, businessId, slug]);
 
     // Don't show on home page or on עמוד ההסבר של מעצב המיילים (הוא השורש של המערכת)
-    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home") || currentPage === "EmailDesignerHome") {
+    if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home") || currentPage === "EmailDesignerHome" || pagesWithOwnTrail.includes(currentPage)) {
         return null;
     }
 
@@ -144,7 +173,7 @@ export default function AppBreadcrumbs() {
     }
 
     return (
-        <div className="bg-slate-50 border-b border-slate-200 py-3">
+        <div className="border-b border-[rgba(17,69,122,0.1)] bg-white py-3">
             <div className="container mx-auto px-4">
                 <Breadcrumb>
                     <BreadcrumbList>
@@ -152,7 +181,7 @@ export default function AppBreadcrumbs() {
                             <React.Fragment key={index}>
                                 <BreadcrumbItem>
                                     {crumb.isPage ? (
-                                        <BreadcrumbPage className="font-semibold text-slate-800 flex items-center">
+                                        <BreadcrumbPage className="flex items-center font-semibold text-[#11457a]">
                                             {crumb.icon}
                                             {crumb.name}
                                         </BreadcrumbPage>
