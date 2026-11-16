@@ -75,27 +75,23 @@ export function HomeHero({ feed }) {
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="עסק, מוצר, שירות — או פשוט תארו את הצורך…" className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none" />
               </span>
             </label>
-            {feed.cities.length > 0 && (
-              <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
-                <span className="ds-xs text-[var(--ds-ink-muted)]">אזור</span>
-                <Select value={city} onChange={setCity} options={feed.cities} allLabel="כל האזורים" searchPlaceholder="חיפוש עיר או אזור…" />
-              </div>
-            )}
-            {feed.categories.length > 0 && (
-              <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
-                <span className="ds-xs text-[var(--ds-ink-muted)]">תחום</span>
-                <Select value={category} onChange={setCategory} options={feed.categories.map((c) => c.name)} allLabel="כל התחומים" searchPlaceholder="חיפוש תחום…" />
-              </div>
-            )}
+            {/* both fields render right away (their lists fill in when the data arrives), so the grid never shifts */}
+            <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
+              <span className="ds-xs text-[var(--ds-ink-muted)]">אזור</span>
+              <Select value={city} onChange={setCity} options={feed.cities} allLabel="כל האזורים" searchPlaceholder="חיפוש עיר או אזור…" />
+            </div>
+            <div className="flex flex-col border-[var(--ds-border-soft)] px-3 md:border-s">
+              <span className="ds-xs text-[var(--ds-ink-muted)]">תחום</span>
+              <Select value={category} onChange={setCategory} options={feed.categories.map((c) => c.name)} allLabel="כל התחומים" searchPlaceholder="חיפוש תחום…" />
+            </div>
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
-          {feed.categories.length > 0 && (
-            <div className="mx-auto mt-5 flex max-w-[1000px] flex-wrap justify-center gap-2">
+          {/* room for two rows of chips is kept while the categories load, so the bag doesn't grow afterwards */}
+          <div className="mx-auto mt-5 flex min-h-[76px] max-w-[1000px] flex-wrap content-start justify-center gap-2">
               {feed.categories.slice(0, 8).map((c) => (
                 <Link key={c.name} to={`/category/${slug(c.name)}`} className="rounded-full bg-white px-4 py-1.5 text-[14px] font-bold text-[var(--ds-ink)] shadow-sm hover:bg-[var(--ds-surface-blue)]">{c.name}</Link>
               ))}
-            </div>
-          )}
+          </div>
           </div>
         </div>
         <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
