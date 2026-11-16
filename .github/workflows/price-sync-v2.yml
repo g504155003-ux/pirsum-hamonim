@@ -13,12 +13,12 @@ on:
         type: boolean
         default: false
       only:
-        description: 'Import just this chain (shufersal / osherad / mishnatyosef); empty = all'
+        description: 'Import just this chain (shufersal / osherad / mishnatyosef / ramilevy); empty = all'
         type: string
         default: ''
   schedule:
     - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
-    # Osher Ad only. Its files appear around 07:10-08:00 Israel time and are removed later in the day.
+    # Osher Ad and Rami Levy (same public server). Osher Ad's files appear around 07:10-08:00 Israel time and are removed later in the day.
     # Several tries cover summer/winter time and late GitHub starts; a try that finds nothing new does nothing.
     - cron: '11 5 * * *'
     - cron: '11 6 * * *'
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chain: [shufersal, osherad, mishnatyosef]
+        chain: [shufersal, osherad, mishnatyosef, ramilevy]
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
@@ -47,7 +47,7 @@ jobs:
           python-version: '3.12'
       - run: python3 tests/test_chain_model.py
       - name: Import
-        if: (github.event_name != 'schedule' || github.event.schedule == '41 3 * * *' || matrix.chain == 'osherad') && (inputs.only == '' || inputs.only == null || inputs.only == matrix.chain)
+        if: (github.event_name != 'schedule' || github.event.schedule == '41 3 * * *' || matrix.chain == 'osherad' || matrix.chain == 'ramilevy') && (inputs.only == '' || inputs.only == null || inputs.only == matrix.chain)
         env:
           DRY_INPUT: ${{ inputs.dry_run }}
           FORCE_INPUT: ${{ inputs.force }}
