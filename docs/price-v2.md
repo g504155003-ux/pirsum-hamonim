@@ -77,6 +77,8 @@ Netiv HaChesed uploads full files about 05:15 Israel time; it is imported by the
 
 ## Maayan 2000 (binaprojects.com)
 
-Read by tools/price-import/bina_source.py, which serves every chain on binaprojects.com (King Store, Super Sapir,
+Read by tools/price-import/bina_source.py, which serves every chain on binaprojects.com. Imported: Maayan 2000,
+King Store, Super Sapir, Shuk HaIr, Zol uBegadol, Shefa Birkat HaShem, Super Bareket (same reader; formerly listed as
+future: King Store, Super Sapir,
 Shuk HaIr, ...): MainIO_Hok.aspx lists files of one type as JSON, Download.aspx returns the real file address.
 38 stores; full files at about 03:02 Israel time, imported by the 03:41 UTC run. Not blocked outside Israel.
