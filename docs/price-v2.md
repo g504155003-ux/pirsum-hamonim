@@ -74,3 +74,9 @@ tools/relay/netiv_relay_cloudrun.py). It forwards only the day listing and file 
 with the shared token. The relay address and token live in price_v2.settings and reach the workflow through the
 OIDC gateway (action relay_config). Billing: a budget alert at 4 ILS on the Google billing account.
 Netiv HaChesed uploads full files about 05:15 Israel time; it is imported by the 03:41 UTC run.
+
+## Maayan 2000 (binaprojects.com)
+
+Read by tools/price-import/bina_source.py, which serves every chain on binaprojects.com (King Store, Super Sapir,
+Shuk HaIr, ...): MainIO_Hok.aspx lists files of one type as JSON, Download.aspx returns the real file address.
+38 stores; full files at about 03:02 Israel time, imported by the 03:41 UTC run. Not blocked outside Israel.
