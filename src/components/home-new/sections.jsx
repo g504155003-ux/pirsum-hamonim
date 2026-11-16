@@ -360,8 +360,8 @@ export function BotQuiz({ feed }) {
           </div>
           <div className="flex gap-3 pt-2">
             {step < total - 1
-              ? <Button arrow onClick={() => setStep(step + 1)}>הבא</Button>
-              : <Button arrow onClick={() => finish()}>תראו לי תוצאות</Button>}
+              ? <Button arrow className="ds-btn-clouds" onClick={() => setStep(step + 1)}>הבא</Button>
+              : <Button arrow className="ds-btn-clouds" onClick={() => finish()}>תראו לי תוצאות</Button>}
             {step > 0 && <Button variant="ghost" onClick={() => setStep(step - 1)}>חזרה</Button>}
           </div>
         </Card>
