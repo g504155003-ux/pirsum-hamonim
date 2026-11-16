@@ -8,7 +8,7 @@ import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle } from 'lucide-react';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
@@ -274,18 +274,16 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-white pb-12">
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
-                <div className="flex flex-col gap-4 pb-8 border-b border-slate-100">
+                <div className="ds-root relative isolate flex flex-col gap-6 overflow-hidden rounded-[28px] border border-[rgba(251,196,3,0.45)] bg-[#fef3cd] p-6 md:p-8">
+                    <div aria-hidden className="absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-white/40" />
                     {/* Top row: Title + Buttons */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex-shrink-0">
-                            <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 relative inline-block">
+                            <h1 className="relative inline-flex items-center gap-3 text-4xl font-black tracking-tight text-[var(--ds-blue)] md:text-5xl">
                                 לוח הבקרה
-                                <span className="text-teal-600 text-5xl">.</span>
+                                <span aria-hidden className="ds-dot ds-dot--pulse" />
                             </h1>
-                            <div className="flex items-center gap-3 mt-2">
-                                <div className="h-1.5 w-12 bg-teal-500 rounded-full"></div>
-                                <p className="text-lg text-slate-500 font-medium">ניהול העסקים והפרסומים שלך</p>
-                            </div>
+                            <p className="mt-2 text-lg font-medium text-[var(--ds-ink-subtle)]">ניהול העסקים והפרסומים שלך</p>
                         </div>
 
                         {/* Add business buttons */}
@@ -293,22 +291,22 @@ export default function Dashboard() {
                             <div className="flex gap-2 flex-shrink-0 flex-wrap">
                                 {aiOnboardingEnabled && user?.role === 'admin' ? (
                                     <>
-                                        <Button onClick={() => setShowAiWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                        <Button onClick={() => setShowAiWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
                                             <Bot className="w-5 h-5 ml-2" />
                                             <span>הוסף עם נציג AI</span>
                                         </Button>
-                                        <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                        <Button onClick={() => setShowNewBusinessWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
                                             <Plus className="w-5 h-5 ml-2" />
                                             <span>הוסף עסק בחינם !</span>
                                         </Button>
                                     </>
                                 ) : (
-                                    <Button onClick={() => setShowNewBusinessWizard(true)} className="h-auto py-3 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-lg shadow-teal-600/20 transition-all hover:-translate-y-0.5 text-base font-bold border-2 border-transparent">
+                                    <Button onClick={() => setShowNewBusinessWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
                                         <Plus className="w-5 h-5 ml-2" />
                                         <span>הוסף עסק חדש</span>
                                     </Button>
                                 )}
-                                <Button asChild variant="outline" className="h-auto py-3 px-6 rounded-xl text-base font-bold border-2 border-teal-200 text-teal-700 hover:bg-teal-50 hover:border-teal-300 transition-all">
+                                <Button asChild variant="outline" className="h-auto rounded-[var(--ds-r-sm)] border-0 bg-white px-6 py-3 text-base font-bold text-[var(--ds-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.08)] hover:bg-white hover:text-[var(--ds-blue)] ds-btn-clouds ds-btn-clouds--white">
                                     <Link to="/VideoGuide">
                                         <PlayCircle className="w-5 h-5 ml-2" />
                                         עמוד ההדרכות
@@ -320,29 +318,25 @@ export default function Dashboard() {
 
                     {/* Banner - full width below title */}
                     {!showNewBusinessWizard && !showAiWizard && (
-                        <Link to={createPageUrl("Dashboard")} className="w-full block group relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-[1px] shadow-xl transition-transform hover:scale-[1.01]">
-                            <div className="absolute inset-0 bg-gradient-to-r from-amber-200/20 via-teal-500/20 to-amber-200/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                            <div className="relative flex flex-row items-center gap-5 bg-slate-900/95 backdrop-blur-sm px-6 py-4 rounded-2xl h-full">
-                                <div className="flex-shrink-0 relative">
-                                    <div className="absolute inset-0 bg-teal-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                                    <div className="relative w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-500 to-teal-700 rounded-xl flex items-center justify-center shadow-lg text-xl md:text-2xl group-hover:scale-110 transition-transform duration-300">
-                                        🎁
-                                    </div>
-                                </div>
-                                <div className="text-right flex-1">
-                                    <div className="flex items-center justify-start gap-2 mb-1">
-                                        <span className="font-bold text-white text-base whitespace-nowrap">בעל עסק? הצטרף אלינו!</span>
-                                        <span className="bg-amber-400 text-amber-950 text-xs font-black px-2 py-0.5 rounded shadow-sm animate-pulse whitespace-nowrap flex-shrink-0">מבצע השקה</span>
-                                    </div>
-                                    <p className="text-slate-300 text-sm">
-                                        <span className="text-amber-300 font-bold">3 חודשים חינם!</span>
-                                        <span className="text-slate-400"> · ללא התחייבות להמשיך</span>
-                                    </p>
-                                    <p className="text-emerald-400 text-sm font-semibold mt-1">
-                                        ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 276 ₪ לשנה
-                                    </p>
-                                </div>
+                        <Link to={createPageUrl("Dashboard")} className="group flex w-full items-center gap-4 rounded-[20px] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(17,69,122,0.12)] md:gap-5 md:px-6">
+                            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--ds-yellow)] text-[var(--ds-blue)] transition-transform duration-300 group-hover:scale-105 md:h-14 md:w-14">
+                                <Gift className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.4} />
+                                <span aria-hidden className="absolute -left-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" />
                             </div>
+                            <div className="flex-1 text-right">
+                                <div className="mb-1 flex flex-wrap items-center gap-2">
+                                    <span className="text-base font-black text-[var(--ds-blue)] md:text-[17px]">בעל עסק? הצטרף אלינו!</span>
+                                    <span className="rounded-full bg-[#fef3cd] px-2.5 py-0.5 text-xs font-black text-[var(--ds-blue)] ring-1 ring-[var(--ds-yellow)]">מבצע השקה</span>
+                                </div>
+                                <p className="text-sm text-[var(--ds-ink-subtle)]">
+                                    <span className="font-bold text-[var(--ds-blue)]">3 חודשים חינם!</span>
+                                    <span> · ללא התחייבות להמשיך</span>
+                                </p>
+                                <p className="mt-1 text-sm font-semibold text-[#3a9a19]">
+                                    ואח"כ רק ב־228 ₪ לשנה (₪19×12) במקום 276 ₪ לשנה
+                                </p>
+                            </div>
+                            <span aria-hidden className="hidden text-xl font-black text-[var(--ds-blue)] transition-transform group-hover:-translate-x-1 md:block">←</span>
                         </Link>
                     )}
                 </div>
