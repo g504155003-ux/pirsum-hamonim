@@ -8,7 +8,7 @@ import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 
 const PAGE = 20;
 // "chain" is a display chain: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
-const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "" };
+const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "", category: "" };
 function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
@@ -19,6 +19,7 @@ export default function PriceComparison() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState(EMPTY);
   const [coverage, setCoverage] = useState({ chains: [], cities: [] });
+  const [categories, setCategories] = useState([]);
   const [stores, setStores] = useState([]);
   const [rows, setRows] = useState([]);
   const [more, setMore] = useState(false);
@@ -39,6 +40,9 @@ export default function PriceComparison() {
     priceRpc("price_v2_coverage", {}, c.signal)
       .then(r => setCoverage({ chains: r.brands || r.chains || [], cities: r.cities || [] }))
       .catch(e => { if (e.name !== "AbortError") setError("לא ניתן לטעון את רשימת הרשתות כרגע."); });
+    priceRpc("price_v2_categories", {}, c.signal)
+      .then(r => setCategories(Array.isArray(r) ? r : []))
+      .catch(() => setCategories([]));
     return () => c.abort();
   }, [retry]);
 
@@ -67,7 +71,7 @@ export default function PriceComparison() {
         p_query: view.query, p_mode: view.mode,
         p_chain: storeChain || chainId,
         p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-        p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start,
+        p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start, p_category: view.category,
       }, c.signal);
       if (sequence !== request.current) return;
       if (!Array.isArray(r.results)) throw new Error("Invalid response");
@@ -102,7 +106,7 @@ export default function PriceComparison() {
       p_query: view.query, p_mode: view.mode,
       p_chain: storeChain || chainId,
       p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-      p_store: storeId, p_city: view.city,
+      p_store: storeId, p_city: view.city, p_category: view.category,
     }, c.signal).then(r => {
       if (Number.isSafeInteger(Number(r.total)) && Number(r.total) >= 0) setTotal(Number(r.total));
       else setTotalError(true);
@@ -199,7 +203,24 @@ export default function PriceComparison() {
             ))}
           </ul>
         </details>
-        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
+        {!!categories.length && (
+          <nav aria-label="תחומים" className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <div className="flex gap-2 pb-1 sm:flex-wrap">
+              {[{ category: "", label: "הכל" }, ...categories].map(c => {
+                const active = view.category === c.category;
+                return (
+                  <button key={c.category || "all"} type="button" aria-pressed={active}
+                    onClick={() => setView({ ...view, category: c.category })}
+                    className={"shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition-colors " +
+                      (active ? "border-red-600 bg-red-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:text-red-700")}>
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {categories.find(c => c.category === view.category)?.label}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
         {view.chain && (
           <p className="text-sm text-slate-600 mb-4">
             מוצגים המוצרים של {coverage.chains.find(c => c.chain_id === view.chain)?.name || "הרשת שנבחרה"}, ולצדם המחירים בשאר הרשתות להשוואה.
