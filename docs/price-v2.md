@@ -60,3 +60,8 @@ entry per publishing chain because the importer reads it. `price_v2_catalog` ret
 Same public server as Osher Ad (account `RamiLevi`, chain 7290058140886), about 98 stores; full files are dated
 around 05:15 Israel time. Netiv HaChesed (app.netiv-hesed.com) refuses GitHub's runners (Cloudflare 403 on every
 path, whatever the date), so it is not imported.
+
+## Osher Ad publication hours (measured hourly, 13-16 Nov 2026)
+
+The account is emptied at midnight. First files 07:00-07:10, all stores by 08:00, republished about 11:15 and
+again about 14:15 (Israel time), the same on Friday and Saturday. The schedule imports at 06:25 and 12:40 UTC.
