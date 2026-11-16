@@ -82,3 +82,12 @@ King Store, Super Sapir, Shuk HaIr, Zol uBegadol, Shefa Birkat HaShem, Super Bar
 future: King Store, Super Sapir,
 Shuk HaIr, ...): MainIO_Hok.aspx lists files of one type as JSON, Download.aspx returns the real file address.
 38 stores; full files at about 03:02 Israel time, imported by the 03:41 UTC run. Not blocked outside Israel.
+
+## Product categories (תחומים)
+
+The files carry no category. price_v2.classify() matches word rules (price_v2.category_rules, first matching
+priority wins; one regex per priority in category_patterns, rebuilt by rebuild_category_patterns()) against the
+name, ignoring "בטעם X". Result per barcode in price_v2.product_category, mirrored on products.category for fast
+filtering. price_v2_finish classifies each new run. Admin choices (manual = true) are never overwritten; the admin
+screen /AdminProductCategories goes through the Base44 function adminProductCategories, which holds the secret.
+Catalog and total take p_category; price_v2_categories() lists the buttons. About 77% classified automatically.
