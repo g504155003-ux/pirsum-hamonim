@@ -563,7 +563,7 @@ function useProductTabs(products) {
 
 function ProductTabs({ tabs, tab, setTab }) {
   if (!tabs.length) return null;
-  return <div className="mb-8 flex flex-wrap gap-2">{tabs.map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>;
+  return <div className="mb-8 flex flex-wrap items-center gap-2">{tabs.map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>;
 }
 
 // Products A: 4-column grid of regular cards; optional sticky contact column (StickyContact)

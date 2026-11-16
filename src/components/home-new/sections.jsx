@@ -432,11 +432,9 @@ export function DealsSection({ feed, user }) {
 
   return (
     <Shell id="deals">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <SectionHead title="מבצעים" highlight="חדשים" />
-        <div className="flex flex-wrap gap-2">
-          {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
-        </div>
+      <SectionHead title="מבצעים" highlight="חדשים" className="mb-6" />
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
       </div>
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -495,7 +493,7 @@ export function ProductsSection({ feed }) {
   return (
     <Shell id="products">
       <SectionHead title="מוצרים ושירותים" highlight="חדשים" subtitle="כל מה שנוסף לאינדקס לאחרונה" className="mb-6" />
-      {kinds.length > 1 && <div className="mb-8 flex flex-wrap gap-2">{[['all', 'הכול'], ...kinds.map((k) => [k, KIND[k] === 'חבילה' ? 'חבילות' : `${KIND[k]}ים`])].map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>}
+      {kinds.length > 1 && <div className="mb-8 flex flex-wrap items-center gap-2">{[['all', 'הכול'], ...kinds.map((k) => [k, KIND[k] === 'חבילה' ? 'חבילות' : `${KIND[k]}ים`])].map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => (
           <Link key={p.id} to={p.business.url} className="group block">
