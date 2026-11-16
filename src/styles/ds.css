@@ -288,16 +288,16 @@
 
 
 /* Blue button that fills with darker-blue clouds on hover, then stays flat (bot quiz "הבא"). */
-.ds-btn-clouds.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.ds-btn-clouds.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; transition: transform .35s cubic-bezier(.2,.8,.2,1), color .4s ease .15s, border-color .4s ease; }
 .ds-btn-clouds:hover { transform: scale(1.06); }
 .ds-btn-clouds::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   inset: -50% -30%;
   background:
-    radial-gradient(closest-side at 20% 70%, #041a33 0 60%, transparent 100%),
-    radial-gradient(closest-side at 55% 40%, #041a33 0 60%, transparent 100%),
-    radial-gradient(closest-side at 85% 65%, #041a33 0 60%, transparent 100%),
-    radial-gradient(140% 160% at 50% 50%, #041a33 0 60%, transparent 80%);
+    radial-gradient(closest-side at 20% 70%, var(--clouds, #041a33) 0 60%, transparent 100%),
+    radial-gradient(closest-side at 55% 40%, var(--clouds, #041a33) 0 60%, transparent 100%),
+    radial-gradient(closest-side at 85% 65%, var(--clouds, #041a33) 0 60%, transparent 100%),
+    radial-gradient(140% 160% at 50% 50%, var(--clouds, #041a33) 0 60%, transparent 80%);
   background-size: 50% 80%, 55% 85%, 50% 80%, 100% 100%;
   background-repeat: no-repeat;
   filter: blur(4px);
@@ -317,3 +317,26 @@
 .ds-zoom-img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 .group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .ds-zoom-img { transition: none; } .group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: none; } }
+
+/* Clouds hover in other colours: the fill takes the button's "opposite" colour and the label flips */
+.ds-btn-clouds--blue { --clouds: var(--ds-blue); }
+.ds-btn-clouds--blue:hover, .ds-btn-clouds--blue:focus-visible { color: #fff; }
+.ds-btn-clouds--white { --clouds: #fff; }
+.ds-btn-clouds--white:hover, .ds-btn-clouds--white:focus-visible { color: var(--ds-blue); }
+
+/* Join banner title: words rise out of a mask, un-blurring, one after another; then a hand-drawn underline */
+.ds-rise-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+.ds-rise-word > span { display: inline-block; transform: translateY(105%) rotate(4deg); filter: blur(6px); opacity: 0; }
+.ds-rise.is-in .ds-rise-word > span {
+  transform: none; filter: none; opacity: 1;
+  transition: transform .8s cubic-bezier(.2,.9,.25,1.15), filter .6s ease, opacity .4s ease;
+  transition-delay: calc(var(--i) * 80ms);
+}
+.ds-rise-mark { position: relative; display: inline-block; }
+.ds-rise-mark svg { position: absolute; inset-inline: -4%; bottom: -.28em; width: 108%; height: .42em; overflow: visible; }
+.ds-rise-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ds-rise.is-in .ds-rise-mark path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.6,0,.2,1) var(--mark-delay, 1s); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-rise-word > span { transform: none; filter: none; opacity: 1; }
+  .ds-rise-mark path { stroke-dashoffset: 0; }
+}

@@ -628,14 +628,44 @@ export function JoinBanner({ user }) {
   return (
     <section className="bg-[var(--ds-yellow)] py-14 text-center">
       <div className="mx-auto flex max-w-[900px] flex-col items-center gap-5 px-4">
-        <h2 className="ds-h1 text-white [text-shadow:0_1px_0_rgba(17,69,122,.15)]">בעלי עסק? הצטרפו לקהילה — 3 חודשים חינם</h2>
+        <RiseTitle className="ds-h1 text-white [text-shadow:0_1px_0_rgba(17,69,122,.15)]" lead="בעלי עסק? הצטרפו לקהילה -" mark="3 חודשים חינם" />
         <p className="ds-body-lg font-semibold text-[var(--ds-blue)]">דף עסק מלא · המלצות מהקהילה · פרסום מבצעים · כלים חינמיים</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button variant="outline" size="lg" pill={false} className="border-0" onClick={add}>הוספת העסק שלי</Button>
-          <Button as={Link} to={createPageUrl('JoinUs')} variant="ghost" size="lg" pill={false} className="border border-white text-white hover:bg-white/15">איך זה עובד?</Button>
+          <Button variant="outline" size="lg" pill={false} className="ds-btn-clouds ds-btn-clouds--blue border-0" onClick={add}>הוספת העסק שלי</Button>
+          <Button as={Link} to={createPageUrl('JoinUs')} variant="ghost" size="lg" pill={false} className="ds-btn-clouds ds-btn-clouds--white border border-white text-white hover:bg-transparent">איך זה עובד?</Button>
         </div>
       </div>
     </section>
+  );
+}
+
+// Title whose words rise out of a mask one after another when it scrolls into view; the marked phrase then gets a hand-drawn underline
+function RiseTitle({ lead, mark, className }) {
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const leadWords = lead.split(' ');
+  const markWords = mark.split(' ');
+  const word = (w, i) => <span className="ds-rise-word"><span style={{ '--i': i }}>{w}</span></span>;
+  const total = leadWords.length + markWords.length;
+  return (
+    <h2 ref={ref} className={cn('ds-rise', inView && 'is-in', className)} aria-label={`${lead} ${mark}`}>
+      <span aria-hidden>
+        {leadWords.map((w, i) => <React.Fragment key={i}>{word(w, i)} </React.Fragment>)}
+        <span className="ds-rise-mark" style={{ '--mark-delay': `${total * 80 + 500}ms` }}>
+          {markWords.map((w, i) => <React.Fragment key={i}>{word(w, leadWords.length + i)}{i < markWords.length - 1 && ' '}</React.Fragment>)}
+          <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden>
+            <path d="M3 8 C 40 3, 90 2, 130 5 S 185 9, 197 4" pathLength="1" fill="none" stroke="var(--ds-blue)" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </span>
+      </span>
+    </h2>
   );
 }
 
