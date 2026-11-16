@@ -81,6 +81,18 @@
       ],
       "description": "\u05d4\u05e2\u05e8\u05ea \u05d3\u05d7\u05d9\u05e4\u05d5\u05ea: \u05de\u05dc\u05d0\u05d9 / \u05de\u05e7\u05d5\u05de\u05d5\u05ea \u05d0\u05d7\u05e8\u05d5\u05e0\u05d9\u05dd"
     },
+    "badge_label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "תווית קצרה על כרטיס המבצע, לדוגמה: 20% הנחה / 1+1"
+    },
+    "likes_count": {
+      "type": "number",
+      "default": 0,
+      "description": "מספר הלייקים — מתעדכן רק דרך הפונקציה toggleDealLike"
+    },
     "is_active": {
       "type": "boolean",
       "default": true,

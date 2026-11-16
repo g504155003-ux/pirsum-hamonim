@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
@@ -390,6 +391,29 @@ export function DealsSection({ feed, user }) {
     return all;
   }, [feed.deals, filter, hasPrefs, user]);
 
+  // likes: which deals this user liked (their own DealLike rows) + local overrides after a click
+  const { data: myLikes = [] } = useQuery({
+    queryKey: ['my-deal-likes', user?.email],
+    enabled: !!user?.email,
+    staleTime: 1000 * 60 * 5,
+    queryFn: async () => (await base44.entities.DealLike.filter({ user_email: user.email }, '-created_date', 500).catch(() => [])).map((l) => l.deal_id),
+  });
+  const [touched, setTouched] = useState({}); // dealId → { liked, likes }
+  const likeState = (d) => touched[d.dealId] || { liked: myLikes.includes(d.dealId), likes: d.likes };
+  const toggleLike = async (d) => {
+    if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
+    const cur = likeState(d);
+    const next = { liked: !cur.liked, likes: Math.max(0, cur.likes + (cur.liked ? -1 : 1)) };
+    setTouched((t) => ({ ...t, [d.dealId]: next }));
+    try {
+      const res = await base44.functions.invoke('toggleDealLike', { dealId: d.dealId });
+      const body = res?.data || res;
+      if (body && typeof body.likes === 'number') setTouched((t) => ({ ...t, [d.dealId]: { liked: body.liked, likes: body.likes } }));
+    } catch {
+      setTouched((t) => ({ ...t, [d.dealId]: cur }));
+    }
+  };
+
   if (!feed.deals.length) return null;
   const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
 
@@ -403,7 +427,7 @@ export function DealsSection({ feed, user }) {
       </div>
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} />)}
+          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.dealId ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
         </div>
       ) : (
         <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -418,7 +442,7 @@ export function DealsSection({ feed, user }) {
 }
 
 // Deal card (Figma "מבצעים חדשים"): yellow-outlined label, business + validity chips, details link and likes
-function DealCard({ d }) {
+function DealCard({ d, like, onLike }) {
   return (
     <Link to={d.business.url} className="group block h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.12)] transition-shadow group-hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]">
@@ -430,10 +454,16 @@ function DealCard({ d }) {
           <span className={FEED_CHIP}><Clock className="h-4 w-4" />{d.ends && shortDate(d.ends) ? `תקף עד ${shortDate(d.ends)}` : 'ללא הגבלת זמן'}</span>
           <div className="mt-auto flex w-full items-center justify-between border-t border-[rgba(17,69,122,0.13)] pt-3">
             <span className="text-[13.3px] text-[var(--ds-blue)] transition-transform group-hover:-translate-x-1">לפרטים ←</span>
-            {typeof d.likes === 'number' && (
-              <span className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13.3px] text-[var(--ds-blue)]', d.liked ? 'bg-[var(--ds-yellow)] font-bold' : 'bg-[rgba(102,118,135,0.1)]')}>
-                {d.likes}<Heart className={cn('h-4 w-4', d.liked && 'fill-current')} />
-              </span>
+            {like && (
+              <button
+                type="button"
+                aria-pressed={like.liked}
+                aria-label={like.liked ? 'ביטול לייק' : 'לייק למבצע'}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onLike(); }}
+                className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13.3px] text-[var(--ds-blue)] transition-colors', like.liked ? 'bg-[var(--ds-yellow)] font-bold' : 'bg-[rgba(102,118,135,0.1)] hover:bg-[#fef3cd]')}
+              >
+                {like.likes}<Heart className={cn('h-4 w-4 transition-transform active:scale-125', like.liked && 'fill-current')} />
+              </button>
             )}
           </div>
         </div>

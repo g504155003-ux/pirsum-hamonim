@@ -36,7 +36,7 @@ function SaveBar({ busy, onSave, onCancel, error }) {
 
 // ---------- deals ----------
 
-const EMPTY_DEAL = { kind: 'deal', title: '', description: '', included: '', suits: '', terms: '', image_url: '', ends_at: null, scarcity_note: '', is_active: true };
+const EMPTY_DEAL = { kind: 'deal', title: '', badge_label: '', description: '', included: '', suits: '', terms: '', image_url: '', ends_at: null, scarcity_note: '', is_active: true };
 
 export function DealsEditor({ business }) {
   const { list, loading, refresh } = useRecords('Deal', business.id, '-created_date');
@@ -50,6 +50,7 @@ export function DealsEditor({ business }) {
     setBusy(true); setError('');
     const data = { ...edit, business_id: business.id, owner_email: business.owner_email || business.created_by || '' };
     delete data.id; delete data.created_date; delete data.updated_date; delete data.created_by; delete data.created_by_id;
+    delete data.likes_count; // counted by the toggleDealLike function only
     try {
       if (edit.id) await base44.entities.Deal.update(edit.id, data);
       else await base44.entities.Deal.create(data);
@@ -99,7 +100,8 @@ export function DealsEditor({ business }) {
             <Field label="למי זה מתאים"><Text value={edit.suits} onChange={set('suits')} maxLength={80} /></Field>
             <Field label="תנאים בקצרה"><Text value={edit.terms} onChange={set('terms')} maxLength={80} /></Field>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Field label="תווית על הכרטיס" hint="קצר, לדוגמה: 20% הנחה / 1+1"><Text value={edit.badge_label} onChange={set('badge_label')} placeholder="מבצע" maxLength={16} /></Field>
             <Field label="תוקף עד" hint="תאריך סיום מפעיל את הספירה לאחור בתבניות המוצרים"><input type="date" className={inputCls} value={toDateInput(edit.ends_at)} onChange={(e) => set('ends_at')(fromDateInput(e.target.value, true))} /></Field>
             <Field label="הערת דחיפות" hint="לדוגמה: נשארו 40 יחידות"><Text value={edit.scarcity_note} onChange={set('scarcity_note')} maxLength={60} /></Field>
           </div>
