@@ -342,3 +342,10 @@
   .ds-swipe-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 6px; scrollbar-width: none; }
   .ds-swipe-chips > * { flex: none; }
 }
+
+/* Business templates: "מבצע / חדש" sticker sways left-right, its green dot blinks */
+.ds-burst-sway { animation: ds-burst-sway 3.2s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes ds-burst-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.ds-dot-blink { animation: ds-dot-blink 1.6s ease-out infinite; }
+@keyframes ds-dot-blink { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-burst-sway, .ds-dot-blink { animation: none; } }

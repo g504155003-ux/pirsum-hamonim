@@ -221,12 +221,27 @@ function Sparkle({ className }) {
   return <svg viewBox="0 0 24 24" className={className} aria-hidden><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z" fill="currentColor" /></svg>;
 }
 
+// Even 16-point burst (outer r 50, inner r 41), soft rounded tips
+const BURST_POINTS = Array.from({ length: 32 }, (_, i) => {
+  const r = i % 2 ? 41 : 50;
+  const a = (Math.PI / 16) * i - Math.PI / 2;
+  return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+
+// "מבצע / חדש" sticker: a symmetric yellow burst that sways gently, with a blinking green dot on its corner
 function Starburst({ children, className, size = 106, text = 25 }) {
   return (
-    <span className={cn('absolute z-10 flex items-center justify-center', className)} style={{ width: size, height: size }}>
-      <span className="ds-starburst absolute inset-0" aria-hidden />
-      <span className="relative font-extrabold text-[var(--ds-blue)]" style={{ fontSize: text }}>{children}</span>
-      <span className="absolute right-[8%] top-[8%] h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
+    <span className={cn('absolute z-10', className)} style={{ width: size, height: size }}>
+      <span className="ds-burst-sway absolute inset-0 flex items-center justify-center">
+        <svg viewBox="-4 -4 108 108" className="absolute inset-0 h-full w-full drop-shadow-[0_6px_10px_rgba(17,69,122,0.25)]" aria-hidden>
+          <polygon points={BURST_POINTS} fill="var(--ds-yellow)" stroke="var(--ds-yellow)" strokeWidth="5" strokeLinejoin="round" />
+        </svg>
+        <span className="relative font-black leading-none text-[var(--ds-blue)]" style={{ fontSize: text }}>{children}</span>
+      </span>
+      <span className="absolute right-[9%] top-[9%] flex h-3.5 w-3.5" aria-hidden>
+        <span className="ds-dot-blink absolute inset-0 rounded-full bg-[var(--ds-green)]" />
+        <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--ds-green)]" />
+      </span>
     </span>
   );
 }
