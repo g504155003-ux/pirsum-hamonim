@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
+import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
-import { SectionHead } from '@/components/ds';
+import { SectionHead, Highlight, Bag } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
@@ -239,42 +239,63 @@ export default function JoinUs() {
                 </section>
 
                 {/* Pricing */}
-                <section className="flex justify-center">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-                        <div className="bg-gradient-to-br from-teal-600 to-teal-700 rounded-3xl p-8 text-white shadow-xl">
-                            <div className="text-center mb-6">
-                                <div className="text-5xl font-black mb-1">₪19</div>
-                                <div className="text-teal-100 text-sm">לחודש</div>
-                                <div className="text-teal-200 text-xs mt-1">= ₪228 לשנה (במקום ₪558)</div>
+                <section className="ds-root flex justify-center">
+                    <div className="grid w-full max-w-[880px] grid-cols-1 gap-6 md:grid-cols-2">
+                        {/* Plan card */}
+                        <div className="relative flex flex-col rounded-[28px] border-[0.5px] border-[rgba(17,69,122,0.35)] bg-white p-8 shadow-[0_14px_40px_rgba(17,69,122,0.10)]">
+                            <span className="self-start rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[13px] font-bold text-[var(--ds-blue)]">מסלול עסק בקהילה</span>
+                            <div className="mt-5 flex items-end gap-2 text-[var(--ds-blue)]">
+                                <span className="text-[64px] font-black leading-[0.9]">₪19</span>
+                                <span className="pb-1 text-[16px] font-bold text-[var(--ds-ink-subtle)]">/ לחודש</span>
                             </div>
-                            <div className="space-y-3">
+                            <div className="mt-2 text-[14px] text-[var(--ds-ink-subtle)]">
+                                ₪228 לשנה <span className="mx-1 line-through opacity-70">במקום ₪558</span>
+                            </div>
+                            <div className="my-6 h-px bg-[var(--ds-border)]" />
+                            <ul className="grid gap-3">
                                 {['דף עסק מקצועי', 'פרסום במייל לאלפי לקוחות', 'ניהול המלצות', 'לוח בקרה מלא', 'תמיכה אישית', 'ללא התחייבות'].map((f, i) => (
-                                    <div key={i} className="flex items-center gap-3">
-                                        <CheckCircle className="w-4 h-4 text-teal-200 flex-shrink-0" />
-                                        <span className="text-sm text-teal-50">{f}</span>
-                                    </div>
+                                    <li key={i} className="flex items-center gap-3 text-[15px] text-[var(--ds-ink)]">
+                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-green)]/15">
+                                            <Check className="h-3.5 w-3.5 text-[var(--ds-green)]" strokeWidth={3} />
+                                        </span>
+                                        {f}
+                                    </li>
                                 ))}
-                            </div>
-                            <div className="mt-6 bg-amber-400/20 border border-amber-400/30 rounded-xl p-3 text-center">
-                                <span className="text-amber-300 text-sm font-bold">🎁 3 חודשים חינם!</span>
+                            </ul>
+                            {/* Yellow trapezoid strip with the brand's green dot */}
+                            <div className="relative isolate mt-8 flex h-[58px] items-center justify-center gap-2 text-[18px] font-black text-[var(--ds-blue)]">
+                                <svg aria-hidden className="absolute inset-0 -z-10 h-full w-full" viewBox="0 0 300 58" preserveAspectRatio="none">
+                                    <path d="M22,0 H278 Q284,0 286,6 L299,52 Q300,58 294,58 H6 Q0,58 1,52 L14,6 Q16,0 22,0Z" fill="var(--ds-yellow)" />
+                                </svg>
+                                <span aria-hidden className="ds-hl__dot ds-hl__dot--pulse" style={{ left: 18, top: 2, fontSize: 22 }} />
+                                <Gift className="h-5 w-5" strokeWidth={2.5} />
+                                3 חודשים חינם!
                             </div>
                         </div>
 
-
-                        <div className="bg-slate-900 rounded-3xl p-8 text-white flex flex-col justify-center items-center text-center">
-                            <h2 className="text-2xl font-black mb-4">מוכן להתחיל?</h2>
-                            <p className="text-slate-400 mb-8">הצטרף עכשיו ופרסם את העסק שלך בדקות</p>
-                            <Button onClick={async () => {
-                                const isAuth = await base44.auth.isAuthenticated();
-                                if (isAuth) {
-                                    navigate(createPageUrl("Dashboard") + "?action=new");
-                                } else {
-                                    base44.auth.redirectToLogin(window.location.origin + createPageUrl("Dashboard") + "?action=new");
-                                }
-                            }} className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 h-12 text-base shadow-xl">
-                                התחל עכשיו - לשלש חודשים חינם
-                                <ArrowLeft className="w-5 h-5 mr-2" />
-                            </Button>
+                        {/* CTA card */}
+                        <div className="relative isolate flex flex-col items-center justify-center overflow-hidden rounded-[28px] bg-[var(--ds-blue)] p-8 text-center text-white shadow-[0_14px_40px_rgba(17,69,122,0.25)]">
+                            <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-white/[0.06]" />
+                            <div aria-hidden className="absolute -bottom-20 -right-10 -z-10 h-64 w-64 rounded-full bg-[#0b3560]" />
+                            <Bag className="mb-6 h-20 w-auto" />
+                            <h2 className="ds-h1 text-white">מוכנים <Highlight className="text-[var(--ds-blue)]">להתחיל?</Highlight></h2>
+                            <p className="mt-3 max-w-[300px] text-[16px] leading-relaxed text-white/75">הצטרפו עכשיו ופרסמו את העסק שלכם בתוך דקות</p>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const isAuth = await base44.auth.isAuthenticated();
+                                    if (isAuth) {
+                                        navigate(createPageUrl("Dashboard") + "?action=new");
+                                    } else {
+                                        base44.auth.redirectToLogin(window.location.origin + createPageUrl("Dashboard") + "?action=new");
+                                    }
+                                }}
+                                className="ds-btn-clouds ds-btn-clouds--yellow mt-8 inline-flex h-[54px] items-center gap-3 rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] px-7 text-[17px] font-black text-[var(--ds-blue)]"
+                            >
+                                התחילו עכשיו - 3 חודשים חינם
+                                <ArrowLeft aria-hidden className="h-5 w-5" />
+                            </button>
+                            <span className="mt-4 text-[13px] text-white/60">ללא התחייבות</span>
                         </div>
                     </div>
                 </section>
