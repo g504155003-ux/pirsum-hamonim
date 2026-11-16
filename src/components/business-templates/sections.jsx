@@ -179,9 +179,8 @@ function ShareButton({ className }) {
 }
 
 // ♡ 58 — the same DealLike records the home page uses
-function DealLikeButton({ className }) {
+function DealLikeButton({ id, className }) {
   const p = usePage();
-  const id = p.deal?.id;
   const [state, setState] = useState({ liked: false, likes: 0 });
   useEffect(() => {
     if (!id) return;
@@ -378,16 +377,16 @@ function dealBadge(deal) {
 // Service templates: the section has no title in Figma; product templates: "מה חדש אצלנו"
 export function DealSection() {
   const p = usePage();
-  const d = p.deal;
-  if (!d) return null;
   const t = p.template;
+  const d = t === 'products_a' || t === 'products_b' ? p.newsDeal : p.deal;
+  if (!d) return null;
   const points = [d.included, d.suits, d.terms].filter(Boolean);
   const burst = d.kind === 'new' ? 'חדש' : 'מבצע';
   const buttons = (like) => (
     <div className="flex flex-wrap items-center gap-3 pt-2">
       <LeadButton subject={d.title}>רוצה לשמוע פרטים</LeadButton>
       <ShareButton />
-      {like && <DealLikeButton />}
+      {like && <DealLikeButton id={d.id} />}
     </div>
   );
 
@@ -676,7 +675,7 @@ function useCountdown(end) {
 
 export function UrgencyBanner() {
   const p = usePage();
-  const d = p.deal;
+  const d = p.countdownDeal;
   const left = useCountdown(d?.ends_at || Date.now());
   if (!d?.ends_at) return null;
   const a = p.template === 'products_a';

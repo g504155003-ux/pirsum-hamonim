@@ -34,15 +34,15 @@ export const TEMPLATES = {
     <ReviewsSection key="rev" />,
     <ContactSplit key="contact" />,
   ],
-  // Product templates (no catalog section in their frames): when the deal has an end date it is shown
-  // once, as the countdown banner. Products A: one sticky contact column along everything below the hero.
+  // Product templates (no catalog section in their frames): the countdown banner shows a deal with an end date,
+  // "מה חדש אצלנו" another item (see useBusinessPage). Products A: one sticky contact column below the hero.
   products_a: (p) => [
     <HeroDark key="hero" />,
     <StickyColumn key="rest">
       <ProductsGrid />
       <AdvantagesSection variant="cards" />
       <UrgencyBanner />
-      {!p.deal?.ends_at && <DealSection />}
+      <DealSection />
       <ReviewsSection />
       <ContactSplit />
     </StickyColumn>,
@@ -52,7 +52,7 @@ export const TEMPLATES = {
     <ProductsFeatured key="products" />,
     <AdvantagesSection key="adv" variant="numbers" />,
     <UrgencyBanner key="now" />,
-    !p.deal?.ends_at && <DealSection key="deal" />,
+    <DealSection key="deal" />,
     <ReviewsSection key="rev" />,
     <ContactCompact key="contact" />,
   ],

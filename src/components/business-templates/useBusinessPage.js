@@ -88,15 +88,22 @@ export function useBusinessPage(business, viewer) {
     },
   });
 
-  const { data: deal = null } = useQuery({
+  // every active deal that is running now, newest first
+  const { data: deals = [] } = useQuery({
     queryKey: ['tpl-deal', id],
     enabled: !!id,
     queryFn: async () => {
       const all = await base44.entities.Deal.filter({ business_id: id, is_active: true }, '-created_date');
       const now = Date.now();
-      return (all || []).find((d) => (!d.ends_at || new Date(d.ends_at).getTime() > now) && (!d.starts_at || new Date(d.starts_at).getTime() <= now)) || null;
+      return (all || []).filter((d) => (!d.ends_at || new Date(d.ends_at).getTime() > now) && (!d.starts_at || new Date(d.starts_at).getTime() <= now));
     },
   });
+  const deal = deals[0] || null;
+  // Product templates show two different items: the countdown banner takes the newest deal with an end date,
+  // "מה חדש אצלנו" the newest other one (preferably without an end date) — never the same deal twice
+  const countdownDeal = deals.find((d) => d.ends_at) || null;
+  const others = deals.filter((d) => d !== countdownDeal);
+  const newsDeal = others.find((d) => !d.ends_at) || others[0] || null;
 
   const { data: products = [] } = useQuery({
     queryKey: ['tpl-products', id],
@@ -173,6 +180,8 @@ export function useBusinessPage(business, viewer) {
     steps: items(b.process_steps),
     pdfs,
     deal,
+    countdownDeal,
+    newsDeal,
     products,
     reviews: reviews.map((r) => ({ id: r.id, name: r.display_name || 'לקוח/ה', rating: Number(r.rating) || 5, text: r.comment, meta: relativeDate(r.created_date), verified: true })),
     ratings,

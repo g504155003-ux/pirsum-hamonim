@@ -73,7 +73,7 @@ export function DealsEditor({ business }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <ShowRule>בדף מוצג המבצע הפעיל האחרון שעוד לא הסתיים. בתבניות המוצרים, מבצע עם תאריך סיום מוצג כבאנר ספירה לאחור. בלי מבצע — הסקשן לא מופיע.</ShowRule>
+      <ShowRule>בתבניות השירות מוצג המבצע הפעיל האחרון שעוד לא הסתיים. בתבניות המוצרים יש שני מקומות: מבצע עם תאריך סיום מוצג בבאנר ספירה לאחור, ופריט נוסף (למשל שירות חדש או מבצע בלי תאריך) ב"מה חדש אצלנו". בלי פריט מתאים — הסקשן לא מופיע.</ShowRule>
       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : list.map((d) => (
         <Card key={d.id} className="flex items-center gap-4 p-4 shadow-none">
           {d.image_url ? <img src={d.image_url} alt="" className="h-16 w-16 rounded-[var(--ds-r-sm)] object-cover" /> : <div className="h-16 w-16 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)]" />}
