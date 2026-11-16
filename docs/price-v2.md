@@ -65,3 +65,12 @@ path, whatever the date), so it is not imported.
 
 The account is emptied at midnight. First files 07:00-07:10, all stores by 08:00, republished about 11:15 and
 again about 14:15 (Israel time), the same on Friday and Saturday. The schedule imports at 06:25 and 12:40 UTC.
+
+## Netiv HaChesed through the Tel Aviv relay
+
+app.netiv-hesed.com refuses addresses outside Israel. A tiny relay runs on Google Cloud Run in Tel Aviv
+(project pirsum-relay-514922, service netiv-relay, region me-west1, max 1 instance; code in
+tools/relay/netiv_relay_cloudrun.py). It forwards only the day listing and file downloads of that host, and only
+with the shared token. The relay address and token live in price_v2.settings and reach the workflow through the
+OIDC gateway (action relay_config). Billing: a budget alert at 4 ILS on the Google billing account.
+Netiv HaChesed uploads full files about 05:15 Israel time; it is imported by the 03:41 UTC run.

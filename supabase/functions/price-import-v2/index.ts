@@ -48,6 +48,8 @@ Deno.serve(async (req: Request) => {
   } else if (body?.action === "cleanup" && CHAINS.includes(body.chain_id) &&
              [...TABLES, "run_products"].includes(body.table)) {
     rpc = "price_v2_cleanup"; args = { p_chain_id: body.chain_id, p_table: body.table };
+  } else if (body?.action === "relay_config") {
+    rpc = "price_v2_relay_config"; args = {};
   } else { return reply({ error: "invalid_action" }, 400); }
 
   const url = Deno.env.get("SUPABASE_URL");

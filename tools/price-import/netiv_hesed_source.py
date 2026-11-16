@@ -3,7 +3,7 @@
 The page lists one day's files (?Date=YYYY-MM-DD); today's page is empty until the morning upload (about 05:15
 Israel time), so the last few days are read and the newest full file per store is taken. Read-only.
 The site answers only to addresses in Israel. When IL_RELAY_URL and IL_RELAY_TOKEN are set, every request goes
-through our small relay in Tel Aviv (tools/relay/netiv_relay_lambda.py); otherwise the site is asked directly.
+through our small relay in Tel Aviv (tools/relay/netiv_relay_cloudrun.py); otherwise the site is asked directly.
 """
 import datetime as dt
 import gzip, io, os, re, zipfile
@@ -14,7 +14,8 @@ from zoneinfo import ZoneInfo
 BASE = "https://app.netiv-hesed.com/"
 CHAIN_ID = "7290058160839"
 CHAIN_NAME = "נתיב החסד"
-LOOKBACK_DAYS = 3
+LOOKBACK_DAYS = 2
+NEEDS_RELAY = True
 NAME = re.compile(r"^(PriceFull|PromoFull|Stores)(\d{13})-(\d+)-(?:(\d+)-)?(\d{8})-(\d{6})\.(?:gz|xml)$", re.I)
 LINK = re.compile(r'href="/Prices/Download\?fileName=([A-Za-z0-9.\-]+)"')
 KINDS = {"pricefull": "PriceFull", "promofull": "PromoFull", "stores": "Stores"}
