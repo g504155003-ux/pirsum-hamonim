@@ -54,3 +54,9 @@ visitors as separate chains, keyed by the published sub-chain *name* (the ids in
 consistent). `price_v2_coverage` returns them under `brands` (id `"<chain id>:<name>"`); `chains` keeps one
 entry per publishing chain because the importer reads it. `price_v2_catalog` returns one entry per brand in
 `chains`, and `p_sub_chain` / `p_brand` take the brand name.
+
+## Rami Levy
+
+Same public server as Osher Ad (account `RamiLevi`, chain 7290058140886), about 98 stores; full files are dated
+around 05:15 Israel time. Netiv HaChesed (app.netiv-hesed.com) refuses GitHub's runners (Cloudflare 403 on every
+path, whatever the date), so it is not imported.
