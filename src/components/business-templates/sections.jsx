@@ -153,10 +153,10 @@ export function HeroSplit() {
           </div>
         </div>
         {p.images[0] && (
-          <div className="relative mx-auto w-full max-w-[460px] lg:w-[460px]">
-            <Slides images={p.images} alt={p.name} className="aspect-[460/560] w-full rounded-[var(--ds-r-xl)]" />
+          <div className="relative mx-auto w-full max-w-[690px] lg:w-[690px]">
+            <Slides images={p.images} alt={p.name} className="aspect-[690/560] w-full rounded-[var(--ds-r-xl)]" />
             <OpenBubble className="absolute right-4 top-4" />
-            <Rating className="absolute bottom-5 right-5" />
+            <Rating className="absolute bottom-5 left-5" />
           </div>
         )}
       </div>

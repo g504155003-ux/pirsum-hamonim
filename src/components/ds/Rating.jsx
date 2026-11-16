@@ -16,9 +16,9 @@ export function Stars({ value = 5, className }) {
 export function RatingPill({ average, count, className }) {
   if (!count) return null;
   return (
-    <span className={cn('inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 ds-sm shadow-[var(--ds-shadow-card)]', className)}>
-      <b className="text-[var(--ds-ink)]">★ {average.toFixed(1)}</b>
-      <span className="text-[var(--ds-ink-muted)]">· {count} המלצות</span>
+    <span className={cn('inline-flex items-center gap-2 rounded-[14px] bg-white px-4 py-2.5 text-[15px] shadow-[var(--ds-shadow-card)]', className)}>
+      <b className="text-[17px] text-[var(--ds-ink)]">{average.toFixed(1)} ★</b>
+      <span className="text-[var(--ds-ink-muted)]">· {count} המלצות מהקהילה</span>
     </span>
   );
 }
