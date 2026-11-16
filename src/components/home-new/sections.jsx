@@ -60,7 +60,7 @@ export function HomeHero({ feed }) {
     <section ref={heroRef} style={minH ? { minHeight: minH } : undefined} className="flex flex-col bg-[var(--ds-surface-cream)] pb-8 pt-10 lg:pt-14">
       <div className="home-inner mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-4 lg:px-6">
         <h1 className="text-center text-[40px] font-black leading-tight lg:text-[64px]">
-          <span className="text-[var(--ds-ink)]">מה חדש?</span> <span className="text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
+          <span className="whitespace-nowrap text-[var(--ds-ink)]">מה חדש?</span> <span className="whitespace-nowrap text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
         <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
         <div className="relative px-4 pb-8 pt-12 lg:px-10 lg:pt-16">
@@ -87,7 +87,7 @@ export function HomeHero({ feed }) {
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
           {/* room for two rows of chips is kept while the categories load, so the bag doesn't grow afterwards */}
-          <div className="mx-auto mt-5 flex min-h-[76px] max-w-[1000px] flex-wrap content-start justify-center gap-2">
+          <div className="ds-swipe-chips mx-auto mt-5 flex max-w-[1000px] flex-wrap content-start justify-center gap-2 md:min-h-[76px]">
               {feed.categories.slice(0, 8).map((c) => (
                 <Link key={c.name} to={`/category/${slug(c.name)}`} className="rounded-full bg-white px-4 py-1.5 text-[14px] font-bold text-[var(--ds-ink)] shadow-sm hover:bg-[var(--ds-surface-blue)]">{c.name}</Link>
               ))}
@@ -246,7 +246,7 @@ export function WhatsNew({ feed, user }) {
           {needPrefs && <Button type="button" onClick={toPrefs}>{user ? 'לסימון באזור האישי' : 'כניסה וסימון'}</Button>}
         </Card>
       ) : items.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
         </div>
       ) : (
@@ -433,7 +433,7 @@ export function DealsSection({ feed, user }) {
         {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
       </div>
       {list.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.likeKey ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
         </div>
       ) : (
@@ -490,7 +490,7 @@ export function ProductsSection({ feed }) {
     <Shell id="products">
       <SectionHead title="מוצרים ושירותים" highlight="חדשים" subtitle="כל מה שנוסף לאינדקס לאחרונה" className="mb-6" />
       {kinds.length > 1 && <div className="mb-8 flex flex-wrap items-center gap-2">{[['all', 'הכול'], ...kinds.map((k) => [k, KIND[k] === 'חבילה' ? 'חבילות' : `${KIND[k]}ים`])].map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="ds-swipe grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => (
           <Link key={p.id} to={p.business.url} className="group block">
             <Card className="flex h-full flex-col overflow-hidden group-hover:shadow-[var(--ds-shadow-raised)]">

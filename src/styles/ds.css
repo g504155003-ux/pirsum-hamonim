@@ -333,3 +333,12 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-rise-word > span { transform: none; filter: none; opacity: 1; }
 }
+
+/* Phones: card grids become a sideways swipe row (one card + a peek of the next), chip rows scroll sideways */
+@media (max-width: 639px) {
+  .ds-swipe { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 12px; scrollbar-width: none; }
+  .ds-swipe::-webkit-scrollbar, .ds-swipe-chips::-webkit-scrollbar { display: none; }
+  .ds-swipe > * { flex: 0 0 84%; scroll-snap-align: center; }
+  .ds-swipe-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+  .ds-swipe-chips > * { flex: none; }
+}
