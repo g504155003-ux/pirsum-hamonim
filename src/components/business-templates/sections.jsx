@@ -238,7 +238,7 @@ function Starburst({ children, className, size = 106, text = 25 }) {
         </svg>
         <span className="relative font-black leading-none text-[var(--ds-blue)]" style={{ fontSize: text }}>{children}</span>
       </span>
-      <span className="absolute right-[9%] top-[9%] flex h-3.5 w-3.5" aria-hidden>
+      <span className="absolute right-[12%] top-[12%] flex h-3.5 w-3.5" aria-hidden>
         <span className="ds-dot-blink absolute inset-0 rounded-full bg-[var(--ds-green)]" />
         <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--ds-green)]" />
       </span>
