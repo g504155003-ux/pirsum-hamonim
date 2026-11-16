@@ -134,7 +134,7 @@ export function useBusinessPage(business, viewer) {
   const pdfExtra = Object.fromEntries((b.pdf_details || []).filter((d) => d?.url).map((d) => [d.url, d]));
   const pdfs = (b.pdf_files || []).filter((f) => f?.url && !f.hidden).map((f) => {
     const x = pdfExtra[f.url] || {};
-    return { ...f, cover: x.cover_url || null, highlights: (x.highlights || []).filter(filled), pages: x.page_count || null };
+    return { ...f, cover: x.cover_url || null, description: filled(x.description) ? x.description.trim() : null, highlights: (x.highlights || []).filter(filled), pages: x.page_count || null };
   });
   const addresses = (b.addresses || []).filter((a) => filled(a?.address) || filled(a?.city));
   const addressText = (a) => (a ? (filled(a.address) ? a.address : [a.street, a.number, a.city].filter(Boolean).join(' ')) : null);

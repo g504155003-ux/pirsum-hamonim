@@ -768,6 +768,10 @@
           },
           "page_count": {
             "type": "number"
+          },
+          "description": {
+            "type": "string",
+            "description": "תיאור קצר מתחת לכותרת באנר הקטלוג (לא חובה)"
           }
         },
         "required": [

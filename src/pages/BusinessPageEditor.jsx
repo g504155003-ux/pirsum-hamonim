@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { Button, Card, Chip, Badge, SectionHead } from '@/components/ds';
-import { Field, Text, ItemsEditor, ImageUpload, ShowRule, inputCls } from '@/components/page-editor/fields';
+import { Field, Text, Area, ItemsEditor, ImageUpload, ShowRule, inputCls } from '@/components/page-editor/fields';
 import { DealsEditor, ProductsEditor } from '@/components/page-editor/RecordsEditors';
 import { useCommunities, registerCommunities } from '@/lib/communities';
 import TagPicker from '@/components/ds/TagPicker';
@@ -232,6 +232,7 @@ export default function BusinessPageEditor() {
                     {i === 0 && (
                       <>
                         <Field label="תמונת כריכה" hint="יחס A4 לאורך. בלי כריכה — מוצגת כריכה כחולה עם הלוגו"><ImageUpload value={d.cover_url} onChange={(v) => setDetail(f.url, { cover_url: v })} /></Field>
+                        <Field label="תיאור קצר" hint="משפט או שניים מתחת לכותרת הבאנר. אם ריק — לא מוצג"><Area value={d.description || ''} maxLength={240} rows={3} onChange={(v) => setDetail(f.url, { description: v })} placeholder="למשל: כל הדגמים, המידות והמחירים במקום אחד" /></Field>
                         <Field label='3 נקודות "מה יש בפנים"'>
                           <div className="grid gap-2">{hl.map((t, j) => <Text key={j} value={t} maxLength={60} placeholder={`נקודה ${j + 1}`} onChange={(v) => { const next = [...hl]; next[j] = v; setDetail(f.url, { highlights: next.filter((x) => x.trim()) }); }} />)}</div>
                         </Field>

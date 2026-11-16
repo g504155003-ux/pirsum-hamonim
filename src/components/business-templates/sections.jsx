@@ -806,6 +806,7 @@ export function CatalogBanner() {
         <div className="grid items-center gap-10 rounded-[26px] bg-[rgba(251,196,3,0.06)] px-6 py-8 lg:grid-cols-[1fr_auto] lg:px-10 lg:py-9">
           <div className="flex flex-col items-start gap-4">
             <h2 className={cn('text-[28px] font-extrabold leading-[1.22] lg:text-[32px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
+            {main.description && <p className="max-w-[514px] text-[14px] leading-relaxed text-[rgba(17,69,122,0.75)]">{main.description}</p>}
             {main.highlights.length > 0 && <ul className="flex flex-col gap-1.5">{main.highlights.map((x) => <li key={x} className={cn('text-[14px] font-semibold', BLUE)}>✓&nbsp; {x}</li>)}</ul>}
             <form onSubmit={onSubmit} className="flex w-full max-w-[640px] flex-col gap-2 sm:flex-row">
               {fields}
@@ -838,6 +839,7 @@ export function CatalogBanner() {
       <div className="grid items-center gap-14 lg:grid-cols-[1fr_auto]">
         <div className="flex flex-col items-start gap-5">
           <h2 className={cn('max-w-[640px] text-[32px] font-black leading-[1.18] lg:text-[44px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
+          {main.description && <p className={cn('max-w-[640px] text-[16px] leading-relaxed', BLUE)}>{main.description}</p>}
           {main.highlights.length > 0 && <ul className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row sm:justify-between">{main.highlights.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-semibold', BLUE)}><GreenCheck size={24} />{x}</li>)}</ul>}
           <form onSubmit={onSubmit} className={cn('flex w-full max-w-[640px] flex-col gap-1 rounded-[14px] bg-white p-1.5 sm:flex-row sm:items-center', SOFT_SHADOW)}>
             {fields}
