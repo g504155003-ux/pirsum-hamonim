@@ -103,14 +103,14 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             onClick={handleCardClick}
-            className={`group rounded-2xl overflow-hidden border-2 transition-all duration-300 flex flex-col h-full cursor-pointer relative ${
+            className={`group rounded-[22px] overflow-hidden transition-all duration-300 flex flex-col h-full cursor-pointer relative ${
                 isPremium
-                    ? 'bg-gradient-to-br from-amber-50 via-white to-violet-50 border-amber-400 hover:border-violet-500 shadow-lg shadow-amber-200/40 hover:shadow-2xl hover:shadow-violet-300/40 ring-1 ring-amber-200/60'
-                    : 'bg-white border-teal-500 hover:border-teal-600 shadow-sm hover:shadow-xl hover:shadow-teal-900/5'
+                    ? 'bg-[#fffaeb] border-2 border-[#fbc403] shadow-[0_0_20px_rgba(17,69,122,0.12)] hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]'
+                    : 'bg-white border-[0.5px] border-[rgba(17,69,122,0.5)] shadow-[0_0_20px_rgba(17,69,122,0.12)] hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]'
             }`}
         >
             {isPremium && (
-                <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-transparent via-amber-100/20 to-violet-100/20" />
+                <div className="absolute inset-0 pointer-events-none rounded-[22px] hidden" />
             )}
             {/* Image Section */}
             <div className="relative h-20 sm:h-40 overflow-hidden bg-slate-100">
@@ -270,7 +270,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 mt-auto pt-1.5 sm:pt-3 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} bg-slate-900 hover:bg-slate-800 text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1 sm:py-2 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 group/btn`}
+                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} ds-btn-clouds bg-[#11457a] text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1 sm:py-2 text-xs sm:text-sm font-bold group/btn`}
                     >
                         פרטים
                         <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />
@@ -279,9 +279,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     {hasActivePromo && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setPromoModalOpen(true); }}
-                            className="col-span-1 bg-red-600 hover:bg-red-700 text-white border border-red-600 rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1 sm:py-2 transition-all text-xs sm:text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 ring-2 ring-red-500/20 hover:ring-red-500/40"
+                            className="col-span-1 ds-btn-clouds ds-btn-clouds--yellow bg-[#fbc403] text-[#11457a] rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1 sm:py-2 text-xs sm:text-sm font-bold"
                         >
-                            🔥 מבצע
+                            מבצע
                         </button>
                     )}
 
