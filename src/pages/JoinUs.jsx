@@ -5,7 +5,7 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
-import { Highlight } from '@/components/ds';
+import { SectionHead } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
@@ -222,7 +222,7 @@ export default function JoinUs() {
 
                 {/* Benefits */}
                 <section>
-                    <h2 className="ds-root mb-10 text-center text-2xl font-black text-[var(--ds-blue)] md:text-3xl">למה לפרסם <Highlight>אצלנו?</Highlight></h2>
+                    <div className="ds-root"><SectionHead title="למה לפרסם" highlight="אצלנו?" align="center" className="mb-10" /></div>
                     <div className="ds-root grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                         {BENEFITS.map((b, i) => (
                             <div key={i} className="group flex items-start gap-4 rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.35)] bg-white p-6 shadow-[0_4px_18px_rgba(17,69,122,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(17,69,122,0.6)] hover:shadow-[0_10px_28px_rgba(17,69,122,0.12)]">
