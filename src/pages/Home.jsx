@@ -62,7 +62,7 @@ export default function HomePage() {
         <HomeHero feed={feed} />
         <WhatsNew feed={feed} user={user} />
         <BotQuiz feed={feed} />
-        <DealsSection feed={feed} />
+        <DealsSection feed={feed} user={user} />
         <ProductsSection feed={feed} />
         <ToolsBlock user={user} />
         <NewsSection feed={feed} />

@@ -69,7 +69,7 @@ export function useHomeFeed() {
   const dealCards = [
     ...deals.map((d) => {
       const b = byId[d.business_id];
-      return { key: `d-${d.id}`, title: d.title, badge: d.kind === 'new' ? 'חדש' : 'מבצע', image: d.image_url || (b.image_urls || [])[0], ends: d.ends_at, created: d.created_date, business: biz(b) };
+      return { key: `d-${d.id}`, title: d.title, badge: d.kind === 'new' ? 'חדש' : 'מבצע', label: d.badge_label || null, image: d.image_url || (b.image_urls || [])[0], ends: d.ends_at, created: d.created_date, business: biz(b) };
     }),
     ...(home.promos || []).map((b) => ({ key: `p-${b.id}`, title: `מבצע ב${b.name}`, badge: 'מבצע', image: b.temporary_image_url, ends: b.temporary_image_expiry_date, created: b.updated_date, business: biz(b), isPdf: /pdf/i.test(b.temporary_image_url || '') })),
   ].filter((x) => x.image && !x.isPdf).sort((a, b) => new Date(b.created) - new Date(a.created));

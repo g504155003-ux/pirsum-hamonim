@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X } from 'lucide-react';
+import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -372,28 +372,73 @@ export function BotQuiz({ feed }) {
 
 // ---------- deals / products ----------
 
-export function DealsSection({ feed }) {
+const DEAL_FILTERS = [
+  ['new', 'הכי חדשים'],
+  ['ending', 'נגמרים בקרוב'],
+  ['community', 'בקהילה שלי'],
+  ['online', 'אונליין'],
+];
+
+export function DealsSection({ feed, user }) {
+  const [filter, setFilter] = useState('new');
+  const hasPrefs = !!user && ((user.communities || []).length > 0 || (user.interests || []).length > 0);
+  const list = useMemo(() => {
+    const all = feed.deals;
+    if (filter === 'ending') return all.filter((d) => d.ends).sort((a, b) => new Date(a.ends) - new Date(b.ends));
+    if (filter === 'community') return hasPrefs ? all.filter((d) => inMyCommunity(d.business, user)) : [];
+    if (filter === 'online') return all.filter((d) => d.business.cities.includes('ארצי')); // "ארצי" is how businesses mark online / nationwide service
+    return all;
+  }, [feed.deals, filter, hasPrefs, user]);
+
   if (!feed.deals.length) return null;
+  const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
+
   return (
     <Shell id="deals">
-      <SectionHead title="מבצעים" highlight="חדשים" subtitle="מבצעים שווים, עדכניים, של חברי הקהילה" className="mb-8" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {feed.deals.slice(0, 6).map((d) => (
-          <Link key={d.key} to={d.business.url} className="group block">
-            <Card className="flex h-full flex-col overflow-hidden group-hover:shadow-[var(--ds-shadow-raised)]">
-              <Thumb src={d.image} className="aspect-[16/9] w-full" />
-              <div className="flex flex-1 flex-col items-start gap-2 p-5">
-                <Badge>{d.badge}</Badge>
-                <h3 className="ds-h4 line-clamp-2">{d.title}</h3>
-                <span className="ds-xs inline-flex items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] px-2.5 py-1"><MapPin className="h-3 w-3" />{d.business.name}{d.business.city && ` · ${d.business.city}`}</span>
-                {d.ends && shortDate(d.ends) && <span className="ds-xs inline-flex items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] px-2.5 py-1"><Clock className="h-3 w-3" />תקף עד {shortDate(d.ends)}</span>}
-                <span className="ds-sm mt-auto self-end pt-3 font-bold">לפרטים ←</span>
-              </div>
-            </Card>
-          </Link>
-        ))}
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <SectionHead title="מבצעים" highlight="חדשים" />
+        <div className="flex flex-wrap gap-2">
+          {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
+        </div>
       </div>
+      {list.length ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} />)}
+        </div>
+      ) : (
+        <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="ds-sm font-semibold text-[var(--ds-blue)]">
+            {filter === 'community' && !hasPrefs ? 'סמנו באזור האישי לאיזו קהילה אתם שייכים, ונראה לכם את המבצעים שלה.' : 'אין כרגע מבצעים כאלה — שווה להציץ שוב בקרוב.'}
+          </p>
+          {filter === 'community' && !hasPrefs && <Button size="sm" onClick={toPrefs}>לבחירת קהילה</Button>}
+        </Card>
+      )}
     </Shell>
+  );
+}
+
+// Deal card (Figma "מבצעים חדשים"): yellow-outlined label, business + validity chips, details link and likes
+function DealCard({ d }) {
+  return (
+    <Link to={d.business.url} className="group block h-full">
+      <article className="flex h-full flex-col overflow-hidden rounded-[22px] border-[0.5px] border-[rgba(17,69,122,0.5)] bg-white shadow-[0_0_20px_rgba(17,69,122,0.12)] transition-shadow group-hover:shadow-[0_6px_28px_rgba(17,69,122,0.22)]">
+        <Thumb src={d.image} className="aspect-[384/169] w-full" />
+        <div className="flex flex-1 flex-col items-start gap-2 px-4 pb-3 pt-3.5">
+          <span className="inline-flex h-6 items-center rounded-full border border-[var(--ds-yellow)] bg-[#fef3cd] px-2.5 text-[12.3px] text-[var(--ds-blue)]">{d.label || d.badge}</span>
+          <h3 className="line-clamp-2 text-[17px] font-bold leading-[1.35] text-[var(--ds-blue)]">{d.title}</h3>
+          <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{d.business.name}{d.business.city && ` · ${d.business.city}`}</span>
+          <span className={FEED_CHIP}><Clock className="h-4 w-4" />{d.ends && shortDate(d.ends) ? `תקף עד ${shortDate(d.ends)}` : 'ללא הגבלת זמן'}</span>
+          <div className="mt-auto flex w-full items-center justify-between border-t border-[rgba(17,69,122,0.13)] pt-3">
+            <span className="text-[13.3px] text-[var(--ds-blue)] transition-transform group-hover:-translate-x-1">לפרטים ←</span>
+            {typeof d.likes === 'number' && (
+              <span className={cn('inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13.3px] text-[var(--ds-blue)]', d.liked ? 'bg-[var(--ds-yellow)] font-bold' : 'bg-[rgba(102,118,135,0.1)]')}>
+                {d.likes}<Heart className={cn('h-4 w-4', d.liked && 'fill-current')} />
+              </span>
+            )}
+          </div>
+        </div>
+      </article>
+    </Link>
   );
 }
 
