@@ -59,7 +59,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
 
           <Column title="לגולש">
             <Item to={createPageUrl("Directory")}>חיפוש עסקים</Item>
-            <Item to="/NewestBusinesses">מה חדש</Item>
+            <Item to="/newest">מה חדש</Item>
             <Item to="/Alephon">האלפון</Item>
             <Item onClick={onOpenAssistant}>שאל את הבוט</Item>
           </Column>

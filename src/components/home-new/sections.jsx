@@ -212,7 +212,7 @@ export function WhatsNew({ feed, user }) {
 
   return (
     <Shell id="whats-new">
-      <SectionHead title="מה" highlight="חדש" link="/NewestBusinesses" linkLabel="לכל העסקים" className="mb-6" />
+      <SectionHead title="מה" highlight="חדש" link="/newest" linkLabel="לכל העסקים" className="mb-6" />
       <div className="mb-8 flex flex-wrap items-center gap-2">
         <Chip active={activeScope === 'community'} onClick={() => setScope('community')}>מה חדש בקהילה שלי</Chip>
         <Chip active={activeScope === 'country'} onClick={() => setScope('country')}>מה חדש בארץ</Chip>
