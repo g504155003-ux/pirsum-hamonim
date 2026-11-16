@@ -120,6 +120,9 @@ export default function AppBreadcrumbs() {
         }
     }, [currentPage, businessId, slug]);
 
+    // Business pages (all five templates, every route that renders one) show no trail
+    if (isBusinessSlugPage || currentPage === "Business" || isBusinessSeoPage) return null;
+
     // Don't show on home page or on עמוד ההסבר של מעצב המיילים (הוא השורש של המערכת)
     if (pathSegments.length === 0 || (pathSegments.length === 1 && pathSegments[0] === "") || (pathSegments.length === 1 && pathSegments[0].toLowerCase() === "home") || currentPage === "EmailDesignerHome" || pagesWithOwnTrail.includes(currentPage)) {
         return null;
