@@ -775,14 +775,10 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                             {seoH1 ? seoH1 : (
                                 <>
                                     {effectiveBusiness.name}
-                                    {(effectiveBusiness.sub_category || effectiveBusiness.main_category || categories[0]) && (
-                                        <span className="text-teal-600">
-                                            {' | '}{effectiveBusiness.sub_category || effectiveBusiness.main_category || categories[0]}
-                                        </span>
-                                    )}
-                                    {(addresses[0]?.city || locations[0]) && (
-                                        <span className="text-slate-500 font-bold">
-                                            {' | '}{addresses[0]?.city || locations[0]}
+                                    {/* category + city stay inside the h1 (SEO) but sit on their own lighter line */}
+                                    {(effectiveBusiness.sub_category || effectiveBusiness.main_category || categories[0] || addresses[0]?.city || locations[0]) && (
+                                        <span className="mt-2 block text-lg md:text-2xl font-normal text-slate-500">
+                                            {[effectiveBusiness.sub_category || effectiveBusiness.main_category || categories[0], addresses[0]?.city || locations[0]].filter(Boolean).join(' | ')}
                                         </span>
                                     )}
                                 </>
