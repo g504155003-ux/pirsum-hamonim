@@ -70,6 +70,9 @@ function OpenBubble({ className }) {
 
 function Rating({ className }) {
   const p = usePage();
+  // design checks only: ?preview_rating=4.9:128 shows sample numbers for a business without recommendations
+  const sample = new URLSearchParams(window.location.search).get('preview_rating')?.split(':');
+  if (!p.ratings.length && sample?.length === 2) return <RatingPill average={Number(sample[0])} count={Number(sample[1])} className={className} />;
   return <RatingPill average={p.avg} count={p.ratings.length} className={className} />;
 }
 
