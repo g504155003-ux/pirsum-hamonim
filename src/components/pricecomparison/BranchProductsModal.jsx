@@ -97,27 +97,27 @@ export default function BranchProductsModal({ branch, onClose }) {
       {/* Modal */}
       <div className="relative w-full max-w-2xl max-h-[90vh] sm:max-h-[85vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-l from-red-700 to-red-600 text-white px-4 py-4 flex-shrink-0">
+        <div className="bg-[#11457a] text-white px-4 py-4 flex-shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2 flex-1 min-w-0">
               <Store className="w-5 h-5 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <h2 className="font-black text-lg leading-tight truncate">{branch.name}</h2>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                  {branch.city && <span className="text-red-100 text-sm">{branch.city}</span>}
+                  {branch.city && <span className="text-white/75 text-sm">{branch.city}</span>}
                   {branch.address && <span className="text-red-200 text-xs">{branch.address}</span>}
                   <Badge className={`text-xs px-2 py-0 border ${subChainColor}`}>
                     {branch.sub_chain}
                   </Badge>
                 </div>
                 {total !== null && (
-                  <p className="text-red-100 text-sm mt-1">
+                  <p className="text-white/75 text-sm mt-1">
                     {total.toLocaleString()} מוצרים בסניף
                   </p>
                 )}
               </div>
             </div>
-            <button onClick={onClose} className="p-1 hover:bg-red-500 rounded-lg transition-colors shrink-0">
+            <button onClick={onClose} className="p-1 hover:bg-white/15 rounded-lg transition-colors shrink-0">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -144,7 +144,7 @@ export default function BranchProductsModal({ branch, onClose }) {
               <button
                 type="button"
                 onClick={() => { setSearchInput(''); setSearch(''); fetchProducts(branch.branch_id, 0, '', true); }}
-                className="px-3 h-9 bg-red-500 text-white hover:bg-red-400 rounded-lg text-sm"
+                className="px-3 h-9 bg-white/15 text-white hover:bg-white/25 rounded-lg text-sm"
               >
                 נקה
               </button>

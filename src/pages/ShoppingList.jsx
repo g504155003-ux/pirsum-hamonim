@@ -105,7 +105,7 @@ export default function ShoppingList() {
           <p className="text-slate-500 mb-6">כדי לשמור רשימת קניות ולמצוא את הסניף הזול ביותר, יש להתחבר קודם.</p>
           <Button
             onClick={() => base44.auth.redirectToLogin(window.location.href)}
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold"
+            className="w-full ds-btn-clouds bg-[#11457a] text-white font-bold"
           >
             <LogIn className="w-4 h-4 ml-2" />
             התחברות
@@ -123,7 +123,7 @@ export default function ShoppingList() {
   return (
     <div dir="rtl" className="min-h-screen bg-slate-50">
       {/* Header */}
-      <div className="bg-gradient-to-l from-red-700 to-red-600 text-white">
+      <div className="bg-[#11457a] text-white">
         <div className="max-w-2xl mx-auto px-4 py-6">
           <div className="flex items-center gap-3 mb-1">
             <Link to="/PriceComparison" className="text-white/70 hover:text-white transition-colors">
@@ -132,7 +132,7 @@ export default function ShoppingList() {
             <ShoppingCart className="w-6 h-6" />
             <h1 className="text-xl font-black">רשימת קניות</h1>
           </div>
-          <p className="text-red-100 text-sm mr-11">מצא את הסניף הזול ביותר עבור כל הפריטים</p>
+          <p className="text-white/75 text-sm mr-11">מצא את הסניף הזול ביותר עבור כל הפריטים</p>
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default function ShoppingList() {
             <h3 className="text-lg font-bold text-slate-600 mb-1">הרשימה ריקה</h3>
             <p className="text-slate-400 mb-4">חפש מוצרים בדף השוואת המחירים והוסף אותם לרשימה</p>
             <Link to="/PriceComparison">
-              <Button className="bg-red-600 hover:bg-red-700 text-white">
+              <Button className="ds-btn-clouds bg-[#11457a] text-white">
                 עבור לחיפוש מחירים
               </Button>
             </Link>
@@ -203,7 +203,7 @@ export default function ShoppingList() {
             <Button
               onClick={handleCalculate}
               disabled={calculating}
-              className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-black text-base rounded-xl"
+              className="w-full h-12 ds-btn-clouds bg-[#11457a] text-white font-black text-base rounded-xl"
             >
               {calculating ? (
                 <><Loader2 className="w-5 h-5 animate-spin ml-2" /> מחשב...</>
@@ -213,7 +213,7 @@ export default function ShoppingList() {
             </Button>
 
             {error && (
-              <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl">
+              <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-[#11457a] p-4 rounded-xl">
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <p>{error}</p>
               </div>

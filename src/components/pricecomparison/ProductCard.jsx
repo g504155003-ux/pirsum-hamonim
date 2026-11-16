@@ -218,17 +218,17 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const otherChains = chains.filter(c => !comparison.notes[c.chain_id]).slice(0, 2);
 
   return (
-    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#ede7e3] bg-white shadow-[0_4px_15px_rgba(64,30,20,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d8b9ba] hover:shadow-[0_12px_30px_rgba(64,30,20,.12)]">
+    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#dde6f0] bg-white shadow-[0_4px_15px_rgba(17,69,122,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9fbad8] hover:shadow-[0_12px_30px_rgba(17,69,122,.12)]">
       {/* Future barcode imagery will use this fixed image area, without changing the card layout. */}
-      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#faf4ee] via-[#fffcf9] to-[#f1e9e3]">
-        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#eaded2]/60" aria-hidden="true" />
-        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#f2ded6]/45" aria-hidden="true" />
-        <div className="relative flex flex-col items-center gap-1.5 text-[#b29c91]">
+      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#eef3f9] via-[#f7f9fc] to-[#e6eef7]">
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#dbe5f1]/60" aria-hidden="true" />
+        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#e6eef7]/45" aria-hidden="true" />
+        <div className="relative flex flex-col items-center gap-1.5 text-[#8ea4bd]">
           <Package className="h-14 w-14 stroke-[1.1]" aria-hidden="true" />
           <span className="text-[11px] font-medium">תמונת מוצר תוצג כאן</span>
         </div>
         {!!offers.length && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#a71326] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#fbc403] px-3 py-1.5 text-xs font-extrabold text-[#11457a] shadow-sm">
             <Tag className="h-3.5 w-3.5" aria-hidden="true" /> מבצע
           </span>
         )}
@@ -239,7 +239,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
         <div className="min-h-[75px]">
-          <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#292127]" title={title}>{title}</h2>
+          <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#11457a]" title={title}>{title}</h2>
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-600">
             {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
             {!!featured?.pack_qty && <span>{packText(featured)}</span>}
@@ -267,7 +267,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
         <div className="mt-auto">
           <div className="flex items-end justify-between gap-2 pt-3">
             <div className="min-w-0">
-              <p className="mb-1 text-xs font-medium text-[#847b75]">
+              <p className="mb-1 text-xs font-medium text-[#5b7593]">
                 {isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
               </p>
               {hasFeaturedPrice ? (
@@ -296,14 +296,14 @@ export default function ProductCard({ product, inCart, onAdd }) {
           )}
 
           {featured?.promo_where && isSimplePromo && !isClosedWeeklySale && (
-            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#5b7593]">המבצע תקף: {featured.promo_where}</p>
           )}
           {several && byUnit && (
             <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">השוואת הרשתות לפי מחיר ל{unitLabel} בגלל אריזות בגדלים שונים; המחירים הגדולים הם מחירי האריזות</p>
           )}
 
           {several && (
-            <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
+            <div className="mt-2 space-y-1 rounded-lg border border-[#e6eef7] bg-[#f7f9fc] px-2.5 py-2">
               {otherChains.map(c => {
                 const v = Number(c.best_price ?? c.min_price);
                 const unit = byUnit ? chainValue(c, "unit") : null;
@@ -312,7 +312,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
                   <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
                 </div>;
               })}
-              {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
+              {chains.length > 2 && <p className="text-center text-[11px] text-[#11457a]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
             </div>
           )}
         </div>
@@ -320,11 +320,11 @@ export default function ProductCard({ product, inCart, onAdd }) {
 
       <div className="mt-auto px-4 pb-4">
         <details className="group/details">
-          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#85182d] hover:text-[#b4233c] [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#11457a] hover:text-[#3a6ea5] [&::-webkit-details-marker]:hidden">
             השוואת מחירים וסניפים
             <ChevronDown className="h-4 w-4 transition-transform group-open/details:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#eee7e1] bg-[#fffaf7] p-2">
+          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#dde6f0] bg-[#f7f9fc] p-2">
             {rows.map((row, index) => {
               const chain = row.chain;
               if (row.kind === "offer") {
@@ -333,7 +333,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
               const group = row.group;
               const end = saleEnd(chain);
               return (
-                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#eee5df] bg-white p-2.5">
+                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#dde6f0] bg-white p-2.5">
                   <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <strong className="text-sm text-slate-900">{chain.chain_name}</strong>
                     <strong className="text-base font-extrabold text-[#196b34]">{money(group.price)}</strong>
@@ -363,12 +363,12 @@ export default function ProductCard({ product, inCart, onAdd }) {
             })}
             {orphanOffers.map((offer, index) => <Offer key={index} offer={offer} shelfPrice={undefined} showChain />)}
             {!!offers.length && <p className="text-[11px] leading-relaxed text-slate-600">מחירי המדף הם לפי קובצי הרשתות. מימוש מבצע כפוף לכמות, למועדון ולתנאים המפורטים.</p>}
-            {!!kashrut.length && <div className="border-t border-[#eee6e0] pt-2 text-[11px] text-slate-700">כשרויות: {kashrut.map(k => k.tag).join(" · ")}</div>}
+            {!!kashrut.length && <div className="border-t border-[#dde6f0] pt-2 text-[11px] text-slate-700">כשרויות: {kashrut.map(k => k.tag).join(" · ")}</div>}
             <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>
           </div>
         </details>
         <button type="button" onClick={() => onAdd(product)} disabled={inCart}
-          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#bb2536] to-[#850b20] px-3 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition-colors hover:from-[#a01a2f] hover:to-[#70091a] disabled:cursor-default disabled:from-[#e6f2e7] disabled:to-[#e6f2e7] disabled:text-[#286642]">
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl ds-btn-clouds bg-[#11457a] px-3 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition-colors  disabled:cursor-default disabled:from-[#e6f2e7] disabled:to-[#e6f2e7] disabled:text-[#286642]">
           {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {inCart ? "נוסף לרשימה" : "הוספה לרשימה"}
         </button>

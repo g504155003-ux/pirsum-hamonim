@@ -131,10 +131,10 @@ export default function PriceComparison() {
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="bg-gradient-to-l from-red-700 to-red-600 text-white">
+      <header className="bg-[#11457a] text-white">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-black">השוואת מחירים ומבצעים</h1>
-          <p className="mt-2 text-red-100">
+          <p className="mt-2 text-white/75">
             {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
           <ProductSuggest value={query} onChange={setQuery}
@@ -177,10 +177,10 @@ export default function PriceComparison() {
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
             <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", query: "", label: "" }); }}
-              className="flex gap-2 items-center rounded-xl bg-orange-500 px-4 py-2 font-bold"><Tag size={18} />מוצרים במבצע</button>
+              className="ds-btn-clouds ds-btn-clouds--yellow flex gap-2 items-center rounded-xl bg-[#fbc403] text-[#11457a] px-4 py-2 font-bold"><Tag size={18} />מוצרים במבצע</button>
             <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", query: "", label: "" }); }}
-              className="rounded-xl bg-white/15 px-4 py-2">כל המוצרים</button>
-            <Link to="/ShoppingList" className="flex gap-2 items-center rounded-xl bg-white text-red-700 px-4 py-2">
+              className="rounded-xl bg-white/15 px-4 py-2 transition-colors hover:bg-white/25">כל המוצרים</button>
+            <Link to="/ShoppingList" className="ds-btn-clouds ds-btn-clouds--white flex gap-2 items-center rounded-xl bg-white text-[#11457a] font-bold px-4 py-2">
               <ShoppingCart size={18} />רשימת קניות ({cart.length})
             </Link>
           </div>
@@ -220,7 +220,7 @@ export default function PriceComparison() {
               <>
                 <p>לא נמצאו מוצרים במבצע בבחירה הזו.</p>
                 <button onClick={() => setView({ ...view, mode: "branch", query: "", label: "" })}
-                  className="mt-3 rounded-xl bg-red-600 text-white px-6 py-2">הצג את כל המוצרים</button>
+                  className="ds-btn-clouds mt-3 rounded-xl bg-[#11457a] text-white px-6 py-2">הצג את כל המוצרים</button>
               </>
             ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
           </div>

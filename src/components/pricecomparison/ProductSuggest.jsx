@@ -63,7 +63,7 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
           onFocus={() => { if (items.length && text.length >= MIN_CHARS) setOpen(true); }} onKeyDown={onKeyDown}
           role="combobox" aria-expanded={open} aria-controls="product-suggestions" aria-autocomplete="list" autoComplete="off"
           placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2} />
-        <button aria-label="חיפוש" disabled={text.length < 2} className="bg-white text-red-700 rounded-xl p-3 disabled:opacity-50">
+        <button aria-label="חיפוש" disabled={text.length < 2} className="bg-white text-[#11457a] rounded-xl p-3 disabled:opacity-50">
           {loading ? <Loader2 className="animate-spin" /> : <Search />}
         </button>
       </form>
@@ -85,7 +85,7 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
           {items.length > 0 && (
             <li role="option" aria-selected={active === items.length}>
               <button type="button" onMouseEnter={() => setActive(items.length)} onClick={submit}
-                className={rowClass(items.length) + " text-red-700 font-semibold"}>
+                className={rowClass(items.length) + " text-[#11457a] font-semibold"}>
                 הצג את כל התוצאות עבור "{text}"
               </button>
             </li>
