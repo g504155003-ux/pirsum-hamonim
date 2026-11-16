@@ -398,19 +398,29 @@ export function DealsSection({ feed, user }) {
     staleTime: 1000 * 60 * 5,
     queryFn: async () => (await base44.entities.DealLike.filter({ user_email: user.email }, '-created_date', 500).catch(() => [])).map((l) => l.deal_id),
   });
-  const [touched, setTouched] = useState({}); // dealId → { liked, likes }
-  const likeState = (d) => touched[d.dealId] || { liked: myLikes.includes(d.dealId), likes: d.likes };
+  const likeKeys = feed.deals.map((d) => d.likeKey).filter(Boolean);
+  const { data: counts = {} } = useQuery({
+    queryKey: ['deal-like-counts', likeKeys.join(',')],
+    enabled: likeKeys.length > 0,
+    staleTime: 1000 * 60 * 5,
+    queryFn: async () => {
+      const res = await base44.functions.invoke('toggleDealLike', { counts: likeKeys }).catch(() => null);
+      return res?.data?.counts || {};
+    },
+  });
+  const [touched, setTouched] = useState({}); // likeKey → { liked, likes }
+  const likeState = (d) => touched[d.likeKey] || { liked: myLikes.includes(d.likeKey), likes: counts[d.likeKey] || 0 };
   const toggleLike = async (d) => {
     if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
     const cur = likeState(d);
     const next = { liked: !cur.liked, likes: Math.max(0, cur.likes + (cur.liked ? -1 : 1)) };
-    setTouched((t) => ({ ...t, [d.dealId]: next }));
+    setTouched((t) => ({ ...t, [d.likeKey]: next }));
     try {
-      const res = await base44.functions.invoke('toggleDealLike', { dealId: d.dealId });
+      const res = await base44.functions.invoke('toggleDealLike', { dealId: d.likeKey });
       const body = res?.data || res;
-      if (body && typeof body.likes === 'number') setTouched((t) => ({ ...t, [d.dealId]: { liked: body.liked, likes: body.likes } }));
+      if (body && typeof body.likes === 'number') setTouched((t) => ({ ...t, [d.likeKey]: { liked: body.liked, likes: body.likes } }));
     } catch {
-      setTouched((t) => ({ ...t, [d.dealId]: cur }));
+      setTouched((t) => ({ ...t, [d.likeKey]: cur }));
     }
   };
 
@@ -427,7 +437,7 @@ export function DealsSection({ feed, user }) {
       </div>
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.dealId ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
+          {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.likeKey ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
         </div>
       ) : (
         <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
