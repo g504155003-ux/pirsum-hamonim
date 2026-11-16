@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 const VARIANTS = {
-  primary: 'bg-[var(--ds-blue)] text-white hover:bg-[#0d3866]',
+  primary: 'ds-btn-clouds bg-[var(--ds-blue)] text-white',
   yellow: 'bg-[var(--ds-yellow)] text-[var(--ds-blue)] hover:bg-[#e8b500]',
   soft: 'bg-[var(--ds-surface-blue)] text-[var(--ds-blue)] hover:bg-[#dfe8f3]',
   outline: 'bg-white text-[var(--ds-blue)] border border-[var(--ds-border-soft)] hover:border-[var(--ds-blue)]',

@@ -114,7 +114,7 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
             id={user ? "tour-add-business" : "tour-add-business-guest"}
             to={addBusinessHref}
             onClick={onAddBusiness}
-            className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-[var(--ds-blue)] px-4 text-[13px] text-white shadow-[var(--ds-shadow-raised)] transition-colors hover:bg-[#0d3866] sm:h-[38px] sm:px-5 sm:text-[15px]"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-full ds-btn-clouds bg-[var(--ds-blue)] px-4 text-[13px] text-white shadow-[var(--ds-shadow-raised)] sm:h-[38px] sm:px-5 sm:text-[15px]"
           >
             הוספת עסק<span className="hidden sm:inline">&nbsp;חינם</span>
           </Link>

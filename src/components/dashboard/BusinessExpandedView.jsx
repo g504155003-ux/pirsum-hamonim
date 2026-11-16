@@ -191,7 +191,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
                 <Button
           asChild
-          className="h-auto py-6 px-6 bg-[#11457a] hover:bg-[#0d3866] text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
+          className="h-auto py-6 px-6 ds-btn-clouds bg-[#11457a] text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
                     <Link to={`/BusinessPageEditor?id=${business.id}`}>
                         <LayoutTemplate className="w-5 h-5" />
                         <div className="text-right">

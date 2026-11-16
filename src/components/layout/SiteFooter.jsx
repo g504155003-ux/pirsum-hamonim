@@ -44,7 +44,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
               className="mt-5 flex gap-2"
               onSubmit={(e) => { e.preventDefault(); setNewsletterOpen(true); }}
             >
-              <button type="submit" className="h-11 shrink-0 rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-4 text-[14px] text-white hover:bg-[#0d3866]">
+              <button type="submit" className="h-11 shrink-0 rounded-[var(--ds-r-sm)] ds-btn-clouds bg-[var(--ds-blue)] px-4 text-[14px] text-white">
                 הרשמה לעדכון
               </button>
               <label className="sr-only" htmlFor="footer-newsletter">אימייל</label>
