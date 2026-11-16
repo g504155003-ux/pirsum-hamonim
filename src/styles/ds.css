@@ -286,51 +286,27 @@
   }
 }
 
-/* Blue button that fills with drifting yellow clouds on hover (bot quiz "הבא"). */
-.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; transition: color .45s ease .1s, box-shadow .45s ease; }
-.ds-btn-clouds::before,
-.ds-btn-clouds::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+
+/* Blue button that fills with darker-blue clouds on hover, then stays flat (bot quiz "הבא"). */
+.ds-btn-clouds { position: relative; overflow: hidden; isolation: isolate; }
 .ds-btn-clouds::before {
-  inset: -45% -25%;
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -50% -30%;
   background:
-    radial-gradient(closest-side at 25% 35%, #ffe27a 0 55%, transparent 100%),
-    radial-gradient(closest-side at 70% 65%, #ffd84d 0 55%, transparent 100%),
-    radial-gradient(closest-side at 50% 25%, #ffe9a0 0 45%, transparent 100%),
-    radial-gradient(130% 150% at 50% 50%, #fbc403 0 62%, transparent 82%);
-  background-size: 45% 70%, 50% 75%, 40% 60%, 100% 100%;
-  background-position: 10% 20%, 90% 80%, 55% 0%, 0 0;
+    radial-gradient(closest-side at 20% 70%, #072646 0 60%, transparent 100%),
+    radial-gradient(closest-side at 55% 40%, #072646 0 60%, transparent 100%),
+    radial-gradient(closest-side at 85% 65%, #072646 0 60%, transparent 100%),
+    radial-gradient(140% 160% at 50% 50%, #072646 0 60%, transparent 80%);
+  background-size: 50% 80%, 55% 85%, 50% 80%, 100% 100%;
   background-repeat: no-repeat;
-  filter: blur(5px);
-  opacity: 0;
-  transform: translate(-55%, 45%) scale(.35);
-  transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
-}
-.ds-btn-clouds::after {
-  top: 10%; bottom: 10%; left: 0; width: 45%;
-  background: radial-gradient(closest-side, rgba(255,255,255,.75), rgba(255,255,255,0));
   filter: blur(4px);
   opacity: 0;
-  transform: translateX(-120%);
+  transform: translate(-60%, 50%) scale(.3);
+  transition: transform .65s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
 }
-.ds-btn-clouds:hover, .ds-btn-clouds:focus-visible { color: var(--ds-blue); box-shadow: 0 8px 22px rgba(251,196,3,.35); }
-.ds-btn-clouds:hover::before, .ds-btn-clouds:focus-visible::before {
-  opacity: 1; transform: translate(0, 0) scale(1);
-  animation: ds-clouds-drift 3.2s ease-in-out .75s infinite alternate;
-}
-.ds-btn-clouds:hover::after, .ds-btn-clouds:focus-visible::after { animation: ds-clouds-puff 2.6s ease-in-out .5s infinite; }
+.ds-btn-clouds:hover::before, .ds-btn-clouds:focus-visible::before { opacity: 1; transform: none; }
 .ds-btn-clouds > [aria-hidden] { display: inline-block; transition: transform .35s ease; }
 .ds-btn-clouds:hover > [aria-hidden] { transform: translateX(-4px); }
-@keyframes ds-clouds-drift {
-  from { background-position: 10% 20%, 90% 80%, 55% 0%, 0 0; }
-  to   { background-position: 45% 70%, 40% 15%, 15% 90%, 0 0; }
-}
-@keyframes ds-clouds-puff {
-  0%   { opacity: 0; transform: translateX(-120%); }
-  25%  { opacity: 1; }
-  75%  { opacity: 1; }
-  100% { opacity: 0; transform: translateX(260%); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ds-btn-clouds::before { transition: opacity .2s; transform: none; }
-  .ds-btn-clouds:hover::before, .ds-btn-clouds:hover::after { animation: none; }
+  .ds-btn-clouds::before { transform: none; transition: opacity .2s; }
 }
