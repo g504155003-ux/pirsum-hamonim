@@ -141,27 +141,25 @@ export default function CategoryBrowse() {
                 </div>
             </nav>
 
-            {/* Header */}
-            <div className="bg-gradient-to-l from-slate-900 to-slate-800 py-10">
-                <div className="container mx-auto px-4">
-                    <div className="flex items-center gap-4">
-                        {Icon && (
-                            <div className="w-16 h-16 rounded-2xl bg-teal-500/20 flex items-center justify-center flex-shrink-0">
-                                <Icon className="w-8 h-8 text-teal-400" />
-                            </div>
-                        )}
-                        <div>
-                            <h1 className="text-3xl md:text-4xl font-black text-white">
-                                {validSub ? subName : superCategory.name}
-                            </h1>
-                            <p className="text-slate-400 text-sm mt-1">
-                                {validSub ? `תחת: ${superCategory.name}` : 'כל העסקים בתחום זה'}
-                            </p>
+            {/* Header: light-yellow band naming the category */}
+            <div className="ds-root border-b border-[rgba(251,196,3,0.35)] bg-[#fef3cd]">
+                <div className="container mx-auto flex flex-wrap items-center gap-4 px-4 py-7 md:py-9">
+                    {Icon && (
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-white shadow-[0_4px_14px_rgba(17,69,122,0.08)] md:h-16 md:w-16">
+                            <Icon className="h-7 w-7 text-[var(--ds-blue)] md:h-8 md:w-8" />
                         </div>
-                        <div className="mr-auto bg-white/10 px-4 py-2 rounded-xl">
-                            <span className="text-white font-bold text-2xl">{businesses.length}</span>
-                            <span className="text-slate-400 text-sm mr-1">עסקים</span>
-                        </div>
+                    )}
+                    <div className="min-w-0">
+                        <h1 className="text-[28px] font-black leading-tight text-[var(--ds-blue)] md:text-[38px]">
+                            {validSub ? subName : superCategory.name}
+                        </h1>
+                        <p className="mt-1 text-[14px] text-[var(--ds-ink-subtle)]">
+                            {validSub ? `תחת: ${superCategory.name}` : 'כל העסקים בתחום זה'}
+                        </p>
+                    </div>
+                    <div className="ms-auto flex items-baseline gap-1.5 rounded-full bg-white px-4 py-2 shadow-[0_4px_14px_rgba(17,69,122,0.08)]">
+                        <span className="text-[22px] font-black text-[var(--ds-blue)]">{businesses.length}</span>
+                        <span className="text-[14px] text-[var(--ds-ink-subtle)]">עסקים</span>
                     </div>
                 </div>
             </div>
