@@ -155,126 +155,18 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
   return (
     <div className="border-t border-slate-100 bg-slate-50/30 p-6 md:p-8 animate-in slide-in-from-top-2 duration-200">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <Button
-          onClick={() => {setShowPayment(false);setShowPlanDialog(true);}}
-          className="h-auto py-6 px-6 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
-          
-                    <CreditCard className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">בחירת מסלול פרסום</div>
-                        <div className="text-xs text-violet-200 font-normal">עבור למסלול פרמיום או קהילתי</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={handleSendClick}
-          className="h-auto py-6 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-          
-                    <Send className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">שליחת פרסום / בקשת המלצה</div>
-                        <div className="text-xs text-slate-400 font-normal">קדם את העסק</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => onEdit({ ...business })}
-          className="h-auto py-6 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <Edit className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">עריכת פרטים</div>
-                        <div className="text-xs text-slate-400 font-normal">עדכן תמונות, תיאור ופרטי קשר</div>
-                    </div>
-                </Button>
-
-                <Button
-          asChild
-          className="h-auto py-6 px-6 ds-btn-clouds bg-[#11457a] text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-                    <Link to={`/BusinessPageEditor?id=${business.id}`}>
-                        <LayoutTemplate className="w-5 h-5" />
-                        <div className="text-right">
-                            <div className="font-bold">עיצוב דף העסק</div>
-                            <div className="text-xs text-blue-100 font-normal">פרטים, תבנית, לוגו, מבצעים ומוצרים</div>
-                        </div>
-                    </Link>
-                </Button>
-
-                <Button
-          onClick={() => setShowInsights(true)}
-          className="h-auto py-6 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <BarChart2 className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">נתוני חשיפה</div>
-                        <div className="text-xs text-emerald-100 font-normal">צפיות, קליקים וסטטיסטיקות</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowLandingManager(true)}
-          className="h-auto py-6 px-6 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <LayoutTemplate className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">ניהול דפי נחיתה</div>
-                        <div className="text-xs text-teal-100 font-normal">תבניות מוכנות ודפים מרובים</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowMessages(true)}
-          className="h-auto py-6 px-6 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <Mail className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold flex items-center gap-2">
-                            הודעות מלקוחות
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-amber-600">{messagesCount}</span>
-                        </div>
-                        <div className="text-xs text-amber-100 font-normal">פניות שהתקבלו דרך האתר</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowRecommendations(true)}
-          className="h-auto py-6 px-6 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5">
-
-                    <Star className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold flex items-center gap-2">
-                            המלצות העסק
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-rose-600">{recsCount}</span>
-                            {pendingRecsCount > 0 && (
-                                <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-xs font-bold rounded-full bg-white text-rose-600">{pendingRecsCount} ממתינות</span>
-                            )}
-                        </div>
-                        <div className="text-xs text-rose-100 font-normal">אשר או דחה המלצות</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowNotifPrefs(true)}
-          className="h-auto py-6 px-6 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
-
-                    <Bell className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">התראות מערכת</div>
-                        <div className="text-xs text-indigo-100 font-normal">בחר איזה מיילים לקבל מהמערכת</div>
-                    </div>
-                </Button>
-
-                <Button
-          onClick={() => setShowPromoModal(true)}
-          className="h-auto py-6 px-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg shadow-none flex items-center justify-center gap-3 transition-all hover:-translate-y-0.5 col-span-1 md:col-span-2">
-
-                    <Flame className="w-5 h-5" />
-                    <div className="text-right">
-                        <div className="font-bold">פרסם מבצע / הנחה מיוחדת 🔥</div>
-                        <div className="text-xs text-orange-100 font-normal">העלה תמונה ותפורסם בניוזלטר המבצעים</div>
-                    </div>
-                </Button>
+            {/* action tiles in the מ'חדש look: one highlighted (plan) + one yellow (deal), the rest soft-blue cards */}
+            <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <ActionTile tone="blue" wide icon={CreditCard} title="בחירת מסלול פרסום" text="עבור למסלול פרמיום או קהילתי" onClick={() => {setShowPayment(false);setShowPlanDialog(true);}} />
+                <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={handleSendClick} />
+                <ActionTile icon={Edit} title="עריכת פרטים" text="עדכן תמונות, תיאור ופרטי קשר" onClick={() => onEdit({ ...business })} />
+                <ActionTile icon={LayoutTemplate} title="עיצוב דף העסק" text="פרטים, תבנית, לוגו, מבצעים ומוצרים" to={`/BusinessPageEditor?id=${business.id}`} />
+                <ActionTile icon={BarChart2} title="נתוני חשיפה" text="צפיות, קליקים וסטטיסטיקות" onClick={() => setShowInsights(true)} />
+                <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />
+                <ActionTile icon={Mail} title="הודעות מלקוחות" text="פניות שהתקבלו דרך האתר" count={messagesCount} onClick={() => setShowMessages(true)} />
+                <ActionTile icon={Star} title="המלצות העסק" text="אשר או דחה המלצות" count={recsCount} extra={pendingRecsCount > 0 ? `${pendingRecsCount} ממתינות` : null} onClick={() => setShowRecommendations(true)} />
+                <ActionTile icon={Bell} title="התראות מערכת" text="בחר איזה מיילים לקבל מהמערכת" onClick={() => setShowNotifPrefs(true)} />
+                <ActionTile tone="yellow" wide icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => setShowPromoModal(true)} />
             </div>
 
             <SendMethodDialog
@@ -428,4 +320,31 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             </div>
         </div>);
 
+}
+
+// Dashboard action tile (מ'חדש): soft-blue card with a yellow icon square; "blue" / "yellow" tones for the two main actions
+function ActionTile({ icon: Icon, title, text, onClick, to, count, extra, tone = 'soft', wide = false }) {
+  const toneCls = tone === 'blue'
+    ? 'ds-btn-clouds bg-[#11457a] text-white'
+    : tone === 'yellow'
+      ? 'ds-btn-clouds ds-btn-clouds--yellow bg-[#fbc403] text-[#11457a]'
+      : 'ds-btn-clouds ds-btn-clouds--white border border-[rgba(17,69,122,0.12)] bg-[#eef3f9] text-[#11457a]';
+  const iconCls = tone === 'blue' ? 'bg-[#fbc403] text-[#11457a]' : tone === 'yellow' ? 'bg-white text-[#11457a]' : 'bg-[#fbc403] text-[#11457a]';
+  const body = (
+    <>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] ${iconCls}`}><Icon className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1 text-right">
+        <span className="flex flex-wrap items-center gap-2 text-[16px] font-bold leading-tight">
+          {title}
+          {typeof count === 'number' && <span className={`inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-2 text-xs font-bold ${tone === 'soft' ? 'bg-[#11457a] text-white' : 'bg-white text-[#11457a]'}`}>{count}</span>}
+          {extra && <span className="inline-flex h-6 items-center rounded-full bg-[#fbc403] px-2 text-xs font-bold text-[#11457a]">{extra}</span>}
+        </span>
+        <span className={`mt-1 block text-[13px] font-normal ${tone === 'blue' ? 'text-white/75' : 'text-[#5b7593]'}`}>{text}</span>
+      </span>
+    </>
+  );
+  const cls = `flex h-auto min-h-[84px] w-full items-center gap-4 rounded-[14px] px-5 py-4 text-right shadow-none ${toneCls} ${wide ? 'md:col-span-2 xl:col-span-4' : ''}`;
+  return to
+    ? <Link to={to} className={cls}>{body}</Link>
+    : <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
