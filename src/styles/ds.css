@@ -318,13 +318,11 @@
 .group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .ds-zoom-img { transition: none; } .group:hover .ds-zoom-img, .ds-zoom-frame:hover .ds-zoom-img { transform: none; } }
 
-/* Clouds hover in other colours: the fill takes the button's "opposite" colour and the label flips */
-.ds-btn-clouds--blue { --clouds: var(--ds-blue); }
-.ds-btn-clouds--blue:hover, .ds-btn-clouds--blue:focus-visible { color: #fff; }
-.ds-btn-clouds--white { --clouds: #fff; }
-.ds-btn-clouds--white:hover, .ds-btn-clouds--white:focus-visible { color: var(--ds-blue); }
+/* Clouds hover in other colours: same motion, the fill is a deeper shade of the button's own colour; the label stays */
+.ds-btn-clouds--white { --clouds: #dbe5f1; }
+.ds-btn-clouds--yellow { --clouds: #e0ac00; }
 
-/* Join banner title: words rise out of a mask, un-blurring, one after another; then a hand-drawn underline */
+/* Join banner title: words rise out of a mask, un-blurring, one after another */
 .ds-rise-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
 .ds-rise-word > span { display: inline-block; transform: translateY(105%) rotate(4deg); filter: blur(6px); opacity: 0; }
 .ds-rise.is-in .ds-rise-word > span {
@@ -332,11 +330,6 @@
   transition: transform .8s cubic-bezier(.2,.9,.25,1.15), filter .6s ease, opacity .4s ease;
   transition-delay: calc(var(--i) * 80ms);
 }
-.ds-rise-mark { position: relative; display: inline-block; }
-.ds-rise-mark svg { position: absolute; inset-inline: -4%; bottom: -.28em; width: 108%; height: .42em; overflow: visible; }
-.ds-rise-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.ds-rise.is-in .ds-rise-mark path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.6,0,.2,1) var(--mark-delay, 1s); }
 @media (prefers-reduced-motion: reduce) {
   .ds-rise-word > span { transform: none; filter: none; opacity: 1; }
-  .ds-rise-mark path { stroke-dashoffset: 0; }
 }
