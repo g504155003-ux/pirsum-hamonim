@@ -254,14 +254,14 @@ export default function Layout({ children }) {
   return (
     <OnboardingProvider>
         <TourSpotlight />
-        <div dir="rtl" className="min-h-screen bg-[#F8F9FA] font-assistant flex flex-col">
+        <div dir="rtl" className="min-h-screen bg-[#f7f9fc] font-assistant flex flex-col">
         <style>{`
           :root {
-            --primary-navy: #0f172a; /* Slate 900 */
-            --secondary-gold: #c4a484; /* Muted Gold */
-            --action-teal: #0d9488; /* Teal 600 */
-            --bg-light: #F8F9FA;
-            --font-main: 'Assistant', sans-serif;
+            --primary-navy: #11457a; /* מ'חדש blue */
+            --secondary-gold: #fbc403; /* מ'חדש yellow */
+            --action-teal: #11457a;
+            --bg-light: #f7f9fc;
+            --font-main: 'OZMaadim', 'Assistant', sans-serif;
           }
           
           body {
@@ -270,7 +270,7 @@ export default function Layout({ children }) {
           }
 
           .font-assistant {
-            font-family: 'Assistant', sans-serif;
+            font-family: 'OZMaadim', 'Assistant', sans-serif;
           }
 
           .text-navy { color: var(--primary-navy); }
@@ -281,7 +281,7 @@ export default function Layout({ children }) {
 
           .text-teal { color: var(--action-teal); }
           .bg-teal { background-color: var(--action-teal); }
-          .hover-bg-teal:hover { background-color: #0f766e; } /* Teal 700 */
+          .hover-bg-teal:hover { background-color: #0d3866; }
 
           .btn-action {
             background-color: var(--action-teal);
@@ -291,7 +291,7 @@ export default function Layout({ children }) {
             transition: all 0.2s ease;
           }
           .btn-action:hover {
-            background-color: #0f766e;
+            background-color: #0d3866;
             transform: translateY(-1px);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
           }
