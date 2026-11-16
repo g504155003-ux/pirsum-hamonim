@@ -5,7 +5,7 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
-import { SectionHead, Highlight, Bag } from '@/components/ds';
+import { SectionHead, Highlight, LogoMark } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
 const BENEFITS = [
@@ -249,7 +249,7 @@ export default function JoinUs() {
                                 <span className="pb-1 text-[16px] font-bold text-[var(--ds-ink-subtle)]">/ לחודש</span>
                             </div>
                             <div className="mt-2 text-[14px] text-[var(--ds-ink-subtle)]">
-                                ₪228 לשנה <span className="mx-1 line-through opacity-70">במקום ₪558</span>
+                                ₪228 לשנה · במקום <span className="line-through opacity-70">₪558</span>
                             </div>
                             <div className="my-6 h-px bg-[var(--ds-border)]" />
                             <ul className="grid gap-3">
@@ -277,7 +277,7 @@ export default function JoinUs() {
                         <div className="relative isolate flex flex-col items-center justify-center overflow-hidden rounded-[28px] bg-[var(--ds-blue)] p-8 text-center text-white shadow-[0_14px_40px_rgba(17,69,122,0.25)]">
                             <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-white/[0.06]" />
                             <div aria-hidden className="absolute -bottom-20 -right-10 -z-10 h-64 w-64 rounded-full bg-[#0b3560]" />
-                            <Bag className="mb-6 h-20 w-auto" />
+                            <LogoMark className="mb-6 h-20 w-auto" />
                             <h2 className="ds-h1 text-white">מוכנים <Highlight className="text-[var(--ds-blue)]">להתחיל?</Highlight></h2>
                             <p className="mt-3 max-w-[300px] text-[16px] leading-relaxed text-white/75">הצטרפו עכשיו ופרסמו את העסק שלכם בתוך דקות</p>
                             <button
