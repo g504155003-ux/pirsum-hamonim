@@ -1154,7 +1154,7 @@ export function StickyColumn({ children }) {
         {children}
         <div className="pointer-events-none absolute inset-0 hidden lg:block">
           <div className="mx-auto h-full w-full max-w-[1488px] px-6">
-            <div className="h-full w-[260px] pb-14 pt-[72px]">
+            <div className="ml-0 mr-auto h-full w-[260px] pb-14 pt-[72px]">
               <div className="pointer-events-auto sticky top-[150px]"><StickyContact /></div>
             </div>
           </div>
