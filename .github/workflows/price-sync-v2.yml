@@ -18,12 +18,12 @@ on:
         default: ''
   schedule:
     - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
-    # Osher Ad and Rami Levy (same public server). Osher Ad's files appear around 07:10-08:00 Israel time and are removed later in the day.
-    # Several tries cover summer/winter time and late GitHub starts; a try that finds nothing new does nothing.
-    - cron: '11 5 * * *'
-    - cron: '11 6 * * *'
-    - cron: '11 8 * * *'
-    - cron: '11 10 * * *'
+    # Osher Ad and Rami Levy (same public server). Measured 13-16 Nov 2026, every day of the week alike:
+    # Osher Ad's account is emptied at midnight; all stores are up by 08:00 Israel time and are published
+    # again around 11:15 and 14:15. One run after the first full set and one after the last; both hours
+    # hold in summer and winter time. A run that finds nothing new does nothing.
+    - cron: '25 6 * * *'
+    - cron: '40 12 * * *'
 permissions:
   contents: read
 jobs:
