@@ -1,7 +1,7 @@
 // Only this repository, only the v2 import workflow, only the main branch.
 const REPO = "g504155003-ux/pirsum-hamonim";
 const BRANCHES = ["refs/heads/main"];
-export const CHAINS = ["7290027600007", "7290103152017", "5144744100002", "7290058140886"];   // Shufersal, Osher Ad, Mishnat Yosef, Rami Levy
+export const CHAINS = ["7290027600007", "7290103152017", "5144744100002", "7290058140886", "7290058160839"];   // Shufersal, Osher Ad, Mishnat Yosef, Rami Levy, Netiv HaChesed
 export function allowedClaims(p) {
   if (!BRANCHES.includes(p.ref)) return false;
   const subjects = [

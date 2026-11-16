@@ -137,6 +137,10 @@ def main():
     limit = int(sys.argv[sys.argv.index("--max-stores") + 1]) if "--max-stores" in sys.argv else None
     chain = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "shufersal"
     source = chains.get(chain)
+    if getattr(source, "NEEDS_RELAY", False) and not os.environ.get("IL_RELAY_URL"):
+        relay = Gateway().call({"action": "relay_config"})          # kept in the database, not in the repo
+        if relay.get("url") and relay.get("token"):
+            os.environ["IL_RELAY_URL"], os.environ["IL_RELAY_TOKEN"] = relay["url"], relay["token"]
     if not dry and not limit and "--force" not in sys.argv:
         have = imported_times(source.CHAIN_ID)
         if nothing_new(source, have):
