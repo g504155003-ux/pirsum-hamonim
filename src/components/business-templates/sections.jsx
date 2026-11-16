@@ -1,18 +1,57 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Phone, Mail, MapPin, Clock, Globe, Check, Download, Share2, MessageCircle } from 'lucide-react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { Phone, Mail, MapPin, Clock, Download, MessageCircle, Heart, Sparkles, ShieldCheck, CircleCheck, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
-import { Button, Badge, Chip, Card, ItemCard, Bubble, Price, SectionHead, Highlight, RatingPill, RatingSummary, ReviewCard } from '@/components/ds';
+import { base44 } from '@/api/base44Client';
+import { Button, Price, RatingPill, Stars, LogoMark } from '@/components/ds';
 import { usePage } from './context';
 import { trackEvent, whatsappHref, submitLead } from './useBusinessPage';
 
+// Section-by-section build of the four Figma templates:
+// service_a 358:91 · service_b 472:335 · products_a 409:492 · products_b 472:825.
+// Rule: titles are plain text exactly as in Figma (no highlight), nothing that isn't in the frame.
+
+// ---------- shared tokens ----------
+
+const BLUE = 'text-[var(--ds-blue)]';
+const MUTED = 'text-[var(--ds-ink-muted)]';
+const SOFT_SHADOW = 'shadow-[0_0_24.7px_-9px_rgba(0,0,0,0.25)]'; // Figma "צל עדין"
+const A_SHADOW = 'shadow-[0_0_19px_rgba(17,69,122,0.15)]';      // service A cards
+const HAIR = 'border-[0.5px] border-[rgba(17,69,122,0.5)]';
+const TAG = 'inline-flex items-center rounded-full border border-[#fbc403] bg-[#fef3cd] px-[11px] py-[5px] text-[12px] font-medium text-[var(--ds-blue)]';
+const GREY_CHIP = 'inline-flex items-center rounded-full bg-[rgba(102,118,135,0.1)] px-3 py-1.5 text-[12px] text-[var(--ds-blue)]';
+const NUM_WORD = { 2: 'שני', 3: 'שלושה', 4: 'ארבעה', 5: 'חמישה', 6: 'שישה', 7: 'שבעה', 8: 'שמונה' };
+const ADV_ICONS = [Sparkles, ShieldCheck, Heart];
+
 // ---------- building blocks ----------
 
-export function Section({ id, tone, className, children }) {
+// Products A: the sticky contact column runs along the whole page, so every section below the hero
+// keeps its full-bleed background but insets its content away from the column.
+const InsetContext = createContext(false);
+
+export function Section({ id, className, style, inner, children }) {
+  const p = usePage();
+  const inset = useContext(InsetContext);
   return (
-    <section id={id} className={cn('py-14 lg:py-20', tone === 'cream' && 'bg-[var(--ds-surface-cream)]', tone === 'blue' && 'bg-[var(--ds-surface-blue)]', className)}>
-      <div className="mx-auto w-full max-w-[1488px] px-4 lg:px-6">{children}</div>
+    <section id={id} className={cn('py-14 lg:py-20', className)} style={style}>
+      <div className={cn('mx-auto w-full px-4 lg:px-6', p.template === 'service_a' ? 'max-w-[1242px]' : 'max-w-[1488px]', inset && 'lg:pl-[332px]', inner)}>{children}</div>
     </section>
+  );
+}
+
+function Head({ title, subtitle, link, onLink, linkStyle = 'muted', light, className }) {
+  return (
+    <div className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-2', className)}>
+      <div>
+        <h2 className={cn('text-[30px] font-black leading-[1.18] lg:text-[37px]', light ? 'text-white' : BLUE)}>{title}</h2>
+        {subtitle && <p className="mt-3 text-[13px] text-[rgba(17,69,122,0.7)]">· {subtitle}</p>}
+      </div>
+      {link && (
+        <button type="button" onClick={onLink} className={cn('hover:underline', linkStyle === 'ink' ? 'text-[13px] text-[var(--ds-blue)]' : 'text-[15px] text-[#737373]')}>
+          {link}{linkStyle !== 'ink' && ' ←'}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -53,65 +92,79 @@ export function Slides({ images, alt = '', className, interval = 5000, delay = 0
 
 function Logo({ src, size = 'md', className }) {
   if (!src) return null;
-  const s = size === 'lg' ? 'h-[150px] w-[150px] lg:h-[218px] lg:w-[218px] border-[6px]' : size === 'sm' ? 'h-12 w-12 border-2' : 'h-[110px] w-[110px] border-4';
-  return <img src={src} alt="" className={cn('shrink-0 rounded-full border-white bg-white object-cover shadow-[var(--ds-shadow-card)]', s, className)} />;
+  const s = size === 'lg' ? 'h-[150px] w-[150px] lg:h-[218px] lg:w-[218px] border-[6px]' : size === 'sm' ? 'h-12 w-12 border-2' : size === 'xs' ? 'h-10 w-10' : 'h-[110px] w-[110px] border-4';
+  return <img src={src} alt="" className={cn('shrink-0 rounded-full border-white bg-white object-cover', size !== 'xs' && 'shadow-[var(--ds-shadow-card)]', s, className)} />;
 }
 
+// "● פתוח עכשיו · א׳-ה׳  09:00 – 18:00": status in muted, hours in ink (all four frames)
 function OpenBubble({ className }) {
   const p = usePage();
   if (!p.openStatus) return null;
+  const h = p.hours[0] && !p.hours[0].closed ? p.hours[0] : null;
   return (
-    <Bubble status={p.openStatus} className={className}>
-      {p.openStatus === 'open' ? 'פתוח עכשיו' : 'סגור עכשיו'}
-      {p.hours[0] && !p.hours[0].closed && <span className="text-[var(--ds-ink-muted)]">· {p.hours[0].label} {p.hours[0].text}</span>}
-    </Bubble>
+    <span className={cn('inline-flex items-center gap-2 rounded-full bg-white px-[18px] py-3 text-[13px]', SOFT_SHADOW, className)}>
+      <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', p.openStatus === 'open' ? 'bg-[var(--ds-green)]' : 'bg-[var(--ds-danger)]')} aria-hidden />
+      <span className={MUTED}>{p.openStatus === 'open' ? 'פתוח עכשיו' : 'סגור עכשיו'}{h && ` · ${h.label}`}</span>
+      {h && <span className={BLUE}>{h.text}</span>}
+    </span>
   );
 }
 
-function Rating({ className }) {
+function useRating() {
   const p = usePage();
   // design checks only: ?preview_rating=4.9:128 shows sample numbers for a business without recommendations
   const sample = new URLSearchParams(window.location.search).get('preview_rating')?.split(':');
-  if (!p.ratings.length && sample?.length === 2) return <RatingPill average={Number(sample[0])} count={Number(sample[1])} className={className} />;
-  return <RatingPill average={p.avg} count={p.ratings.length} className={className} />;
+  if (!p.ratings.length && sample?.length === 2) return { avg: Number(sample[0]), count: Number(sample[1]) };
+  return { avg: p.avg, count: p.ratings.length };
 }
 
-function CheckItem({ children, light }) {
+// variant: pill (service A, as requested) | bubble (service B) | lg (products A)
+function Rating({ variant = 'pill', className }) {
+  const { avg, count } = useRating();
+  if (!count) return null;
+  if (variant === 'pill') return <RatingPill average={avg} count={count} className={className} />;
+  const lg = variant === 'lg';
   return (
-    <li className="flex items-start gap-2">
-      <span className={cn('mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full', light ? 'bg-white/20 text-white' : 'bg-[var(--ds-green)] text-white')}>
-        <Check className="h-3 w-3" strokeWidth={3} />
-      </span>
-      <span>{children}</span>
-    </li>
+    <span className={cn('inline-flex items-center gap-2 bg-white', lg ? 'rounded-[22px] px-[22px] py-[14px]' : 'rounded-full px-[18px] py-3', SOFT_SHADOW, className)}>
+      <b className={cn('font-black', BLUE, lg ? 'text-[20px]' : 'text-[18px]')}>★ {avg.toFixed(1)}</b>
+      <span className={cn(MUTED, lg ? 'text-[17px]' : 'text-[14px]')}>· {count} {lg ? 'המלצות מהקהילה' : 'המלצות'}</span>
+    </span>
   );
 }
 
-function WhatsAppButton({ size = 'md', className, children = 'וואטסאפ' }) {
+function GreenCheck({ size = 20 }) {
+  return (
+    <span className="flex shrink-0 items-center justify-center rounded-full bg-[var(--ds-green)] text-white" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    </span>
+  );
+}
+
+function WhatsAppButton({ size = 'md', className, icon = true, children = 'וואטסאפ' }) {
   const p = usePage();
   if (!p.whatsapp) return null;
   return (
     <Button as="a" size={size} variant="whatsapp" className={className} href={whatsappHref(p.whatsapp.number)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'whatsapp_click')}>
-      <MessageCircle className="h-4 w-4" />{children}
+      {icon && <MessageCircle className="h-4 w-4" />}{children}
     </Button>
   );
 }
 
-function CallButton({ variant = 'primary', size = 'md', className, label }) {
+function CallButton({ variant = 'primary', size = 'md', className, label, icon = true, pill }) {
   const p = usePage();
   const phone = p.phones[0];
   if (!phone) return null;
   return (
-    <Button as="a" variant={variant} size={size} className={className} href={`tel:${phone.number}`} onClick={() => trackEvent(p.id, 'phone_call')}>
-      <Phone className="h-4 w-4" />{label || <>חיוג · <span dir="ltr">{phone.number}</span></>}
+    <Button as="a" variant={variant} size={size} pill={pill} className={className} href={`tel:${phone.number}`} onClick={() => trackEvent(p.id, 'phone_call')}>
+      {icon && <Phone className="h-4 w-4" />}{label || <>חיוג · <span dir="ltr">{phone.number}</span></>}
     </Button>
   );
 }
 
-function LeadButton({ variant = 'primary', size = 'md', className, subject, children = 'השאירו פרטים' }) {
+function LeadButton({ variant = 'primary', size = 'md', className, subject, arrow = true, children = 'השאירו פרטים' }) {
   const p = usePage();
   if (!p.acceptsContact) return null;
-  return <Button variant={variant} size={size} className={className} arrow onClick={() => p.goToContact(subject)}>{children}</Button>;
+  return <Button variant={variant} size={size} className={className} arrow={arrow} onClick={() => p.goToContact(subject)}>{children}</Button>;
 }
 
 function ShareButton({ className }) {
@@ -122,7 +175,36 @@ function ShareButton({ className }) {
       else await navigator.clipboard.writeText(window.location.href);
     } catch (_) {}
   };
-  return <Button variant="outline" className={className} onClick={share}><Share2 className="h-4 w-4" />שיתוף בקהילה</Button>;
+  return <Button variant="outline" className={cn('border-[#c7c7c7]', className)} onClick={share}>שיתוף בקהילה</Button>;
+}
+
+// ♡ 58 — the same DealLike records the home page uses
+function DealLikeButton({ className }) {
+  const p = usePage();
+  const id = p.deal?.id;
+  const [state, setState] = useState({ liked: false, likes: 0 });
+  useEffect(() => {
+    if (!id) return;
+    let off = false;
+    base44.functions.invoke('toggleDealLike', { counts: [id] }).then((r) => { if (!off) setState((s) => ({ ...s, likes: r?.data?.counts?.[id] || 0 })); }).catch(() => {});
+    if (p.user?.email) base44.entities.DealLike.filter({ user_email: p.user.email, deal_id: id }).then((rows) => { if (!off && rows?.length) setState((s) => ({ ...s, liked: true })); }).catch(() => {});
+    return () => { off = true; };
+  }, [id, p.user?.email]);
+  if (!id) return null;
+  const toggle = async () => {
+    if (!p.user) { base44.auth.redirectToLogin(window.location.href); return; }
+    setState((s) => ({ liked: !s.liked, likes: Math.max(0, s.likes + (s.liked ? -1 : 1)) }));
+    try {
+      const res = await base44.functions.invoke('toggleDealLike', { dealId: id });
+      const b = res?.data || res;
+      if (b && typeof b.likes === 'number') setState({ liked: b.liked, likes: b.likes });
+    } catch (_) {}
+  };
+  return (
+    <button type="button" onClick={toggle} aria-pressed={state.liked} className={cn('inline-flex h-11 items-center gap-1.5 rounded-full border border-[#ff6565] bg-white px-[15px] text-[14px] text-[#ff6565]', A_SHADOW, className)}>
+      <Heart className={cn('h-4 w-4', state.liked && 'fill-current')} />{state.likes}
+    </button>
+  );
 }
 
 function Chips({ className }) {
@@ -131,8 +213,22 @@ function Chips({ className }) {
   if (!chips.length) return null;
   return (
     <div className={cn('flex flex-wrap gap-2', className)}>
-      {chips.map((c) => <span key={c} className="rounded-full border border-[var(--ds-border-soft)] bg-white px-3 py-1 text-[13px]">{c}</span>)}
+      {chips.map((c) => <span key={c} className={cn('rounded-full border border-[#c7c7c7] bg-white px-3 py-1 text-[13px]', BLUE, A_SHADOW)}>{c}</span>)}
     </div>
+  );
+}
+
+function Sparkle({ className }) {
+  return <svg viewBox="0 0 24 24" className={className} aria-hidden><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z" fill="currentColor" /></svg>;
+}
+
+function Starburst({ children, className, size = 106, text = 25 }) {
+  return (
+    <span className={cn('absolute z-10 flex items-center justify-center', className)} style={{ width: size, height: size }}>
+      <span className="ds-starburst absolute inset-0" aria-hidden />
+      <span className="relative font-extrabold text-[var(--ds-blue)]" style={{ fontSize: text }}>{children}</span>
+      <span className="absolute right-[8%] top-[8%] h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
+    </span>
   );
 }
 
@@ -142,12 +238,12 @@ function Chips({ className }) {
 export function HeroSplit() {
   const p = usePage();
   return (
-    <section className="bg-[var(--ds-surface-cream)] py-10 lg:py-14">
+    <section className="bg-[rgba(251,196,3,0.10)] py-10 lg:py-14">
       <div className="mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:px-6">
         <div className="flex max-w-[560px] flex-col items-start gap-5">
           <Logo src={p.logo} />
-          <h1 className="ds-display">{p.name}</h1>
-          {p.description && <p className="ds-body-lg text-[var(--ds-ink-muted)]">{p.description}</p>}
+          <h1 className={cn('text-[40px] font-black leading-[1.1] lg:text-[58px]', BLUE)}>{p.name}</h1>
+          {p.description && <p className={cn('max-w-[464px] text-[16px] leading-relaxed', MUTED)}>{p.description}</p>}
           <Chips />
           <div className="flex flex-wrap gap-3">
             <LeadButton />
@@ -175,47 +271,41 @@ export function HeroBanner() {
       <div className="mx-auto max-w-[1632px] px-4 lg:px-6">
         {p.images[0] && (
           <div className="relative">
-            <Slides images={p.images} alt={p.name} className="h-[260px] w-full rounded-[var(--ds-r-xl)] sm:h-[360px] lg:h-[470px]" />
-            <div className="absolute right-4 top-4 flex flex-col items-start gap-2">
+            <Slides images={p.images} alt={p.name} className={cn('h-[260px] w-full rounded-[28px] sm:h-[360px] lg:h-[470px] lg:rounded-[40px]', SOFT_SHADOW)} />
+            <div className="absolute left-5 top-5 flex flex-col items-end gap-2">
               <OpenBubble />
-              <Rating />
+              <Rating variant="bubble" />
             </div>
           </div>
         )}
         <div className={cn('flex flex-col items-center gap-4 text-center', p.images[0] && p.logo ? '-mt-[75px] lg:-mt-[109px]' : 'mt-8')}>
           <Logo src={p.logo} size="lg" className="relative" />
-          <h1 className="ds-display mt-2">{p.name}</h1>
-          {p.description && <p className="ds-body-lg max-w-[640px] text-[var(--ds-ink-muted)]">{p.description}</p>}
-          <div className="flex flex-wrap justify-center gap-3">
-            <LeadButton />
-            <WhatsAppButton />
-          </div>
+          <h1 className={cn('mt-2 text-[44px] font-black leading-[1.1] lg:text-[68px]', BLUE)}>{p.name}</h1>
+          {p.description && <p className={cn('max-w-[560px] text-[16px] leading-relaxed', BLUE)}>{p.description}</p>}
+          <LeadButton size="lg" className="px-[44px] text-[17px]" />
         </div>
       </div>
     </section>
   );
 }
 
-// Products A (409:492): full-bleed dark photo, centered copy
+// Products A (409:492): full-bleed photo under a light blue veil, centered copy
 export function HeroDark() {
   const p = usePage();
   return (
-    <section className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[var(--ds-blue)] lg:min-h-[560px]">
+    <section className="relative flex min-h-[460px] items-center justify-center overflow-hidden bg-[var(--ds-blue)] lg:min-h-[760px]">
       {p.images[0] && <Slides images={p.images} alt={p.name} dots={false} className="!absolute inset-0 h-full w-full" />}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,20,35,.75),rgba(10,20,35,.45))]" aria-hidden />
-      <div className="relative flex flex-col items-center gap-4 px-4 py-16 text-center text-white">
+      <div className="absolute inset-0 bg-[rgba(17,69,122,0.28)]" aria-hidden />
+      <div className="relative flex flex-col items-center gap-5 px-4 py-16 text-center text-white">
         <Logo src={p.logo} />
         <OpenBubble />
-        <h1 className="ds-display text-white">{p.name}</h1>
-        {p.description && <p className="ds-body-lg max-w-[620px] text-white/85">{p.description}</p>}
-        <div className="flex flex-wrap justify-center gap-3">
-          {p.products.length > 0
-            ? <Button variant="yellow" size="lg" arrow onClick={() => p.scrollTo('products')}>לרכישה</Button>
-            : <LeadButton variant="yellow" size="lg" />}
-          <WhatsAppButton size="lg" />
-        </div>
+        <h1 className="text-[44px] font-black leading-[1.15] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.25)] lg:text-[76px]">{p.name}</h1>
+        {p.description && <p className="max-w-[720px] text-[18px] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,.3)] lg:text-[22px]">{p.description}</p>}
+        {p.products.length > 0
+          ? <Button variant="yellow" size="lg" arrow className="px-10 text-[17px] font-black" onClick={() => p.scrollTo('products')}>לרכישה</Button>
+          : <LeadButton variant="yellow" size="lg" className="px-10 text-[17px] font-black" />}
       </div>
-      <Rating className="absolute bottom-5 left-5" />
+      <Rating variant="lg" className="absolute bottom-6 right-6" />
     </section>
   );
 }
@@ -226,24 +316,25 @@ export function HeroGrid() {
   // up to 4 cells; with more than 4 images each cell rotates through its share, staggered
   const grid = p.images.slice(0, 4).map((_, c) => p.images.filter((__, j) => j % 4 === c));
   return (
-    <section className="bg-[var(--ds-surface-cream)] py-10 lg:py-14">
-      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,560px)_minmax(0,780px)] lg:justify-between')}>
-        <div className="flex flex-col items-start gap-5">
-          <div className="flex items-center gap-4">
-            <Logo src={p.logo} />
-            {p.category && <span className="rounded-full bg-white px-4 py-1.5 ds-sm font-bold shadow-[var(--ds-shadow-card)]">{p.category}</span>}
-          </div>
-          <h1 className="ds-display lg:text-[64px]">{p.name}</h1>
-          {p.description && <p className="ds-body-lg text-[var(--ds-ink-muted)]">{p.description}</p>}
+    <section className="bg-[rgba(251,196,3,0.10)] pb-14 pt-12 lg:pt-[72px]">
+      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,660px)_minmax(0,774px)] lg:justify-between')}>
+        <div className="flex flex-col items-start gap-6">
+          {(p.logo || p.category) && (
+            <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !p.logo && 'ps-4')}>
+              <Logo src={p.logo} size="xs" />
+              {p.category}
+            </span>
+          )}
+          <h1 className={cn('text-[44px] font-black leading-[1.1] lg:text-[68px]', BLUE)}>{p.name}</h1>
+          {p.description && <p className={cn('max-w-[560px] text-[16px] leading-[1.6]', BLUE)}>{p.description}</p>}
           <OpenBubble />
-          <div className="flex flex-wrap gap-3">
-            {p.products.length > 0 ? <Button size="lg" arrow onClick={() => p.scrollTo('products')}>לרכישה</Button> : <LeadButton size="lg" />}
-            <WhatsAppButton size="lg" />
-          </div>
+          {p.products.length > 0
+            ? <Button size="lg" arrow className="px-11 text-[17px]" onClick={() => p.scrollTo('products')}>לרכישה</Button>
+            : <LeadButton size="lg" className="px-11 text-[17px]" />}
         </div>
         {grid.length > 0 && (
-          <div className={cn('grid gap-4', grid.length > 1 && 'grid-cols-2')}>
-            {grid.map((imgs, i) => <Slides key={imgs[0]} images={imgs} dots={false} delay={i * 1200} className={cn('w-full rounded-[var(--ds-r-lg)]', grid.length === 3 && i === 0 ? 'col-span-2 aspect-[2/1]' : 'aspect-square')} />)}
+          <div className={cn('grid gap-x-[22px] gap-y-[17px]', grid.length > 1 && 'grid-cols-2')}>
+            {grid.map((imgs, i) => <Slides key={imgs[0]} images={imgs} dots={false} delay={i * 1200} className={cn('w-full rounded-[15px]', grid.length === 3 && i === 0 ? 'col-span-2 aspect-[774/340]' : 'aspect-[376/340]')} />)}
           </div>
         )}
       </div>
@@ -251,22 +342,23 @@ export function HeroGrid() {
   );
 }
 
-// ---------- strips / gallery ----------
+// ---------- strips ----------
 
-// Scrolling "חדש" strip built from the business tags (decision 12 — to confirm with Chani)
+// Scrolling strip built from the business tags (A: yellow pills at 50%, B: yellow ribbon "חדש ✦ tag ✦")
 export function TagTicker({ variant = 'strip' }) {
   const p = usePage();
   if (p.tags.length < 3) return null; // with 1–2 tags the strip just repeats the same word
   const row = [...p.tags, ...p.tags];
+  const strip = variant === 'strip';
   return (
-    <div className={cn('overflow-hidden py-3', variant === 'strip' ? 'bg-[var(--ds-yellow)]' : 'bg-white py-6')} dir="rtl">
-      <div className="ds-marquee flex w-max gap-8 whitespace-nowrap">
+    <div className={cn('overflow-hidden', strip ? 'bg-[var(--ds-yellow)] py-4' : 'bg-white py-12')} dir="rtl">
+      <div className={cn('ds-marquee flex w-max whitespace-nowrap', strip ? 'gap-7' : 'gap-[7px] opacity-50')}>
         {[row, row].map((r, k) => (
-          <div key={k} className="flex gap-8" aria-hidden={k === 1}>
+          <div key={k} className={cn('flex', strip ? 'gap-7' : 'gap-[7px]')} aria-hidden={k === 1}>
             {r.map((t, i) => (
-              variant === 'strip'
-                ? <span key={i} className="flex items-center gap-8 text-[16px]"><b className="font-black">חדש</b><span>{t}</span><span aria-hidden>✦</span></span>
-                : <span key={i} className="rounded-full bg-[rgba(251,196,3,0.4)] px-4 py-1.5 text-[15px]"><b>חדש</b> · {t}</span>
+              strip
+                ? <span key={i} className={cn('flex items-center gap-7 text-[20px]', BLUE)}><b className="font-black">חדש</b><span aria-hidden className="text-[16px] text-[rgba(17,69,122,0.5)]">✦</span><span className="font-medium">{t}</span><span aria-hidden className="text-[16px] text-[rgba(17,69,122,0.5)]">✦</span></span>
+                : <span key={i} className={cn('rounded-full bg-[#fbc403] px-[14px] py-[5px] text-[18px]', BLUE)}>חדש · {t}</span>
             ))}
           </div>
         ))}
@@ -275,7 +367,7 @@ export function TagTicker({ variant = 'strip' }) {
   );
 }
 
-// ---------- content sections ----------
+// ---------- deal / what's new ----------
 
 function dealBadge(deal) {
   if (!deal?.ends_at) return null;
@@ -283,103 +375,241 @@ function dealBadge(deal) {
   return `תקף עד ${d.getDate()}.${d.getMonth() + 1}`;
 }
 
-// "מה חדש אצלנו" — the business's current deal / new service
-export function DealSection({ titled = true, tone }) {
+// Service templates: the section has no title in Figma; product templates: "מה חדש אצלנו"
+export function DealSection() {
   const p = usePage();
   const d = p.deal;
   if (!d) return null;
+  const t = p.template;
   const points = [d.included, d.suits, d.terms].filter(Boolean);
-  return (
-    <Section id="deal" tone={tone}>
-      {titled && <SectionHead title="מה" highlight="חדש" className="mb-10" subtitle="הסיבה לחזור לדף — מתחלף לפי מה שהעסק מחדש" />}
-      <Card className="grid items-center gap-8 overflow-visible p-5 lg:grid-cols-[1fr_420px] lg:p-8">
-        <div className="flex flex-col items-start gap-4">
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="yellow">{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</Badge>
-            {dealBadge(d) && <Badge tone="soft">{dealBadge(d)}</Badge>}
-          </div>
-          <h3 className="ds-h2">{d.title}</h3>
-          {d.description && <p className="ds-body text-[var(--ds-ink-muted)]">{d.description}</p>}
-          {points.length > 0 && <ul className="flex flex-col gap-2 ds-body sm:flex-row sm:flex-wrap sm:gap-6">{points.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <LeadButton subject={d.title}>רוצה לשמוע פרטים</LeadButton>
-            <ShareButton />
+  const burst = d.kind === 'new' ? 'חדש' : 'מבצע';
+  const buttons = (like) => (
+    <div className="flex flex-wrap items-center gap-3 pt-2">
+      <LeadButton subject={d.title}>רוצה לשמוע פרטים</LeadButton>
+      <ShareButton />
+      {like && <DealLikeButton />}
+    </div>
+  );
+
+  if (t === 'service_a') {
+    return (
+      <Section id="deal" className="!pt-0 lg:!pb-[60px]">
+        <div className="flex flex-col gap-[26px] lg:flex-row-reverse lg:items-stretch">
+          {d.image_url && (
+            <div className="relative lg:w-[431px] lg:shrink-0">
+              <Img src={d.image_url} alt={d.title} className="aspect-[431/330] h-full w-full rounded-[23px]" />
+              <Starburst size={106} text={25} className="-bottom-8 -right-10 rotate-12">{burst}</Starburst>
+            </div>
+          )}
+          <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+            {dealBadge(d) && <span className={cn('rounded-full bg-white px-3 py-1 text-[13px]', BLUE, A_SHADOW)}>{dealBadge(d)}</span>}
+            <h3 className={cn('text-[30px] font-black leading-[1.18] lg:text-[35px]', BLUE)}>{d.title}</h3>
+            {d.description && <p className={cn('text-[15px]', MUTED)}>{d.description}</p>}
+            {points.length > 0 && (
+              <ul className="flex flex-col gap-2.5">
+                {points.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[15px]', BLUE)}><CircleCheck className="h-[25px] w-[25px] shrink-0" strokeWidth={1.5} />{x}</li>)}
+              </ul>
+            )}
+            {buttons(true)}
           </div>
         </div>
+      </Section>
+    );
+  }
+
+  if (t === 'products_a') {
+    return (
+      <Section id="deal" className="bg-[rgba(251,196,3,0.06)] lg:!py-[72px]">
+        <Head title="מה חדש אצלנו" className="mb-8" />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch">
+          {d.image_url && (
+            <div className="relative lg:w-[350px] lg:shrink-0">
+              <Img src={d.image_url} alt={d.title} className="aspect-[350/420] w-full rounded-[24px] lg:h-[420px]" />
+              <Starburst size={106} text={25} className="-left-10 top-[72%] -rotate-12">{burst}</Starburst>
+            </div>
+          )}
+          <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[28px] bg-white px-7 pb-10 pt-8 lg:min-h-[420px] lg:px-10', HAIR, SOFT_SHADOW)}>
+            <div className="flex flex-wrap gap-2">
+              <span className={cn('rounded-full bg-[var(--ds-yellow)] px-[14px] py-1.5 text-[13px] font-semibold', BLUE)}>{d.kind === 'new' ? 'חדש' : 'מבצע'}</span>
+              {dealBadge(d) && <span className={cn('rounded-full border border-[#c7c7c7] bg-white px-[14px] py-1.5 text-[13px]', BLUE)}>{dealBadge(d)}</span>}
+            </div>
+            <h3 className={cn('text-[32px] font-black leading-[1.2] lg:text-[40px]', BLUE)}>{d.title}</h3>
+            {d.description && <p className={cn('text-[17px] leading-[1.5]', MUTED)}>{d.description}</p>}
+            {points.length > 0 && (
+              <ul className="flex flex-col gap-2.5">
+                {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[16px]', BLUE)}><CircleCheck className="h-7 w-7 shrink-0" strokeWidth={1.5} />{x}</li>)}
+              </ul>
+            )}
+            <div className="mt-auto w-full">{buttons(true)}</div>
+          </div>
+        </div>
+      </Section>
+    );
+  }
+
+  // service_b (no title) and products_b ("מה חדש אצלנו"): no card, image on the left
+  const prodB = t === 'products_b';
+  return (
+    <Section id="deal" className={prodB ? 'lg:!pb-24 lg:!pt-12' : 'lg:!pb-24 lg:!pt-16'}>
+      {prodB && <Head title="מה חדש אצלנו" className="mb-5" />}
+      <div className={cn('grid items-center gap-12', d.image_url && 'lg:grid-cols-[1fr_600px]')}>
+        <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-wrap gap-2">
+            <span className={TAG}>{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</span>
+            {dealBadge(d) && <span className={GREY_CHIP}>{dealBadge(d)}</span>}
+          </div>
+          <h3 className={cn('text-[32px] font-black leading-[1.18] lg:text-[40px]', BLUE)}>{d.title}</h3>
+          {d.description && <p className="text-[16px] font-light leading-[1.6] text-black">{d.description}</p>}
+          {points.length > 0 && (prodB ? (
+            <ul className="flex flex-col gap-3">
+              {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[16px] font-medium', BLUE)}><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />{x}</li>)}
+            </ul>
+          ) : (
+            <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-12">
+              {points.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-medium', BLUE)}><GreenCheck size={24} />{x}</li>)}
+            </ul>
+          ))}
+          {buttons(false)}
+        </div>
         {d.image_url && (
-          <div className="relative">
-            <Img src={d.image_url} alt={d.title} className="aspect-[420/300] w-full rounded-[var(--ds-r-lg)]" />
-            <span className="ds-starburst absolute -bottom-6 -left-4 flex h-[92px] w-[92px] items-center justify-center text-[22px] font-black text-[var(--ds-blue)]">{d.kind === 'new' ? 'חדש' : 'מבצע'}</span>
+          <div className="relative lg:justify-self-end">
+            <Img src={d.image_url} alt={d.title} className={cn('w-full rounded-[32px] lg:w-[560px]', prodB ? 'aspect-[560/362]' : 'aspect-[560/297]', SOFT_SHADOW)} />
+            <Starburst size={127} text={30} className="-bottom-10 -right-8 rotate-[10deg]">{burst}</Starburst>
           </div>
         )}
-      </Card>
-    </Section>
-  );
-}
-
-// "זה בשבילכם אם…" (up to 5)
-export function AudienceSection({ variant = 'cream' }) {
-  const p = usePage();
-  if (!p.audience.length) return null;
-  return (
-    <Section id="audience" tone="cream">
-      <SectionHead title={<>זה <Highlight>בשבילכם</Highlight> אם…</>} className="mb-10" />
-      <div className="flex flex-wrap justify-center gap-5">
-        {p.audience.map((a) => (
-          <Card key={a.title} tone={variant === 'soft' ? 'soft' : 'white'} className={cn('flex w-full flex-col gap-3 p-6 sm:w-[calc(50%-10px)]', p.audience.length !== 4 ? 'lg:w-[calc(33.333%-14px)]' : 'lg:w-[calc(50%-10px)]', variant !== 'soft' && 'border-t-[6px] border-t-[var(--ds-yellow)] shadow-none')}>
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
-              <Check className="h-4 w-4" strokeWidth={3} />
-              <span className="absolute -left-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" aria-hidden />
-            </span>
-            <h3 className="ds-h4">{a.title}</h3>
-            {a.text && <p className="ds-body text-[var(--ds-ink-neutral)]">{a.text}</p>}
-          </Card>
-        ))}
       </div>
     </Section>
   );
 }
 
-// "מה אנחנו עושים — ובמה אנחנו שונים": details + steps (blue card) and differentiators (list)
+// ---------- "זה בשבילכם אם…" ----------
+
+export function AudienceSection() {
+  const p = usePage();
+  if (!p.audience.length) return null;
+  const a = p.template === 'service_a';
+  return (
+    <Section id="audience" className={a ? 'bg-[rgba(251,196,3,0.06)] lg:!py-[60px]' : 'bg-[var(--ds-surface-cream)] lg:!py-24'}>
+      <Head title="זה בשבילכם אם…" className={a ? 'mb-6' : 'mb-9'} />
+      <div className={cn('flex flex-wrap justify-center', a ? 'gap-5' : 'gap-6')}>
+        {p.audience.map((x) => (a ? (
+          <div key={x.title} className="flex w-full flex-col gap-2.5 rounded-[20px] bg-[var(--ds-surface-blue)] p-[26px] sm:w-[calc(50%-10px)] lg:w-auto lg:flex-1">
+            <span className="relative flex h-[53px] w-[53px] items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
+            </span>
+            <h3 className={cn('text-[18px] font-black', BLUE)}>{x.title}</h3>
+            {x.text && <p className={cn('text-[14px] leading-relaxed', MUTED)}>{x.text}</p>}
+          </div>
+        ) : (
+          <div key={x.title} className={cn('w-full overflow-hidden rounded-[25px] bg-white sm:w-[calc(50%-12px)]', p.audience.length !== 4 ? 'lg:w-[calc(33.333%-16px)]' : 'lg:w-[calc(50%-12px)]', SOFT_SHADOW)}>
+            <div className="h-2 bg-[var(--ds-yellow)]" aria-hidden />
+            <div className="flex flex-col gap-3.5 px-8 pb-[34px] pt-[30px]">
+              <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
+              </span>
+              <h3 className={cn('text-[22px] font-bold leading-[1.3]', BLUE)}>{x.title}</h3>
+              {x.text && <p className="text-[15px] font-light leading-[1.6] text-black">{x.text}</p>}
+            </div>
+          </div>
+        )))}
+      </div>
+    </Section>
+  );
+}
+
+// ---------- "מה אנחנו עושים - ובמה אנחנו שונים" ----------
+
 export function WhatWeDoSection() {
   const p = usePage();
   const html = useMemo(() => (p.detailsHtml ? sanitizeHtml(p.detailsHtml) : null), [p.detailsHtml]);
   const hasMain = p.detailsHtml || p.steps.length;
   if (!hasMain && !p.advantages.length) return null;
+  const a = p.template === 'service_a';
+  const n = p.advantages.length;
+  const title = n ? (a ? 'מה אנחנו עושים - ובמה אנחנו שונים' : 'מה אנחנו עושים — ובמה אנחנו שונים') : 'מה אנחנו עושים';
+  const subtitle = !a && n > 1 && NUM_WORD[n] ? `${NUM_WORD[n]} בידולים${p.steps.length ? ' ותהליך עבודה ברור' : ''}` : null;
+
+  if (a) {
+    return (
+      <Section id="about" className="lg:!py-[60px]">
+        <Head title={title} className="mb-6" />
+        <div className={cn('grid gap-[26px]', hasMain && n && 'lg:grid-cols-[1fr_464px]')}>
+          {hasMain && (
+            <div className={cn('flex flex-col gap-5 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+              <h3 className={cn('text-[22px] font-black', BLUE)}>מה אנחנו עושים</h3>
+              {html && <div className={cn('text-[15px] leading-relaxed [&_a]:underline [&_p]:mb-2', MUTED)} dangerouslySetInnerHTML={{ __html: html }} />}
+              {p.steps.length > 0 && (
+                <ol className="relative flex flex-col gap-4 before:absolute before:bottom-4 before:right-[14px] before:top-4 before:w-px before:bg-[rgba(17,69,122,0.2)]">
+                  {p.steps.map((s, i) => (
+                    <li key={s.title} className="relative flex items-center gap-3">
+                      <span className={cn('flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[14px] text-white', i === p.steps.length - 1 ? 'bg-[var(--ds-green)]' : 'bg-[var(--ds-blue)]')}>{i + 1}</span>
+                      <p className={cn('text-[14px]', BLUE)}>{s.title}{s.text && <span className={MUTED}> · {s.text}</span>}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+          {n > 0 && (
+            <div className="flex flex-col gap-[13px]">
+              {p.advantages.map((x, i) => {
+                const Icon = ADV_ICONS[i % ADV_ICONS.length];
+                return (
+                  <div key={x.title} className={cn('flex flex-col gap-2 rounded-[20px] p-[22px]', i === 0 ? 'bg-[var(--ds-blue)]' : 'bg-[var(--ds-surface-blue)]')}>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Icon className="h-5 w-5" /></span>
+                      <h3 className={cn('text-[16px] font-black', i === 0 ? 'text-white' : BLUE)}>{x.title}</h3>
+                    </div>
+                    {x.text && <p className={cn('text-[13px] leading-relaxed', i === 0 ? 'text-white/[0.78]' : MUTED)}>{x.text}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </Section>
+    );
+  }
+
   return (
-    <Section id="about">
-      <SectionHead title={p.advantages.length ? 'מה אנחנו עושים — ובמה אנחנו' : 'מה אנחנו'} highlight={p.advantages.length ? 'שונים' : 'עושים'} className="mb-10" />
-      <div className={cn('grid gap-6', hasMain && p.advantages.length && 'lg:grid-cols-[1fr_1.25fr]')}>
+    <Section id="about" className="lg:!py-24">
+      <Head title={title} subtitle={subtitle} className="mb-9" />
+      <div className={cn('grid gap-8', hasMain && n && 'lg:grid-cols-[620px_1fr]')}>
         {hasMain && (
-          <Card tone="blue" className="flex flex-col gap-6 p-7 lg:p-9">
-            <h3 className="ds-h3 text-white">מה אנחנו עושים</h3>
-            {html && <div className="ds-body text-white/85 [&_a]:underline [&_p]:mb-2" dangerouslySetInnerHTML={{ __html: html }} />}
+          <div className={cn('flex flex-col gap-6 rounded-[32px] bg-[var(--ds-blue)] p-8 text-white lg:p-11', SOFT_SHADOW)}>
+            <h3 className="text-[28px] font-black text-white lg:text-[32px]">מה אנחנו עושים</h3>
+            {html && <div className="text-[15px] leading-relaxed text-white/80 [&_a]:underline [&_p]:mb-2" dangerouslySetInnerHTML={{ __html: html }} />}
             {p.steps.length > 0 && (
-              <ol className="relative flex flex-col gap-5 before:absolute before:bottom-4 before:right-[15px] before:top-4 before:w-px before:bg-white/25">
+              <ol className="relative flex flex-col gap-5 before:absolute before:bottom-5 before:right-[18px] before:top-5 before:w-[2px] before:bg-white/25">
                 {p.steps.map((s, i) => (
                   <li key={s.title} className="relative flex items-start gap-4">
-                    <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-black', i === p.steps.length - 1 ? 'bg-[var(--ds-green)] text-white' : 'bg-[var(--ds-yellow)] text-[var(--ds-blue)]')}>{i + 1}</span>
-                    <div>
-                      <p className="font-bold text-white">{s.title}</p>
-                      {s.text && <p className="ds-xs text-white/70">{s.text}</p>}
+                    <span className={cn('flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[16px] font-black', i === p.steps.length - 1 ? 'bg-[var(--ds-green)] text-white' : 'bg-[var(--ds-yellow)] text-[var(--ds-blue)]')}>{i + 1}</span>
+                    <div className="pt-1.5">
+                      <p className="text-[17px] font-semibold text-white">{s.title}</p>
+                      {s.text && <p className="text-[13px] text-white/60">{s.text}</p>}
                     </div>
                   </li>
                 ))}
               </ol>
             )}
-          </Card>
+          </div>
         )}
-        {p.advantages.length > 0 && (
-          <div className="flex flex-col gap-4">
-            {p.advantages.map((a, i) => (
-              <Card key={a.title} className="flex items-start gap-5 p-6 shadow-none">
-                <span className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--ds-r-md)] text-[22px] font-black', i === 0 ? 'bg-[var(--ds-yellow)]' : 'bg-[var(--ds-yellow-tint)]')}>{i + 1}</span>
-                <div>
-                  <h3 className="ds-h4">{a.title}</h3>
-                  {a.text && <p className="ds-body mt-1 text-[var(--ds-ink-neutral)]">{a.text}</p>}
+        {n > 0 && (
+          <div className="flex flex-col gap-[18px]">
+            {p.advantages.map((x, i) => {
+              const Icon = ADV_ICONS[i % ADV_ICONS.length];
+              return (
+                <div key={x.title} className="flex items-center gap-5 rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white py-6 pe-7 ps-6">
+                  <span className={cn('flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-2xl text-[var(--ds-blue)]', i === 0 ? 'bg-[var(--ds-yellow)]' : 'bg-[rgba(251,196,3,0.25)]')}><Icon className="h-8 w-8" /></span>
+                  <div>
+                    <h3 className={cn('text-[20px] font-bold', BLUE)}>{x.title}</h3>
+                    {x.text && <p className="mt-1 text-[14px] font-light leading-[1.55] text-black">{x.text}</p>}
+                  </div>
                 </div>
-              </Card>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -387,33 +617,52 @@ export function WhatWeDoSection() {
   );
 }
 
-// "היתרונות שלנו" for the product templates: numbered columns (B) or cards (A)
+// ---------- "היתרונות שלנו" (product templates) ----------
+
 export function AdvantagesSection({ variant = 'numbers' }) {
   const p = usePage();
-  if (!p.advantages.length) return null;
+  const n = p.advantages.length;
+  if (!n) return null;
+  const cards = variant === 'cards';
+  const subtitle = NUM_WORD[n] ? `הסיבה לבחור דווקא בנו — ${NUM_WORD[n]} ${cards ? 'יתרונות קצרים וברורים' : 'דברים שעושים את ההבדל'}` : 'הסיבה לבחור דווקא בנו';
+  if (cards) {
+    return (
+      <Section id="advantages" className="bg-[#fffcf0] lg:!py-10">
+        <Head title="היתרונות שלנו" subtitle={subtitle} className="mb-7" />
+        <div className={cn('grid gap-3', n > 1 && 'sm:grid-cols-2', n === 3 && 'lg:grid-cols-3', n >= 4 && 'lg:grid-cols-4')}>
+          {p.advantages.map((x, i) => {
+            const Icon = ADV_ICONS[i % ADV_ICONS.length];
+            return (
+              <div key={x.title} className={cn('flex flex-col gap-1.5 rounded-[19px] p-5', i === 0 ? 'bg-[var(--ds-blue)]' : 'bg-[var(--ds-surface-blue)]')}>
+                <div className="flex items-center gap-[9px]">
+                  <span className="flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Icon className="h-5 w-5" /></span>
+                  <h3 className={cn('text-[16px] font-black leading-[1.4]', i === 0 ? 'text-white' : BLUE)}>{x.title}</h3>
+                </div>
+                {x.text && <p className={cn('text-[13px] leading-[1.4]', i === 0 ? 'text-white/[0.78]' : MUTED)}>{x.text}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+    );
+  }
   return (
-    <Section id="advantages" tone="cream">
-      <SectionHead title="היתרונות" highlight="שלנו" className="mb-10" />
-      <div className={cn('grid gap-6', p.advantages.length > 1 && 'sm:grid-cols-2', p.advantages.length > 2 && 'lg:grid-cols-3')}>
-        {p.advantages.map((a, i) => (
-          variant === 'numbers' ? (
-            <div key={a.title} className="flex flex-col gap-3 border-[var(--ds-border-soft)] lg:border-s lg:ps-8 lg:first:border-s-0 lg:first:ps-0">
-              <span className="text-[64px] font-black leading-none text-[var(--ds-yellow)]">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="ds-h4">{a.title}</h3>
-              {a.text && <p className="ds-body text-[var(--ds-ink-neutral)]">{a.text}</p>}
-            </div>
-          ) : (
-            <Card key={a.title} tone={i === 0 ? 'blue' : 'soft'} className="flex flex-col gap-2 p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] font-black text-[var(--ds-blue)]">{i + 1}</span>
-              <h3 className={cn('ds-h4', i === 0 && 'text-white')}>{a.title}</h3>
-              {a.text && <p className={cn('ds-body', i === 0 ? 'text-white/80' : 'text-[var(--ds-ink-neutral)]')}>{a.text}</p>}
-            </Card>
-          )
+    <Section id="advantages" className="bg-[var(--ds-surface-cream)] lg:!py-24">
+      <Head title="היתרונות שלנו" subtitle={subtitle} className="mb-9" />
+      <div className={cn('grid gap-8 lg:gap-0', n > 1 && 'sm:grid-cols-2', n > 2 && 'lg:grid-cols-3')}>
+        {p.advantages.map((x, i) => (
+          <div key={x.title} className="flex flex-col gap-3.5 border-[rgba(17,69,122,0.15)] lg:border-s lg:px-11 lg:first:border-s-0 lg:first:ps-0">
+            <span className="text-[72px] font-black leading-none text-[var(--ds-yellow)]">{String(i + 1).padStart(2, '0')}</span>
+            <h3 className={cn('text-[22px] font-bold', BLUE)}>{x.title}</h3>
+            {x.text && <p className="text-[15px] font-light leading-[1.6] text-black">{x.text}</p>}
+          </div>
         ))}
       </div>
     </Section>
   );
 }
+
+// ---------- "למה דווקא עכשיו" countdown (product templates) ----------
 
 function useCountdown(end) {
   const [now, setNow] = useState(Date.now());
@@ -425,48 +674,109 @@ function useCountdown(end) {
   return { days: Math.floor(ms / 864e5), hours: Math.floor(ms / 36e5) % 24, minutes: Math.floor(ms / 6e4) % 60 };
 }
 
-// "הסיבה לפנות עכשיו" — countdown to the deal's end (decision 10)
 export function UrgencyBanner() {
   const p = usePage();
   const d = p.deal;
   const left = useCountdown(d?.ends_at || Date.now());
   if (!d?.ends_at) return null;
+  const a = p.template === 'products_a';
   const points = [d.included, d.suits, d.terms].filter(Boolean);
-  const box = (n, label) => (
-    <div className="flex w-[84px] flex-col items-center rounded-[var(--ds-r-md)] bg-white py-3 shadow-[var(--ds-shadow-card)]">
-      <b className="text-[36px] leading-none">{String(n).padStart(2, '0')}</b>
-      <span className="ds-xs text-[var(--ds-ink-muted)]">{label}</span>
-    </div>
+  const units = [[left.days, 'ימים'], [left.hours, 'שעות'], [left.minutes, 'דקות']];
+  const sparkles = (
+    <>
+      <Sparkle className="absolute -right-6 top-6 h-5 w-5 text-white" />
+      <Sparkle className="absolute -left-8 top-1/3 h-7 w-7 text-white" />
+      <Sparkle className="absolute -bottom-4 right-10 h-4 w-4 text-white" />
+      <Sparkle className="absolute -top-6 left-16 h-3.5 w-3.5 text-white" />
+    </>
   );
   return (
-    <Section id="now">
-      <div className="grid items-center gap-10 rounded-[var(--ds-r-xl)] bg-[linear-gradient(90deg,#ffd84a,var(--ds-yellow))] p-7 lg:grid-cols-[1fr_auto] lg:p-12">
-        <div className="flex flex-col items-start gap-4">
-          <Badge tone="blue">למה דווקא עכשיו</Badge>
-          <h2 className="ds-h1">{d.title}</h2>
-          {d.description && <p className="ds-body-lg">{d.description}</p>}
-          {points.length > 0 && <ul className="flex flex-col gap-2 ds-sm font-semibold sm:flex-row sm:gap-6">{points.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>}
+    <Section id="now" className="lg:!pb-12 lg:!pt-[60px]">
+      <div className="grid items-center gap-12 rounded-[36px] bg-[linear-gradient(270deg,#fbc403,#ffdb40)] p-7 lg:grid-cols-[1fr_auto] lg:py-9 lg:pe-[120px] lg:ps-[90px]">
+        <div className="flex flex-col items-start gap-5">
+          <span className="rounded-full bg-[var(--ds-blue)] px-[18px] py-[7px] text-[13px] font-semibold text-white">למה דווקא עכשיו</span>
+          <h2 className={cn('max-w-[700px] text-[36px] font-black leading-[1.1] lg:text-[48px]', BLUE)}>{d.title}</h2>
+          {d.description && <p className="max-w-[640px] text-[18px] leading-[1.25] text-[rgba(17,69,122,0.85)]">{d.description}</p>}
+          {points.length > 0 && (a ? (
+            <ul className="flex flex-col gap-[15px]">
+              {points.map((x) => <li key={x} className={cn('text-[13px] font-semibold', BLUE)}>✓ {x}</li>)}
+            </ul>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-3 sm:gap-8">
+              {points.map((x) => <li key={x} className={cn('max-w-[180px] text-[13px] font-semibold leading-snug', BLUE)}>{x}</li>)}
+            </ul>
+          ))}
           <div className="flex flex-wrap gap-3">
-            <LeadButton subject={d.title}>לתפוס את ההצעה</LeadButton>
-            {p.acceptsContact && <Button variant="outline" onClick={() => p.goToContact('שאלה על ההצעה')}>יש לי שאלה</Button>}
+            <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">לתפוס את ההצעה</LeadButton>
+            {p.acceptsContact && <Button variant="outline" size="lg" className="border-[rgba(17,69,122,0.5)] px-7 text-[16px] font-normal" onClick={() => p.goToContact('שאלה על ההצעה')}>יש לי שאלה</Button>}
           </div>
-          {d.scarcity_note && <p className="ds-xs">{d.scarcity_note}</p>}
+          {d.scarcity_note && <p className="text-[13px] text-[rgba(17,69,122,0.75)]">{d.scarcity_note}</p>}
         </div>
-        <div className="mx-auto w-[300px] rotate-[-4deg] rounded-[var(--ds-r-lg)] bg-[var(--ds-blue)] p-5 shadow-[var(--ds-shadow-float)]">
-          <p className="ds-xs mb-3 text-white/80">ההצעה מסתיימת בעוד</p>
-          <div className="flex justify-between gap-2" dir="rtl">{box(left.days, 'ימים')}{box(left.hours, 'שעות')}{box(left.minutes, 'דקות')}</div>
-        </div>
+
+        {a ? (
+          // Products A: a white catalog-cover card, countdown in its blue header
+          <div className="relative mx-auto h-[357px] w-[282px] -rotate-6">
+            {sparkles}
+            <div className="relative flex h-full flex-col overflow-hidden rounded-[15px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
+              <div className="flex h-[150px] items-center justify-center gap-2 bg-[var(--ds-blue)] px-3" dir="rtl">
+                {units.map(([v, l]) => (
+                  <div key={l} className="flex h-[92px] w-[78px] flex-col items-center justify-center rounded-[14px] bg-white">
+                    <b className={cn('text-[40px] font-black leading-none', BLUE)}>{String(v).padStart(2, '0')}</b>
+                    <span className="text-[13px] text-[rgba(17,69,122,0.75)]">{l}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-6" aria-hidden>
+                <span className="h-2.5 w-3/4 rounded-full bg-[#eef3f9]" />
+                <span className="h-2.5 w-1/2 rounded-full bg-[#eef3f9]" />
+                <span className="h-2.5 w-2/3 rounded-full bg-[#eef3f9]" />
+              </div>
+            </div>
+            <span className="absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
+            <Starburst size={100} text={25} className="-bottom-8 -left-10 -rotate-[10deg]">מבצע</Starburst>
+          </div>
+        ) : (
+          // Products B: a white ticket, blue top with flip tiles, notches and a perforation line
+          <div className="relative mx-auto h-[420px] w-[330px] -rotate-[6.5deg]">
+            {sparkles}
+            <div className="relative h-full overflow-hidden rounded-[26px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
+              <div className="flex h-[190px] flex-col items-center justify-center gap-3 bg-[var(--ds-blue)] px-4">
+                <p className="flex items-center gap-2 self-start text-[13px] font-medium text-white/75"><span className="h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" aria-hidden />ההצעה מסתיימת בעוד</p>
+                <div className="flex gap-2" dir="rtl">
+                  {units.map(([v, l]) => (
+                    <div key={l} className="flex flex-col items-center gap-1">
+                      <div className="relative flex h-[100px] w-[88px] items-center justify-center overflow-hidden rounded-[14px] bg-[linear-gradient(#fff_50%,#edf2fa_50%)]">
+                        <b className={cn('text-[40px] font-black leading-none', BLUE)}>{String(v).padStart(2, '0')}</b>
+                        <span className="absolute inset-x-0 top-1/2 h-px bg-[rgba(17,69,122,0.12)]" aria-hidden />
+                      </div>
+                      <span className="text-[13px] text-white/80">{l}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="absolute inset-x-6 top-[220px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
+              <div className="flex flex-col gap-2 px-7 pt-14">
+                <b className={cn('text-[18px] font-black leading-tight', BLUE)}>{d.title}</b>
+                <span className={cn('text-[13px]', MUTED)}>{dealBadge(d)}</span>
+              </div>
+            </div>
+            <span className="absolute -left-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
+            <span className="absolute -right-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
+          </div>
+        )}
       </div>
     </Section>
   );
 }
 
-// Catalog / guide download (first PDF in the banner, the rest as links — decision 18)
+// ---------- catalog download (service templates) ----------
+
 export function CatalogBanner() {
   const p = usePage();
   const [form, setForm] = useState({ name: '', email: '' });
   const [sent, setSent] = useState(false);
   if (!p.pdfs.length) return null;
+  const a = p.template === 'service_a';
   const main = p.pdfs[0];
   const open = () => window.open(main.url, '_blank', 'noopener');
   const onSubmit = async (e) => {
@@ -479,75 +789,194 @@ export function CatalogBanner() {
     setSent(true);
     open();
   };
-  return (
-    <Section id="catalog" tone="cream">
-      <div className="grid items-center gap-12 lg:grid-cols-[1fr_440px]">
-        <div className="flex flex-col items-start gap-4">
-          <h2 className="ds-h1">הורידו את {main.name || 'הקטלוג המלא'}</h2>
-          {main.highlights.length > 0 && <ul className="flex flex-col gap-2 ds-body sm:flex-row sm:flex-wrap sm:gap-6">{main.highlights.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>}
-          <form onSubmit={onSubmit} className="flex w-full max-w-[600px] flex-col gap-2 rounded-[var(--ds-r-lg)] bg-white p-2 shadow-[var(--ds-shadow-card)] sm:flex-row">
-            {p.acceptsContact && (
-              <>
-                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className="h-11 min-w-0 flex-1 rounded-[var(--ds-r-sm)] px-3 outline-none" />
-                <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" className="h-11 min-w-0 flex-1 rounded-[var(--ds-r-sm)] border-[var(--ds-border-soft)] px-3 outline-none sm:border-s" />
-              </>
-            )}
-            <Button type="submit" pill={false} arrow><Download className="h-4 w-4" />{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
-          </form>
-          {sent && <p className="ds-sm text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
-          <p className="ds-xs text-[var(--ds-ink-muted)]">· קובץ PDF{main.pages ? ` · ${main.pages} עמודים` : ''}</p>
-          {p.pdfs.length > 1 && (
-            <ul className="flex flex-wrap gap-3 pt-2">
-              {p.pdfs.slice(1).map((f) => (
-                <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className="ds-sm inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"><Download className="h-3.5 w-3.5" />{f.name || 'קובץ נוסף'}</a></li>
-              ))}
-            </ul>
-          )}
+  const fields = p.acceptsContact && (
+    <>
+      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className={cn('h-11 min-w-0 flex-1 px-4 text-[14px] outline-none placeholder:text-[#737373]', a && 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]')} />
+      {!a && <span className="hidden h-7 w-px self-center bg-[#c7c7c7] sm:block" aria-hidden />}
+      <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" dir="rtl" className={cn('h-11 min-w-0 flex-1 px-4 text-[14px] outline-none placeholder:text-[#737373]', a && 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]')} />
+    </>
+  );
+  const others = p.pdfs.length > 1 && (
+    <ul className="flex flex-wrap gap-3 pt-1">
+      {p.pdfs.slice(1).map((f) => (
+        <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className={cn('inline-flex items-center gap-1 text-[13px] font-semibold underline-offset-4 hover:underline', BLUE)}><Download className="h-3.5 w-3.5" />{f.name || 'קובץ נוסף'}</a></li>
+      ))}
+    </ul>
+  );
+
+  if (a) {
+    return (
+      <Section id="catalog" className="lg:!py-[60px]">
+        <div className="grid items-center gap-10 rounded-[26px] bg-[rgba(251,196,3,0.06)] px-6 py-8 lg:grid-cols-[1fr_auto] lg:px-10 lg:py-9">
+          <div className="flex flex-col items-start gap-4">
+            <h2 className={cn('text-[28px] font-extrabold leading-[1.22] lg:text-[32px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
+            {main.highlights.length > 0 && <ul className="flex flex-col gap-1.5">{main.highlights.map((x) => <li key={x} className={cn('text-[14px] font-semibold', BLUE)}>✓&nbsp; {x}</li>)}</ul>}
+            <form onSubmit={onSubmit} className="flex w-full max-w-[640px] flex-col gap-2 sm:flex-row">
+              {fields}
+              <Button type="submit">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
+            </form>
+            {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
+            <p className="text-[12px] text-[rgba(17,69,122,0.6)]">· קובץ PDF</p>
+            {others}
+          </div>
+          <button type="button" onClick={open} className="mx-auto flex flex-col items-center gap-4" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
+            <span className="flex h-[357px] w-[282px] -rotate-[4deg] flex-col overflow-hidden rounded-[15px] bg-white text-start shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
+              <span className="relative flex h-[60%] items-center justify-center bg-[var(--ds-blue)]">
+                {main.cover ? <img src={main.cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <LogoMark className="h-24 w-auto" />}
+              </span>
+              <span className="flex flex-1 flex-col justify-center gap-1 px-5">
+                <b className={cn('text-[18px] font-black leading-tight', BLUE)}>{main.name || 'הקטלוג המלא'}</b>
+                <span className={cn('text-[12px]', MUTED)}>{p.name}</span>
+              </span>
+            </span>
+            {main.pages && <span className="text-[12px] text-[rgba(17,69,122,0.75)]">{main.pages} עמודים</span>}
+          </button>
         </div>
-        <button type="button" onClick={open} className="relative mx-auto h-[360px] w-[300px]" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
-          <span className="absolute inset-0 translate-x-8 rotate-[8deg] rounded-[var(--ds-r-lg)] bg-[var(--ds-surface-blue)] shadow-[var(--ds-shadow-card)]" aria-hidden />
-          <span className="absolute inset-0 translate-x-4 rotate-[4deg] rounded-[var(--ds-r-lg)] bg-white shadow-[var(--ds-shadow-card)]" aria-hidden />
-          <span className="absolute inset-0 flex flex-col justify-end overflow-hidden rounded-[var(--ds-r-lg)] bg-[var(--ds-blue)] p-6 text-start text-white shadow-[var(--ds-shadow-float)]">
-            {main.cover && <img src={main.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-            {main.cover && <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--ds-blue)] to-transparent" aria-hidden />}
-            {!main.cover && p.logo && <img src={p.logo} alt="" className="absolute left-1/2 top-12 h-24 w-24 -translate-x-1/2 rounded-full border-4 border-white object-cover" />}
-            <span className="relative mb-2 h-1 w-10 rounded-full bg-[var(--ds-yellow)]" />
-            <b className="relative text-[24px] font-black leading-tight">{main.name || 'הקטלוג המלא'}</b>
-            <span className="relative ds-xs text-white/70">{p.name}</span>
+      </Section>
+    );
+  }
+
+  const backImg = main.cover || p.images[0];
+  return (
+    <Section id="catalog" className="bg-[rgba(251,196,3,0.12)] lg:!py-24">
+      <div className="grid items-center gap-14 lg:grid-cols-[1fr_auto]">
+        <div className="flex flex-col items-start gap-5">
+          <h2 className={cn('max-w-[640px] text-[32px] font-black leading-[1.18] lg:text-[44px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
+          {main.highlights.length > 0 && <ul className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row sm:justify-between">{main.highlights.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-semibold', BLUE)}><GreenCheck size={24} />{x}</li>)}</ul>}
+          <form onSubmit={onSubmit} className={cn('flex w-full max-w-[640px] flex-col gap-1 rounded-[14px] bg-white p-1.5 sm:flex-row sm:items-center', SOFT_SHADOW)}>
+            {fields}
+            <Button type="submit" pill={false} className="rounded-[8px] px-[30px] text-[15px]">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
+          </form>
+          {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
+          <p className="text-[12px] text-[rgba(17,69,122,0.65)]">· קובץ PDF</p>
+          {others}
+        </div>
+        <button type="button" onClick={open} className="relative mx-auto h-[440px] w-[330px] origin-center scale-[.8] sm:scale-100" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
+          <span className="absolute inset-0 -rotate-12 overflow-hidden rounded-[22px] bg-[var(--ds-surface-blue)] shadow-[var(--ds-shadow-card)]" aria-hidden>
+            {backImg && <img src={backImg} alt="" className="h-full w-full object-cover" />}
           </span>
-          <span className="absolute -bottom-4 left-8 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-[var(--ds-green)] text-white shadow-[var(--ds-shadow-raised)]"><Download className="h-6 w-6" /></span>
+          <span className="absolute inset-0 -rotate-[5deg] rounded-[22px] border border-[rgba(17,69,122,0.12)] bg-white shadow-[var(--ds-shadow-card)]" aria-hidden />
+          <span className="absolute inset-0 flex rotate-[4deg] flex-col overflow-hidden rounded-[22px] bg-white text-start shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
+            <span className="relative h-[280px] bg-[var(--ds-surface-blue)]">
+              {main.cover ? <img src={main.cover} alt="" className="h-full w-full object-cover" /> : p.logo ? <img src={p.logo} alt="" className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white object-cover" /> : null}
+            </span>
+            <span className="flex flex-1 flex-col justify-center gap-1.5 bg-[var(--ds-blue)] px-6 text-white">
+              <span className="h-1 w-9 rounded-full bg-[var(--ds-yellow)]" />
+              <b className="text-[24px] font-black leading-tight lg:text-[28px]">{main.name || 'הקטלוג המלא'}</b>
+              <span className="text-[14px] text-white/70">{p.name}</span>
+            </span>
+          </span>
+          {main.pages && <span className={cn('absolute -bottom-3 left-6 rounded-full bg-white px-4 py-2 text-[13px] font-medium', BLUE, SOFT_SHADOW)}>{main.pages} עמודים</span>}
+          <span className="absolute -bottom-7 -right-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white bg-[var(--ds-green)] text-white shadow-[var(--ds-shadow-raised)]"><Download className="h-7 w-7" /></span>
+          <Sparkle className="absolute -left-8 top-10 h-6 w-6 text-[var(--ds-yellow)]" />
         </button>
       </div>
     </Section>
   );
 }
 
-// "מה אומרים עלינו"
+// ---------- "מה אומרים עלינו" ----------
+
+function useDist(ratings) {
+  const n = ratings.length || 1;
+  return [5, 4, 3, 2, 1].map((s) => [s, Math.round((ratings.filter((r) => r === s).length / n) * 100)]);
+}
+
+function ReviewCardT({ name, rating, text, meta, verified, big }) {
+  const initials = (name || '').split(' ').map((w) => w[0]).slice(0, 2).join('');
+  return (
+    <div className={cn('flex flex-col gap-3 bg-white', HAIR, big ? cn('rounded-[25px] px-6 py-[22px]', SOFT_SHADOW) : cn('rounded-[23px] p-[23px]', A_SHADOW))}>
+      <div className="flex items-center justify-between">
+        <Stars value={rating} className="text-[15px]" />
+        {verified && <span className={cn('rounded-full bg-[rgba(79,191,38,0.14)] text-[var(--ds-green-text)]', big ? 'px-2.5 py-1 text-[12px] font-medium' : 'px-2 py-0.5 text-[11px]')}>{big ? '✓ מאומת' : 'מאומת'}</span>}
+      </div>
+      <p className={cn('flex-1 leading-[1.4]', BLUE, big ? 'text-[15px]' : 'text-[14px]')}>״{text}״</p>
+      <div className="flex items-center gap-3">
+        <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-[var(--ds-surface-blue)] font-bold', BLUE, big ? 'h-12 w-12 text-[14px]' : 'h-9 w-9 text-[12px]')}>{initials}</span>
+        <div>
+          <p className={cn(BLUE, big ? 'text-[16px] font-semibold' : 'text-[13px]')}>{name}</p>
+          {meta && <p className={cn('text-[12px]', big ? 'text-[#737373]' : MUTED)}>{meta}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ReviewsSection() {
   const p = usePage();
   const [all, setAll] = useState(false);
+  const { avg, count } = useRating();
+  const dist = useDist(p.ratings);
+  const big = p.template === 'service_b' || p.template === 'products_b';
+  const bg = big ? 'bg-[#f5f8fb]' : 'bg-[rgba(17,69,122,0.04)]';
   if (!p.reviews.length) {
     // no reviews yet: only an invite to write the first one
     return (
-      <Section id="reviews" tone="blue">
+      <Section id="reviews" className={bg}>
         <div className="flex flex-col items-center gap-4 text-center">
-          <h2 className="ds-h2">היו הראשונים להמליץ על {p.name}</h2>
+          <h2 className={cn('text-[30px] font-black', BLUE)}>היו הראשונים להמליץ על {p.name}</h2>
           <Button onClick={p.writeReview}>כתבו המלצה</Button>
         </div>
       </Section>
     );
   }
   const shown = all ? p.reviews : p.reviews.slice(0, 3);
+  const more = p.reviews.length > 3 && !all;
+  const head = <Head title="מה אומרים עלינו" link={more ? 'לכל ההמלצות' : null} linkStyle={big ? 'muted' : 'ink'} onLink={() => setAll(true)} className={big ? 'mb-9' : 'mb-6'} />;
+  const bars = (w) => (
+    <ul className="flex flex-col gap-1.5">
+      {dist.map(([s, pct]) => (
+        <li key={s} className={cn('flex items-center gap-2 text-[12px]', big ? 'text-[#737373]' : BLUE)}>
+          <span className="w-7 shrink-0">{s} ★</span>
+          <span className={cn('overflow-hidden rounded-full', big ? 'h-2 flex-1 bg-[rgba(17,69,122,0.08)]' : 'h-[7px] bg-[rgba(17,69,122,0.1)]')} style={w ? { width: w } : undefined}>
+            <span className="block h-full rounded-full bg-[var(--ds-yellow)]" style={{ width: `${pct}%` }} />
+          </span>
+          <span className="w-9 shrink-0 text-start">{pct}%</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  if (big) {
+    return (
+      <Section id="reviews" className={cn(bg, 'lg:!py-24')}>
+        {head}
+        <div className="grid gap-6 lg:grid-cols-[repeat(3,1fr)_380px]">
+          {shown.map((r) => <ReviewCardT key={r.id} {...r} big />)}
+          <div className={cn('flex flex-col gap-[15px] rounded-[25px] bg-white p-7 lg:col-start-4 lg:row-start-1', HAIR, SOFT_SHADOW)}>
+            <div className="flex items-end gap-3">
+              <span className={cn('text-[64px] font-black leading-none', BLUE)}>{avg.toFixed(1)}</span>
+              <div>
+                <Stars value={avg} className="text-[18px]" />
+                <p className="text-[13px] text-[#737373]">{count} המלצות מאומתות</p>
+              </div>
+            </div>
+            {bars()}
+            <Button onClick={p.writeReview} className="w-full text-[15px] font-semibold">כתבו המלצה</Button>
+          </div>
+        </div>
+      </Section>
+    );
+  }
+
   return (
-    <Section id="reviews" tone="blue">
-      <SectionHead title="מה אומרים" highlight="עלינו" className="mb-10" />
-      <div className="grid gap-5 lg:grid-cols-[repeat(3,1fr)_300px]">
-        {shown.map((r) => <ReviewCard key={r.id} {...r} />)}
-        <RatingSummary ratings={p.ratings} onWrite={p.writeReview} className="lg:col-start-4 lg:row-start-1" />
+    <Section id="reviews" className={cn(bg, 'lg:!py-[60px]')}>
+      {head}
+      <div className={cn('mb-5 grid items-center gap-6 rounded-[23px] bg-white px-7 py-[26px] md:grid-cols-[auto_1fr_auto] lg:px-[33px]', HAIR, A_SHADOW)}>
+        <div className="flex flex-col items-start gap-1">
+          <span className={cn('text-[43px] font-black leading-none', BLUE)}>{avg.toFixed(1)}</span>
+          <Stars value={avg} className="text-[15px]" />
+          <span className={cn('text-[12px]', MUTED)}>{count} המלצות מאומתות</span>
+        </div>
+        <div className="justify-self-center">{bars(215)}</div>
+        <div className="flex flex-col items-center gap-1.5">
+          <Button onClick={p.writeReview}>כתבו המלצה</Button>
+          <span className={cn('text-[11px]', MUTED)}>רק לקוחות מאומתים</span>
+        </div>
       </div>
-      {p.reviews.length > 3 && !all && (
-        <div className="mt-6 text-center"><Button variant="outline" onClick={() => setAll(true)}>לכל ההמלצות ({p.reviews.length})</Button></div>
-      )}
+      <div className="grid gap-5 md:grid-cols-3">
+        {shown.map((r) => <ReviewCardT key={r.id} {...r} />)}
+      </div>
     </Section>
   );
 }
@@ -555,40 +984,67 @@ export function ReviewsSection() {
 // ---------- products ----------
 
 const KIND_LABEL = { product: 'מוצרים', service: 'שירותים', package: 'חבילות' };
+const KIND_ORDER = ['package', 'service', 'product'];
 
-function useProductTabs(products) {
-  const kinds = [...new Set(products.map((x) => x.kind || 'product'))];
+function useProductTabs(products, limit) {
+  const kinds = KIND_ORDER.filter((k) => products.some((x) => (x.kind || 'product') === k));
+  const hasFeatured = products.some((x) => x.is_featured || x.badge);
   const [tab, setTab] = useState('all');
-  const list = tab === 'all' ? products : tab === 'featured' ? products.filter((x) => x.is_featured || x.badge) : products.filter((x) => (x.kind || 'product') === tab);
-  const tabs = kinds.length > 1 ? [['all', 'הכול'], ...kinds.map((k) => [k, KIND_LABEL[k]])] : [];
-  return { tab, setTab, list, tabs };
+  const [expanded, setExpanded] = useState(false);
+  const full = tab === 'all' ? products : tab === 'featured' ? products.filter((x) => x.is_featured || x.badge) : products.filter((x) => (x.kind || 'product') === tab);
+  const tabs = kinds.length > 1 || hasFeatured ? [['all', 'הכול'], ...(kinds.length > 1 ? kinds.map((k) => [k, KIND_LABEL[k]]) : []), ...(hasFeatured ? [['featured', 'הכי מבוקש']] : [])] : [];
+  const list = limit && !expanded ? full.slice(0, limit) : full;
+  // "לכל המוצרים": back to every product, all of them
+  const showAll = () => { setTab('all'); setExpanded(true); };
+  const canShowAll = tab !== 'all' || (limit && !expanded && products.length > limit);
+  return { tab, setTab, list, tabs, showAll, canShowAll };
 }
 
-function ProductTabs({ tabs, tab, setTab }) {
+function ProductTabs({ tabs, tab, setTab, big }) {
   if (!tabs.length) return null;
-  return <div className="mb-8 flex flex-wrap items-center gap-2">{tabs.map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>;
+  return (
+    <div className="mb-8 flex flex-wrap items-center gap-2">
+      {tabs.map(([k, l]) => (
+        <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
+          className={cn('inline-flex items-center rounded-full transition-colors', big ? 'h-10 px-[18px] text-[14px]' : 'h-9 px-4 text-[13px]', tab === k ? 'bg-[var(--ds-blue)] text-white' : 'border border-[#c7c7c7] bg-white text-black hover:border-[var(--ds-blue)]')}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-// Products A: 4-column grid of regular cards; optional sticky contact column (StickyContact)
-export function ProductsGrid({ aside }) {
+function ProductBadge({ children, className }) {
+  if (!children) return null;
+  const isNew = children === 'חדש';
+  return <span className={cn('absolute left-5 top-4 rounded-full px-[18px] py-1.5 text-[12px] font-semibold', isNew ? 'bg-[rgba(79,191,38,0.14)] text-[#2e8a14]' : 'bg-[var(--ds-yellow)] text-[var(--ds-blue)]', className)}>{children}</span>;
+}
+
+// Products A: grid of regular cards (sticky contact column is page-level, see StickyColumn)
+export function ProductsGrid() {
   const p = usePage();
-  const t = useProductTabs(p.products);
+  const t = useProductTabs(p.products, 8);
   if (!p.products.length) return null;
   const want = (x) => (p.acceptsContact ? () => p.goToContact(`מעוניין/ת ב: ${x.name}`) : undefined);
   return (
-    <Section id="products">
-      <div className={cn('grid gap-8', aside && 'lg:grid-cols-[1fr_260px]')}>
-        <div>
-          <SectionHead title="מה אפשר" highlight="להזמין מאיתנו" className="mb-6" subtitle="כל פריט הוא נקודת פנייה — לחיצה פותחת טופס עם הפריט כבר מסומן" />
-          <ProductTabs {...t} />
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {t.list.map((x) => (
-              <ItemCard key={x.id} image={x.image_url} title={x.name} description={x.description} tags={x.tags || []} badge={x.badge} price={x.price} was={x.compare_at_price} onCta={want(x)}
-                className={cn(x.is_featured && 'border-2 border-[var(--ds-blue)]')} />
-            ))}
+    <Section id="products" className="lg:!py-[72px]">
+      <Head title="מה אפשר להזמין מאיתנו" subtitle="כל פריט הוא נקודת פנייה בפני עצמה — לחיצה פותחת טופס עם הפריט כבר מסומן" link={t.canShowAll ? 'לכל המוצרים' : null} onLink={t.showAll} className="mb-6 [&_button]:font-semibold [&_button]:text-[var(--ds-blue)]" />
+      <ProductTabs {...t} big />
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        {t.list.map((x) => (
+          <div key={x.id} className={cn('group flex flex-col overflow-hidden rounded-[24px] bg-white', SOFT_SHADOW, x.is_featured ? 'border-2 border-[var(--ds-blue)]' : HAIR)}>
+            <div className="relative">
+              <Img src={x.image_url} alt={x.name} className="h-[190px] w-full" />
+              <ProductBadge>{x.badge}</ProductBadge>
+            </div>
+            <div className="flex flex-1 flex-col gap-2.5 p-[22px]">
+              <h3 className={cn('text-[19px] font-black leading-tight', BLUE)}>{x.name}</h3>
+              {x.description && <p className={cn('text-[14px] leading-[1.5]', MUTED)}>{x.description}</p>}
+              <div className="mt-auto pt-1"><Price price={x.price} was={x.compare_at_price} /></div>
+              {want(x) && <button type="button" onClick={want(x)} className={cn('w-full rounded-full border border-[rgba(17,69,122,0.35)] bg-white py-[13px] text-[15px] hover:border-[var(--ds-blue)]', BLUE)}>רוצה את זה</button>}
+            </div>
           </div>
-        </div>
-        {aside}
+        ))}
       </div>
     </Section>
   );
@@ -602,29 +1058,48 @@ export function ProductsFeatured() {
   const featured = t.list.find((x) => x.is_featured);
   const rest = t.list.filter((x) => x !== featured);
   const want = (x) => (p.acceptsContact ? () => p.goToContact(`מעוניין/ת ב: ${x.name}`) : undefined);
+  const nis = (v) => `₪${Number(v).toLocaleString('he-IL')}`;
   return (
-    <Section id="products">
-      <SectionHead title="מה אפשר" highlight="להזמין מאיתנו" className="mb-6" subtitle="כל פריט הוא נקודת פנייה — לחיצה פותחת טופס עם הפריט כבר מסומן" />
+    <Section id="products" className="lg:!pb-24 lg:!pt-10">
+      <Head title="מה אפשר להזמין מאיתנו" subtitle="כל פריט הוא נקודת פנייה — לחיצה פותחת טופס עם הפריט כבר מסומן" link={t.canShowAll ? 'לכל המוצרים' : null} onLink={t.showAll} className="mb-9" />
       <ProductTabs {...t} />
-      <div className={cn('grid gap-5', featured && 'lg:grid-cols-[1fr_380px]')}>
+      <div className={cn('grid gap-6', featured && 'lg:grid-cols-[1fr_440px]')}>
         {rest.length > 0 && (
-          <div className="grid content-start gap-4 md:grid-cols-2">
-            {rest.map((x) => <ItemCard key={x.id} variant="compact" image={x.image_url} title={x.name} description={x.description} badge={x.badge} price={x.price} was={x.compare_at_price} onCta={want(x)} />)}
+          <div className="grid content-start gap-5 md:grid-cols-2">
+            {rest.map((x) => (
+              <div key={x.id} className="group flex items-center gap-[18px] rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white py-4 pe-[18px] ps-4">
+                <Img src={x.image_url} alt={x.name} className="h-[110px] w-[110px] shrink-0 rounded-[14px]" />
+                <div className="min-w-0 flex-1">
+                  {x.badge && <span className={cn(TAG, 'mb-1')}>{x.badge}</span>}
+                  <h3 className={cn('text-[18px] font-semibold', BLUE)}>{x.name}</h3>
+                  {x.description && <p className="mt-1 line-clamp-2 text-[13px] font-light leading-[1.5] text-black">{x.description}</p>}
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <Price price={x.price} was={x.compare_at_price} className="[&>span:first-child]:text-[22px]" />
+                  {want(x) && <button type="button" onClick={want(x)} className={cn('rounded-[8px] bg-[rgba(17,69,122,0.06)] px-3.5 py-2 text-[13px] font-semibold hover:bg-[rgba(17,69,122,0.12)]', BLUE)}>+ הוספה</button>}
+                </div>
+              </div>
+            ))}
           </div>
         )}
         {featured && (
-          <Card tone="blue" className="flex flex-col overflow-hidden lg:row-start-1 lg:col-start-2">
+          <div className={cn('group flex flex-col overflow-hidden rounded-[25px] bg-[var(--ds-blue)] lg:col-start-2 lg:row-start-1', SOFT_SHADOW)}>
             <div className="relative">
-              <Img src={featured.image_url} alt={featured.name} className="aspect-[380/200] w-full" />
-              {featured.badge && <Badge className="absolute right-4 top-4">{featured.badge}</Badge>}
+              <Img src={featured.image_url} alt={featured.name} className="h-[230px] w-full" />
+              {featured.badge && <span className={cn(TAG, 'absolute left-[18px] top-[21px]')}>{featured.badge}</span>}
             </div>
-            <div className="flex flex-1 flex-col gap-3 p-6">
-              <h3 className="ds-h3 text-white">{featured.name}</h3>
-              {featured.description && <p className="ds-body text-white/80">{featured.description}</p>}
-              <div className="mt-auto [&_*]:!text-white"><Price price={featured.price} was={featured.compare_at_price} className="[&>span:first-child]:text-[40px]" /></div>
-              {want(featured) && <Button variant="yellow" className="w-full" arrow onClick={want(featured)}>רוצה את זה</Button>}
+            <div className="flex flex-1 flex-col gap-3 px-[30px] pb-7 pt-[26px]">
+              <h3 className="text-[28px] font-black leading-tight text-white">{featured.name}</h3>
+              {featured.description && <p className="text-[14px] leading-[1.55] text-white/75">{featured.description}</p>}
+              <div className="mt-auto flex items-baseline gap-2">
+                {featured.price == null
+                  ? <span className="text-[30px] font-black text-[var(--ds-yellow)]">לפי הצעה</span>
+                  : <span className="text-[44px] font-black leading-none text-[var(--ds-yellow)]">{nis(featured.price)}</span>}
+                {featured.compare_at_price != null && <span className="text-[14px] text-white/55">במקום {nis(featured.compare_at_price)}</span>}
+              </div>
+              {want(featured) && <Button variant="yellow" size="lg" className="w-full font-bold" arrow onClick={want(featured)}>רוצה את זה</Button>}
             </div>
-          </Card>
+          </div>
         )}
       </div>
     </Section>
@@ -634,97 +1109,96 @@ export function ProductsFeatured() {
 // Products A side column (409:492 "עמודה דביקה · פרטי קשר")
 export function StickyContact() {
   const p = usePage();
+  const { avg, count } = useRating();
+  const dir = p.addresses[0] && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.addresses[0])}`;
   return (
-    <aside className="hidden lg:block">
-      <Card className="sticky top-[150px] flex flex-col gap-3 p-5">
-        <div className="flex items-center gap-3">
-          <Logo src={p.logo} size="sm" />
-          <div>
-            <b className="block">{p.name}</b>
-            {p.ratings.length > 0 && <span className="ds-xs text-[var(--ds-ink-muted)]">★ {p.avg.toFixed(1)} · {p.ratings.length} המלצות</span>}
+    <div className={cn('flex flex-col gap-3.5 rounded-[24px] bg-white px-[22px] py-6', HAIR, SOFT_SHADOW)}>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Logo src={p.logo} size="sm" />
+        <b className={cn('text-[20px] font-black leading-tight', BLUE)}>{p.name}</b>
+        {count > 0 && <span className={cn('text-[13px]', MUTED)}>★ {avg.toFixed(1)} · {count} המלצות</span>}
+        {p.openStatus && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[rgba(79,191,38,0.12)] px-3 py-1 text-[12px] text-[#2e8a14]">
+            <span className={cn('h-2 w-2 rounded-full', p.openStatus === 'open' ? 'bg-[var(--ds-green)]' : 'bg-[var(--ds-danger)]')} aria-hidden />
+            {p.openStatus === 'open' ? 'פתוח עכשיו' : 'סגור עכשיו'}{p.todayHours && ` · עד ${p.todayHours.split('–').pop().trim()}`}
+          </span>
+        )}
+      </div>
+      <CallButton icon={false} label="חיוג" className="w-full py-[13px] text-[15px] font-semibold" />
+      <WhatsAppButton icon={false} className="w-full py-[13px] text-[15px] font-normal" />
+      <LeadButton variant="yellow" arrow={false} className="w-full py-[13px] text-[15px] font-semibold" />
+      {(p.hours.length > 0 || p.addresses[0]) && <div className="h-px bg-[rgba(17,69,122,0.12)]" />}
+      {p.hours.length > 0 && (
+        <div>
+          <p className={cn('text-[12px]', MUTED)}>שעות פעילות</p>
+          {p.hours.filter((h) => !h.closed).map((h) => <p key={h.label} className={cn('text-[15px]', BLUE)}>{h.label} {h.text}</p>)}
+        </div>
+      )}
+      {p.addresses[0] && (
+        <div>
+          <p className={cn('text-[12px]', MUTED)}>כתובת</p>
+          <p className={cn('text-[15px]', BLUE)}>{p.addresses[0]}</p>
+        </div>
+      )}
+      {dir && (
+        <a href={dir} target="_blank" rel="noopener noreferrer" aria-label="ניווט לעסק" className="relative flex h-[130px] items-center justify-center overflow-hidden rounded-[16px] bg-[var(--ds-blue)] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:22px_22px]">
+          <span className="absolute left-[-10%] top-[45%] h-2 w-[120%] -rotate-12 bg-white/15" aria-hidden />
+          <MapPin className="relative h-9 w-9 fill-[var(--ds-yellow)] text-[var(--ds-blue)]" />
+        </a>
+      )}
+    </div>
+  );
+}
+
+// Products A: everything below the hero shares one sticky contact column on the left
+export function StickyColumn({ children }) {
+  return (
+    <InsetContext.Provider value>
+      <div className="relative">
+        {children}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block">
+          <div className="mx-auto h-full w-full max-w-[1488px] px-6">
+            <div className="h-full w-[260px] pb-14 pt-[72px]">
+              <div className="pointer-events-auto sticky top-[150px]"><StickyContact /></div>
+            </div>
           </div>
         </div>
-        {p.openStatus && <Bubble status={p.openStatus} className="self-start bg-[var(--ds-green-tint)] shadow-none">{p.openStatus === 'open' ? 'פתוח עכשיו' : 'סגור עכשיו'}{p.todayHours && ` · עד ${p.todayHours.split('–').pop().trim()}`}</Bubble>}
-        <CallButton className="w-full" />
-        <WhatsAppButton className="w-full" />
-        <LeadButton variant="yellow" className="w-full" />
-        {p.hours.length > 0 && (
-          <div className="border-t border-[var(--ds-border-soft)] pt-3">
-            <p className="ds-xs text-[var(--ds-ink-muted)]">שעות פעילות</p>
-            {p.hours.filter((h) => !h.closed).map((h) => <p key={h.label} className="ds-sm">{h.label} {h.text}</p>)}
-          </div>
-        )}
-        {p.addresses[0] && (
-          <div>
-            <p className="ds-xs text-[var(--ds-ink-muted)]">כתובת</p>
-            <p className="ds-sm">{p.addresses[0]}</p>
-          </div>
-        )}
-      </Card>
-    </aside>
+      </div>
+    </InsetContext.Provider>
   );
 }
 
 // ---------- contact ----------
 
-function InfoItem({ icon: Icon, label, children, light }) {
-  if (!children) return null;
-  return (
-    <div className="flex items-start gap-3">
-      {Icon && <Icon className={cn('mt-1 h-4 w-4 shrink-0', light ? 'text-[var(--ds-yellow)]' : 'text-[var(--ds-ink-subtle)]')} />}
-      <div className="min-w-0">
-        <p className={cn('ds-xs', light ? 'text-white/60' : 'text-[var(--ds-ink-muted)]')}>{label}</p>
-        <div className={cn('text-[16px] font-semibold', light && 'text-white')}>{children}</div>
-      </div>
-    </div>
-  );
+function hoursLine(p) {
+  const h = p.hours.find((x) => !x.closed);
+  return h ? `${h.label} ${h.text}` : null;
 }
 
-// All contact details, each row only if filled (phones: all listed — decision 17; extra addresses — decision 16)
-function ContactInfo({ light, columns }) {
-  // columns: 2 | 3 — layout of the details grid
-  const p = usePage();
-  const tel = (n) => <a href={`tel:${n}`} dir="ltr" onClick={() => trackEvent(p.id, 'phone_call')} className="hover:underline">{n}</a>;
-  return (
-    <div className={cn('grid gap-5 [overflow-wrap:anywhere]', columns && 'sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
-      {p.phones.length > 0 && <InfoItem icon={Phone} light={light} label={p.phones.length > 1 ? 'טלפונים' : 'טלפון'}><div className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{tel(x.number)}</span>)}</div></InfoItem>}
-      {p.whatsapp && <InfoItem icon={MessageCircle} light={light} label="וואטסאפ"><a href={whatsappHref(p.whatsapp.number)} target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:underline" onClick={() => trackEvent(p.id, 'whatsapp_click')}>{p.whatsapp.number}</a></InfoItem>}
-      {p.email && <InfoItem icon={Mail} light={light} label="אימייל"><a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a></InfoItem>}
-      {p.addresses.length > 0 && (
-        <InfoItem icon={MapPin} light={light} label="כתובת">
-          <span>{p.addresses[0]}</span>
-          {p.addresses.length > 1 && (
-            <details className="ds-sm mt-1 font-normal">
-              <summary className="cursor-pointer opacity-80">סניפים נוספים ({p.addresses.length - 1})</summary>
-              {p.addresses.slice(1).map((a) => <p key={a}>{a}</p>)}
-            </details>
-          )}
-        </InfoItem>
-      )}
-      {p.serviceArea && <InfoItem icon={Globe} light={light} label="אזור שירות">{p.serviceArea}</InfoItem>}
-      {p.hours.length > 0 && (
-        <InfoItem icon={Clock} light={light} label="שעות פעילות">
-          <div className="flex flex-col">{p.hours.map((h) => <span key={h.label} className={cn(h.closed && 'opacity-60')}>{h.label} {h.text}</span>)}</div>
-        </InfoItem>
-      )}
-      {p.website && <InfoItem icon={Globe} light={light} label="אתר"><a href={p.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '')}</a></InfoItem>}
-    </div>
-  );
+function telLink(p, n) {
+  return <a href={`tel:${n}`} dir="ltr" onClick={() => trackEvent(p.id, 'phone_call')} className="hover:underline">{n}</a>;
 }
 
-function Field({ label, children }) {
-  return <label className="flex flex-col gap-1.5"><span className="ds-xs font-semibold">{label}</span>{children}</label>;
+function waLink(p) {
+  return <a href={whatsappHref(p.whatsapp.number)} target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:underline" onClick={() => trackEvent(p.id, 'whatsapp_click')}>{p.whatsapp.number}</a>;
 }
 
 const SUBJECTS = ['שאלה כללית', 'הצעת מחיר', 'תיאום פגישה', 'אחר'];
 
-export function LeadForm({ dark, compact }) {
+// variant: card (service A) | dark (service B / products A, on the blue panel) | compact (products B)
+export function LeadForm({ variant = 'card' }) {
   const p = usePage();
   const [f, setF] = useState({ name: '', phone: '', email: '', subject: '', message: '', consent: false });
   const [state, setState] = useState('idle');
   useEffect(() => { if (p.presetSubject) setF((x) => ({ ...x, subject: p.presetSubject })); }, [p.presetSubject]);
   if (!p.acceptsContact) return null;
-  const input = cn('h-11 w-full rounded-[var(--ds-r-sm)] px-3 text-[15px] outline-none', dark ? 'border-b border-white/30 bg-transparent text-white placeholder:text-white/50 focus:border-white' : 'bg-[var(--ds-surface-blue)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-subtle)] focus:ring-2 focus:ring-[var(--ds-blue)]/30');
+  const dark = variant === 'dark';
+  const compact = variant === 'compact';
+  const input = cn('w-full px-3 text-[15px] outline-none',
+    dark ? 'h-11 rounded-none border-b border-white/35 bg-transparent px-0 text-white placeholder:text-white/50 focus:border-white'
+      : cn('rounded-[10px] bg-[var(--ds-surface-blue)] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-muted)] focus:ring-2 focus:ring-[var(--ds-blue)]/30', compact ? 'h-[50px]' : 'h-11'));
+  const label = cn(dark ? 'text-[12px] text-white/70' : compact ? cn('text-[13px] font-medium', BLUE) : cn('text-[12px]', BLUE));
+  const field = (l, el) => <label className="flex flex-col gap-1.5"><span className={label}>{l}</span>{el}</label>;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const submit = async (e) => {
     e.preventDefault();
@@ -736,31 +1210,47 @@ export function LeadForm({ dark, compact }) {
       setState('error');
     }
   };
-  if (state === 'sent') return <div className={cn('rounded-[var(--ds-r-lg)] p-8 text-center', dark ? 'text-white' : '')}><p className="ds-h3">הפנייה נשלחה ✓</p><p className="ds-body mt-2 opacity-80">{p.name} יחזרו אליכם בהקדם.</p></div>;
+  if (state === 'sent') return <div className={cn('rounded-[var(--ds-r-lg)] p-8 text-center', dark && 'text-white')}><p className="text-[22px] font-black">הפנייה נשלחה ✓</p><p className="mt-2 text-[15px] opacity-80">{p.name} יחזרו אליכם בהקדם.</p></div>;
   const subjects = p.presetSubject && !SUBJECTS.includes(p.presetSubject) ? [p.presetSubject, ...SUBJECTS] : SUBJECTS;
+  const sending = state === 'sending';
   return (
     <form onSubmit={submit} className={cn('flex flex-col gap-4', dark && 'text-white')}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="שם מלא"><input required className={input} value={f.name} onChange={set('name')} placeholder="שם מלא" /></Field>
-        <Field label="טלפון"><input className={input} value={f.phone} onChange={set('phone')} placeholder="050-0000000" dir="ltr" inputMode="tel" /></Field>
-        <Field label="אימייל"><input required type="email" className={input} value={f.email} onChange={set('email')} placeholder="mail@example.com" dir="ltr" /></Field>
-        {!compact && (
-          <Field label="נושא הפנייה">
-            <select className={cn(input, dark && '[&>option]:text-[var(--ds-ink)]')} value={f.subject} onChange={set('subject')}>
-              <option value="">בחירה…</option>
-              {subjects.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </Field>
-        )}
+        {field('שם מלא', <input required className={input} value={f.name} onChange={set('name')} placeholder="שם מלא" />)}
+        {field('טלפון', <input className={input} value={f.phone} onChange={set('phone')} placeholder="050-0000000" dir="ltr" inputMode="tel" />)}
+        {field('אימייל', <input required type="email" className={input} value={f.email} onChange={set('email')} placeholder="mail@example.com" dir="ltr" />)}
+        {!compact && field('נושא הפנייה', (
+          <select className={cn(input, dark && '[&>option]:text-[var(--ds-ink)]')} value={f.subject} onChange={set('subject')}>
+            <option value="">בחירה…</option>
+            {subjects.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        ))}
       </div>
-      <Field label={compact ? 'הודעה (לא חובה)' : 'ההודעה שלכם'}><textarea className={cn(input, 'h-24 py-2')} value={f.message} onChange={set('message')} /></Field>
-      <label className="flex items-center gap-2 ds-sm"><input type="checkbox" checked={f.consent} onChange={set('consent')} className="h-4 w-4 accent-[var(--ds-green)]" />אני מאשר/ת קבלת עדכונים ומבצעים מהעסק</label>
-      {state === 'error' && <p className="ds-sm text-[var(--ds-danger)]">אירעה שגיאה בשליחה, נסו שוב.</p>}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant={dark ? 'outline' : 'primary'} disabled={state === 'sending'} arrow className={cn(dark && 'min-w-[200px] flex-1 border-0')}>{state === 'sending' ? 'שולח…' : 'שליחת הפנייה'}</Button>
-        <WhatsAppButton />
-        <CallButton variant={dark ? 'ghost' : 'outline'} label="שיחה מיידית" className={cn(dark && 'border border-white/40 text-white hover:bg-white/10')} />
-      </div>
+      {field(compact ? 'הודעה (לא חובה)' : 'ההודעה שלכם', <textarea className={cn(input, 'h-24 py-2')} value={f.message} onChange={set('message')} />)}
+      {!compact && <label className={cn('flex items-center gap-2 text-[13px]', !dark && BLUE)}><input type="checkbox" checked={f.consent} onChange={set('consent')} className="h-4 w-4 accent-[var(--ds-green)]" />אני מאשר/ת קבלת עדכונים ומבצעים מהעסק</label>}
+      {state === 'error' && <p className="text-[13px] text-[var(--ds-danger)]">אירעה שגיאה בשליחה, נסו שוב.</p>}
+      {dark ? (
+        <div className="flex flex-col gap-3">
+          <button type="submit" disabled={sending} className={cn('flex h-[46px] w-full items-center justify-between rounded-[12px] bg-white pe-1.5 ps-5 text-[15px] disabled:opacity-60', BLUE)}>
+            {sending ? 'שולח…' : 'שליחת הפנייה'}
+            <span className="flex h-[33px] w-[33px] items-center justify-center rounded-full bg-[var(--ds-blue)] text-white"><ArrowLeft className="h-4 w-4" /></span>
+          </button>
+          {(p.whatsapp || p.phones[0]) && (
+            <div className="grid grid-cols-2 gap-3">
+              {p.whatsapp ? <WhatsAppButton icon={false} className="h-[43px] rounded-[12px] text-[14px] font-normal" /> : <span />}
+              <CallButton variant="ghost" icon={false} label="שיחה מיידית" className="h-[43px] rounded-[12px] border border-white/40 text-[14px] font-normal text-white hover:bg-white/10" />
+            </div>
+          )}
+        </div>
+      ) : compact ? (
+        <Button type="submit" size="lg" disabled={sending} arrow className="self-start px-12 text-[15px]">{sending ? 'שולח…' : 'שליחה'}</Button>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={sending} className="px-8">{sending ? 'שולח…' : 'שליחת הפנייה'}</Button>
+          <CallButton variant="outline" icon={false} label="שיחה מיידית" />
+          <WhatsAppButton icon={false} />
+        </div>
+      )}
     </form>
   );
 }
@@ -781,25 +1271,47 @@ function MapPanel({ className }) {
 // Service B / Products A ("צור קשר · סקיצה ב"): title + details grid, blue form card over a map
 export function ContactSplit() {
   const p = usePage();
+  const inset = useContext(InsetContext);
+  const hl = hoursLine(p);
+  const item = (l, v, extra) => v && (
+    <div className="border-t border-[rgba(17,69,122,0.14)] pt-[13px]">
+      <p className={cn('text-[13px]', MUTED)}>{l}</p>
+      <div className={cn('flex items-center gap-2 text-[17px] [overflow-wrap:anywhere]', BLUE)}>{v}{extra}</div>
+    </div>
+  );
+  const dir = p.addresses[0] && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.addresses[0])}`;
   return (
     <section id="contact" className="relative overflow-hidden pt-14 lg:pt-20">
-      <div className="mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:grid-cols-[1fr_520px] lg:px-6">
+      <div className={cn('mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:px-6', p.acceptsContact && 'lg:grid-cols-[1fr_547px]', inset && 'lg:pl-[332px]')}>
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
             <Logo src={p.logo} size="sm" className="h-14 w-14" />
-            <p className="ds-xs flex items-center gap-2 font-bold text-[var(--ds-green-text)]"><span className="h-0.5 w-6 bg-current" />פרטי קשר · {p.name}</p>
+            <p className="flex items-center gap-2 text-[13px] font-black text-[var(--ds-green)]"><span className="h-[2.5px] w-5 rounded bg-current" />פרטי קשר</p>
           </div>
-          <h2 className="ds-display">נשמח לחזור אליכם</h2>
-          <ContactInfo columns={3} />
+          <h2 className={cn('text-[44px] font-black leading-[1.2] lg:text-[70px]', BLUE)}>נשמח לחזור אליכם</h2>
+          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {item(p.phones.length > 1 ? 'טלפונים' : 'טלפון', p.phones.length > 0 && <span className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{telLink(p, x.number)}</span>)}</span>)}
+            {item('וואטסאפ', p.whatsapp && waLink(p))}
+            {item('אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
+            {item('כתובת', p.addresses[0])}
+            {item('שעות פעילות', hl, p.openStatus === 'open' && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />)}
+            {item('אזור שירות', p.serviceArea)}
+            {item('אתר', p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '')}</a>)}
+          </div>
         </div>
         {p.acceptsContact && (
-          <Card tone="blue" className="relative z-10 p-7 shadow-[var(--ds-shadow-float)]">
-            <h3 className="ds-h4 mb-5 text-white">השאירו פרטים ונחזור אליכם</h3>
-            <LeadForm dark />
-          </Card>
+          <div className="relative z-10 rounded-[26px] bg-[var(--ds-blue)] p-7 text-white shadow-[0_20px_40px_rgba(17,69,122,0.25)]">
+            <h3 className="mb-5 text-[20px] font-black text-white">השאירו פרטים ונחזור אליכם</h3>
+            <LeadForm variant="dark" />
+          </div>
         )}
       </div>
-      <MapPanel className="h-[240px] lg:-mt-48 lg:h-[360px]" />
+      {p.addresses[0] && (
+        <div className="relative">
+          <MapPanel className="h-[240px] lg:h-[300px]" />
+          <a href={dir} target="_blank" rel="noopener noreferrer" className={cn('absolute bottom-5 right-5 rounded-[16px] bg-white px-4 py-2 text-[13px]', BLUE, SOFT_SHADOW)}>· ניווט בלחיצה</a>
+        </div>
+      )}
     </section>
   );
 }
@@ -807,24 +1319,40 @@ export function ContactSplit() {
 // Service A: form card + blue details card with map
 export function ContactCards() {
   const p = usePage();
+  const row = (l, v) => v && (
+    <div className="flex items-start justify-between gap-4 border-t border-white/[0.14] pt-2 text-[14px]">
+      <span className="shrink-0 text-white/65">{l}</span>
+      <span className="text-start text-white [overflow-wrap:anywhere]">{v}</span>
+    </div>
+  );
   return (
-    <Section id="contact">
-      <SectionHead title="נשמח לחזור" highlight="אליכם" className="mb-10" />
-      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[1fr_420px]')}>
+    <Section id="contact" className="lg:!py-[60px]">
+      <Head title="נשמח לחזור אליכם" className="mb-6" />
+      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[1fr_431px]')}>
         {p.acceptsContact && (
-          <Card className="p-7">
-            <h3 className="ds-h3 mb-6">השאירו פרטים ונחזור אליכם</h3>
+          <div className={cn('rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+            <h3 className={cn('mb-6 text-[20px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
             <LeadForm />
-          </Card>
+          </div>
         )}
-        <Card tone="blue" className="flex flex-col gap-6 p-7">
+        <div className="flex flex-col gap-[15px] rounded-[23px] bg-[var(--ds-blue)] p-7 text-white">
           <div className="flex items-center gap-3">
             <Logo src={p.logo} size="sm" className="h-14 w-14" />
-            <h3 className="ds-h3 text-white">פרטי קשר</h3>
+            <h3 className="text-[20px] font-black text-white">פרטי קשר</h3>
           </div>
-          <ContactInfo light />
-          <MapPanel className="h-[220px] rounded-[var(--ds-r-md)]" />
-        </Card>
+          {row('כתובת', p.addresses[0])}
+          {row(p.phones.length > 1 ? 'טלפונים' : 'טלפון', p.phones.length > 0 && <span className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{telLink(p, x.number)}</span>)}</span>)}
+          {row('וואטסאפ', p.whatsapp && waLink(p))}
+          {row('אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
+          {row('אזור שירות', p.serviceArea)}
+          {p.hours.length > 0 && (
+            <div className="border-t border-white/[0.14] pt-2 text-[13px]">
+              <p className="mb-1 text-white/65">שעות פעילות</p>
+              {p.hours.map((h) => <div key={h.label} className={cn('flex justify-between', h.closed && 'opacity-60')}><span>{h.label}</span><span>{h.text}</span></div>)}
+            </div>
+          )}
+          <MapPanel className="h-[182px] rounded-[16px] bg-white/[0.08]" />
+        </div>
       </div>
     </Section>
   );
@@ -833,23 +1361,41 @@ export function ContactCards() {
 // Products B ("נשמח לחזור אליכם"): one card — blue details on the right, short form on the left
 export function ContactCompact() {
   const p = usePage();
+  const hl = hoursLine(p);
+  const item = (Icon, l, v) => v && (
+    <div className="flex items-start gap-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ds-yellow)]" />
+      <div className="min-w-0">
+        <p className="text-[12px] text-white/60">{l}</p>
+        <div className="text-[16px] font-medium text-white [overflow-wrap:anywhere]">{v}</div>
+      </div>
+    </div>
+  );
   return (
     <Section id="contact">
-      <Card className="grid overflow-hidden lg:grid-cols-[1fr_1fr]">
-        <div className="flex flex-col gap-6 bg-[var(--ds-blue)] p-8 text-white lg:p-10">
+      <div className={cn('grid overflow-hidden rounded-[32px] border border-[rgba(17,69,122,0.15)] bg-white', SOFT_SHADOW, p.acceptsContact && 'lg:grid-cols-[650px_1fr]')}>
+        <div className="flex flex-col gap-7 bg-[var(--ds-blue)] p-8 text-white lg:p-12">
           <Logo src={p.logo} size="sm" className="h-16 w-16" />
-          <h2 className="ds-h1 text-white">נשמח לחזור אליכם</h2>
-          <ContactInfo light columns={2} />
+          <h2 className="text-[36px] font-black leading-[1.18] text-white lg:text-[44px]">נשמח לחזור אליכם</h2>
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
+            {item(Phone, 'טלפון', p.phones[0] && telLink(p, p.phones[0].number))}
+            {item(MessageCircle, 'וואטסאפ', p.whatsapp && waLink(p))}
+            {item(Mail, 'אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
+          </div>
+          {(p.addresses[0] || hl) && (
+            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              {item(MapPin, 'כתובת', p.addresses[0])}
+              {item(Clock, 'שעות פעילות', hl)}
+            </div>
+          )}
         </div>
         {p.acceptsContact && (
-          <div className="p-8 lg:p-10">
-            <h3 className="ds-h3 mb-6">השאירו פרטים ונחזור אליכם</h3>
-            <LeadForm compact />
+          <div className="p-8 lg:px-14 lg:py-[52px]">
+            <h3 className={cn('mb-6 text-[26px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
+            <LeadForm variant="compact" />
           </div>
         )}
-      </Card>
+      </div>
     </Section>
   );
 }
-
-export { Highlight };

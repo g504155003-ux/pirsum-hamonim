@@ -7,24 +7,24 @@ import { useBusinessPage } from './useBusinessPage';
 import {
   HeroSplit, HeroBanner, HeroDark, HeroGrid, TagTicker,
   DealSection, AudienceSection, WhatWeDoSection, AdvantagesSection, UrgencyBanner,
-  CatalogBanner, ReviewsSection, ProductsGrid, ProductsFeatured, StickyContact,
+  CatalogBanner, ReviewsSection, ProductsGrid, ProductsFeatured, StickyColumn,
   ContactSplit, ContactCards, ContactCompact,
 } from './sections';
 
 // The four new business page templates (Figma 358:91, 472:335, 409:492, 472:825).
 // "classic" keeps the existing BusinessDetails page and never reaches this component.
 export const TEMPLATES = {
-  service_a: (p) => [
+  service_a: () => [
     <HeroSplit key="hero" />,
     <TagTicker key="tags" variant="pills" />,
     <DealSection key="deal" />,
-    <AudienceSection key="aud" variant="soft" />,
+    <AudienceSection key="aud" />,
     <WhatWeDoSection key="about" />,
     <CatalogBanner key="cat" />,
     <ReviewsSection key="rev" />,
     <ContactCards key="contact" />,
   ],
-  service_b: (p) => [
+  service_b: () => [
     <HeroBanner key="hero" />,
     <TagTicker key="tags" variant="strip" />,
     <DealSection key="deal" />,
@@ -34,16 +34,18 @@ export const TEMPLATES = {
     <ReviewsSection key="rev" />,
     <ContactSplit key="contact" />,
   ],
-  // Product templates: when the deal has an end date it is shown once, as the countdown banner
+  // Product templates (no catalog section in their frames): when the deal has an end date it is shown
+  // once, as the countdown banner. Products A: one sticky contact column along everything below the hero.
   products_a: (p) => [
     <HeroDark key="hero" />,
-    <ProductsGrid key="products" aside={<StickyContact />} />,
-    <AdvantagesSection key="adv" variant="cards" />,
-    <UrgencyBanner key="now" />,
-    !p.deal?.ends_at && <DealSection key="deal" />,
-    <CatalogBanner key="cat" />,
-    <ReviewsSection key="rev" />,
-    <ContactSplit key="contact" />,
+    <StickyColumn key="rest">
+      <ProductsGrid />
+      <AdvantagesSection variant="cards" />
+      <UrgencyBanner />
+      {!p.deal?.ends_at && <DealSection />}
+      <ReviewsSection />
+      <ContactSplit />
+    </StickyColumn>,
   ],
   products_b: (p) => [
     <HeroGrid key="hero" />,
@@ -51,7 +53,6 @@ export const TEMPLATES = {
     <AdvantagesSection key="adv" variant="numbers" />,
     <UrgencyBanner key="now" />,
     !p.deal?.ends_at && <DealSection key="deal" />,
-    <CatalogBanner key="cat" />,
     <ReviewsSection key="rev" />,
     <ContactCompact key="contact" />,
   ],
@@ -89,7 +90,7 @@ export default function BusinessTemplatePage({ business, template }) {
     setReviewOpen(true);
   }, [user, business]);
 
-  const ctx = useMemo(() => ({ ...page, presetSubject, scrollTo, goToContact, writeReview }), [page, presetSubject, scrollTo, goToContact, writeReview]);
+  const ctx = useMemo(() => ({ ...page, template, user, presetSubject, scrollTo, goToContact, writeReview }), [page, template, user, presetSubject, scrollTo, goToContact, writeReview]);
   const sections = (TEMPLATES[template] || TEMPLATES.service_b)(ctx).filter(Boolean);
 
   return (
