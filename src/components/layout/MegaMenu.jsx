@@ -8,7 +8,6 @@ import { ArrowLeft, Map, Bot, LayoutGrid, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
-import { Smile } from '@/components/ds';
 import { cn } from '@/lib/utils';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
@@ -137,7 +136,7 @@ export default function MegaMenu({ label = 'קטגוריות', triggerClassName,
                             className="ds-root fixed inset-x-0 z-[999] border-t border-[var(--ds-border-soft)] bg-white shadow-[0_24px_48px_-18px_rgba(17,69,122,0.35)]"
                             style={{ top }}
                         >
-                            <div className="mx-auto grid max-h-[calc(100vh-160px)] w-full max-w-[1488px] gap-8 px-4 py-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)_300px] lg:px-6">
+                            <div className="mx-auto grid max-h-[calc(100vh-160px)] w-full max-w-[1488px] gap-8 px-4 py-8 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)_280px] lg:px-6">
                                 {/* categories */}
                                 <div className="min-h-0 overflow-y-auto">
                                     <p className="mb-3 text-[13px] font-semibold text-[var(--ds-ink-muted)]">תחומים · {superCategories.length}</p>
@@ -158,7 +157,7 @@ export default function MegaMenu({ label = 'קטגוריות', triggerClassName,
                                                     >
                                                         <CatIcon sc={sc} />
                                                         <span className="min-w-0 flex-1">
-                                                            <span className="block truncate text-[15px] font-bold text-[var(--ds-blue)]">{sc.name}</span>
+                                                            <span className="block text-[15px] font-bold leading-tight text-[var(--ds-blue)]">{sc.name}</span>
                                                             <span className="block text-[12px] text-[var(--ds-ink-muted)]">{countBySuper[sc.name.trim()] || 0} עסקים</span>
                                                         </span>
                                                         {active && <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--ds-blue)]" />}
@@ -215,7 +214,6 @@ export default function MegaMenu({ label = 'קטגוריות', triggerClassName,
                                         <b className="block text-[18px] font-black">לא בטוחים מה מחפשים?</b>
                                         <span className="mt-1 block text-[13px] text-white/75">תארו את הצורך והבוט ימצא את העסק המתאים</span>
                                         <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-[var(--ds-yellow)]">לחיפוש חכם <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /></span>
-                                        <Smile className="pointer-events-none absolute -bottom-3 -left-6 w-[130px] opacity-15" color="#fff" />
                                     </Link>
                                     <Link
                                         to={createPageUrl('BusinessMap')}
