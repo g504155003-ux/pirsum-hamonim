@@ -59,3 +59,19 @@ jobs:
           else
             python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }}
           fi
+
+  # New products get their category once every chain has finished.
+  categorize:
+    needs: sync
+    if: always() && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/price-import/categorize.py
