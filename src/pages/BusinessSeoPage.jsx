@@ -66,8 +66,8 @@ export default function BusinessSeoPage() {
         retry: false,
     });
 
-    // Canonical של הדף הזה (היררכי) — מועבר ל-BusinessDetails כדי שלא יידרס
-    const seoCanonicalUrl = `https://pirsum-hamonim.com/${encodeURIComponent(businessSlug)}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(citySlug)}`;
+    // Canonical: הדף ההיררכי /עסק/קטגוריה/עיר מציג את אותו עסק כמו /b/... ולכן מצביע ל-canonical של דף העסק הראשי
+    // (BusinessDetails קובע אותו כברירת מחדל כשלא מועבר canonicalUrl) — כך גוגל מאחדת את האותות לדף אחד.
 
     useEffect(() => {
         if (!business?.pageData) return;
@@ -94,11 +94,10 @@ export default function BusinessSeoPage() {
             if (pageData.meta_description) setMeta('description', pageData.meta_description);
             setOg('og:title', pageData.meta_title || pageData.h1_title);
             if (pageData.meta_description) setOg('og:description', pageData.meta_description);
-            setOg('og:url', seoCanonicalUrl);
         }, 0);
 
         return () => clearTimeout(timer);
-    }, [business, businessSlug, categorySlug, citySlug, seoCanonicalUrl]);
+    }, [business, businessSlug, categorySlug, citySlug]);
 
     if (isLoading) {
         return (
@@ -131,7 +130,6 @@ export default function BusinessSeoPage() {
             <BusinessDetails
                 business={business.business}
                 seoH1={business.pageData.h1_title}
-                canonicalUrl={seoCanonicalUrl}
                 onBack={() => navigate(-1)}
             />
             {/* תוכן SEO ייחודי לשילוב הזה - מופיע רק בדפי /businessSlug/categorySlug/citySlug */}
