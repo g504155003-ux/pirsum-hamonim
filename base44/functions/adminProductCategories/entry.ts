@@ -60,6 +60,49 @@ Deno.serve(async (req) => {
             console.log(`[adminProductCategories] admin=${user.email} reset ${body.items.length}`);
             return Response.json(data);
         }
+        // Merges (איחוד מוצרים): products each chain sells under its own code, shown as one card.
+        if (action === 'merges') {
+            const kind = body.kind === 'weight' || body.kind === 'unit' ? body.kind : '';
+            const data = await rpc('price_v2_admin_merges', {
+                p_secret: secret, p_query: String(body.query ?? '').slice(0, 100), p_kind: kind,
+                p_offset: Math.max(0, Number(body.offset) || 0), p_limit: 30 });
+            return Response.json(data);
+        }
+        if (action === 'merge_candidates') {
+            const data = await rpc('price_v2_admin_merge_candidates', {
+                p_secret: secret, p_query: String(body.query ?? '').slice(0, 100), p_limit: 60 });
+            return Response.json(data);
+        }
+        if (action === 'merge_set') {
+            const group = body.group === null ? null : Number(body.group);
+            if (!isItems(body.items) || body.items.length > 200 || (group !== null && !(group > 0))) {
+                return Response.json({ error: 'Bad request' }, { status: 400 });
+            }
+            const data = await rpc('price_v2_admin_merge_set', { p_secret: secret, p_items: body.items, p_group: group });
+            console.log(`[adminProductCategories] admin=${user.email} merge_set ${body.items.length} -> ${group ?? 'none'}`);
+            return Response.json(data);
+        }
+        if (action === 'merge_reset') {
+            if (!isItems(body.items) || body.items.length > 200) return Response.json({ error: 'Bad request' }, { status: 400 });
+            const data = await rpc('price_v2_admin_merge_reset', { p_secret: secret, p_items: body.items });
+            return Response.json(data);
+        }
+        if (action === 'merge_create') {
+            const title = String(body.title ?? '').trim().slice(0, 120);
+            if (title.length < 2 || (body.kind !== 'weight' && body.kind !== 'unit')) {
+                return Response.json({ error: 'Bad request' }, { status: 400 });
+            }
+            const data = await rpc('price_v2_admin_merge_create', { p_secret: secret, p_title: title, p_kind: body.kind });
+            console.log(`[adminProductCategories] admin=${user.email} merge_create ${title}/${body.kind}`);
+            return Response.json(data);
+        }
+        if (action === 'merge_rename') {
+            const group = Number(body.group);
+            if (!(group > 0)) return Response.json({ error: 'Bad request' }, { status: 400 });
+            const data = await rpc('price_v2_admin_merge_rename', {
+                p_secret: secret, p_group: group, p_title: String(body.title ?? '').trim().slice(0, 120) });
+            return Response.json(data);
+        }
         return Response.json({ error: 'Unknown action' }, { status: 400 });
     } catch (error) {
         console.error('[adminProductCategories] error:', (error as Error).message);
