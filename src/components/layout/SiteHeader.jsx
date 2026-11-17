@@ -67,6 +67,14 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
         <div className="mx-auto flex h-10 max-w-[1920px] items-center justify-between gap-4 px-4 text-[14px] lg:px-[42px]">
           <p className="truncate">מבצע השקה · 3 חודשים חינם לעסקים חדשים</p>
           <div className="flex shrink-0 items-center gap-3">
+            <nav aria-label="מידע" className="hidden items-center gap-3 md:flex">
+              <Link to={createPageUrl("About")} className={STRIP_LINK}>אודות</Link>
+              <Sep />
+              <Link to={createPageUrl("FAQ")} className={STRIP_LINK}>שאלות ותשובות</Link>
+              <Sep />
+              <Link to={createPageUrl("Contact")} className={STRIP_LINK}>צור קשר</Link>
+              <span aria-hidden className="mx-1 h-4 w-px bg-white/35" />
+            </nav>
             {!isCheckingAuth && (user ? (
               <>
                 <Link to={createPageUrl("Dashboard")} className={STRIP_LINK}>האזור האישי</Link>
