@@ -140,7 +140,12 @@ export default function AdminProductCategories() {
     <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Link to="/Admin" className="inline-flex items-center gap-1 text-sm text-teal-700 mb-3"><ArrowRight size={16} />חזרה ללוח הבקרה</Link>
-        <h1 className="text-3xl font-black text-slate-900">תחומי מוצרים</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-black text-slate-900">תחומי מוצרים</h1>
+          <Link to="/AdminProductMerges" className="rounded-lg bg-teal-600 px-4 py-2 font-bold text-white hover:bg-teal-700">
+            איחוד מוצרים של רשתות ←
+          </Link>
+        </div>
         <p className="text-slate-500 mt-1">
           כל מוצר מופיע פעם אחת לכל ברקוד. בחרו תחום ותת־תחום ולחצו "אשר". מה שנקבע כאן חל בכל הרשתות, והמיון האוטומטי לא ישנה אותו.
         </p>
