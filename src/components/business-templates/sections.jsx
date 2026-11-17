@@ -257,7 +257,7 @@ export function HeroSplit() {
       <div className="mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:px-6">
         <div className="flex max-w-[560px] flex-col items-start gap-5">
           <Logo src={p.logo} />
-          <h1 className={cn('text-[40px] font-black leading-[1.1] lg:text-[58px]', BLUE)}>{p.name}</h1>
+          <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[40px] lg:text-[58px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[464px] text-[16px] leading-relaxed', MUTED)}>{p.description}</p>}
           <Chips />
           <div className="flex flex-wrap gap-3">
@@ -295,7 +295,7 @@ export function HeroBanner() {
         )}
         <div className={cn('flex flex-col items-center gap-4 text-center', p.images[0] && p.logo ? '-mt-[75px] lg:-mt-[109px]' : 'mt-8')}>
           <Logo src={p.logo} size="lg" className="relative" />
-          <h1 className={cn('mt-2 text-[44px] font-black leading-[1.1] lg:text-[68px]', BLUE)}>{p.name}</h1>
+          <h1 className={cn('mt-2 text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-relaxed', BLUE)}>{p.description}</p>}
           <LeadButton size="lg" className="px-[44px] text-[17px]" />
         </div>
@@ -310,17 +310,17 @@ export function HeroDark() {
   return (
     <section className="relative flex min-h-[460px] items-center justify-center overflow-hidden bg-[var(--ds-blue)] lg:min-h-[760px]">
       {p.images[0] && <Slides images={p.images} alt={p.name} dots={false} className="!absolute inset-0 h-full w-full" />}
-      <div className="absolute inset-0 bg-[rgba(17,69,122,0.28)]" aria-hidden />
-      <div className="relative flex flex-col items-center gap-5 px-4 py-16 text-center text-white">
+      <div className="absolute inset-0 bg-[rgba(17,69,122,0.66)] lg:bg-[rgba(17,69,122,0.28)]" aria-hidden />
+      <div className="relative flex flex-col items-center gap-5 px-4 pb-28 pt-14 text-center text-white lg:py-16">
         <Logo src={p.logo} />
         <OpenBubble />
-        <h1 className="text-[44px] font-black leading-[1.15] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.25)] lg:text-[76px]">{p.name}</h1>
-        {p.description && <p className="max-w-[720px] text-[18px] leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,.3)] lg:text-[22px]">{p.description}</p>}
+        <h1 className="text-[34px] font-black leading-[1.15] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.35)] sm:text-[44px] lg:text-[76px]">{p.name}</h1>
+        {p.description && <p className="max-w-[720px] text-[16px] leading-snug sm:text-[18px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,.3)] lg:text-[22px]">{p.description}</p>}
         {p.products.length > 0
           ? <Button variant="yellow" size="lg" arrow className="px-10 text-[17px] font-black" onClick={() => p.scrollTo('products')}>לרכישה</Button>
           : <LeadButton variant="yellow" size="lg" className="px-10 text-[17px] font-black" />}
       </div>
-      <Rating variant="lg" className="absolute bottom-6 right-6" />
+      <Rating variant="lg" className="absolute bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:right-6 lg:translate-x-0" />
     </section>
   );
 }
@@ -340,7 +340,7 @@ export function HeroGrid() {
               {p.category}
             </span>
           )}
-          <h1 className={cn('text-[44px] font-black leading-[1.1] lg:text-[68px]', BLUE)}>{p.name}</h1>
+          <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-[1.6]', BLUE)}>{p.description}</p>}
           <OpenBubble />
           {p.products.length > 0
@@ -413,7 +413,7 @@ export function DealSection() {
           {d.image_url && (
             <div className="relative lg:w-[431px] lg:shrink-0">
               <Img src={d.image_url} alt={d.title} className="aspect-[431/330] h-full w-full rounded-[23px]" />
-              <Starburst size={106} text={25} className="-bottom-8 -right-10 rotate-12">{burst}</Starburst>
+              <Starburst size={106} text={25} className="-bottom-8 right-2 rotate-12 sm:-right-10">{burst}</Starburst>
             </div>
           )}
           <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
@@ -440,7 +440,7 @@ export function DealSection() {
           {d.image_url && (
             <div className="relative lg:w-[350px] lg:shrink-0">
               <Img src={d.image_url} alt={d.title} className="aspect-[350/420] w-full rounded-[24px] lg:h-[420px]" />
-              <Starburst size={106} text={25} className="-left-10 top-[72%] -rotate-12">{burst}</Starburst>
+              <Starburst size={106} text={25} className="left-2 top-[72%] -rotate-12 sm:-left-10">{burst}</Starburst>
             </div>
           )}
           <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[28px] bg-white px-7 pb-10 pt-8 lg:min-h-[420px] lg:px-10', HAIR, SOFT_SHADOW)}>
@@ -489,7 +489,7 @@ export function DealSection() {
         {d.image_url && (
           <div className="relative lg:justify-self-end">
             <Img src={d.image_url} alt={d.title} className={cn('w-full rounded-[32px] lg:w-[560px]', prodB ? 'aspect-[560/362]' : 'aspect-[560/297]', SOFT_SHADOW)} />
-            <Starburst size={127} text={30} className="-bottom-10 -right-8 rotate-[10deg]">{burst}</Starburst>
+            <Starburst size={127} text={30} className="-bottom-10 right-2 rotate-[10deg] sm:-right-8">{burst}</Starburst>
           </div>
         )}
       </div>
@@ -745,11 +745,11 @@ export function UrgencyBanner() {
               )}
             </div>
             <span className="absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
-            <Starburst size={100} text={25} className="-bottom-8 -left-10 -rotate-[10deg]">מבצע</Starburst>
+            <Starburst size={100} text={25} className="-bottom-8 left-0 -rotate-[10deg] sm:-left-10">מבצע</Starburst>
           </div>
         ) : (
           // Products B: a white ticket, blue top with flip tiles, notches and a perforation line
-          <div className="relative mx-auto h-[420px] w-[330px] -rotate-[6.5deg]">
+          <div className="relative mx-auto h-[420px] w-full max-w-[330px] -rotate-3 sm:-rotate-[6.5deg]">
             {sparkles}
             <div className="relative h-full overflow-hidden rounded-[26px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
               <div className="flex h-[190px] flex-col items-center justify-center gap-3 bg-[var(--ds-blue)] px-4">
@@ -757,7 +757,7 @@ export function UrgencyBanner() {
                 <div className="flex gap-2" dir="rtl">
                   {units.map(([v, l]) => (
                     <div key={l} className="flex flex-col items-center gap-1">
-                      <div className="relative flex h-[100px] w-[88px] items-center justify-center overflow-hidden rounded-[14px] bg-[linear-gradient(#fff_50%,#edf2fa_50%)]">
+                      <div className="relative flex h-[92px] w-[76px] items-center sm:h-[100px] sm:w-[88px] justify-center overflow-hidden rounded-[14px] bg-[linear-gradient(#fff_50%,#edf2fa_50%)]">
                         <b className={cn('text-[40px] font-black leading-none', BLUE)}>{String(v).padStart(2, '0')}</b>
                         <span className="absolute inset-x-0 top-1/2 h-px bg-[rgba(17,69,122,0.12)]" aria-hidden />
                       </div>
@@ -812,9 +812,9 @@ export function CatalogBanner() {
   };
   const fields = p.acceptsContact && (
     <>
-      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className={cn('h-11 min-w-0 flex-1 px-4 text-[14px] outline-none placeholder:text-[#737373]', a && 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]')} />
+      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className={cn('h-11 w-full min-w-0 shrink-0 px-4 text-[14px] outline-none placeholder:text-[#737373] sm:w-auto sm:flex-1', a ? 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]' : 'border-b border-[#e5e7eb] sm:border-0')} />
       {!a && <span className="hidden h-7 w-px self-center bg-[#c7c7c7] sm:block" aria-hidden />}
-      <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" dir="rtl" className={cn('h-11 min-w-0 flex-1 px-4 text-[14px] outline-none placeholder:text-[#737373]', a && 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]')} />
+      <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" dir="rtl" className={cn('h-11 w-full min-w-0 shrink-0 px-4 text-[14px] outline-none placeholder:text-[#737373] sm:w-auto sm:flex-1', a ? 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]' : 'border-b border-[#e5e7eb] sm:border-0')} />
     </>
   );
   // the other files: quiet download buttons with the file name
