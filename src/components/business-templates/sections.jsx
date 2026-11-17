@@ -709,7 +709,6 @@ export function UrgencyBanner() {
     <Section id="now" className="lg:!pb-12 lg:!pt-[60px]">
       <div className="grid items-center gap-12 rounded-[36px] bg-[linear-gradient(270deg,#fbc403,#ffdb40)] p-7 lg:grid-cols-[1fr_auto] lg:py-9 lg:pe-[120px] lg:ps-[90px]">
         <div className="flex flex-col items-start gap-5">
-          <span className="rounded-full bg-[var(--ds-blue)] px-[18px] py-[7px] text-[13px] font-semibold text-white">למה דווקא עכשיו</span>
           <h2 className={cn('max-w-[700px] text-[36px] font-black leading-[1.1] lg:text-[48px]', BLUE)}>{d.title}</h2>
           {d.description && <p className="max-w-[640px] text-[18px] leading-[1.25] text-[rgba(17,69,122,0.85)]">{d.description}</p>}
           {points.length > 0 && (a ? (
@@ -721,11 +720,7 @@ export function UrgencyBanner() {
               {points.map((x) => <li key={x} className={cn('max-w-[180px] text-[13px] font-semibold leading-snug', BLUE)}>{x}</li>)}
             </ul>
           ))}
-          <div className="flex flex-wrap gap-3">
-            <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">לתפוס את ההצעה</LeadButton>
-            {p.acceptsContact && <Button variant="outline" size="lg" className="border-[rgba(17,69,122,0.5)] px-7 text-[16px] font-normal" onClick={() => p.goToContact('שאלה על ההצעה')}>יש לי שאלה</Button>}
-          </div>
-          {d.scarcity_note && <p className="text-[13px] text-[rgba(17,69,122,0.75)]">{d.scarcity_note}</p>}
+          <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">לתפוס את ההצעה</LeadButton>
         </div>
 
         {a ? (
@@ -741,11 +736,13 @@ export function UrgencyBanner() {
                   </div>
                 ))}
               </div>
-              <div className="flex flex-1 flex-col gap-3 p-6" aria-hidden>
-                <span className="h-2.5 w-3/4 rounded-full bg-[#eef3f9]" />
-                <span className="h-2.5 w-1/2 rounded-full bg-[#eef3f9]" />
-                <span className="h-2.5 w-2/3 rounded-full bg-[#eef3f9]" />
-              </div>
+              {d.image_url ? <Img src={d.image_url} alt={d.title} className="min-h-0 flex-1" /> : (
+                <div className="flex flex-1 flex-col gap-3 p-6" aria-hidden>
+                  <span className="h-2.5 w-3/4 rounded-full bg-[#eef3f9]" />
+                  <span className="h-2.5 w-1/2 rounded-full bg-[#eef3f9]" />
+                  <span className="h-2.5 w-2/3 rounded-full bg-[#eef3f9]" />
+                </div>
+              )}
             </div>
             <span className="absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
             <Starburst size={100} text={25} className="-bottom-8 -left-10 -rotate-[10deg]">מבצע</Starburst>
@@ -770,6 +767,7 @@ export function UrgencyBanner() {
                 </div>
               </div>
               <div className="absolute inset-x-6 top-[220px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
+              {d.image_url && <Img src={d.image_url} alt={d.title} className="absolute inset-x-5 bottom-5 top-[236px] rounded-[16px]" />}
             </div>
             <span className="absolute -left-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
             <span className="absolute -right-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
