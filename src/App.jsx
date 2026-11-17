@@ -27,6 +27,7 @@ import CommunicationLog from './pages/CommunicationLog';
 import GmailConnectors from './pages/GmailConnectors';
 import AdminPromoBusinesses from './pages/AdminPromoBusinesses';
 import AdminProductCategories from './pages/AdminProductCategories';
+import AdminProductMerges from './pages/AdminProductMerges';
 import AdminWeeklyNewsletter from './pages/AdminWeeklyNewsletter';
 import NewsletterViewer from './pages/NewsletterViewer';
 import AdminNotificationMatrix from './pages/AdminNotificationMatrix';
@@ -128,6 +129,7 @@ const AuthenticatedApp = () => {
       <Route path="/GmailConnectors" element={<LayoutWrapper currentPageName="GmailConnectors"><GmailConnectors /></LayoutWrapper>} />
       <Route path="/AdminPromoBusinesses" element={<LayoutWrapper currentPageName="AdminPromoBusinesses"><AdminPromoBusinesses /></LayoutWrapper>} />
       <Route path="/AdminProductCategories" element={<LayoutWrapper currentPageName="AdminProductCategories"><AdminProductCategories /></LayoutWrapper>} />
+      <Route path="/AdminProductMerges" element={<LayoutWrapper currentPageName="AdminProductMerges"><AdminProductMerges /></LayoutWrapper>} />
       <Route path="/AdminWeeklyNewsletter" element={<LayoutWrapper currentPageName="AdminWeeklyNewsletter"><AdminWeeklyNewsletter /></LayoutWrapper>} />
       <Route path="/newsletter/:issueId" element={<LayoutWrapper currentPageName="NewsletterViewer"><NewsletterViewer /></LayoutWrapper>} />
       <Route path="/AdminNotificationMatrix" element={<LayoutWrapper currentPageName="AdminNotificationMatrix"><AdminNotificationMatrix /></LayoutWrapper>} />
