@@ -50,7 +50,7 @@ export default function CategoryCity() {
     useEffect(() => {
         // כתובות ישנות /CategoryCity?category=..&city=.. → הכתובת הנקייה /c/:slug (מניעת כפילויות באינדקס)
         if (!slugFromPath && categoryParam && cityParam && !params.get('slug')) {
-            const cleanSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^֐-׿a-zA-Z0-9\-]/g, '');
+            const cleanSlug = `${categoryParam}-${cityParam}`.replace(/\s+/g, '-').replace(/[^\u0590-\u05FFa-zA-Z0-9\-]/g, '');
             if (cleanSlug) {
                 window.location.replace(`/c/${encodeURIComponent(cleanSlug)}`);
                 return;
