@@ -947,6 +947,7 @@ export function ReviewsSection() {
     return (
       <Section id="reviews" className={bg}>
         <div className="flex flex-col items-center gap-4 text-center">
+          <img src="/ds/benefits/review.svg" alt="" className="h-20 w-20" />
           <h2 className={cn('text-[30px] font-black', BLUE)}>היו הראשונים להמליץ על {p.name}</h2>
           <Button onClick={p.writeReview}>כתבו המלצה</Button>
         </div>
