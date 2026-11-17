@@ -354,7 +354,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen }) {
                 const unit = byUnit ? chainValue(c, "unit") : null;
                 return <div key={c.chain_id} className="flex items-baseline justify-between gap-2 text-xs text-slate-700">
                   <span className="min-w-0 truncate">{c.chain_name}</span>
-                  <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
+                  <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{kgMode && Number.isFinite(v) && <small className="font-normal text-slate-500"> לק"ג</small>}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
                 </div>;
               })}
               {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
