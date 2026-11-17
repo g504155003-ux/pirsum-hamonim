@@ -413,7 +413,7 @@ export function DealSection() {
           {d.image_url && (
             <div className="relative lg:w-[431px] lg:shrink-0">
               <Img src={d.image_url} alt={d.title} className="aspect-[431/330] h-full w-full rounded-[23px]" />
-              <Starburst size={106} text={25} className="-bottom-8 right-2 rotate-12 sm:-right-10">{burst}</Starburst>
+              <Starburst size={106} text={25} className="-bottom-8 right-4 rotate-12 sm:-right-10">{burst}</Starburst>
             </div>
           )}
           <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
@@ -489,7 +489,7 @@ export function DealSection() {
         {d.image_url && (
           <div className="relative lg:justify-self-end">
             <Img src={d.image_url} alt={d.title} className={cn('w-full rounded-[32px] lg:w-[560px]', prodB ? 'aspect-[560/362]' : 'aspect-[560/297]', SOFT_SHADOW)} />
-            <Starburst size={127} text={30} className="-bottom-10 right-2 rotate-[10deg] sm:-right-8">{burst}</Starburst>
+            <Starburst size={127} text={30} className="-bottom-10 right-4 rotate-[10deg] sm:-right-8">{burst}</Starburst>
           </div>
         )}
       </div>
