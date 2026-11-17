@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { categoryIconFor } from '@/lib/categoryIcons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
@@ -586,14 +587,7 @@ export function NewsSection({ feed }) {
 // ---------- categories ----------
 
 // The animated category icons (public/ds/categories) matched to the site's super-categories by keyword
-const ICONS = [
-  [/בעלי מקצוע/, 'pros'],
-  [/מזון|אוכל|מסעד|קייטרינג/, 'food'], [/ביגוד|אופנה|קניות|טקסטיל/, 'clothing'], [/שיפוצ|בני|לבית|נדל/, 'renovation'],
-  [/בריאות|רפואה|טיפוח|קוסמטיקה/, 'health'], [/חינוך|לימוד|הדרכה|ילדים/, 'education'], [/אירוע|שמחות|מוזיקה/, 'events'],
-  [/פיננס|משפט|ביטוח|השקע/, 'finance'], [/מחשב|תקשורת|סלולר|B2B/, 'computers'], [/רכב|תחבורה|משלוח|תיירות/, 'vehicles'],
-  [/ניקיון|תחזוקה/, 'cleaning'], [/יודאיקה|קודש|ספרים|סת"ם/, 'judaica'], [/חסד|גמ"ח|גמ״ח/, 'chesed'],
-];
-const iconFor = (name) => ICONS.find(([re]) => re.test(name))?.[1];
+const iconFor = categoryIconFor;
 
 export function CategoriesSection({ feed }) {
   if (!feed.categories.length) return null;

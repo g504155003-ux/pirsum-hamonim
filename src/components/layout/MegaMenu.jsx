@@ -1,36 +1,65 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
+import { categoryIconFor } from '@/lib/categoryIcons';
 import { createPageUrl } from '@/utils';
-import {
-    Search, ArrowLeft, Map, Sparkles, ChevronLeft, LayoutGrid
-} from 'lucide-react';
+import { ArrowLeft, Map, Bot, LayoutGrid, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { Smile } from '@/components/ds';
+import { cn } from '@/lib/utils';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
 
+// Category icon: the animated brand icon when there is one, otherwise the category's own icon in a soft tile
+function CatIcon({ sc, className }) {
+    const svg = categoryIconFor(sc.name);
+    if (svg) return <img src={`/ds/categories/${svg}.svg`} alt="" className={cn('h-11 w-11 shrink-0', className)} />;
+    const Icon = getIconByKey(sc.icon);
+    return (
+        <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--ds-surface-blue)] text-[var(--ds-blue)]', className)}>
+            <Icon className="h-5 w-5" />
+        </span>
+    );
+}
+
+// "עסקים ובעלי מקצוע": a full-width panel under the site header — categories on the right,
+// the hovered category's sub-categories in the middle, quick ways in on the left.
 export default function MegaMenu({ label = 'קטגוריות', triggerClassName, showIcon = true }) {
     const [isOpen, setIsOpen] = useState(false);
     const [hoveredIndex, setHoveredIndex] = useState(0);
+    const [top, setTop] = useState(0);
     const menuRef = useRef(null);
     const triggerRef = useRef(null);
     const navigate = useNavigate();
+    const location = useLocation();
 
+    // close on outside click, Escape and route change
     useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (
-                menuRef.current && !menuRef.current.contains(e.target) &&
-                triggerRef.current && !triggerRef.current.contains(e.target)
-            ) {
-                setIsOpen(false);
-            }
+        const onDown = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target) && triggerRef.current && !triggerRef.current.contains(e.target)) setIsOpen(false);
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false); };
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
     }, []);
+    useEffect(() => { setIsOpen(false); }, [location.pathname]);
+
+    // the panel opens right under the whole sticky header, edge to edge
+    useLayoutEffect(() => {
+        if (!isOpen) return undefined;
+        const place = () => {
+            const header = triggerRef.current?.closest('header');
+            setTop(Math.round((header || triggerRef.current)?.getBoundingClientRect().bottom || 80));
+        };
+        place();
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, { passive: true });
+        return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place); };
+    }, [isOpen]);
 
     const { data: superCategoriesRaw = [] } = useQuery({
         queryKey: ['megaMenuSuperCats'],
@@ -44,13 +73,15 @@ export default function MegaMenu({ label = 'קטגוריות', triggerClassName,
         staleTime: 60000,
     });
 
-    // בניית מפה של קטגוריות-על ותתי-קטגוריות שיש תחתיהן לפחות עסק פעיל אחד
+    // only categories (and sub-categories) that have at least one active business
     const activeSuperNames = new Set();
     const activeSubMap = {};
-    activeBusinesses.filter(isBusinessSubscriptionActive).forEach(b => {
+    const countBySuper = {};
+    activeBusinesses.filter(isBusinessSubscriptionActive).forEach((b) => {
         const main = b.main_category?.trim();
         if (!main) return;
         activeSuperNames.add(main);
+        countBySuper[main] = (countBySuper[main] || 0) + 1;
         const sub = b.sub_category?.trim();
         if (sub) {
             if (!activeSubMap[main]) activeSubMap[main] = new Set();
@@ -58,208 +89,152 @@ export default function MegaMenu({ label = 'קטגוריות', triggerClassName,
         }
     });
 
-    // סינון: רק קטגוריות-על עם עסקים פעילים מקושרים יוצגו
-    const superCategories = (superCategoriesRaw || []).filter(sc => activeSuperNames.has(sc.name.trim()));
+    const superCategories = (superCategoriesRaw || []).filter((sc) => activeSuperNames.has(sc.name.trim()));
 
-    const handleSuperClick = (sc) => {
-        setIsOpen(false);
-        navigate(`/category/${toSlug(sc.name)}`);
-    };
-
-    const handleSubClick = (sc, subName) => {
-        setIsOpen(false);
-        navigate(`/category/${toSlug(sc.name)}/${encodeURIComponent(toSlug(subName))}`);
-    };
+    const goSuper = (sc) => { setIsOpen(false); navigate(`/category/${toSlug(sc.name)}`); };
+    const goSub = (sc, subName) => { setIsOpen(false); navigate(`/category/${toSlug(sc.name)}/${encodeURIComponent(toSlug(subName))}`); };
 
     const safeIndex = Math.max(0, Math.min(hoveredIndex, Math.max(0, superCategories.length - 1)));
     const hovered = superCategories[safeIndex];
     const activeSubs = hovered ? (activeSubMap[hovered.name.trim()] || new Set()) : new Set();
-    const subs = (hovered?.sub_categories || []).filter(sub => activeSubs.has(sub.name.trim()));
+    const subs = (hovered?.sub_categories || []).filter((sub) => activeSubs.has(sub.name.trim()));
 
     return (
-        <div className="relative" dir="rtl" style={{ position: 'static' }}>
+        <div dir="rtl" style={{ position: 'static' }}>
             <button
                 ref={triggerRef}
-                onClick={() => setIsOpen(v => !v)}
+                onClick={() => setIsOpen((v) => !v)}
                 aria-expanded={isOpen}
-                className={triggerClassName ? `group ${triggerClassName}` : `group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium transition-all duration-200 ${
-                    isOpen
-                        ? 'bg-teal-50 text-teal-700'
-                        : 'text-slate-600 hover:text-teal-600 hover:bg-teal-50'
-                }`}
+                className={triggerClassName ? `group ${triggerClassName}` : 'group inline-flex h-10 items-center gap-2 rounded-lg px-3 py-2 text-base font-medium'}
             >
-                {showIcon && <LayoutGrid className="w-4 h-4" />}
+                {showIcon && <LayoutGrid className="h-4 w-4" />}
                 {label}
-                <motion.div
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="w-3.5 h-3.5 opacity-50"
-                >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
+                <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="h-3.5 w-3.5 opacity-50">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
                 </motion.div>
             </button>
 
             <AnimatePresence>
                 {isOpen && (
-                    <motion.div
-                        ref={menuRef}
-                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                        transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="fixed mt-3 z-[999] w-[900px] max-w-[95vw] rounded-2xl overflow-hidden shadow-2xl border border-slate-100"
-                        style={{
-                            top: triggerRef.current ? triggerRef.current.getBoundingClientRect().bottom + 12 : 80,
-                            left: 'calc(50vw - 450px)',
-                            right: 'auto',
-                            transform: 'none',
-                            boxShadow: '0 25px 60px -12px rgba(0,0,0,0.18)'
-                        }}
-                    >
-                        {/* Header */}
-                        <div className="bg-gradient-to-l from-slate-900 to-slate-800 px-6 py-4 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-teal-500/20 p-2 rounded-lg">
-                                    <LayoutGrid className="w-4 h-4 text-teal-400" />
-                                </div>
-                                <div>
-                                    <p className="text-white font-bold text-sm">כל הקטגוריות</p>
-                                    <p className="text-slate-400 text-xs">{superCategories.length} קטגוריות על פעילות</p>
-                                </div>
-                            </div>
-                            <Link
-                                to={createPageUrl("AgentSearch")}
-                                onClick={() => setIsOpen(false)}
-                                className="flex items-center gap-2 text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition-all"
-                            >
-                                <Search className="w-3.5 h-3.5" />
-                                חיפוש חכם 🤖
-                            </Link>
-                        </div>
-
-                        {/* Body: ימין = קטגוריות על (כרטיסיות גדולות), שמאל = תתי קטגוריות */}
-                        <div className="flex bg-white" style={{ minHeight: 380 }}>
-                            {/* רשימת קטגוריות על — כרטיסיות גדולות ומרשימות */}
-                            <div className="w-[340px] flex-shrink-0 bg-slate-50 border-l border-slate-100 p-3 overflow-y-auto" style={{ maxHeight: 420 }}>
-                                <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 mb-2">קטגוריות על</p>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {superCategories.map((sc, idx) => {
-                                        const Icon = getIconByKey(sc.icon);
-                                        const isActive = hoveredIndex === idx;
-                                        const subCount = (activeSubMap[sc.name.trim()] || new Set()).size;
-                                        return (
-                                            <button
-                                                key={sc.id}
-                                                onMouseEnter={() => setHoveredIndex(idx)}
-                                                onClick={() => handleSuperClick(sc)}
-                                                className={`flex flex-col items-center gap-2 p-4 rounded-xl text-center transition-all duration-200 ${
-                                                    isActive
-                                                        ? 'bg-teal-600 text-white shadow-lg scale-105'
-                                                        : 'bg-white text-slate-600 hover:bg-teal-50 hover:text-teal-700 hover:shadow-md border border-slate-100'
-                                                }`}
-                                            >
-                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
-                                                    isActive ? 'bg-white/20' : 'bg-teal-50 text-teal-600'
-                                                }`}>
-                                                    <Icon className="w-6 h-6" />
-                                                </div>
-                                                <div>
-                                                    <span className="text-sm font-bold block leading-tight">{sc.name}</span>
-                                                    {subCount > 0 && (
-                                                        <span className={`text-[10px] mt-0.5 block ${isActive ? 'text-white/70' : 'text-slate-400'}`}>
-                                                            {subCount} תת-קטגוריות
+                    <>
+                        {/* dim the page under the panel */}
+                        <motion.div
+                            key="backdrop"
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="fixed inset-x-0 bottom-0 z-[998] bg-[rgba(17,69,122,0.18)] backdrop-blur-[2px]"
+                            style={{ top }}
+                            onClick={() => setIsOpen(false)}
+                            aria-hidden
+                        />
+                        <motion.div
+                            key="panel"
+                            ref={menuRef}
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.2, ease: 'easeOut' }}
+                            className="ds-root fixed inset-x-0 z-[999] border-t border-[var(--ds-border-soft)] bg-white shadow-[0_24px_48px_-18px_rgba(17,69,122,0.35)]"
+                            style={{ top }}
+                        >
+                            <div className="mx-auto grid max-h-[calc(100vh-160px)] w-full max-w-[1488px] gap-8 px-4 py-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)_300px] lg:px-6">
+                                {/* categories */}
+                                <div className="min-h-0 overflow-y-auto">
+                                    <p className="mb-3 text-[13px] font-semibold text-[var(--ds-ink-muted)]">תחומים · {superCategories.length}</p>
+                                    <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                                        {superCategories.map((sc, idx) => {
+                                            const active = idx === safeIndex;
+                                            return (
+                                                <li key={sc.id}>
+                                                    <button
+                                                        type="button"
+                                                        onMouseEnter={() => setHoveredIndex(idx)}
+                                                        onFocus={() => setHoveredIndex(idx)}
+                                                        onClick={() => goSuper(sc)}
+                                                        className={cn(
+                                                            'flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-start transition-colors',
+                                                            active ? 'bg-[#fef3cd]' : 'hover:bg-[var(--ds-surface-blue)]'
+                                                        )}
+                                                    >
+                                                        <CatIcon sc={sc} />
+                                                        <span className="min-w-0 flex-1">
+                                                            <span className="block truncate text-[15px] font-bold text-[var(--ds-blue)]">{sc.name}</span>
+                                                            <span className="block text-[12px] text-[var(--ds-ink-muted)]">{countBySuper[sc.name.trim()] || 0} עסקים</span>
                                                         </span>
-                                                    )}
+                                                        {active && <ChevronLeft className="h-4 w-4 shrink-0 text-[var(--ds-blue)]" />}
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+
+                                {/* sub-categories of the hovered category */}
+                                <div className="min-h-0 overflow-y-auto border-[var(--ds-border-soft)] lg:border-x lg:px-8">
+                                    {hovered && (
+                                        <AnimatePresence mode="wait">
+                                            <motion.div key={hovered.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                                                <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <CatIcon sc={hovered} className="h-14 w-14" />
+                                                        <h3 className="text-[26px] font-black leading-tight text-[var(--ds-blue)]">{hovered.name}</h3>
+                                                    </div>
+                                                    <button type="button" onClick={() => goSuper(hovered)} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ds-blue)] hover:underline">
+                                                        לכל העסקים בתחום <ArrowLeft className="h-4 w-4" />
+                                                    </button>
                                                 </div>
-                                            </button>
-                                        );
-                                    })}
+                                                {subs.length > 0 ? (
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {subs.map((sub) => (
+                                                            <button
+                                                                key={sub.name}
+                                                                type="button"
+                                                                onClick={() => goSub(hovered, sub.name)}
+                                                                className="rounded-full border border-[var(--ds-border-soft)] bg-white px-4 py-2 text-[14px] text-[var(--ds-blue)] transition-colors hover:border-[var(--ds-blue)] hover:bg-[var(--ds-surface-blue)]"
+                                                            >
+                                                                {sub.name}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-[14px] text-[var(--ds-ink-muted)]">כל העסקים בתחום מוצגים בעמוד התחום.</p>
+                                                )}
+                                            </motion.div>
+                                        </AnimatePresence>
+                                    )}
+                                </div>
+
+                                {/* quick ways in */}
+                                <div className="flex flex-col gap-3">
+                                    <Link
+                                        to={createPageUrl('AgentSearch')}
+                                        onClick={() => setIsOpen(false)}
+                                        className="group relative overflow-hidden rounded-[20px] bg-[var(--ds-blue)] p-5 text-white"
+                                    >
+                                        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Bot className="h-5 w-5" /></span>
+                                        <b className="block text-[18px] font-black">לא בטוחים מה מחפשים?</b>
+                                        <span className="mt-1 block text-[13px] text-white/75">תארו את הצורך והבוט ימצא את העסק המתאים</span>
+                                        <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-[var(--ds-yellow)]">לחיפוש חכם <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /></span>
+                                        <Smile className="pointer-events-none absolute -bottom-3 -left-6 w-[130px] opacity-15" color="#fff" />
+                                    </Link>
+                                    <Link
+                                        to={createPageUrl('BusinessMap')}
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex items-center gap-3 rounded-[16px] bg-[var(--ds-surface-blue)] px-4 py-3 text-[15px] font-bold text-[var(--ds-blue)] transition-colors hover:bg-[#dfe8f3]"
+                                    >
+                                        <Map className="h-5 w-5" /> עסקים במפה
+                                    </Link>
+                                    <Link
+                                        to={createPageUrl('Search')}
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex items-center justify-between rounded-[16px] bg-[#fef3cd] px-4 py-3 text-[15px] font-bold text-[var(--ds-blue)] transition-colors hover:bg-[#fdebb0]"
+                                    >
+                                        לכל העסקים <ArrowLeft className="h-4 w-4" />
+                                    </Link>
                                 </div>
                             </div>
-
-                            {/* תתי קטגוריות של קטגוריית העל הנבחרת */}
-                            <div className="flex-1 p-5 overflow-y-auto" style={{ maxHeight: 420 }}>
-                                {hovered ? (
-                                    <>
-                                        <div className="flex items-center justify-between mb-3">
-                                            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
-                                                תחת: <span className="text-teal-600 normal-case">{hovered.name}</span>
-                                            </p>
-                                            <button
-                                                onClick={() => handleSuperClick(hovered)}
-                                                className="text-xs text-teal-600 hover:text-teal-800 font-semibold flex items-center gap-1 hover:underline"
-                                            >
-                                                <ArrowLeft className="w-3 h-3" />
-                                                הצג את כל העסקים
-                                            </button>
-                                        </div>
-                                        {subs.length > 0 ? (
-                                            <div className="grid grid-cols-2 gap-2">
-                                                {subs.map((sub, i) => {
-                                                    const SubIcon = getIconByKey(hovered.icon);
-                                                    return (
-                                                        <button
-                                                            key={i}
-                                                            onClick={() => handleSubClick(hovered, sub.name)}
-                                                            className="group flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-teal-50 transition-all duration-150 text-right w-full border border-transparent hover:border-teal-100"
-                                                        >
-                                                            <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-600 transition-all flex-shrink-0">
-                                                                <SubIcon className="w-4 h-4" />
-                                                            </div>
-                                                            <span className="text-sm text-slate-700 group-hover:text-teal-700 font-medium transition-colors">
-                                                                {sub.name}
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-8">
-                                                <p className="text-sm text-slate-400 mb-3">אין תתי קטגוריות מוגדרות</p>
-                                                <button
-                                                    onClick={() => handleSuperClick(hovered)}
-                                                    className="text-xs text-teal-600 hover:text-teal-800 font-semibold inline-flex items-center gap-1 hover:underline"
-                                                >
-                                                    <ArrowLeft className="w-3 h-3" />
-                                                    הצג את כל העסקים ב"{hovered.name}"
-                                                </button>
-                                            </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <p className="text-xs text-slate-400 mt-8 text-center">רחף על קטגוריית על לצפייה בתתי הקטגוריות</p>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="bg-gradient-to-l from-teal-600 to-teal-700 px-6 py-3 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Sparkles className="w-3.5 h-3.5 text-teal-200" />
-                                <span className="text-teal-100 text-xs">מצא את העסק המושלם עבורך</span>
-                            </div>
-                            <div className="flex items-center gap-4">
-                                <Link
-                                    to={createPageUrl("BusinessMap")}
-                                    onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
-                                >
-                                    <Map className="w-3.5 h-3.5" />
-                                    עסקים במפה
-                                </Link>
-                                <Link
-                                    to={createPageUrl("Search")}
-                                    onClick={() => setIsOpen(false)}
-                                    className="flex items-center gap-1.5 text-xs font-bold text-white hover:text-teal-100 transition-colors"
-                                >
-                                    לכל העסקים
-                                    <ArrowLeft className="w-3.5 h-3.5" />
-                                </Link>
-                            </div>
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    </>
                 )}
             </AnimatePresence>
         </div>
