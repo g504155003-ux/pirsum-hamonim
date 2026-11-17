@@ -55,9 +55,44 @@ export function compareChains(chains) {
   return { mode, ordered, notes, cheapest: comparable.length >= 2 ? ordered[0] : null, unit: sized[0]?.pack_unit };
 }
 
+const KG = "ק\"ג";
+// A product merged from the chains' own codes and sold by weight: every chain is compared by its price per kilogram.
+// kg_factor turns a price of the chain's cheapest row into a price per kilogram (1 for "per kg", 10 for "per 100 g",
+// 1/size for a pack).
+function withKg(chains) {
+  return chains.map(c => {
+    const rows = (c.prices || []).filter(g => Number(g.kg_price) > 0 && Number(g.price) > 0);
+    if (!rows.length) return { ...c, kg_min: null, kg_factor: null };
+    const best = rows.reduce((a, b) => (Number(b.kg_price) < Number(a.kg_price) ? b : a));
+    return { ...c, kg_min: Number(best.kg_price), kg_factor: Number(best.kg_price) / Number(best.price) };
+  });
+}
+function compareKg(chains) {
+  const notes = {};
+  for (const c of chains) if (!(c.kg_min > 0)) notes[c.chain_id] = "ייתכן שהיחידה שונה — לא נכלל בהשוואה";
+  const comparable = chains.filter(c => !notes[c.chain_id]);
+  const ordered = [...comparable].sort((a, b) => chainValue(a, "kg") - chainValue(b, "kg"))
+    .concat(chains.filter(c => notes[c.chain_id]));
+  return { mode: "kg", ordered, notes, cheapest: comparable.length >= 2 ? ordered[0] : null, unit: "kg" };
+}
+// How one chain actually sells a merged product.
+function sellText(group) {
+  const kg = Number(group.kg_price);
+  if (group.weighted) {
+    if (!(kg > 0)) return "נמכר במשקל" + (group.uom ? " · יחידת מידה: " + group.uom : "");
+    return Math.abs(kg - Number(group.price)) > 0.005 ? `נמכר במשקל · ${money(kg)} ל${KG}` : `נמכר במשקל · המחיר הוא ל${KG}`;
+  }
+  if (group.pack_unit === "kg" && Number(group.pack_qty) > 0) return `באריזה של ${qty(group.pack_qty)} ${KG}` + (kg > 0 ? ` · ${money(kg)} ל${KG}` : "");
+  return "נמכר ליחידה";
+}
+
 // The price a chain is compared by: its promotion price when one applies to a single unit, else the shelf price.
 const bestPrice = c => Number(c.best_price ?? c.min_price);
 export function chainValue(c, mode) {
+  if (mode === "kg") {
+    if (!(c.kg_min > 0)) return Infinity;
+    return c.promo_price ? Math.min(c.kg_min, Number(c.promo_price) * c.kg_factor) : c.kg_min;
+  }
   if (mode !== "unit") return bestPrice(c);
   return c.promo_price && Number(c.pack_qty) > 0 ? bestPrice(c) / Number(c.pack_qty) : Number(c.unit_price);
 }
@@ -135,12 +170,17 @@ function priceRows(chains, offers, comparison) {
   const rows = [];
   for (const chain of chains) {
     const comparable = !comparison.notes[chain.chain_id];
+    const kgMode = comparison.mode === "kg";
     const factor = comparison.mode === "unit" && Number(chain.pack_qty) > 0 ? 1 / Number(chain.pack_qty) : 1;
     const at = price => comparable ? Number(price) * factor : Infinity;
-    for (const group of chain.prices) rows.push({ kind: "shelf", chain, group, value: at(group.price), order: 1 });
+    for (const group of chain.prices) {
+      const value = kgMode ? (comparable && Number(group.kg_price) > 0 ? Number(group.kg_price) : Infinity) : at(group.price);
+      rows.push({ kind: "shelf", chain, group, value, order: 1 });
+    }
     for (const offer of offers.filter(o => o.chain_id === chain.chain_id)) {
       const unit = offerUnitPrice(offer);
-      rows.push({ kind: "offer", chain, offer, value: at(unit ?? chain.min_price), order: 0 });
+      const value = kgMode ? (comparable ? (unit ? unit * chain.kg_factor : chain.kg_min) : Infinity) : at(unit ?? chain.min_price);
+      rows.push({ kind: "offer", chain, offer, value, order: 0 });
     }
   }
   rows.sort((a, b) => (a.value - b.value) || (a.order - b.order));
@@ -194,9 +234,13 @@ function Offer({ offer, shelfPrice, showChain }) {
   );
 }
 
-export default function ProductCard({ product, inCart, onAdd }) {
+export default function ProductCard({ product, inCart, onAdd, onOpen }) {
+  const merge = product.merge || null;
+  const other = merge?.other || null;
+  const kgMode = merge?.kind === "weight";
   const offers = dropSuperseded(mergeOffers(product.offers || []));
-  const comparison = compareChains(withPromoPrices(product.chains || [], offers));
+  const priced = withPromoPrices(product.chains || [], offers);
+  const comparison = kgMode ? compareKg(withKg(priced)) : compareChains(priced);
   const chains = comparison.ordered;
   const several = chains.length > 1;
   const cheapest = comparison.cheapest;
@@ -207,7 +251,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
   const rows = priceRows(chains, offers, comparison);
   const featured = cheapest || chains[0] || null;
   // The highlighted price is for the actual package, not a normalized kg/liter price.
-  const featuredValue = featured ? Number(featured.best_price ?? featured.min_price) : null;
+  const featuredValue = !featured ? null : kgMode && featured.kg_min > 0 ? chainValue(featured, "kg") : Number(featured.best_price ?? featured.min_price);
   const hasFeaturedPrice = Number.isFinite(featuredValue) && featuredValue > 0;
   const unitPrice = featured && byUnit && !comparison.notes[featured.chain_id] ? chainValue(featured, "unit") : null;
   const hasUnitPrice = Number.isFinite(unitPrice) && unitPrice > 0;
@@ -242,9 +286,10 @@ export default function ProductCard({ product, inCart, onAdd }) {
           <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#292127]" title={title}>{title}</h2>
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-600">
             {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
-            {!!featured?.pack_qty && <span>{packText(featured)}</span>}
+            {!!featured?.pack_qty && !merge && <span>{packText(featured)}</span>}
+            {merge && <span>{kgMode ? "השוואה לפי מחיר לק\"ג" : "השוואה לפי מחיר ליחידה"} · {chains.length} רשתות</span>}
           </div>
-          {product.barcode != null && String(product.barcode).trim() !== "" && (
+          {!merge && product.barcode != null && String(product.barcode).trim() !== "" && (
             <p className="mt-1 flex items-center justify-center gap-1 text-center text-[11px] text-slate-500">
               <Barcode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi dir="ltr">{product.barcode}</bdi>
@@ -268,7 +313,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
           <div className="flex items-end justify-between gap-2 pt-3">
             <div className="min-w-0">
               <p className="mb-1 text-xs font-medium text-[#847b75]">
-                {isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
+                {kgMode && featured?.kg_min > 0 ? "מחיר לק\"ג החל מ־" : merge ? "מחיר ליחידה החל מ־" : isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
               </p>
               {hasFeaturedPrice ? (
                 <strong className="block whitespace-nowrap text-[30px] font-black leading-none tracking-tight text-[#196b34]" dir="ltr">
@@ -277,7 +322,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
               ) : <strong className="text-base font-bold text-slate-500">מחיר לא זמין</strong>}
               {hasUnitPrice && <p className="mt-1 text-xs font-semibold text-slate-600">{money(unitPrice)} ל{unitLabel}</p>}
             </div>
-            {!!featured && isSimplePromo && !byUnit && (
+            {!!featured && isSimplePromo && !byUnit && !kgMode && (
               <div className="text-left">
                 <span className="text-[11px] text-slate-500">מחיר מדף</span>
                 <span className="block text-sm text-slate-500 line-through">{money(featured.min_price)}</span>
@@ -289,7 +334,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
             <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#ecf6e8] px-2 py-2 text-center text-xs font-bold text-[#285d30]">
               <ShoppingBasket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0">
-                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? (byUnit ? "הזול ביותר ל" + unitLabel + ": " : "המחיר הזול ביותר: ") : "מחיר ברשת: "}
+                {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? (kgMode ? "הזול ביותר לק\"ג: " : byUnit ? "הזול ביותר ל" + unitLabel + ": " : "המחיר הזול ביותר: ") : "מחיר ברשת: "}
                 {featured.chain_name}
               </span>
             </div>
@@ -305,7 +350,7 @@ export default function ProductCard({ product, inCart, onAdd }) {
           {several && (
             <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
               {otherChains.map(c => {
-                const v = Number(c.best_price ?? c.min_price);
+                const v = kgMode ? chainValue(c, "kg") : Number(c.best_price ?? c.min_price);
                 const unit = byUnit ? chainValue(c, "unit") : null;
                 return <div key={c.chain_id} className="flex items-baseline justify-between gap-2 text-xs text-slate-700">
                   <span className="min-w-0 truncate">{c.chain_name}</span>
@@ -313,6 +358,19 @@ export default function ProductCard({ product, inCart, onAdd }) {
                 </div>;
               })}
               {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
+            </div>
+          )}
+
+          {other && (
+            <div className="mt-2 rounded-lg border border-sky-100 bg-sky-50 px-2.5 py-2 text-center text-[11px] leading-snug text-sky-900">
+              {kgMode
+                ? `ב־${other.chains} רשתות נוספות המוצר נמכר ליחידה, בלי משקל, ולכן הוא מושווה בכרטיס נפרד.`
+                : `ב־${other.chains} רשתות נוספות המוצר נמכר במשקל, ולכן הוא מושווה לפי ק"ג בכרטיס נפרד.`}
+              {onOpen && (
+                <button type="button" onClick={() => onOpen(other)} className="mt-1 block w-full font-bold text-[#85182d] underline hover:text-[#b4233c]">
+                  {kgMode ? "להשוואת המחירים ליחידה ←" : "להשוואת המחירים לק\"ג ←"}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -344,16 +402,18 @@ export default function ProductCard({ product, inCart, onAdd }) {
                     {byUnit && Number(chain.pack_qty) > 0 && (
                       <span className="text-[11px] text-slate-600">{money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
                     )}
+                    {merge && <span className="text-[11px] text-slate-600">{sellText(group)}</span>}
                     {chain.tags?.special_price && <span className="rounded bg-amber-100 px-1.5 text-[11px] text-amber-900">מחיר מיוחד</span>}
                     {(chain.tags?.notes || []).map(note => <span key={note} className="rounded bg-slate-100 px-1.5 text-[11px] text-slate-700">{note}</span>)}
                   </p>
                   {chain.kind === "weekly_sale" && (saleClosed(chain)
                     ? <p className="mt-1 text-xs font-semibold text-amber-800">המכירה נסגרה · מחירי המכירה האחרונה ({dateTime(chain.price_time)})</p>
                     : <p className="mt-1 text-xs text-slate-700">מכירה שבועית בהזמנה מראש{end ? " · בתוקף עד יום שלישי " + shortDate(end) : ""}</p>)}
-                  {row.first && (chain.item_name || chain.pack_qty || comparison.notes[chain.chain_id]) && (
+                  {merge && group.item_name && <p className="mt-1 text-[11px] text-slate-600">ברשת: {group.item_name}</p>}
+                  {row.first && ((!merge && chain.item_name) || (!merge && chain.pack_qty) || comparison.notes[chain.chain_id]) && (
                     <div className="mt-1 space-y-0.5 text-[11px] text-slate-600">
-                      {chain.item_name && <p>ברשת: {chain.item_name}</p>}
-                      {chain.pack_qty && (several || chain.kind === "weekly_sale") && <p>אריזה: {packText(chain)}{chain.unit_price ? " · " + money(chain.unit_price) + " ל" + UNIT_LABEL[chain.pack_unit] : ""}</p>}
+                      {!merge && chain.item_name && <p>ברשת: {chain.item_name}</p>}
+                      {!merge && chain.pack_qty && (several || chain.kind === "weekly_sale") && <p>אריזה: {packText(chain)}{chain.unit_price ? " · " + money(chain.unit_price) + " ל" + UNIT_LABEL[chain.pack_unit] : ""}</p>}
                       {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
                     </div>
                   )}
@@ -364,7 +424,9 @@ export default function ProductCard({ product, inCart, onAdd }) {
             {orphanOffers.map((offer, index) => <Offer key={index} offer={offer} shelfPrice={undefined} showChain />)}
             {!!offers.length && <p className="text-[11px] leading-relaxed text-slate-600">מחירי המדף הם לפי קובצי הרשתות. מימוש מבצע כפוף לכמות, למועדון ולתנאים המפורטים.</p>}
             {!!kashrut.length && <div className="border-t border-[#eee6e0] pt-2 text-[11px] text-slate-700">כשרויות: {kashrut.map(k => k.tag).join(" · ")}</div>}
-            <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>
+            {merge
+              ? <p className="text-center text-[11px] text-slate-400">איחוד של מוצרים שלכל רשת קוד משלה</p>
+              : <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>}
           </div>
         </details>
         <button type="button" onClick={() => onAdd(product)} disabled={inCart}
