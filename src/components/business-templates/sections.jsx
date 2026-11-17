@@ -1318,10 +1318,7 @@ export function ContactSplit() {
     <section id="contact" className="relative overflow-hidden pt-14 lg:pt-20">
       <div className={cn('mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:px-6', p.acceptsContact && 'lg:grid-cols-[1fr_547px]', inset && 'lg:pl-[332px]')}>
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-3">
-            <Logo src={p.logo} size="sm" className="h-14 w-14" />
-            <p className="flex items-center gap-2 text-[13px] font-black text-[var(--ds-green)]"><span className="h-[2.5px] w-5 rounded bg-current" />פרטי קשר</p>
-          </div>
+          <Logo src={p.logo} size="sm" className="h-14 w-14" />
           <h2 className={cn('text-[44px] font-black leading-[1.2] lg:text-[70px]', BLUE)}>נשמח לחזור אליכם</h2>
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {item(p.phones.length > 1 ? 'טלפונים' : 'טלפון', p.phones.length > 0 && <span className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{telLink(p, x.number)}</span>)}</span>)}
@@ -1335,7 +1332,7 @@ export function ContactSplit() {
         </div>
         {p.acceptsContact && (
           <div className="relative z-10 rounded-[26px] bg-[var(--ds-blue)] p-7 text-white shadow-[0_20px_40px_rgba(17,69,122,0.25)]">
-            <h3 className="mb-5 text-[20px] font-black text-white">השאירו פרטים ונחזור אליכם</h3>
+            <h3 className="mb-5 text-[20px] font-extrabold text-white">השאירו פרטים ונחזור אליכם</h3>
             <LeadForm variant="dark" />
           </div>
         )}
