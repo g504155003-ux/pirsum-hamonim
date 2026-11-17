@@ -803,15 +803,14 @@ export function CatalogBanner() {
   const a = p.template === 'service_a';
   const main = p.pdfs[0];
   const open = () => window.open(main.url, '_blank', 'noopener');
-  const onSubmit = async (e) => {
+  // open the owner's file right on the click (opening after an await gets blocked as a popup), then log the lead
+  const onSubmit = (e) => {
     e.preventDefault();
-    if (p.acceptsContact && form.name && form.email) {
-      try {
-        await submitLead(p, { name: form.name, email: form.email, subject: `בקשת ${main.name || 'קטלוג'}` });
-      } catch (_) {}
-    }
-    setSent(true);
     open();
+    setSent(true);
+    if (p.acceptsContact && form.name && form.email) {
+      submitLead(p, { name: form.name, email: form.email, subject: `בקשת ${main.name || 'קטלוג'}` }).catch(() => {});
+    }
   };
   const fields = p.acceptsContact && (
     <>
@@ -861,7 +860,6 @@ export function CatalogBanner() {
                 </>
               )}
             </span>
-            {main.pages && <span className="text-[12px] text-[rgba(17,69,122,0.75)]">{main.pages} עמודים</span>}
           </button>
         </div>
       </Section>
@@ -902,7 +900,6 @@ export function CatalogBanner() {
               </>
             )}
           </span>
-          {main.pages && <span className={cn('absolute -bottom-3 left-6 rounded-full bg-white px-4 py-2 text-[13px] font-medium', BLUE, SOFT_SHADOW)}>{main.pages} עמודים</span>}
           <span className="absolute -bottom-7 -right-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white bg-[var(--ds-green)] text-white shadow-[var(--ds-shadow-raised)]"><Download className="h-7 w-7" /></span>
           <Sparkle className="absolute -left-8 top-10 h-6 w-6 text-[var(--ds-yellow)]" />
         </button>

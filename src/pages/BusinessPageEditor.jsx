@@ -236,7 +236,6 @@ export default function BusinessPageEditor() {
                         <Field label='3 נקודות "מה יש בפנים"'>
                           <div className="grid gap-2">{hl.map((t, j) => <Text key={j} value={t} maxLength={60} placeholder={`נקודה ${j + 1}`} onChange={(v) => { const next = [...hl]; next[j] = v; setDetail(f.url, { highlights: next.filter((x) => x.trim()) }); }} />)}</div>
                         </Field>
-                        <Field label="מספר עמודים"><input type="number" min="1" className={cn(inputCls, 'max-w-[160px]')} value={d.page_count ?? ''} onChange={(e) => setDetail(f.url, { page_count: e.target.value ? Number(e.target.value) : null })} /></Field>
                       </>
                     )}
                   </div>
