@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
                 p_manual: body.manual === 'manual' || body.manual === 'auto' ? body.manual : '',
                 p_offset: Math.max(0, Number(body.offset) || 0),
                 p_limit: 50,
+                p_subcategory: String(body.subcategory ?? '').slice(0, 30),
             });
             return Response.json(data);
         }
@@ -47,8 +48,10 @@ Deno.serve(async (req) => {
             if (!isItems(body.items) || typeof body.category !== 'string') {
                 return Response.json({ error: 'Bad request' }, { status: 400 });
             }
-            const data = await rpc('price_v2_admin_set_category', { p_secret: secret, p_items: body.items, p_category: body.category });
-            console.log(`[adminProductCategories] admin=${user.email} set ${body.items.length} -> ${body.category}`);
+            const subcategory = typeof body.subcategory === 'string' ? body.subcategory.slice(0, 30) : '';
+            const data = await rpc('price_v2_admin_set_category', {
+                p_secret: secret, p_items: body.items, p_category: body.category, p_subcategory: subcategory });
+            console.log(`[adminProductCategories] admin=${user.email} set ${body.items.length} -> ${body.category}/${subcategory || 'auto'}`);
             return Response.json(data);
         }
         if (action === 'reset') {
