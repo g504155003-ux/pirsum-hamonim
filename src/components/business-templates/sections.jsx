@@ -6,6 +6,7 @@ import { base44 } from '@/api/base44Client';
 import { Button, Price, RatingPill, Stars, LogoMark } from '@/components/ds';
 import { usePage } from './context';
 import { trackEvent, whatsappHref, submitLead } from './useBusinessPage';
+import { pdfToImageUrl } from '@/lib/pdfToImage';
 
 // Section-by-section build of the four Figma templates:
 // service_a 358:91 · service_b 472:335 · products_a 409:492 · products_b 472:825.
@@ -781,10 +782,23 @@ export function UrgencyBanner() {
 
 // ---------- catalog download (service templates) ----------
 
+// The catalog's opening page as an image: the owner's cover if set, otherwise page 1 of the PDF itself
+function useCatalogCover(main) {
+  const [rendered, setRendered] = useState(null);
+  useEffect(() => {
+    if (!main?.url || main.cover) return undefined;
+    let off = false;
+    pdfToImageUrl(main.url).then((img) => { if (!off) setRendered(img); }).catch(() => {});
+    return () => { off = true; };
+  }, [main?.url, main?.cover]);
+  return main?.cover || rendered;
+}
+
 export function CatalogBanner() {
   const p = usePage();
   const [form, setForm] = useState({ name: '', email: '' });
   const [sent, setSent] = useState(false);
+  const cover = useCatalogCover(p.pdfs[0]);
   if (!p.pdfs.length) return null;
   const a = p.template === 'service_a';
   const main = p.pdfs[0];
@@ -806,10 +820,16 @@ export function CatalogBanner() {
       <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" dir="rtl" className={cn('h-11 min-w-0 flex-1 px-4 text-[14px] outline-none placeholder:text-[#737373]', a && 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]')} />
     </>
   );
+  // the other files: quiet download buttons with the file name
   const others = p.pdfs.length > 1 && (
-    <ul className="flex flex-wrap gap-3 pt-1">
+    <ul className="flex flex-wrap gap-2 pt-1">
       {p.pdfs.slice(1).map((f) => (
-        <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className={cn('inline-flex items-center gap-1 text-[13px] font-semibold underline-offset-4 hover:underline', BLUE)}><Download className="h-3.5 w-3.5" />{f.name || 'קובץ נוסף'}</a></li>
+        <li key={f.url}>
+          <a href={f.url} target="_blank" rel="noopener noreferrer" download
+            className={cn('inline-flex h-9 items-center gap-2 rounded-full border border-[rgba(17,69,122,0.2)] bg-white/70 px-4 text-[13px] transition-colors hover:border-[var(--ds-blue)] hover:bg-white', BLUE)}>
+            <Download className="h-3.5 w-3.5 opacity-70" />{f.name || f.original_filename || 'קובץ נוסף'}
+          </a>
+        </li>
       ))}
     </ul>
   );
@@ -827,18 +847,19 @@ export function CatalogBanner() {
               <Button type="submit">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
             </form>
             {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
-            <p className="text-[12px] text-[rgba(17,69,122,0.6)]">· קובץ PDF</p>
             {others}
           </div>
           <button type="button" onClick={open} className="mx-auto flex flex-col items-center gap-4" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
             <span className="flex h-[357px] w-[282px] -rotate-[4deg] flex-col overflow-hidden rounded-[15px] bg-white text-start shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
-              <span className="relative flex h-[60%] items-center justify-center bg-[var(--ds-blue)]">
-                {main.cover ? <img src={main.cover} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <LogoMark className="h-24 w-auto" />}
-              </span>
-              <span className="flex flex-1 flex-col justify-center gap-1 px-5">
-                <b className={cn('text-[18px] font-black leading-tight', BLUE)}>{main.name || 'הקטלוג המלא'}</b>
-                <span className={cn('text-[12px]', MUTED)}>{p.name}</span>
-              </span>
+              {cover ? <img src={cover} alt={main.name || 'עמוד הפתיחה של הקטלוג'} className="h-full w-full object-cover object-top" /> : (
+                <>
+                  <span className="relative flex h-[60%] items-center justify-center bg-[var(--ds-blue)]"><LogoMark className="h-24 w-auto" /></span>
+                  <span className="flex flex-1 flex-col justify-center gap-1 px-5">
+                    <b className={cn('text-[18px] font-black leading-tight', BLUE)}>{main.name || 'הקטלוג המלא'}</b>
+                    <span className={cn('text-[12px]', MUTED)}>{p.name}</span>
+                  </span>
+                </>
+              )}
             </span>
             {main.pages && <span className="text-[12px] text-[rgba(17,69,122,0.75)]">{main.pages} עמודים</span>}
           </button>
@@ -847,7 +868,7 @@ export function CatalogBanner() {
     );
   }
 
-  const backImg = main.cover || p.images[0];
+  const backImg = p.images[0] || cover;
   return (
     <Section id="catalog" className="bg-[rgba(251,196,3,0.12)] lg:!py-24">
       <div className="grid items-center gap-14 lg:grid-cols-[1fr_auto]">
@@ -860,7 +881,6 @@ export function CatalogBanner() {
             <Button type="submit" pill={false} arrow className="rounded-[8px] px-[30px] text-[15px]">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
           </form>
           {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
-          <p className="text-[12px] text-[rgba(17,69,122,0.65)]">· קובץ PDF</p>
           {others}
         </div>
         <button type="button" onClick={open} className="relative mx-auto h-[440px] w-[330px] origin-center scale-[.8] sm:scale-100" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
@@ -869,14 +889,18 @@ export function CatalogBanner() {
           </span>
           <span className="absolute inset-0 -rotate-[5deg] rounded-[22px] border border-[rgba(17,69,122,0.12)] bg-white shadow-[var(--ds-shadow-card)]" aria-hidden />
           <span className="absolute inset-0 flex rotate-[4deg] flex-col overflow-hidden rounded-[22px] bg-white text-start shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
-            <span className="relative h-[280px] bg-[var(--ds-surface-blue)]">
-              {main.cover ? <img src={main.cover} alt="" className="h-full w-full object-cover" /> : p.logo ? <img src={p.logo} alt="" className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white object-cover" /> : null}
-            </span>
-            <span className="flex flex-1 flex-col justify-center gap-1.5 bg-[var(--ds-blue)] px-6 text-white">
-              <span className="h-1 w-9 rounded-full bg-[var(--ds-yellow)]" />
-              <b className="text-[24px] font-black leading-tight lg:text-[28px]">{main.name || 'הקטלוג המלא'}</b>
-              <span className="text-[14px] text-white/70">{p.name}</span>
-            </span>
+            {cover ? <img src={cover} alt={main.name || 'עמוד הפתיחה של הקטלוג'} className="h-full w-full object-cover object-top" /> : (
+              <>
+                <span className="relative h-[280px] bg-[var(--ds-surface-blue)]">
+                  {p.logo && <img src={p.logo} alt="" className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white object-cover" />}
+                </span>
+                <span className="flex flex-1 flex-col justify-center gap-1.5 bg-[var(--ds-blue)] px-6 text-white">
+                  <span className="h-1 w-9 rounded-full bg-[var(--ds-yellow)]" />
+                  <b className="text-[24px] font-black leading-tight lg:text-[28px]">{main.name || 'הקטלוג המלא'}</b>
+                  <span className="text-[14px] text-white/70">{p.name}</span>
+                </span>
+              </>
+            )}
           </span>
           {main.pages && <span className={cn('absolute -bottom-3 left-6 rounded-full bg-white px-4 py-2 text-[13px] font-medium', BLUE, SOFT_SHADOW)}>{main.pages} עמודים</span>}
           <span className="absolute -bottom-7 -right-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white bg-[var(--ds-green)] text-white shadow-[var(--ds-shadow-raised)]"><Download className="h-7 w-7" /></span>

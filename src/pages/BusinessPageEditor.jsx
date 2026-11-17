@@ -231,7 +231,7 @@ export default function BusinessPageEditor() {
                     <div className="flex items-center gap-2"><b>{f.name || f.original_filename || 'קובץ'}</b>{i === 0 && <Badge>מוצג בבאנר</Badge>}</div>
                     {i === 0 && (
                       <>
-                        <Field label="תמונת כריכה" hint="יחס A4 לאורך. בלי כריכה — מוצגת כריכה כחולה עם הלוגו"><ImageUpload value={d.cover_url} onChange={(v) => setDetail(f.url, { cover_url: v })} /></Field>
+                        <Field label="תמונת כריכה" hint="לא חובה. בלי תמונה — מוצג העמוד הראשון של הקובץ עצמו"><ImageUpload value={d.cover_url} onChange={(v) => setDetail(f.url, { cover_url: v })} /></Field>
                         <Field label="תיאור קצר" hint="משפט או שניים מתחת לכותרת הבאנר. אם ריק — לא מוצג"><Area value={d.description || ''} maxLength={240} rows={3} onChange={(v) => setDetail(f.url, { description: v })} placeholder="למשל: כל הדגמים, המידות והמחירים במקום אחד" /></Field>
                         <Field label='3 נקודות "מה יש בפנים"'>
                           <div className="grid gap-2">{hl.map((t, j) => <Text key={j} value={t} maxLength={60} placeholder={`נקודה ${j + 1}`} onChange={(v) => { const next = [...hl]; next[j] = v; setDetail(f.url, { highlights: next.filter((x) => x.trim()) }); }} />)}</div>
