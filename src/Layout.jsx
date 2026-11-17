@@ -93,10 +93,11 @@ export default function Layout({ children }) {
       setMeta('og:title', 'פרסום המונים - עסקים חרדיים', true);
       setMeta('og:description', 'הפלטפורמה המובילה לעסקים בקהילה החרדית. מצאו עסקים מומלצים בכל תחום.', true);
       setMeta('og:type', 'website', true);
-      setMeta('og:url', 'https://pirsum-hamonim.com' + window.location.pathname + window.location.search, true);
+      setMeta('og:url', 'https://pirsum-hamonim.com' + window.location.pathname, true);
       setMeta('og:locale', 'he_IL', true);
       setMeta('og:site_name', 'פרסום המונים', true);
-      setLink('canonical', 'https://pirsum-hamonim.com' + window.location.pathname + window.location.search);
+      // canonical נקי ללא query string — מונע כפילויות של אותו דף עם פרמטרים שונים
+      setLink('canonical', 'https://pirsum-hamonim.com' + window.location.pathname);
 
       // קישור ל-sitemap המלא (אינדקס שמכיל את כל דפי ה-SEO ההיררכיים)
       let sitemapLink = document.querySelector('link[rel="sitemap"]');
