@@ -91,3 +91,11 @@ name, ignoring "בטעם X". Result per barcode in price_v2.product_category, mi
 filtering. After all chains, the workflow job "categorize" classifies new products (gateway action refresh_categories). Admin choices (manual = true) are never overwritten; the admin
 screen /AdminProductCategories goes through the Base44 function adminProductCategories, which holds the secret.
 Catalog and total take p_category; price_v2_categories() lists the buttons. About 77% classified automatically.
+
+## Sub-categories (תתי־תחום)
+
+price_v2.subcategories / subcategory_rules / subcategory_patterns, classify_sub(name, category); 'other' (אחר)
+in every category that has sub-categories (eggs and other have none). Stored in product_category.sub and mirrored
+on products.sub. Catalog and total take p_subcategory; price_v2_categories() returns each category with its subs.
+Admin set takes p_subcategory (empty = chosen automatically). Pattern words ending in a final letter also match
+their longer forms (word_pattern).
