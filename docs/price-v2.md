@@ -99,3 +99,13 @@ in every category that has sub-categories (eggs and other have none). Stored in 
 on products.sub. Catalog and total take p_subcategory; price_v2_categories() returns each category with its subs.
 Admin set takes p_subcategory (empty = chosen automatically). Pattern words ending in a final letter also match
 their longer forms (word_pattern).
+
+## Merges (איחוד מוצרים)
+
+Fruit, vegetables and other goods that each chain sells under its own internal code are merged into one card
+by name (`price_v2.merge_base` drops words like תפזורת, במשקל, ארוז, יחידה). A name sold by at least two chains
+gets one merge per way it is sold: **weight** (compared by price per kg; `kg_price` handles "1 קילוגרם",
+"100 גרם" and packs in kg) and **unit** (compared per unit). Each card links to the other one. A weighted row
+whose unit of measure is odd ("100 קילוגרם", "יחידות") gets no kg price, is marked "ייתכן שהיחידה שונה" and is
+never called the cheapest. `refresh_merges()` runs after each import; manual choices from the admin page
+`/AdminProductMerges` (button on `/AdminProductCategories`) are kept. Started with 667 merges, 2,213 products.
