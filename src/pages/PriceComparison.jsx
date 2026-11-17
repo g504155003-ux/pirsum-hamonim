@@ -249,7 +249,13 @@ export default function PriceComparison() {
           </div>
         )}
         <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map(p => <ProductCard key={p.product_id} product={p} inCart={cart.includes(p.barcode)} onAdd={add} />)}
+          {rows.map(p => <ProductCard key={p.product_id} product={p} inCart={cart.includes(p.barcode)} onAdd={add}
+            onOpen={other => {
+              // the other card of a merged product: weight vs. unit
+              setQuery(other.name || "");
+              setView({ ...view, mode: "search", query: "#" + other.product_id, label: other.name || "", category: "", subcategory: "" });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }} />)}
         </div>
         {loading && <div role="status" className="flex justify-center items-center gap-2 p-8"><Loader2 className="animate-spin" />טוען נתונים...</div>}
         {!loading && !error && rows.length === 0 && (
