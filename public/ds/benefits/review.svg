@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 64 64" width="64" height="64" fill="none">
   <title>המלצה</title>
   <style>
     .bubble{transform-origin:32px 40px;animation:bob 2.8s ease-in-out infinite}
@@ -10,7 +10,6 @@
     @keyframes ping{0%,40%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}.s{opacity:1}}
   </style>
-  <path d="M15.6 34H48.4L52 56H12Z" fill="#fbc403" stroke="#fbc403" stroke-width="3" stroke-linejoin="round"/>
   <g class="bubble">
     <path d="M14 14.5Q14 10 18.5 10H45.5Q50 10 50 14.5V33.5Q50 38 45.5 38H28L20 45V38H18.5Q14 38 14 33.5Z" fill="#fff" stroke="#11457a" stroke-width="2.5" stroke-linejoin="round"/>
     <g fill="#fbc403" stroke="#11457a" stroke-width="1.6" stroke-linejoin="round">
