@@ -8,7 +8,7 @@ import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 
 const PAGE = 20;
 // "chain" is a display chain: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
-const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "", category: "" };
+const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "", category: "", subcategory: "" };
 function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
@@ -71,7 +71,7 @@ export default function PriceComparison() {
         p_query: view.query, p_mode: view.mode,
         p_chain: storeChain || chainId,
         p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-        p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start, p_category: view.category,
+        p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start, p_category: view.category, p_subcategory: view.subcategory,
       }, c.signal);
       if (sequence !== request.current) return;
       if (!Array.isArray(r.results)) throw new Error("Invalid response");
@@ -106,7 +106,7 @@ export default function PriceComparison() {
       p_query: view.query, p_mode: view.mode,
       p_chain: storeChain || chainId,
       p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-      p_store: storeId, p_city: view.city, p_category: view.category,
+      p_store: storeId, p_city: view.city, p_category: view.category, p_subcategory: view.subcategory,
     }, c.signal).then(r => {
       if (Number.isSafeInteger(Number(r.total)) && Number(r.total) >= 0) setTotal(Number(r.total));
       else setTotalError(true);
@@ -126,6 +126,8 @@ export default function PriceComparison() {
   }, [view, retry, offset, more, loading, error]);
 
   const totalStores = coverage.chains.reduce((sum, c) => sum + c.stores, 0);
+  const activeCategory = categories.find(c => c.category === view.category);
+  const activeSubs = activeCategory?.subs || [];
   function add(p) {
     addToShoppingList({ barcode: p.barcode, product_name: p.product_name });
     setCart(getShoppingList().map(x => x.barcode));
@@ -210,7 +212,7 @@ export default function PriceComparison() {
                 const active = view.category === c.category;
                 return (
                   <button key={c.category || "all"} type="button" aria-pressed={active}
-                    onClick={() => setView({ ...view, category: c.category })}
+                    onClick={() => setView({ ...view, category: c.category, subcategory: "" })}
                     className={"shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition-colors " +
                       (active ? "border-red-600 bg-red-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:text-red-700")}>
                     {c.label}
@@ -218,9 +220,24 @@ export default function PriceComparison() {
                 );
               })}
             </div>
+            {!!activeSubs.length && (
+              <div className="mt-2 flex gap-2 rounded-2xl bg-red-50 p-2 sm:flex-wrap" role="group" aria-label="תתי־תחום">
+                {[{ sub: "", label: "הכל" }, ...activeSubs].map(s => {
+                  const active = view.subcategory === s.sub;
+                  return (
+                    <button key={s.sub || "all"} type="button" aria-pressed={active}
+                      onClick={() => setView({ ...view, subcategory: s.sub })}
+                      className={"shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors " +
+                        (active ? "border-red-700 bg-red-700 text-white" : "border-red-100 bg-white text-red-800 hover:border-red-300")}>
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </nav>
         )}
-        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {categories.find(c => c.category === view.category)?.label}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
+        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
         {view.chain && (
           <p className="text-sm text-slate-600 mb-4">
             מוצגים המוצרים של {coverage.chains.find(c => c.chain_id === view.chain)?.name || "הרשת שנבחרה"}, ולצדם המחירים בשאר הרשתות להשוואה.
