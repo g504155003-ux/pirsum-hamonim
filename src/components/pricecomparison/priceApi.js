@@ -15,9 +15,11 @@ export async function priceRpc(name, body = {}, signal) {
         body: JSON.stringify(body), signal
       });
       if (response.ok) return response.json();
-      if (attempt >= 1 || (response.status < 500 && response.status !== 429)) throw new Error("Price service unavailable");
+      if (attempt >= 1 || (response.status < 500 && response.status !== 429)) {
+        const error = new Error("Price service unavailable"); error.final = true; throw error;
+      }
     } catch (error) {
-      if (signal?.aborted || error?.name === "AbortError" || attempt >= 1) throw error;
+      if (error?.final || signal?.aborted || error?.name === "AbortError" || attempt >= 1) throw error;
     }
     await new Promise(resolve => setTimeout(resolve, 800));
   }
