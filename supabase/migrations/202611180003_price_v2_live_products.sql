@@ -16,3 +16,5 @@ create index if not exists live_promos_product on price_v2.live_promos (product_
 alter table price_v2.live_products enable row level security;
 alter table price_v2.live_promos enable row level security;
 alter role anon set statement_timeout = '12s';
+-- 2026-11-19: refresh_live_products() uses 'delete from price_v2.live_promos where true' -- the API (safeupdate)
+-- rejects a DELETE without WHERE, which failed the categorize job of the 18 Nov imports.
