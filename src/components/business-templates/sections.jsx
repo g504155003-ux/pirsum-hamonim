@@ -98,7 +98,7 @@ function Logo({ size = 'md', className }) {
   if (!src) return null;
   const s = size === 'lg' ? 'h-[150px] w-[150px] lg:h-[218px] lg:w-[218px] border-[6px]' : size === 'sm' ? 'h-12 w-12 border-2' : size === 'xs' ? 'h-10 w-10' : 'h-[110px] w-[110px] border-4';
   const frame = cn('shrink-0 rounded-full border-white', size !== 'xs' && 'shadow-[var(--ds-shadow-card)]', s, className);
-  if (!p.logo) return <span className={cn(frame, 'flex items-center justify-center bg-[#fef3cd] p-[16%]')}><img src={src} alt="" className="h-full w-full" /></span>;
+  if (!p.logo) return <span className={cn(frame, 'flex items-center justify-center bg-[#fef3cd]')}><img src={src} alt="" className="h-[66%] w-[66%]" /></span>;
   return <img src={src} alt="" className={cn(frame, 'bg-white object-cover')} />;
 }
 

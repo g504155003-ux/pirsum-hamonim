@@ -148,7 +148,7 @@ function BusinessFeedCard({ b }) {
           {/* logo; without one — the field's icon, and only then an empty profile placeholder */}
           <div className="absolute -bottom-12 left-1/2 z-10 h-[97px] w-[97px] -translate-x-1/2 overflow-hidden rounded-full border-[3px] border-white bg-[var(--ds-surface-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.25)]">
             {b.logo ? <img src={b.logo} alt="" className="h-full w-full object-cover" />
-              : b.logoIcon ? <span className="flex h-full w-full items-center justify-center bg-[#fef3cd] p-[18%]"><img src={b.logoIcon} alt="" className="h-full w-full" /></span>
+              : b.logoIcon ? <span className="flex h-full w-full items-center justify-center bg-[#fef3cd]"><img src={b.logoIcon} alt="" className="h-[64%] w-[64%]" /></span>
               : <EmptyProfile />}
           </div>
         </div>
