@@ -64,7 +64,8 @@ export function HomeHero({ feed }) {
           <span className="whitespace-nowrap text-[var(--ds-ink)]">מה חדש?</span> <span className="whitespace-nowrap text-[var(--ds-yellow)] [text-shadow:0_2px_0_rgba(17,69,122,.08)]">יש חדש!</span>
         </h1>
         <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
-        <div className="relative px-4 pb-8 pt-12 lg:px-10 lg:pt-16">
+        {/* same height as when the category chips sat under the search, with the search centered vertically */}
+        <div className="relative px-4 py-[68px] md:py-[88px] lg:px-10 lg:py-24">
           {/* the bag: rounded yellow trapezoid, wide at the top and narrower at the bottom (Figma 333:331) */}
           <div aria-hidden className="absolute inset-0 origin-top rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(7deg)]" />
           <div className="relative">
@@ -87,8 +88,6 @@ export function HomeHero({ feed }) {
             </div>
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
-          {/* keeps the bag at its former height (the category chips used to sit here) */}
-          <div aria-hidden className="mt-5 h-9 md:h-[76px]" />
           </div>
         </div>
         <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
