@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { recordViewCount } from '@/functions/recordViewCount';
 import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { getOpenStatus, hasOpeningHours, normalizeOpeningHours, DAYS } from '@/lib/openingHoursUtils';
-import { categoryIconUrl } from '@/lib/categoryIcons';
+import { businessIconUrl } from '@/lib/categoryIcons';
 
 // Everything the four new business templates need, derived once.
 // Rule of the templates: anything the owner didn't fill is simply absent here (null / empty array),
@@ -160,7 +160,7 @@ export function useBusinessPage(business, viewer) {
     description: filled(b.description) ? b.description : null,
     detailsHtml: filled(b.detailed_description) ? b.detailed_description : null,
     logo: filled(b.logo_url) ? b.logo_url : null,
-    logoIcon: filled(b.logo_url) ? null : categoryIconUrl(b.main_category),
+    logoIcon: filled(b.logo_url) ? null : businessIconUrl(b),
     images,
     video: filled(b.business_video_url) ? b.business_video_url : null,
     category: filled(b.sub_category) ? b.sub_category : filled(b.main_category) ? b.main_category : null,
