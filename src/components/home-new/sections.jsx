@@ -87,12 +87,6 @@ export function HomeHero({ feed }) {
             </div>
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
-          {/* room for two rows of chips is kept while the categories load, so the bag doesn't grow afterwards */}
-          <div className="ds-swipe-chips mx-auto mt-5 flex max-w-[1000px] flex-wrap content-start justify-center gap-2 md:min-h-[76px]">
-              {feed.categories.slice(0, 8).map((c) => (
-                <Link key={c.name} to={`/category/${slug(c.name)}`} className="rounded-full bg-white px-4 py-1.5 text-[14px] font-bold text-[var(--ds-ink)] shadow-sm hover:bg-[var(--ds-surface-blue)]">{c.name}</Link>
-              ))}
-          </div>
           </div>
         </div>
         <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
