@@ -20,6 +20,24 @@ function mergeOffers(offers) {
   return [...merged.values()];
 }
 
+// A chain often publishes the very same promotion several times, once for each group of its stores.
+// Those copies (same promotion, same price and terms) are shown once, with all their stores together.
+function joinStoreGroups(offers) {
+  const joined = new Map();
+  for (const o of offers) {
+    const c = o.conditions || {}, item = o.item || {};
+    const key = [o.chain_id, o.promotion_id, o.description, o.ends_at, item.DiscountedPrice, item.MinQty, item.MaxQty,
+      c.ClubID, c.AdditionalIsCoupon, o.total_groups].join("|");
+    const part = { stores: Array.isArray(o.stores) ? o.stores : null, runId: o.run_id, setNo: o.item_set, setNo2: o.promo_set };
+    const current = joined.get(key);
+    if (!current) { joined.set(key, { ...o, parts: [part] }); continue; }
+    current.parts.push(part);
+    current.store_count = (current.store_count || 0) + (o.store_count || 0);
+    current.stores = current.stores && part.stores ? [...current.stores, ...part.stores] : null;
+  }
+  return [...joined.values()];
+}
+
 const UNIT_LABEL = { kg: "ק\"ג", l: "ליטר" };
 const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[chain.pack_unit] || ""}` : "";
 
@@ -229,6 +247,7 @@ function Offer({ offer, shelfPrice, showChain }) {
       </div>
       <StoreList count={offer.store_count} stores={offer.stores} runId={offer.run_id}
         setNo={offer.item_set} setNo2={offer.promo_set} brand={offer.brand} chain={offer.chain_name}
+        parts={offer.parts && offer.parts.length > 1 ? offer.parts : null}
         label={`זמין ב־${offer.store_count} סניפים — לרשימה`} />
     </div>
   );
@@ -238,7 +257,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen }) {
   const merge = product.merge || null;
   const other = merge?.other || null;
   const kgMode = merge?.kind === "weight";
-  const offers = dropSuperseded(mergeOffers(product.offers || []));
+  const offers = joinStoreGroups(dropSuperseded(mergeOffers(product.offers || [])));
   const priced = withPromoPrices(product.chains || [], offers);
   const comparison = kgMode ? compareKg(withKg(priced)) : compareChains(priced);
   const chains = comparison.ordered;
