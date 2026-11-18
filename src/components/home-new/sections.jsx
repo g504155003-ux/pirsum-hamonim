@@ -87,6 +87,8 @@ export function HomeHero({ feed }) {
             </div>
             <Button type="submit" size="lg" pill={false} className="w-full md:w-auto"><Search className="h-4 w-4" />חיפוש</Button>
           </form>
+          {/* keeps the bag at its former height (the category chips used to sit here) */}
+          <div aria-hidden className="mt-5 h-9 md:h-[76px]" />
           </div>
         </div>
         <div className="mt-auto"><FreshRow items={feed.fresh} /></div>
