@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { useHomeData } from '@/hooks/useHomeData';
+import { categoryIconUrl } from '@/lib/categoryIcons';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
 // Data for the מ'חדש home page (Figma 331:243): "בכל כניסה — יש חדש".
@@ -54,6 +55,7 @@ export function useHomeFeed() {
     name: b.name,
     url: createBusinessUrl(b.id, b.name),
     logo: b.logo_url || null,
+    logoIcon: b.logo_url ? null : categoryIconUrl(b.main_category),
     image: (b.image_urls || []).find(Boolean) || null,
     city: cityOf(b),
     cities: [...new Set([...(b.addresses || []).map((a) => a?.city), ...(b.locations || [])].filter(Boolean))],

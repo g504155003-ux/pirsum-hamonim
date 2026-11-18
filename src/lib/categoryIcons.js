@@ -8,3 +8,6 @@ const ICONS = [
 ];
 
 export const categoryIconFor = (name) => ICONS.find(([re]) => re.test(name || ''))?.[1];
+
+// Stand-in for a business without a logo: its field's icon (by main category), until the owner uploads one
+export const categoryIconUrl = (name) => { const k = categoryIconFor(name); return k ? `/ds/categories/${k}.svg` : null; };

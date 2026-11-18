@@ -91,10 +91,15 @@ export function Slides({ images, alt = '', className, interval = 5000, delay = 0
   );
 }
 
-function Logo({ src, size = 'md', className }) {
+// The business logo; without one — its field's icon on a soft yellow disc, until a logo is uploaded
+function Logo({ size = 'md', className }) {
+  const p = usePage();
+  const src = p.logo || p.logoIcon;
   if (!src) return null;
   const s = size === 'lg' ? 'h-[150px] w-[150px] lg:h-[218px] lg:w-[218px] border-[6px]' : size === 'sm' ? 'h-12 w-12 border-2' : size === 'xs' ? 'h-10 w-10' : 'h-[110px] w-[110px] border-4';
-  return <img src={src} alt="" className={cn('shrink-0 rounded-full border-white bg-white object-cover', size !== 'xs' && 'shadow-[var(--ds-shadow-card)]', s, className)} />;
+  const frame = cn('shrink-0 rounded-full border-white', size !== 'xs' && 'shadow-[var(--ds-shadow-card)]', s, className);
+  if (!p.logo) return <span className={cn(frame, 'flex items-center justify-center bg-[#fef3cd] p-[16%]')}><img src={src} alt="" className="h-full w-full" /></span>;
+  return <img src={src} alt="" className={cn(frame, 'bg-white object-cover')} />;
 }
 
 // "● פתוח עכשיו · א׳-ה׳  09:00 – 18:00": status in muted, hours in ink (all four frames)
@@ -256,7 +261,7 @@ export function HeroSplit() {
     <section className="bg-[rgba(251,196,3,0.10)] py-10 lg:py-14">
       <div className="mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:px-6">
         <div className="flex max-w-[560px] flex-col items-start gap-5">
-          <Logo src={p.logo} />
+          <Logo />
           <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[40px] lg:text-[58px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[464px] text-[16px] leading-relaxed', MUTED)}>{p.description}</p>}
           <Chips />
@@ -293,8 +298,8 @@ export function HeroBanner() {
             </div>
           </div>
         )}
-        <div className={cn('flex flex-col items-center gap-4 text-center', p.images[0] && p.logo ? '-mt-[75px] lg:-mt-[109px]' : 'mt-8')}>
-          <Logo src={p.logo} size="lg" className="relative" />
+        <div className={cn('flex flex-col items-center gap-4 text-center', p.images[0] && (p.logo || p.logoIcon) ? '-mt-[75px] lg:-mt-[109px]' : 'mt-8')}>
+          <Logo size="lg" className="relative" />
           <h1 className={cn('mt-2 text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-relaxed', BLUE)}>{p.description}</p>}
           <LeadButton size="lg" className="px-[44px] text-[17px]" />
@@ -312,7 +317,7 @@ export function HeroDark() {
       {p.images[0] && <Slides images={p.images} alt={p.name} dots={false} className="!absolute inset-0 h-full w-full" />}
       <div className="absolute inset-0 bg-[rgba(17,69,122,0.66)] lg:bg-[rgba(17,69,122,0.28)]" aria-hidden />
       <div className="relative flex flex-col items-center gap-5 px-4 pb-28 pt-14 text-center text-white lg:py-16">
-        <Logo src={p.logo} />
+        <Logo />
         <OpenBubble />
         <h1 className="text-[34px] font-black leading-[1.15] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.35)] sm:text-[44px] lg:text-[76px]">{p.name}</h1>
         {p.description && <p className="max-w-[720px] text-[16px] leading-snug sm:text-[18px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,.3)] lg:text-[22px]">{p.description}</p>}
@@ -334,9 +339,9 @@ export function HeroGrid() {
     <section className="bg-[rgba(251,196,3,0.10)] pb-14 pt-12 lg:pt-[72px]">
       <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,660px)_minmax(0,774px)] lg:justify-between')}>
         <div className="flex flex-col items-start gap-6">
-          {(p.logo || p.category) && (
-            <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !p.logo && 'ps-4')}>
-              <Logo src={p.logo} size="xs" />
+          {(p.logo || p.logoIcon || p.category) && (
+            <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !(p.logo || p.logoIcon) && 'ps-4')}>
+              <Logo size="xs" />
               {p.category}
             </span>
           )}
@@ -888,7 +893,7 @@ export function CatalogBanner() {
             {cover ? <img src={cover} alt={main.name || 'עמוד הפתיחה של הקטלוג'} className="h-full w-full object-cover object-top" /> : (
               <>
                 <span className="relative h-[280px] bg-[var(--ds-surface-blue)]">
-                  {p.logo && <img src={p.logo} alt="" className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white object-cover" />}
+                  <Logo className="absolute left-1/2 top-1/2 !h-28 !w-28 -translate-x-1/2 -translate-y-1/2" />
                 </span>
                 <span className="flex flex-1 flex-col justify-center gap-1.5 bg-[var(--ds-blue)] px-6 text-white">
                   <span className="h-1 w-9 rounded-full bg-[var(--ds-yellow)]" />
@@ -1146,7 +1151,7 @@ export function StickyContact() {
   return (
     <div className={cn('flex flex-col gap-3.5 rounded-[24px] bg-white px-[22px] py-6', HAIR, SOFT_SHADOW)}>
       <div className="flex flex-col items-center gap-2 text-center">
-        <Logo src={p.logo} size="sm" />
+        <Logo size="sm" />
         <b className={cn('text-[20px] font-black leading-tight', BLUE)}>{p.name}</b>
         {count > 0 && <span className={cn('text-[13px]', MUTED)}>★ {avg.toFixed(1)} · {count} המלצות</span>}
         {p.openStatus && (
@@ -1316,7 +1321,7 @@ export function ContactSplit() {
     <section id="contact" className="relative overflow-hidden pt-14 lg:pt-20">
       <div className={cn('mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:px-6', p.acceptsContact && 'lg:grid-cols-[1fr_547px]', inset && 'lg:pl-[332px]')}>
         <div className="flex flex-col gap-6">
-          <Logo src={p.logo} size="sm" className="h-14 w-14" />
+          <Logo size="sm" className="h-14 w-14" />
           <h2 className={cn('text-[44px] font-black leading-[1.2] lg:text-[70px]', BLUE)}>נשמח לחזור אליכם</h2>
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {item(p.phones.length > 1 ? 'טלפונים' : 'טלפון', p.phones.length > 0 && <span className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{telLink(p, x.number)}</span>)}</span>)}
@@ -1360,7 +1365,7 @@ export function ContactCards() {
       <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[431px_1fr]')}>
         <div className="flex flex-col gap-[15px] rounded-[23px] bg-[var(--ds-blue)] p-7 text-white">
           <div className="flex items-center gap-3">
-            <Logo src={p.logo} size="sm" className="h-14 w-14" />
+            <Logo size="sm" className="h-14 w-14" />
             <h3 className="text-[20px] font-black text-white">פרטי קשר</h3>
           </div>
           {row('כתובת', p.addresses[0])}
@@ -1404,7 +1409,7 @@ export function ContactCompact() {
     <Section id="contact">
       <div className={cn('grid overflow-hidden rounded-[32px] border border-[rgba(17,69,122,0.15)] bg-white', SOFT_SHADOW, p.acceptsContact && 'lg:grid-cols-[650px_1fr]')}>
         <div className="flex flex-col gap-7 bg-[var(--ds-blue)] p-8 text-white lg:p-12">
-          <Logo src={p.logo} size="sm" className="h-16 w-16" />
+          <Logo size="sm" className="h-16 w-16" />
           <h2 className="text-[36px] font-black leading-[1.18] text-white lg:text-[44px]">נשמח לחזור אליכם</h2>
           <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
             {item(Phone, 'טלפון', p.phones[0] && telLink(p, p.phones[0].number))}
