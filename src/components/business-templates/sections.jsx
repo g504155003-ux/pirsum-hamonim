@@ -1314,7 +1314,7 @@ export function ContactSplit() {
   const dir = p.addresses[0] && `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.addresses[0])}`;
   return (
     <section id="contact" className="relative overflow-hidden pt-14 lg:pt-20">
-      <div className={cn('mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:px-6', p.acceptsContact && 'lg:grid-cols-[1fr_547px]', inset && 'lg:pl-[332px]')}>
+      <div className={cn('mx-auto grid max-w-[1488px] gap-10 px-4 pb-14 lg:px-6', p.acceptsContact && 'lg:grid-cols-[547px_1fr]', inset && 'lg:pl-[332px]')}>
         <div className="flex flex-col gap-6">
           <Logo size="sm" className="h-14 w-14" />
           <h2 className={cn('text-[44px] font-black leading-[1.2] lg:text-[70px]', BLUE)}>נשמח לחזור אליכם</h2>
@@ -1329,7 +1329,7 @@ export function ContactSplit() {
           </div>
         </div>
         {p.acceptsContact && (
-          <div className="relative z-10 rounded-[26px] bg-[var(--ds-blue)] p-7 text-white shadow-[0_20px_40px_rgba(17,69,122,0.25)]">
+          <div className="relative z-10 rounded-[26px] bg-[var(--ds-blue)] p-7 text-white shadow-[0_20px_40px_rgba(17,69,122,0.25)] lg:order-first">
             <h3 className="mb-5 text-[20px] font-extrabold text-white">השאירו פרטים ונחזור אליכם</h3>
             <LeadForm variant="dark" />
           </div>
@@ -1357,7 +1357,7 @@ export function ContactCards() {
   return (
     <Section id="contact" className="lg:!py-[60px]">
       <Head title="נשמח לחזור אליכם" className="mb-6" />
-      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[431px_1fr]')}>
+      <div className={cn('grid gap-6', p.acceptsContact && 'lg:grid-cols-[1fr_431px]')}>
         <div className="flex flex-col gap-[15px] rounded-[23px] bg-[var(--ds-blue)] p-7 text-white">
           <div className="flex items-center gap-3">
             <Logo size="sm" className="h-14 w-14" />
@@ -1377,7 +1377,7 @@ export function ContactCards() {
           <MapPanel className="h-[182px] rounded-[16px] bg-white/[0.08]" />
         </div>
         {p.acceptsContact && (
-          <div className={cn('rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+          <div className={cn('rounded-[23px] bg-white p-7 lg:order-first lg:p-[33px]', HAIR, A_SHADOW)}>
             <h3 className={cn('mb-6 text-[20px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
             <LeadForm />
           </div>
@@ -1387,7 +1387,7 @@ export function ContactCards() {
   );
 }
 
-// Products B ("נשמח לחזור אליכם"): one card — blue details on the right, short form on the left
+// Products B ("נשמח לחזור אליכם"): one card — short form on the right, blue details on the left (her call, 19.11.2026)
 export function ContactCompact() {
   const p = usePage();
   const hl = hoursLine(p);
@@ -1402,7 +1402,7 @@ export function ContactCompact() {
   );
   return (
     <Section id="contact">
-      <div className={cn('grid overflow-hidden rounded-[32px] border border-[rgba(17,69,122,0.15)] bg-white', SOFT_SHADOW, p.acceptsContact && 'lg:grid-cols-[650px_1fr]')}>
+      <div className={cn('grid overflow-hidden rounded-[32px] border border-[rgba(17,69,122,0.15)] bg-white', SOFT_SHADOW, p.acceptsContact && 'lg:grid-cols-[1fr_650px]')}>
         <div className="flex flex-col gap-7 bg-[var(--ds-blue)] p-8 text-white lg:p-12">
           <Logo size="sm" className="h-16 w-16" />
           <h2 className="text-[36px] font-black leading-[1.18] text-white lg:text-[44px]">נשמח לחזור אליכם</h2>
@@ -1419,7 +1419,7 @@ export function ContactCompact() {
           )}
         </div>
         {p.acceptsContact && (
-          <div className="p-8 lg:px-14 lg:py-[52px]">
+          <div className="p-8 lg:order-first lg:px-14 lg:py-[52px]">
             <h3 className={cn('mb-6 text-[26px] font-black', BLUE)}>השאירו פרטים ונחזור אליכם</h3>
             <LeadForm variant="compact" />
           </div>
