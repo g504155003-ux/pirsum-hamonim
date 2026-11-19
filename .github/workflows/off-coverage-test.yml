@@ -1,0 +1,13 @@
+name: OFF coverage test (temporary)
+on:
+  push:
+    branches: [claude/off-coverage-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/off_coverage_test.py
