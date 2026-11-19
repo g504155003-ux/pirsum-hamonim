@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode } from "lucide-react";
 import StoreList from "./StoreList";
 
@@ -253,12 +254,29 @@ function Offer({ offer, shelfPrice, showChain }) {
   );
 }
 
-export default function ProductCard({ product, inCart, onAdd, onOpen }) {
+// The gap between the cheapest and the dearest chain the card compares, by the same measure it compares by.
+function priceGap(comparison) {
+  const values = comparison.ordered.filter(c => !comparison.notes[c.chain_id])
+    .map(c => chainValue(c, comparison.mode)).filter(v => Number.isFinite(v) && v > 0);
+  if (values.length < 2) return null;
+  const low = Math.min(...values), high = Math.max(...values);
+  if (high - low < 0.005) return null;
+  return { amount: high - low, percent: Math.round((high - low) / high * 100) };
+}
+
+export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [] }) {
   const merge = product.merge || null;
   const other = merge?.other || null;
   const kgMode = merge?.kind === "weight";
-  const offers = joinStoreGroups(dropSuperseded(mergeOffers(product.offers || [])));
-  const priced = withPromoPrices(product.chains || [], offers);
+  // "compare": the chains the visitor chose to compare between (empty = all); this card can still show them all.
+  const [showAll, setShowAll] = useState(false);
+  const limited = compare.length > 0 && !showAll;
+  const allChains = product.chains || [];
+  const sourceChains = limited ? allChains.filter(c => compare.includes(c.chain_id)) : allChains;
+  const hiddenChains = allChains.length - sourceChains.length;
+  const allOffers = joinStoreGroups(dropSuperseded(mergeOffers(product.offers || [])));
+  const offers = limited ? allOffers.filter(o => compare.includes(o.chain_id)) : allOffers;
+  const priced = withPromoPrices(sourceChains, offers);
   const comparison = kgMode ? compareKg(withKg(priced)) : compareChains(priced);
   const chains = comparison.ordered;
   const several = chains.length > 1;
@@ -278,6 +296,8 @@ export default function ProductCard({ product, inCart, onAdd, onOpen }) {
   const unitLabel = UNIT_LABEL[comparison.unit] || "יחידה";
   const isSimplePromo = !!featured?.promo_price && Number(featured.promo_price) < Number(featured.min_price);
   const title = String(product.product_name || "מוצר ללא שם");
+  const gap = priceGap(comparison);
+  const gapUnit = comparison.mode === "kg" ? " לק\"ג" : byUnit ? " ל" + (UNIT_LABEL[comparison.unit] || "יחידה") : "";
   const otherChains = chains.filter(c => !comparison.notes[c.chain_id]).slice(0, 2);
 
   return (
@@ -359,6 +379,29 @@ export default function ProductCard({ product, inCart, onAdd, onOpen }) {
             </div>
           )}
 
+          {gap && (
+            <p className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-[#285d30]">
+              הזולה ביותר זולה ב־{money(gap.amount)}{gapUnit} ({gap.percent}%) מהיקרה ביותר
+            </p>
+          )}
+          {limited && !sourceChains.length && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-center text-[12px] text-amber-900">
+              המוצר לא נמכר ברשתות שנבחרו להשוואה.
+              <button type="button" onClick={() => setShowAll(true)} className="mt-1 block w-full font-bold text-[#85182d] underline">הצגת כל הרשתות</button>
+            </div>
+          )}
+          {limited && !!sourceChains.length && hiddenChains > 0 && (
+            <p className="mt-1 text-center text-[11px] text-slate-500">
+              השוואה בין {sourceChains.length} מתוך {allChains.length} הרשתות שמוכרות את המוצר ·{" "}
+              <button type="button" onClick={() => setShowAll(true)} className="font-semibold text-[#85182d] underline">הצגת כולן</button>
+            </p>
+          )}
+          {showAll && compare.length > 0 && (
+            <p className="mt-1 text-center text-[11px] text-slate-500">
+              מוצגות כל הרשתות ·{" "}
+              <button type="button" onClick={() => setShowAll(false)} className="font-semibold text-[#85182d] underline">רק הרשתות שנבחרו</button>
+            </p>
+          )}
           {featured?.promo_where && isSimplePromo && !isClosedWeeklySale && (
             <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
           )}
