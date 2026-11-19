@@ -1,11 +1,11 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useFavoriteCount, bumpFavoriteCount, invalidateFavoriteCount } from '@/hooks/useFavoriteCount';
+import { bumpFavoriteCount, invalidateFavoriteCount } from '@/hooks/useFavoriteCount';
 
 export default function FavoriteButton({ businessId, className }) {
     const queryClient = useQueryClient();
@@ -31,9 +31,8 @@ export default function FavoriteButton({ businessId, className }) {
     const favoriteRecord = userFavorites.find(f => f.business_id === businessId);
     const isFavorite = !!favoriteRecord;
 
-    const favoriteCount = useFavoriteCount(businessId);
-    const hasFavorites = (favoriteCount ?? 0) > 0;
-    const showActive = isFavorite || hasFavorites;
+    // Favorites are a private bookmark (blue); the public count lives on the yellow like heart (BusinessLikeButton)
+    const showActive = isFavorite;
 
     const toggleMutation = useMutation({
         mutationFn: async () => {
@@ -101,25 +100,16 @@ export default function FavoriteButton({ businessId, className }) {
                             toggleMutation.mutate();
                         }}
                         disabled={isFetchingFavorites || toggleMutation.isPending}
+                        aria-label={isFavorite ? 'הסרה מהמועדפים' : 'שמירה למועדפים'}
                         className={cn(
                             "relative p-2 rounded-full transition-all duration-300 hover:scale-110",
                             showActive
-                                ? "bg-red-50 text-red-600 ring-2 ring-red-400 shadow-sm"
-                                : "bg-white/80 backdrop-blur-sm text-slate-400 hover:text-red-500",
+                                ? "bg-[#11457a] text-white shadow-sm"
+                                : "bg-white/80 backdrop-blur-sm text-slate-500 hover:text-[#11457a]",
                             className
                         )}
                     >
-                        <Heart
-                            className={cn("w-5 h-5", showActive && "fill-current text-red-600")}
-                        />
-                        {favoriteCount > 0 && (
-                            <span className={cn(
-                                "absolute top-1/2 -translate-y-1/2 -left-1 text-white text-[10px] font-extrabold rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center shadow-sm ring-2 z-20 leading-none",
-                                showActive ? "bg-red-600 ring-red-400" : "bg-red-500 ring-white"
-                            )}>
-                                {favoriteCount > 99 ? '99+' : favoriteCount}
-                            </span>
-                        )}
+                        <Bookmark className={cn("w-5 h-5", showActive && "fill-current")} />
                     </button>
                 </TooltipTrigger>
                 <TooltipContent>

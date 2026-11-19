@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 // לייקים למבצעים (כרטיסי "מבצעים חדשים" בדף הבית).
-// מפתח המבצע (deal_id ב-DealLike) הוא מזהה רשומת Deal, או "promo:<businessId>" למבצע-תמונה זמנית של עסק.
+// מפתח המבצע (deal_id ב-DealLike) הוא מזהה רשומת Deal, או "promo:<businessId>" למבצע-תמונה זמנית של עסק,
+// או "biz:<businessId>" ללייק לעסק עצמו (נפרד ממועדפים).
 //
 // { counts: [key, ...] }  → { counts: { key: n } }  (פתוח גם לגולשים לא מחוברים)
 // { dealId: key }         → לייק / ביטול לייק של המשתמש המחובר → { liked, likes }
@@ -30,9 +31,9 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Missing dealId' }, { status: 400 });
         }
 
-        const isPromo = key.startsWith('promo:');
-        const deal = isPromo ? null : await db.Deal.get(key).catch(() => null);
-        if (isPromo ? !(await db.Business.get(key.slice(6)).catch(() => null)) : !deal) {
+        const bizId = key.startsWith('promo:') ? key.slice(6) : key.startsWith('biz:') ? key.slice(4) : null;
+        const deal = bizId ? null : await db.Deal.get(key).catch(() => null);
+        if (bizId ? !(await db.Business.get(bizId).catch(() => null)) : !deal) {
             return Response.json({ error: 'Deal not found' }, { status: 404 });
         }
 

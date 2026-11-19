@@ -3,10 +3,11 @@ import { Phone, Mail, MapPin, Clock, Download, MessageCircle, Heart, Sparkles, S
 import { cn } from '@/lib/utils';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { base44 } from '@/api/base44Client';
-import { Button, Price, RatingPill, Stars, LogoMark } from '@/components/ds';
+import { Button, Price, RatingPill, Stars, LogoMark, Highlight } from '@/components/ds';
 import { usePage } from './context';
 import { trackEvent, whatsappHref, submitLead } from './useBusinessPage';
 import { pdfToImageUrl } from '@/lib/pdfToImage';
+import BusinessLikeButton from '@/components/BusinessLikeButton';
 
 // Section-by-section build of the four Figma templates:
 // service_a 358:91 · service_b 472:335 · products_a 409:492 · products_b 472:825.
@@ -254,6 +255,12 @@ function Starburst({ children, className, size = 106, text = 25 }) {
 
 // ---------- heroes ----------
 
+// The business's like count (yellow heart) next to each hero's main button
+function HeroLike() {
+  const p = usePage();
+  return <BusinessLikeButton businessId={p.id} size="lg" />;
+}
+
 // Service A (358:91): text on the right, tall image on the left
 export function HeroSplit() {
   const p = usePage();
@@ -269,6 +276,7 @@ export function HeroSplit() {
             <LeadButton />
             <WhatsAppButton />
             {p.pdfs.length > 0 && <Button variant="outline" onClick={() => p.scrollTo('catalog')}>לקטלוג</Button>}
+            <HeroLike />
           </div>
         </div>
         {p.images[0] && (
@@ -302,7 +310,10 @@ export function HeroBanner() {
           <Logo size="lg" className="relative" />
           <h1 className={cn('mt-2 text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-relaxed', BLUE)}>{p.description}</p>}
-          <LeadButton size="lg" className="px-[44px] text-[17px]" />
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <LeadButton size="lg" className="px-[44px] text-[17px]" />
+            <HeroLike />
+          </div>
         </div>
       </div>
     </section>
@@ -321,9 +332,12 @@ export function HeroDark() {
         <OpenBubble />
         <h1 className="text-[34px] font-black leading-[1.15] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.35)] sm:text-[44px] lg:text-[76px]">{p.name}</h1>
         {p.description && <p className="max-w-[720px] text-[16px] leading-snug sm:text-[18px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,.3)] lg:text-[22px]">{p.description}</p>}
-        {p.products.length > 0
-          ? <Button variant="yellow" size="lg" arrow className="px-10 text-[17px] font-black" onClick={() => p.scrollTo('products')}>לרכישה</Button>
-          : <LeadButton variant="yellow" size="lg" className="px-10 text-[17px] font-black" />}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {p.products.length > 0
+            ? <Button variant="yellow" size="lg" arrow className="px-10 text-[17px] font-black" onClick={() => p.scrollTo('products')}>לרכישה</Button>
+            : <LeadButton variant="yellow" size="lg" className="px-10 text-[17px] font-black" />}
+          <HeroLike />
+        </div>
       </div>
       <Rating variant="lg" className="absolute bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:right-6 lg:translate-x-0" />
     </section>
@@ -348,9 +362,12 @@ export function HeroGrid() {
           <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-[1.6]', BLUE)}>{p.description}</p>}
           <OpenBubble />
-          {p.products.length > 0
-            ? <Button size="lg" arrow className="px-11 text-[17px]" onClick={() => p.scrollTo('products')}>לרכישה</Button>
-            : <LeadButton size="lg" className="px-11 text-[17px]" />}
+          <div className="flex flex-wrap items-center gap-3">
+            {p.products.length > 0
+              ? <Button size="lg" arrow className="px-11 text-[17px]" onClick={() => p.scrollTo('products')}>לרכישה</Button>
+              : <LeadButton size="lg" className="px-11 text-[17px]" />}
+            <HeroLike />
+          </div>
         </div>
         {grid.length > 0 && (
           <div className={cn('grid gap-x-[22px] gap-y-[17px]', grid.length > 1 && 'grid-cols-2')}>
@@ -405,7 +422,7 @@ export function DealSection() {
   const burst = d.kind === 'new' ? 'חדש' : 'מבצע';
   const buttons = (like) => (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      <LeadButton subject={d.title}>רוצה לשמוע פרטים</LeadButton>
+      <LeadButton subject={d.title}>{d.kind === 'new' ? 'רוצה לשמוע פרטים' : 'אשמח לשמוע על המבצע'}</LeadButton>
       <ShareButton />
       {like && <DealLikeButton id={d.id} />}
     </div>
@@ -440,7 +457,7 @@ export function DealSection() {
   if (t === 'products_a') {
     return (
       <Section id="deal" className="bg-[rgba(251,196,3,0.06)] lg:!py-[72px]">
-        <Head title="מה חדש אצלנו" className="mb-8" />
+        <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-8" />
         <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch">
           {d.image_url && (
             <div className="relative lg:w-[350px] lg:shrink-0">
@@ -449,10 +466,8 @@ export function DealSection() {
             </div>
           )}
           <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[28px] bg-white px-7 pb-10 pt-8 lg:min-h-[420px] lg:px-10', HAIR, SOFT_SHADOW)}>
-            <div className="flex flex-wrap gap-2">
-              <span className={cn('rounded-full bg-[var(--ds-yellow)] px-[14px] py-1.5 text-[13px] font-semibold', BLUE)}>{d.kind === 'new' ? 'חדש' : 'מבצע'}</span>
-              {dealBadge(d) && <span className={cn('rounded-full border border-[#c7c7c7] bg-white px-[14px] py-1.5 text-[13px]', BLUE)}>{dealBadge(d)}</span>}
-            </div>
+            {/* the section title already says "חדש" — no small kind chip */}
+            {dealBadge(d) && <span className={cn('rounded-full border border-[#c7c7c7] bg-white px-[14px] py-1.5 text-[13px]', BLUE)}>{dealBadge(d)}</span>}
             <h3 className={cn('text-[32px] font-black leading-[1.2] lg:text-[40px]', BLUE)}>{d.title}</h3>
             {d.description && <p className={cn('text-[17px] leading-[1.5]', MUTED)}>{d.description}</p>}
             {points.length > 0 && (
@@ -471,11 +486,11 @@ export function DealSection() {
   const prodB = t === 'products_b';
   return (
     <Section id="deal" className={prodB ? 'lg:!pb-24 lg:!pt-12' : 'lg:!pb-24 lg:!pt-16'}>
-      {prodB && <Head title="מה חדש אצלנו" className="mb-5" />}
+      {prodB && <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-5" />}
       <div className={cn('grid items-center gap-12', d.image_url && 'lg:grid-cols-[1fr_600px]')}>
         <div className="flex flex-col items-start gap-4">
           <div className="flex flex-wrap gap-2">
-            <span className={TAG}>{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</span>
+            {!prodB && <span className={TAG}>{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</span>}
             {dealBadge(d) && <span className={GREY_CHIP}>{dealBadge(d)}</span>}
           </div>
           <h3 className={cn('text-[32px] font-black leading-[1.18] lg:text-[40px]', BLUE)}>{d.title}</h3>
@@ -725,7 +740,7 @@ export function UrgencyBanner() {
               {points.map((x) => <li key={x} className={cn('max-w-[180px] text-[13px] font-semibold leading-snug', BLUE)}>{x}</li>)}
             </ul>
           ))}
-          <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">לתפוס את ההצעה</LeadButton>
+          <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">אשמח לשמוע על המבצע</LeadButton>
         </div>
 
         {a ? (

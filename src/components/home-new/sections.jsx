@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { categoryIconFor } from '@/lib/categoryIcons';
+import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
@@ -155,15 +156,14 @@ function BusinessFeedCard({ b }) {
         <div className="flex flex-1 flex-col px-5 pb-4 pt-[61px]">
           <h3 className="line-clamp-1 text-[22.5px] font-semibold leading-[1.4] text-[var(--ds-blue)]">{b.name}</h3>
           {b.description && <p className="mt-2 line-clamp-2 text-[14.4px] font-light leading-[1.4] text-black">{b.description}</p>}
-          {(b.views > 0 || b.city) && (
-            <div className="mt-auto pt-6">
+          <div className="mt-auto pt-6">
               <div className="h-px bg-[rgba(17,69,122,0.13)]" />
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 {b.views > 0 && <span className={FEED_CHIP}><Eye className="h-4 w-4" />{b.views} צפיות</span>}
                 {b.city && <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{b.city}</span>}
+                <BusinessLikeButton businessId={b.id} className="ms-auto" />
               </div>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </Link>

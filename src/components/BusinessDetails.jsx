@@ -23,6 +23,7 @@ import DocumentPreview from '@/components/business/DocumentPreview';
 import BusinessMap from '@/components/business/BusinessMap';
 import BusinessDistance from '@/components/business/BusinessDistance';
 import FavoriteButton from '@/components/FavoriteButton';
+import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
@@ -660,6 +661,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                         <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100" onClick={handleShare}>
                             <Share2 className="w-5 h-5 text-slate-600" />
                         </Button>
+                        <BusinessLikeButton businessId={business.id} size="lg" />
                         <FavoriteButton businessId={business.id} className="static p-2 hover:bg-slate-100" />
                     </div>
                 </div>

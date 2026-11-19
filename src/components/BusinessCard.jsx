@@ -4,6 +4,7 @@ import { MapPin, Phone, MessageCircle, Star, Eye, ArrowLeft, Image, Crown, Penci
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
+import BusinessLikeButton from './BusinessLikeButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { base44 } from '@/api/base44Client';
@@ -205,7 +206,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         </Tooltip>
                     </TooltipProvider>
                 )}
-                {(business.business_video_url || (business.image_urls && business.image_urls.length > 1)) && (
+                {business.business_video_url && (
                     <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {business.business_video_url && (
                             <TooltipProvider>
@@ -221,21 +222,6 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                                 </Tooltip>
                             </TooltipProvider>
                         )}
-                        {business.image_urls && business.image_urls.length > 1 && (
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div className="bg-slate-900/80 backdrop-blur-sm px-1 py-0.5 sm:px-2 sm:py-1 rounded sm:rounded-lg flex items-center gap-0.5 sm:gap-1 text-amber-400 text-[10px] sm:text-xs font-bold cursor-help">
-                                            <Image className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            <span>{business.image_urls.length - 1}+</span>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>תמונות נוספות</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        )}
                     </div>
                 )}
             </div>
@@ -246,6 +232,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <h3 className="text-sm sm:text-lg font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
                         {business.name}
                     </h3>
+                    <BusinessLikeButton businessId={business.id} className="ms-2" />
                 </div>
 
                 <div className="flex items-center gap-1 text-slate-500 text-xs sm:text-sm mb-1 sm:mb-1.5">
