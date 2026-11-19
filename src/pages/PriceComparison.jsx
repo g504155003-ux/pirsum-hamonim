@@ -5,10 +5,12 @@ import { addToShoppingList, getShoppingList } from "./ShoppingList";
 import { priceRpc } from "@/components/pricecomparison/priceApi";
 import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard";
 import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
+import ChainPicker from "@/components/pricecomparison/ChainPicker";
 
 const PAGE = 20;
-// "chain" is a display chain: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
-const EMPTY = { mode: "promotions", query: "", label: "", chain: "", city: "", store: "", category: "", subcategory: "" };
+// "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
+// "back" is the list a search returns to once its text is cleared.
+const EMPTY = { mode: "promotions", back: "promotions", query: "", label: "", chains: [], city: "", store: "", category: "", subcategory: "" };
 function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
@@ -30,6 +32,8 @@ export default function PriceComparison() {
   const [error, setError] = useState("");
   const [cart, setCart] = useState(() => getShoppingList().map(p => p.barcode));
   const [retry, setRetry] = useState(0);
+  // the chains the product cards compare between (empty = all); it does not change which products are listed
+  const [compare, setCompare] = useState([]);
   const request = useRef(0);
   const controller = useRef(null);
   const loadingRef = useRef(false);
@@ -46,17 +50,23 @@ export default function PriceComparison() {
     return () => c.abort();
   }, [retry]);
 
-  const [chainId, brand] = splitChain(view.chain);
+  const [chainId, brand] = view.chains.length === 1 ? splitChain(view.chains[0]) : ["", ""];
+  const chainParam = view.chains.join(",");
 
-  // The store list is loaded only once the visitor narrowed it down to a chain or a city.
+  // The store list is loaded only once the visitor narrowed it down to one chain or a city.
   useEffect(() => {
-    if (!view.chain && !view.city) { setStores([]); return; }
+    if (view.chains.length !== 1 && !view.city) { setStores([]); return; }
     const c = new AbortController();
+    const wanted = new Set(view.chains);
     priceRpc("price_v2_stores", { p_chain: chainId, p_sub_chain: brand, p_city: view.city }, c.signal)
-      .then(r => setStores(r.stores || []))
+      .then(r => setStores((r.stores || []).filter(s => wanted.size <= 1 || wanted.has(s.chain_id) || wanted.has(s.chain_id + ":" + s.sub_chain))))
       .catch(e => { if (e.name !== "AbortError") setStores([]); });
     return () => c.abort();
-  }, [view.chain, view.city]);
+  }, [chainParam, view.city]);
+
+  // A search ends when its text is cleared or a category is picked: the list it came from is shown again.
+  const leaveSearch = v => (v.mode === "search" ? { ...v, mode: v.back || "promotions", query: "", label: "" } : v);
+  const startSearch = (v, patch) => ({ ...v, ...patch, mode: "search", back: v.mode === "search" ? v.back : v.mode });
 
   async function load(start, append) {
     if (append && loadingRef.current) return;
@@ -68,8 +78,8 @@ export default function PriceComparison() {
     const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
     try {
       const r = await priceRpc("price_v2_catalog", {
-        p_query: view.query, p_mode: view.mode,
-        p_chain: storeChain || chainId,
+        p_query: view.query, p_mode: view.mode === "search" ? "search" : view.mode,
+        p_chain: storeChain || (brand ? chainId : chainParam),
         p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
         p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start, p_category: view.category, p_subcategory: view.subcategory,
       }, c.signal);
@@ -104,7 +114,7 @@ export default function PriceComparison() {
     const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
     priceRpc("price_v2_total", {
       p_query: view.query, p_mode: view.mode,
-      p_chain: storeChain || chainId,
+      p_chain: storeChain || (brand ? chainId : chainParam),
       p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
       p_store: storeId, p_city: view.city, p_category: view.category, p_subcategory: view.subcategory,
     }, c.signal).then(r => {
@@ -143,25 +153,30 @@ export default function PriceComparison() {
           <p className="mt-2 text-red-100">
             {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
-          <ProductSuggest value={query} onChange={setQuery}
-            onSearch={text => setView({ ...view, mode: "search", query: text, label: "" })}
+          <ProductSuggest value={query}
+            onChange={text => {
+              setQuery(text);
+              if (!text.trim() && view.mode === "search") setView(leaveSearch(view));
+            }}
+            onSearch={text => setView(text.trim() ? startSearch(view, { query: text, label: "" }) : leaveSearch(view))}
             onPick={item => {
               setQuery(item.product_name);
               // "#<id>" asks the catalog for exactly this product.
-              setView({ ...view, mode: "search", query: "#" + item.product_id, label: item.product_name });
+              setView(startSearch(view, { query: "#" + item.product_id, label: item.product_name }));
             }} />
           <div className="flex flex-wrap gap-2 mt-3">
             {coverage.chains.length > 1 && (
-              <select aria-label="רשת" value={view.chain} className={selectClass}
-                onChange={e => {
-                  const picked = coverage.chains.find(c => c.chain_id === e.target.value);
-                  // A chain that publishes no promotions file would show an empty "on promotion" list: show all its products.
-                  const mode = picked && !picked.promo_time && view.mode === "promotions" ? "branch" : view.mode;
-                  setView({ ...view, mode, chain: e.target.value, store: "" });
-                }}>
-                <option value="">כל הרשתות</option>
-                {coverage.chains.map(c => <option key={c.chain_id} value={c.chain_id}>{c.name}</option>)}
-              </select>
+              <ChainPicker chains={coverage.chains} value={view.chains} label="מוצרים מרשתות"
+                onChange={chains => {
+                  const picked = coverage.chains.filter(c => chains.includes(c.chain_id));
+                  // Chains that publish no promotions file would show an empty "on promotion" list: show all their products.
+                  const noPromos = picked.length > 0 && picked.every(c => !c.promo_time);
+                  const mode = noPromos && view.mode === "promotions" ? "branch" : view.mode;
+                  setView({ ...view, mode, back: noPromos && view.back === "promotions" ? "branch" : view.back, chains, store: "" });
+                }} />
+            )}
+            {coverage.chains.length > 1 && (
+              <ChainPicker chains={coverage.chains} value={compare} onChange={setCompare} label="השוואה בין" />
             )}
             {!!coverage.cities.length && (
               <select aria-label="עיר" value={view.city} className={selectClass}
@@ -182,9 +197,9 @@ export default function PriceComparison() {
             )}
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", query: "", label: "" }); }}
+            <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", back: "promotions", query: "", label: "" }); }}
               className="flex gap-2 items-center rounded-xl bg-orange-500 px-4 py-2 font-bold"><Tag size={18} />מוצרים במבצע</button>
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", query: "", label: "" }); }}
+            <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", back: "branch", query: "", label: "" }); }}
               className="rounded-xl bg-white/15 px-4 py-2">כל המוצרים</button>
             <Link to="/ShoppingList" className="flex gap-2 items-center rounded-xl bg-white text-red-700 px-4 py-2">
               <ShoppingCart size={18} />רשימת קניות ({cart.length})
@@ -212,7 +227,7 @@ export default function PriceComparison() {
                 const active = view.category === c.category;
                 return (
                   <button key={c.category || "all"} type="button" aria-pressed={active}
-                    onClick={() => setView({ ...view, category: c.category, subcategory: "" })}
+                    onClick={() => { if (view.mode === "search") setQuery(""); setView({ ...leaveSearch(view), category: c.category, subcategory: "" }); }}
                     className={"shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition-colors " +
                       (active ? "border-red-600 bg-red-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:text-red-700")}>
                     {c.label}
@@ -226,7 +241,7 @@ export default function PriceComparison() {
                   const active = view.subcategory === s.sub;
                   return (
                     <button key={s.sub || "all"} type="button" aria-pressed={active}
-                      onClick={() => setView({ ...view, subcategory: s.sub })}
+                      onClick={() => { if (view.mode === "search") setQuery(""); setView({ ...leaveSearch(view), subcategory: s.sub }); }}
                       className={"shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors " +
                         (active ? "border-red-700 bg-red-700 text-white" : "border-red-100 bg-white text-red-800 hover:border-red-300")}>
                       {s.label}
@@ -237,10 +252,17 @@ export default function PriceComparison() {
             )}
           </nav>
         )}
-        <h2 className={"text-xl font-bold " + (view.chain ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
-        {view.chain && (
+        <h2 className={"text-xl font-bold " + (view.chains.length || compare.length ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
+        {view.chains.length > 0 && (
+          <p className={"text-sm text-slate-600 " + (compare.length ? "mb-1" : "mb-4")}>
+            מוצגים המוצרים שנמכרים ב־{coverage.chains.filter(c => view.chains.includes(c.chain_id)).map(c => c.name).join(", ") || "הרשתות שנבחרו"}
+            {compare.length ? "." : ", ולצדם המחירים בשאר הרשתות להשוואה."}
+          </p>
+        )}
+        {compare.length > 0 && (
           <p className="text-sm text-slate-600 mb-4">
-            מוצגים המוצרים של {coverage.chains.find(c => c.chain_id === view.chain)?.name || "הרשת שנבחרה"}, ולצדם המחירים בשאר הרשתות להשוואה.
+            ההשוואה בכרטיסים: {coverage.chains.filter(c => compare.includes(c.chain_id)).map(c => c.name).join(", ")} ·{" "}
+            <button type="button" onClick={() => setCompare([])} className="font-semibold text-red-700 underline">הצגת כל הרשתות</button>
           </p>
         )}
         {error && (
@@ -249,11 +271,11 @@ export default function PriceComparison() {
           </div>
         )}
         <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map(p => <ProductCard key={p.product_id} product={p} inCart={cart.includes(p.barcode)} onAdd={add}
+          {rows.map(p => <ProductCard key={p.product_id + "|" + compare.join(",")} product={p} inCart={cart.includes(p.barcode)} onAdd={add} compare={compare}
             onOpen={other => {
               // the other card of a merged product: weight vs. unit
               setQuery(other.name || "");
-              setView({ ...view, mode: "search", query: "#" + other.product_id, label: other.name || "", category: "", subcategory: "" });
+              setView(startSearch(view, { query: "#" + other.product_id, label: other.name || "", category: "", subcategory: "" }));
               window.scrollTo({ top: 0, behavior: "smooth" });
             }} />)}
         </div>
@@ -263,7 +285,7 @@ export default function PriceComparison() {
             {view.mode === "promotions" ? (
               <>
                 <p>לא נמצאו מוצרים במבצע בבחירה הזו.</p>
-                <button onClick={() => setView({ ...view, mode: "branch", query: "", label: "" })}
+                <button onClick={() => setView({ ...view, mode: "branch", back: "branch", query: "", label: "" })}
                   className="mt-3 rounded-xl bg-red-600 text-white px-6 py-2">הצג את כל המוצרים</button>
               </>
             ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
