@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useHomeData } from '@/hooks/useHomeData';
 import BusinessCard from '@/components/BusinessCard';
+import PlaceFieldCommunityFilter, { EMPTY_FILTER, matchFilter, businessCities, areaOptions } from '@/components/PlaceFieldCommunityFilter';
 import { base44 } from '@/api/base44Client';
 import { differenceInDays } from 'date-fns';
 import { Loader2 } from 'lucide-react';
@@ -9,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 export default function NewestBusinesses() {
     const { newest, recommendationCounts, isLoading } = useHomeData();
     const [user, setUser] = useState(null);
+    const [f, setF] = useState(EMPTY_FILTER);
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -21,9 +23,14 @@ export default function NewestBusinesses() {
         m.content = 'עסקים שנוספו לאחרונה לקהילה — מהשבוע האחרון, מהחודש האחרון וכל העסקים, לפי סדר הרישום.';
     }, []);
 
+    // באזור | בתחום | בקהילה
+    const areas = useMemo(() => areaOptions(newest), [newest]);
+    const fields = useMemo(() => [...new Set(newest.map(b => b.main_category?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')), [newest]);
+    const list = useMemo(() => newest.filter(b => matchFilter({ cities: businessCities(b), field: b.main_category?.trim(), communities: b.communities }, f)), [newest, f]);
+
     const now = new Date();
-    const thisWeek = newest.filter(b => b.created_date && differenceInDays(now, new Date(b.created_date)) <= 7);
-    const thisMonth = newest.filter(b => b.created_date && differenceInDays(now, new Date(b.created_date)) <= 30);
+    const thisWeek = list.filter(b => b.created_date && differenceInDays(now, new Date(b.created_date)) <= 7);
+    const thisMonth = list.filter(b => b.created_date && differenceInDays(now, new Date(b.created_date)) <= 30);
 
     const handleCategoryClick = (cat) => {
         if (typeof window !== 'undefined') {
@@ -75,9 +82,12 @@ export default function NewestBusinesses() {
                     <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-600" /></div>
                 ) : (
                     <>
+                        <div className="ds-root mb-8 flex flex-wrap items-center gap-2">
+                            <PlaceFieldCommunityFilter areas={areas} fields={fields} value={f} onChange={setF} />
+                        </div>
                         {renderGroup('השבוע האחרון', thisWeek, 'newest-week')}
                         {renderGroup('החודש האחרון', thisMonth, 'newest-month')}
-                        {renderGroup('כל העסקים', newest, 'newest-all')}
+                        {renderGroup('כל העסקים', list, 'newest-all')}
                     </>
                 )}
             </div>

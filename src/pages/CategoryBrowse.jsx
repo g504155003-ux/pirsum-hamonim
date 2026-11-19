@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
 import BusinessCard from '@/components/BusinessCard';
+import PlaceFieldCommunityFilter, { EMPTY_FILTER, matchFilter, businessCities, areaOptions } from '@/components/PlaceFieldCommunityFilter';
 import { Loader2, ChevronLeft, Home as HomeIcon, ArrowLeft } from 'lucide-react';
 
 const toSlug = (name) => name.trim().replace(/\s+/g, '-');
@@ -16,6 +17,8 @@ export default function CategoryBrowse() {
     const [allSupers, setAllSupers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
+    const [f, setF] = useState(EMPTY_FILTER);
+    useEffect(() => setF(EMPTY_FILTER), [superSlug, subSlug]);
 
     useEffect(() => {
         const load = async () => {
@@ -95,6 +98,10 @@ export default function CategoryBrowse() {
     }, [superSlug, subSlug]);
 
     const Icon = superCategory ? getIconByKey(superCategory.icon) : null;
+    // באזור | בתחום (the sub-categories, on the main category page only) | בקהילה
+    const shown = useMemo(() => businesses.filter(b => matchFilter({ cities: businessCities(b), field: b.sub_category, communities: b.communities }, f)), [businesses, f]);
+    const areas = useMemo(() => areaOptions(businesses), [businesses]);
+    const fields = useMemo(() => subSlug ? [] : [...new Set(businesses.map(b => b.sub_category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')), [businesses, subSlug]);
     const subName = subSlug ? decodeURIComponent(subSlug).replace(/-/g, ' ') : null;
 
     if (isLoading) {
@@ -186,9 +193,19 @@ export default function CategoryBrowse() {
 
             {/* Business Grid */}
             <div className="container mx-auto px-4 py-8">
-                {businesses.length > 0 ? (
+                {businesses.length > 0 && (
+                    <div className="ds-root mb-6 flex flex-wrap items-center gap-2">
+                        <PlaceFieldCommunityFilter areas={areas} fields={fields} value={f} onChange={setF} />
+                    </div>
+                )}
+                {businesses.length > 0 && !shown.length ? (
+                    <div className="ds-root flex flex-col items-center gap-3 rounded-2xl bg-white py-12 text-center">
+                        <p className="text-[16px] font-semibold text-[var(--ds-blue)]">אין עסקים שמתאימים לסינון הזה.</p>
+                        <button type="button" onClick={() => setF(EMPTY_FILTER)} className="text-[14px] font-bold text-[var(--ds-blue)] underline underline-offset-4">ניקוי הסינון</button>
+                    </div>
+                ) : businesses.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {businesses.map(business => (
+                        {shown.map(business => (
                             <BusinessCard key={business.id} business={business} />
                         ))}
                     </div>

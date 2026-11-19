@@ -10,7 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { Button, Badge, Chip, Card, Price, SectionHead, Highlight, Smile, Dot } from '@/components/ds';
 import Select from '@/components/ds/Select';
-import { useCommunities } from '@/lib/communities';
+import PlaceFieldCommunityFilter, { EMPTY_FILTER, filterActive, matchFilter } from '@/components/PlaceFieldCommunityFilter';
 
 const slug = (name) => encodeURIComponent((name || '').trim().replace(/\s+/g, '-'));
 const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? null : `${d.getDate()}.${d.getMonth() + 1}`; };
@@ -171,38 +171,11 @@ function BusinessFeedCard({ b }) {
   );
 }
 
-// The three filters above every card list on the home page: באזור | בתחום | בקהילה.
-// Each is a multi-pick dropdown; nothing picked = no limit. "ארצי" businesses count as being in every area.
-const NATIONWIDE = 'ארצי';
-const EMPTY_FILTER = { areas: [], fields: [], communities: [] };
-const filterActive = (f) => f.areas.length + f.fields.length + f.communities.length > 0;
-const matchFilter = (b, f) =>
-  (!f.areas.length || b?.cities?.includes(NATIONWIDE) || f.areas.some((c) => b?.cities?.includes(c)))
-  && (!f.fields.length || f.fields.includes(b?.mainCategory))
-  && (!f.communities.length || (b?.communities || []).some((c) => f.communities.includes(c)));
-
-const pillClass = (on) => cn(
-  'h-8 w-auto gap-1.5 rounded-full px-4 text-[13px] font-semibold',
-  on ? 'bg-[var(--ds-blue)] text-white [&_svg]:text-white' : 'border border-[var(--ds-border-soft)] bg-white text-[var(--ds-blue)] hover:border-[var(--ds-blue)]'
+// The three filters above every card list on the home page: באזור | בתחום | בקהילה (shared component)
+const matchFeed = (b, f) => matchFilter({ cities: b?.cities, field: b?.mainCategory, communities: b?.communities }, f);
+const PlaceFieldCommunity = ({ feed, value, onChange }) => (
+  <PlaceFieldCommunityFilter areas={feed.cities} fields={feed.categories.map((c) => c.name)} value={value} onChange={onChange} />
 );
-
-function PlaceFieldCommunity({ feed, value, onChange }) {
-  const communities = useCommunities();
-  const fields = feed.categories.map((c) => c.name);
-  const set = (k) => (list) => onChange({ ...value, [k]: list });
-  return (
-    <>
-      <Select multiple value={value.areas} onChange={set('areas')} options={feed.cities} placeholder="באזור" searchPlaceholder="חיפוש עיר…" triggerClassName={pillClass(value.areas.length > 0)} />
-      <Select multiple value={value.fields} onChange={set('fields')} options={fields} placeholder="בתחום" searchPlaceholder="חיפוש תחום…" triggerClassName={pillClass(value.fields.length > 0)} />
-      <Select multiple value={value.communities} onChange={set('communities')} options={communities} placeholder="בקהילה" searchPlaceholder="חיפוש קהילה…" triggerClassName={pillClass(value.communities.length > 0)} />
-      {filterActive(value) && (
-        <button type="button" onClick={() => onChange(EMPTY_FILTER)} className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-[var(--ds-ink-muted)] hover:text-[var(--ds-blue)]">
-          <X className="h-3.5 w-3.5" />ניקוי
-        </button>
-      )}
-    </>
-  );
-}
 
 function NoMatch({ onClear }) {
   return (
@@ -226,7 +199,7 @@ export function WhatsNew({ feed }) {
     return mixed;
   }, [feed]);
 
-  const items = useMemo(() => pool.filter((x) => matchFilter(x, f)).slice(0, 6), [pool, f]);
+  const items = useMemo(() => pool.filter((x) => matchFeed(x, f)).slice(0, 6), [pool, f]);
 
   if (!pool.length) return null;
 
@@ -368,7 +341,7 @@ export function DealsSection({ feed, user }) {
   const [filter, setFilter] = useState('new');
   const [f, setF] = useState(EMPTY_FILTER);
   const list = useMemo(() => {
-    const all = feed.deals.filter((d) => matchFilter(d.business, f));
+    const all = feed.deals.filter((d) => matchFeed(d.business, f));
     if (filter === 'ending') return all.filter((d) => d.ends).sort((a, b) => new Date(a.ends) - new Date(b.ends));
     if (filter === 'online') return all.filter((d) => d.business.cities.includes('ארצי')); // "ארצי" is how businesses mark online / nationwide service
     return all;
@@ -466,7 +439,7 @@ export function ProductsSection({ feed }) {
   const [f, setF] = useState(EMPTY_FILTER);
   if (!feed.products.length) return null;
   const kinds = [...new Set(feed.products.map((p) => p.kind || 'product'))];
-  const list = feed.products.filter((p) => (tab === 'all' || (p.kind || 'product') === tab) && matchFilter(p.business, f)).slice(0, 6);
+  const list = feed.products.filter((p) => (tab === 'all' || (p.kind || 'product') === tab) && matchFeed(p.business, f)).slice(0, 6);
   return (
     <Shell id="products">
       <SectionHead title="מוצרים ושירותים" highlight="חדשים" subtitle="כל מה שנוסף לאינדקס לאחרונה" className="mb-6" />
