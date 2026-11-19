@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useCommunities } from '@/lib/communities';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { searchBusinesses } from '@/lib/searchUtils';
@@ -99,6 +100,8 @@ export default function SearchPage() {
     // Filter States
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [selectedCity, setSelectedCity] = useState('all');
+    const [selectedCommunity, setSelectedCommunity] = useState('all');
+    const communities = useCommunities();
     const [minRating, setMinRating] = useState(0);
     const [onlyWithRecommendations, setOnlyWithRecommendations] = useState(false);
 
@@ -232,6 +235,11 @@ export default function SearchPage() {
             );
         }
 
+        // Community
+        if (selectedCommunity && selectedCommunity !== 'all') {
+            result = result.filter(b => (b.communities || []).includes(selectedCommunity));
+        }
+
         // Rating
         if (minRating > 0) {
             result = result.filter(b => (recommendationCounts[b.id] || 0) >= minRating); 
@@ -242,11 +250,12 @@ export default function SearchPage() {
         }
 
         setFilteredBusinesses(searchTerm.trim().length >= 2 ? result : sortBusinessesImagesFirst(result));
-        }, [searchTerm, selectedCategory, selectedCity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
+        }, [searchTerm, selectedCategory, selectedCity, selectedCommunity, minRating, onlyWithRecommendations, businesses, recommendationCounts, smartSearchResults, recsByBusinessId, availableCities, allCities]);
 
         const activeFiltersCount = [
         selectedCategory !== 'all',
         selectedCity !== 'all',
+        selectedCommunity !== 'all',
         minRating > 0,
         onlyWithRecommendations
         ].filter(Boolean).length;
@@ -254,6 +263,7 @@ export default function SearchPage() {
     const clearFilters = () => {
         setSelectedCategory('all');
         setSelectedCity('all');
+        setSelectedCommunity('all');
         setMinRating(0);
         setSearchTerm('');
     };
@@ -325,6 +335,21 @@ export default function SearchPage() {
                                             </Select>
                                         </div>
 
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-medium">קהילה</label>
+                                            <Select value={selectedCommunity} onValueChange={setSelectedCommunity}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="בחר קהילה" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">כל הקהילות</SelectItem>
+                                                    {communities.map(c => (
+                                                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
                                         <div className="space-y-4 pt-4 border-t">
                                             <div className="flex items-center space-x-2 space-x-reverse">
                                                 <Checkbox 
@@ -367,6 +392,18 @@ export default function SearchPage() {
                                         <SelectItem value="all">כל הארץ</SelectItem>
                                         {availableCities.map(city => (
                                             <SelectItem key={city} value={city}>{city}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+
+                                <Select value={selectedCommunity} onValueChange={setSelectedCommunity}>
+                                    <SelectTrigger className="w-[160px] h-10">
+                                        <SelectValue placeholder="קהילה" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">כל הקהילות</SelectItem>
+                                        {communities.map(c => (
+                                            <SelectItem key={c} value={c}>{c}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
