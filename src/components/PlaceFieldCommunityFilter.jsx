@@ -10,7 +10,7 @@ import { useCommunities } from '@/lib/communities';
 export const EMPTY_FILTER = { areas: [], fields: [], communities: [] };
 export const filterActive = (f) => f.areas.length + f.fields.length + f.communities.length > 0;
 
-const NATIONWIDE = ['ארצי', 'כל הארץ'];
+const NATIONWIDE = ['ארצי', 'כל הארץ', 'בכל הארץ'];
 
 // cities of a raw Business record (addresses + service areas)
 export const businessCities = (b) => [...new Set([...(b?.addresses || []).map((a) => a?.city), ...(b?.locations || [])].filter(Boolean))];
