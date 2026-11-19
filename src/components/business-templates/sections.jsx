@@ -814,28 +814,16 @@ function useCatalogCover(main) {
 
 export function CatalogBanner() {
   const p = usePage();
-  const [form, setForm] = useState({ name: '', email: '' });
-  const [sent, setSent] = useState(false);
   const cover = useCatalogCover(p.pdfs[0]);
   if (!p.pdfs.length) return null;
   const a = p.template === 'service_a';
   const main = p.pdfs[0];
   const open = () => window.open(main.url, '_blank', 'noopener');
-  // open the owner's file right on the click (opening after an await gets blocked as a popup), then log the lead
-  const onSubmit = (e) => {
-    e.preventDefault();
-    open();
-    setSent(true);
-    if (p.acceptsContact && form.name && form.email) {
-      submitLead(p, { name: form.name, email: form.email, subject: `בקשת ${main.name || 'קטלוג'}` }).catch(() => {});
-    }
-  };
-  const fields = p.acceptsContact && (
-    <>
-      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="שם מלא" className={cn('h-11 w-full min-w-0 shrink-0 px-4 text-[14px] outline-none placeholder:text-[#737373] sm:w-auto sm:flex-1', a ? 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]' : 'border-b border-[#e5e7eb] sm:border-0')} />
-      {!a && <span className="hidden h-7 w-px self-center bg-[#c7c7c7] sm:block" aria-hidden />}
-      <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="אימייל" dir="rtl" className={cn('h-11 w-full min-w-0 shrink-0 px-4 text-[14px] outline-none placeholder:text-[#737373] sm:w-auto sm:flex-1', a ? 'rounded-full bg-white placeholder:text-[var(--ds-ink-muted)]' : 'border-b border-[#e5e7eb] sm:border-0')} />
-    </>
+  // a straight download, no form (her call, 19.11.2026)
+  const download = (props) => (
+    <Button as="a" href={main.url} target="_blank" rel="noopener noreferrer" download {...props}>
+      <Download className="h-4 w-4" />להורדת הקטלוג
+    </Button>
   );
   // the other files: quiet download buttons with the file name
   const others = p.pdfs.length > 1 && (
@@ -859,11 +847,7 @@ export function CatalogBanner() {
             <h2 className={cn('text-[28px] font-extrabold leading-[1.22] lg:text-[32px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
             {main.description && <p className="max-w-[514px] text-[14px] leading-relaxed text-[rgba(17,69,122,0.75)]">{main.description}</p>}
             {main.highlights.length > 0 && <ul className="flex flex-col gap-1.5">{main.highlights.map((x) => <li key={x} className={cn('text-[14px] font-semibold', BLUE)}>✓&nbsp; {x}</li>)}</ul>}
-            <form onSubmit={onSubmit} className="flex w-full max-w-[640px] flex-col gap-2 sm:flex-row">
-              {fields}
-              <Button type="submit">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
-            </form>
-            {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
+            {download({})}
             {others}
           </div>
           <button type="button" onClick={open} className="mx-auto flex flex-col items-center gap-4" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
@@ -892,11 +876,7 @@ export function CatalogBanner() {
           <h2 className={cn('max-w-[640px] text-[32px] font-black leading-[1.18] lg:text-[44px]', BLUE)}>הורידו את {main.name || 'הקטלוג המלא'}</h2>
           {main.description && <p className={cn('max-w-[640px] text-[16px] leading-relaxed', BLUE)}>{main.description}</p>}
           {main.highlights.length > 0 && <ul className="flex w-full max-w-[640px] flex-col gap-3 sm:flex-row sm:justify-between">{main.highlights.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-semibold', BLUE)}><GreenCheck size={24} />{x}</li>)}</ul>}
-          <form onSubmit={onSubmit} className={cn('flex w-full max-w-[640px] flex-col gap-1 rounded-[14px] bg-white p-1.5 sm:flex-row sm:items-center', SOFT_SHADOW)}>
-            {fields}
-            <Button type="submit" pill={false} arrow className="rounded-[8px] px-[30px] text-[15px]">{p.acceptsContact ? 'שלחו לי את הקטלוג' : 'להורדה'}</Button>
-          </form>
-          {sent && <p className="text-[13px] text-[var(--ds-green-text)]">הקובץ נפתח בחלון חדש ✓</p>}
+          {download({ size: 'lg', className: 'px-[34px] text-[16px]' })}
           {others}
         </div>
         <button type="button" onClick={open} className="relative mx-auto h-[440px] w-[330px] origin-center scale-[.8] sm:scale-100" aria-label={`פתיחת ${main.name || 'הקטלוג'}`}>
