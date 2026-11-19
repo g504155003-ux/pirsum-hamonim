@@ -344,14 +344,13 @@ export function HeroDark() {
   );
 }
 
-// Products B (472:825): copy on the right, 2×2 image grid on the left
+// Products B (472:825): copy on the right, one large rotating image on the left (was a 2×2 grid)
 export function HeroGrid() {
   const p = usePage();
-  // up to 4 cells; with more than 4 images each cell rotates through its share, staggered
-  const grid = p.images.slice(0, 4).map((_, c) => p.images.filter((__, j) => j % 4 === c));
+  const hasImg = Boolean(p.images[0]);
   return (
     <section className="bg-[rgba(251,196,3,0.10)] pb-14 pt-12 lg:pt-[72px]">
-      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', grid.length && 'lg:grid-cols-[minmax(0,660px)_minmax(0,774px)] lg:justify-between')}>
+      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', hasImg && 'lg:grid-cols-[minmax(0,660px)_minmax(0,774px)] lg:justify-between')}>
         <div className="flex flex-col items-start gap-6">
           {(p.logo || p.logoIcon || p.category) && (
             <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !(p.logo || p.logoIcon) && 'ps-4')}>
@@ -369,9 +368,10 @@ export function HeroGrid() {
             <HeroLike />
           </div>
         </div>
-        {grid.length > 0 && (
-          <div className={cn('grid gap-x-[22px] gap-y-[17px]', grid.length > 1 && 'grid-cols-2')}>
-            {grid.map((imgs, i) => <Slides key={imgs[0]} images={imgs} dots={false} delay={i * 1200} className={cn('w-full rounded-[15px]', grid.length === 3 && i === 0 ? 'col-span-2 aspect-[774/340]' : 'aspect-[376/340]')} />)}
+        {hasImg && (
+          <div className="relative w-full">
+            <Slides images={p.images} alt={p.name} className={cn('aspect-[774/697] w-full rounded-[var(--ds-r-xl)]', SOFT_SHADOW)} />
+            <Rating className="absolute bottom-5 left-5" />
           </div>
         )}
       </div>
