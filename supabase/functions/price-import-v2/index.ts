@@ -50,6 +50,8 @@ Deno.serve(async (req: Request) => {
     rpc = "price_v2_cleanup"; args = { p_chain_id: body.chain_id, p_table: body.table };
   } else if (body?.action === "refresh_categories") {
     rpc = "price_v2_refresh_categories"; args = {};
+  } else if (body?.action === "refresh_live") {
+    rpc = "price_v2_refresh_live"; args = {};
   } else if (body?.action === "relay_config") {
     rpc = "price_v2_relay_config"; args = {};
   } else { return reply({ error: "invalid_action" }, 400); }
