@@ -509,10 +509,70 @@ export function ProductsSection({ feed }) {
 
 // ---------- free tools (the platform's real tools) ----------
 
+// Illustrations for the tool cards: small drawn mock-ups of each tool, in the site's language
+const Line = ({ w, className }) => <span className={cn('block h-1.5 rounded-full bg-[rgba(17,69,122,0.14)]', className)} style={{ width: w }} />;
+
+function MailArt() {
+  return (
+    <div className="relative mx-auto h-full w-[78%] max-w-[260px] pt-5">
+      <div className="h-full overflow-hidden rounded-t-[14px] bg-white shadow-[0_10px_28px_rgba(17,69,122,0.18)]">
+        <div className="flex items-center gap-1.5 bg-[var(--ds-blue)] px-3 py-2">
+          <span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" /><span className="h-2 w-2 rounded-full bg-white/40" />
+          <span className="ms-auto text-[10px] font-bold text-white">מבצע לחג 🎉</span>
+        </div>
+        <div className="flex flex-col items-center gap-2 p-3">
+          <div className="flex h-12 w-full items-center justify-center rounded-[8px] bg-[var(--ds-yellow)] text-[13px] font-black text-[var(--ds-blue)]">20% הנחה</div>
+          <Line w="85%" /><Line w="65%" />
+          <span className="mt-1 rounded-full bg-[var(--ds-blue)] px-4 py-1 text-[9px] font-bold text-white">להזמנה</span>
+        </div>
+      </div>
+      <span className="absolute -left-2 top-2 rotate-[-8deg] rounded-full bg-[var(--ds-green)] px-2.5 py-1 text-[10px] font-bold text-white shadow-md">נשלח ✓</span>
+    </div>
+  );
+}
+
+function LandingArt() {
+  return (
+    <div className="relative mx-auto h-full w-[82%] max-w-[270px] pt-5">
+      <div className="h-full overflow-hidden rounded-t-[14px] bg-white shadow-[0_10px_28px_rgba(17,69,122,0.18)]">
+        <div className="flex items-center gap-1.5 border-b border-[rgba(17,69,122,0.1)] px-3 py-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#ff6b5e]" /><span className="h-2 w-2 rounded-full bg-[var(--ds-yellow)]" /><span className="h-2 w-2 rounded-full bg-[var(--ds-green)]" />
+          <span className="ms-2 h-3 flex-1 rounded-full bg-[rgba(17,69,122,0.07)]" />
+        </div>
+        <img src="/ds/templates/sA.jpg" alt="" className="h-full w-full object-cover object-top" loading="lazy" />
+      </div>
+    </div>
+  );
+}
+
+function CalendarArt() {
+  const days = Array.from({ length: 14 }, (_, i) => i + 1);
+  return (
+    <div className="relative mx-auto flex h-full w-[86%] max-w-[280px] items-end gap-3 pt-5">
+      <div className="h-full flex-1 overflow-hidden rounded-t-[14px] bg-white p-2.5 shadow-[0_10px_28px_rgba(17,69,122,0.18)]">
+        <div className="mb-2 flex items-center justify-between"><b className="text-[11px] text-[var(--ds-blue)]">כסלו</b><span className="h-2 w-8 rounded-full bg-[rgba(17,69,122,0.14)]" /></div>
+        <div className="grid grid-cols-7 gap-1">
+          {days.map((d) => (
+            <span key={d} className={cn('flex aspect-square items-center justify-center rounded-[5px] text-[8px]', d === 10 ? 'bg-[var(--ds-yellow)] font-black text-[var(--ds-blue)]' : 'bg-[rgba(17,69,122,0.06)] text-[var(--ds-ink-muted)]')}>{d}</span>
+          ))}
+        </div>
+      </div>
+      {/* kosher phone */}
+      <div className="mb-[-6px] flex w-[74px] shrink-0 flex-col items-center rounded-t-[16px] bg-[var(--ds-blue)] px-2 pb-3 pt-2.5 shadow-[0_10px_24px_rgba(17,69,122,0.3)]">
+        <div className="w-full rounded-[6px] bg-[#fef3cd] px-1.5 py-2 text-center">
+          <BellRing className="mx-auto h-3.5 w-3.5 text-[var(--ds-blue)]" />
+          <b className="mt-1 block text-[9px] leading-tight text-[var(--ds-blue)]">פגישה<br />10:00</b>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-1">{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-2 w-3 rounded-[3px] bg-white/30" />)}</div>
+      </div>
+    </div>
+  );
+}
+
 const TOOLS = [
-  { label: 'מעצב המיילים', text: 'עיצוב ושליחת מיילים שיווקיים ישירות מה-Gmail שלכם', to: '/EmailDesignerHome', icon: Mail },
-  { label: 'דף נחיתה לעסק', text: 'בונים דף נחיתה מעוצב לעסק בכמה דקות', to: '/Dashboard', icon: LayoutTemplate },
-  { label: 'תזכורות יומן לטלפון הכשר', text: 'אירועי יומן גוגל מגיעים כצינתוק לטלפון', to: '/TzintukCalendar', icon: BellRing },
+  { label: 'מעצב המיילים', text: 'עיצוב ושליחת מיילים שיווקיים ישירות מה-Gmail שלכם', to: '/EmailDesignerHome', icon: Mail, art: MailArt },
+  { label: 'דף נחיתה לעסק', text: 'בונים דף נחיתה מעוצב לעסק בכמה דקות', to: '/Dashboard', icon: LayoutTemplate, art: LandingArt },
+  { label: 'תזכורות יומן לטלפון הכשר', text: 'אירועי יומן גוגל מגיעים כצינתוק לטלפון', to: '/TzintukCalendar', icon: BellRing, art: CalendarArt },
 ];
 
 export function ToolsBlock({ user }) {
@@ -522,13 +582,17 @@ export function ToolsBlock({ user }) {
       <Card tone="cream" className="p-6 lg:p-10">
         <SectionHead title={<>כלים <Highlight>חינמיים</Highlight> לעסקים</>} subtitle="ערך אמיתי שמחזיר בעלי עסקים לאתר — גם בלי לחפש משהו" className="mb-8" />
         <div className="grid gap-5 md:grid-cols-3">
-          {TOOLS.map(({ label, text, to, icon: Icon }) => (
+          {TOOLS.map(({ label, text, to, icon: Icon, art: Art }) => (
             <Link key={label} to={to} className="group">
-              <Card tone="soft" className="flex h-full flex-col items-start gap-3 p-6 transition-colors group-hover:bg-[#e3ebf5]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-[var(--ds-r-md)] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Icon className="h-6 w-6" /></span>
-                <h3 className="ds-h4">{label}</h3>
+              <Card tone="soft" className="flex h-full flex-col overflow-hidden transition-colors group-hover:bg-[#e3ebf5]">
+                <div aria-hidden className="h-[170px] overflow-hidden bg-[rgba(251,196,3,0.16)]">
+                  <Art />
+                </div>
+                <div className="flex flex-1 flex-col items-start gap-3 p-6">
+                <h3 className="ds-h4 flex items-center gap-2"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] text-[var(--ds-blue)]"><Icon className="h-4 w-4" /></span>{label}</h3>
                 <p className="ds-sm text-[var(--ds-ink-neutral)]">{text}</p>
                 <span className="ds-sm mt-auto font-bold">לכלי החינמי ←</span>
+                </div>
               </Card>
             </Link>
           ))}

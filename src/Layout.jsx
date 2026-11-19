@@ -9,7 +9,6 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingContext";
 import TourSpotlight from "@/components/onboarding/TourSpotlight";
-import BusinessJoinTicker from "@/components/layout/BusinessJoinTicker";
 import BusinessOwnerWelcomeModal from "@/components/layout/BusinessOwnerWelcomeModal";
 import CookieBanner from "@/components/layout/CookieBanner";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
@@ -312,7 +311,7 @@ export default function Layout({ children }) {
           isOpen={isSearchOpen}
           onOpenChange={setIsSearchOpen} />
 
-            <BusinessJoinTicker />
+            {/* the dark marquee strip was a second blue band under the header; the top strip carries the same message */}
             
             <BusinessOwnerWelcomeModal user={user} />
             <CookieBanner />
