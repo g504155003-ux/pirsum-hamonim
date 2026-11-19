@@ -32,7 +32,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
   const toDashboard = user ? undefined : () => base44.auth.redirectToLogin(dashboard);
 
   return (
-    <footer className="ds-root mt-auto border-t border-[var(--ds-border)] bg-white pb-24 md:pb-0">
+    <footer className="ds-root mt-auto border-t border-[rgba(251,196,3,0.35)] bg-[#fffbeb] pb-24 md:pb-0">
       <div className="ds-container py-12 lg:py-16">
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:flex lg:justify-between lg:gap-8">
           <div className="col-span-2 sm:col-span-4 lg:max-w-[331px]">
@@ -49,7 +49,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
                 id="footer-newsletter"
                 type="email"
                 placeholder="אימייל"
-                className="h-11 min-w-0 flex-1 rounded-[6px] border border-dashed border-[var(--ds-border)] bg-[var(--ds-surface-gray)] px-3 text-[13px] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-subtle)] focus:border-[var(--ds-blue)] focus:outline-none"
+                className="h-11 min-w-0 flex-1 rounded-[6px] border border-dashed border-[rgba(17,69,122,0.25)] bg-white px-3 text-[13px] text-[var(--ds-ink)] placeholder:text-[var(--ds-ink-subtle)] focus:border-[var(--ds-blue)] focus:outline-none"
               />
               <button type="submit" className="h-11 shrink-0 rounded-[var(--ds-r-sm)] ds-btn-clouds bg-[var(--ds-blue)] px-4 text-[14px] text-white">
                 הרשמה לעדכון
@@ -86,7 +86,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
           </Column>
         </div>
 
-        <div className="mt-10 border-t border-[var(--ds-border)] pt-6 text-[13px] text-[var(--ds-ink-subtle)]">
+        <div className="mt-10 border-t border-[rgba(251,196,3,0.35)] pt-6 text-[13px] text-[var(--ds-ink-subtle)]">
           © {new Date().getFullYear()} פרסום המונים. כל הזכויות שמורות. נבנה עבור הקהילה.
         </div>
       </div>
