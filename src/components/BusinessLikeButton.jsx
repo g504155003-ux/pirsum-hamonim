@@ -6,6 +6,7 @@ import { useBusinessLikes } from '@/hooks/useBusinessLikes';
 
 // The yellow heart with the business's like count — a public "people like this business" signal,
 // separate from saving to favorites (that's the bookmark).
+// The count is always shown (0 too); the heart is filled only when the viewer liked it.
 function YellowHeart({ className, filled }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className}>
@@ -24,7 +25,7 @@ export default function BusinessLikeButton({ businessId, size = 'sm', className 
       type="button"
       aria-pressed={liked}
       aria-label={liked ? 'ביטול לייק לעסק' : 'לייק לעסק'}
-      title={liked ? 'ביטול לייק' : 'אהבתי את העסק'}
+      title={liked ? `נתת לייק · ${likes} לייקים לעסק · לחיצה מבטלת` : `${likes} לייקים לעסק · לחיצה = אהבתי`}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(); }}
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full border font-black text-[#11457a] transition-colors',
@@ -33,8 +34,8 @@ export default function BusinessLikeButton({ businessId, size = 'sm', className 
         className,
       )}
     >
-      <YellowHeart filled={liked || likes > 0} className={cn('transition-transform active:scale-125', lg ? 'h-6 w-6' : 'h-[18px] w-[18px]')} />
-      {likes > 0 && <span>{likes}</span>}
+      <YellowHeart filled={liked} className={cn('transition-transform active:scale-125', lg ? 'h-6 w-6' : 'h-[18px] w-[18px]')} />
+      <span>{likes}</span>
     </button>
   );
 }
