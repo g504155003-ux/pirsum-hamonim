@@ -10,6 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { getIconByKey } from '@/lib/iconMap';
 import { Button, Badge, Chip, Card, Price, SectionHead, Highlight, Smile, Dot } from '@/components/ds';
 import Select from '@/components/ds/Select';
+import { useCommunities } from '@/lib/communities';
 
 const slug = (name) => encodeURIComponent((name || '').trim().replace(/\s+/g, '-'));
 const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? null : `${d.getDate()}.${d.getMonth() + 1}`; };
@@ -170,19 +171,50 @@ function BusinessFeedCard({ b }) {
   );
 }
 
-// Scope filters (Figma): "מה חדש בקהילה שלי" (the user's communities + interests from the personal area),
-// "מה חדש בארץ" (everything), "קרוב אליי ▾" (a city — the user's home city by default).
+// The three filters above every card list on the home page: באזור | בתחום | בקהילה.
+// Each is a multi-pick dropdown; nothing picked = no limit. "ארצי" businesses count as being in every area.
 const NATIONWIDE = 'ארצי';
-const inCities = (x, cities) => x.cities?.includes(NATIONWIDE) || cities.some((c) => x.cities?.includes(c));
-const inMyCommunity = (x, user) =>
-  (x.communities || []).some((c) => (user.communities || []).includes(c)) || (user.interests || []).includes(x.mainCategory);
+const EMPTY_FILTER = { areas: [], fields: [], communities: [] };
+const filterActive = (f) => f.areas.length + f.fields.length + f.communities.length > 0;
+const matchFilter = (b, f) =>
+  (!f.areas.length || b?.cities?.includes(NATIONWIDE) || f.areas.some((c) => b?.cities?.includes(c)))
+  && (!f.fields.length || f.fields.includes(b?.mainCategory))
+  && (!f.communities.length || (b?.communities || []).some((c) => f.communities.includes(c)));
 
-export function WhatsNew({ feed, user }) {
-  const hasPrefs = !!user && ((user.communities || []).length > 0 || (user.interests || []).length > 0);
-  const [scope, setScope] = useState(null); // community | country | near
-  const [nearCities, setNearCities] = useState(null); // null = not touched yet → the user's home city
-  const activeScope = scope || (hasPrefs ? 'community' : 'country');
-  const cities = nearCities ?? (user?.home_city ? [user.home_city] : []);
+const pillClass = (on) => cn(
+  'h-8 w-auto gap-1.5 rounded-full px-4 text-[13px] font-semibold',
+  on ? 'bg-[var(--ds-blue)] text-white [&_svg]:text-white' : 'border border-[var(--ds-border-soft)] bg-white text-[var(--ds-blue)] hover:border-[var(--ds-blue)]'
+);
+
+function PlaceFieldCommunity({ feed, value, onChange }) {
+  const communities = useCommunities();
+  const fields = feed.categories.map((c) => c.name);
+  const set = (k) => (list) => onChange({ ...value, [k]: list });
+  return (
+    <>
+      <Select multiple value={value.areas} onChange={set('areas')} options={feed.cities} placeholder="באזור" searchPlaceholder="חיפוש עיר…" triggerClassName={pillClass(value.areas.length > 0)} />
+      <Select multiple value={value.fields} onChange={set('fields')} options={fields} placeholder="בתחום" searchPlaceholder="חיפוש תחום…" triggerClassName={pillClass(value.fields.length > 0)} />
+      <Select multiple value={value.communities} onChange={set('communities')} options={communities} placeholder="בקהילה" searchPlaceholder="חיפוש קהילה…" triggerClassName={pillClass(value.communities.length > 0)} />
+      {filterActive(value) && (
+        <button type="button" onClick={() => onChange(EMPTY_FILTER)} className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-[var(--ds-ink-muted)] hover:text-[var(--ds-blue)]">
+          <X className="h-3.5 w-3.5" />ניקוי
+        </button>
+      )}
+    </>
+  );
+}
+
+function NoMatch({ onClear }) {
+  return (
+    <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <p className="ds-sm font-semibold text-[var(--ds-blue)]">אין כרגע תוצאות לסינון הזה. שווה להרחיב אותו או להציץ שוב בקרוב.</p>
+      <Button size="sm" variant="outline" onClick={onClear}>ניקוי הסינון</Button>
+    </Card>
+  );
+}
+
+export function WhatsNew({ feed }) {
+  const [f, setF] = useState(EMPTY_FILTER);
 
   const pool = useMemo(() => {
     const deals = feed.deals.map((d) => ({ ...d.business, businessName: d.business.name, key: d.key, name: d.title, description: `${d.business.name}${d.business.city ? ' · ' + d.business.city : ''}`, image: d.image, category: d.badge, created: d.created }));
@@ -194,65 +226,21 @@ export function WhatsNew({ feed, user }) {
     return mixed;
   }, [feed]);
 
-  const items = useMemo(() => {
-    let list = pool;
-    if (activeScope === 'community' && hasPrefs) list = pool.filter((x) => inMyCommunity(x, user));
-    if (activeScope === 'near' && cities.length) list = pool.filter((x) => inCities(x, cities));
-    return list.slice(0, 6);
-  }, [pool, activeScope, hasPrefs, user, cities]);
+  const items = useMemo(() => pool.filter((x) => matchFilter(x, f)).slice(0, 6), [pool, f]);
 
   if (!pool.length) return null;
-
-  const needPrefs = activeScope === 'community' && !hasPrefs;
-  const needCity = activeScope === 'near' && !cities.length;
-  const setCities = (list) => { setNearCities(list); setScope('near'); };
-  const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
 
   return (
     <Shell id="whats-new">
       <SectionHead title="מה" highlight="חדש" link="/newest" linkLabel="לכל העסקים" className="mb-6" />
       <div className="mb-8 flex flex-wrap items-center gap-2">
-        <Chip active={activeScope === 'community'} onClick={() => setScope('community')}>מה חדש בקהילה שלי</Chip>
-        <Chip active={activeScope === 'country'} onClick={() => setScope('country')}>מה חדש בארץ</Chip>
-        <div onClickCapture={() => setScope('near')}>
-          <Select
-            multiple
-            value={cities}
-            onChange={setCities}
-            options={feed.cities}
-            placeholder="קרוב אליי"
-            searchPlaceholder="חיפוש עיר…"
-            triggerClassName={cn(
-              'h-8 w-auto gap-1.5 rounded-full px-4 text-[13px] font-semibold',
-              activeScope === 'near' ? 'bg-[var(--ds-blue)] text-white [&_svg]:text-white' : 'border border-[var(--ds-border-soft)] bg-white text-[var(--ds-blue)] hover:border-[var(--ds-blue)]'
-            )}
-          />
-        </div>
-        {/* the chosen cities as light tags after the field */}
-        {cities.map((c) => (
-          <span key={c} className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--ds-surface-blue)] pe-2 ps-3 text-[13px] font-semibold text-[var(--ds-blue)]">
-            {c}
-            <button type="button" aria-label={`הסרת ${c}`} onClick={() => setCities(cities.filter((x) => x !== c))} className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-white"><X className="h-3 w-3" /></button>
-          </span>
-        ))}
+        <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
       </div>
-      {needPrefs || needCity ? (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
-          <p className="ds-body font-semibold">
-            {needPrefs ? 'סמנו באזור האישי לאילו קהילות אתם שייכים ומה מעניין אתכם — ונראה לכם כאן את מה שחדש אצלכם.' : 'בחרו עיר אחת או כמה מהרשימה ונראה לכם מה חדש קרוב אליכם.'}
-          </p>
-          {needPrefs && <Button type="button" onClick={toPrefs}>{user ? 'לסימון באזור האישי' : 'כניסה וסימון'}</Button>}
-        </Card>
-      ) : items.length ? (
+      {items.length ? (
         <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((b) => <BusinessFeedCard key={b.key} b={b} />)}
         </div>
-      ) : (
-        <Card className="flex flex-col items-center gap-4 p-8 text-center md:flex-row md:justify-between md:text-start">
-          <p className="ds-body font-semibold">{activeScope === 'near' ? `עדיין אין חדש ב${cities.join(', ')}.` : 'עדיין אין חדש בקהילה שלכם.'}</p>
-          <Button type="button" variant="outline" onClick={() => setScope('country')}>לכל מה שחדש בארץ</Button>
-        </Card>
-      )}
+      ) : <NoMatch onClear={() => setF(EMPTY_FILTER)} />}
     </Shell>
   );
 }
@@ -373,20 +361,18 @@ export function BotQuiz({ feed }) {
 const DEAL_FILTERS = [
   ['new', 'הכי חדשים'],
   ['ending', 'נגמרים בקרוב'],
-  ['community', 'בקהילה שלי'],
   ['online', 'אונליין'],
 ];
 
 export function DealsSection({ feed, user }) {
   const [filter, setFilter] = useState('new');
-  const hasPrefs = !!user && ((user.communities || []).length > 0 || (user.interests || []).length > 0);
+  const [f, setF] = useState(EMPTY_FILTER);
   const list = useMemo(() => {
-    const all = feed.deals;
+    const all = feed.deals.filter((d) => matchFilter(d.business, f));
     if (filter === 'ending') return all.filter((d) => d.ends).sort((a, b) => new Date(a.ends) - new Date(b.ends));
-    if (filter === 'community') return hasPrefs ? all.filter((d) => inMyCommunity(d.business, user)) : [];
     if (filter === 'online') return all.filter((d) => d.business.cities.includes('ארצי')); // "ארצי" is how businesses mark online / nationwide service
     return all;
-  }, [feed.deals, filter, hasPrefs, user]);
+  }, [feed.deals, filter, f]);
 
   // likes: which deals this user liked (their own DealLike rows) + local overrides after a click
   const { data: myLikes = [] } = useQuery({
@@ -422,25 +408,21 @@ export function DealsSection({ feed, user }) {
   };
 
   if (!feed.deals.length) return null;
-  const toPrefs = () => (user ? (window.location.href = createPageUrl('Dashboard')) : base44.auth.redirectToLogin(createPageUrl('Dashboard')));
 
   return (
     <Shell id="deals">
       <SectionHead title="מבצעים" highlight="חדשים" className="mb-6" />
       <div className="mb-8 flex flex-wrap items-center gap-2">
         {DEAL_FILTERS.map(([k, l]) => <Chip key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Chip>)}
+        <span aria-hidden className="mx-1 h-5 w-px bg-[var(--ds-border-soft)]" />
+        <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
       </div>
       {list.length ? (
         <div className="ds-swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, 6).map((d) => <DealCard key={d.key} d={d} like={d.likeKey ? likeState(d) : null} onLike={() => toggleLike(d)} />)}
         </div>
-      ) : (
-        <Card tone="soft" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="ds-sm font-semibold text-[var(--ds-blue)]">
-            {filter === 'community' && !hasPrefs ? 'סמנו באזור האישי לאיזו קהילה אתם שייכים, ונראה לכם את המבצעים שלה.' : 'אין כרגע מבצעים כאלה — שווה להציץ שוב בקרוב.'}
-          </p>
-          {filter === 'community' && !hasPrefs && <Button size="sm" onClick={toPrefs}>לבחירת קהילה</Button>}
-        </Card>
+      ) : filterActive(f) ? <NoMatch onClear={() => setF(EMPTY_FILTER)} /> : (
+        <Card tone="soft" className="p-6"><p className="ds-sm font-semibold text-[var(--ds-blue)]">אין כרגע מבצעים כאלה. שווה להציץ שוב בקרוב.</p></Card>
       )}
     </Shell>
   );
@@ -481,13 +463,21 @@ const KIND = { product: 'מוצר', service: 'שירות', package: 'חבילה'
 
 export function ProductsSection({ feed }) {
   const [tab, setTab] = useState('all');
+  const [f, setF] = useState(EMPTY_FILTER);
   if (!feed.products.length) return null;
   const kinds = [...new Set(feed.products.map((p) => p.kind || 'product'))];
-  const list = (tab === 'all' ? feed.products : feed.products.filter((p) => (p.kind || 'product') === tab)).slice(0, 6);
+  const list = feed.products.filter((p) => (tab === 'all' || (p.kind || 'product') === tab) && matchFilter(p.business, f)).slice(0, 6);
   return (
     <Shell id="products">
       <SectionHead title="מוצרים ושירותים" highlight="חדשים" subtitle="כל מה שנוסף לאינדקס לאחרונה" className="mb-6" />
-      {kinds.length > 1 && <div className="mb-8 flex flex-wrap items-center gap-2">{[['all', 'הכול'], ...kinds.map((k) => [k, KIND[k] === 'חבילה' ? 'חבילות' : `${KIND[k]}ים`])].map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}</div>}
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        {kinds.length > 1 && <>
+          {[['all', 'הכול'], ...kinds.map((k) => [k, KIND[k] === 'חבילה' ? 'חבילות' : `${KIND[k]}ים`])].map(([k, l]) => <Chip key={k} active={tab === k} onClick={() => setTab(k)}>{l}</Chip>)}
+          <span aria-hidden className="mx-1 h-5 w-px bg-[var(--ds-border-soft)]" />
+        </>}
+        <PlaceFieldCommunity feed={feed} value={f} onChange={setF} />
+      </div>
+      {!list.length && <NoMatch onClear={() => { setF(EMPTY_FILTER); setTab('all'); }} />}
       <div className="ds-swipe grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => (
           <Link key={p.id} to={p.business.url} className="group block">
