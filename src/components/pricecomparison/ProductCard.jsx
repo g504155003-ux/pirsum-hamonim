@@ -260,8 +260,8 @@ function priceGap(comparison) {
     .map(c => chainValue(c, comparison.mode)).filter(v => Number.isFinite(v) && v > 0);
   if (values.length < 2) return null;
   const low = Math.min(...values), high = Math.max(...values);
-  if (high - low < 0.005) return null;
-  return { amount: high - low, percent: Math.round((high - low) / high * 100) };
+  if (high - low < 0.005) return { amount: 0, percent: 0, chains: values.length };
+  return { amount: high - low, percent: Math.round((high - low) / high * 100), chains: values.length };
 }
 
 export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [] }) {
@@ -381,7 +381,9 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
 
           {gap && (
             <p className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-[#285d30]">
-              הזולה ביותר זולה ב־{money(gap.amount)}{gapUnit} ({gap.percent}%) מהיקרה ביותר
+              {gap.amount > 0
+                ? <>הזולה ביותר זולה ב־{money(gap.amount)}{gapUnit} ({gap.percent}%) מהיקרה ביותר</>
+                : <>המחיר זהה בכל {gap.chains} הרשתות שבהשוואה</>}
             </p>
           )}
           {limited && !sourceChains.length && (
