@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode } from "lucide-react";
+import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode, TrendingDown, Equal } from "lucide-react";
 import StoreList from "./StoreList";
 
 export const money = value => Number(value).toLocaleString("he-IL", { style: "currency", currency: "ILS" });
@@ -379,12 +379,21 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
             </div>
           )}
 
-          {gap && (
-            <p className="mt-1.5 text-center text-[12px] font-semibold leading-snug text-[#285d30]">
-              {gap.amount > 0
-                ? <>הזולה ביותר זולה ב־{money(gap.amount)}{gapUnit} ({gap.percent}%) מהיקרה ביותר</>
-                : <>המחיר זהה בכל {gap.chains} הרשתות שבהשוואה</>}
-            </p>
+          {gap && gap.amount > 0 && (
+            <div className="mt-2 flex items-center justify-center gap-2 rounded-xl border border-[#9fd0a6] bg-[#f1f9ef] px-2.5 py-2 text-center text-[13px] leading-snug text-[#1f5a2a] shadow-[0_1px_0_rgba(25,107,52,.08)]">
+              <TrendingDown className="h-4 w-4 shrink-0 text-[#196b34]" aria-hidden="true" />
+              <span className="min-w-0">
+                הזולה ביותר זולה ב־<strong className="whitespace-nowrap text-[15px] font-black text-[#196b34]">{money(gap.amount)}{gapUnit}</strong>{" "}
+                <strong className="inline-block whitespace-nowrap rounded-full bg-[#196b34] px-2 py-0.5 text-[12px] font-extrabold text-white">{gap.percent}%</strong>{" "}
+                מהיקרה ביותר
+              </span>
+            </div>
+          )}
+          {gap && gap.amount === 0 && (
+            <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-center text-[12px] font-semibold text-slate-600">
+              <Equal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              המחיר זהה בכל {gap.chains} הרשתות שבהשוואה
+            </div>
           )}
           {limited && !sourceChains.length && (
             <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-center text-[12px] text-amber-900">
