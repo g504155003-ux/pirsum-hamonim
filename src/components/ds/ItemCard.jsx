@@ -12,7 +12,7 @@ function Media({ image, alt, className }) {
 }
 
 // Product / service card (Figma 442:372). Empty fields render nothing.
-export default function ItemCard({ variant = 'regular', image, title, description, tags = [], badge, price, was, ctaLabel = 'רוצה את זה', onCta, className }) {
+export default function ItemCard({ variant = 'regular', image, title, description, tags = [], badge, price, was, ctaLabel = 'אשמח לשמוע', onCta, className }) {
   if (variant === 'compact') {
     return (
       <Card className={cn('group flex items-center gap-4 p-4', className)}>

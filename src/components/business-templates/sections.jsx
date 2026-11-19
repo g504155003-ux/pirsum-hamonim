@@ -1073,7 +1073,7 @@ export function ProductsGrid() {
               <h3 className={cn('text-[19px] font-black leading-tight', BLUE)}>{x.name}</h3>
               {x.description && <p className={cn('text-[14px] leading-[1.5]', MUTED)}>{x.description}</p>}
               <div className="mt-auto pt-1"><Price price={x.price} was={x.compare_at_price} /></div>
-              {want(x) && <button type="button" onClick={want(x)} className={cn('w-full rounded-full border border-[rgba(17,69,122,0.35)] bg-white py-[13px] text-[15px] hover:border-[var(--ds-blue)]', BLUE)}>רוצה את זה</button>}
+              {want(x) && <button type="button" onClick={want(x)} className={cn('w-full rounded-full border border-[rgba(17,69,122,0.35)] bg-white py-[13px] text-[15px] hover:border-[var(--ds-blue)]', BLUE)}>אשמח לשמוע</button>}
             </div>
           </div>
         ))}
@@ -1129,7 +1129,7 @@ export function ProductsFeatured() {
                   : <span className="text-[44px] font-black leading-none text-[var(--ds-yellow)]">{nis(featured.price)}</span>}
                 {featured.compare_at_price != null && <span className="text-[14px] text-white/55">במקום {nis(featured.compare_at_price)}</span>}
               </div>
-              {want(featured) && <Button variant="yellow" size="lg" className="w-full font-bold" arrow onClick={want(featured)}>רוצה את זה</Button>}
+              {want(featured) && <Button variant="yellow" size="lg" className="w-full font-bold" arrow onClick={want(featured)}>אשמח לשמוע</Button>}
             </div>
           </div>
         )}
