@@ -301,17 +301,17 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
   const otherChains = chains.filter(c => !comparison.notes[c.chain_id]).slice(0, 2);
 
   return (
-    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#ede7e3] bg-white shadow-[0_4px_15px_rgba(64,30,20,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d8b9ba] hover:shadow-[0_12px_30px_rgba(64,30,20,.12)]">
+    <article dir="rtl" className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#DCE5E3] bg-white shadow-[0_2px_10px_rgba(11,47,51,.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9FD3CB] hover:shadow-[0_12px_30px_rgba(11,47,51,.12)]">
       {/* Future barcode imagery will use this fixed image area, without changing the card layout. */}
-      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#faf4ee] via-[#fffcf9] to-[#f1e9e3]">
-        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#eaded2]/60" aria-hidden="true" />
-        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#f2ded6]/45" aria-hidden="true" />
-        <div className="relative flex flex-col items-center gap-1.5 text-[#b29c91]">
+      <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-[#E9F4F2]">
+        <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#D5ECE7]/70" aria-hidden="true" />
+        <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#CBE6E0]/50" aria-hidden="true" />
+        <div className="relative flex flex-col items-center gap-1.5 text-[#5F807C]">
           <Package className="h-14 w-14 stroke-[1.1]" aria-hidden="true" />
           <span className="text-[11px] font-medium">תמונת מוצר תוצג כאן</span>
         </div>
         {!!offers.length && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#a71326] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#FF7A1A] px-3 py-1.5 text-xs font-extrabold text-[#1B0F05] shadow-sm">
             <Tag className="h-3.5 w-3.5" aria-hidden="true" /> מבצע
           </span>
         )}
@@ -322,14 +322,14 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
         <div className="min-h-[75px]">
-          <h2 className="line-clamp-2 text-center text-[17px] font-extrabold leading-snug text-[#292127]" title={title}>{title}</h2>
-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-600">
+          <h2 className="line-clamp-2 text-start text-[18px] font-extrabold leading-snug text-[#0E2A2F]" title={title}>{title}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center justify-start gap-x-2 gap-y-1 text-start text-[13px] text-slate-600">
             {product.manufacturer && !/^-+$/.test(product.manufacturer) && <span>{product.manufacturer}</span>}
             {!!featured?.pack_qty && !merge && <span>{packText(featured)}</span>}
             {merge && <span>{kgMode ? "השוואה לפי מחיר לק\"ג" : "השוואה לפי מחיר ליחידה"} · {chains.length} רשתות</span>}
           </div>
           {!merge && product.barcode != null && String(product.barcode).trim() !== "" && (
-            <p className="mt-1 flex items-center justify-center gap-1 text-center text-[11px] text-slate-500">
+            <p className="mt-1 flex items-center justify-start gap-1 text-start text-xs text-slate-500">
               <Barcode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi dir="ltr">{product.barcode}</bdi>
             </p>
@@ -349,13 +349,13 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
         )}
 
         <div className="mt-auto">
-          <div className="flex items-end justify-between gap-2 pt-3">
+          <div className="mt-3 flex items-end justify-between gap-2 rounded-2xl bg-[#F3F8F7] px-4 py-3.5">
             <div className="min-w-0">
-              <p className="mb-1 text-xs font-medium text-[#847b75]">
+              <p className="mb-1 text-xs font-medium text-[#4D5F64]">
                 {kgMode && featured?.kg_min > 0 ? "מחיר לק\"ג החל מ־" : merge ? "מחיר ליחידה החל מ־" : isClosedWeeklySale ? "מחיר האריזה במכירה האחרונה" : isSimplePromo ? "מחיר האריזה במבצע" : "מחיר האריזה החל מ־"}
               </p>
               {hasFeaturedPrice ? (
-                <strong className="block whitespace-nowrap text-[30px] font-black leading-none tracking-tight text-[#196b34]" dir="ltr">
+                <strong className="block whitespace-nowrap text-[32px] font-black leading-none tracking-tight text-[#0E2A2F]" dir="ltr">
                   {money(featuredValue)}
                 </strong>
               ) : <strong className="text-base font-bold text-slate-500">מחיר לא זמין</strong>}
@@ -370,7 +370,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
           </div>
 
           {!!featured && (
-            <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#ecf6e8] px-2 py-2 text-center text-xs font-bold text-[#285d30]">
+            <div className="mt-3 flex items-center justify-center gap-1 rounded-xl bg-[#E6F6F3] px-3 py-2 text-center text-xs font-bold text-[#0B6F62]">
               <ShoppingBasket className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0">
                 {isClosedWeeklySale ? "מכירה קודמת: " : several && cheapest ? (kgMode ? "הזול ביותר לק\"ג: " : byUnit ? "הזול ביותר ל" + unitLabel + ": " : "המחיר הזול ביותר: ") : "מחיר ברשת: "}
@@ -398,30 +398,30 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
           {limited && !sourceChains.length && (
             <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-center text-[12px] text-amber-900">
               המוצר לא נמכר ברשתות שנבחרו להשוואה.
-              <button type="button" onClick={() => setShowAll(true)} className="mt-1 block w-full font-bold text-[#85182d] underline">הצגת כל הרשתות</button>
+              <button type="button" onClick={() => setShowAll(true)} className="mt-1 block w-full font-bold text-[#0B6F62] underline">הצגת כל הרשתות</button>
             </div>
           )}
           {limited && !!sourceChains.length && hiddenChains > 0 && (
             <p className="mt-1 text-center text-[11px] text-slate-500">
               השוואה בין {sourceChains.length} מתוך {allChains.length} הרשתות שמוכרות את המוצר ·{" "}
-              <button type="button" onClick={() => setShowAll(true)} className="font-semibold text-[#85182d] underline">הצגת כולן</button>
+              <button type="button" onClick={() => setShowAll(true)} className="font-semibold text-[#0B6F62] underline">הצגת כולן</button>
             </p>
           )}
           {showAll && compare.length > 0 && (
             <p className="mt-1 text-center text-[11px] text-slate-500">
               מוצגות כל הרשתות ·{" "}
-              <button type="button" onClick={() => setShowAll(false)} className="font-semibold text-[#85182d] underline">רק הרשתות שנבחרו</button>
+              <button type="button" onClick={() => setShowAll(false)} className="font-semibold text-[#0B6F62] underline">רק הרשתות שנבחרו</button>
             </p>
           )}
           {featured?.promo_where && isSimplePromo && !isClosedWeeklySale && (
-            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#9a4b37]">המבצע תקף: {featured.promo_where}</p>
+            <p className="mt-1.5 text-center text-[11px] leading-snug text-[#B45309]">המבצע תקף: {featured.promo_where}</p>
           )}
           {several && byUnit && (
             <p className="mt-1.5 text-center text-[11px] leading-snug text-amber-800">השוואת הרשתות לפי מחיר ל{unitLabel} בגלל אריזות בגדלים שונים; המחירים הגדולים הם מחירי האריזות</p>
           )}
 
           {several && (
-            <div className="mt-2 space-y-1 rounded-lg border border-[#efebe8] bg-[#faf9f7] px-2.5 py-2">
+            <div className="mt-2 space-y-1 rounded-lg border border-[#E3EAE8] bg-[#F8FAFA] px-2.5 py-2">
               {otherChains.map(c => {
                 const v = kgMode ? chainValue(c, "kg") : Number(c.best_price ?? c.min_price);
                 const unit = byUnit ? chainValue(c, "unit") : null;
@@ -430,7 +430,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
                   <span className="shrink-0 text-left font-bold">{Number.isFinite(v) && v > 0 ? money(v) : "—"}{kgMode && Number.isFinite(v) && <small className="font-normal text-slate-500"> לק"ג</small>}{byUnit && Number.isFinite(unit) && unit > 0 && <small className="block font-normal text-slate-500">{money(unit)} ל{unitLabel}</small>}</span>
                 </div>;
               })}
-              {chains.length > 2 && <p className="text-center text-[11px] text-[#8e1b31]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
+              {chains.length > 2 && <p className="text-center text-[11px] text-[#0B6F62]">ועוד {chains.length - 2} רשתות בהשוואה</p>}
             </div>
           )}
 
@@ -440,7 +440,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
                 ? `ב־${other.chains} רשתות נוספות המוצר נמכר ליחידה, בלי משקל, ולכן הוא מושווה בכרטיס נפרד.`
                 : `ב־${other.chains} רשתות נוספות המוצר נמכר במשקל, ולכן הוא מושווה לפי ק"ג בכרטיס נפרד.`}
               {onOpen && (
-                <button type="button" onClick={() => onOpen(other)} className="mt-1 block w-full font-bold text-[#85182d] underline hover:text-[#b4233c]">
+                <button type="button" onClick={() => onOpen(other)} className="mt-1 block w-full font-bold text-[#0B6F62] underline hover:text-[#08534A]">
                   {kgMode ? "להשוואת המחירים ליחידה ←" : "להשוואת המחירים לק\"ג ←"}
                 </button>
               )}
@@ -451,11 +451,11 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
 
       <div className="mt-auto px-4 pb-4">
         <details className="group/details">
-          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#85182d] hover:text-[#b4233c] [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-2.5 text-center text-[13px] font-bold text-[#0B6F62] hover:text-[#08534A] [&::-webkit-details-marker]:hidden">
             השוואת מחירים וסניפים
             <ChevronDown className="h-4 w-4 transition-transform group-open/details:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#eee7e1] bg-[#fffaf7] p-2">
+          <div className="mb-3 max-h-[400px] space-y-2 overflow-y-auto rounded-xl border border-[#E3EAE8] bg-[#F8FAFA] p-2">
             {rows.map((row, index) => {
               const chain = row.chain;
               if (row.kind === "offer") {
@@ -464,7 +464,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
               const group = row.group;
               const end = saleEnd(chain);
               return (
-                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#eee5df] bg-white p-2.5">
+                <div key={chain.chain_id + ":" + group.set_no} className="rounded-lg border border-[#E3EAE8] bg-white p-2.5">
                   <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <strong className="text-sm text-slate-900">{chain.chain_name}</strong>
                     <strong className="text-base font-extrabold text-[#196b34]">{money(group.price)}</strong>
@@ -503,7 +503,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
           </div>
         </details>
         <button type="button" onClick={() => onAdd(product)} disabled={inCart}
-          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#bb2536] to-[#850b20] px-3 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition-colors hover:from-[#a01a2f] hover:to-[#70091a] disabled:cursor-default disabled:from-[#e6f2e7] disabled:to-[#e6f2e7] disabled:text-[#286642]">
+          className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B7F70] px-3 py-2.5 text-[14px] font-extrabold text-white transition-colors hover:bg-[#096B5F] disabled:cursor-default disabled:bg-[#E3F7EA] disabled:text-[#286642]">
           {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {inCart ? "נוסף לרשימה" : "הוספה לרשימה"}
         </button>
