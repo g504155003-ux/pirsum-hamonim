@@ -275,14 +275,14 @@ function priceGap(comparison) {
   return { amount: high - low, percent: Math.round((high - low) / high * 100), chains: values.length };
 }
 
-export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [] }) {
+export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [], images = false }) {
   const merge = product.merge || null;
   const other = merge?.other || null;
   const kgMode = merge?.kind === "weight";
   // "compare": the chains the visitor chose to compare between (empty = all); this card can still show them all.
   const [showAll, setShowAll] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = productImage(product);
+  const imageUrl = images ? productImage(product) : null;
   const limited = compare.length > 0 && !showAll;
   const allChains = product.chains || [];
   const sourceChains = limited ? allChains.filter(c => compare.includes(c.chain_id)) : allChains;
