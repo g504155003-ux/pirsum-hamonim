@@ -151,10 +151,11 @@ export default function PriceComparison() {
         <div className="relative overflow-hidden rounded-3xl bg-[#0B2F33] px-5 py-7 sm:rounded-[28px] sm:px-8 sm:py-10 lg:px-10">
           <div className="pointer-events-none absolute -left-28 -top-28 h-80 w-80 rounded-full bg-[#0F4A4D]" aria-hidden="true" />
           <div className="pointer-events-none absolute -bottom-40 left-20 hidden h-64 w-64 rounded-full bg-[#123F44] sm:block" aria-hidden="true" />
-          <div className="relative max-w-3xl">
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 max-w-3xl flex-1">
           <h1 className="text-[32px] font-extrabold leading-tight tracking-tight sm:text-5xl">השוואת מחירים ומבצעים</h1>
-          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#B8D6D2] sm:line-clamp-3 sm:text-base">
-            {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
+          <p className="mt-3 text-sm leading-relaxed text-[#B8D6D2] sm:text-base">
+            מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
           <ProductSuggest value={query}
             onChange={text => {
@@ -199,18 +200,47 @@ export default function PriceComparison() {
               </select>
             )}
           </div>
-          <div className="flex flex-wrap gap-2 mt-4">
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", back: "promotions", query: "", label: "" }); }}
-              className={"flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 font-bold " + (view.mode === "promotions" ? "bg-[#FF7A1A] text-[#1B0F05]" : "bg-[#12474B] text-white hover:bg-[#1A5A5E]")}><Tag size={18} />מוצרים במבצע</button>
-            <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", back: "branch", query: "", label: "" }); }}
-              className={"min-h-11 rounded-xl px-4 py-2 font-semibold " + (view.mode === "branch" ? "bg-[#FF7A1A] text-[#1B0F05] font-bold" : "bg-[#12474B] text-white hover:bg-[#1A5A5E]")}>כל המוצרים</button>
-            <Link to="/ShoppingList" className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2 font-bold text-[#0E2A2F] hover:bg-[#E6F6F3]">
-              <ShoppingCart size={18} />רשימת קניות ({cart.length})
-            </Link>
+          {coverage.chains.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-[#9CCFC8]">רשתות משתתפות:</span>
+              {coverage.chains.slice(0, 7).map(c => (
+                <span key={c.chain_id} className="rounded-full bg-[#0F4044] px-3 py-1 text-sm text-[#E3F4F1]">{c.name}</span>
+              ))}
+              {coverage.chains.length > 7 && (
+                <span className="rounded-full border border-dashed border-[#2F7D79] px-3 py-1 text-sm font-semibold text-[#7FE3D4]">+{coverage.chains.length - 7} רשתות נוספות</span>
+              )}
+            </div>
+          )}
+          </div>
+          <div className="grid shrink-0 grid-cols-3 gap-3 lg:w-[280px] lg:grid-cols-2">
+            <div className="rounded-2xl bg-[#12474B] px-4 py-4 sm:px-5 lg:col-span-2">
+              <div className="text-2xl font-extrabold leading-tight sm:text-4xl">{total !== null ? total.toLocaleString("he-IL") : "—"}</div>
+              <div className="mt-0.5 text-xs text-[#9CCFC8] sm:text-sm">מוצרים בתצוגה</div>
+            </div>
+            <div className="rounded-2xl bg-[#12474B] px-4 py-4 sm:px-5">
+              <div className="text-2xl font-extrabold leading-tight sm:text-3xl">{coverage.chains.length || "—"}</div>
+              <div className="mt-0.5 text-xs text-[#9CCFC8] sm:text-sm">רשתות</div>
+            </div>
+            <div className="rounded-2xl bg-[#12474B] px-4 py-4 sm:px-5">
+              <div className="text-2xl font-extrabold leading-tight sm:text-3xl">{totalStores ? totalStores.toLocaleString("he-IL") : "—"}</div>
+              <div className="mt-0.5 text-xs text-[#9CCFC8] sm:text-sm">סניפים</div>
+            </div>
           </div>
           </div>
         </div>
       </header>
+      <section className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 pt-5">
+        <div role="group" aria-label="סוג מוצרים" className="inline-flex gap-1 rounded-2xl border border-[#DCE5E3] bg-white p-1">
+          <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", back: "promotions", query: "", label: "" }); }}
+            className={"flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 font-bold sm:px-5 " + (view.mode === "promotions" ? "bg-[#FF7A1A] text-[#1B0F05]" : "text-[#0E2A2F] hover:bg-[#F3F6F5]")}><Tag size={18} />מוצרים במבצע</button>
+          <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", back: "branch", query: "", label: "" }); }}
+            className={"min-h-11 rounded-xl px-4 py-2 font-semibold sm:px-5 " + (view.mode === "branch" ? "bg-[#0B2F33] text-white font-bold" : "text-[#0E2A2F] hover:bg-[#F3F6F5]")}>כל המוצרים</button>
+        </div>
+        <Link to="/ShoppingList" className="flex min-h-11 items-center gap-2.5 rounded-2xl border border-[#DCE5E3] bg-white px-5 py-2 font-bold text-[#0E2A2F] hover:bg-[#E6F6F3]">
+          <ShoppingCart size={18} className="text-[#0B7F70]" />רשימת קניות
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#0B2F33] px-1.5 text-[13px] font-bold text-white">{cart.length}</span>
+        </Link>
+      </section>
       <div className="mx-auto max-w-[1280px] px-4 py-6">
         <details className="mb-5 rounded-2xl border border-[#DCE5E3] bg-white px-5 py-3.5 text-sm [&>summary]:font-semibold">
           <summary className="cursor-pointer">כיסוי ההשוואה: {coverage.chains.length} רשתות, {totalStores} סניפים — מועדי עדכון</summary>
