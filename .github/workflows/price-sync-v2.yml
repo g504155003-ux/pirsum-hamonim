@@ -64,6 +64,9 @@ jobs:
   categorize:
     needs: sync
     if: always() && inputs.dry_run != true
+    concurrency:                 # two runs at once (e.g. manual re-runs) take turns instead of waiting on each other's locks
+      group: price-sync-v2-categorize
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
