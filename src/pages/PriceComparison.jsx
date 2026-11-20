@@ -15,7 +15,7 @@ function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
 }
-const selectClass = "rounded-lg p-2 text-slate-800 max-w-full";
+const selectClass = "min-h-11 max-w-full rounded-xl border border-[#1F5D61] bg-[#12474B] px-3 text-white [&>option]:text-slate-900";
 
 export default function PriceComparison() {
   const [query, setQuery] = useState("");
@@ -146,11 +146,14 @@ export default function PriceComparison() {
     : view.mode === "search" ? (view.label || "תוצאות עבור " + view.query) : "כל המוצרים";
 
   return (
-    <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="bg-gradient-to-l from-red-700 to-red-600 text-white">
-        <div className="max-w-4xl mx-auto px-4 py-8">
-          <h1 className="text-3xl font-black">השוואת מחירים ומבצעים</h1>
-          <p className="mt-2 text-red-100">
+    <main dir="rtl" className="min-h-screen bg-[#F3F6F5] text-[#0E2A2F]">
+      <header className="mx-auto max-w-[1280px] px-4 pt-4 text-white sm:pt-5">
+        <div className="relative overflow-hidden rounded-3xl bg-[#0B2F33] px-5 py-7 sm:rounded-[28px] sm:px-8 sm:py-10 lg:px-10">
+          <div className="pointer-events-none absolute -left-28 -top-28 h-80 w-80 rounded-full bg-[#0F4A4D]" aria-hidden="true" />
+          <div className="pointer-events-none absolute -bottom-40 left-20 hidden h-64 w-64 rounded-full bg-[#123F44] sm:block" aria-hidden="true" />
+          <div className="relative max-w-3xl">
+          <h1 className="text-[32px] font-extrabold leading-tight tracking-tight sm:text-5xl">השוואת מחירים ומבצעים</h1>
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#B8D6D2] sm:line-clamp-3 sm:text-base">
             {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
           <ProductSuggest value={query}
@@ -198,17 +201,18 @@ export default function PriceComparison() {
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
             <button onClick={() => { setQuery(""); setView({ ...view, mode: "promotions", back: "promotions", query: "", label: "" }); }}
-              className="flex gap-2 items-center rounded-xl bg-orange-500 px-4 py-2 font-bold"><Tag size={18} />מוצרים במבצע</button>
+              className={"flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 font-bold " + (view.mode === "promotions" ? "bg-[#FF7A1A] text-[#1B0F05]" : "bg-[#12474B] text-white hover:bg-[#1A5A5E]")}><Tag size={18} />מוצרים במבצע</button>
             <button onClick={() => { setQuery(""); setView({ ...view, mode: "branch", back: "branch", query: "", label: "" }); }}
-              className="rounded-xl bg-white/15 px-4 py-2">כל המוצרים</button>
-            <Link to="/ShoppingList" className="flex gap-2 items-center rounded-xl bg-white text-red-700 px-4 py-2">
+              className={"min-h-11 rounded-xl px-4 py-2 font-semibold " + (view.mode === "branch" ? "bg-[#FF7A1A] text-[#1B0F05] font-bold" : "bg-[#12474B] text-white hover:bg-[#1A5A5E]")}>כל המוצרים</button>
+            <Link to="/ShoppingList" className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2 font-bold text-[#0E2A2F] hover:bg-[#E6F6F3]">
               <ShoppingCart size={18} />רשימת קניות ({cart.length})
             </Link>
           </div>
+          </div>
         </div>
       </header>
-      <div className="max-w-[1480px] mx-auto px-4 py-6">
-        <details className="bg-white border rounded-xl p-3 mb-5 text-sm">
+      <div className="mx-auto max-w-[1280px] px-4 py-6">
+        <details className="mb-5 rounded-2xl border border-[#DCE5E3] bg-white px-5 py-3.5 text-sm [&>summary]:font-semibold">
           <summary className="cursor-pointer">כיסוי ההשוואה: {coverage.chains.length} רשתות, {totalStores} סניפים — מועדי עדכון</summary>
           <p className="my-2 text-slate-500">המידע מקובצי שקיפות המחירים שהרשתות מפרסמות לפי חוק.</p>
           <ul className="space-y-2">
@@ -228,22 +232,22 @@ export default function PriceComparison() {
                 return (
                   <button key={c.category || "all"} type="button" aria-pressed={active}
                     onClick={() => { if (view.mode === "search") setQuery(""); setView({ ...leaveSearch(view), category: c.category, subcategory: "" }); }}
-                    className={"shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition-colors " +
-                      (active ? "border-red-600 bg-red-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:text-red-700")}>
+                    className={"min-h-11 shrink-0 whitespace-nowrap rounded-full border px-5 py-2 text-[15px] font-semibold transition-colors " +
+                      (active ? "border-[#0B2F33] bg-[#0B2F33] text-white" : "border-[#CBD7D4] bg-white text-[#0E2A2F] hover:border-[#0B7F70] hover:text-[#0B6F62]")}>
                     {c.label}
                   </button>
                 );
               })}
             </div>
             {!!activeSubs.length && (
-              <div className="mt-2 flex gap-2 rounded-2xl bg-red-50 p-2 sm:flex-wrap" role="group" aria-label="תתי־תחום">
+              <div className="mt-2 flex gap-2 rounded-2xl bg-[#E6F6F3] p-2 sm:flex-wrap" role="group" aria-label="תתי־תחום">
                 {[{ sub: "", label: "הכל" }, ...activeSubs].map(s => {
                   const active = view.subcategory === s.sub;
                   return (
                     <button key={s.sub || "all"} type="button" aria-pressed={active}
                       onClick={() => { if (view.mode === "search") setQuery(""); setView({ ...leaveSearch(view), subcategory: s.sub }); }}
                       className={"shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors " +
-                        (active ? "border-red-700 bg-red-700 text-white" : "border-red-100 bg-white text-red-800 hover:border-red-300")}>
+                        (active ? "border-[#0B7F70] bg-[#0B7F70] text-white" : "border-[#BFE6DF] bg-white text-[#0B6F62] hover:border-[#0B7F70]")}>
                       {s.label}
                     </button>
                   );
@@ -252,7 +256,7 @@ export default function PriceComparison() {
             )}
           </nav>
         )}
-        <h2 className={"text-xl font-bold " + (view.chains.length || compare.length ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-red-700"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
+        <h2 className={"text-2xl font-extrabold tracking-tight sm:text-[28px] " + (view.chains.length || compare.length ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-[#0B6F62]"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
         {view.chains.length > 0 && (
           <p className={"text-sm text-slate-600 " + (compare.length ? "mb-1" : "mb-4")}>
             מוצגים המוצרים שנמכרים ב־{coverage.chains.filter(c => view.chains.includes(c.chain_id)).map(c => c.name).join(", ") || "הרשתות שנבחרו"}
@@ -262,7 +266,7 @@ export default function PriceComparison() {
         {compare.length > 0 && (
           <p className="text-sm text-slate-600 mb-4">
             ההשוואה בכרטיסים: {coverage.chains.filter(c => compare.includes(c.chain_id)).map(c => c.name).join(", ")} ·{" "}
-            <button type="button" onClick={() => setCompare([])} className="font-semibold text-red-700 underline">הצגת כל הרשתות</button>
+            <button type="button" onClick={() => setCompare([])} className="font-semibold text-[#0B6F62] underline">הצגת כל הרשתות</button>
           </p>
         )}
         {error && (
@@ -270,7 +274,7 @@ export default function PriceComparison() {
             {error} <button className="underline font-bold" onClick={() => setRetry(x => x + 1)}>נסה שוב</button>
           </div>
         )}
-        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {rows.map(p => <ProductCard key={p.product_id + "|" + compare.join(",")} product={p} inCart={cart.includes(p.barcode)} onAdd={add} compare={compare}
             onOpen={other => {
               // the other card of a merged product: weight vs. unit
@@ -286,7 +290,7 @@ export default function PriceComparison() {
               <>
                 <p>לא נמצאו מוצרים במבצע בבחירה הזו.</p>
                 <button onClick={() => setView({ ...view, mode: "branch", back: "branch", query: "", label: "" })}
-                  className="mt-3 rounded-xl bg-red-600 text-white px-6 py-2">הצג את כל המוצרים</button>
+                  className="mt-3 min-h-11 rounded-xl bg-[#0B7F70] px-6 py-2 font-bold text-white hover:bg-[#096B5F]">הצג את כל המוצרים</button>
               </>
             ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
           </div>
