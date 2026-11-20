@@ -54,22 +54,22 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
     else if (e.key === "Enter" && active >= 0 && active < items.length) { e.preventDefault(); pick(items[active]); }
   }
   const rowClass = index => "w-full text-right px-3 py-2 flex justify-between items-baseline gap-3 "
-    + (index === active ? "bg-red-50" : "hover:bg-slate-50");
+    + (index === active ? "bg-[#E6F6F3]" : "hover:bg-slate-50");
 
   return (
     <div ref={box} className="relative mt-5">
-      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); submit(); }}>
+      <form className="flex gap-2.5" onSubmit={e => { e.preventDefault(); submit(); }}>
         <input aria-label="חיפוש מוצר" value={value} onChange={e => onChange(e.target.value)}
           onFocus={() => { if (items.length && text.length >= MIN_CHARS) setOpen(true); }} onKeyDown={onKeyDown}
           role="combobox" aria-expanded={open} aria-controls="product-suggestions" aria-autocomplete="list" autoComplete="off"
-          placeholder="שם מוצר או ברקוד" className="w-full rounded-xl p-3 text-slate-900" minLength={2} />
-        <button aria-label="חיפוש" disabled={text.length < 2} className="bg-white text-red-700 rounded-xl p-3 disabled:opacity-50">
+          placeholder="שם מוצר או ברקוד" className="min-h-[56px] w-full rounded-2xl bg-white px-5 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:text-lg" minLength={2} />
+        <button aria-label="חיפוש" disabled={text.length < 2} className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-2xl bg-[#FF7A1A] px-5 text-[#1B0F05] hover:bg-[#FF8D3A] disabled:opacity-60">
           {loading ? <Loader2 className="animate-spin" /> : <Search />}
         </button>
       </form>
       {open && (
         <ul id="product-suggestions" role="listbox"
-          className="absolute z-30 right-0 left-0 mt-1 max-h-80 overflow-y-auto rounded-xl bg-white text-slate-800 shadow-xl border border-slate-200 divide-y divide-slate-100">
+          className="absolute z-30 right-0 left-0 mt-2 max-h-80 overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-xl border border-[#DCE5E3] divide-y divide-slate-100">
           {items.length === 0 && <li className="px-3 py-3 text-sm text-slate-500">לא נמצאו מוצרים שמתאימים ל"{text}"</li>}
           {items.map((item, index) => (
             <li key={item.product_id} role="option" aria-selected={index === active}>
@@ -85,7 +85,7 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
           {items.length > 0 && (
             <li role="option" aria-selected={active === items.length}>
               <button type="button" onMouseEnter={() => setActive(items.length)} onClick={submit}
-                className={rowClass(items.length) + " text-red-700 font-semibold"}>
+                className={rowClass(items.length) + " text-[#0B6F62] font-semibold"}>
                 הצג את כל התוצאות עבור "{text}"
               </button>
             </li>
