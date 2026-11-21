@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check, Gift } from 'lucide-react';
+import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
 import FaqSection from '@/components/FaqSection';
-import { FAQ_EXPOSURE, FAQ_MINISITE } from '@/lib/businessFaq';
+import { FAQ_EXPOSURE, FAQ_MINISITE, FAQ_PLANS } from '@/lib/businessFaq';
 import { SectionHead, Highlight, LogoMark, Smile, Button as DsButton } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
@@ -15,7 +15,7 @@ const BENEFITS = [
     { icon: 'mail', title: 'פרסום ישיר במייל', text: 'הגענו לאלפי נמענים חרדיים בכל חודש' },
     { icon: 'star', title: 'המלצות אמיתיות', text: 'לקוחות מרוצים ממליצים עליך בפלטפורמה' },
     { icon: 'dashboard', title: 'לוח בקרה מלא', text: 'נהל את הפרסום, עקוב אחרי צפיות והמלצות' },
-    { icon: 'price', title: 'מחיר משתלם', text: 'רק 19 ₪ לחודש - פחות מכוס קפה ביום' },
+    { icon: 'price', title: 'מתחילים בחינם', text: 'מצטרפים ומפרסמים ללא עלות וללא התחייבות' },
     { icon: 'rocket', title: 'הקמה מהירה', text: 'בתוך דקות העסק שלך מפורסם ומוצג' },
 ];
 
@@ -45,10 +45,10 @@ export default function JoinUs() {
         document.title = title;
 
         const desc = categoryParam && cityParam
-            ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב${fullLocationLabel} ב-₪19 לחודש בלבד. חשיפה לקהילה החרדית${parentCity ? ` ב${parentCity}` : ` באזור ${cityParam}`}. 200 הראשונים - 2 חודשים חינם!`
+            ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב${fullLocationLabel} בחינם. חשיפה לקהילה החרדית${parentCity ? ` ב${parentCity}` : ` באזור ${cityParam}`}, ללא עלות וללא התחייבות.`
             : categoryParam
-                ? `פרסמו את העסק שלכם בתחום ${categoryParam} ב-₪19 לחודש בלבד. 200 הראשונים - 2 חודשים חינם!`
-                : 'פרסם את העסק שלך בפלטפורמה המובילה לקהילה החרדית. 200 הראשונים מקבלים 2 חודשים חינם!';
+                ? `פרסמו את העסק שלכם בתחום ${categoryParam} בחינם, ללא עלות וללא התחייבות.`
+                : 'פרסמו את העסק שלכם בפלטפורמה המובילה לקהילה החרדית. מתחילים בחינם, ללא עלות וללא התחייבות.';
 
         const setMeta = (name, content) => {
             let tag = document.querySelector(`meta[name="${name}"]`);
@@ -164,7 +164,7 @@ export default function JoinUs() {
 
                     <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-bold text-[var(--ds-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.08)]">
                         <span className="relative flex h-2.5 w-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-[var(--ds-green)] opacity-60" /><span className="relative h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" /></span>
-                        מבצע השקה: הצטרפו לפרסם את העסק אצלנו וקבלו - 3 חודשים חינם!
+                        מתחילים בחינם: מצטרפים ומפרסמים ללא עלות וללא התחייבות
                     </div>
 
                     <h1 className="text-[36px] font-black leading-tight text-[var(--ds-ink)] lg:text-[60px]">
@@ -196,21 +196,21 @@ export default function JoinUs() {
                                         : 'הגע לאלפי לקוחות חרדיים שמחפשים בדיוק את השירות שלך'}
                                 </p>
                                 <div className="mt-4 flex flex-wrap gap-2">
-                                    {['ללא התחייבות', 'הקמה תוך דקות', 'רק 19 ₪ לחודש'].map((t) => (
+                                    {['ללא עלות', 'ללא התחייבות', 'הקמה תוך דקות'].map((t) => (
                                         <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[14px] font-bold text-[var(--ds-blue)]">
                                             <Check className="h-3.5 w-3.5 text-[var(--ds-green)]" strokeWidth={3} />{t}
                                         </span>
                                     ))}
                                 </div>
                                 <DsButton size="lg" pill={false} onClick={startJoin} className="mt-6">
-                                    התחל עכשיו - 3 חודשים חינם <span aria-hidden>←</span>
+                                    מתחילים לפרסם בחינם <span aria-hidden>←</span>
                                 </DsButton>
                             </div>
                             <div className="grid grid-cols-3 gap-3 md:w-[300px]">
                                 {[
                                     [stats.businesses ? `${stats.businesses}+` : '…', 'עסקים פעילים'],
                                     [stats.categories ? `${stats.categories}+` : '…', 'קטגוריות'],
-                                    ['₪19', 'לחודש בלבד'],
+                                    ['₪0', 'להצטרפות'],
                                 ].map(([n, l]) => (
                                     <div key={l} className="rounded-[18px] bg-[var(--ds-surface-cream)] px-2 py-4 text-center">
                                         <div className="text-[26px] font-black leading-none text-[var(--ds-blue)]">{n}</div>
@@ -253,36 +253,24 @@ export default function JoinUs() {
                 {/* Pricing */}
                 <section className="ds-root flex justify-center">
                     <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
-                        {/* Plan card */}
+                        {/* Plans (same copy as the About page) */}
                         <div className="relative flex flex-col rounded-[28px] border-[0.5px] border-[rgba(17,69,122,0.35)] bg-white p-8 shadow-[0_14px_40px_rgba(17,69,122,0.10)]">
-                            <span className="self-start rounded-full bg-[var(--ds-surface-blue)] px-3 py-1 text-[13px] font-bold text-[var(--ds-blue)]">מסלול עסק בקהילה</span>
-                            <div className="mt-5 flex items-end gap-2 text-[var(--ds-blue)]">
-                                <span className="text-[64px] font-black leading-[0.9]">₪19</span>
-                                <span className="pb-1 text-[16px] font-bold text-[var(--ds-ink-subtle)]">/ לחודש</span>
-                            </div>
-                            <div className="mt-2 text-[14px] text-[var(--ds-ink-subtle)]">
-                                ₪228 לשנה · במקום <span className="line-through opacity-70">₪558</span>
-                            </div>
-                            <div className="my-6 h-px bg-[var(--ds-border)]" />
-                            <ul className="grid gap-3">
-                                {['דף עסק מקצועי', 'פרסום במייל לאלפי לקוחות', 'ניהול המלצות', 'לוח בקרה מלא', 'תמיכה אישית', 'ללא התחייבות'].map((f, i) => (
-                                    <li key={i} className="flex items-center gap-3 text-[15px] text-[var(--ds-ink)]">
-                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ds-green)]/15">
-                                            <Check className="h-3.5 w-3.5 text-[var(--ds-green)]" strokeWidth={3} />
-                                        </span>
-                                        {f}
+                            <h2 className="text-[26px] font-black leading-tight text-[var(--ds-blue)]">מתחילים בחינם. <Highlight>מתקדמים איך שרוצים.</Highlight></h2>
+                            <ul className="mt-6 grid gap-4">
+                                {[
+                                    { name: 'מסלול חינמי', tag: 'מתחילים כאן', text: 'מצטרפים ומפרסמים ללא עלות וללא התחייבות. אין חובה לשלוח מיילים, אבל כל מייל פרסומי או בקשת המלצה שנשלחים דרך המערכת מקדמים את דירוג העסק.' },
+                                    { name: 'מסלול פרמיום', text: 'בתשלום חודשי קבוע מקבלים מיקום מועדף בעמוד הבית וחשיפה גבוהה יותר, ללא צורך בפעולות נוספות.' },
+                                    { name: 'פרסום בבאנר', text: 'אפשר לרכוש באנר בולט בעמוד הבית בתשלום חודשי, לחשיפה מרבית.' },
+                                ].map((p) => (
+                                    <li key={p.name} className={p.tag ? 'rounded-[18px] bg-[#fffbeb] p-4 ring-1 ring-[rgba(251,196,3,0.6)]' : 'rounded-[18px] p-4 ring-1 ring-[var(--ds-border-soft)]'}>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h3 className="text-[18px] font-black text-[var(--ds-blue)]">{p.name}</h3>
+                                            {p.tag && <span className="rounded-full bg-[var(--ds-yellow)] px-2.5 py-0.5 text-[12px] font-black text-[var(--ds-blue)]">{p.tag}</span>}
+                                        </div>
+                                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ds-ink-subtle)]">{p.text}</p>
                                     </li>
                                 ))}
                             </ul>
-                            {/* Yellow trapezoid strip with the brand's green dot */}
-                            <div className="relative isolate mt-8 flex h-[58px] items-center justify-center gap-2 text-[18px] font-black text-[var(--ds-blue)]">
-                                <svg aria-hidden className="absolute inset-0 -z-10 h-full w-full" viewBox="0 0 300 58" preserveAspectRatio="none">
-                                    <path d="M22,0 H278 Q284,0 286,6 L299,52 Q300,58 294,58 H6 Q0,58 1,52 L14,6 Q16,0 22,0Z" fill="var(--ds-yellow)" />
-                                </svg>
-                                <span aria-hidden className="ds-hl__dot ds-hl__dot--pulse" style={{ left: 18, top: 2, fontSize: 22 }} />
-                                <Gift className="h-5 w-5" strokeWidth={2.5} />
-                                3 חודשים חינם!
-                            </div>
                         </div>
 
                         {/* CTA card */}
@@ -297,7 +285,7 @@ export default function JoinUs() {
                                 onClick={startJoin}
                                 className="ds-btn-clouds ds-btn-clouds--yellow mt-8 inline-flex h-[54px] items-center gap-3 rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow)] px-7 text-[17px] font-black text-[var(--ds-blue)]"
                             >
-                                התחילו עכשיו - 3 חודשים חינם
+                                מתחילים לפרסם בחינם
                                 <ArrowLeft aria-hidden className="h-5 w-5" />
                             </button>
                             <span className="mt-4 text-[13px] text-white/60">ללא התחייבות</span>
@@ -305,7 +293,7 @@ export default function JoinUs() {
                     </div>
                 </section>
 
-                <FaqSection items={[...FAQ_EXPOSURE, ...FAQ_MINISITE]} />
+                <FaqSection items={[...FAQ_EXPOSURE, ...FAQ_MINISITE, ...FAQ_PLANS]} />
 
             </div>
         </div>

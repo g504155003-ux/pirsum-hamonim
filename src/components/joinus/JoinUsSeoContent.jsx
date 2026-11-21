@@ -74,7 +74,7 @@ export default function JoinUsSeoContent({ category, city }) {
     const faqs = [
         {
             question: `כמה עולה לפרסם עסק ${category} ${locationLabel}?`,
-            answer: `פרסום עסק בתחום ${category} ${locationLabel} עולה רק ₪19 לחודש (₪228 לשנה במקום ₪558). 200 העסקים הראשונים מקבלים 2 חודשים ראשונים בחינם. ניתן לבטל בכל עת ללא התחייבות.`,
+            answer: `מצטרפים ומפרסמים עסק בתחום ${category} ${locationLabel} בחינם, ללא עלות וללא התחייבות. מי שרוצה חשיפה גבוהה יותר יכול לשדרג למסלול פרמיום או לרכוש פרסום בבאנר בעמוד הבית.`,
         },
         {
             question: `כמה זמן לוקח לפרסם עסק ${category} ${isNeighborhood ? `ב${city}` : `ב${city}`}?`,
@@ -113,7 +113,7 @@ export default function JoinUsSeoContent({ category, city }) {
                 </p>
                 <p className="text-slate-600 leading-relaxed">
                     אצלנו תקבלו דף עסק מקצועי וייחודי לתחום {category} {locationLabel}, חשיפה לאלפי לקוחות פוטנציאליים בכל חודש,
-                    יכולת לאסוף המלצות אמיתיות, וקידום אורגני בגוגל בחיפושים רלוונטיים - והכל בעלות נמוכה במיוחד של ₪19 לחודש בלבד.
+                    יכולת לאסוף המלצות אמיתיות, וקידום אורגני בגוגל בחיפושים רלוונטיים - ומתחילים בחינם.
                 </p>
             </div>
 

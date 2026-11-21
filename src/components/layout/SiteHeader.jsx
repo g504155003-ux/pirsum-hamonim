@@ -65,7 +65,7 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
       {/* Top strip */}
       <div className="bg-[var(--ds-blue)] text-white">
         <div className="mx-auto flex h-10 max-w-[1920px] items-center justify-between gap-4 px-4 text-[14px] lg:px-[42px]">
-          <p className="truncate">מבצע השקה · 3 חודשים חינם לעסקים חדשים</p>
+          <p className="truncate">מתחילים בחינם · מצטרפים ומפרסמים ללא עלות וללא התחייבות</p>
           <div className="flex shrink-0 items-center gap-3">
             <nav aria-label="מידע" className="hidden items-center gap-3 md:flex">
               <Link to={createPageUrl("About")} className={STRIP_LINK}>אודות</Link>
