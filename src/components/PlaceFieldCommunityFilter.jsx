@@ -16,9 +16,10 @@ const NATIONWIDE = ['ארצי', 'כל הארץ', 'בכל הארץ'];
 export const businessCities = (b) => [...new Set([...(b?.addresses || []).map((a) => a?.city), ...(b?.locations || [])].filter(Boolean))];
 
 // cities: the record's city list; field: its field name; communities: its community list
-export const matchFilter = ({ cities = [], field = null, communities = [] }, f) =>
+// field: one field name, or fields: several (a business can pick a few sub-categories)
+export const matchFilter = ({ cities = [], field = null, fields = null, communities = [] }, f) =>
   (!f.areas.length || cities.some((c) => NATIONWIDE.includes(c)) || f.areas.some((c) => cities.includes(c)))
-  && (!f.fields.length || f.fields.includes(field))
+  && (!f.fields.length || (fields || [field]).some((x) => f.fields.includes(x)))
   && (!f.communities.length || communities.some((c) => f.communities.includes(c)));
 
 // the area options found in a list of raw Business records

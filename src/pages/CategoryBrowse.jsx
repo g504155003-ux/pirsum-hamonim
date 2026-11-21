@@ -46,7 +46,7 @@ export default function CategoryBrowse() {
                 const allBusinesses = await base44.entities.Business.filter({ is_active: true, main_category: found.name }, undefined, 500);
                 let filtered = allBusinesses.filter(b => isBusinessSubscriptionActive(b));
                 if (effectiveSubName) {
-                    filtered = filtered.filter(b => b.sub_category === effectiveSubName);
+                    filtered = filtered.filter(b => b.sub_category === effectiveSubName || (b.categories || []).includes(effectiveSubName));
                 }
                 setBusinesses(sortBusinessesImagesFirst(filtered));
 
@@ -99,9 +99,11 @@ export default function CategoryBrowse() {
 
     const Icon = superCategory ? getIconByKey(superCategory.icon) : null;
     // באזור | בתחום (the sub-categories, on the main category page only) | בקהילה
-    const shown = useMemo(() => businesses.filter(b => matchFilter({ cities: businessCities(b), field: b.sub_category, communities: b.communities }, f)), [businesses, f]);
     const areas = useMemo(() => areaOptions(businesses), [businesses]);
-    const fields = useMemo(() => subSlug ? [] : [...new Set(businesses.map(b => b.sub_category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he')), [businesses, subSlug]);
+    const subNames = useMemo(() => (superCategory?.sub_categories || []).map(x => x.name), [superCategory]);
+    const subsOf = (b) => [...new Set([b.sub_category, ...(b.categories || []).filter(c => subNames.includes(c))].filter(Boolean))];
+    const fields = useMemo(() => subSlug ? [] : [...new Set(businesses.flatMap(subsOf))].sort((a, b) => a.localeCompare(b, 'he')), [businesses, subSlug, subNames]); // eslint-disable-line react-hooks/exhaustive-deps
+    const shown = useMemo(() => businesses.filter(b => matchFilter({ cities: businessCities(b), fields: subsOf(b), communities: b.communities }, f)), [businesses, f, subNames]); // eslint-disable-line react-hooks/exhaustive-deps
     const subName = subSlug ? decodeURIComponent(subSlug).replace(/-/g, ' ') : null;
 
     if (isLoading) {

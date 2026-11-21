@@ -1049,18 +1049,32 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     {subs.length > 0 &&
                             <>
                                                             <Label className="text-base md:text-xl font-bold text-slate-800 mb-2 block">
-                                                                2. בחר תת-קטגוריה <span className="text-red-500">*</span>
+                                                                2. בחר תת-קטגוריה <span className="text-red-500">*</span> <span className="text-slate-400 font-normal text-sm">(אפשר לבחור כמה)</span>
                                                             </Label>
                                                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2" dir="rtl">
                                                                 {[...subs].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'he')).map((sub, idx) =>
                                 <button
                                   key={idx}
                                   type="button"
+                                  aria-pressed={formData.sub_category === sub.name || (formData.categories || []).includes(sub.name)}
                                   onClick={() => {
-                                    handleChange('sub_category', sub.name);
-                                    handleChange('main_category', sc.name);
+                                    // several sub-categories: the first stays in sub_category, the rest go into categories (her call, 21.11.2026)
+                                    const cats = formData.categories || [];
+                                    const on = formData.sub_category === sub.name || cats.includes(sub.name);
+                                    if (on) {
+                                      const restCats = cats.filter((c) => c !== sub.name);
+                                      handleChange('categories', restCats);
+                                      if (formData.sub_category === sub.name) {
+                                        const subNames = subs.map((x) => x.name);
+                                        handleChange('sub_category', restCats.find((c) => subNames.includes(c)) || '');
+                                      }
+                                    } else {
+                                      handleChange('categories', [...cats, sub.name]);
+                                      if (!formData.sub_category || formData.main_category !== sc.name) handleChange('sub_category', sub.name);
+                                      handleChange('main_category', sc.name);
+                                    }
                                   }}
-                                  className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}>
+                                  className={`p-3 rounded-xl border-2 text-sm font-medium text-right transition-all ${formData.sub_category === sub.name || (formData.categories || []).includes(sub.name) ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white hover:border-teal-300 text-slate-700'}`}>
                                   
                                                                         {sub.name}
                                                                     </button>
