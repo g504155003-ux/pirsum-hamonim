@@ -57,7 +57,7 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
 
     useEffect(() => {
         if (searchTerm.length < 1) {
-            setSearchResults([]);
+            setSearchResults((prev) => (prev.length ? [] : prev)); // same array when already empty — no render loop
             return;
         }
 
