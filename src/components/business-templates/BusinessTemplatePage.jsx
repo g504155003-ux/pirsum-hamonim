@@ -5,7 +5,7 @@ import AddRecommendation from '@/components/AddRecommendation';
 import { PageContext } from './context';
 import { useBusinessPage } from './useBusinessPage';
 import {
-  HeroSplit, HeroBanner, HeroDark, HeroGrid, TagTicker,
+  HeroSplit, HeroBanner, HeroGrid, TagTicker,
   DealSection, AudienceSection, WhatWeDoSection, AdvantagesSection, UrgencyBanner,
   CatalogBanner, ReviewsSection, ProductsGrid, ProductsFeatured, StickyColumn,
   ContactSplit, ContactCards, ContactCompact,
@@ -38,7 +38,7 @@ export const TEMPLATES = {
   // "מה חדש אצלנו" another item (see useBusinessPage). Products A: one sticky contact column below the hero.
   // Sales order (her review 19.11): what's new → our products → the deal → advantages
   products_a: (p) => [
-    <HeroDark key="hero" />,
+    <HeroBanner key="hero" />,
     <StickyColumn key="rest">
       <DealSection />
       <ProductsGrid />

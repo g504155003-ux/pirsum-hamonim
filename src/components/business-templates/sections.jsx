@@ -291,7 +291,7 @@ export function HeroSplit() {
   );
 }
 
-// Service B (472:335): wide image, logo overlapping, centered title
+// Service B (472:335) + Products A: wide image, logo overlapping, centered title
 export function HeroBanner() {
   const p = usePage();
   return (
@@ -311,7 +311,10 @@ export function HeroBanner() {
           <h1 className={cn('mt-2 text-[32px] font-black leading-[1.12] sm:text-[44px] lg:text-[68px]', BLUE)}>{p.name}</h1>
           {p.description && <p className={cn('max-w-[560px] text-[16px] leading-relaxed', BLUE)}>{p.description}</p>}
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <LeadButton size="lg" className="px-[44px] text-[17px]" />
+            {/* Products A uses this hero too (her call, 21.11.2026): with products, the main button goes to them */}
+            {p.template === 'products_a' && p.products.length > 0
+              ? <Button size="lg" arrow className="px-[44px] text-[17px]" onClick={() => p.scrollTo('products')}>לרכישה</Button>
+              : <LeadButton size="lg" className="px-[44px] text-[17px]" />}
             <HeroLike />
           </div>
         </div>
