@@ -99,7 +99,7 @@ export default function AdminContactMessages() {
                     html: `
                         <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; color: #334155;">
                             <h2 style="color: #0f172a;">שלום ${message.sender_name},</h2>
-                            <p>ההודעה ששלחת דרך אתר <strong>פרסום המונים</strong> הועברה בהצלחה לבעל העסק <strong>${message.business_name}</strong> והיא ממתינה למענה מצידו.</p>
+                            <p>ההודעה ששלחת דרך אתר <strong>מ׳חדש</strong> הועברה בהצלחה לבעל העסק <strong>${message.business_name}</strong> והיא ממתינה למענה מצידו.</p>
                             <hr>
                             <p><strong>פרטי העסק:</strong></p>
                             <ul>
@@ -113,10 +113,10 @@ export default function AdminContactMessages() {
                             <hr>
                             <p>💡 <strong>חשוב לדעת:</strong> אם לא קיבלת מענה מבעל העסק, מומלץ לפנות אליו ישירות מהמייל האישי שלך או ליצור קשר טלפוני.</p>
                             <p>לצורך כך, זו כתובת המייל של בעל העסק: <a href="mailto:${ownerEmail}" style="color: #0d9488; text-decoration: none; font-weight: bold;">${ownerEmail}</a></p>
-                            <p style="font-size: 12px; color: #666; margin-top: 20px;">מייל זה נשלח ממערכת פרסום המונים — העסקים של הקהילה</p>
+                            <p style="font-size: 12px; color: #666; margin-top: 20px;">מייל זה נשלח ממערכת מ׳חדש — העסקים של הקהילה</p>
                         </div>
                     `,
-                    from_name: 'פרסום המונים',
+                    from_name: 'מ׳חדש',
                     reply_to: ownerEmail
                 });
             } catch (senderError) {

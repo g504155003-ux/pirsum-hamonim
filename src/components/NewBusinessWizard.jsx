@@ -124,7 +124,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     subject: `🎁 עסק חדש (פרסום חינמי 3 חודשים) ממתין לאישור: ${updated.name}`,
                     html: freeBody,
                     raw_html: true,
-                    from_name: 'מערכת פרסום המונים'
+                    from_name: 'מערכת מ׳חדש'
                 }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
             }
         } catch (err) {
@@ -225,7 +225,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             subject: `✏️ משתמש עדכן עסק בטיוטה: ${savedBusiness.name}`,
                             html: draftBody,
                             raw_html: true,
-                            from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                            from_name: 'מערכת מ׳חדש - התראה אוטומטית'
                         }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                     }
                 }
@@ -268,7 +268,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         subject: `🆕 משתמש חדש התחיל רישום עסק: ${savedBusiness.name}`,
                         html: newBizBody,
                         raw_html: true,
-                        from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                        from_name: 'מערכת מ׳חדש - התראה אוטומטית'
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }
             }
@@ -393,7 +393,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 for (const adminEmail of approvalAdmins) {
                     await sendEmailViaResend({
                         to: adminEmail,
-                        subject: 'עסק חדש מחכה לאישור: פרסום המונים',
+                        subject: 'עסק חדש מחכה לאישור: מ׳חדש',
                         html: approvalBody,
                         raw_html: true
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
@@ -425,7 +425,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         subject: `⏸️ משתמש התקדם ברישום עסק: ${updatedBusiness.name}`,
                         html: partialBody,
                         raw_html: true,
-                        from_name: 'מערכת פרסום המונים - התראה אוטומטית'
+                        from_name: 'מערכת מ׳חדש - התראה אוטומטית'
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }
             }
@@ -481,7 +481,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         </div>
                     ` : ''}
                     <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
-                    <p style="color: #6b7280; font-size: 14px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר פרסום המונים</p>
+                    <p style="color: #6b7280; font-size: 14px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר מ׳חדש</p>
                 </div>
             `;
             
@@ -489,14 +489,14 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 to: 'perli.ga@gmail.com',
                 subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`,
                 html: emailBody,
-                from_name: 'מערכת פרסום המונים'
+                from_name: 'מערכת מ׳חדש'
             });
             
             await sendEmailViaResend({
                 to: 'info@pirsum-hamonim.com',
                 subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`,
                 html: emailBody,
-                from_name: 'מערכת פרסום המונים'
+                from_name: 'מערכת מ׳חדש'
             });
             
             setHelpSubmitSuccess(true);

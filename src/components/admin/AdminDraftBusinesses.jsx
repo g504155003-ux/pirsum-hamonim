@@ -48,7 +48,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 try {
                     const approvalHtml = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
-                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${b.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${b.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".</p>
                         <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 24px 0;">
                             <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🎨 עריכת דף נחיתה לעסק שלך</h3>
                             <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — בחר מ<strong>תבניות מוכנות</strong> או בנה מהתחלה. ניתן גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר. כנס ללוח הבקרה ← "ניהול דפי נחיתה".</p>
@@ -63,13 +63,13 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                             </ul>
                         </div>
                         <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
-                        <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                        <p>תודה שהצטרפת לקהילת "מ׳חדש"!<br>צוות מ׳חדש</p>
                     </div>`;
                     await sendEmailViaResend({
                         to: ownerEmail,
                         subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,
                         html: approvalHtml,
-                        from_name: 'צוות פרסום המונים',
+                        from_name: 'צוות מ׳חדש',
                         reply_to: 'info@pirsum-hamonim.com',
                         defer_if_restricted: true
                     });
@@ -81,7 +81,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                         subject: `🎉 העסק "${b.name}" אושר ועלה לפרסום!`,
                         email_type: 'approval',
                         html_body: approvalHtml,
-                        from_name: 'צוות פרסום המונים',
+                        from_name: 'צוות מ׳חדש',
                         reply_to: 'info@pirsum-hamonim.com',
                         sent_at: new Date().toISOString(),
                     }).catch(() => {});
@@ -109,7 +109,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
             const subject = `מדוע לא סיימתם את הרישום?`;
             const html = `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; color: #1e293b;">
                 <h2 style="color: #0d9488; border-bottom: 2px solid #ccfbf1; padding-bottom: 10px;">שלום,</h2>
-                <p style="font-size: 16px;">ראינו שהתחלתם את תהליך הרישום של העסק <strong>"${b.name}"</strong> אצלנו ב"פרסום המונים" — ושמחנו!</p>
+                <p style="font-size: 16px;">ראינו שהתחלתם את תהליך הרישום של העסק <strong>"${b.name}"</strong> אצלנו ב"מ׳חדש" — ושמחנו!</p>
                 <p style="font-size: 16px;">אבל שמנו לב שהתהליך עצר באמצע, ורצינו לדעת — האם נתקלתם במשהו שלא היה ברור? משהו שעצר אתכם?</p>
                 <div style="background: #f0fdfa; border-right: 4px solid #0d9488; border-radius: 8px; padding: 20px; margin: 24px 0;">
                     <p style="margin: 0; font-size: 15px; color: #115e59; font-weight: 600;">
@@ -126,7 +126,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 </div>
                 <p style="margin-top: 28px; color: #475569; font-size: 15px;">
                     תודה,<br>
-                    <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                    <strong style="color: #11457a;">צוות מ׳חדש</strong>
                 </p>
             </div>`;
 
@@ -134,7 +134,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 to: ownerEmail,
                 subject,
                 html,
-                from_name: 'צוות פרסום המונים',
+                from_name: 'צוות מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             if (!result?.data?.success) {
@@ -156,7 +156,7 @@ export default function AdminDraftBusinesses({ draftBusinesses, onDelete, onSend
                 subject,
                 email_type: 'inquiry',
                 html_body: html,
-                from_name: 'צוות פרסום המונים',
+                from_name: 'צוות מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com',
                 sent_at: sentAt,
             }).catch(() => {});

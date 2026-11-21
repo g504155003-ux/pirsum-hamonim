@@ -196,7 +196,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
           const html = `<div dir="rtl"><h3>בעל עסק עדכן את דף העסק וממתין לאישור</h3><p><strong>שם העסק:</strong> ${business.name}</p><p><strong>בעל העסק:</strong> ${business.created_by || ''}</p><p>השינויים שמורים ומחכים לאישור. העסק ממשיך להיות מוצג עם הפרטים הקיימים עד האישור.</p></div>`;
           for (const to of await getAdminNotificationEmails()) {
-            await sendEmailViaResend({ to, subject: `דף עסק עודכן וממתין לאישור: ${business.name}`, html, from_name: 'מערכת פרסום המונים', raw_html: true }).catch(() => {});
+            await sendEmailViaResend({ to, subject: `דף עסק עודכן וממתין לאישור: ${business.name}`, html, from_name: 'מערכת מ׳חדש', raw_html: true }).catch(() => {});
           }
         } catch (_) {}
         setMsg({ ok: true, text: 'השינויים נשמרו ומחכים לאישור המערכת. עד האישור הדף ממשיך להיות מוצג כמו שהוא.' });

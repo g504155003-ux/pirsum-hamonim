@@ -9,19 +9,19 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>אימות כתובת מייל - פרסום המונים</title>
+    <title>אימות כתובת מייל - מ׳חדש</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap');
-        body { margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Heebo', Arial, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #fffbeb; font-family: 'Heebo', Arial, sans-serif; }
     </style>
 </head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9;">
+<body style="margin: 0; padding: 20px; background-color: #fffbeb;">
     <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
         
         <!-- Header -->
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 24px; text-align: center;">
-            <div style="color: white; font-size: 26px; font-weight: 900; letter-spacing: 1px; font-family: 'Heebo', Arial, sans-serif;">פרסום המונים</div>
-            <div style="color: #94a3b8; font-size: 14px; margin-top: 6px;">אתר לפרסום עסקים בקהילה החרדית</div>
+        <div style="background: #fbc403; padding: 32px 24px; text-align: center;">
+            <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
+            <div style="color: #11457a; font-size: 14px; margin-top: 6px;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div>
         </div>
         
         <!-- Body -->
@@ -44,12 +44,12 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
             <div style="text-align: center; margin: 32px 0;">
                 <div style="font-size: 40px; margin-bottom: 8px;">👇</div>
                 <a href="${verificationUrl}" target="_blank" 
-                   style="display: block; width: fit-content; margin: 0 auto; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 20px 48px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 6px 20px rgba(13, 148, 136, 0.5); border: 3px solid #0f766e;">
+                   style="display: block; width: fit-content; margin: 0 auto; background: linear-gradient(135deg, #11457a 0%, #11457a 100%); color: white; text-decoration: none; padding: 20px 48px; border-radius: 12px; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; box-shadow: 0 6px 20px rgba(17, 69, 122, 0.5); border: 3px solid #11457a;">
                     👆 לחץ כאן לאימות המייל
                 </a>
                 <p style="color: #94a3b8; font-size: 13px; margin: 16px 0 0 0; line-height: 1.6;">
                     אם הכפתור לא עובד, העתק את הקישור הבא והדבק אותו בדפדפן, או לחץ על הקישור:<br>
-                    <a href="${verificationUrl}" target="_blank" style="color: #0d9488; word-break: break-all; font-size: 12px;">${verificationUrl}</a>
+                    <a href="${verificationUrl}" target="_blank" style="color: #11457a; word-break: break-all; font-size: 12px;">${verificationUrl}</a>
                 </p>
             </div>
             
@@ -69,7 +69,7 @@ function generateVerificationEmailHtml(businessName, verificationUrl) {
         
         <!-- Footer -->
         <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-            <p style="margin: 0;">© ${new Date().getFullYear()} פרסום המונים. כל הזכויות שמורות.</p>
+            <p style="margin: 0;">© ${new Date().getFullYear()} מ׳חדש. כל הזכויות שמורות.</p>
         </div>
     </div>
 </body>
@@ -118,9 +118,9 @@ Deno.serve(async (req) => {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                from: 'מ׳חדש <info@pirsum-hamonim.com>',
                 to: [email],
-                subject: `✅ אמת את כתובת המייל שלך - פרסום המונים`,
+                subject: `✅ אמת את כתובת המייל שלך - מ׳חדש`,
                 html: html
             })
         });

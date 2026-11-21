@@ -681,7 +681,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
           const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
           const adminEmailsList = await getAdminNotificationEmails();
           for (const adminEmail of adminEmailsList) {
-            await sendEmailViaResend({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, html: updateBody, from_name: 'מערכת פרסום המונים', raw_html: true }).catch(() => {});
+            await sendEmailViaResend({ to: adminEmail, subject: `עסק מאושר עודכן וממתין לאישור: ${business.name}`, html: updateBody, from_name: 'מערכת מ׳חדש', raw_html: true }).catch(() => {});
           }
           setSavedBusinessData(updatedBusiness);
           setShowPendingApprovalDialog(true);
@@ -757,7 +757,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       const { getAdminNotificationEmails } = await import('@/lib/adminRecipients');
       const admins = await getAdminNotificationEmails();
       const body = `<div dir="rtl"><h3>🖊️ משתמש פתח טיוטת עסק חדש</h3><p><strong>שם עסק:</strong> ${name.trim()}</p><p><strong>מייל:</strong> ${userEmail}</p><p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p><hr/><p style="color:#f59e0b;font-weight:bold;">⚠️ הטופס עדיין פתוח — המשתמש טרם לחץ שמור.</p></div>`;
-      for (const a of admins) {await sendEmailViaResend({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, html: body, from_name: 'מערכת פרסום המונים', raw_html: true }).catch(() => {});}
+      for (const a of admins) {await sendEmailViaResend({ to: a, subject: `🖊️ טיוטה חדשה: "${name.trim()}" (${userEmail})`, html: body, from_name: 'מערכת מ׳חדש', raw_html: true }).catch(() => {});}
     } catch (_) {}
   };
 
@@ -771,8 +771,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     try {
       const timeSlotText = helpRequest.timeSlot === '10-12' ? '10:00-12:00 בבוקר' : helpRequest.timeSlot === '12-14' ? '12:00-14:00 בצהריים' : '14:00-16:00 אחר הצהריים';
       const emailBody = `<div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;"><h2 style="color: #8b5cf6;">בקשה חדשה לעזרה במילוי טופס עסק</h2><p><strong>שם:</strong> ${helpRequest.name}</p><p><strong>מייל:</strong> ${helpRequest.email}</p><p><strong>טלפון:</strong> ${helpRequest.phone}</p><p><strong>זמן מועדף לחזרה:</strong> ${timeSlotText}</p>${helpRequest.reason ? `<div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;"><p style="margin: 0; font-weight: bold; color: #374151;">סיבת הבקשה:</p><p style="margin: 5px 0 0 0; color: #4b5563;">${helpRequest.reason}</p></div>` : ''}</div>`;
-      await sendEmailViaResend({ to: 'perli.ga@gmail.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
-      await sendEmailViaResend({ to: 'info@pirsum-hamonim.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת פרסום המונים' });
+      await sendEmailViaResend({ to: 'perli.ga@gmail.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת מ׳חדש' });
+      await sendEmailViaResend({ to: 'info@pirsum-hamonim.com', subject: `בקשה לעזרה טלפונית - ${helpRequest.name}`, html: emailBody, from_name: 'מערכת מ׳חדש' });
       setHelpSubmitSuccess(true);
       setShowHelpRequest(false);
     } catch (err) {

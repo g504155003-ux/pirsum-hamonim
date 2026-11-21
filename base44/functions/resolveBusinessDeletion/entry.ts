@@ -46,7 +46,7 @@ export default async function(req) {
                 <p style="font-size: 15px; color: #64748b;">תודה שפנית אלינו.</p>
               </div>
             `,
-            from_name: 'פרסום המונים'
+            from_name: 'מ׳חדש'
           });
         }
       } catch (e) {
@@ -80,7 +80,7 @@ export default async function(req) {
                 <p style="font-size: 15px;">העסק הוחזר לפעילות. לכל שאלה ניתן לפנות למנהל המערכת.</p>
               </div>
             `,
-            from_name: 'פרסום המונים'
+            from_name: 'מ׳חדש'
           });
         }
       } catch (e) {

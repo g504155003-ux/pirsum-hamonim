@@ -250,7 +250,7 @@ export default function CommunicationLog() {
                 to: item.recipient,
                 subject: item.subject,
                 html: htmlBody,
-                from_name: item.raw.from_name || 'פרסום המונים',
+                from_name: item.raw.from_name || 'מ׳חדש',
                 ...(item.raw.reply_to ? { reply_to: item.raw.reply_to } : {}),
             });
             const res = result?.data || result;
@@ -341,7 +341,7 @@ export default function CommunicationLog() {
                 to: item.raw.recipient_email,
                 subject: item.raw.sent_subject || `הודעה חדשה מ-${item.raw.sender_name}`,
                 html: htmlBody,
-                from_name: item.raw.sent_from_name || 'פרסום המונים',
+                from_name: item.raw.sent_from_name || 'מ׳חדש',
                 reply_to: item.raw.sent_reply_to || item.raw.sender_email,
             });
             const res = result?.data || result;

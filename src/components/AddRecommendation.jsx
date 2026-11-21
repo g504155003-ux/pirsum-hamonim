@@ -166,7 +166,7 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                             </p>
                         </div>
                     `,
-                    from_name: 'פרסום המונים - המלצה חדשה'
+                    from_name: 'מ׳חדש - המלצה חדשה'
                 });
             }
 
@@ -183,7 +183,7 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
                         <p>תוכן: ${comment.trim()}</p>
                     </div>
                 `,
-                from_name: 'מערכת פרסום המונים'
+                from_name: 'מערכת מ׳חדש'
             });
 
             alert('✅ תודה! ההמלצה שלך נשלחה בהצלחה.\n\nההמלצה תתפרסם רק לאחר אישור בעל העסק ומנהל האתר.');

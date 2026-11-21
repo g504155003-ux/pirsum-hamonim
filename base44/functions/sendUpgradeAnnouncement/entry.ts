@@ -17,21 +17,21 @@ Deno.serve(async (req) => {
 
         const getEmailContent = (name) => `
             <div dir="rtl" style="font-family: 'Assistant', Arial, sans-serif; text-align: right; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto;">
-                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px; border-radius: 16px 16px 0 0; text-align: center;">
+                <div style="background: #fbc403; padding: 30px; border-radius: 16px 16px 0 0; text-align: center;">
                     <h1 style="color: white; margin: 0; font-size: 28px;">התחדשנו בשבילך! ✨</h1>
                     <p style="color: #94a3b8; font-size: 18px; margin-top: 10px;">האקספו החרדי הגדול - בדיגיטל</p>
                 </div>
                 
                 <div style="background-color: white; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px;">
-                    <h2 style="color: #0d9488; margin-top: 0;">שלום ${name},</h2>
+                    <h2 style="color: #11457a; margin-top: 0;">שלום ${name},</h2>
                     
                     <p style="font-size: 16px; background-color: #fff1f2; padding: 15px; border-radius: 8px; border-right: 4px solid #e11d48; color: #be123c; margin-bottom: 20px;">
                         <strong>שימו לב:</strong> במייל הקודם נפלה טעות בקישור. הנה הקישור התקין לכניסה למערכת:<br><a href="https://pirsum-hamonim.com" style="color: #be123c; text-decoration: underline; font-weight: bold;">https://pirsum-hamonim.com</a><br>עמכם הסליחה! 🙏
                     </p>
-                    <p style="font-size: 16px;">אנחנו נרגשים לעדכן ששדרגנו את אתר <strong>"פרסום המונים"</strong> עם עיצוב חדש, נקי ומודרני!</p>
+                    <p style="font-size: 16px;">אנחנו נרגשים לעדכן ששדרגנו את אתר <strong>"מ׳חדש"</strong> עם עיצוב חדש, נקי ומודרני!</p>
                     
-                    <div style="background-color: #f0fdfa; border-right: 4px solid #0d9488; padding: 20px; margin: 25px 0; border-radius: 8px;">
-                        <h3 style="margin: 0 0 15px 0; color: #115e59;">מה חדש במערכת?</h3>
+                    <div style="background-color: #fffbeb; border-right: 4px solid #11457a; padding: 20px; margin: 25px 0; border-radius: 8px;">
+                        <h3 style="margin: 0 0 15px 0; color: #0b3560;">מה חדש במערכת?</h3>
                         <ul style="padding-right: 20px; margin: 0;">
                             <li style="margin-bottom: 10px;">🎨 <strong>עיצוב חדשני:</strong> ממשק משתמש משופר ונוח יותר.</li>
                             <li style="margin-bottom: 10px;">📱 <strong>מותאם לנייד:</strong> חווית גלישה מושלמת מכל מכשיר.</li>
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
                     </div>
 
                     <p style="font-size: 14px; color: #64748b; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 20px; margin-top: 30px;">
-                        "פרסום המונים" - הקהילה העסקית של המגזר החרדי.<br>
+                        "מ׳חדש" - הקהילה העסקית של המגזר החרדי.<br>
                         מפרסמים ומתפרסמים ביחד.
                     </p>
                 </div>
@@ -61,9 +61,9 @@ Deno.serve(async (req) => {
         if (testEmail) {
             console.log(`Sending test email to ${testEmail}`);
             await resend.emails.send({
-                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                from: 'מ׳חדש <info@pirsum-hamonim.com>',
                 to: testEmail,
-                subject: '🚀 [בדיקה] תיקון קישור: התחדשנו! עיצוב חדש ושדרוג חווית השימוש בפרסום המונים',
+                subject: '🚀 [בדיקה] תיקון קישור: התחדשנו! עיצוב חדש ושדרוג חווית השימוש במ׳חדש',
                 html: getEmailContent('בעל עסק יקר')
             });
             return Response.json({ success: true, sent: 1, message: "Test email sent" });
@@ -130,9 +130,9 @@ Deno.serve(async (req) => {
                     const name = recipientsMap.get(email);
 
                     await resend.emails.send({
-                        from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                        from: 'מ׳חדש <info@pirsum-hamonim.com>',
                         to: email,
-                        subject: '🚀 תיקון קישור: התחדשנו! עיצוב חדש ושדרוג חווית השימוש בפרסום המונים',
+                        subject: '🚀 תיקון קישור: התחדשנו! עיצוב חדש ושדרוג חווית השימוש במ׳חדש',
                         html: getEmailContent(name)
                     });
                     sentCount++;

@@ -53,7 +53,7 @@ export default function AdminEmailCampaigns() {
       send_days: campaign.send_days || [0, 1, 2, 3, 4],
       send_time: campaign.send_time || '07:00',
       sent_business_ids: [],
-      from_name: campaign.from_name || 'פרסום המונים',
+      from_name: campaign.from_name || 'מ׳חדש',
       reply_to: campaign.reply_to || null,
       started_at: new Date().toISOString(),
     });

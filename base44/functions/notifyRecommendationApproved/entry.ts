@@ -102,7 +102,7 @@ export default async function(req: Request): Promise<Response> {
             if (pool.length < TOP) {
                 // אין עדיין 6 מומלצים — מי שפעיל עם לפחות המלצה אחת כבר מופיע
                 if (thisSubActive && thisCount > 0) {
-                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #10b981;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לטפס לראש הרשימה.</p>`;
+                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #4fbf26;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לטפס לראש הרשימה.</p>`;
                 } else if (thisSubActive) {
                     homepageLine = `<p style="background:#fff7ed;border-right:4px solid #f59e0b;border-radius:6px;padding:10px 14px;margin:14px 0;">🚀 עוד המלצה אחת — והעסק שלך יופיע בעמוד הבית תחת "המומלצים ביותר".</p>`;
                 } else {
@@ -112,7 +112,7 @@ export default async function(req: Request): Promise<Response> {
                 const topIds = new Set(pool.slice(0, TOP).map((p: any) => p.id));
                 const threshold = pool[TOP - 1].count;
                 if (topIds.has(businessId)) {
-                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #10b981;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לשמור על המקום ולטפס לראש הרשימה.</p>`;
+                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #4fbf26;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לשמור על המקום ולטפס לראש הרשימה.</p>`;
                 } else {
                     const needed = Math.max(1, threshold + 1 - thisCount);
                     homepageLine = `<p style="background:#fff7ed;border-right:4px solid #f59e0b;border-radius:6px;padding:10px 14px;margin:14px 0;">🚀 כרגע אתה צריך עוד <strong style="font-size:1.15em;">${needed}</strong> המלצות בלבד כדי להופיע בעמוד הבית תחת "המומלצים ביותר".</p>`;
@@ -131,7 +131,7 @@ export default async function(req: Request): Promise<Response> {
                 <p style="margin-top: 14px;">ככל שהעסק שלך יצבור יותר המלצות, כך גוברים הסיכויים ללקוחות נוספים.</p>
                 <p style="color:#64748b;font-size:13px;">בעמוד הבית מופיעים 6 העסקים עם מספר ההמלצות הגבוה ביותר תחת "המומלצים ביותר".</p>
                 <p>
-                    <a href="${APP_URL}/Dashboard" style="display:inline-block;background:#0d9488;color:#ffffff;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:700;">
+                    <a href="${APP_URL}/Dashboard" style="display:inline-block;background:#11457a;color:#ffffff;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:700;">
                         לאזור האישי
                     </a>
                 </p>
@@ -141,7 +141,7 @@ export default async function(req: Request): Promise<Response> {
             to: ownerEmail,
             subject,
             html,
-            from_name: 'פרסום המונים',
+            from_name: 'מ׳חדש',
             business_id: rec.business_id || null,
             business_name: rec.business_name || null,
             email_type: 'recommendation'

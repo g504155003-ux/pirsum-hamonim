@@ -87,7 +87,7 @@ export default async function (req) {
         }
 
         const senderEmail = connectionConfig?.email || user.email;
-        const senderName = user.full_name || 'פרסום המונים';
+        const senderName = user.full_name || 'מ׳חדש';
 
         // תיקוף נמענים
         const toArr = is_test ? [senderEmail] : validate(to);

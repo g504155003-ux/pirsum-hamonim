@@ -42,8 +42,8 @@ export default async function(req: Request): Promise<Response> {
         let rawHtml = false;
 
         if (source === 'site') {
-            subject = `פנייה חדשה מאתר "פרסום המונים" מאת: ${safeName}`;
-            fromName = 'טופס צור קשר (פרסום המונים)';
+            subject = `פנייה חדשה מאתר "מ׳חדש" מאת: ${safeName}`;
+            fromName = 'טופס צור קשר (מ׳חדש)';
             rawHtml = true;
             html = `
                 <div dir="rtl">
@@ -66,7 +66,7 @@ export default async function(req: Request): Promise<Response> {
                     <p><strong>תוכן ההודעה:</strong></p>
                     <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${safeMessage}</p>
                     <p>
-                        <a href="${APP_URL}/Admin" style="background-color: #0d9488; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                        <a href="${APP_URL}/Admin" style="background-color: #11457a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
                             לחץ כאן לניהול הודעות
                         </a>
                     </p>

@@ -67,7 +67,7 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                 subject: `🎉 העסק "${newBusiness.name}" אושר ועלה לפרסום!`,
                 html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                     <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
-                    <p>יש לנו חדשות מעולות! העסק שלך <strong>"${newBusiness.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                    <p>יש לנו חדשות מעולות! העסק שלך <strong>"${newBusiness.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".</p>
                     <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 24px 0;">
                         <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">🎨 עריכת דף נחיתה לעסק שלך</h3>
                         <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — בחר מ<strong>תבניות מוכנות</strong> או בנה מהתחלה. ניתן גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר. כנס ללוח הבקרה ← "ניהול דפי נחיתה".</p>
@@ -82,9 +82,9 @@ export default function AdminAddBusinessForm({ onSave, onCancel }) {
                         </ul>
                     </div>
                     <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
-                    <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                    <p>תודה שהצטרפת לקהילת "מ׳חדש"!<br>צוות מ׳חדש</p>
                 </div>`,
-                from_name: 'צוות פרסום המונים',
+                from_name: 'צוות מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com',
                 defer_if_restricted: true
             });

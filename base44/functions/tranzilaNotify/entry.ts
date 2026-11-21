@@ -12,7 +12,7 @@ async function sendEmail(to, subject, html, cc) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            from: 'פרסום המונים <info@pirsum-hamonim.com>',
+            from: 'מ׳חדש <info@pirsum-hamonim.com>',
             to: [to],
             subject,
             html,
@@ -119,19 +119,19 @@ Deno.serve(async (req) => {
             // ─── מייל לבעל העסק ───
             const ownerHtml = `
 <div dir="rtl" style="font-family: 'Heebo', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-  <div style="background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); padding: 36px 24px; text-align: center;">
-    <div style="color: white; font-size: 26px; font-weight: 800;">פרסום המונים</div>
-    <div style="color: #ddd6fe; font-size: 14px; margin-top: 6px;">אתר לפרסום עסקים למגזר החרדי</div>
+  <div style="background: #fbc403; padding: 36px 24px; text-align: center;">
+    <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
+    <div style="color: #11457a; font-size: 14px; margin-top: 6px;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div>
   </div>
   <div style="padding: 32px 28px; text-align: right; direction: rtl; color: #1e293b; font-size: 15px; line-height: 1.7;">
-    <h2 style="color: #7c3aed; margin-top: 0; font-size: 22px;">✅ התשלום התקבל בהצלחה!</h2>
+    <h2 style="color: #11457a; margin-top: 0; font-size: 22px;">✅ התשלום התקבל בהצלחה!</h2>
     <p>שלום,<br>תשלומך עבור פרסום העסק <strong>${businessName}</strong> התקבל ואושר.</p>
-    <div style="background: #f5f3ff; border: 2px solid #7c3aed; border-radius: 12px; padding: 20px; margin: 20px 0;">
+    <div style="background: #f5f3ff; border: 2px solid #11457a; border-radius: 12px; padding: 20px; margin: 20px 0;">
       <h3 style="color: #5b21b6; margin-top: 0; font-size: 16px;">📋 פרטי העסקה</h3>
       <table style="width: 100%; font-size: 14px; line-height: 2.2; border-collapse: collapse;">
         <tr><td style="color: #64748b; width: 45%;">שם העסק:</td><td><strong>${businessName}</strong></td></tr>
         <tr><td style="color: #64748b;">מסלול:</td><td><strong>פרמיום — ${paymentMonths} ${paymentMonths === 1 ? 'חודש' : 'חודשים'}</strong></td></tr>
-        <tr><td style="color: #64748b;">סכום ששולם:</td><td><strong style="color: #7c3aed; font-size: 18px;">${amount} ₪</strong></td></tr>
+        <tr><td style="color: #64748b;">סכום ששולם:</td><td><strong style="color: #11457a; font-size: 18px;">${amount} ₪</strong></td></tr>
         <tr><td style="color: #64748b;">תאריך תשלום:</td><td><strong>${paymentDateStr}</strong></td></tr>
         ${confirmationCode ? `<tr><td style="color: #64748b;">מספר אישור:</td><td><strong>${confirmationCode}</strong></td></tr>` : ''}
         ${last4 ? `<tr><td style="color: #64748b;">כרטיס אשראי:</td><td><strong>****${last4}</strong></td></tr>` : ''}
@@ -139,21 +139,21 @@ Deno.serve(async (req) => {
       </table>
     </div>
     <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 20px 0;">
-      <p style="color: #92400e; margin: 0; font-size: 14px;"><strong>⏳ הצעד הבא:</strong> העסק שלך ממתין לאישור צוות פרסום המונים. לאחר האישור (בד"כ תוך מספר שעות), העסק יופיע באתר אוטומטית.</p>
+      <p style="color: #92400e; margin: 0; font-size: 14px;"><strong>⏳ הצעד הבא:</strong> העסק שלך ממתין לאישור צוות מ׳חדש. לאחר האישור (בד"כ תוך מספר שעות), העסק יופיע באתר אוטומטית.</p>
     </div>
     <div style="text-align: center; margin: 28px 0;">
-      <a href="${dashboardUrl}" style="background: #7c3aed; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">כנס ללוח הבקרה שלך ›</a>
+      <a href="${dashboardUrl}" style="background: #11457a; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">כנס ללוח הבקרה שלך ›</a>
     </div>
   </div>
   <div style="background: #f8fafc; padding: 16px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-    © ${new Date().getFullYear()} פרסום המונים | <a href="https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #7c3aed;">הסרה מרשימת התפוצה</a>
+    © ${new Date().getFullYear()} מ׳חדש | <a href="https://pirsum-hamonim.com/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #11457a;">הסרה מרשימת התפוצה</a>
   </div>
 </div>`;
 
             // ─── מייל למנהל ───
             const adminHtml = `
-<div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 2px solid #7c3aed;">
-  <div style="background: #7c3aed; padding: 20px 24px; color: white;">
+<div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 2px solid #11457a;">
+  <div style="background: #11457a; padding: 20px 24px; color: white;">
     <h2 style="margin: 0; font-size: 20px;">💳 תשלום חדש — עסק ממתין לאישורך</h2>
   </div>
   <div style="padding: 24px; direction: rtl; text-align: right; color: #1e293b; font-size: 14px; line-height: 2;">
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
       <tr><td style="padding: 8px 12px; color: #64748b;">מזהה עסק:</td><td style="padding: 8px 12px;"><code>${business.id}</code></td></tr>
       <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">בעל עסק:</td><td style="padding: 8px 12px;">${ownerEmail}</td></tr>
       <tr><td style="padding: 8px 12px; color: #64748b;">מסלול:</td><td style="padding: 8px 12px;"><strong>פרמיום — ${paymentMonths} ${paymentMonths === 1 ? 'חודש' : 'חודשים'}</strong></td></tr>
-      <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">סכום:</td><td style="padding: 8px 12px;"><strong style="color: #7c3aed; font-size: 18px;">${amount} ₪</strong></td></tr>
+      <tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">סכום:</td><td style="padding: 8px 12px;"><strong style="color: #11457a; font-size: 18px;">${amount} ₪</strong></td></tr>
       <tr><td style="padding: 8px 12px; color: #64748b;">תאריך תשלום:</td><td style="padding: 8px 12px;">${paymentDateStr}</td></tr>
       ${confirmationCode ? `<tr style="background: #f5f3ff;"><td style="padding: 8px 12px; color: #64748b;">קוד אישור:</td><td style="padding: 8px 12px;"><strong>${confirmationCode}</strong></td></tr>` : ''}
       ${last4 ? `<tr><td style="padding: 8px 12px; color: #64748b;">כרטיס:</td><td style="padding: 8px 12px;">****${last4}</td></tr>` : ''}
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
       <strong style="color: #92400e;">⚠️ העסק ממתין לאישורך לפרסום!</strong>
     </div>
     <div style="text-align: center; margin-top: 20px;">
-      <a href="https://pirsum-hamonim.com/Admin" style="background: #7c3aed; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 14px; display: inline-block;">עבור ללוח הניהול לאישור ›</a>
+      <a href="https://pirsum-hamonim.com/Admin" style="background: #11457a; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 14px; display: inline-block;">עבור ללוח הניהול לאישור ›</a>
     </div>
   </div>
 </div>`;

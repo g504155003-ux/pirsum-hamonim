@@ -74,7 +74,7 @@ export default function HelpRequestDialog({ open, onOpenChange, user }) {
                         </div>
                     ` : '<p style="color: #9ca3af; font-style: italic;">המשתמש לא ציין סיבה ספציפית</p>'}
                     <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
-                    <p style="color: #6b7280; font-size: 13px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר פרסום המונים</p>
+                    <p style="color: #6b7280; font-size: 13px;">בקשה זו נשלחה מטופס הרשמת העסקים באתר מ׳חדש</p>
                 </div>
             `;
 
@@ -86,13 +86,13 @@ export default function HelpRequestDialog({ open, onOpenChange, user }) {
                     to: 'g504155003@gmail.com',
                     subject,
                     html: emailBody,
-                    from_name: 'מערכת פרסום המונים'
+                    from_name: 'מערכת מ׳חדש'
                 }),
                 sendEmailViaResend({
                     to: 'chevije.ga@gmail.com',
                     subject,
                     html: emailBody,
-                    from_name: 'מערכת פרסום המונים'
+                    from_name: 'מערכת מ׳חדש'
                 })
             ]);
 

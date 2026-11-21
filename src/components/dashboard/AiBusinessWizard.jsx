@@ -122,7 +122,7 @@ export default function AiBusinessWizard({ onComplete, onCancel }) {
                         to: adminEmail,
                         subject: `🔔 עסק חדש ממתין לאישור (AI): ${businessData.name}`,
                         html: notifyBody,
-                        from_name: 'מערכת פרסום המונים',
+                        from_name: 'מערכת מ׳חדש',
                         raw_html: true
                     }).catch(err => console.error(`Failed to notify ${adminEmail}:`, err));
                 }

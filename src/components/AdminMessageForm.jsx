@@ -27,7 +27,7 @@ export default function AdminMessageForm({ business, onSent }) {
 
         const body = `
             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right;">
-                <h2>הודעה ממנהל אתר 'פרסום המונים'</h2>
+                <h2>הודעה ממנהל אתר 'מ׳חדש'</h2>
                 <p>שלום, התקבלה הודעה ממנהל האתר בנוגע לעסק שלך, <strong>${business.name}</strong>.</p>
                 <hr>
                 <p><strong>נושא:</strong> ${subject}</p>
@@ -46,7 +46,7 @@ export default function AdminMessageForm({ business, onSent }) {
                 to: recipientEmail,
                 subject: `הודעה ממנהל האתר: ${subject}`,
                 html: body,
-                from_name: 'מנהל - פרסום המונים',
+                from_name: 'מנהל - מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
@@ -60,7 +60,7 @@ export default function AdminMessageForm({ business, onSent }) {
                     email_type: 'message',
                     resend_email_id: result?.data?.messageId || null,
                     html_body: body,
-                    from_name: 'מנהל - פרסום המונים',
+                    from_name: 'מנהל - מ׳חדש',
                     reply_to: 'info@pirsum-hamonim.com',
                     sent_at: new Date().toISOString(),
                 });

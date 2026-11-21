@@ -61,10 +61,10 @@ export default async function(req) {
                 תאריך הבקשה: ${new Date().toLocaleString('he-IL')}
               </div>
               <p style="font-size: 15px;">העסק סומן כבלתי-פעיל בינתיים. יש לאשר או לדחות את הבקשה מלוח הניהול.</p>
-              <a href="https://pirsum-hamonim.com/Admin" style="display: inline-block; background: #0d9488; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 12px;">מעבר ללוח הניהול ←</a>
+              <a href="https://pirsum-hamonim.com/Admin" style="display: inline-block; background: #11457a; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 12px;">מעבר ללוח הניהול ←</a>
             </div>
           `,
-          from_name: 'פרסום המונים - מערכת'
+          from_name: 'מ׳חדש - מערכת'
         });
       }
     } catch (e) {

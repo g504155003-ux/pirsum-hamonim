@@ -38,7 +38,7 @@ export function generateEmailTemplate(content, unsubscribeUrl, subject) {
 <body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
     <div style="${STYLES.container}">
         <div style="${STYLES.header}">
-            <div style="${STYLES.logo}">פרסום המונים</div>
+            <div style="${STYLES.logo}">מ׳חדש</div>
             <div style="color: #cbd5e1; font-size: 14px; margin-top: 8px; letter-spacing: 0.5px;">אתר לפרסום עסקים ובעלי מקצוע למגזר החרדי</div>
         </div>
 
@@ -47,7 +47,7 @@ export function generateEmailTemplate(content, unsubscribeUrl, subject) {
         </div>
 
         <div style="${STYLES.footer}">
-            <p style="margin: 0;">הודעה זו נשלחה ממערכת פרסום המונים</p>
+            <p style="margin: 0;">הודעה זו נשלחה ממערכת מ׳חדש</p>
             <p style="margin: 10px 0;">
                 <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
             </p>

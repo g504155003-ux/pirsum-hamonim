@@ -66,7 +66,7 @@ export default function AdminDesignerInviteSender() {
             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
                 <p style="font-size: 16px;">שלום ${displayName},</p>
                 
-                <p>הוקם מיזם חדש בשם <strong>"פרסום המונים"</strong> – אינדקס עסקים ייעודי וחדשני למגזר החרדי.<br>
+                <p>הוקם מיזם חדש בשם <strong>"מ׳חדש"</strong> – אינדקס עסקים ייעודי וחדשני למגזר החרדי.<br>
                 👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488;">https://pirsum-hamonim.com/Home</a></p>
 
                 <p>הרעיון: לתת לבעלי עסקים במה מכובדת, מקצועית ומרכזית – עם גלריית תמונות, המלצות, וכל המידע שהלקוח באמת מחפש, ולא רק "שורה" באינדקס רגיל.</p>
@@ -88,7 +88,7 @@ export default function AdminDesignerInviteSender() {
                 👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488; font-weight: bold; text-decoration: underline;">https://pirsum-hamonim.com/Home</a></p>
 
                 <br>
-                <p>בברכה,<br>צוות פרסום המונים</p>
+                <p>בברכה,<br>צוות מ׳חדש</p>
                 <p style="font-size: 14px; color: #0d9488; font-weight: bold;">נשמח לשמוע מכם – ניתן להשיב ישירות למייל זה.</p>
             </div>
         `;
@@ -100,7 +100,7 @@ export default function AdminDesignerInviteSender() {
             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
                 <p style="font-size: 16px;">שלום ${displayName},</p>
 
-                <p>לפני מספר ימים שלחתי לך הצעה לשיתוף פעולה עם <strong>פרסום המונים</strong>, ורציתי לבדוק האם הייתה לך הזדמנות לעיין בה.</p>
+                <p>לפני מספר ימים שלחתי לך הצעה לשיתוף פעולה עם <strong>מ׳חדש</strong>, ורציתי לבדוק האם הייתה לך הזדמנות לעיין בה.</p>
 
                 <p>אשמח לשמוע את דעתך – האם ההצעה מעניינת אותך? יש שאלות שמנעו ממך להגיב? אשמח לענות על כל שאלה ולמצוא ביחד את הדרך הנכונה להתקדם.</p>
 
@@ -120,9 +120,9 @@ export default function AdminDesignerInviteSender() {
         try {
             await sendEmailViaResend({
                 to: inv.email,
-                subject: `המשך שיחה – הצעת שיתוף פעולה עם פרסום המונים`,
+                subject: `המשך שיחה – הצעת שיתוף פעולה עם מ׳חדש`,
                 html: getFollowUpHtml(inv.name),
-                from_name: 'צוות פרסום המונים',
+                from_name: 'צוות מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com',
                 raw_html: true
             });
@@ -174,9 +174,9 @@ export default function AdminDesignerInviteSender() {
             try {
                 await sendEmailViaResend({
                     to: invite.email,
-                    subject: "הצעה לשיתוף פעולה (ללא עלות) – מיזם 'פרסום המונים'",
+                    subject: "הצעה לשיתוף פעולה (ללא עלות) – מיזם 'מ׳חדש'",
                     html: getDesignerInviteHtml(invite.name),
-                    from_name: 'צוות פרסום המונים',
+                    from_name: 'צוות מ׳חדש',
                     reply_to: 'info@pirsum-hamonim.com',
                     raw_html: true
                 });

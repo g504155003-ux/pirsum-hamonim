@@ -150,7 +150,7 @@ export default function CampaignBuilder({ onCreated, editCampaign }) {
       setPerDay(editCampaign.per_day || 50);
       setSendDays(editCampaign.send_days || [0, 1, 2, 3, 4]);
       setSendTime(editCampaign.send_time || '07:00');
-      setFromName(editCampaign.from_name || 'פרסום המונים');
+      setFromName(editCampaign.from_name || 'מ׳חדש');
       setReplyTo(editCampaign.reply_to || 'info@pirsum-hamonim.com');
     }
   }, [editCampaign]);

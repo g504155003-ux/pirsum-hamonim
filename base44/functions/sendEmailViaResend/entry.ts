@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { to: rawTo, subject, html, from_name = 'פרסום המונים', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted, admin_copy } = await req.json();
+        const { to: rawTo, subject, html, from_name = 'מ׳חדש', business_email: rawBusinessEmail, reply_to: rawReplyTo, hide_automated_message, raw_html, business_id, business_name, email_type, tracking, defer_if_restricted, admin_copy } = await req.json();
         
         // Strip Unicode bidi control characters (U+202A-202E, U+200E-200F, U+2066-2069)
         // These invisible chars sneak in from RTL inputs and cause Resend to reject the email
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
         // אם יש מייל של בעל העסק - הצג אותו בשם השולח ועדכן את Reply-To
         const displayName = business_email
-            ? `${from_name} (${business_email}) דרך פרסום המונים`
+            ? `${from_name} (${business_email}) דרך מ׳חדש`
             : from_name;
 
         const replyToAddress = reply_to || business_email || 'info@pirsum-hamonim.com';

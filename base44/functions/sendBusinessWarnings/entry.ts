@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרמיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
+                                    <h3 style="color: #11457a; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרמיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ללא צורך בשליחת מיילים — מתאים לעסקים שרוצים נוכחות קבועה.</p>
 
                                 <div style="text-align: center;">
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
                                 </div>
                             </div>
                         `,
-                        from_name: 'פרסום המונים - התראה אוטומטית'
+                        from_name: 'מ׳חדש - התראה אוטומטית'
                     });
                     
                     if (emailResult?.data?.success) {
@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
                                 </div>
 
                                 <div style="background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-                                    <h3 style="color: #6d28d9; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
+                                    <h3 style="color: #11457a; margin: 0 0 8px;">💳 אפשרות 2 — מסלול פרימיום (מש ${Math.round(premiumPrice * 0.83)} ₪/חודש בתשלום שנתי)</h3>
                                     <p style="margin: 0; font-size: 14px; color: #5b21b6;">שלם ותיהנה מחשיפה מלאה ורציפה ללא הגבלה — ללא שליחת מיילים. אפשרות נוחה לעסקים פעילים.</p>
 
                                 <div style="text-align: center;">
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
                                 </div>
                             </div>
                         `,
-                        from_name: 'פרסום המונים - התראה חשובה'
+                        from_name: 'מ׳חדש - התראה חשובה'
                     });
                     
                     if (emailResult?.data?.success) {

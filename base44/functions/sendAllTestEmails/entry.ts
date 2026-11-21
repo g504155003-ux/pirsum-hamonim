@@ -16,25 +16,25 @@ const templates = [
         subject: `🎉 העסק "${business.name}" אושר ועלה לפרסום!`,
         html: `
             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
+                <h2 style="color: #4fbf26;">מזל טוב! העסק שלך אושר!</h2>
                 <p>שלום,</p>
-                <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".</p>
                 
-                <div style="background-color: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                    <h3 style="color: #0f766e; margin-top: 0;">מה הלאה?</h3>
+                <div style="background-color: #fffbeb; border: 1px solid #fbe7a1; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                    <h3 style="color: #11457a; margin-top: 0;">מה הלאה?</h3>
                     <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
                     <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
                     <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
                 </div>
                 
                 <div style="text-align: center; margin: 30px 0;">
-                    <a href="https://pirsum-hamonim.com" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                    <a href="https://pirsum-hamonim.com" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(17, 69, 122, 0.2);">
                         כנס ללוח הבקרה שלך
                     </a>
                 </div>
                 
-                <p>תודה שהצטרפת לקהילת "פרסום המונים"!</p>
-                <p>בהצלחה,<br>צוות פרסום המונים</p>
+                <p>תודה שהצטרפת לקהילת "מ׳חדש"!</p>
+                <p>בהצלחה,<br>צוות מ׳חדש</p>
             </div>
         `
     },
@@ -58,7 +58,7 @@ const templates = [
                 </div>
                 
                 <div style="text-align: center; margin: 30px 0;">
-                    <a href="#" style="background: #0d9488; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.2);">
+                    <a href="#" style="background: #11457a; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(17, 69, 122, 0.2);">
                         שלח פרסום עכשיו
                     </a>
                 </div>
@@ -79,7 +79,7 @@ const templates = [
                     <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
                 </div>
                 
-                <h3 style="color: #0d9488;">איך אני מחזיר את העסק לאוויר?</h3>
+                <h3 style="color: #11457a;">איך אני מחזיר את העסק לאוויר?</h3>
                 <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
                 <ol style="font-size: 16px; line-height: 2;">
                     <li>היכנס ללוח הבקרה שלך</li>
@@ -103,22 +103,22 @@ const templates = [
                 <h2 style="color: #0f172a;">שלום!</h2>
                 <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
                 
-                <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #14b8a6;">
+                <div style="background: #fbc403; border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #11457a;">
                     <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
                     <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
                     <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
                 </div>
                 
                 <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(13, 148, 136, 0.25);">
+                    <a href="#" style="background: #11457a; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(17, 69, 122, 0.25);">
                         לחץ כאן לצפייה בעסק
                     </a>
                 </div>
                 
                 <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "פרסום המונים"?</h4>
+                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "מ׳חדש"?</h4>
                     <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
-                        "פרסום המונים" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.
+                        "מ׳חדש" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.
                     </p>
                 </div>
             </div>
@@ -131,7 +131,7 @@ const templates = [
             <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                 <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
                 <p>שלום,</p>
-                <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"פרסום המונים", אך טרם השלמת את התהליך.</p>
+                <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"מ׳חדש", אך טרם השלמת את התהליך.</p>
                 
                 <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
                     <h3 style="color: #92400e; margin-top: 0;">נשארו רק 2 נמענים נוספים! 🎯</h3>
@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
                     to: targetEmail,
                     subject: `[בדיקה] ${template.name}: ${template.subject}`,
                     html: template.html,
-                    from_name: "צוות פרסום המונים",
+                    from_name: "צוות מ׳חדש",
                     reply_to: "info@pirsum-hamonim.com"
                 });
                 

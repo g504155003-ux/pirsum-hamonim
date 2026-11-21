@@ -66,7 +66,7 @@ export default function AdminInviteSender() {
         try {
             await sendEmailViaResend({
                 to: invite.email,
-                subject: `${invite.business_name} - פנייה מצוות פרסום המונים`,
+                subject: `${invite.business_name} - פנייה מצוות מ׳חדש`,
                 html: `
                     <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #e5e7eb; border-radius: 12px;">
                         <h2 style="color: #0f172a; margin-top: 0; border-bottom: 2px solid #0d9488; padding-bottom: 10px;">
@@ -92,7 +92,7 @@ export default function AdminInviteSender() {
                         </p>
                         
                         <div style="background: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 25px 0;">
-                            <h3 style="color: #0f766e; margin-top: 0; font-size: 18px;">💡 מהו פרסום המונים?</h3>
+                            <h3 style="color: #11457a; margin-top: 0; font-size: 18px;">💡 מהו מ׳חדש?</h3>
                             <p style="color: #115e59; font-size: 15px; line-height: 1.7; margin: 10px 0;">
                                 פרסום המונים היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
                                 אתם שולחים פרסום ל-7 אנשי קשר בחודש, ובתמורה - העסק שלכם מוצג באתר ומקבל חשיפה רחבה.
@@ -120,15 +120,15 @@ export default function AdminInviteSender() {
                         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
                             <p style="color: #64748b; font-size: 14px; margin: 0;">
                                 בברכה,<br>
-                                <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                                <strong style="color: #11457a;">צוות מ׳חדש</strong>
                             </p>
                             <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">
-                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #0d9488; text-decoration: none;">אתר פרסום המונים</a>
+                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #11457a; text-decoration: none;">אתר מ׳חדש</a>
                             </p>
                         </div>
                     </div>
                 `,
-                from_name: 'צוות פרסום המונים'
+                from_name: 'צוות מ׳חדש'
             });
             
             // שמור תאריך שליחת המעקב
@@ -242,7 +242,7 @@ export default function AdminInviteSender() {
                                     <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">שלום ${invite.businessName}! 👋</h2>
                                     
                                     <p style="color: #4b5563; font-size: 17px; line-height: 1.7;">
-                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"פרסום המונים"</strong> - אתר חדשני לפרסום עסקים ונותני שירות לציבור החרדי.
+                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"מ׳חדש"</strong> - אתר חדשני לפרסום עסקים ונותני שירות לציבור החרדי.
                                     </p>
                                     
                                     <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
@@ -280,7 +280,7 @@ export default function AdminInviteSender() {
                                     
                                     <!-- מה זה פרסום המונים -->
                                     <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius: 20px; padding: 30px; margin: 30px 0; border: 3px solid #0d9488; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);">
-                                        <h3 style="color: #0f766e; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „פרסום המונים"?</h3>
+                                        <h3 style="color: #11457a; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „מ׳חדש"?</h3>
                                         <p style="color: #115e59; font-size: 17px; line-height: 1.8; text-align: center; margin: 0;">
                                             „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
                                             כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
@@ -327,7 +327,7 @@ export default function AdminInviteSender() {
                             </div>
                         </div>
                     `,
-                    from_name: 'פרסום המונים'
+                    from_name: 'מ׳חדש'
                 });
 
                 // בדיקה אם המייל ביטל הרשמה

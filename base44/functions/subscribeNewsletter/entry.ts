@@ -7,14 +7,14 @@ function generateVerificationEmailHtml(verificationUrl) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>אימות הרשמה לניוזלטר - פרסום המונים</title>
+    <title>אימות הרשמה לניוזלטר - מ׳חדש</title>
 </head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: Arial, sans-serif;">
+<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: Arial, sans-serif;">
     <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
         
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 24px; text-align: center;">
-            <div style="color: white; font-size: 26px; font-weight: 900;">פרסום המונים</div>
-            <div style="color: #94a3b8; font-size: 14px; margin-top: 6px;">ניוזלטר מבצעים</div>
+        <div style="background: #fbc403; padding: 32px 24px; text-align: center;">
+            <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
+            <div style="color: #11457a; font-size: 14px; margin-top: 6px;">ניוזלטר מבצעים</div>
         </div>
         
         <div style="padding: 40px 32px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.7;">
@@ -27,14 +27,14 @@ function generateVerificationEmailHtml(verificationUrl) {
             
             <p style="color: #475569; margin: 0 0 16px 0;">שלום,</p>
             <p style="color: #475569; margin: 0 0 16px 0;">
-                נרשמת לניוזלטר המבצעים של פרסום המונים — מעולה!
+                נרשמת לניוזלטר המבצעים של מ׳חדש — מעולה!
                 <br><br>
                 כדי לוודא שזו כתובת המייל שלך ושהמיילים שלנו לא יגיעו לספאם, אנא לחץ על הכפתור למטה:
             </p>
             
             <div style="text-align: center; margin: 32px 0;">
                 <a href="${verificationUrl}" 
-                   style="display: inline-block; background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%); color: white; text-decoration: none; padding: 16px 40px; border-radius: 12px; font-size: 18px; font-weight: 800; box-shadow: 0 4px 15px rgba(13, 148, 136, 0.4);">
+                   style="display: inline-block; background: linear-gradient(135deg, #11457a 0%, #11457a 100%); color: white; text-decoration: none; padding: 16px 40px; border-radius: 12px; font-size: 18px; font-weight: 800; box-shadow: 0 4px 15px rgba(17, 69, 122, 0.4);">
                     ✅ אני מאמת את המייל שלי
                 </a>
             </div>
@@ -52,7 +52,7 @@ function generateVerificationEmailHtml(verificationUrl) {
         </div>
         
         <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-            <p style="margin: 0;">© ${new Date().getFullYear()} פרסום המונים. כל הזכויות שמורות.</p>
+            <p style="margin: 0;">© ${new Date().getFullYear()} מ׳חדש. כל הזכויות שמורות.</p>
         </div>
     </div>
 </body>
@@ -129,9 +129,9 @@ Deno.serve(async (req) => {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                from: 'מ׳חדש <info@pirsum-hamonim.com>',
                 to: [email],
-                subject: '✅ אמת את הרשמתך לניוזלטר המבצעים - פרסום המונים',
+                subject: '✅ אמת את הרשמתך לניוזלטר המבצעים - מ׳חדש',
                 html,
             }),
         });
@@ -175,7 +175,7 @@ async function notifyAdmins(base44, type, email, whatsapp) {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                from: 'מ׳חדש <info@pirsum-hamonim.com>',
                 to: adminEmails,
                 subject,
                 html,

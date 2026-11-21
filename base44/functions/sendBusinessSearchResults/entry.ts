@@ -42,13 +42,13 @@ function buildCard(business) {
     </tr>
     <tr>
       <td align="center" style="padding:14px 20px 6px;text-align:center;">
-        <a href="${escapeHtml(url)}" style="display:inline-block;background:#0d9488;color:#ffffff;font-family:'Assistant',Arial,sans-serif;font-size:14px;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none;text-align:center;">ליצירת קשר עם העסק לחץ כאן</a>
+        <a href="${escapeHtml(url)}" style="display:inline-block;background:#11457a;color:#ffffff;font-family:'Assistant',Arial,sans-serif;font-size:14px;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none;text-align:center;">ליצירת קשר עם העסק לחץ כאן</a>
       </td>
     </tr>
     <tr>
       <td dir="rtl" align="center" style="padding:0 20px 20px;font-family:'Assistant',Arial,sans-serif;font-size:13px;color:#475569;text-align:center;line-height:1.6;">
         נהנית מבעל העסק?
-        <a href="${escapeHtml(url)}" style="color:#0d9488;font-weight:700;text-decoration:underline;">הוסף לו המלצה בדף העסק</a>
+        <a href="${escapeHtml(url)}" style="color:#11457a;font-weight:700;text-decoration:underline;">הוסף לו המלצה בדף העסק</a>
       </td>
     </tr>
   </table>`;
@@ -57,14 +57,14 @@ function buildCard(business) {
 function buildHtml(businesses) {
   const cards = businesses.map(buildCard).join('');
   return `<!DOCTYPE html>
-<html dir="rtl" lang="he"><body style="margin:0;padding:0;background:#f1f5f9;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;">
+<html dir="rtl" lang="he"><body style="margin:0;padding:0;background:#fffbeb;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#fffbeb;padding:24px 12px;">
   <tr><td align="center">
     <table width="600" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:600px;width:100%;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;direction:rtl;">
       <tr>
-        <td dir="rtl" align="center" style="background:linear-gradient(to bottom right, #1a1a1a, #000000);padding:30px 20px;font-family:'Heebo','Assistant',Arial,sans-serif;text-align:center;">
-          <div style="color:#ffffff;font-size:24px;font-weight:800;letter-spacing:1px;text-align:center;">פרסום המונים</div>
-          <div style="color:#cbd5e1;font-size:14px;margin-top:8px;letter-spacing:0.5px;text-align:center;">אתר לפרסום עסקים ובעלי מקצוע למגזר החרדי</div>
+        <td dir="rtl" align="center" style="background: #fbc403;padding:30px 20px;font-family:'Heebo','Assistant',Arial,sans-serif;text-align:center;">
+          <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
+          <div style="color:#11457a;font-size:14px;margin-top:8px;letter-spacing:0.5px;text-align:center;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div>
         </td>
       </tr>
       <tr>
@@ -79,8 +79,8 @@ function buildHtml(businesses) {
         <td style="padding:8px 16px 16px;">${cards}</td>
       </tr>
       <tr>
-        <td dir="rtl" align="center" style="background:#f1f5f9;padding:16px 24px;font-family:'Assistant',Arial,sans-serif;color:#64748b;font-size:12px;text-align:center;">
-          נשלח לחשבון המחובר שלך ב<a href="${APP_URL}" style="color:#0d9488;text-decoration:none;font-weight:600;">פרסום המונים</a>
+        <td dir="rtl" align="center" style="background:#fffbeb;padding:16px 24px;font-family:'Assistant',Arial,sans-serif;color:#64748b;font-size:12px;text-align:center;">
+          נשלח לחשבון המחובר שלך ב<a href="${APP_URL}" style="color:#11457a;text-decoration:none;font-weight:600;">מ׳חדש</a>
         </td>
       </tr>
     </table>
@@ -116,7 +116,7 @@ export default async function (req) {
       return Response.json({ error: 'לא נמצאו עסקים פעילים לשליחה' }, { status: 404 });
     }
 
-    const subject = `תוצאות החיפוש שלך — ${businesses.length} ${businesses.length === 1 ? 'עסק' : 'עסקים'} | פרסום המונים`;
+    const subject = `תוצאות החיפוש שלך — ${businesses.length} ${businesses.length === 1 ? 'עסק' : 'עסקים'} | מ׳חדש`;
     const html = buildHtml(businesses);
 
     // השליחה מתבצעת דרך sendEmailViaResend (כמו notifyContactMessage) — ה-HTML מעוצב במלואו
@@ -124,7 +124,7 @@ export default async function (req) {
       to,
       subject,
       html,
-      from_name: 'פרסום המונים',
+      from_name: 'מ׳חדש',
       raw_html: true,
     });
 

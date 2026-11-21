@@ -988,7 +988,7 @@ export default function AdminPage() {
                         <div style="text-align: center;">
                             <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px;">לפרטים נוספים וצפייה בעסק</a>
                         </div>
-                        <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">"פרסום המונים" - הקהילה של העסקים החרדיים</p>
+                        <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">"מ׳חדש" - הקהילה של העסקים החרדיים</p>
                     `,
                     from_name: business.name,
                     reply_to: business.created_by
@@ -1051,7 +1051,7 @@ export default function AdminPage() {
                     subject: `🎉 העסק "${businessToApprove.name}" אושר ועלה לפרסום!`,
                     html: `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
                         <h2 style="color: #10b981;">מזל טוב! העסק שלך אושר!</h2>
-                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "פרסום המונים".</p>
+                        <p>יש לנו חדשות מעולות! העסק שלך <strong>"${businessToApprove.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".</p>
                         ${getBusinessCompletenessWarning(businessToApprove)}
                         ${isPremium ? `
                         <div style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-radius: 12px; padding: 20px; margin: 20px 0; color: white;">
@@ -1081,9 +1081,9 @@ export default function AdminPage() {
                             </ul>
                         </div>
                         <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כנס ללוח הבקרה שלך</a></div>
-                        <p>תודה שהצטרפת לקהילת "פרסום המונים"!<br>צוות פרסום המונים</p>
+                        <p>תודה שהצטרפת לקהילת "מ׳חדש"!<br>צוות מ׳חדש</p>
                     </div>`,
-                    from_name: 'צוות פרסום המונים',
+                    from_name: 'צוות מ׳חדש',
                     reply_to: 'info@pirsum-hamonim.com'
                 });
             }
@@ -1128,9 +1128,9 @@ export default function AdminPage() {
                     <p>השינויים שביקשת לעסק <strong>"${business.name}"</strong> נבדקו ואושרו.</p>
                     ${getBusinessCompletenessWarning({ ...business, ...pendingChangesObj })}
                     <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Business")}?id=${businessId}" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">צפה בעסק המעודכן</a></div>
-                    <p>בהצלחה,<br>צוות פרסום המונים</p>
+                    <p>בהצלחה,<br>צוות מ׳חדש</p>
                 </div>`,
-                from_name: 'צוות פרסום המונים',
+                from_name: 'צוות מ׳חדש',
                 reply_to: 'info@pirsum-hamonim.com'
             });
 
@@ -1338,7 +1338,7 @@ export default function AdminPage() {
     };
 
     const handleExportToHTML = () => {
-        const htmlContent = `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><title>טופס רישום עסק</title></head><body><h1>פרסום המונים - טופס רישום</h1></body></html>`;
+        const htmlContent = `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><title>טופס רישום עסק</title></head><body><h1>מ׳חדש - טופס רישום</h1></body></html>`;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -1433,7 +1433,7 @@ export default function AdminPage() {
                 ? `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; max-width: 600px; margin: 0 auto; color: #1e293b;">
                     <h2 style="color: #0f766e; border-bottom: 3px solid #ccfbf1; padding-bottom: 12px; margin-top: 0;">⏰ תקופת הפרסום שלך מסתיימת בקרוב</h2>
                     <p style="font-size: 16px;">שלום,</p>
-                    <p style="font-size: 16px;">בעוד <strong>${daysText}</strong> מסתיימת תקופת הפרסום של העסק <strong>"${business.name}"</strong> באתר "פרסום המונים".</p>
+                    <p style="font-size: 16px;">בעוד <strong>${daysText}</strong> מסתיימת תקופת הפרסום של העסק <strong>"${business.name}"</strong> באתר "מ׳חדש".</p>
                     <div style="background: #f0fdfa; border: 2px solid #14b8a6; border-radius: 12px; padding: 18px 20px; margin: 22px 0; text-align: center;">
                         <p style="margin: 0 0 6px; color: #0f766e; font-size: 14px; font-weight: 700;">📊 מאז שעלית לפרסום, דף העסק שלך צבר</p>
                         <p style="margin: 0; font-size: 30px; font-weight: 800; color: #0d9488;">${viewCount} צפיות</p>
@@ -1447,7 +1447,7 @@ export default function AdminPage() {
                         <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px; box-shadow: 0 4px 12px rgba(13,148,136,0.25);">כניסה ללוח הבקרה ›</a>
                     </div>
                     <p style="font-size: 14px; color: #64748b; margin-top: 24px;">נשמח להמשיך לקדם את העסק שלך גם בתקופה הבאה. 🚀</p>
-                    <p style="font-size: 15px; color: #475569; margin-top: 20px;">צוות פרסום המונים</p>
+                    <p style="font-size: 15px; color: #475569; margin-top: 20px;">צוות מ׳חדש</p>
                 </div>`
                 : `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.7; max-width: 600px; margin: 0 auto; color: #1e293b;">
                     <h2 style="color: #0f766e; margin-top: 0;">⏰ תזכורת פרסום</h2>
@@ -1455,13 +1455,13 @@ export default function AdminPage() {
                     <p style="font-size: 16px;">בעוד <strong>${daysText}</strong> מסתיימת תקופת הפרסום של <strong>"${business.name}"</strong>. דף העסק צבר <strong>${viewCount} צפיות</strong> עד כה.</p>
                     <p style="font-size: 16px;">רוצה להמשיך להופיע באתר? כנס ללוח הבקרה והארך את תקופת הפרסום.</p>
                     <div style="text-align: center; margin: 28px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="display: inline-block; background: #0d9488; color: white; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 17px;">כניסה ללוח הבקרה ›</a></div>
-                    <p style="font-size: 15px; color: #475569;">צוות פרסום המונים</p>
+                    <p style="font-size: 15px; color: #475569;">צוות מ׳חדש</p>
                 </div>`;
             const w1Res = await sendEmailViaResend({
                 to: getBusinessOwnerEmail(business),
                 subject: w1Subject,
                 html: w1Html,
-                from_name: 'פרסום המונים - התראה אוטומטית'
+                from_name: 'מ׳חדש - התראה אוטומטית'
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: '3_days_left' });
@@ -1484,7 +1484,7 @@ export default function AdminPage() {
                 to: getBusinessOwnerEmail(business),
                 subject: `🚨 העסק "${business.name}" הוסר מהאתר - כך מחזירים אותו`,
                 html: w2Html,
-                from_name: 'פרסום המונים - התראה חשובה'
+                from_name: 'מ׳חדש - התראה חשובה'
             });
             
             await base44.entities.Business.update(business.id, { last_warning_sent_date: new Date().toISOString(), last_warning_type: 'expired' });
@@ -1546,13 +1546,13 @@ export default function AdminPage() {
 
                 <p style="margin-top: 28px; color: #475569; font-size: 15px;">
                     נשמח לשמוע ממך,<br>
-                    <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                    <strong style="color: #11457a;">צוות מ׳חדש</strong>
                 </p>
             </div>`
             : `<div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; color: #1e293b;">
                 <h2 style="color: #0d9488; border-bottom: 2px solid #ccfbf1; padding-bottom: 10px;">שלום,</h2>
                 
-                <p style="font-size: 16px;">ראינו שנרשמת לפרסום המונים עם העסק <strong>"${business.name}"</strong> — ואנחנו שמחים על כך!</p>
+                <p style="font-size: 16px;">ראינו שנרשמת למ׳חדש עם העסק <strong>"${business.name}"</strong> — ואנחנו שמחים על כך!</p>
 
                 <p style="font-size: 16px;">עם זאת, שמנו לב שתהליך הרישום טרם הושלם, ואנחנו ממתינים לך.</p>
 
@@ -1580,7 +1580,7 @@ export default function AdminPage() {
 
                 <p style="margin-top: 28px; color: #475569; font-size: 15px;">
                     בברכה ובציפייה לשמוע ממך,<br>
-                    <strong style="color: #0d9488;">צוות פרסום המונים</strong>
+                    <strong style="color: #11457a;">צוות מ׳חדש</strong>
                 </p>
             </div>`;
 
@@ -1589,12 +1589,12 @@ export default function AdminPage() {
                 to: getBusinessOwnerEmail(business),
                 subject,
                 html,
-                from_name: 'צוות פרסום המונים - שירות לקוחות',
+                from_name: 'צוות מ׳חדש - שירות לקוחות',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             
             await base44.entities.Business.update(business.id, { last_inquiry_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, inquiryRes?.data?.messageId || null, html, 'צוות פרסום המונים - שירות לקוחות', 'info@pirsum-hamonim.com');
+            await saveAdminEmail(business, isExpired ? 'inquiry_renewal' : 'inquiry', subject, inquiryRes?.data?.messageId || null, html, 'צוות מ׳חדש - שירות לקוחות', 'info@pirsum-hamonim.com');
             await loadBusinesses();
             alert('מייל בירור נשלח בהצלחה! ✅');
         } catch (error) {
@@ -1622,7 +1622,7 @@ export default function AdminPage() {
                     <p style="font-size: 18px; color: #78350f;">כבר הזנת ${currentCredits} מתוך 7 הנדרשים - כמעט שם!</p>
                 </div>
                 <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #f59e0b; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">השלם את הרישום עכשיו! 🚀</a></div>
-                <p>בהצלחה,<br>צוות פרסום המונים</p>
+                <p>בהצלחה,<br>צוות מ׳חדש</p>
             </div>`;
         } else if (isExpired) {
             subject = `⚠️ העסק "${business.name}" ירד מהאתר - חזור לפרסום בקלות!`;
@@ -1630,7 +1630,7 @@ export default function AdminPage() {
                 <h2 style="color: #dc2626;">⚠️ העסק שלך ירד מהפרסום!</h2>
                 <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים והוא כבר לא מופיע באתר.</p>
                 <div style="text-align: center; margin: 30px 0;"><a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 18px;">חזור לפרסום עכשיו! 🔥</a></div>
-                <p>בהצלחה,<br>צוות פרסום המונים</p>
+                <p>בהצלחה,<br>צוות מ׳חדש</p>
             </div>`;
         } else {
             alert('לא ניתן לשלוח מייל דחיפה לעסק זה.');
@@ -1640,11 +1640,11 @@ export default function AdminPage() {
         try {
             const pushRes = await sendEmailViaResend({
                 to: getBusinessOwnerEmail(business), subject, html: body,
-                from_name: 'צוות פרסום המונים - דחוף',
+                from_name: 'צוות מ׳חדש - דחוף',
                 reply_to: 'info@pirsum-hamonim.com'
             });
             await base44.entities.Business.update(business.id, { last_push_email_sent_date: new Date().toISOString() });
-            await saveAdminEmail(business, 'push', subject, pushRes?.data?.messageId || null, body, 'צוות פרסום המונים - דחוף', 'info@pirsum-hamonim.com');
+            await saveAdminEmail(business, 'push', subject, pushRes?.data?.messageId || null, body, 'צוות מ׳חדש - דחוף', 'info@pirsum-hamonim.com');
             await loadBusinesses();
             alert('מייל הדחיפה נשלח בהצלחה! ✅');
         } catch (error) {

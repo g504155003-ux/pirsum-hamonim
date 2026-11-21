@@ -32,7 +32,7 @@ export default async function(req: Request): Promise<Response> {
                     to: p.to_email,
                     subject: p.subject,
                     html: p.html,
-                    from_name: p.from_name || 'פרסום המונים',
+                    from_name: p.from_name || 'מ׳חדש',
                     ...(p.reply_to ? { reply_to: p.reply_to } : {}),
                     ...(p.business_id ? { business_id: p.business_id } : {}),
                     ...(p.business_name ? { business_name: p.business_name } : {}),

@@ -112,14 +112,14 @@ Deno.serve(async (req) => {
                 dashboardUrl
             });
 
-            const subject = `📊 סיכום חודשי: הביצועים של "${business.name}" בפרסום המונים`;
+            const subject = `📊 סיכום חודשי: הביצועים של "${business.name}" במ׳חדש`;
 
             try {
                 const emailResult = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                     to: ownerEmail,
                     subject,
                     html,
-                    from_name: 'פרסום המונים - סיכום חודשי'
+                    from_name: 'מ׳חדש - סיכום חודשי'
                 });
 
                 if (emailResult?.data?.success) {
@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
                         to_email: ownerEmail,
                         subject,
                         email_type: 'monthly_summary',
-                        from_name: 'פרסום המונים - סיכום חודשי',
+                        from_name: 'מ׳חדש - סיכום חודשי',
                         resend_email_id: emailResult?.data?.messageId || '',
                         sent_at: now.toISOString(),
                         description: `סיכום חודשי - חודש ${monthIndex} (צפיות חודש: ${monthlyViews}, צפיות מצטבר: ${totalViews}, המלצות: ${recCount})`
@@ -188,7 +188,7 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
 
     return `
         <h1 style="color:#0f172a; font-size:26px; font-weight:800; margin:0 0 8px 0;">📊 סיכום חודשי — ${businessName}</h1>
-        <p style="font-size:15px; color:#64748b; margin:0 0 24px 0;">הנה סיכום הביצועים של העסק שלך בפרסום המונים בחודש האחרון.</p>
+        <p style="font-size:15px; color:#64748b; margin:0 0 24px 0;">הנה סיכום הביצועים של העסק שלך במ׳חדש בחודש האחרון.</p>
 
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin:0 0 24px 0;">
             <h2 style="color:#0f172a; font-size:18px; font-weight:700; margin:0 0 16px 0;">📈 נתוני ביצועים</h2>
@@ -232,14 +232,14 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
             <a href="${videoGuideUrl}" style="text-decoration:none; display:block; max-width:420px; margin:0 auto;">
                 <div style="position:relative; border-radius:12px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.15);">
                     <img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="420" style="display:block; width:100%; height:auto; border:0;">
-                    <div style="position:absolute; top:50%; left:50%; margin-top:-30px; margin-left:-30px; width:60px; height:60px; background:#0d9488; border:3px solid #ffffff; border-radius:50%; box-shadow:0 4px 16px rgba(0,0,0,0.35); text-align:center; line-height:54px; font-size:22px; color:#ffffff;">▶</div>
+                    <div style="position:absolute; top:50%; left:50%; margin-top:-30px; margin-left:-30px; width:60px; height:60px; background:#11457a; border:3px solid #ffffff; border-radius:50%; box-shadow:0 4px 16px rgba(0,0,0,0.35); text-align:center; line-height:54px; font-size:22px; color:#ffffff;">▶</div>
                 </div>
             </a>
             <p style="text-align:center; color:#475569; font-size:13px; margin:10px 0 0;">🎬 לחיצה על התמונה תפתח את סרטון ההדרכה באתר</p>
         </div>
 
         <div style="background:#faf5ff; border:1px solid #c4b5fd; border-radius:10px; padding:16px; margin-bottom:24px;">
-            <h3 style="color:#6d28d9; margin:0 0 6px 0; font-size:16px;">📄 הוספת דף נחיתה אישי</h3>
+            <h3 style="color:#11457a; margin:0 0 6px 0; font-size:16px;">📄 הוספת דף נחיתה אישי</h3>
             <p style="margin:0; font-size:14px; color:#5b21b6; line-height:1.5;">דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.</p>
         </div>
 
@@ -250,7 +250,7 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
 
         <div style="text-align:center;">
             <a href="${dashboardUrl}"
-               style="display:inline-block; background:#0d9488; color:white; padding:16px 40px; border-radius:50px; text-decoration:none; font-weight:700; font-size:17px; box-shadow:0 4px 12px rgba(13,148,136,0.3);">
+               style="display:inline-block; background:#11457a; color:white; padding:16px 40px; border-radius:50px; text-decoration:none; font-weight:700; font-size:17px; box-shadow:0 4px 12px rgba(17,69,122,0.3);">
                 לניהול העסק באתר ←
             </a>
         </div>

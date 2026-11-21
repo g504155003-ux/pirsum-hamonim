@@ -6,10 +6,10 @@ export function buildContactOwnerEmail({ business_name, sender_name, sender_emai
     const body = (message || '').replace(/\n/g, '<br>');
     return {
         subject: `הודעה חדשה מלקוח פוטנציאלי - ${business_name}`,
-        from_name: 'פרסום המונים - הודעת לקוח',
+        from_name: 'מ׳חדש - הודעת לקוח',
         html: `
                     <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
+                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר מ׳חדש</h2>
                         <p>לקוח פוטנציאלי שלח אליך הודעה לגבי העסק שלך: <strong>${business_name}</strong></p>
                         <hr>
                         <p><strong>שם השולח:</strong> ${sender_name}</p>

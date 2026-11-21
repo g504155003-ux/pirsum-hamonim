@@ -74,27 +74,27 @@ Deno.serve(async (req) => {
       const followupHtml = `<!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
+<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
 <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: linear-gradient(to bottom right, #1a1a1a, #000000); padding: 30px 20px; text-align: center;">
-<div style="color: white; font-size: 24px; font-weight: 800;">פרסום המונים</div>
+<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
+<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
 </div>
 <div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #0d9488; margin-top: 0;">🎨 גלה את עורך דפי הנחיתה!</h2>
+<h2 style="color: #11457a; margin-top: 0;">🎨 גלה את עורך דפי הנחיתה!</h2>
 <p>שלום,</p>
-<p>אנו שמחים להכיר לך כלי חדש באתר פרסום המונים, שיכול לקדם את העסק <strong>"${business.name}"</strong>:</p>
-<div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #0f766e; margin-top: 0;">עריכת דף נחיתה לעסק שלך</h3>
+<p>אנו שמחים להכיר לך כלי חדש באתר מ׳חדש, שיכול לקדם את העסק <strong>"${business.name}"</strong>:</p>
+<div style="background: linear-gradient(135deg, #fffbeb 0%, #fbe7a1 100%); border: 2px solid #11457a; border-radius: 12px; padding: 22px; margin: 20px 0;">
+<h3 style="color: #11457a; margin-top: 0;">עריכת דף נחיתה לעסק שלך</h3>
 <p style="color: #334155; margin: 8px 0 0;">כעת תוכל לערוך את דף העסק כ<strong>דף נחיתה מעוצב</strong> — עם <strong>תבניות מוכנות</strong> או מהתחלה. אפשר גם להשתמש בו כ<strong>דף נחיתה עצמאי</strong>, ללא קשר לאתר.</p>
 </div>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה לעריכת דף הנחיתה</a>
+<a href="${origin}/Dashboard" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה לעריכת דף הנחיתה</a>
 </div>
-<p>בהצלחה,<br>צוות פרסום המונים</p>
-<p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
+<p>בהצלחה,<br>צוות מ׳חדש</p>
+<p style="background: #f8fafc; border-right: 4px solid #11457a; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
 </div>
 <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
+<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
 <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
 </div>
 </div>
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
 </html>`;
 
       const emailData = {
-        from: `צוות פרסום המונים <info@pirsum-hamonim.com>`,
+        from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,
         to: [ownerEmail],
         subject: `🎨 גלה כיצד לערוך דף נחיתה לעסק "${business.name}"`,
         html: followupHtml,
@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
           email_type: 'message',
           description: 'landing_page_followup',
           html_body: followupHtml,
-          from_name: 'צוות פרסום המונים',
+          from_name: 'צוות מ׳חדש',
           reply_to: 'info@pirsum-hamonim.com',
           resend_email_id: data.id || '',
           sent_at: new Date().toISOString(),

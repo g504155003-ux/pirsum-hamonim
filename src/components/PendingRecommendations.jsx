@@ -74,7 +74,7 @@ export default function PendingRecommendations({ userEmail }) {
                         </div>
                     </div>
                 `,
-                from_name: 'מערכת פרסום המונים'
+                from_name: 'מערכת מ׳חדש'
             });
         } catch (emailError) {
             console.error('Failed to send notification email (approval still saved):', emailError);

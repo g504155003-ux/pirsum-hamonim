@@ -15,7 +15,7 @@ const promoBenefitsBlock = `
 
 const dashboardCta = `
     <div style="text-align: center; margin: 28px 0;">
-        <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
+        <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #11457a; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
             כניסה להאיזור האישי
         </a>
     </div>
@@ -29,12 +29,12 @@ function preExpiryEmail(business) {
         <p>שלום,</p>
         <p>המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.</p>
         ${promoBenefitsBlock}
-        <div style="background-color: #f0fdfa; border-right: 4px solid #14b8a6; border-radius: 12px; padding: 18px; margin: 24px 0;">
-            <p style="margin: 0 0 6px; font-weight: 700; color: #0f766e;">רוצה להאריך את המבצע?</p>
+        <div style="background-color: #fffbeb; border-right: 4px solid #11457a; border-radius: 12px; padding: 18px; margin: 24px 0;">
+            <p style="margin: 0 0 6px; font-weight: 700; color: #11457a;">רוצה להאריך את המבצע?</p>
             <p style="margin: 0; color: #334155;">כנס ל<strong>"האיזור האישי"</strong> ← לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong> ← הארך את תקופת המבצע בכמה לחיצות. התמונה נשמרה אצלך, אין צורך להעלות אותה מחדש.</p>
         </div>
         ${dashboardCta}
-        <p>בהצלחה,<br>צוות פרסום המונים</p>
+        <p>בהצלחה,<br>צוות מ׳חדש</p>
     `;
 }
 
@@ -55,7 +55,7 @@ function expiredEmail(business) {
         </div>
         ${promoBenefitsBlock}
         ${dashboardCta}
-        <p>בהצלחה,<br>צוות פרסום המונים</p>
+        <p>בהצלחה,<br>צוות מ׳חדש</p>
     `;
 }
 
@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
                         to: business.owner_email,
                         subject: `⏳ המבצע של "${business.name}" מסתיים מחר — כך מאריכים אותו`,
                         html: preExpiryEmail(business),
-                        from_name: 'פרסום המונים - התראת מבצע',
+                        from_name: 'מ׳חדש - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
                         business_name: business.name,
@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
                         to: business.owner_email,
                         subject: `הפרסום של המבצע בעסק "${business.name}" הוסר — כך מחזירים אותו`,
                         html: expiredEmail(business),
-                        from_name: 'פרסום המונים - התראת מבצע',
+                        from_name: 'מ׳חדש - התראת מבצע',
                         reply_to: 'info@pirsum-hamonim.com',
                         business_id: business.id,
                         business_name: business.name,

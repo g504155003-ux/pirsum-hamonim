@@ -102,21 +102,21 @@ Deno.serve(async (req) => {
       const promoHtml = `<!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
+<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
 <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: linear-gradient(to bottom right, #1a1a1a, #000000); padding: 30px 20px; text-align: center;">
-<div style="color: white; font-size: 24px; font-weight: 800;">פרסום המונים</div>
+<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
+<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
 </div>
 <div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #0d9488; margin-top: 0;">🚀 כל שליחה מקדמת את העסק שלך</h2>
+<h2 style="color: #11457a; margin-top: 0;">🚀 כל שליחה מקדמת את העסק שלך</h2>
 <p>שלום,</p>
 <p>רצינו להכיר לך עוד דרך פשוטה וחינמית להגדיל את החשיפה של העסק <strong>"${business.name}"</strong> ולהגיע ללקוחות חדשים:</p>
 <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 22px; margin: 20px 0;">
 <h3 style="color: #1e40af; margin-top: 0;">שליחת מיילים פרסומיים ובקשת המלצות — ישירות מהאתר</h3>
 <p style="color: #334155; margin: 8px 0 0;">מתוך האתר תוכל לשלוח <strong>מיילים מעוצבים ופרסומיים</strong> ללקוחות שלך, או לבקש מהם <strong>המלצה על העסק</strong>. אפשר גם לקבל <strong>קישור לשליחה דרך הוואטסאפ</strong>, כדי לשתף את העסק שלך בקלות עם כמה שיותר אנשים.</p>
 </div>
-<div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 2px solid #14b8a6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #0f766e; margin-top: 0;">כל שליחה וכל לחיצה — מקדמת את העסק שלך</h3>
+<div style="background: linear-gradient(135deg, #fffbeb 0%, #fbe7a1 100%); border: 2px solid #11457a; border-radius: 12px; padding: 22px; margin: 20px 0;">
+<h3 style="color: #11457a; margin-top: 0;">כל שליחה וכל לחיצה — מקדמת את העסק שלך</h3>
 <p style="color: #334155; margin: 8px 0 0;">כל שליחת מייל או לחיצה של משתמש חדש על הקישור שלך, <strong>מקדמת את העסק למקום גבוה יותר</strong> בעמוד הבית ובעמוד הקטגוריה שלך. ככל שתהיה פעיל יותר בשליחות — כך העסק שלך יקבל <strong>יותר חשיפה ללקוחות פוטנציאליים</strong> שמחפשים בדיוק את השירות שלך.</p>
 </div>
 <h3 style="color: #0f172a; margin: 28px 0 10px;">🎬 צפו בסרטון ההדרכה הקצר</h3>
@@ -124,19 +124,19 @@ Deno.serve(async (req) => {
 <a href="${origin}/VideoGuide" style="text-decoration: none; display: block; max-width: 500px; margin: 0 auto;">
 <div style="position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.15);">
 <img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="500" style="display: block; width: 100%; height: auto; border: 0;">
-<div style="position: absolute; top: 50%; left: 50%; margin-top: -34px; margin-left: -34px; width: 68px; height: 68px; background: #0d9488; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); text-align: center; line-height: 62px; font-size: 24px; color: #ffffff;">▶</div>
+<div style="position: absolute; top: 50%; left: 50%; margin-top: -34px; margin-left: -34px; width: 68px; height: 68px; background: #11457a; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); text-align: center; line-height: 62px; font-size: 24px; color: #ffffff;">▶</div>
 </div>
 </a>
 <p style="color: #475569; font-size: 15px; margin: 12px 0 0;">לחיצה על התמונה תפתח את עמוד ההדרכות באתר</p>
 </div>
 <div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #0d9488; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה ללוח הבקרה</a>
+<a href="${origin}/Dashboard" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה ללוח הבקרה</a>
 </div>
-<p>בהצלחה,<br>צוות פרסום המונים</p>
-<p style="background: #f8fafc; border-right: 4px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
+<p>בהצלחה,<br>צוות מ׳חדש</p>
+<p style="background: #f8fafc; border-right: 4px solid #11457a; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
 </div>
 <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
+<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
 <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
 </div>
 </div>
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
 </html>`;
 
       const emailData = {
-        from: `צוות פרסום המונים <info@pirsum-hamonim.com>`,
+        from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,
         to: [ownerEmail],
         subject: `🚀 כל שליחה מקדמת את העסק "${business.name}" למקום גבוה יותר`,
         html: promoHtml,
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
           email_type: 'message',
           description: 'promotion_followup',
           html_body: promoHtml,
-          from_name: 'צוות פרסום המונים',
+          from_name: 'צוות מ׳חדש',
           reply_to: 'info@pirsum-hamonim.com',
           resend_email_id: data.id || '',
           sent_at: new Date().toISOString(),

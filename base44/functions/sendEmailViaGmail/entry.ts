@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
 
         // Build MIME message using mimetext (handles RFC 2047 encoding for Hebrew/emoji subjects)
         const msg = createMimeMessage();
-        msg.setSender({ name: from_name || 'פרסום המונים', addr: senderEmail });
+        msg.setSender({ name: from_name || 'מ׳חדש', addr: senderEmail });
         msg.setRecipient(to);
         msg.setSubject(subject);
         // NOTE: mimetext v3 blocks setHeader('Reply-To', ...) — inject it manually below.

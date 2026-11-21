@@ -16,7 +16,7 @@ function buildNewsletterContentHtml(issue: any, items: any[], viewerUrl: string)
     const row = (b: any): string => `<tr>
         <td style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
             <div style="font-weight:700;color:#0f172a;font-size:16px;">${escapeHtml(b.name)}</div>
-            <a href="${APP_BASE_URL}${b.url}" style="color:#0d9488;font-size:13px;font-weight:600;text-decoration:none;">לעמוד העסק באתר ←</a>
+            <a href="${APP_BASE_URL}${b.url}" style="color:#11457a;font-size:13px;font-weight:600;text-decoration:none;">לעמוד העסק באתר ←</a>
         </td>
     </tr>`;
 
@@ -24,26 +24,26 @@ function buildNewsletterContentHtml(issue: any, items: any[], viewerUrl: string)
         <h3 style="font-size:19px;font-weight:800;color:#0f172a;margin:26px 0 8px;">${title} <span style="color:#94a3b8;font-weight:600;font-size:14px;">(${rows.length})</span></h3>
         <table width="100%" cellpadding="0" cellspacing="0" dir="rtl">${rows.map(row).join('')}</table>`;
 
-    const shareText = `🔥 ניוזלטר המבצעים של פרסום המונים – גיליון ${issue.issue_number}\nכל המבצעים של השבוע במקום אחד:\n${viewerUrl}`;
+    const shareText = `🔥 ניוזלטר המבצעים של מ׳חדש – גיליון ${issue.issue_number}\nכל המבצעים של השבוע במקום אחד:\n${viewerUrl}`;
 
     return `
         <div style="text-align:center;margin-bottom:24px;">
-            <div style="font-size:15px;font-weight:700;color:#0d9488;">🔥 ניוזלטר המבצעים · גיליון ${issue.issue_number}</div>
+            <div style="font-size:15px;font-weight:700;color:#11457a;">🔥 ניוזלטר המבצעים · גיליון ${issue.issue_number}</div>
             <h1 style="font-size:27px;font-weight:900;color:#0f172a;margin:8px 0 4px;">${escapeHtml(issue.title)}</h1>
             <div style="color:#94a3b8;font-size:14px;">${escapeHtml(issue.date_text)}</div>
         </div>
         <p style="margin:0 0 22px;text-align:center;">כל המבצעים והעסקים החדשים של השבוע — מרוכזים בגיליון אחד.</p>
         <div style="text-align:center;margin-bottom:28px;">
-            <a href="${viewerUrl}" style="display:inline-block;background:#0d9488;color:#ffffff;padding:15px 44px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;">צפה בניוזלטר 🎁</a>
+            <a href="${viewerUrl}" style="display:inline-block;background:#11457a;color:#ffffff;padding:15px 44px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;">צפה בניוזלטר 🎁</a>
         </div>
         ${section('🔥 מבצעי השבוע', promos)}
         ${section('✨ עסקים חדשים באתר', news)}
-        <div style="margin-top:28px;padding:20px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:14px;text-align:center;">
+        <div style="margin-top:28px;padding:20px;background:#fffbeb;border:1px solid #fbe7a1;border-radius:14px;text-align:center;">
             <p style="margin:0 0 12px;font-weight:700;color:#0f172a;">🎁 רוצה לקבל את הניוזלטר כל שבוע?</p>
             <a href="${viewerUrl}?join=1" style="display:inline-block;background:#0f172a;color:#ffffff;padding:12px 32px;border-radius:10px;font-weight:700;text-decoration:none;">הצטרפות לניוזלטר</a>
         </div>
         <div style="text-align:center;margin-top:18px;">
-            <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" style="color:#0d9488;font-weight:700;text-decoration:none;font-size:14px;">📤 העבר לחבר בוואטסאפ</a>
+            <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" style="color:#11457a;font-weight:700;text-decoration:none;font-size:14px;">📤 העבר לחבר בוואטסאפ</a>
         </div>
     `;
 }
@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
             const token = emailToToken[email];
             const finalHtml = wrapLinksForTracking(injectPixel(styledHtml, pixelHtmlForToken(token)), token);
             messages.push({
-                from: 'פרסום המונים <info@pirsum-hamonim.com>',
+                from: 'מ׳חדש <info@pirsum-hamonim.com>',
                 to: [email],
                 subject,
                 html: finalHtml,
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
             email_type: 'newsletter',
             send_method: 'resend',
             html_body: null,
-            from_name: 'פרסום המונים',
+            from_name: 'מ׳חדש',
             reply_to: 'info@pirsum-hamonim.com',
             resend_email_id: null,
             sent_at: new Date().toISOString(),

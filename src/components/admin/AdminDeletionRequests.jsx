@@ -86,7 +86,7 @@ export default function AdminDeletionRequests() {
         to: req.owner_email,
         subject,
         html,
-        from_name: 'פרסום המונים',
+        from_name: 'מ׳חדש',
         reply_to: 'info@pirsum-hamonim.com',
         business_id: req.business_id,
         business_name: req.business_name,
