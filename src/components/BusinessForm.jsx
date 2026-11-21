@@ -1272,13 +1272,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div>
                                     </div>
                                     <div className="flex justify-between items-center">
+                                        <div className="text-right">
+                                            <CardTitle className="text-lg md:text-3xl font-bold">תמונות העסק</CardTitle>
+                                            <CardDescription className="text-sm md:text-lg">העלו תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                        </div>
                                         <Button type="button" variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50" onClick={handleGenerateLogo} disabled={isGeneratingLogo}>
                                             {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}צור לוגו עם AI
                                         </Button>
-                                        <div className="text-right">
-                                            <CardTitle className="text-lg md:text-3xl font-bold">תמונות העסק</CardTitle>
-                                            <CardDescription className="text-sm md:text-lg">.העלה תמונות איכותיות. התמונה הראשונה היא הראשית</CardDescription>
-                                        </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
@@ -1457,7 +1457,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">יצירת קשר</CardTitle>
-                                    <CardDescription className="text-sm md:text-lg">?איך הלקוחות יפנו אליך</CardDescription>
+                                    <CardDescription className="text-sm md:text-lg">איך הלקוחות יפנו אליכם?</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="space-y-3">

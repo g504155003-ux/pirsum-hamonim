@@ -301,6 +301,13 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           </Block>
         )}
 
+        {/* 4 · logo — first in the step */}
+        {step === 4 && (
+          <Block title="לוגו העסק" isNew={showNew} hint="מוצג בפתיחת הדף, בפרטי הקשר ובכרטיס העסק. בלי לוגו מוצג אייקון התחום.">
+            <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
+          </Block>
+        )}
+
         {/* the classic details form — mounted once, shows only this step's cards */}
         <div className={cn('ds-form', !FORM_SECTIONS[step] && 'hidden')}>
           <BusinessForm
@@ -331,12 +338,6 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           </label>
         )}
 
-        {/* 4 · logo */}
-        {step === 4 && (
-          <Block title="לוגו העסק" isNew={showNew} hint="מוצג בפתיחת הדף, בפרטי הקשר ובכרטיס העסק. בלי לוגו מוצג אייקון התחום.">
-            <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
-          </Block>
-        )}
 
         {/* 5 · content (image) or products (sales) */}
         {step === 5 && kind === 'image' && (
