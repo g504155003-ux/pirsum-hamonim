@@ -661,6 +661,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     </div>
                 ) : (
                     <>
+                        {step !== 1 && (
+                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 3 : 8} reached={0} /></div>
+                        )}
                         {step === 1.5 && (
                             <div className="py-8 px-4 text-center space-y-6" dir="rtl">
                                 <div className="bg-teal-50 border-2 border-teal-200 rounded-2xl p-8 max-w-lg mx-auto">
@@ -725,9 +728,6 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     </div>
                                 </div>
                             </div>
-                        )}
-                        {step !== 1 && (
-                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 3 : 8} reached={0} /></div>
                         )}
                         {step === 1 && (
                             <BusinessSetup
