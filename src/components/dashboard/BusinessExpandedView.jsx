@@ -347,3 +347,5 @@ function ActionTile({ icon: Icon, title, text, onClick, to, count, extra, tone =
     ? <Link to={to} className={cls}>{body}</Link>
     : <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
+
+// 8-step setup (21.11.2026)

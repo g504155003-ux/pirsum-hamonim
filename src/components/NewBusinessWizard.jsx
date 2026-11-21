@@ -929,3 +929,4 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         </>
     );
 }
+// 8-step setup (21.11.2026)

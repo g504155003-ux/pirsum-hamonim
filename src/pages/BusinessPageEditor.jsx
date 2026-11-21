@@ -62,3 +62,5 @@ export default function BusinessPageEditor() {
     </div>
   );
 }
+
+// 8-step setup (21.11.2026)

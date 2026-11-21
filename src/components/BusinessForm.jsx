@@ -1611,3 +1611,4 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         </TooltipProvider>);
 
 }
+// 8-step setup (21.11.2026)
