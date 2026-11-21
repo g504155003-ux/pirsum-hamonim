@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import FaqSection from '@/components/FaqSection';
+import { FAQ_EMAIL_DESIGNER } from '@/lib/businessFaq';
 import { Mail, Sparkles, Shield, Lock, FileText, LayoutTemplate, Send, Plus, ArrowLeft, Users } from 'lucide-react';
 
 const BENEFITS = [
@@ -124,6 +126,7 @@ export default function EmailDesignerHome() {
           <OptionsGrid />
         </div>
       </div>
+      <FaqSection items={FAQ_EMAIL_DESIGNER} className="!pt-4" />
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { createPageUrl } from '@/utils';
 import { CheckCircle, Star, ChevronLeft, ArrowLeft, MapPin, Check, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import JoinUsSeoContent from '@/components/joinus/JoinUsSeoContent';
+import FaqSection from '@/components/FaqSection';
+import { FAQ_EXPOSURE, FAQ_MINISITE } from '@/lib/businessFaq';
 import { SectionHead, Highlight, LogoMark, Smile, Button as DsButton } from '@/components/ds';
 import { NEIGHBORHOOD_TO_CITY } from '@/lib/businessLocationUtils';
 
@@ -302,6 +304,8 @@ export default function JoinUs() {
                         </div>
                     </div>
                 </section>
+
+                <FaqSection items={[...FAQ_EXPOSURE, ...FAQ_MINISITE]} />
 
             </div>
         </div>
