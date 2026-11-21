@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { LayoutTemplate, Megaphone, Heart, Share2, Mail, Star, Globe, Search, Sparkles, ArrowLeft, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { SectionHead, Highlight, LogoMark, Smile, Bag, Button } from '@/components/ds';
+import { SectionHead, Highlight, LogoMark, Button } from '@/components/ds';
 
 // About page in the מ'חדש language — copy from her doc "דף אודות" (21.11.2026).
 
@@ -47,7 +47,6 @@ export default function AboutPage() {
     <div dir="rtl" className="ds-root bg-white">
       {/* Opening */}
       <section className="relative overflow-hidden bg-[var(--ds-surface-cream)]">
-        <Bag className="pointer-events-none absolute -left-10 top-10 hidden h-[260px] w-auto opacity-[0.12] lg:block" />
         <div className="relative mx-auto flex max-w-[980px] flex-col items-center px-4 py-16 text-center lg:py-24">
           <LogoMark className="mb-6 h-20 w-auto" />
           <h1 className="text-[34px] font-black leading-[1.25] text-[var(--ds-blue)] sm:text-[46px] lg:text-[60px]">
@@ -107,7 +106,6 @@ export default function AboutPage() {
       <section className="py-16 lg:py-20">
         <div className="mx-auto max-w-[1100px] px-4">
           <div className="relative overflow-hidden rounded-[32px] bg-[var(--ds-yellow)] px-7 py-12 text-center lg:px-16 lg:py-16">
-            <Smile className="pointer-events-none absolute -bottom-6 -left-6 h-40 w-auto opacity-25" />
             <h2 className="text-[30px] font-black leading-tight text-[var(--ds-blue)] lg:text-[44px]">גם עסק קטן יכול לבלוט בגדול</h2>
             <p className="mx-auto mt-5 max-w-[720px] text-[17px] leading-relaxed text-[var(--ds-blue)] lg:text-[19px]">
               במ'חדש לא חייבים להיות הכי מוכרים. כל חידוש מעניין יכול לצבור תאוצה בפני עצמו, להגיע לקהל המתאים ולהביא פניות איכותיות, בלי תקציב פרסום גדול.
