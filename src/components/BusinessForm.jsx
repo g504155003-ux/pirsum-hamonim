@@ -1354,7 +1354,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                       )}
                                     </div>
                                     {(formData.pdf_files || []).length < 3 &&
-                    <div className="flex justify-center">
+                    <div className="flex justify-start">
                                             {isUploading ?
                       <div className="flex flex-col items-center gap-2 bg-blue-50 border-2 border-blue-300 rounded-xl px-6 py-4 text-center">
                                                     <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />

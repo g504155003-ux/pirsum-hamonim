@@ -239,7 +239,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
       }
       setStep(nextOf(step));
     } catch (e) {
-      setMsg({ ok: false, text: 'השמירה נכשלה: ' + (e.message || '') });
+      const gone = /not found/i.test(e?.message || '');
+      setMsg({ ok: false, text: gone ? 'הטיוטה הזו כבר לא קיימת במערכת. רעננו את הדף כדי להתחיל מחדש.' : 'השמירה נכשלה: ' + (e.message || '') });
     } finally {
       setBusy(false);
     }
