@@ -152,10 +152,15 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
   const formRef = useRef(null);
   const [fd, setFd] = useState({}); // live copy of the classic form's data (for the catalog list + checklist)
   const pending = useMemo(() => parsePending(business), [business]);
+  const pageKey = isNewMode && business?.id ? `businessSetupPage:${business.id}` : null;
   const [pd, setPd] = useState(() => {
-    const src = { ...(business || {}), ...pending };
+    let kept = {};
+    try { kept = (pageKey && JSON.parse(localStorage.getItem(pageKey) || '{}')) || {}; } catch (_) {}
+    const src = { ...(business || {}), ...pending, ...kept };
     return Object.fromEntries(PAGE_FIELDS.map((k) => [k, src[k] ?? (['communities', 'audience_points', 'advantages', 'process_steps', 'pdf_details'].includes(k) ? [] : null)]));
   });
+  // new business: keep the page choices per draft (they're saved again on every step)
+  useEffect(() => { if (pageKey) { try { localStorage.setItem(pageKey, JSON.stringify(pd)); } catch (_) {} } }, [pd, pageKey]);
   const [consent, setConsent] = useState(!!business?.id);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);

@@ -276,10 +276,12 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
             // the setup's page fields (type, template, communities…) don't survive Business.create here — save them with an update
             const pagePart = Object.fromEntries(['page_template', 'business_type', 'communities', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'].filter((k) => k in data).map((k) => [k, data[k]]));
             if (Object.keys(pagePart).length) {
-                const withPage = await base44.entities.Business.update(savedBusiness.id, pagePart).catch((e) => { try { localStorage.setItem('setupDebug', JSON.stringify({ err: String(e?.message || e) })); } catch (_) {} return null; });
+                const withPage = await base44.entities.Business.update(savedBusiness.id, pagePart).catch(() => null);
                 if (withPage) savedBusiness = withPage;
+                // a background job right after creation may rewrite the record without these fields —
+                // the setup keeps them per draft and saves them again on steps 4–7
+                try { localStorage.setItem(`businessSetupPage:${savedBusiness.id}`, JSON.stringify(pagePart)); } catch (_) {}
             }
-            try { localStorage.setItem('setupDebugKeys', JSON.stringify({ keys: Object.keys(data), pagePart, id: savedBusiness.id })); } catch (_) {}
 
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
