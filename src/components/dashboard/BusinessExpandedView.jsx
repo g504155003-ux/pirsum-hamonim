@@ -159,8 +159,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <ActionTile tone="blue" wide icon={CreditCard} title="בחירת מסלול פרסום" text="עבור למסלול פרמיום או קהילתי" onClick={() => {setShowPayment(false);setShowPlanDialog(true);}} />
                 <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={handleSendClick} />
-                <ActionTile icon={Edit} title="עריכת פרטים" text="עדכן תמונות, תיאור ופרטי קשר" onClick={() => onEdit({ ...business })} />
-                <ActionTile icon={LayoutTemplate} title="עיצוב דף העסק" text="פרטים, תבנית, לוגו, מבצעים ומוצרים" to={`/BusinessPageEditor?id=${business.id}`} />
+                <ActionTile icon={Edit} title="עריכת דף העסק" text="פרטים, תמונות, תוכן, מבצעים ועיצוב" to={`/BusinessPageEditor?id=${business.id}`} />
                 <ActionTile icon={BarChart2} title="נתוני חשיפה" text="צפיות, קליקים וסטטיסטיקות" onClick={() => setShowInsights(true)} />
                 <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />
                 <ActionTile icon={Mail} title="הודעות מלקוחות" text="פניות שהתקבלו דרך האתר" count={messagesCount} onClick={() => setShowMessages(true)} />

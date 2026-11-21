@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import BusinessForm from './BusinessForm';
+import BusinessSetup, { SetupStepper } from './business-setup/BusinessSetup';
 import PromotionSender from './PromotionSender';
 import { base44 } from '@/api/base44Client';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
@@ -52,6 +52,10 @@ const registerOwnerIdentity = async (businessId) => {
 
 const MINIMUM_RECIPIENTS = 7;
 
+const setupKey = (id) => `businessSetupStep:${id}`;
+const readSetup = (id) => { try { return JSON.parse(localStorage.getItem(setupKey(id)) || 'null'); } catch { return null; } };
+const writeSetup = (id, v) => { try { localStorage.setItem(setupKey(id), JSON.stringify(v)); } catch (_) {} };
+
 export default function NewBusinessWizard({ user, onSave, onCancel, existingDraft = null, businesses = [], paymentEnabled = false, freeWithoutEmailsEnabled = false, initialStep = null }) {
     // קביעת השלב לפי מצב הטיוטה — ממשיכים מאיפה שהמשתמש עצר
     const getResumeStep = (draft, freeEnabled) => {
@@ -64,13 +68,17 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
         // מייל לא אומת → חזור לטופס (המשתמש עוד לא לחץ שמור והמשך)
         if (!draft.email_verified) return 1;
-        // מייל אומת — חזור לבחירת מסלול
-        if (draft.email_verified) return 2;
+        // מייל אומת — ממשיכים בשלבי הדף (4–7), ואחרי שהושלמו לבחירת מסלול
+        if (draft.email_verified) return readSetup(draft.id)?.done ? 2 : 1;
         // ברירת מחדל
         return 1;
     };
     const [step, setStep] = useState(initialStep || getResumeStep(existingDraft, freeWithoutEmailsEnabled));
     const [businessData, setBusinessData] = useState(existingDraft || null);
+    // step inside the 8-step setup (1–7); 8 = the plan/payment steps below
+    const [setupStep, setSetupStepRaw] = useState(() => (existingDraft?.id && readSetup(existingDraft.id)?.step) || (existingDraft?.email_verified ? 4 : 1));
+    const setSetupStep = (n) => { setSetupStepRaw(n); if (businessData?.id || existingDraft?.id) writeSetup(businessData?.id || existingDraft.id, { step: n }); };
+    const toSetup = (n) => { setSetupStep(n); setStep(1); window.scrollTo(0, 0); };
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [currentCredits, setCurrentCredits] = useState(existingDraft?.current_month_recipients_count || 0);
@@ -136,7 +144,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 const results = await base44.entities.Business.filter({ id: businessData.id });
                 if (results?.[0]?.email_verified) {
                     clearInterval(pollingIntervalRef.current);
-                    setStep(2);
+                    setBusinessData(results[0]);
+                    toSetup(4);
                     window.scrollTo(0, 0);
                 }
             }, 3000);
@@ -288,7 +297,9 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
 
             // אם המייל כבר אומת בעבר - דלג ישירות לשלב 2
             if (savedBusiness.email_verified) {
-                setStep(2);
+                writeSetup(savedBusiness.id, { step: 4 });
+                setSetupStepRaw(4);
+                setStep(1);
             } else {
                 // שלח מייל אימות והצג מסך המתנה
                 setIsSendingVerification(true);
@@ -302,8 +313,10 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                     setStep(1.5); // מסך המתנה לאימות
                 } catch (verErr) {
                     console.error('Failed to send verification email:', verErr);
-                    // אם שליחה נכשלה - המשך בכל זאת לשלב 2
-                    setStep(2);
+                    // אם שליחה נכשלה - ממשיכים בכל זאת לשלבי הדף
+                    writeSetup(savedBusiness.id, { step: 4 });
+                    setSetupStepRaw(4);
+                    setStep(1);
                 } finally {
                     setIsSendingVerification(false);
                 }
@@ -706,13 +719,27 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 </div>
                             </div>
                         )}
+                        {step !== 1 && (
+                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 3 : 8} reached={0} /></div>
+                        )}
                         {step === 1 && (
-                            <BusinessForm 
+                            <BusinessSetup
+                                mode="new"
+                                user={user}
                                 business={businessData || existingDraft}
-                                onSave={handleDetailsSubmit} 
+                                step={setupStep}
+                                setStep={setSetupStep}
+                                onSubmitDetails={handleDetailsSubmit}
+                                persist={async (data) => {
+                                    const saved = await base44.entities.Business.update((businessData || existingDraft).id, { ...data, is_draft: true });
+                                    setBusinessData(saved);
+                                }}
+                                onSetupDone={() => {
+                                    writeSetup((businessData || existingDraft).id, { step: 7, done: true });
+                                    setStep(2);
+                                    window.scrollTo(0, 0);
+                                }}
                                 onCancel={(existingDraft && (businesses.length > 0 || existingDraft.current_month_recipients_count >= 7)) || (!existingDraft && businesses.length > 0) ? onCancel : undefined}
-                                submitButtonText="שמור והמשך לשלב הפרסום"
-                                isWizardDraft={true}
                             />
                         )}
                         {step === 2 && (
@@ -732,10 +759,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         window.scrollTo(0, 0);
                                     }
                                 }}
-                                onBack={() => {
-                                    setStep(1);
-                                    window.scrollTo(0, 0);
-                                }}
+                                onBack={() => toSetup(7)}
                             />
                         )}
                         {isSubmittingFreePlan && (

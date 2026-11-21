@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +53,16 @@ const parsePending = (b) => {
   }
 };
 
-export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin, isWizardDraft }) {
+// Embedded mode (the 8-step business setup): `sections` lists the cards to show; everything else
+// (sidebar, progress, tab buttons, action bar) is hidden and the step shell saves through `formRef`.
+const EmbeddedTabs = ({ children }) => <div className="flex w-full flex-col gap-6">{children}</div>;
+const EmbeddedPane = ({ children }) => <div className="contents">{children}</div>;
+
+export default function BusinessForm({ business, onSave, onCancel, submitButtonText, isAdmin, isWizardDraft, sections, formRef, onDataChange }) {
+  const embedded = Array.isArray(sections);
+  const show = (k) => !embedded || sections.includes(k);
+  const TabsRoot = embedded ? EmbeddedTabs : Tabs;
+  const Pane = embedded ? EmbeddedPane : TabsContent;
   // חישוב הנתונים להצגה - אם יש שינויים ממתינים, נציג אותם. אחרת, את הנתונים הנוכחיים.
   const effectiveBusiness = React.useMemo(() => {
     if (!business) return null;
@@ -713,6 +722,30 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
   const progress = calculateProgress();
 
+  useEffect(() => { onDataChange?.(formData); }, [formData]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the step shell reads the form through this handle
+  useImperativeHandle(formRef, () => ({
+    getPayload: buildSavePayload,
+    getData: () => formData,
+    getDraftId: () => draftBusinessId,
+    // same duplicate-name rule as handleSubmit; returns an error message or null
+    checkName: async () => {
+      if (!formData.name || formData.name.trim() === '') return 'השדה "שם העסק" הוא שדה חובה ויש למלא אותו';
+      if (isAdmin) return null;
+      try {
+        const existing = await base44.entities.Business.list();
+        const dup = existing.find((b) => {
+          if (business && b.id === business.id) return false;
+          if (draftBusinessId && b.id === draftBusinessId) return false;
+          if (b.is_draft) return false;
+          return b.name?.trim().toLowerCase() === formData.name.trim().toLowerCase();
+        });
+        return dup ? `עסק בשם "${formData.name}" כבר קיים במערכת. אנא בחר שם אחר או צור קשר אם מדובר בטעות.` : null;
+      } catch { return null; }
+    },
+  }));
+
   const handleNameBlur = async (name) => {
     if (business || isAdmin || draftNotificationSent || !name || name.trim().length < 2) return;
     setDraftNotificationSent(true);
@@ -753,7 +786,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     <TooltipProvider>
         <div dir="rtl" className="w-full text-right">
             {/* Progress Indicator - only for new businesses */}
-            {!business &&
+            {!business && !embedded &&
         <>
                     <div className="mt-4 bg-slate-50 border border-slate-100 rounded-xl p-4 mb-6">
                         <div className="flex justify-between items-center mb-2">
@@ -781,7 +814,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
         }
             
             {/* Header for existing business */}
-            {business && !isWizardDraft &&
+            {business && !isWizardDraft && !embedded &&
         <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">ערוך את העסק שלך</h2>
                     {business.has_pending_changes &&
@@ -798,16 +831,16 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                 </div>
         }
             
-            {!business && !submitButtonText &&
+            {!business && !submitButtonText && !embedded &&
         <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">הוספת עסק חדש</h2>
                     <p className="text-gray-600">לאחר שליחת הטופס, העסק יישלח לאישור המנהל ויופיע באתר לאחר מכן.</p>
                 </div>
         }
             
-            <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
+            <form onSubmit={embedded ? (e) => e.preventDefault() : handleSubmit} className="flex flex-col md:flex-row gap-6 items-start h-full text-right" dir="rtl">
                 {/* Sidebar Navigation */}
-                <div className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-4 z-10 md:max-h-[calc(90vh-2rem)] md:overflow-y-auto md:overscroll-contain">
+                <div hidden={embedded} className="w-full md:w-64 flex-shrink-0 bg-white md:bg-transparent rounded-xl md:sticky md:top-4 z-10 md:max-h-[calc(90vh-2rem)] md:overflow-y-auto md:overscroll-contain">
                     <div className="hidden md:block">
                         <Accordion type="multiple" defaultValue={["general"]} className="w-full bg-white border border-slate-200 rounded-xl p-2">
                             <AccordionItem value="general" className="border-none">
@@ -894,9 +927,10 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
 
                 {/* Main Content Area */}
                 <div className="flex-1 w-full space-y-6">
-                    <Tabs value={activeTab} className="w-full">
+                    <TabsRoot value={activeTab} className="w-full">
                         {/* Tab 1: General Info */}
-                        <TabsContent value="general" className="mt-0 space-y-6">
+                        <Pane value="general" className="mt-0 space-y-6">
+                            <div hidden={!show('basic')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">פרטי העסק הבסיסיים</CardTitle>
@@ -963,7 +997,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
+                            </div>
 
+                            <div hidden={!show('category')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">קטגוריה ותגיות</CardTitle>
@@ -1115,23 +1151,27 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
+                            </div>
 
+                            <div hidden={!show('referral')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader><CardTitle className="text-lg md:text-3xl font-bold">איך שמעת על האתר שלנו ? (אופציונלי)</CardTitle></CardHeader>
                                 <CardContent>
                                     <Textarea placeholder="איך שמעת עלינו?" value={formData.referral_source || ''} onChange={(e) => handleChange('referral_source', e.target.value)} rows={2} className="text-2xl text-right" dir="rtl" />
                                 </CardContent>
                             </Card>
+                            </div>
                             
-                            <div className="flex justify-start">
+                            <div className={embedded ? "hidden" : "flex justify-start"}>
                                 <Button type="button" onClick={() => setActiveTab("location")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">
                                     המשך למיקום <ArrowDown className="w-4 h-4 mr-2 rotate-90" />
                                 </Button>
                             </div>
-                        </TabsContent>
+                        </Pane>
 
                         {/* Tab 2: Location */}
-                        <TabsContent value="location" className="mt-0 space-y-6">
+                        <Pane value="location" className="mt-0 space-y-6">
+                            <div hidden={!show('locations')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">אזורי פעילות וערים</CardTitle>
@@ -1145,7 +1185,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     }} />
                                 </CardContent>
                             </Card>
+                            </div>
 
+                            <div hidden={!show('addresses')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">כתובות פיזיות</CardTitle>
@@ -1195,15 +1237,17 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     }
                                 </CardContent>
                             </Card>
+                            </div>
                             
-                            <div className="flex justify-between">
+                            <div className={embedded ? "hidden" : "flex justify-between"}>
                                 <Button type="button" onClick={() => setActiveTab("media")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">המשך למדיה <ArrowDown className="w-4 h-4 mr-2 rotate-90" /></Button>
                                 <Button type="button" variant="outline" onClick={() => setActiveTab("general")} className="text-lg md:text-xl px-6 py-3 h-auto">חזור</Button>
                             </div>
-                        </TabsContent>
+                        </Pane>
 
                         {/* Tab 3: Media */}
-                        <TabsContent value="media" className="mt-0 space-y-6">
+                        <Pane value="media" className="mt-0 space-y-6">
+                            <div hidden={!show('images')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-right" dir="rtl">
@@ -1257,8 +1301,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
+                            </div>
 
-                            <div
+                            <div hidden={!show('video')}
                               onDragOver={(e) => { e.preventDefault(); setDragOverVideo(true); }}
                               onDragEnter={(e) => { e.preventDefault(); setDragOverVideo(true); }}
                               onDragLeave={() => setDragOverVideo(false)}
@@ -1269,6 +1314,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                               <BusinessVideoCard videoUrl={formData.business_video_url} isUploading={isVideoUploading} onUpload={handleVideoUpload} onRemove={handleRemoveVideo} />
                             </div>
 
+                            <div hidden={!show('pdfs')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold text-right" dir="rtl">קבצי PDF (מודעת פרסום/קטלוגים)</CardTitle>
@@ -1310,7 +1356,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     }
                                 </CardContent>
                             </Card>
+                            </div>
 
+                            <div hidden={!show('promo')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">תמונה זמנית למבצע/ הודעה או מכירה מיוחדת</CardTitle>
@@ -1381,15 +1429,17 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                     }
                                 </CardContent>
                             </Card>
+                            </div>
 
-                            <div className="flex justify-between">
+                            <div className={embedded ? "hidden" : "flex justify-between"}>
                                 <Button type="button" onClick={() => setActiveTab("contact")} className="bg-teal-600 hover:bg-teal-700 text-white text-lg md:text-xl px-6 py-3 h-auto">המשך לפרטי קשר <ArrowDown className="w-4 h-4 mr-2 rotate-90" /></Button>
                                 <Button type="button" variant="outline" onClick={() => setActiveTab("location")} className="text-lg md:text-xl px-6 py-3 h-auto">חזור</Button>
                             </div>
-                        </TabsContent>
+                        </Pane>
 
                         {/* Tab 4: Contact */}
-                        <TabsContent value="contact" className="mt-0 space-y-6">
+                        <Pane value="contact" className="mt-0 space-y-6">
+                            <div hidden={!show('contact')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
                                     <CardTitle className="text-lg md:text-3xl font-bold">יצירת קשר</CardTitle>
@@ -1435,14 +1485,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                 </CardContent>
                             </Card>
-                            <div className="flex justify-between">
+                            </div>
+                            <div className={embedded ? "hidden" : "flex justify-between"}>
                                 <Button type="button" variant="outline" onClick={() => setActiveTab("media")} className="text-lg md:text-xl px-6 py-3 h-auto">חזור</Button>
                             </div>
-                        </TabsContent>
-                    </Tabs>
+                        </Pane>
+                    </TabsRoot>
 
                     {/* Action Bar */}
-                    <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-sm border-t border-slate-200 p-4 -mx-4 md:mx-0 md:rounded-xl md:border md:shadow-sm mt-6">
+                    <div hidden={embedded} className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-sm border-t border-slate-200 p-4 -mx-4 md:mx-0 md:rounded-xl md:border md:shadow-sm mt-6">
                         {error &&
               <div className="mb-4 bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-start gap-2">
                                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />{error}
