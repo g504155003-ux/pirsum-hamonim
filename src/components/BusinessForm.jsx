@@ -938,14 +938,14 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div>
-                                        <div className="flex items-center gap-2 mb-2 flex-row-reverse">
+                                        <div className="flex items-center gap-2 mb-2">
                                             {formData.name && <CheckCircle className="w-4 h-4 text-green-500" />}
                                             <Label htmlFor="name" className="text-base md:text-2xl font-bold text-slate-800">שם העסק <span className="text-red-500">*</span></Label>
                                         </div>
                                         <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} onBlur={(e) => handleNameBlur(e.target.value)} placeholder="לדוגמא: פרסום המונים" className="text-sm md:text-xl text-right" dir="rtl" />
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2 mb-2 flex-row-reverse">
+                                        <div className="flex items-center gap-2 mb-2">
                                             <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 hidden" onClick={() => handleAiGenerate('description')} disabled={isAiGenerating['description']}>
                                                 {isAiGenerating['description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}AI נסח עבורי עם
                                             </Button>
@@ -1104,7 +1104,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         </div>
                                         <p className="text-xs text-slate-500 mb-3" dir="rtl">הקלד לחיפוש תגית קיימת, או לחץ <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-xs font-mono">Enter</kbd> ליצירת תגית חדשה</p>
                                         {tagsMessage &&
-                      <div dir="rtl" className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 flex-row-reverse ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                      <div dir="rtl" className={`mb-3 p-3 rounded-lg text-sm flex items-start gap-2 ${tagsMessage.type === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
                                                 {tagsMessage.type === 'error' ? <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" /> : <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />}{tagsMessage.text}
                                             </div>
                       }
@@ -1337,7 +1337,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                 <CardContent className="space-y-3">
                                     <div onDragOver={(e) => {e.preventDefault();setDragOverPdf(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverPdf(true);}} onDragLeave={() => setDragOverPdf(false)} onDrop={handlePdfDropFromTemp} className={`space-y-2 rounded-lg transition-colors ${dragOverPdf ? 'outline-dashed outline-2 outline-blue-400 bg-blue-50/50 p-1' : ''}`}>
                                         {(formData.pdf_files || []).map((pdf, index) =>
-                      <div key={index} draggable="true" onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)} onMouseDown={(e) => {e.currentTarget.setAttribute('draggable', 'true');}} className={`flex items-center gap-3 p-3 rounded border flex-row-reverse cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}>
+                      <div key={index} draggable="true" onDragStart={(e) => handlePdfDragToTemp(e, pdf.url)} onMouseDown={(e) => {e.currentTarget.setAttribute('draggable', 'true');}} className={`flex items-center gap-3 p-3 rounded border cursor-grab active:cursor-grabbing ${pdf.hidden ? 'bg-orange-50 border-orange-200 opacity-70' : 'bg-blue-50 border-blue-100'}`}>
                                                 <div className="flex-1 text-right" onMouseDown={(e) => e.stopPropagation()}>
                                                     <Input value={pdf.name} onChange={(e) => handlePdfNameChange(index, e.target.value)} placeholder="שם לקובץ (חובה)" className="bg-white h-8 text-sm md:text-xl" dir="rtl" onMouseDown={(e) => e.stopPropagation()} />
                                                     <div className="flex items-center gap-2 mt-1">
@@ -1463,13 +1463,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     <div className="space-y-3">
                                         <Label className="text-base md:text-2xl font-bold text-slate-800">מספרי טלפון</Label>
                                         {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) =>
-                      <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 flex-row-reverse" dir="rtl">
+                      <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100" dir="rtl">
                                                 <div className="flex-1 min-w-[200px]">
-                                                    <Input type="tel" value={phone.number} onChange={(e) => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl text-right [direction:ltr]" />
+                                                    <Input type="tel" value={phone.number} onChange={(e) => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl !text-right [direction:ltr] placeholder:text-right" />
                                                 </div>
-                                                <div className="flex items-center gap-2 flex-row-reverse">
-                                                    <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer">וואטסאפ<MessageCircle className="w-3 h-3 text-green-600" /></Label>
+                                                <div className="flex items-center gap-2">
                                                     <Checkbox id={`whatsapp-${index}`} checked={phone.has_whatsapp} onCheckedChange={(checked) => handlePhoneChange(index, 'has_whatsapp', checked)} />
+                                                    <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer"><MessageCircle className="w-3 h-3 text-green-600" />וואטסאפ</Label>
                                                 </div>
                                                 {formData.phone_numbers.length > 1 && <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button>}
                                             </div>
@@ -1478,19 +1478,19 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     <div className="pt-4 border-t border-slate-100">
                                         <Label htmlFor="website_url" className="text-base md:text-2xl font-bold text-slate-800">אתר אינטרנט של העסק (לא כתובת אימייל)</Label>
-                                        <Input id="website_url" value={formData.website_url} onChange={(e) => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-sm md:text-2xl text-right [direction:ltr]" />
+                                        <Input id="website_url" value={formData.website_url} onChange={(e) => handleChange('website_url', e.target.value)} placeholder="www.example.co.il" className="mt-1 text-sm md:text-2xl !text-right [direction:ltr] placeholder:text-right" />
                                     </div>
                                     <div className="pt-4 border-t border-slate-100">
-                                        <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100 flex-row-reverse">
+                                        <div className="flex items-start gap-3 p-3 bg-blue-50/50 rounded-lg border border-blue-100">
+                                            <Checkbox id="accept_contact" checked={formData.accept_contact_from_website} onCheckedChange={(checked) => handleChange('accept_contact_from_website', checked)} className="mt-1" />
                                             <div className="text-right">
                                                 <Label htmlFor="accept_contact" className="text-base md:text-2xl font-bold text-slate-800 cursor-pointer block">קבלת פניות מהאתר</Label>
                                                 <p className="text-sm text-gray-500">מאפשר ללקוחות לשלוח הודעה דרך טופס באתר. ההודעה תגיע למייל שלך. המייל שלך נשאר חסוי.</p>
                                             </div>
-                                            <Checkbox id="accept_contact" checked={formData.accept_contact_from_website} onCheckedChange={(checked) => handleChange('accept_contact_from_website', checked)} className="mt-1" />
                                         </div>
                                     </div>
                                     <div id="opening_hours_section" className="pt-4 border-t border-slate-100">
-                                        <div className="flex items-center gap-2 mb-1 flex-row-reverse">
+                                        <div className="flex items-center gap-2 mb-1">
                                             <Clock className="w-4 h-4 text-teal-600" />
                                             <Label className="text-base md:text-2xl font-bold text-slate-800">שעות פתיחה ושירות</Label>
                                         </div>

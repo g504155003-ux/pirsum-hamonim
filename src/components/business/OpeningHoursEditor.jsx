@@ -30,6 +30,7 @@ export default function OpeningHoursEditor({ value, onChange }) {
         return (
           <div key={day.key} className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 bg-slate-50 rounded-lg border border-slate-100">
             <div className="flex items-center justify-between sm:justify-start gap-2 sm:w-32 flex-shrink-0">
+              <span className="text-sm font-bold text-slate-800">יום {day.label}</span>
               <button
                 type="button"
                 onClick={() => toggleClosed(day.key, !isClosed)}
@@ -37,11 +38,10 @@ export default function OpeningHoursEditor({ value, onChange }) {
               >
                 {isClosed ? 'סגור' : 'פתוח'}
               </button>
-              <span className="text-sm font-bold text-slate-800">יום {day.label}</span>
             </div>
             <div className="flex-1 space-y-2">
               {!isClosed && ranges.map((r, idx) => (
-                <div key={idx} className="flex items-center gap-2 flex-row-reverse">
+                <div key={idx} className="flex items-center gap-2">
                   <Input type="time" value={r.open} onChange={(e) => setRange(day.key, idx, 'open', e.target.value)} className="w-32 bg-white text-sm [direction:ltr]" />
                   <span className="text-slate-400 text-sm">עד</span>
                   <Input type="time" value={r.close} onChange={(e) => setRange(day.key, idx, 'close', e.target.value)} className="w-32 bg-white text-sm [direction:ltr]" />
