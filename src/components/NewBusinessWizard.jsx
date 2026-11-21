@@ -273,6 +273,13 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 }
             }
             
+            // the setup's page fields (type, template, communities…) don't survive Business.create here — save them with an update
+            const pagePart = Object.fromEntries(['page_template', 'business_type', 'communities', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'].filter((k) => k in data).map((k) => [k, data[k]]));
+            if (Object.keys(pagePart).length) {
+                const withPage = await base44.entities.Business.update(savedBusiness.id, pagePart).catch(() => null);
+                if (withPage) savedBusiness = withPage;
+            }
+
             setBusinessData(savedBusiness);
             setCurrentCredits(savedBusiness.current_month_recipients_count || 0);
 
