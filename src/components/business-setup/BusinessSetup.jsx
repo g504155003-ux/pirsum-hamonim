@@ -223,11 +223,15 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         const nameErr = await formRef.current?.checkName();
         if (nameErr) { setMsg({ ok: false, text: nameErr }); return; }
         await registerCommunities(pd.communities, communityOptions);
-        await onSubmitDetails(fullPayload(), formRef.current?.getDraftId());
+        const payload = fullPayload();
+        console.info('[setup] step 3 payload', { page_template: payload.page_template, business_type: payload.business_type, communities: payload.communities, kind });
+        await onSubmitDetails(payload, formRef.current?.getDraftId());
         return; // the wizard moves on (email verification, then step 4)
       }
       if (step >= 4) {
-        await persist(fullPayload());
+        const payload = fullPayload();
+        console.info('[setup] persist', step, { page_template: payload.page_template, business_type: payload.business_type });
+        await persist(payload);
         if (step === 7) { onSetupDone(); return; }
       }
       setStep(nextOf(step));
