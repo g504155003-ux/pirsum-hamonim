@@ -1409,17 +1409,14 @@ export function ContactCompact() {
         <div className="flex flex-col gap-7 bg-[var(--ds-blue)] p-8 text-white lg:p-12">
           <Logo size="sm" className="h-16 w-16" />
           <h2 className="text-[36px] font-black leading-[1.18] text-white lg:text-[44px]">נשמח לחזור אליכם</h2>
-          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
+          {/* one grid for all details, so the icons line up in columns whatever is filled */}
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             {item(Phone, 'טלפון', p.phones[0] && telLink(p, p.phones[0].number))}
             {item(MessageCircle, 'וואטסאפ', p.whatsapp && waLink(p))}
             {item(Mail, 'אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
+            {item(MapPin, 'כתובת', p.addresses[0])}
+            {item(Clock, 'שעות פעילות', hl)}
           </div>
-          {(p.addresses[0] || hl) && (
-            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-              {item(MapPin, 'כתובת', p.addresses[0])}
-              {item(Clock, 'שעות פעילות', hl)}
-            </div>
-          )}
         </div>
         {p.acceptsContact && (
           <div className="p-8 lg:order-first lg:px-14 lg:py-[52px]">
