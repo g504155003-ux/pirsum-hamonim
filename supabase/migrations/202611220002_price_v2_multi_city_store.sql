@@ -1,0 +1,3 @@
+-- 2026-11-22, applied live (price_v2_catalog_multi_city_store): price_v2_catalog / price_v2_total accept several cities
+-- (p_city, separated by "|") and several stores (p_store, "<chain id>:<store id>" or a bare store id, separated by "|").
+-- args gain cities[] / stores[]; store and city filters use = any(...).
