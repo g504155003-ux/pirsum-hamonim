@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Logo } from '@/components/ds';
 
 export default function HomePreloader() {
      const [isVisible, setIsVisible] = useState(() => {
@@ -24,35 +25,34 @@ export default function HomePreloader() {
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.5, ease: "easeInOut" }}
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-white"
+                    className="ds-root fixed inset-0 z-[100] flex items-center justify-center bg-[var(--ds-surface-cream)]"
                 >
                     <div className="relative flex flex-col items-center">
-                        <motion.h1 
+                        <motion.div
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ duration: 0.8, ease: "easeOut" }}
-                            className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-6"
+                            className="mb-7"
                         >
-                            פרסום המונים
-                            <span className="text-teal-600 text-5xl md:text-7xl">.</span>
-                        </motion.h1>
-                        
-                        <div className="w-64 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <motion.div 
+                            <Logo className="text-[52px] md:text-[72px]" />
+                        </motion.div>
+
+                        <div className="h-1.5 w-64 overflow-hidden rounded-full bg-[rgba(17,69,122,0.1)]">
+                            <motion.div
                                 initial={{ width: 0 }}
                                 animate={{ width: "100%" }}
                                 transition={{ duration: 1.5, ease: "easeInOut" }}
-                                className="h-full bg-teal-600 rounded-full"
+                                className="h-full rounded-full bg-[var(--ds-yellow)]"
                             />
                         </div>
-                        
+
                         <motion.p
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5 }}
-                            className="text-slate-400 mt-4 text-sm font-medium tracking-wide"
+                            className="mt-4 text-sm font-semibold text-[var(--ds-blue)]"
                         >
-                            טוען את הקהילה...
+                            יש לכם משהו טוב? חייבים לגלות אותו.
                         </motion.p>
                     </div>
                 </motion.div>
