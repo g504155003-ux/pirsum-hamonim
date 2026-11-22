@@ -13,7 +13,7 @@ const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
 // "back" is the list a search returns to once its text is cleared.
 // "cities" and "stores" are lists too; a store is "<chain id>:<store id>".
-const EMPTY = { mode: "promotions", back: "promotions", query: "", label: "", chains: [], cities: [], stores: [], category: "", subcategory: "" };
+const EMPTY = { mode: "branch", back: "branch", query: "", label: "", chains: [], cities: [], stores: [], category: "", subcategory: "" };
 function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
