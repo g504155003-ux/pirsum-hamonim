@@ -36,13 +36,13 @@ export const TEMPLATES = {
   ],
   // Product templates (no catalog section in their frames): the countdown banner shows a deal with an end date,
   // "מה חדש אצלנו" another item (see useBusinessPage). Products A: one sticky contact column below the hero.
-  // Sales order (her review 19.11): what's new → our products → the deal → advantages
+  // Sales order (her review 22.11): the deal right after the hero → what's new → our products → advantages
   products_a: (p) => [
     <HeroBanner key="hero" />,
     <StickyColumn key="rest">
+      <UrgencyBanner />
       <DealSection />
       <ProductsGrid />
-      <UrgencyBanner />
       <AdvantagesSection variant="cards" />
       <ReviewsSection />
       <ContactSplit />
@@ -50,9 +50,9 @@ export const TEMPLATES = {
   ],
   products_b: (p) => [
     <HeroGrid key="hero" />,
+    <UrgencyBanner key="now" />,
     <DealSection key="deal" />,
     <ProductsFeatured key="products" />,
-    <UrgencyBanner key="now" />,
     <AdvantagesSection key="adv" variant="numbers" />,
     <ReviewsSection key="rev" />,
     <ContactCompact key="contact" />,
