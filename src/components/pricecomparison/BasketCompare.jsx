@@ -6,20 +6,25 @@ const money = v => Number(v).toLocaleString("he-IL", { style: "currency", curren
 const count = n => Number(n).toLocaleString("he-IL");
 
 // Each comparison is made on the products both chains sell: "mine" and "other" are the same basket in two chains.
-function rank(compare, names) {
+// A chain that shares only a small part of the basket (e.g. a weekly sale of a few hundred items) is listed in
+// the table but does not decide the headline.
+function rank(compare, names, size) {
+  const enough = Math.max(50, Math.round(size * 0.1));
   return compare
     .filter(c => names[c.chain_id] && Number(c.other) > 0 && Number(c.mine) > 0)
-    .map(c => ({ ...c, name: names[c.chain_id], diff: Number(c.other) - Number(c.mine), pct: (Number(c.other) - Number(c.mine)) / Number(c.other) }));
+    .map(c => ({ ...c, name: names[c.chain_id], diff: Number(c.other) - Number(c.mine),
+      pct: (Number(c.other) - Number(c.mine)) / Number(c.other), weak: Number(c.products) < enough }));
 }
 
 function Summary({ title, icon: Icon, list, mineName, unit }) {
   const [open, setOpen] = useState(false);
-  if (!list.length) return <p className="text-sm text-slate-600">{title}: אין מספיק מוצרים משותפים עם רשתות אחרות כדי להשוות סל.</p>;
-  const cheaper = list.filter(c => c.diff < -0.005).sort((a, b) => a.pct - b.pct);   // chains whose basket is cheaper
+  const strong = list.filter(c => !c.weak);
+  if (!strong.length) return <p className="text-sm text-slate-600">{title}: אין מספיק מוצרים משותפים עם רשתות אחרות כדי להשוות סל.</p>;
+  const cheaper = strong.filter(c => c.diff < -0.005).sort((a, b) => a.pct - b.pct);   // chains whose basket is cheaper
   const pct = v => Math.round(Math.abs(v) * 100);
   let headline;
   if (!cheaper.length) {
-    const next = [...list].sort((a, b) => a.pct - b.pct)[0];
+    const next = [...strong].sort((a, b) => a.pct - b.pct)[0];
     headline = (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-relaxed text-[#14532d]">
         <Trophy className="h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
@@ -71,7 +76,7 @@ function Summary({ title, icon: Icon, list, mineName, unit }) {
               {all.map(c => (
                 <tr key={c.chain_id} className="border-t border-slate-100">
                   <td className="p-2 font-semibold">{c.name}</td>
-                  <td className="p-2">{count(c.products)}</td>
+                  <td className="p-2">{count(c.products)}{c.weak && <span className="block text-[11px] text-amber-700">מעט מוצרים משותפים</span>}</td>
                   <td className="p-2">{money(c.mine)}</td>
                   <td className="p-2">{money(c.other)}</td>
                   <td className={"p-2 font-bold " + (c.diff >= 0 ? "text-[#196b34]" : "text-red-700")}>
@@ -104,8 +109,8 @@ export default function BasketCompare({ chainKey, chains, category, subcategory 
   const mineName = names[chainKey] || "הרשת שנבחרה";
   if (state === "loading") return <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />מחשב את סל {mineName}…</p>;
   if (state === "error" || !data) return <p className="text-sm text-slate-500">לא הצלחנו לחשב את השוואת הסל של {mineName} כרגע.</p>;
-  const items = rank(data.items?.compare || [], names);
-  const produce = rank(data.produce?.compare || [], names);
+  const items = rank(data.items?.compare || [], names, data.items?.count || 0);
+  const produce = rank(data.produce?.compare || [], names, data.produce?.count || 0);
   return (
     <div className="space-y-3">
       <Summary title={mineName} icon={ShoppingBasket} list={items} mineName={mineName} unit="" />
