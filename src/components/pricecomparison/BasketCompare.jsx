@@ -6,24 +6,27 @@ const money = v => Number(v).toLocaleString("he-IL", { style: "currency", curren
 const count = n => Number(n).toLocaleString("he-IL");
 
 // Each comparison is made on the products both chains sell: "mine" and "other" are the same basket in two chains.
-// A chain that shares only a small part of the basket (e.g. a weekly sale of a few hundred items) is listed in
+// Every chain sharing products is compared; one that sells less than half of the chosen basket is listed in
 // the table but does not decide the headline.
 function rank(compare, names, size) {
-  const enough = Math.max(50, Math.round(size * 0.1));
+  const enough = Math.max(1, Math.ceil(size / 2));
   return compare
     .filter(c => names[c.chain_id] && Number(c.other) > 0 && Number(c.mine) > 0)
     .map(c => ({ ...c, name: names[c.chain_id], diff: Number(c.other) - Number(c.mine),
       pct: (Number(c.other) - Number(c.mine)) / Number(c.other), weak: Number(c.products) < enough }));
 }
 
-function Summary({ title, icon: Icon, list, mineName, unit }) {
+function Summary({ title, list, mineName, unit, size }) {
+  const of = n => `לפי ${count(n)} מתוך ${count(size)} מוצרים`;
   const [open, setOpen] = useState(false);
   const strong = list.filter(c => !c.weak);
-  if (!strong.length) return <p className="text-sm text-slate-600">{title}: אין מספיק מוצרים משותפים עם רשתות אחרות כדי להשוות סל.</p>;
+  if (!list.length) return <p className="text-sm text-slate-600">{title}: המוצרים האלה לא נמכרים ברשתות אחרות, ולכן אין למה להשוות.</p>;
   const cheaper = strong.filter(c => c.diff < -0.005).sort((a, b) => a.pct - b.pct);   // chains whose basket is cheaper
   const pct = v => { const p = Math.abs(v) * 100; return p < 1 ? p.toFixed(1) : Math.round(p); };
   let headline;
-  if (!cheaper.length) {
+  if (!strong.length) {
+    headline = <p className="text-sm text-slate-700">אף רשת אחרת לא מוכרת לפחות מחצית מהמוצרים האלה — ראו את ההשוואה לכל רשת בטבלה.</p>;
+  } else if (!cheaper.length) {
     const next = [...strong].sort((a, b) => a.pct - b.pct)[0];
     headline = (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-relaxed text-[#14532d]">
@@ -33,7 +36,7 @@ function Summary({ title, icon: Icon, list, mineName, unit }) {
           זול ב־<strong className="font-black">{money(next.diff)}</strong>{" "}
           <strong className="rounded-full bg-[#196b34] px-2 py-0.5 text-[13px] font-extrabold text-white">{pct(next.pct)}%</strong>{" "}
           מהרשת הבאה אחריו, <strong>{next.name}</strong>
-          <span className="text-[12px] text-slate-500"> (לפי {count(next.products)} מוצרים משותפים)</span>
+          <span className="text-[12px] text-slate-500"> ({of(next.products)})</span>
         </span>
       </p>
     );
@@ -46,7 +49,7 @@ function Summary({ title, icon: Icon, list, mineName, unit }) {
           הסל הזול ביותר{unit} הוא ב<strong className="font-black">{best.name}</strong>: זול ב־<strong className="font-black">{money(-best.diff)}</strong>{" "}
           <strong className="rounded-full bg-[#196b34] px-2 py-0.5 text-[13px] font-extrabold text-white">{pct(best.pct)}%</strong>{" "}
           מאותו סל ב{mineName}
-          <span className="text-[12px] text-slate-500"> (לפי {count(best.products)} מוצרים משותפים)</span>
+          <span className="text-[12px] text-slate-500"> ({of(best.products)})</span>
         </span>
         {cheaper.length > 1 && <span className="text-[13px] text-slate-600">· עוד {cheaper.length - 1} רשתות זולות מ{mineName}</span>}
       </p>
@@ -76,7 +79,7 @@ function Summary({ title, icon: Icon, list, mineName, unit }) {
               {all.map(c => (
                 <tr key={c.chain_id} className="border-t border-slate-100">
                   <td className="p-2 font-semibold">{c.name}</td>
-                  <td className="p-2">{count(c.products)}{c.weak && <span className="block text-[11px] text-amber-700">מעט מוצרים משותפים</span>}</td>
+                  <td className="p-2">{count(c.products)} מתוך {count(size)}{c.weak && <span className="block text-[11px] text-amber-700">מעט מוצרים משותפים</span>}</td>
                   <td className="p-2">{money(c.mine)}</td>
                   <td className="p-2">{money(c.other)}</td>
                   <td className={"p-2 font-bold " + (c.diff >= 0 ? "text-[#196b34]" : "text-red-700")}>
@@ -113,11 +116,11 @@ export default function BasketCompare({ chainKey, chains, category, subcategory 
   const produce = rank(data.produce?.compare || [], names, data.produce?.count || 0);
   return (
     <div className="space-y-3">
-      <Summary title={mineName} icon={ShoppingBasket} list={items} mineName={mineName} unit="" />
+      <Summary title={mineName} list={items} mineName={mineName} unit="" size={data.items?.count || 0} />
       {(data.produce?.count > 0) && (
         <div className="border-t border-teal-100 pt-2">
           <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-slate-700"><Apple className="h-4 w-4 text-red-500" aria-hidden="true" />פירות וירקות, בחישוב נפרד (לפי ק"ג או ליחידה):</p>
-          <Summary title="פירות וירקות" icon={Apple} list={produce} mineName={mineName} unit=" בפירות וירקות" />
+          <Summary title="פירות וירקות" list={produce} mineName={mineName} unit=" בפירות וירקות" size={data.produce?.count || 0} />
         </div>
       )}
     </div>
