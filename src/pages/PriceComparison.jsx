@@ -6,17 +6,18 @@ import { priceRpc } from "@/components/pricecomparison/priceApi";
 import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard";
 import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 import ChainPicker from "@/components/pricecomparison/ChainPicker";
+import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
 
 const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
 // "back" is the list a search returns to once its text is cleared.
-const EMPTY = { mode: "promotions", back: "promotions", query: "", label: "", chains: [], city: "", store: "", category: "", subcategory: "" };
+// "cities" and "stores" are lists too; a store is "<chain id>:<store id>".
+const EMPTY = { mode: "promotions", back: "promotions", query: "", label: "", chains: [], cities: [], stores: [], category: "", subcategory: "" };
 function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
 }
-const selectClass = "min-h-11 max-w-full rounded-xl border border-[#1F5D61] bg-[#12474B] px-3 text-white [&>option]:text-slate-900";
 
 export default function PriceComparison() {
   const [query, setQuery] = useState("");
@@ -59,16 +60,24 @@ export default function PriceComparison() {
   const [chainId, brand] = view.chains.length === 1 ? splitChain(view.chains[0]) : ["", ""];
   const chainParam = view.chains.join(",");
 
-  // The store list is loaded only once the visitor narrowed it down to one chain or a city.
+  // All stores are loaded once; the store list shows those of the chosen chains and cities.
+  const [allStores, setAllStores] = useState([]);
+  const narrowed = view.chains.length > 0 || view.cities.length > 0;
   useEffect(() => {
-    if (view.chains.length !== 1 && !view.city) { setStores([]); return; }
+    if (!narrowed || allStores.length) return;
     const c = new AbortController();
-    const wanted = new Set(view.chains);
-    priceRpc("price_v2_stores", { p_chain: chainId, p_sub_chain: brand, p_city: view.city }, c.signal)
-      .then(r => setStores((r.stores || []).filter(s => wanted.size <= 1 || wanted.has(s.chain_id) || wanted.has(s.chain_id + ":" + s.sub_chain))))
-      .catch(e => { if (e.name !== "AbortError") setStores([]); });
+    priceRpc("price_v2_stores", { p_chain: "", p_sub_chain: "", p_city: "" }, c.signal)
+      .then(r => setAllStores(r.stores || []))
+      .catch(() => {});
     return () => c.abort();
-  }, [chainParam, view.city]);
+  }, [narrowed]);
+  useEffect(() => {
+    if (!narrowed) { setStores([]); return; }
+    const chains = new Set(view.chains), cities = new Set(view.cities);
+    setStores(allStores.filter(s =>
+      (!chains.size || chains.has(s.chain_id) || chains.has(s.chain_id + ":" + s.sub_chain)) &&
+      (!cities.size || cities.has(s.city))));
+  }, [allStores, chainParam, view.cities.join("|")]);
 
   // A search ends when its text is cleared or a category is picked: the list it came from is shown again.
   const leaveSearch = v => (v.mode === "search" ? { ...v, mode: v.back || "promotions", query: "", label: "" } : v);
@@ -81,13 +90,11 @@ export default function PriceComparison() {
     controller.current?.abort();
     const c = new AbortController(); controller.current = c;
     setLoading(true); setError("");
-    const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
     try {
       const r = await priceRpc("price_v2_catalog", {
-        p_query: view.query, p_mode: view.mode === "search" ? "search" : view.mode,
-        p_chain: storeChain || (brand ? chainId : chainParam),
-        p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-        p_store: storeId, p_city: view.city, p_limit: PAGE, p_offset: start, p_category: view.category, p_subcategory: view.subcategory,
+        p_query: view.query, p_mode: view.mode,
+        p_chain: brand ? chainId : chainParam, p_sub_chain: brand,
+        p_store: view.stores.join("|"), p_city: view.cities.join("|"), p_limit: PAGE, p_offset: start, p_category: view.category, p_subcategory: view.subcategory,
       }, c.signal);
       if (sequence !== request.current) return;
       if (!Array.isArray(r.results)) throw new Error("Invalid response");
@@ -117,12 +124,10 @@ export default function PriceComparison() {
     const c = new AbortController();
     setTotal(null);
     setTotalError(false);
-    const [storeChain, storeId] = view.store ? view.store.split(":") : ["", ""];
     priceRpc("price_v2_total", {
       p_query: view.query, p_mode: view.mode,
-      p_chain: storeChain || (brand ? chainId : chainParam),
-      p_sub_chain: brand || stores.find(s => s.chain_id === storeChain && s.store_id === storeId)?.sub_chain || "",
-      p_store: storeId, p_city: view.city, p_category: view.category, p_subcategory: view.subcategory,
+      p_chain: brand ? chainId : chainParam, p_sub_chain: brand,
+      p_store: view.stores.join("|"), p_city: view.cities.join("|"), p_category: view.category, p_subcategory: view.subcategory,
     }, c.signal).then(r => {
       if (Number.isSafeInteger(Number(r.total)) && Number(r.total) >= 0) setTotal(Number(r.total));
       else setTotalError(true);
@@ -182,28 +187,23 @@ export default function PriceComparison() {
                   // Chains that publish no promotions file would show an empty "on promotion" list: show all their products.
                   const noPromos = picked.length > 0 && picked.every(c => !c.promo_time);
                   const mode = noPromos && view.mode === "promotions" ? "branch" : view.mode;
-                  setView({ ...view, mode, back: noPromos && view.back === "promotions" ? "branch" : view.back, chains, store: "" });
+                  setView({ ...view, mode, back: noPromos && view.back === "promotions" ? "branch" : view.back, chains, stores: [] });
                 }} />
             )}
             {coverage.chains.length > 1 && (
               <ChainPicker chains={coverage.chains} value={compare} onChange={setCompare} label="השוואה בין" />
             )}
             {!!coverage.cities.length && (
-              <select aria-label="עיר" value={view.city} className={selectClass}
-                onChange={e => setView({ ...view, city: e.target.value, store: "" })}>
-                <option value="">כל הערים</option>
-                {coverage.cities.map(c => <option key={c.city} value={c.city}>{c.city} ({c.stores})</option>)}
-              </select>
+              <MultiPicker label="ערים" allLabel="כל הערים" noun="ערים" searchable value={view.cities}
+                items={coverage.cities.map(c => ({ value: c.city, label: c.city, hint: `${c.stores} סניפים` }))}
+                onChange={cities => setView({ ...view, cities, stores: [] })} />
             )}
             {!!stores.length && (
-              <select aria-label="סניף" value={view.store} className={selectClass}
-                onChange={e => setView({ ...view, store: e.target.value })}>
-                <option value="">כל הסניפים ({stores.length})</option>
-                {stores.map(s => {
-                  const key = [s.chain_id, s.store_id].join(":");
-                  return <option key={key} value={key}>{s.name}</option>;
-                })}
-              </select>
+              <MultiPicker label="סניפים" allLabel={`כל הסניפים (${stores.length})`} noun="סניפים" searchable={stores.length > 10}
+                value={view.stores.filter(k => stores.some(s => s.chain_id + ":" + s.store_id === k))}
+                items={stores.map(s => ({ value: s.chain_id + ":" + s.store_id, label: s.name + (s.city && !String(s.name).includes(s.city) ? " · " + s.city : ""),
+                  hint: s.sub_chain || s.chain_name || "" }))}
+                onChange={list => setView({ ...view, stores: list })} />
             )}
           </div>
           {coverage.chains.length > 0 && (
