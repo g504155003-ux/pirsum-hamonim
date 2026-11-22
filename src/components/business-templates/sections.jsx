@@ -1260,6 +1260,13 @@ export function LeadForm({ variant = 'card' }) {
             {subjects.map((s) => <option key={s}>{s}</option>)}
           </select>
         ))}
+        {/* the short form has no subject list: show the product the visitor picked ("הוספה") so it's visible and editable */}
+        {compact && f.subject && field('המוצר שבחרתם', (
+          <div className="relative">
+            <input className={cn(input, 'pe-10')} value={f.subject.replace(/^מעוניין\/ת ב: /, '')} onChange={(e) => setF({ ...f, subject: e.target.value ? `מעוניין/ת ב: ${e.target.value}` : '' })} />
+            <button type="button" onClick={() => setF({ ...f, subject: '' })} aria-label="הסרת המוצר" className={cn('absolute left-3 top-1/2 -translate-y-1/2 text-[18px] leading-none opacity-60 hover:opacity-100', BLUE)}>×</button>
+          </div>
+        ))}
       </div>
       {field(compact ? 'הודעה (לא חובה)' : 'ההודעה שלכם', <textarea className={cn(input, 'h-24 py-2')} value={f.message} onChange={set('message')} />)}
       {!compact && <label className={cn('flex items-center gap-2 text-[13px]', !dark && BLUE)}><input type="checkbox" checked={f.consent} onChange={set('consent')} className="h-4 w-4 accent-[var(--ds-green)]" />אני מאשר/ת קבלת עדכונים ומבצעים מהעסק</label>}
