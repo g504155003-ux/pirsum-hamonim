@@ -6,6 +6,7 @@ import { priceRpc } from "@/components/pricecomparison/priceApi";
 import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard";
 import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
 import ChainPicker from "@/components/pricecomparison/ChainPicker";
+import BasketCompare from "@/components/pricecomparison/BasketCompare";
 
 const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
@@ -293,10 +294,24 @@ export default function PriceComparison() {
         )}
         <h2 className={"text-2xl font-extrabold tracking-tight sm:text-[28px] " + (view.chains.length || compare.length ? "mb-1" : "mb-4")}>{heading}{view.category && <span className="text-[#0B6F62]"> · {activeCategory?.label}{view.subcategory && " · " + (activeSubs.find(s => s.sub === view.subcategory)?.label || "")}</span>} <span className="text-sm font-normal text-slate-500">{total !== null ? `(${total.toLocaleString("he-IL")} מוצרים)` : totalError ? "(מספר המוצרים אינו זמין כעת)" : "(מחשב מספר מוצרים...)"}</span></h2>
         {view.chains.length > 0 && (
-          <p className={"text-sm text-slate-600 " + (compare.length ? "mb-1" : "mb-4")}>
-            מוצגים המוצרים שנמכרים ב־{coverage.chains.filter(c => view.chains.includes(c.chain_id)).map(c => c.name).join(", ") || "הרשתות שנבחרו"}
-            {compare.length ? "." : ", ולצדם המחירים בשאר הרשתות להשוואה."}
-          </p>
+          <section className="mb-4 mt-2 rounded-2xl border border-[#BFE6DF] bg-[#F0FAF8] px-4 py-3">
+            <p className="text-lg font-extrabold leading-snug text-[#0E2A2F] sm:text-xl">
+              מוצגים המוצרים שנמכרים ב־<span className="text-[#0B6F62]">{coverage.chains.filter(c => view.chains.includes(c.chain_id)).map(c => c.name).join(", ") || "הרשתות שנבחרו"}</span>
+              {compare.length ? "." : ", ולצדם המחירים בשאר הרשתות להשוואה."}
+            </p>
+            {/* "if you bought everything here": one basket comparison per chosen chain, in the chosen category */}
+            <div className="mt-3 space-y-4">
+              {view.chains.map(ck => (
+                <div key={ck} className={view.chains.length > 1 ? "border-t border-[#BFE6DF] pt-3 first:border-0 first:pt-0" : ""}>
+                  <BasketCompare chainKey={ck} chains={coverage.chains} category={view.category} subcategory={view.subcategory} />
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+              הסל מחושב {view.category ? "לתחום שנבחר" : "לכל המוצרים"}, כל מוצר ביחידה אחת, לפי המחיר הנמוך ברשת (כולל מבצע פשוט הפתוח לכולם).
+              כל רשת מושווית רק על המוצרים ששתי הרשתות מוכרות. פירות וירקות מחושבים בנפרד. החישוב לפי כל סניפי הרשת, גם כשנבחרה עיר או סניף.
+            </p>
+          </section>
         )}
         {compare.length > 0 && (
           <p className="text-sm text-slate-600 mb-4">
