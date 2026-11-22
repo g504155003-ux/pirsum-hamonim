@@ -74,8 +74,10 @@ export default function HomePage() {
         base44.auth.me().then(setUser).catch(() => setUser(null));
     }, []);
 
-    // סיור היכרות (כמו קודם)
+    // סיור היכרות — רק במחשב ובטאבלט: יעדי הסיור קיימים רק בפריסה הרחבה,
+    // ובטלפון אין לפתוח חלון נוסף בכניסה (באנר העוגיות הוא החלון היחיד).
     useEffect(() => {
+        if (window.matchMedia('(max-width: 767px)').matches) return;
         const timer = setTimeout(() => {
             startTour('welcome-tour', [
                 { target: null, title: 'ברוכים הבאים לפרסום המונים! 👋', content: 'הפלטפורמה המובילה לעסקים חרדיים. בואו נעשה סיור קצר כדי שתכירו את האפשרויות.' },

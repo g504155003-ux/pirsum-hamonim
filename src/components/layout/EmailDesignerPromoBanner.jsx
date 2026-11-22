@@ -28,7 +28,13 @@ export default function EmailDesignerPromoBanner({ user }) {
     };
 
     checkOwner();
-    const timer = setTimeout(() => { if (!cancelled) setShow(true); }, 8000);
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      // בטלפון לא מציגים חלון נוסף לפני שבאנר העוגיות נסגר
+      const isMobile = window.matchMedia('(max-width: 767px)').matches;
+      if (isMobile && !localStorage.getItem('pirsum_hamonim_cookie_consent')) return;
+      setShow(true);
+    }, 8000);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [user]);
 
