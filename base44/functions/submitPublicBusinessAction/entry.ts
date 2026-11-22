@@ -1,0 +1,121 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
+
+/**
+ * פעולות ציבוריות בדף העסק: שליחת הודעה לבעל העסק והוספת המלצה.
+ * מייל בעל העסק נשלף בצד השרת בלבד — הוא כבר אינו נחשף לקוראים אנונימיים.
+ */
+const APP_URL = 'https://pirsum-hamonim.com';
+
+export default async function (req: Request): Promise<Response> {
+    try {
+        const base44 = createClientFromRequest(req);
+        const body = await req.json().catch(() => ({}));
+        const type = String(body.type || '');
+        const businessId = String(body.business_id || '');
+
+        if (!businessId) {
+            return Response.json({ error: 'Missing business_id' }, { status: 400 });
+        }
+
+        const found = await base44.asServiceRole.entities.Business.filter({ id: businessId });
+        const business = Array.isArray(found) ? found[0] : (found?.items || [])[0];
+        if (!business) {
+            return Response.json({ error: 'Business not found' }, { status: 404 });
+        }
+
+        const ownerEmail = business.owner_email || business.created_by || '';
+        const businessName = business.name || '';
+
+        if (type === 'contact') {
+            const senderName = String(body.sender_name || '').trim();
+            const senderEmail = String(body.sender_email || '').trim();
+            const message = String(body.message || '').trim();
+
+            if (!senderName || !senderEmail || !message) {
+                return Response.json({ error: 'Missing required fields' }, { status: 400 });
+            }
+
+            const created = await base44.asServiceRole.entities.ContactMessage.create({
+                business_id: business.id,
+                business_name: businessName,
+                business_owner_email: ownerEmail,
+                sender_name: senderName,
+                sender_email: senderEmail,
+                message,
+                status: 'pending',
+                sent_date: new Date().toISOString()
+            });
+
+            return Response.json({ success: true, id: created?.id || null });
+        }
+
+        if (type === 'recommendation') {
+            const user = await base44.auth.me().catch(() => null);
+            if (!user?.email) {
+                return Response.json({ error: 'Unauthorized' }, { status: 401 });
+            }
+
+            const displayName = String(body.display_name || '').trim();
+            const comment = String(body.comment || '').trim();
+            const rating = Number(body.rating);
+
+            if (!displayName || !comment || !(rating >= 1 && rating <= 5)) {
+                return Response.json({ error: 'Missing required fields' }, { status: 400 });
+            }
+
+            const created = await base44.asServiceRole.entities.Recommendation.create({
+                business_id: business.id,
+                business_name: businessName,
+                business_owner_email: ownerEmail,
+                user_email: user.email,
+                display_name: displayName,
+                rating,
+                comment,
+                allow_messages: body.allow_messages === true,
+                business_owner_approved: false,
+                admin_approved: false
+            });
+
+            // התראה לבעל העסק — הכתובת נקבעת בשרת
+            if (ownerEmail) {
+                const safeName = escapeHtml(displayName);
+                const safeComment = escapeHtml(comment).replace(/\n/g, '<br>');
+                const safeBusinessName = escapeHtml(businessName);
+                try {
+                    await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                        to: ownerEmail,
+                        subject: `המלצה חדשה על העסק "${safeBusinessName}" ממתינה לאישורך`,
+                        from_name: 'פרסום המונים - המלצה חדשה',
+                        html: `
+                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                            <h2 style="color: #8b5cf6;">קיבלת המלצה חדשה! 🌟</h2>
+                            <p>שלום,</p>
+                            <p><strong>${safeName}</strong> כתב/ה המלצה על העסק שלך <strong>"${safeBusinessName}"</strong>.</p>
+                            <div style="background: #f3f4f6; border-radius: 12px; padding: 20px; margin: 20px 0;">
+                                <div style="margin-bottom: 10px;"><strong>דירוג:</strong> ${'⭐'.repeat(rating)}</div>
+                                <div><strong>תוכן ההמלצה:</strong><p style="margin-top: 8px; color: #1f2937;">${safeComment}</p></div>
+                            </div>
+                            <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 20px 0;">
+                                <p style="color: #92400e; margin: 0;">⚠️ <strong>דרוש אישור:</strong> כדי שההמלצה תופיע בעמוד העסק שלך, עליך לאשר אותה תחילה בלוח הבקרה.</p>
+                            </div>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="${APP_URL}/Dashboard" style="background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">אשר את ההמלצה בלוח הבקרה</a>
+                            </div>
+                            <p style="color: #9ca3af; font-size: 12px;">לאחר אישורך, ההמלצה תועבר למנהל האתר לאישור סופי.</p>
+                        </div>`
+                    });
+                } catch (err) {
+                    console.error('Failed to notify business owner about recommendation:', err);
+                }
+            }
+
+            return Response.json({ success: true, id: created?.id || null });
+        }
+
+        return Response.json({ error: 'Unknown type' }, { status: 400 });
+    } catch (error) {
+        console.error('submitPublicBusinessAction error:', error);
+        return Response.json({ error: error.message }, { status: 500 });
+    }
+}

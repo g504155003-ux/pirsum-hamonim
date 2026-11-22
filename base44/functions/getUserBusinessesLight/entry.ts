@@ -9,8 +9,10 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // Fetch businesses by owner_email only — the registered owner of the business
-        const byOwnerEmail = await base44.entities.Business.filter({ owner_email: user.email }, '-created_date').catch(() => []);
+        // Fetch businesses by owner_email only — the registered owner of the business.
+        // asServiceRole: חלק מהשדות (נמענים, תשלום, מייל בעלים) חסומים לקריאת לקוח,
+        // והבעלים מורשה לראותם — הסינון כאן מבטיח שרק העסקים שלו מוחזרים.
+        const byOwnerEmail = await base44.asServiceRole.entities.Business.filter({ owner_email: user.email }, '-created_date').catch(() => []);
 
         const businesses = [...byOwnerEmail]
             .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))

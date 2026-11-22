@@ -91,7 +91,7 @@ const SpecialOfferContent = ({ imageUrl }) => {
     );
 };
 
-const ContactForm = ({ businessEmail, businessName, business }) => {
+const ContactForm = ({ businessId, businessName }) => {
     const [senderName, setSenderName] = useState('');
     const [senderEmail, setSenderEmail] = useState('');
     const [message, setMessage] = useState('');
@@ -111,15 +111,13 @@ const ContactForm = ({ businessEmail, businessName, business }) => {
         }
 
         try {
-            await base44.entities.ContactMessage.create({
-                business_id: business.id,
-                business_name: businessName,
-                business_owner_email: businessEmail,
+            // ההודעה נוצרת בצד השרת — מייל בעל העסק אינו נחשף לדפדפן
+            await base44.functions.invoke('submitPublicBusinessAction', {
+                type: 'contact',
+                business_id: businessId,
                 sender_name: senderName,
                 sender_email: senderEmail,
-                message: message,
-                status: 'pending',
-                sent_date: new Date().toISOString()
+                message: message
             });
 
             // שליחת התראה למנהלים — פעולת שרת ממוקדת (הנמענים נקבעים בשרת בלבד)
@@ -374,7 +372,6 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
     );
     
     const acceptContact = effectiveBusiness.accept_contact_from_website || false;
-    const businessOwnerEmail = acceptContact ? (business.owner_email || null) : null;
 
     const openGallery = (index) => {
         setGalleryStartIndex(index);
@@ -1005,7 +1002,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                                                 <DialogHeader>
                                                     <DialogTitle>יצירת קשר עם {effectiveBusiness.name}</DialogTitle>
                                                 </DialogHeader>
-                                                <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
+                                                <ContactForm businessId={business.id} businessName={effectiveBusiness.name} />
                                             </DialogContent>
                                         </Dialog>
                                     )}
@@ -1136,7 +1133,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                              <DialogHeader>
                                 <DialogTitle>יצירת קשר</DialogTitle>
                             </DialogHeader>
-                            <ContactForm businessEmail={businessOwnerEmail} businessName={effectiveBusiness.name} business={business} />
+                            <ContactForm businessId={business.id} businessName={effectiveBusiness.name} />
                         </DialogContent>
                      </Dialog>
                 )}

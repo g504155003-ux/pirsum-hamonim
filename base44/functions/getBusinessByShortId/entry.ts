@@ -1,9 +1,50 @@
 /**
  * getBusinessByShortId
- * מקבל shortId (6 תווים ראשונים של ID) ומחזיר את העסק התואם.
- * מחפש בכל העסקים (פעילים ולא פעילים) לפי prefix של ID.
+ * מקבל shortId (6/8 תווים ראשונים של ID) ומחזיר את העסק התואם.
+ * מחזיר אך ורק שדות ציבוריים — פרטי בעל העסק, רשימות נמענים, טוקנים ונתוני
+ * תשלום/אימות אינם נשלחים לדפדפן. דף העסק צריך רק את הפרטים הציבוריים.
  */
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+
+// רשימת השדות הציבוריים המוחזרים לדף העסק
+const PUBLIC_FIELDS = [
+    'id',
+    'name',
+    'description',
+    'detailed_description',
+    'business_video_url',
+    'locations',
+    'addresses',
+    'categories',
+    'main_category',
+    'sub_category',
+    'image_urls',
+    'temporary_image_url',
+    'temporary_image_expiry_date',
+    'pdf_files',
+    'website_url',
+    'phone_numbers',
+    'accept_contact_from_website',
+    'view_count',
+    'is_active',
+    'payment_plan',
+    'promotion_points',
+    'opening_hours',
+    'seo_title',
+    'seo_description',
+    'keywords',
+    'is_landing_page_active',
+    'landing_page_config',
+    'created_date'
+];
+
+function pickPublic(business: any) {
+    const result: Record<string, any> = {};
+    for (const key of PUBLIC_FIELDS) {
+        if (business[key] !== undefined) result[key] = business[key];
+    }
+    return result;
+}
 
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
@@ -30,7 +71,7 @@ Deno.serve(async (req) => {
         }
 
         if (!match) return Response.json({ error: 'לא נמצא' }, { status: 404 });
-        return Response.json({ business: match });
+        return Response.json({ business: pickPublic(match) });
 
     } catch (err) {
         return Response.json({ error: err.message }, { status: 500 });
