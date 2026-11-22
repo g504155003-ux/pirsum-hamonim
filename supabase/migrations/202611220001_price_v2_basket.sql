@@ -12,3 +12,5 @@ alter table price_v2.live_rows add column if not exists promo_cents integer[];
 alter table price_v2.live_rows add column if not exists promo_to timestamptz;
 create index if not exists live_rows_product on price_v2.live_rows (product_id);
 drop table if exists price_v2.set_brands;
+-- 2026-11-22 (price_v2_basket_no_minimum): no minimum of shared products; every chain sharing at least one product
+-- is returned. The site leads with chains that sell at least half of the chosen basket.
