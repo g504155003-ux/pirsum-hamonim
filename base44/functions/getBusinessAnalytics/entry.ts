@@ -19,10 +19,12 @@ Deno.serve(async (req) => {
 
         // שליפת events
         let events;
+        // העסק נלקח כאן ומשמש גם בסיכום הבודד שבהמשך (ספירת תמונות ומיילים)
+        let business = null;
         if (businessId) {
             // וידוא שהמשתמש הוא הבעלים או אדמין
-            const businesses = await base44.asServiceRole.entities.Business.filter({ id: businessId });
-            const business = businesses[0];
+            const found = await base44.asServiceRole.entities.Business.filter({ id: businessId });
+            business = (Array.isArray(found) ? found[0] : (found?.items || [])[0]) || null;
             if (!business) return Response.json({ error: 'Business not found' }, { status: 404 });
 
             const isOwner = business.created_by === user.email || business.owner_email === user.email;
