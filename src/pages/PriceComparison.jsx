@@ -80,7 +80,7 @@ export default function PriceComparison() {
   }, [allStores, chainParam, view.cities.join("|")]);
 
   // A search ends when its text is cleared or a category is picked: the list it came from is shown again.
-  const leaveSearch = v => (v.mode === "search" ? { ...v, mode: v.back || "promotions", query: "", label: "" } : v);
+  const leaveSearch = v => (v.mode === "search" ? { ...v, mode: v.back || "branch", query: "", label: "" } : v);
   const startSearch = (v, patch) => ({ ...v, ...patch, mode: "search", back: v.mode === "search" ? v.back : v.mode });
 
   async function load(start, append) {
