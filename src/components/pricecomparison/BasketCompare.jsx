@@ -21,7 +21,7 @@ function Summary({ title, icon: Icon, list, mineName, unit }) {
   const strong = list.filter(c => !c.weak);
   if (!strong.length) return <p className="text-sm text-slate-600">{title}: אין מספיק מוצרים משותפים עם רשתות אחרות כדי להשוות סל.</p>;
   const cheaper = strong.filter(c => c.diff < -0.005).sort((a, b) => a.pct - b.pct);   // chains whose basket is cheaper
-  const pct = v => Math.round(Math.abs(v) * 100);
+  const pct = v => { const p = Math.abs(v) * 100; return p < 1 ? p.toFixed(1) : Math.round(p); };
   let headline;
   if (!cheaper.length) {
     const next = [...strong].sort((a, b) => a.pct - b.pct)[0];
