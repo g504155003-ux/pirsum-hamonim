@@ -18,8 +18,8 @@ import BusinessForm from '@/components/BusinessForm';
 // its own fields and is mounted once, showing only the cards of the current step.
 
 export const SETUP_STEPS = [
-  { n: 1, title: 'תחום, מיקום וקהילה', sub: 'כדי שהלקוחות הנכונים יגלו אתכם' },
-  { n: 2, title: 'העסק ויצירת קשר', sub: 'מי אתם ואיך פונים אליכם' },
+  { n: 1, title: 'פרטי העסק', sub: 'מי אתם ואיך פונים אליכם' },
+  { n: 2, title: 'תחום, מיקום וקהילה', sub: 'כדי שהלקוחות הנכונים יגלו אתכם' },
   { n: 3, title: 'תמונות, סרטון ולוגו', sub: 'הרושם הראשון של העסק' },
   { n: 4, title: 'בחירת תבנית לעמוד העסק', sub: 'איזה דף מתאים לעסק שלכם?', isNew: true },
   { n: 5, title: 'תוכן תדמיתי / מוצרים', sub: 'מה מיוחד בכם ומה אתם מציעים', isNew: true },
@@ -31,7 +31,7 @@ export const SETUP_STEPS = [
 const PAGE_FIELDS = ['page_template', 'business_type', 'communities', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'];
 
 // cards of the classic form shown in each step
-const FORM_SECTIONS = { 1: ['category', 'locations', 'addresses'], 2: ['basic', 'contact'], 3: ['images', 'video'], 5: ['pdfs'], 6: ['promo'] };
+const FORM_SECTIONS = { 1: ['basic', 'contact'], 2: ['category', 'locations', 'addresses'], 3: ['images', 'video'], 5: ['pdfs'], 6: ['promo'] };
 
 const KINDS = [
   { id: 'basic', title: 'דף עסק בסיסי', text: 'כל הפרטים החשובים בדף אחד מסודר: תיאור, תמונות, יצירת קשר והמלצות.', thumb: null, setup: 2 },
@@ -187,7 +187,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
     setBusy(true); setMsg(null);
     try {
       const nameErr = await formRef.current?.checkName();
-      if (nameErr) { setMsg({ ok: false, text: nameErr }); setStep(2); return; }
+      if (nameErr) { setMsg({ ok: false, text: nameErr }); setStep(1); return; }
       const data = fullPayload();
       await registerCommunities(data.communities, communityOptions);
       if (business.is_active && !isAdmin) {
@@ -299,8 +299,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           </div>
         )}
 
-        {/* 1 · communities (the field and location cards come from the classic form below) */}
-        {step === 1 && (
+        {/* 2 · communities (the field and location cards come from the classic form below) */}
+        {step === 2 && (
           <Block title="לאילו קהילות העסק פונה?" isNew={showNew} hint='גולשים שסימנו את הקהילה שלהם יגלו אתכם ב"מה חדש" ובסינון לפי קהילה.'>
             <TagPicker options={communityOptions} value={pd.communities || []} onChange={set('communities')} addPlaceholder="קהילה שלא ברשימה? הקלידו והוסיפו" />
           </Block>
@@ -327,8 +327,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           />
         </div>
 
-        {/* 2 · extra contact details */}
-        {step === 2 && (
+        {/* 1 · extra contact details */}
+        {step === 1 && (
           <Block title="עוד פרטים לדף" isNew={showNew}>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="אימייל להצגה בדף" hint="המייל שאיתו מתחברים לא מוצג באתר"><Text type="email" dir="ltr" value={pd.public_email} onChange={set('public_email')} placeholder="mail@business.co.il" /></Field>
@@ -463,10 +463,10 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 function FinishEdit({ fd, pd, kind, pageUrl, onGo, copied, setCopied }) {
   const has = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
   const items = [
-    ['תחום ומיקום', has(fd.categories) || has(fd.locations), 1],
-    ['קהילות', has(pd.communities), 1],
-    ['תיאור העסק', has(fd.description), 2],
-    ['טלפון', (fd.phone_numbers || []).some((p) => p?.number), 2],
+    ['תיאור העסק', has(fd.description), 1],
+    ['טלפון', (fd.phone_numbers || []).some((p) => p?.number), 1],
+    ['תחום ומיקום', has(fd.categories) || has(fd.locations), 2],
+    ['קהילות', has(pd.communities), 2],
     ['תמונות', has(fd.image_urls), 3],
     ['לוגו', has(pd.logo_url), 3],
     ['סוג הדף', true, 4],
