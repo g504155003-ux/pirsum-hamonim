@@ -68,7 +68,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         if (!freeEnabled && (draft.current_month_recipients_count || 0) > 0 && (draft.current_month_recipients_count || 0) < 7) return 3;
         // מייל לא אומת → חזור לטופס (המשתמש עוד לא לחץ שמור והמשך)
         if (!draft.email_verified) return 1;
-        // מייל אומת — ממשיכים בשלבי הדף (4–7), ואחרי שהושלמו לבחירת מסלול
+        // מייל אומת — ממשיכים בשלבי הדף (3–7), ואחרי שהושלמו לבחירת מסלול
         if (draft.email_verified) return readSetup(draft.id)?.done ? 2 : 1;
         // ברירת מחדל
         return 1;
@@ -76,7 +76,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
     const [step, setStep] = useState(initialStep || getResumeStep(existingDraft, freeWithoutEmailsEnabled));
     const [businessData, setBusinessData] = useState(existingDraft || null);
     // step inside the 8-step setup (1–7); 8 = the plan/payment steps below
-    const [setupStep, setSetupStepRaw] = useState(() => (existingDraft?.id && readSetup(existingDraft.id)?.step) || (existingDraft?.email_verified ? 4 : 1));
+    const [setupStep, setSetupStepRaw] = useState(() => (existingDraft?.id && readSetup(existingDraft.id)?.step) || (existingDraft?.email_verified ? 3 : 1));
     const setSetupStep = (n) => { setSetupStepRaw(n); if (businessData?.id || existingDraft?.id) writeSetup(businessData?.id || existingDraft.id, { step: n }); };
     const toSetup = (n) => { setSetupStep(n); setStep(1); window.scrollTo(0, 0); };
     const [isLoading, setIsLoading] = useState(false);
@@ -145,7 +145,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 if (results?.[0]?.email_verified) {
                     clearInterval(pollingIntervalRef.current);
                     setBusinessData(results[0]);
-                    toSetup(4);
+                    toSetup(3);
                     window.scrollTo(0, 0);
                 }
             }, 3000);
@@ -307,8 +307,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
 
             // אם המייל כבר אומת בעבר - דלג ישירות לשלב 2
             if (savedBusiness.email_verified) {
-                writeSetup(savedBusiness.id, { step: 4 });
-                setSetupStepRaw(4);
+                writeSetup(savedBusiness.id, { step: 3 });
+                setSetupStepRaw(3);
                 setStep(1);
             } else {
                 // שלח מייל אימות והצג מסך המתנה
@@ -324,8 +324,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 } catch (verErr) {
                     console.error('Failed to send verification email:', verErr);
                     // אם שליחה נכשלה - ממשיכים בכל זאת לשלבי הדף
-                    writeSetup(savedBusiness.id, { step: 4 });
-                    setSetupStepRaw(4);
+                    writeSetup(savedBusiness.id, { step: 3 });
+                    setSetupStepRaw(3);
                     setStep(1);
                 } finally {
                     setIsSendingVerification(false);
@@ -665,7 +665,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 ) : (
                     <>
                         {step !== 1 && (
-                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 3 : 8} reached={0} /></div>
+                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 2 : 8} reached={0} /></div>
                         )}
                         {step === 1.5 && (
                             <div className="py-8 px-4 text-center space-y-6" dir="rtl">

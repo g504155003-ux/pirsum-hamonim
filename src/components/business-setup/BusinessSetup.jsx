@@ -18,10 +18,10 @@ import BusinessForm from '@/components/BusinessForm';
 // its own fields and is mounted once, showing only the cards of the current step.
 
 export const SETUP_STEPS = [
-  { n: 1, title: 'בחירת תבנית לעמוד העסק', sub: 'איזה דף מתאים לעסק שלכם?', isNew: true },
-  { n: 2, title: 'תחום, מיקום וקהילה', sub: 'כדי שהלקוחות הנכונים יגלו אתכם' },
-  { n: 3, title: 'העסק ויצירת קשר', sub: 'מי אתם ואיך פונים אליכם' },
-  { n: 4, title: 'תמונות, סרטון ולוגו', sub: 'הרושם הראשון של העסק' },
+  { n: 1, title: 'תחום, מיקום וקהילה', sub: 'כדי שהלקוחות הנכונים יגלו אתכם' },
+  { n: 2, title: 'העסק ויצירת קשר', sub: 'מי אתם ואיך פונים אליכם' },
+  { n: 3, title: 'תמונות, סרטון ולוגו', sub: 'הרושם הראשון של העסק' },
+  { n: 4, title: 'בחירת תבנית לעמוד העסק', sub: 'איזה דף מתאים לעסק שלכם?', isNew: true },
   { n: 5, title: 'תוכן תדמיתי / מוצרים', sub: 'מה מיוחד בכם ומה אתם מציעים', isNew: true },
   { n: 6, title: 'מה חדש ללקוחות', sub: 'מבצע או בשורה שכדאי לגלות', isNew: true },
   { n: 7, title: 'עיצוב ותצוגה מקדימה', sub: 'איך הדף ייראה', isNew: true },
@@ -31,7 +31,7 @@ export const SETUP_STEPS = [
 const PAGE_FIELDS = ['page_template', 'business_type', 'communities', 'logo_url', 'founded_year', 'public_email', 'audience_points', 'advantages', 'process_steps', 'pdf_details'];
 
 // cards of the classic form shown in each step
-const FORM_SECTIONS = { 2: ['category', 'locations', 'addresses'], 3: ['basic', 'contact'], 4: ['images', 'video'], 5: ['pdfs'], 6: ['promo'] };
+const FORM_SECTIONS = { 1: ['category', 'locations', 'addresses'], 2: ['basic', 'contact'], 3: ['images', 'video'], 5: ['pdfs'], 6: ['promo'] };
 
 const KINDS = [
   { id: 'basic', title: 'דף עסק בסיסי', text: 'כל הפרטים החשובים בדף אחד מסודר: תיאור, תמונות, יצירת קשר והמלצות.', thumb: null, setup: 2 },
@@ -139,8 +139,8 @@ function Block({ title, isNew, hint, children }) {
 // ---------- the setup ----------
 
 /**
- * mode 'new': step / setStep come from NewBusinessWizard. onSubmitDetails(payload, formDraftId) runs after step 3
- *   (creates the draft + email verification), persist(data) saves steps 4–7 into the draft, onSetupDone() opens step 8 (plans).
+ * mode 'new': step / setStep come from NewBusinessWizard. onSubmitDetails(payload, formDraftId) runs after step 2
+ *   (creates the draft + email verification), persist(data) saves steps 3–7 into the draft, onSetupDone() opens step 8 (plans).
  * mode 'edit': free navigation, a sticky save bar, and step 8 is the summary + promotion.
  */
 export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, step: stepProp, setStep: setStepProp, onSubmitDetails, persist, onSetupDone, onSaved, onCancel }) {
@@ -187,7 +187,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
     setBusy(true); setMsg(null);
     try {
       const nameErr = await formRef.current?.checkName();
-      if (nameErr) { setMsg({ ok: false, text: nameErr }); setStep(3); return; }
+      if (nameErr) { setMsg({ ok: false, text: nameErr }); setStep(2); return; }
       const data = fullPayload();
       await registerCommunities(data.communities, communityOptions);
       if (business.is_active && !isAdmin) {
@@ -219,20 +219,20 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 
   const next = async () => {
     setMsg(null);
-    if (step === 1 && !kind) { setMsg({ ok: false, text: 'בחרו איזה דף מתאים לעסק שלכם' }); return; }
+    if (step === 4 && !kind) { setMsg({ ok: false, text: 'בחרו איזה דף מתאים לעסק שלכם' }); return; }
     if (!isNewMode) { setStep(nextOf(step)); return; }
     setBusy(true);
     try {
-      if (step === 3) {
+      if (step === 2) {
         if (!consent) { setMsg({ ok: false, text: 'יש לאשר את מדיניות הפרטיות והתקנון כדי להמשיך' }); return; }
         const nameErr = await formRef.current?.checkName();
         if (nameErr) { setMsg({ ok: false, text: nameErr }); return; }
         await registerCommunities(pd.communities, communityOptions);
         const payload = fullPayload();
         await onSubmitDetails(payload, formRef.current?.getDraftId());
-        return; // the wizard moves on (email verification, then step 4)
+        return; // the wizard moves on (email verification, then step 3)
       }
-      if (step >= 4) {
+      if (step >= 3) {
         const payload = fullPayload();
         await persist(payload);
         if (step === 7) { onSetupDone(); return; }
@@ -257,7 +257,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
   const detail = (url) => (pd.pdf_details || []).find((d) => d.url === url) || { url, highlights: [] };
   const setDetail = (url, patch) => set('pdf_details')([...(pd.pdf_details || []).filter((d) => d.url !== url), { ...detail(url), ...patch }]);
 
-  const canGoTo = isNewMode ? (business?.id ? 7 : Math.min(step, 3)) : 8;
+  const canGoTo = isNewMode ? (business?.id ? 7 : Math.min(step, 2)) : 8;
 
   return (
     <div dir="rtl" className="ds-root flex flex-col gap-6">
@@ -273,8 +273,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
       <div className="flex flex-col gap-6 rounded-[var(--ds-r-xl)] bg-[var(--ds-surface-cream)] p-4 sm:p-6 lg:p-8">
         <StepHead n={step} showNew={showNew} />
 
-        {/* 1 · page type */}
-        {step === 1 && (
+        {/* 4 · page type */}
+        {step === 4 && (
           <div className="grid gap-4 md:grid-cols-3">
             {KINDS.map((k) => {
               const on = kind === k.id;
@@ -299,15 +299,15 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           </div>
         )}
 
-        {/* 2 · communities (the field and location cards come from the classic form below) */}
-        {step === 2 && (
+        {/* 1 · communities (the field and location cards come from the classic form below) */}
+        {step === 1 && (
           <Block title="לאילו קהילות העסק פונה?" isNew={showNew} hint='גולשים שסימנו את הקהילה שלהם יגלו אתכם ב"מה חדש" ובסינון לפי קהילה.'>
             <TagPicker options={communityOptions} value={pd.communities || []} onChange={set('communities')} addPlaceholder="קהילה שלא ברשימה? הקלידו והוסיפו" />
           </Block>
         )}
 
-        {/* 4 · logo — first in the step */}
-        {step === 4 && (
+        {/* 3 · logo — first in the step */}
+        {step === 3 && (
           <Block title="לוגו העסק" isNew={showNew} hint="מוצג בפתיחת הדף, בפרטי הקשר ובכרטיס העסק. בלי לוגו מוצג אייקון התחום.">
             <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
           </Block>
@@ -327,8 +327,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           />
         </div>
 
-        {/* 3 · extra contact details */}
-        {step === 3 && (
+        {/* 2 · extra contact details */}
+        {step === 2 && (
           <Block title="עוד פרטים לדף" isNew={showNew}>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="אימייל להצגה בדף" hint="המייל שאיתו מתחברים לא מוצג באתר"><Text type="email" dir="ltr" value={pd.public_email} onChange={set('public_email')} placeholder="mail@business.co.il" /></Field>
@@ -336,7 +336,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
             </div>
           </Block>
         )}
-        {step === 3 && isNewMode && (
+        {step === 2 && isNewMode && (
           <label className="flex items-start gap-3 rounded-[var(--ds-r-md)] bg-white p-4">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--ds-blue)]" />
             <span className="ds-sm text-[var(--ds-ink-subtle)]">קראתי ואני מסכים/ה ל<Link to={createPageUrl('PrivacyPolicy')} target="_blank" className="font-bold text-[var(--ds-blue)] underline">מדיניות הפרטיות</Link> ול<Link to={createPageUrl('TermsOfService')} target="_blank" className="font-bold text-[var(--ds-blue)] underline">תקנון האתר</Link>. אני מאשר/ת שמסרתי את הפרטים מרצון חופשי לצורך פרסום העסק בלבד.</span>
@@ -398,7 +398,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         {/* 7 · design + preview */}
         {step === 7 && kind === 'basic' && (
           <Block title="תצוגה מקדימה">
-            <p className="ds-sm text-[var(--ds-ink-subtle)]">דף עסק בסיסי מוצג בעיצוב הקבוע של האתר. אפשר לראות איך הוא ייראה, ולעבור למיניסייט בכל רגע דרך שלב 1.</p>
+            <p className="ds-sm text-[var(--ds-ink-subtle)]">דף עסק בסיסי מוצג בעיצוב הקבוע של האתר. אפשר לראות איך הוא ייראה, ולעבור למיניסייט בכל רגע דרך שלב 4.</p>
             {pageUrl && <Button variant="outline" className="self-start" onClick={() => openPreview('classic')}><Eye className="h-4 w-4" />תצוגה מקדימה של הדף</Button>}
           </Block>
         )}
@@ -437,7 +437,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           {step < 8 && (
             <Button onClick={next} disabled={busy} className="px-7">
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isNewMode && step === 3 ? 'שמירה והמשך' : isNewMode && step === 7 ? 'לסיום ובחירת מסלול פרסום' : `המשך ל${SETUP_STEPS[nextOf(step) - 1].title}`}
+              {isNewMode && step === 2 ? 'שמירה והמשך' : isNewMode && step === 7 ? 'לסיום ובחירת מסלול פרסום' : `המשך ל${SETUP_STEPS[nextOf(step) - 1].title}`}
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
@@ -463,13 +463,13 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 function FinishEdit({ fd, pd, kind, pageUrl, onGo, copied, setCopied }) {
   const has = (v) => (Array.isArray(v) ? v.length > 0 : !!v);
   const items = [
-    ['סוג הדף', true, 1],
-    ['תחום ומיקום', has(fd.categories) || has(fd.locations), 2],
-    ['קהילות', has(pd.communities), 2],
-    ['תיאור העסק', has(fd.description), 3],
-    ['טלפון', (fd.phone_numbers || []).some((p) => p?.number), 3],
-    ['תמונות', has(fd.image_urls), 4],
-    ['לוגו', has(pd.logo_url), 4],
+    ['תחום ומיקום', has(fd.categories) || has(fd.locations), 1],
+    ['קהילות', has(pd.communities), 1],
+    ['תיאור העסק', has(fd.description), 2],
+    ['טלפון', (fd.phone_numbers || []).some((p) => p?.number), 2],
+    ['תמונות', has(fd.image_urls), 3],
+    ['לוגו', has(pd.logo_url), 3],
+    ['סוג הדף', true, 4],
     ...(kind === 'image' ? [['תוכן תדמיתי', has(pd.advantages) || has(pd.audience_points), 5]] : []),
     ...(kind === 'sales' ? [['יתרונות', has(pd.advantages), 5]] : []),
   ];
