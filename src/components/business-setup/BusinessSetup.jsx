@@ -242,7 +242,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 
   const next = async () => {
     setMsg(null);
-    if (step === 4 && !kind) { setMsg({ ok: false, text: 'בחרו איזה דף מתאים לעסק שלכם' }); return; }
+    if (step === 4 && (!kind || (isNewMode && kind === 'basic'))) { setMsg({ ok: false, text: 'בחרו איזה דף מתאים לעסק שלכם' }); return; }
     if (!isNewMode) { setStep(nextOf(step)); return; }
     setBusy(true);
     try {
