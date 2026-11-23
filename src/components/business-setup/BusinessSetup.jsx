@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, Eye, LayoutTemplate, Loader2, Mail, MessageCircle, ShoppingBag, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock, Copy, Crown, ExternalLink, Eye, LayoutTemplate, Loader2, Mail, MessageCircle, ShoppingBag, Sparkles, Star } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ import BusinessForm from '@/components/BusinessForm';
 // its own fields and is mounted once, showing only the cards of the current step.
 
 export const SETUP_STEPS = [
-  { n: 1, title: 'בחירת מסלול', sub: 'איזה דף מתאים לעסק שלכם?', isNew: true },
+  { n: 1, title: 'בחירת תבנית לעמוד העסק', sub: 'איזה דף מתאים לעסק שלכם?', isNew: true },
   { n: 2, title: 'תחום, מיקום וקהילה', sub: 'כדי שהלקוחות הנכונים יגלו אתכם' },
   { n: 3, title: 'העסק ויצירת קשר', sub: 'מי אתם ואיך פונים אליכם' },
   { n: 4, title: 'תמונות, סרטון ולוגו', sub: 'הרושם הראשון של העסק' },
@@ -34,9 +34,9 @@ const PAGE_FIELDS = ['page_template', 'business_type', 'communities', 'logo_url'
 const FORM_SECTIONS = { 2: ['category', 'locations', 'addresses'], 3: ['basic', 'contact'], 4: ['images', 'video'], 5: ['pdfs'], 6: ['promo'] };
 
 const KINDS = [
-  { id: 'basic', title: 'דף עסק בסיסי', text: 'כל הפרטים החשובים בדף אחד מסודר: תיאור, תמונות, יצירת קשר והמלצות.', thumb: null },
-  { id: 'image', title: 'מיניסייט תדמיתי', text: 'לעסק שנותן שירות: מי אתם, למי זה מתאים, איך עובדים ולמה לבחור בכם.', thumb: '/ds/templates/sA.jpg' },
-  { id: 'sales', title: 'מיניסייט מכירתי', text: 'לעסק שמוכר: מוצרים עם מחירים, מבצעים וכפתור הזמנה בולט.', thumb: '/ds/templates/pA.jpg' },
+  { id: 'basic', title: 'דף עסק בסיסי', text: 'כל הפרטים החשובים בדף אחד מסודר: תיאור, תמונות, יצירת קשר והמלצות.', thumb: null, setup: 2 },
+  { id: 'image', title: 'מיניסייט תדמיתי', text: 'לעסק שנותן שירות: מי אתם, למי זה מתאים, איך עובדים ולמה לבחור בכם.', thumb: '/ds/templates/sA.jpg', setup: 7, premium: true },
+  { id: 'sales', title: 'מיניסייט מכירתי', text: 'לעסק שמוכר: מוצרים עם מחירים, מבצעים וכפתור הזמנה בולט.', thumb: '/ds/templates/pA.jpg', setup: 7, premium: true },
 ];
 
 const TEMPLATES = {
@@ -288,6 +288,10 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
                     <b className="text-[18px] text-[var(--ds-blue)]">{k.title}</b>
                     <span className="ds-sm text-[var(--ds-ink-subtle)]">{k.text}</span>
                   </div>
+                  <span className={cn('absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold shadow-[0_2px_8px_rgba(17,69,122,0.15)]', k.premium ? 'bg-[var(--ds-yellow)] text-[var(--ds-blue)]' : 'bg-white text-[var(--ds-blue)]')}>
+                    {k.premium ? <Crown className="h-3.5 w-3.5" strokeWidth={2.5} /> : <Clock className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                    {k.setup} דקות הקמה
+                  </span>
                   {on && <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ds-blue)] text-white"><Check className="h-4 w-4" strokeWidth={3} /></span>}
                 </button>
               );
