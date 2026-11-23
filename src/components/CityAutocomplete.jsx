@@ -6,6 +6,8 @@ import { Loader2, MapPin, X } from 'lucide-react';
 import { Checkbox } from "@/components/ui/checkbox";
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
+// 'ארצי' stays the stored value (search, city pages and filters rely on it); it is shown as 'כל הארץ'
+const regionLabel = (r) => (r === 'ארצי' ? 'כל הארץ' : r);
 
 // פונקציה לנרמול טקסט - הסרת רווחים, מקפים ותווים מיוחדים
 const normalizeText = (text) => {
@@ -287,13 +289,8 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
                                     className={`data-[state=checked]:bg-teal-600 data-[state=checked]:border-teal-600 ${isSelected ? 'border-teal-600' : 'border-slate-300'}`}
                                 />
                                 <span className={`text-sm font-medium ${isSelected ? 'text-teal-900' : 'text-slate-700'}`}>
-                                    {region}
+                                    {regionLabel(region)}
                                 </span>
-                                {region === 'ארצי' && (
-                                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full mr-auto">
-                                        אונליין
-                                    </span>
-                                )}
                             </label>
                         );
                     })}
@@ -323,7 +320,7 @@ export default function CityAutocomplete({ selectedLocations, onChange }) {
                                     `}
                                 >
                                     {isRegion ? <MapPin className="w-3 h-3 opacity-50" /> : <MapPin className="w-3 h-3 text-slate-400" />}
-                                    {location}
+                                    {regionLabel(location)}
                                     <button 
                                         type="button"
                                         onClick={() => handleRemoveLocation(location)}
