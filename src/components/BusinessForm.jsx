@@ -37,6 +37,7 @@ import BusinessVideoCard from '@/components/business/BusinessVideoCard';
 import { normalizeOpeningHours, DEFAULT_OPENING_HOURS } from '@/lib/openingHoursUtils';
 
 const REGIONS = ['מרכז', 'גוש דן', 'צפון', 'דרום', 'ארצי', 'איזור ירושלים'];
+const MAX_PAGE_IMAGES = 10; // page images, besides the cover (image_urls[0])
 
 const isVideoUrl = (url) => {
   if (!url) return false;
@@ -234,6 +235,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     setDragOverImages(false);
     const tempUrl = e.dataTransfer.getData('tempUrl') || e.dataTransfer.getData('text/plain');
     if (tempUrl && !tempUrl.toLowerCase().includes('.pdf')) {
+      if ((formData.image_urls || []).length >= MAX_PAGE_IMAGES + 1) { setError(`אפשר להעלות עד ${MAX_PAGE_IMAGES} תמונות לדף העסק.`); return; }
       handleChange('image_urls', [...(formData.image_urls || []), tempUrl]);
       handleChange('temporary_image_url', null);
     }
@@ -494,9 +496,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
+    // cover + up to MAX_PAGE_IMAGES page images
+    const room = Math.max(0, MAX_PAGE_IMAGES + 1 - (formData.image_urls || []).length);
+    if (room === 0) { setError(`אפשר להעלות עד ${MAX_PAGE_IMAGES} תמונות לדף העסק.`); e.target.value = ''; return; }
+    if (files.length > room) setError(`אפשר להעלות עד ${MAX_PAGE_IMAGES} תמונות לדף העסק, ולכן הועלו רק ${room} מהן.`);
     setIsUploading(true);
     const uploadedUrls = [...formData.image_urls];
-    for (const file of files) {
+    for (const file of files.slice(0, room)) {
       try {
         const result = await base44.integrations.Core.UploadFile({ file });
         uploadedUrls.push(result.file_url);
@@ -516,7 +522,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     setIsUploading(true);
     try {
       const result = await base44.integrations.Core.UploadFile({ file });
-      handleChange('image_urls', [result.file_url, ...(formData.image_urls || [])]);
+      const cur = formData.image_urls || [];
+      // the old cover moves to the page images, unless they're already full
+      handleChange('image_urls', cur.length >= MAX_PAGE_IMAGES + 1 ? [result.file_url, ...cur.slice(1)] : [result.file_url, ...cur]);
     } catch (err) {
       setError("העלאת תמונת הקאבר נכשלה.");
     }
@@ -1279,11 +1287,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                             <div hidden={!show('images')}>
                             <Card className="rounded-2xl shadow-sm border-slate-100">
                                 <CardHeader>
-                                    <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-right" dir="rtl">
-                                        <span className="text-amber-500 text-xl mt-0.5 flex-shrink-0">⚠️</span>
-                                        <div>
-                                            <p className="font-bold text-amber-800 text-base mb-1">שימו לב — אתר לקהילה החרדית</p>
-                                            <p className="text-amber-700 text-base leading-relaxed">בהתאם לערכי המשתמשים, <strong>אין לפרסם תמונות שמופיעות בהן נשים, או ילדות מעל גיל 3.</strong> תמונות כאלו גם יגרמו לחסימת האתר ברשתות המסוננות, נאלץ להסיר תמונות אלו. אנא הקפידו על כך.</p>
+                                    <div className="mb-5 flex items-start gap-3 rounded-xl border border-[rgba(251,196,3,0.55)] bg-[#fffbeb] px-4 py-3.5 text-right" dir="rtl">
+                                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ds-yellow,#fbc403)] text-[var(--ds-blue,#11457a)]"><EyeOff className="h-4 w-4" /></span>
+                                        <div className="min-w-0">
+                                            <p className="text-[15px] font-bold text-[var(--ds-blue,#11457a)]">אילו תמונות אפשר להעלות</p>
+                                            <p className="mt-0.5 text-sm leading-relaxed text-slate-600">האתר משרת את הקהילה החרדית, ולכן <b className="text-[var(--ds-blue,#11457a)]">אין להעלות תמונות שמופיעות בהן נשים או ילדות מעל גיל 3</b>. תמונות כאלה גורמות לחסימת האתר ברשתות המסוננות, ויוסרו מהדף.</p>
                                         </div>
                                     </div>
                                     <div className="flex justify-between items-center">
@@ -1347,7 +1355,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <div>
                                                 <h4 className="text-base md:text-xl font-bold text-[var(--ds-blue,#11457a)]">תמונות העסק</h4>
                                                 <p className="mt-1 text-sm text-slate-600">מומלץ להעלות תמונות של מוצרים, תמונות אווירה וכדומה.</p>
-                                                <p className="mt-1 text-xs font-semibold text-slate-500">גודל מומלץ: A4 לאורך (1240×1754 פיקסלים)</p>
+                                                <p className="mt-1 text-xs font-semibold text-slate-500">גודל מומלץ: A4 לאורך (1240×1754 פיקסלים) · עד {MAX_PAGE_IMAGES} תמונות <span className="text-[var(--ds-blue,#11457a)]">({Math.max(0, (formData.image_urls || []).length - 1)}/{MAX_PAGE_IMAGES})</span></p>
                                             </div>
                                             <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`} onDragOver={(e) => {e.preventDefault();setDragOverImages(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverImages(true);}} onDragLeave={() => setDragOverImages(false)} onDrop={handleImagesDropFromTemp}>
                                                 {(formData.image_urls || []).map((url, index) => {
@@ -1365,11 +1373,13 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     {isHidden && <div className="absolute bottom-1 right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-2.5 h-2.5" /> מוסתר</div>}
                                                 </div>);
                       }).slice(1)}
+                                                {(formData.image_urls || []).length < MAX_PAGE_IMAGES + 1 && (
                                                 <Label className="aspect-[210/297] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
                                                     <Upload className="w-8 h-8 text-slate-400 mb-2" />
                                                     <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוספת תמונה'}</span>
                                                     <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
                                                 </Label>
+                                                )}
                                             </div>
                                         </section>
                                     </div>
