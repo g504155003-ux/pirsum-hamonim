@@ -13,3 +13,5 @@ alter table price_v2.barcode_fixes enable row level security;
 insert into price_v2.barcode_fixes (chain_id, code_from, code_to, note)
 values ('5144744100002', '720019603948', '7290019603948', 'בורגול בוואקום 1 ק"ג מיה = בורגול סלקטד 1 ק"ג; ספרה 9 חסרה בקובץ משנת יוסף')
 on conflict (chain_id, code_from) do update set code_to = excluded.code_to, note = excluded.note;
+-- 2026-11-23: the importer runs price_v2_load as service_role, which needs to read this table.
+grant select on price_v2.barcode_fixes to service_role;
