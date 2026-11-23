@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import BusinessSetup, { SetupStepper } from './business-setup/BusinessSetup';
+import EmailVerifyWait from './business-setup/EmailVerifyWait';
 import PromotionSender from './PromotionSender';
 import { base44 } from '@/api/base44Client';
 import { updateBusinessRecipients } from '@/functions/updateBusinessRecipients';
@@ -668,69 +669,25 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             <div className="mb-6"><SetupStepper current={step === 1.5 ? 2 : 8} reached={0} /></div>
                         )}
                         {step === 1.5 && (
-                            <div className="py-8 px-4 text-center space-y-6" dir="rtl">
-                                <div className="bg-teal-50 border-2 border-teal-200 rounded-2xl p-8 max-w-lg mx-auto">
-                                    <div className="bg-teal-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-5">
-                                        <ShieldCheck className="w-10 h-10 text-teal-600" />
-                                    </div>
-                                    <h3 className="text-2xl font-black text-slate-900 mb-3">
-                                        רגע אחד — נאמת את המייל שלך 🔐
-                                    </h3>
-                                    <p className="text-slate-600 text-base leading-relaxed mb-6">
-                                        שלחנו לך מייל לכתובת <strong className="text-teal-700">{verificationSentTo}</strong>.
-                                        <br /><br />
-                                        <span className="block text-center text-xl font-black text-teal-800 bg-teal-100 border-2 border-teal-400 rounded-xl py-3 px-4 my-2">
-                                            👆 לחץ על הכפתור שבמייל לאימות
-                                        </span>
-                                        <br />
-                                        זה בטיחותי לחלוטין ומבטיח שהמיילים שישלחו בשמך אכן מגיעים אליך.
-                                    </p>
-                                    
-                                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-right mb-6">
-                                        <p className="text-amber-800 text-sm font-semibold mb-1">📬 לא רואה את המייל בדואר נכנס?</p>
-                                        <p className="text-amber-700 text-sm leading-relaxed">
-                                            לפעמים דברים חשובים מגיעים בטעות לתיקיית הספאם. 
-                                            כדאי לבדוק שם — ולסמן אותנו כ"לא ספאם" כדי שנמשיך להגיע אליך ישירות.
-                                        </p>
-                                    </div>
-
-                                    {/* אינדיקטור המתנה אוטומטי */}
-                                    <div className="flex items-center justify-center gap-3 bg-slate-50 border border-slate-200 rounded-xl py-4 px-5 mb-2">
-                                        <Loader2 className="w-5 h-5 animate-spin text-teal-500 flex-shrink-0" />
-                                        <span className="text-slate-600 text-sm font-medium">ממתין לאימות... הדף יתקדם אוטומטית לאחר שתלחץ על הקישור במייל</span>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        <Button
-                                            variant="outline"
-                                            onClick={async () => {
-                                                setIsSendingVerification(true);
-                                                try {
-                                                    await sendVerificationEmail({
-                                                        businessId: businessData.id,
-                                                        businessName: businessData.name,
-                                                        email: user.email
-                                                    });
-                                                    alert('מייל אימות חדש נשלח!');
-                                                } catch (e) {
-                                                    alert('שגיאה בשליחה, נסה שוב.');
-                                                } finally {
-                                                    setIsSendingVerification(false);
-                                                }
-                                            }}
-                                            disabled={isSendingVerification}
-                                            className="w-full border-slate-300 text-slate-600"
-                                        >
-                                            {isSendingVerification ? (
-                                                <Loader2 className="w-4 h-4 animate-spin ml-2" />
-                                            ) : (
-                                                <RefreshCw className="w-4 h-4 ml-2" />
-                                            )}
-                                            שלח לי מייל אימות מחדש
-                                        </Button>
-                                    </div>
-                                </div>
-                            </div>
+                            <EmailVerifyWait
+                                email={verificationSentTo}
+                                sending={isSendingVerification}
+                                onResend={async () => {
+                                    setIsSendingVerification(true);
+                                    try {
+                                        await sendVerificationEmail({
+                                            businessId: businessData.id,
+                                            businessName: businessData.name,
+                                            email: user.email
+                                        });
+                                        return true;
+                                    } catch (e) {
+                                        return false;
+                                    } finally {
+                                        setIsSendingVerification(false);
+                                    }
+                                }}
+                            />
                         )}
                         {step === 1 && (
                             <BusinessSetup
