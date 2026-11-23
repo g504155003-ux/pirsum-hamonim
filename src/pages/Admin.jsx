@@ -566,7 +566,7 @@ function AdminBusinessList({
                                                     {expandedChanges[business.id] ? '▼' : '◄'} הצג שינויים ממתינים
                                                 </Button>
                                                 {expandedChanges[business.id] && (
-                                                    <div className="mt-3 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                                                    <div className="ds-notice mt-3 p-4">
                                                         <h4 className="font-semibold text-yellow-900 mb-3">שינויים ממתינים לאישור:</h4>
                                                         <PendingChangesDisplay 
                                                             originalData={business}
@@ -1782,7 +1782,7 @@ export default function AdminPage() {
                         return (
                             <div className="space-y-4">
                                 {needWarning1.length > 0 && (
-                                    <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+                                    <div className="ds-notice p-4">
                                         <h4 className="font-bold text-orange-900 mb-2">⏰ התראה 1 - נשארו 3 ימים או פחות ({needWarning1.length})</h4>
                                         <ul className="space-y-2 text-orange-800">
                                             {needWarning1.map(b => (

@@ -82,7 +82,7 @@ export default function RecipientsHistory({ business }) {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+                    <div className="ds-notice p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <AlertCircle className="w-5 h-5 text-orange-600" />
                             <span className="font-bold text-orange-900">ממתין לאישור מנהל</span>

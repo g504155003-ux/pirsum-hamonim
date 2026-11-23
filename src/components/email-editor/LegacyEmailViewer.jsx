@@ -6,7 +6,7 @@ export default function LegacyEmailViewer({ html, onConvert, onConvertAuto }) {
   return (
     <div className="flex flex-col h-full bg-slate-100" dir="rtl">
       <div className="max-w-[640px] mx-auto w-full py-6 px-3 flex flex-col gap-4 flex-1 min-h-0">
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+        <div className="ds-notice p-4 flex items-start gap-3">
           <FileWarning className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-semibold text-amber-800 text-sm">מייל זה נוצר בעורך הישן (GrapesJS)</p>

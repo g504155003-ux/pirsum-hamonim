@@ -168,7 +168,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
                 </SelectContent>
               </Select>
             ) : (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
+              <p className="ds-notice text-xs p-2.5 leading-relaxed">
                 אין די זמן לקביעת תזכורת לפני הפגישה הזו — הזמן הקצר ביותר הוא {MIN_REMINDER_LEAD} דקות לפניה.
               </p>
             )}
@@ -182,7 +182,7 @@ export default function ReminderDialog({ open, onClose, event, reminder, default
             </div>
           )}
           {warning && (
-            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">{warning}</p>
+            <p className="ds-notice text-sm p-2.5">{warning}</p>
           )}
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">

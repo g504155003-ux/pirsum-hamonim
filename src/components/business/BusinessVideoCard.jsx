@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Upload, Trash2, AlertCircle } from 'lucide-react';
+import { Loader2, Upload, Trash2, AlertCircle, EyeOff } from 'lucide-react';
 
 const MAX_DURATION = 120; // עד 2 דקות
 
@@ -44,9 +44,12 @@ export default function BusinessVideoCard({ videoUrl, isUploading, onUpload, onR
       <CardHeader>
         <CardTitle className="text-lg md:text-3xl font-bold">סרטון העסק</CardTitle>
         <CardDescription className="text-sm md:text-lg">העלה סרטון היכרות קצר עד 2 דקות. הסרטון יוצג בדף העסק.</CardDescription>
-        <div className="flex items-start gap-3 p-3 bg-amber-50 border border-amber-200 rounded-xl mt-3 text-right" dir="rtl">
-          <span className="text-amber-500 text-xl mt-0.5 flex-shrink-0">⚠️</span>
-          <p className="text-amber-700 text-base leading-relaxed"><strong>אסור שיופיעו נשים בסרטון.</strong> סרטונים שמופיעות בהם נשים יוסרו מיד, והם עלולים לגרום לחסימת האתר ברשתות המסוננות. אנא הקפד על כך.</p>
+        <div className="ds-notice flex items-start gap-3 p-3 mt-3 text-right" dir="rtl">
+          <EyeOff className="mt-0.5 h-4 w-4 text-amber-600" />
+          <div className="min-w-0">
+            <p className="text-[15px] font-bold">אילו סרטונים אפשר להעלות</p>
+            <p className="mt-0.5 text-sm leading-relaxed">האתר משרת את הקהילה החרדית, ולכן <b>אסור שיופיעו נשים בסרטון</b>. סרטונים כאלה גורמים לחסימת האתר ברשתות המסוננות, ויוסרו מהדף.</p>
+          </div>
         </div>
       </CardHeader>
       <CardContent>

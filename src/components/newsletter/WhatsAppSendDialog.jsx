@@ -46,7 +46,7 @@ export default function WhatsAppSendDialog({ open, onOpenChange, issue, whatsapp
                 </DialogHeader>
 
                 <div className="space-y-5">
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800 leading-relaxed">
+                    <div className="ds-notice p-3 text-sm leading-relaxed">
                         שליחה אוטומטית לכולם בוואטסאפ אינה אפשרית ללא אינטגרציה רשמית של WhatsApp Business.
                         לכן הוכן עבורך מסלול ידני מסודר: העתק את ההודעה המוכנה, ואז את רשימת המספרים, והדבק בכל שיחה בוואטסאפ.
                     </div>

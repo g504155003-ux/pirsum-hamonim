@@ -208,7 +208,7 @@ export default function AddRecommendation({ businessId, businessName, user, onCl
 
     if (isOwnerBlocked) {
         return (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center space-y-3">
+            <div className="ds-notice p-6 text-center space-y-3">
                 <p className="text-lg font-semibold text-amber-900">
                     לא ניתן להוסיף המלצה לעסק שלך
                 </p>

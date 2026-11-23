@@ -61,7 +61,7 @@ export default function BusinessCard({ biz }) {
                 )}
             </div>
             {offerUrl && (
-                <div className="mx-3 mb-3 p-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs">
+                <div className="ds-notice mx-3 mb-3 p-2 text-xs">
                     <div className="flex items-center gap-1 font-bold">
                         <Gift className="w-3.5 h-3.5" />
                         מבצע או הודעה מיוחדת בתוקף

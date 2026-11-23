@@ -158,7 +158,7 @@ export default function SendMethodDialog({ open, onOpenChange, business, landing
                             </div>
                         }
                         <div className={`space-y-4 ${waNeedsChoice ? 'pointer-events-none opacity-50 grayscale' : ''}`}>
-                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 text-right">
+                        <div className="ds-notice p-4 text-sm text-right">
                             <p className="font-bold mb-1">📊 חשוב לדעת: ספירת חשיפות</p>
                             <p>המערכת סופרת רק נמענים ייחודיים — כל מכשיר שנכנס לדף העסק דרך הקישור נספר פעם אחת, גם אם אותו אדם ילחץ מספר פעמים. כך תקבל ספירה אמיתית של כמה אנשים שונים נחשפו לעסק שלך.</p>
                         </div>

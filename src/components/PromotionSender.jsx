@@ -1371,7 +1371,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
                         {/* קופון הטבה */}
                         {isNewBusiness &&
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+            <div className="ds-notice p-5">
                                 <div className="flex items-center gap-2 mb-3 justify-end">
                                     <p className="text-sm font-bold text-amber-900">יש לך קופון? הזן כאן לקבלת 2 שבועות פרסום בונוס</p>
                                     <div className="bg-amber-100 p-1.5 rounded-lg">
@@ -1428,7 +1428,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           }
 
                     {!isNewBusiness && !business.is_active &&
-          <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4 text-right">
+          <div className="ds-notice p-4 text-right">
                             <div className="flex items-center gap-2 mb-2">
                                 <AlertCircle className="w-5 h-5 text-orange-600" />
                                 <h4 className="font-semibold text-orange-900">העסק ממתין לאישור מנהל</h4>
@@ -1635,7 +1635,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                         
                                                 </div>
                                             </div>
-                                            <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3">
+                                            <div className="ds-notice p-3">
                                                 <p className="text-yellow-900 font-bold text-lg">
                                                     ⚠️ נותרו עוד <span className="text-2xl">{progressDialogData?.remaining}</span> מיילים להשלמת הרישום
                                                 </p>
@@ -1675,7 +1675,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
                                     <p className="text-purple-800">העסק שלך יקבל דירוג גבוה יותר באתר ויוצג בראש הרשימה</p>
                                 </div>
                                 
-                                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm">
+                                <div className="ds-notice p-3 text-sm">
                                     <p className="font-semibold text-yellow-900">⚠️ שים לב</p>
                                     <p className="text-yellow-800">לאחר ההמרה, הנמענים השמורים ינוצלו לקידום ולא יהיו זמינים לחודש הבא</p>
                                 </div>

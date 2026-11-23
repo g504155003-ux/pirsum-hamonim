@@ -152,7 +152,7 @@ export default function LandingPageManager({ business, open, onClose }) {
             ) : landingPages.length === 0 ? (
               <div className="text-center py-12">
                 {hasLegacyConfig ? (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+                  <div className="ds-notice p-6">
                     <FileText className="w-10 h-10 mx-auto mb-3 text-amber-500" />
                     <p className="font-bold text-slate-700 mb-1">נמצא דף נחיתה קיים</p>
                     <p className="text-sm text-slate-500 mb-4">יש לכם דף נחיתה ישן. ייבאו אותו למערכת החדשה כדי לנהל אותו כאן.</p>

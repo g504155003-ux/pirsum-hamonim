@@ -471,7 +471,7 @@ export default function AdminFeaturedBanners() {
                     )}
 
                     {isFull && editingIdx === null && (
-                        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-3 text-center">
+                        <p className="ds-notice text-xs p-2 mt-3 text-center">
                             ⚠️ הגעת למקסימום של {MAX_BANNERS} באנרים. הסר באנר קיים כדי להוסיף חדש.
                         </p>
                     )}

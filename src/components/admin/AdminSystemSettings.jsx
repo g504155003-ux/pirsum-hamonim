@@ -146,7 +146,7 @@ export default function AdminSystemSettings() {
                         </div>
                         <Switch checked={freeWithoutEmailsEnabled} onCheckedChange={c => toggleSetting('enable_free_without_emails', c, setFreeWithoutEmailsEnabled)} className="data-[state=checked]:bg-emerald-600" />
                     </div>
-                    <div className="flex items-center justify-between p-4 bg-amber-50 rounded-xl border border-amber-200">
+                    <div className="ds-notice flex items-center justify-between p-4">
                         <div>
                             <h3 className="font-bold text-amber-900 flex items-center gap-2">🙈 הסתר מספרי עסקים בעמוד הבית</h3>
                             <p className="text-sm text-amber-700">כאשר מופעל, יוסתרו הריבועים "עסקים פעילים" ו"כבר X+ עסקים הצטרפו" מעמוד הבית.</p>

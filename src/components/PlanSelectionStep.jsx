@@ -129,7 +129,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 הרעיון פשוט וחכם: במקום לשלם על פרסום, אתה מפנה את העסק שלך לאנשים שאתה מכיר — חברים, משפחה, קולגות — כך העסק שלך מגיע לקהל רחב בכוח המלצה אישית. כל חודש נדרשת לשלוח לפחות 7 מיילים.
                             </p>
 
-                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
+                            <div className="ds-notice p-3 mb-4">
                                 <p className="text-xs font-bold text-amber-800 mb-1">🎁 200 העסקים הראשונים</p>
                                 <p className="text-xs text-amber-700">
                                     ההצטרפות חינם למשך <strong>2 חודשים</strong> — ללא התחייבות להמשיך!

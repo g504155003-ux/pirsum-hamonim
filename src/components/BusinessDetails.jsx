@@ -810,7 +810,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
                         
                         {/* Pending Changes Alert */}
                         {business.has_pending_changes && (
-                            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-amber-800">
+                            <div className="ds-notice p-4 flex gap-3">
                                 <Clock className="w-6 h-6 flex-shrink-0" />
                                 <div>
                                     <h4 className="font-bold">העסק נמצא בתהליך עדכון</h4>

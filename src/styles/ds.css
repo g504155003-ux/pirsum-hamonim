@@ -349,3 +349,17 @@
 .ds-dot-blink { animation: ds-dot-blink 1.6s ease-out infinite; }
 @keyframes ds-dot-blink { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ds-burst-sway, .ds-dot-blink { animation: none; } }
+
+/* ---------- notice (the yellow "שימו לב" boxes across the app, 23.11.2026) ----------
+   One look for every amber/yellow/orange notice: very light yellow, soft yellow border, blue headings, grey body,
+   icons in a yellow circle. Old Tailwind colors inside are re-mapped here so each box only needs the class. */
+.ds-notice { background: #fffbeb; border: 1px solid rgba(251, 196, 3, 0.55); border-radius: 14px; color: #475569; }
+.ds-notice :is([class~="text-amber-900"], [class~="text-amber-800"], [class~="text-orange-900"], [class~="text-orange-800"], [class~="text-yellow-900"], [class~="text-yellow-800"]) { color: var(--ds-blue, #11457a); }
+.ds-notice :is([class~="text-amber-700"], [class~="text-orange-700"], [class~="text-yellow-700"]) { color: #475569; }
+.ds-notice :is(h1, h2, h3, h4, b, strong, [class~="font-bold"], [class~="font-semibold"]) { color: var(--ds-blue, #11457a); }
+.ds-notice svg:is([class~="text-amber-500"], [class~="text-amber-600"], [class~="text-amber-700"], [class~="text-orange-500"], [class~="text-orange-600"], [class~="text-yellow-500"], [class~="text-yellow-600"]) {
+  color: var(--ds-blue, #11457a); background: var(--ds-yellow, #fbc403); border-radius: 9999px; padding: 5px; box-sizing: content-box; flex-shrink: 0;
+}
+.ds-notice :is([class~="bg-amber-100"], [class~="bg-orange-100"], [class~="bg-yellow-100"]) { background: var(--ds-yellow, #fbc403); border-radius: 9999px; }
+.ds-notice :is([class~="bg-amber-100"], [class~="bg-orange-100"], [class~="bg-yellow-100"]) svg { background: none; padding: 0; color: var(--ds-blue, #11457a); }
+.ds-notice :is([class~="border-amber-300"], [class~="border-orange-300"], [class~="border-yellow-300"]) { border-color: rgba(17, 69, 122, 0.25); }

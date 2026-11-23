@@ -250,7 +250,7 @@ export default function NewsletterSignupModal({ open, onClose }) {
                         )}
 
                         {/* Spam tip */}
-                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-right">
+                        <div className="ds-notice p-3 text-right">
                             <p className="text-amber-800 text-xs font-bold mb-1">לא רואה את המייל? 🔍</p>
                             <p className="text-amber-700 text-xs leading-relaxed">
                                 לפעמים מיילים חשובים מגיעים לתיקיית הספאם בטעות. כדאי לבדוק שם, ואם מצאת — סמן אותנו כ"לא ספאם" כדי לקבל את כל ההטבות ישירות לתיבה הראשית.

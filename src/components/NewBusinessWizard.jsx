@@ -531,7 +531,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                         </DialogTitle>
                         <DialogDescription className="text-center text-base">
                             <div className="space-y-4 mt-4">
-                                <div className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4">
+                                <div className="ds-notice p-4">
                                     <p className="text-yellow-900 font-semibold text-lg">
                                         ⏳ העסק שלך יוצג באתר רק לאחר אישור המנהל
                                     </p>

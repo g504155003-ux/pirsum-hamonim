@@ -109,7 +109,7 @@ export default function PromoImageModal({ open, onClose, business, onSaved }) {
 
                 <div className="space-y-5 pt-1">
                     {/* Explanation */}
-                    <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-sm text-orange-800 leading-relaxed">
+                    <div className="ds-notice p-4 text-sm leading-relaxed">
                         📣 <strong>המבצע שלך יפורסם בניוזלטר המבצעים של פרסום המונים</strong> — ישירות לתיבות הדואר של הנמענים מהקהילה שנרשמו לקבל עדכוני מבצעים.
                     </div>
 

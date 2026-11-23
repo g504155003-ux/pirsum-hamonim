@@ -73,7 +73,7 @@ export default function BusinessResultsRow({ ids = [], offerEmail = false }) {
             <p className="text-xs font-bold text-slate-500 mb-1.5">{countLabel}</p>
 
             {featuredCount > 0 &&
-      <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 mb-2">
+      <div className="ds-notice flex items-start gap-2 px-3 py-2 mb-2">
                     <Sparkles className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600" />
                     <p className="text-[13px] leading-relaxed text-amber-900 font-medium">
                         עסקים עם מבצע פעיל או עם המלצות מוצגים ראשונים ברשימה.

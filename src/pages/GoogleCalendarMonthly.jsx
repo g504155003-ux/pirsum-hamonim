@@ -296,7 +296,7 @@ export default function GoogleCalendarMonthly() {
         ) : (
           <>
             {tzSettings && !tzSettings.assignment && (
-              <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="ds-notice mb-4 flex items-start gap-2 p-3 text-sm">
                 <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
                 לקבלת צינתוקים יש להגדיר ולאמת מספר טלפון בהגדרות הצינתוק.
               </div>
@@ -313,7 +313,7 @@ export default function GoogleCalendarMonthly() {
             {phoneEmailLate && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">אירוע מהטלפון נוסף ליומן לאחר מועד תזכורת המייל שבחרת. אין להסתמך על שליחת מייל למועד שכבר עבר.</p>}
             {phoneSyncPending>0 && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">אירועים שנקבעו בטלפון עדיין ממתינים לסנכרון עם יומן Google. אפשר ללחוץ על רענן כדי לנסות שוב.</p>}
             {syncState === 'incomplete' && (
-              <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="ds-notice mb-4 flex items-start gap-2 p-3 text-sm">
                 <Info className="w-4 h-4 mt-0.5 shrink-0" />
                 הסנכרון מול Google לא הושלם במלואו — מצב התזכורות עשוי שלא לשקף שינויים אחרונים.
               </div>

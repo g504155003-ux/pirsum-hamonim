@@ -231,7 +231,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                         <div className="flex justify-between"><span className="text-slate-500">תקופת פרסום:</span><span className="font-bold">{selectedPlan.months} {selectedPlan.months === 1 ? 'חודש' : 'חודשים'}</span></div>
                     </div>
                 </div>
-                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-right max-w-sm mx-auto">
+                <div className="ds-notice p-4 text-right max-w-sm mx-auto">
                     <p className="text-yellow-800 font-semibold text-sm">⏳ העסק שלך ממתין לאישור המנהל</p>
                     <p className="text-yellow-700 text-xs mt-1">לאחר האישור העסק יופיע באתר אוטומטית. נשלח לך מייל אישור.</p>
                 </div>
@@ -314,7 +314,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     ))}
                 </div>
                 {selectedBanner.value !== 'none' && (
-                    <div className="mt-2 bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm text-orange-800">
+                    <div className="ds-notice mt-2 p-3 text-sm">
                         ⚠️ הפרסום בבאנר הוא לחודש אחד בלבד. מחיר הבאנר כולל חודש פרסום באתר — לכן חודש אחד מתוך תקופת הפרסום שבחרת מקוזז.
                     </div>
                 )}

@@ -224,7 +224,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
           {reminderEnabled && !allDay && (
             <div className="space-y-2 rounded-lg border-2 border-teal-300 bg-teal-50/50 p-3">
               {!recipientState.loading && !recipientState.error && recipientState.options.length===0 ?
-                <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-3">
+                <div role="status" className="ds-notice p-3 space-y-3">
                   <p className="text-sm">כדי לקבל צינתוק על אירוע ביומן, יש להגדיר ולאמת תחילה מספר טלפון.</p>
                   <Button type="button" variant="outline" onClick={()=>setShowPhoneSetup(true)}>מעבר להגדרת מספר טלפון לצינתוק</Button>
                 </div> : <ReminderRecipients state={recipientState} disabled={saving} />}
@@ -239,7 +239,7 @@ export default function AddEventDialog({ open, onClose, selectedDate, onCreated 
                   </SelectContent>
                 </Select>
               ) : (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
+                <p className="ds-notice text-xs p-2.5 leading-relaxed">
                   אין די זמן לקביעת תזכורת לפני הפגישה הזו — הזמן הקצר ביותר הוא {MIN_REMINDER_LEAD} דקות לפניה. בחר מועד התחלה מאוחר יותר.
                 </p>
               )}

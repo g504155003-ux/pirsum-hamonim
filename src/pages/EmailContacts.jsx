@@ -270,7 +270,7 @@ export default function EmailContacts() {
       </div>
 
       {!authChecking && !user && (
-        <div className="mb-5 bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center gap-3">
+        <div className="ds-notice mb-5 p-5 flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
             <Lock className="w-5 h-5" />
           </div>

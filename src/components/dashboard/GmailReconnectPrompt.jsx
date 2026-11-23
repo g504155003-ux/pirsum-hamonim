@@ -40,7 +40,7 @@ export default function GmailReconnectPrompt({ onReconnected, message }) {
     };
 
     return (
-        <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-4 text-right space-y-3">
+        <div className="ds-notice p-4 text-right space-y-3">
             <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">

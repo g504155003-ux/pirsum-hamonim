@@ -166,7 +166,7 @@ export default function LandingPageSeoPanel({ open, onOpenChange, landingPage, l
               </p>
             </div>
           ) : (
-            <div className="flex gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+            <div className="ds-notice flex gap-2 p-3 text-xs">
               <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <p>
                 <strong>החיסרון בפרסום דף שאינו מוכן:</strong> אם תפרסם דף לא מוכן וגוגל יאנדקס אותו, התוצאה עלולה
