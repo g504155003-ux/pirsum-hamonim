@@ -165,6 +165,24 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoErr, setLogoErr] = useState(null);
+
+  // AI logo (was in the images card): goes straight into the logo field
+  const generateLogo = async () => {
+    setLogoErr(null);
+    if (!fd.name?.trim()) { setLogoErr('כדי ליצור לוגו צריך קודם למלא את שם העסק בשלב 1.'); return; }
+    setLogoBusy(true);
+    try {
+      const res = await base44.functions.invoke('generateBusinessLogo', { name: fd.name, description: fd.description });
+      if (!res.data?.url) throw new Error('no url');
+      set('logo_url')(res.data.url);
+    } catch (_) {
+      setLogoErr('יצירת הלוגו לא הצליחה. נסו שוב בעוד רגע.');
+    } finally {
+      setLogoBusy(false);
+    }
+  };
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMsg(null); }, [step]);
 
@@ -309,7 +327,16 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         {/* 3 · logo — first in the step */}
         {step === 3 && (
           <Block title="לוגו העסק" isNew={showNew} hint="מוצג בפתיחת הדף, בפרטי הקשר ובכרטיס העסק. בלי לוגו מוצג אייקון התחום.">
-            <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
+              <span className="text-[13px] text-[var(--ds-ink-muted)]">או</span>
+              <button type="button" onClick={generateLogo} disabled={logoBusy}
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--ds-border-soft)] bg-white px-4 py-2 text-[14px] font-bold text-[var(--ds-blue)] transition-colors hover:border-[var(--ds-blue)] disabled:opacity-60">
+                {logoBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {logoBusy ? 'יוצרים לוגו…' : 'צור לוגו עם AI'}
+              </button>
+            </div>
+            {logoErr && <p className="ds-xs text-[var(--ds-danger)]">{logoErr}</p>}
             <p className="ds-xs text-[var(--ds-ink-muted)]">מומלץ להעלות תמונה ריבועית, בגודל 500×500 פיקסלים לפחות, עם רקע לבן או שקוף. הלוגו מוצג בתוך עיגול, אז כדאי להשאיר מרווח קטן סביבו.</p>
           </Block>
         )}

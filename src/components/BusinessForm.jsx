@@ -1299,9 +1299,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <CardTitle className="text-lg md:text-3xl font-bold">תמונות</CardTitle>
                                             <CardDescription className="text-sm md:text-lg">תמונת קאבר לכרטיס העסק, ותמונות לדף העסק.</CardDescription>
                                         </div>
-                                        <Button type="button" variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50" onClick={handleGenerateLogo} disabled={isGeneratingLogo}>
+                                        {!embedded && <Button type="button" variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50" onClick={handleGenerateLogo} disabled={isGeneratingLogo}>
                                             {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}צור לוגו עם AI
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </CardHeader>
                                 <CardContent>
