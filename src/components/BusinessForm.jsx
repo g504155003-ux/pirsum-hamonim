@@ -509,6 +509,21 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
     e.target.value = '';
   };
 
+  // the cover is image_urls[0] (the business card shows it). A new cover goes first; the old one stays as a page image.
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const result = await base44.integrations.Core.UploadFile({ file });
+      handleChange('image_urls', [result.file_url, ...(formData.image_urls || [])]);
+    } catch (err) {
+      setError("העלאת תמונת הקאבר נכשלה.");
+    }
+    setIsUploading(false);
+    e.target.value = '';
+  };
+
   const moveImageUp = (index) => {
     if (index === 0) return;
     const newUrls = [...formData.image_urls];
@@ -1273,8 +1288,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                     </div>
                                     <div className="flex justify-between items-center">
                                         <div className="text-right">
-                                            <CardTitle className="text-lg md:text-3xl font-bold">תמונות העסק</CardTitle>
-                                            <CardDescription className="text-sm md:text-lg">העלו תמונות איכותיות. התמונה הראשונה היא הראשית.</CardDescription>
+                                            <CardTitle className="text-lg md:text-3xl font-bold">תמונות</CardTitle>
+                                            <CardDescription className="text-sm md:text-lg">תמונת קאבר לכרטיס העסק, ותמונות לדף העסק.</CardDescription>
                                         </div>
                                         <Button type="button" variant="outline" size="sm" className="text-purple-600 border-purple-200 hover:bg-purple-50" onClick={handleGenerateLogo} disabled={isGeneratingLogo}>
                                             {isGeneratingLogo ? <Loader2 className="w-4 h-4 animate-spin ml-2" /> : <Sparkles className="w-4 h-4 ml-2" />}צור לוגו עם AI
@@ -1289,29 +1304,74 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <p className="text-teal-600 text-sm">זה עשוי לקחת מספר שניות — נא להמתין ולא לסגור את הדף</p>
                                         </div>
                     }
-                                    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`} onDragOver={(e) => {e.preventDefault();setDragOverImages(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverImages(true);}} onDragLeave={() => setDragOverImages(false)} onDrop={handleImagesDropFromTemp}>
-                                        {(formData.image_urls || []).map((url, index) => {
+                                    {/* right: the cover (image_urls[0], shown on the business card) · left: the page images */}
+                                    <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" dir="rtl">
+                                        <section className="flex flex-col gap-3 self-start rounded-xl bg-[var(--ds-surface-blue,#eef3f9)] p-4">
+                                            <div>
+                                                <h4 className="text-base md:text-xl font-bold text-[var(--ds-blue,#11457a)]">תמונת קאבר</h4>
+                                                <p className="mt-1 text-sm text-slate-600">התמונה הזו תופיע בכרטיס החיצוני של העסק. מומלץ להעלות תמונת אווירה רוחבית.</p>
+                                                <p className="mt-1 text-xs font-semibold text-slate-500">גודל מומלץ: 1600×1000 פיקסלים (יחס 8:5)</p>
+                                            </div>
+                                            {(formData.image_urls || []).length > 0
+                                              ? [formData.image_urls[0]].map((url, index) => {
                         const isHidden = (formData.hidden_image_urls || []).includes(url);
                         return (
-                          <div key={index} className={`relative group aspect-square rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
-                                                    <img src={url} alt={`Business ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
+                          <div key={url + index} className={`relative group ${index === 0 ? 'aspect-[8/5]' : 'aspect-[210/297]'} rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
+                                                    <img src={url} alt={index === 0 ? 'תמונת קאבר' : `תמונה ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
                                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
-                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)} disabled={index === 0}><ArrowUp className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הזז שמאלה</TooltipContent></Tooltip>
+                                                        {index > 1 && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)}><ArrowUp className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הקדמה בסדר</TooltipContent></Tooltip>}
                                                         <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>
                                                         <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד תמונה</TooltipContent></Tooltip>
                                                         <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" className={`h-7 w-7 ${isHidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`} onClick={() => toggleImageVisibility(url)}>{isHidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}</Button></TooltipTrigger><TooltipContent side="bottom">{isHidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
                                                         <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">מחק תמונה</TooltipContent></Tooltip>
                                                     </div>
-                                                    <div className="absolute top-1 right-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded-full">{index === 0 ? 'ראשי' : index + 1}</div>
                                                     {isHidden && <div className="absolute bottom-1 right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-2.5 h-2.5" /> מוסתר</div>}
                                                 </div>);
+                      })
+                                              : (
+                                            <Label className="aspect-[8/5] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 bg-white rounded-lg cursor-pointer hover:border-[var(--ds-blue,#11457a)] transition-colors">
+                                                <Upload className="w-8 h-8 text-slate-400 mb-2" />
+                                                <span className="text-sm font-semibold text-slate-600">{isUploading ? 'מעלה...' : 'העלאת תמונת קאבר'}</span>
+                                                <Input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploading} />
+                                            </Label>
+                                              )}
+                                            {(formData.image_urls || []).length > 0 && (
+                                            <Label className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full bg-white px-4 py-2 text-sm font-bold text-[var(--ds-blue,#11457a)] ring-1 ring-slate-200 hover:ring-[var(--ds-blue,#11457a)]">
+                                                <Upload className="w-4 h-4" />{isUploading ? 'מעלה...' : 'החלפת הקאבר'}
+                                                <Input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploading} />
+                                            </Label>
+                                            )}
+                                        </section>
 
-                      })}
-                                        <Label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
-                                            <Upload className="w-8 h-8 text-slate-400 mb-2" />
-                                            <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוסף תמונה'}</span>
-                                            <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
-                                        </Label>
+                                        <section className="flex flex-col gap-3">
+                                            <div>
+                                                <h4 className="text-base md:text-xl font-bold text-[var(--ds-blue,#11457a)]">תמונות העסק</h4>
+                                                <p className="mt-1 text-sm text-slate-600">מומלץ להעלות תמונות של מוצרים, תמונות אווירה וכדומה.</p>
+                                                <p className="mt-1 text-xs font-semibold text-slate-500">גודל מומלץ: A4 לאורך (1240×1754 פיקסלים)</p>
+                                            </div>
+                                            <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-lg transition-colors ${dragOverImages ? 'outline-dashed outline-2 outline-teal-400 bg-teal-50/30 p-1' : ''}`} onDragOver={(e) => {e.preventDefault();setDragOverImages(true);}} onDragEnter={(e) => {e.preventDefault();setDragOverImages(true);}} onDragLeave={() => setDragOverImages(false)} onDrop={handleImagesDropFromTemp}>
+                                                {(formData.image_urls || []).map((url, index) => {
+                        const isHidden = (formData.hidden_image_urls || []).includes(url);
+                        return (
+                          <div key={url + index} className={`relative group ${index === 0 ? 'aspect-[8/5]' : 'aspect-[210/297]'} rounded-lg overflow-hidden border-2 ${isHidden ? 'border-orange-400 opacity-60' : 'border-slate-200'}`}>
+                                                    <img src={url} alt={index === 0 ? 'תמונת קאבר' : `תמונה ${index}`} className="w-full h-full object-cover cursor-zoom-in" onClick={() => setLightboxUrl(url)} />
+                                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 flex-wrap p-1">
+                                                        {index > 1 && <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => moveImageUp(index)}><ArrowUp className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הקדמה בסדר</TooltipContent></Tooltip>}
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => setLightboxUrl(url)}><ZoomIn className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">תצוגה מלאה</TooltipContent></Tooltip>
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="secondary" className="h-7 w-7" onClick={() => handleDownload(url, `image-${index + 1}.jpg`)}><Download className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">הורד תמונה</TooltipContent></Tooltip>
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" className={`h-7 w-7 ${isHidden ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-700'}`} onClick={() => toggleImageVisibility(url)}>{isHidden ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}</Button></TooltipTrigger><TooltipContent side="bottom">{isHidden ? 'הצג בדף העסק' : 'הסתר מדף העסק'}</TooltipContent></Tooltip>
+                                                        <Tooltip><TooltipTrigger asChild><Button type="button" size="icon" variant="destructive" className="h-7 w-7" onClick={() => handleRemoveImage(index)}><Trash2 className="w-3 h-3" /></Button></TooltipTrigger><TooltipContent side="bottom">מחק תמונה</TooltipContent></Tooltip>
+                                                    </div>
+                                                    {isHidden && <div className="absolute bottom-1 right-1 bg-orange-500 text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1"><EyeOff className="w-2.5 h-2.5" /> מוסתר</div>}
+                                                </div>);
+                      }).slice(1)}
+                                                <Label className="aspect-[210/297] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                                    <Upload className="w-8 h-8 text-slate-400 mb-2" />
+                                                    <span className="text-sm text-slate-500">{isUploading ? 'מעלה...' : 'הוספת תמונה'}</span>
+                                                    <Input type="file" multiple accept="image/*" className="hidden" onChange={handleImageUpload} disabled={isUploading} />
+                                                </Label>
+                                            </div>
+                                        </section>
                                     </div>
                                 </CardContent>
                             </Card>
