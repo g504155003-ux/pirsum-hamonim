@@ -310,6 +310,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         {step === 3 && (
           <Block title="לוגו העסק" isNew={showNew} hint="מוצג בפתיחת הדף, בפרטי הקשר ובכרטיס העסק. בלי לוגו מוצג אייקון התחום.">
             <ImageUpload value={pd.logo_url} onChange={set('logo_url')} round label="העלאת לוגו" />
+            <p className="ds-xs text-[var(--ds-ink-muted)]">מומלץ להעלות תמונה ריבועית, בגודל 500×500 פיקסלים לפחות, עם רקע לבן או שקוף. הלוגו מוצג בתוך עיגול, אז כדאי להשאיר מרווח קטן סביבו.</p>
           </Block>
         )}
 
