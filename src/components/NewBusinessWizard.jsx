@@ -666,7 +666,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 ) : (
                     <>
                         {step !== 1 && (
-                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 2 : 8} reached={0} /></div>
+                            <div className="mb-6"><SetupStepper current={step === 1.5 ? 2 : 8} reached={0} hide={step === 1.5 ? [4, 5, 6, 7, 8] : (readSetup((businessData || existingDraft)?.id)?.step === 3 ? [4, 5, 6, 7] : [])} /></div>
                         )}
                         {step === 1.5 && (
                             <EmailVerifyWait
@@ -701,8 +701,8 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                     const saved = await base44.entities.Business.update((businessData || existingDraft).id, { ...data, is_draft: true });
                                     setBusinessData(saved);
                                 }}
-                                onSetupDone={() => {
-                                    writeSetup((businessData || existingDraft).id, { step: 7, done: true });
+                                onSetupDone={(fromStep = 7) => {
+                                    writeSetup((businessData || existingDraft).id, { step: fromStep, done: true });
                                     setStep(2);
                                     window.scrollTo(0, 0);
                                 }}
@@ -726,7 +726,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         window.scrollTo(0, 0);
                                     }
                                 }}
-                                onBack={() => toSetup(7)}
+                                onBack={() => toSetup(readSetup((businessData || existingDraft)?.id)?.step || 7)}
                             />
                         )}
                         {isSubmittingFreePlan && (

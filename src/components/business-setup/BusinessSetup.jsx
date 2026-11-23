@@ -12,6 +12,7 @@ import { DealsEditor, ProductsEditor } from '@/components/page-editor/RecordsEdi
 import { useCommunities, registerCommunities } from '@/lib/communities';
 import TagPicker from '@/components/ds/TagPicker';
 import BusinessForm from '@/components/BusinessForm';
+import SetupCelebrate from './SetupCelebrate';
 
 // The 8-step business setup (her order, 21.11.2026) — used to add a new business (inside NewBusinessWizard)
 // and to edit an existing one (BusinessPageEditor). The classic details form (BusinessForm) stays the source of
@@ -72,11 +73,12 @@ const NewTag = () => <Badge className="shrink-0">חדש</Badge>;
 
 // ---------- stepper ----------
 
-export function SetupStepper({ current, reached = 8, skip = [], onGo, showNew }) {
+// hide: steps not shown (a new business sees 4–7 only after choosing to upgrade to a landing page); numbers follow what's shown
+export function SetupStepper({ current, reached = 8, skip = [], hide = [], onGo, showNew }) {
   return (
     <nav aria-label="שלבי הדף" className="ds-root">
       <ol className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
-        {SETUP_STEPS.map((s) => {
+        {SETUP_STEPS.filter((s) => !hide.includes(s.n)).map((s, i) => {
           const skipped = skip.includes(s.n);
           const active = s.n === current;
           const done = s.n < current && !skipped;
@@ -100,7 +102,7 @@ export function SetupStepper({ current, reached = 8, skip = [], onGo, showNew })
               >
                 <span className={cn('flex h-8 w-8 items-center justify-center rounded-full text-[14px]',
                   active ? 'bg-[var(--ds-yellow)] text-[var(--ds-blue)]' : done ? 'bg-[var(--ds-green)] text-white' : 'bg-[var(--ds-surface-blue)] text-[var(--ds-blue)]')}>
-                  {done ? <Check className="h-4 w-4" strokeWidth={3} /> : s.n}
+                  {done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
                 </span>
                 <span className="whitespace-nowrap">{s.title}</span>
                 {showNew && s.isNew && <NewTag />}
@@ -165,6 +167,9 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [copied, setCopied] = useState(false);
+  // new business: after step 3 a celebration screen offers the landing-page upgrade (steps 4–7) or finishing now
+  const [celebrate, setCelebrate] = useState(false);
+  const [upgraded, setUpgraded] = useState(() => !isNewMode || (stepProp || 1) >= 4);
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoErr, setLogoErr] = useState(null);
 
@@ -253,7 +258,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
       if (step >= 3) {
         const payload = fullPayload();
         await persist(payload);
-        if (step === 7) { onSetupDone(); return; }
+        if (step === 7) { onSetupDone(7); return; }
+        if (step === 3 && !upgraded) { setCelebrate(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       }
       setStep(nextOf(step));
     } catch (e) {
@@ -271,6 +277,21 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
     if (win) win.location.href = `${pageUrl}${tpl && tpl !== 'classic' ? `?template=${tpl}` : ''}`;
   };
 
+  const upgradeNow = () => { setUpgraded(true); setCelebrate(false); setStep(4); };
+  const finishNow = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const basic = { page_template: 'classic', business_type: null };
+      setPd((x) => ({ ...x, ...basic }));
+      await persist({ ...fullPayload(), ...basic });
+      onSetupDone(3);
+    } catch (e) {
+      setMsg({ ok: false, text: 'השמירה נכשלה: ' + (e.message || '') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pdfs = (fd.pdf_files || []).filter((f) => f?.url && !f.hidden);
   const detail = (url) => (pd.pdf_details || []).find((d) => d.url === url) || { url, highlights: [] };
   const setDetail = (url, patch) => set('pdf_details')([...(pd.pdf_details || []).filter((d) => d.url !== url), { ...detail(url), ...patch }]);
@@ -286,9 +307,12 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         </div>
       )}
 
-      <SetupStepper current={step} reached={canGoTo} skip={skip} onGo={(n) => setStep(n)} showNew={showNew} />
+      {!celebrate && <SetupStepper current={step} reached={upgraded ? canGoTo : Math.min(canGoTo, 3)} skip={skip} hide={upgraded ? [] : [4, 5, 6, 7, 8]} onGo={(n) => setStep(n)} showNew={showNew} />}
 
-      <div className="flex flex-col gap-6 rounded-[var(--ds-r-xl)] bg-[var(--ds-surface-cream)] p-4 sm:p-6 lg:p-8">
+      {celebrate && <SetupCelebrate busy={busy} error={msg?.ok === false ? msg.text : null} onUpgrade={upgradeNow} onFinish={finishNow} />}
+
+      {/* stays mounted under the celebration (it holds the classic form's data) */}
+      <div className={cn('flex flex-col gap-6 rounded-[var(--ds-r-xl)] bg-[var(--ds-surface-cream)] p-4 sm:p-6 lg:p-8', celebrate && 'hidden')}>
         <StepHead n={step} showNew={showNew} />
 
         {/* 4 · page type */}
