@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUp, ArrowDown, Trash2, Plus, Upload, Loader2 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Trash2, Plus, Upload, Loader2, Eye } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ds';
@@ -28,7 +28,8 @@ export function Area({ value, onChange, rows = 3, ...rest }) {
 
 // Note shown on every section: what the visitor will see when it's empty
 export function ShowRule({ children }) {
-  return <p className="ds-xs rounded-[var(--ds-r-sm)] bg-[var(--ds-yellow-tint)] px-3 py-2 text-[var(--ds-ink)]">👁 {children}</p>;
+  // a quiet line under a heading: when / where this is shown (no background, 23.11.2026)
+  return <p className="ds-xs flex items-start gap-1.5 text-[var(--ds-ink-muted)]"><Eye className="mt-[3px] h-3.5 w-3.5 shrink-0" />{children}</p>;
 }
 
 export function ImageUpload({ value, onChange, label = 'העלאת תמונה', round }) {

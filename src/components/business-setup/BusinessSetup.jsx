@@ -131,8 +131,10 @@ function StepHead({ n, showNew }) {
 function Block({ title, isNew, hint, children }) {
   return (
     <section className="flex flex-col gap-3 rounded-[var(--ds-r-lg)] border border-[var(--ds-border-soft)] bg-white p-5 lg:p-6">
-      <h3 className="flex flex-wrap items-center gap-2 text-[18px] font-black text-[var(--ds-blue)]">{title}{isNew && <NewTag />}</h3>
-      {hint && <ShowRule>{hint}</ShowRule>}
+      <div className="flex flex-col gap-1">
+        <h3 className="flex flex-wrap items-center gap-2 text-[18px] font-black text-[var(--ds-blue)]">{title}{isNew && <NewTag />}</h3>
+        {hint && <ShowRule>{hint}</ShowRule>}
+      </div>
       {children}
     </section>
   );
