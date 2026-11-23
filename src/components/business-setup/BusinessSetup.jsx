@@ -489,7 +489,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
           {step < 8 && (
             <Button onClick={next} disabled={busy} className="px-7">
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isNewMode && step === 2 ? 'שמירה והמשך' : isNewMode && step === 7 ? 'לסיום ובחירת מסלול פרסום' : `המשך ל${SETUP_STEPS[nextOf(step) - 1].title}`}
+              {isNewMode && (step === 2 || (step === 3 && !upgraded)) ? 'שמירה והמשך' : isNewMode && step === 7 ? 'לסיום ובחירת מסלול פרסום' : `המשך ל${SETUP_STEPS[nextOf(step) - 1].title}`}
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
