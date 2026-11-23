@@ -36,8 +36,8 @@ const FORM_SECTIONS = { 1: ['basic', 'contact'], 2: ['category', 'locations', 'a
 
 const KINDS = [
   { id: 'basic', title: 'דף עסק בסיסי', text: 'כל הפרטים החשובים בדף אחד מסודר: תיאור, תמונות, יצירת קשר והמלצות.', thumb: null, setup: 2 },
-  { id: 'image', title: 'מיניסייט תדמיתי', text: 'לעסק שנותן שירות: מי אתם, למי זה מתאים, איך עובדים ולמה לבחור בכם.', thumb: '/ds/templates/sA.jpg', setup: 7, premium: true },
-  { id: 'sales', title: 'מיניסייט מכירתי', text: 'לעסק שמוכר: מוצרים עם מחירים, מבצעים וכפתור הזמנה בולט.', thumb: '/ds/templates/pA.jpg', setup: 7, premium: true },
+  { id: 'image', title: 'מיניסייט תדמיתי', text: 'לעסק שנותן שירות: מי אתם, למי זה מתאים, איך עובדים ולמה לבחור בכם.', thumb: '/ds/templates/sA.jpg', setup: 5, premium: true },
+  { id: 'sales', title: 'מיניסייט מכירתי', text: 'לעסק שמוכר: מוצרים עם מחירים, מבצעים וכפתור הזמנה בולט.', thumb: '/ds/templates/pA.jpg', setup: 6, premium: true },
 ];
 
 const TEMPLATES = {
@@ -317,8 +317,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 
         {/* 4 · page type */}
         {step === 4 && (
-          <div className="grid gap-4 md:grid-cols-3">
-            {KINDS.map((k) => {
+          <div className="grid gap-4 md:grid-cols-2">
+            {KINDS.filter((k) => k.id !== 'basic').map((k) => { // the basic page is the "finish now" path after step 3
               const on = kind === k.id;
               return (
                 <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={on}
