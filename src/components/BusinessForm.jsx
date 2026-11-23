@@ -1467,10 +1467,18 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <div className="flex-1 min-w-[200px]">
                                                     <Input type="tel" value={phone.number} onChange={(e) => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl !text-right [direction:ltr] placeholder:text-right" />
                                                 </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Checkbox id={`whatsapp-${index}`} checked={phone.has_whatsapp} onCheckedChange={(checked) => handlePhoneChange(index, 'has_whatsapp', checked)} />
-                                                    <Label htmlFor={`whatsapp-${index}`} className="text-sm flex items-center gap-1 cursor-pointer"><MessageCircle className="w-3 h-3 text-green-600" />וואטסאפ</Label>
-                                                </div>
+                                                <button
+                                                    type="button"
+                                                    role="switch"
+                                                    aria-checked={!!phone.has_whatsapp}
+                                                    onClick={() => handlePhoneChange(index, 'has_whatsapp', !phone.has_whatsapp)}
+                                                    className="flex items-center gap-2.5 rounded-full py-1 text-sm font-semibold text-[var(--ds-blue,#11457a)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-yellow,#fbc403)]"
+                                                >
+                                                    <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${phone.has_whatsapp ? 'bg-[var(--ds-green,#4fbf26)]' : 'bg-slate-300'}`}>
+                                                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${phone.has_whatsapp ? 'right-[22px]' : 'right-0.5'}`} />
+                                                    </span>
+                                                    <span className="flex items-center gap-1"><MessageCircle className={`w-4 h-4 ${phone.has_whatsapp ? 'text-[var(--ds-green,#4fbf26)]' : 'text-slate-400'}`} />יש וואטסאפ במספר הזה</span>
+                                                </button>
                                                 {formData.phone_numbers.length > 1 && <Button type="button" variant="ghost" size="icon" onClick={() => removePhone(index)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button>}
                                             </div>
                       )}
