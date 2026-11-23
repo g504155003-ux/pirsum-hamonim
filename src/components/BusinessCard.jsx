@@ -12,6 +12,17 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
 import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
+import { businessIconUrl } from '@/lib/categoryIcons';
+
+// Default avatar silhouette for a business with no logo and no field icon (same as the home page cards)
+function EmptyProfile() {
+    return (
+        <svg viewBox="0 0 97 97" aria-hidden className="h-full w-full">
+            <circle cx="48.5" cy="38" r="17" fill="#b9c8da" />
+            <path d="M14 92c3-19 17-30 34.5-30S80 73 83 92z" fill="#b9c8da" />
+        </svg>
+    );
+}
 
 const trackEvent = (businessId, eventType) => {
     base44.entities.BusinessAnalyticsEvent.create({
@@ -40,6 +51,8 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     const imageUrl = (business?.image_urls && business.image_urls.length > 0) 
         ? business.image_urls[0] 
         : null;
+
+    const logoIcon = business?.logo_url ? null : businessIconUrl(business);
 
     const promoUrl = hasActivePromo ? business.temporary_image_url : null;
     const promoIsPdf = isPdfUrl(promoUrl);
@@ -194,8 +207,18 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 )}
             </div>
 
+            {/* round logo on the image edge, like the home page cards (her call, 23.11.2026);
+                without a logo: the field's icon, and only then an empty profile placeholder */}
+            <div className="relative z-10 h-0">
+                <div className="absolute left-1/2 top-0 h-12 w-12 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-white bg-[var(--ds-surface-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.25)] sm:h-[72px] sm:w-[72px] sm:border-[3px]">
+                    {business.logo_url ? <img src={business.logo_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        : logoIcon ? <span className="flex h-full w-full items-center justify-center bg-[#fef3cd]"><img src={logoIcon} alt="" className="h-[64%] w-[64%]" /></span>
+                        : <EmptyProfile />}
+                </div>
+            </div>
+
             {/* Content Section */}
-            <div className="p-2 sm:p-4 flex-grow flex flex-col">
+            <div className="p-2 pt-7 sm:p-4 sm:pt-11 flex-grow flex flex-col">
                 <div className="flex justify-between items-start mb-0.5 sm:mb-1">
                     <h3 className="text-sm sm:text-lg font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
                         {business.name}
