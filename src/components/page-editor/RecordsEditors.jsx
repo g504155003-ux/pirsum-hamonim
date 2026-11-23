@@ -105,7 +105,7 @@ export function DealsEditor({ business }) {
             <Field label="תוקף עד" hint="תאריך סיום מפעיל את הספירה לאחור בתבניות המוצרים"><input type="date" className={inputCls} value={toDateInput(edit.ends_at)} onChange={(e) => set('ends_at')(fromDateInput(e.target.value, true))} /></Field>
             <Field label="הערת דחיפות" hint="לדוגמה: נשארו 40 יחידות"><Text value={edit.scarcity_note} onChange={set('scarcity_note')} maxLength={60} /></Field>
           </div>
-          <Field label="תמונה"><ImageUpload value={edit.image_url} onChange={set('image_url')} /></Field>
+          <Field label="תמונה" hint="מומלץ להעלות תמונה ריבועית, בגודל 1080×1080 פיקסלים. התמונה מוצגת בריבוע בכל התבניות."><ImageUpload value={edit.image_url} onChange={set('image_url')} /></Field>
           <Toggle checked={edit.is_active} onChange={set('is_active')} label="להציג בדף" />
           <SaveBar busy={busy} error={error} onSave={save} onCancel={() => { setEdit(null); setError(''); }} />
         </Card>
