@@ -8,7 +8,8 @@ import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift } from 'lucide-react';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift, MessageCircle, PhoneCall } from 'lucide-react';
+import HelpRequestDialog from '@/components/HelpRequestDialog';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
@@ -111,6 +112,7 @@ export default function Dashboard() {
     const initialWizardStep = continueDraft && urlStep ? parseFloat(urlStep) : null;
     const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new' || continueDraft);
     const [showAiWizard, setShowAiWizard] = useState(false);
+    const [showHelpRequest, setShowHelpRequest] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
     const [sendTarget, setSendTarget] = useState(null);
@@ -273,6 +275,7 @@ export default function Dashboard() {
 
     return (
         <div className="min-h-screen bg-white pb-12">
+            <HelpRequestDialog open={showHelpRequest} onOpenChange={setShowHelpRequest} user={user} />
             <div className="container mx-auto px-4 py-8 md:py-12 space-y-12">
                 <div className="ds-root relative isolate flex flex-col gap-6 overflow-hidden rounded-[28px] border border-[rgba(251,196,3,0.45)] bg-[#fef3cd] p-6 md:p-8">
                     <div aria-hidden className="absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-white/40" />
@@ -285,6 +288,35 @@ export default function Dashboard() {
                             </h1>
                             <p className="mt-2 text-lg font-medium text-[var(--ds-ink-subtle)]">ניהול העסקים והפרסומים שלך</p>
                         </div>
+
+                        {/* help while adding a business (was a box inside the wizard) */}
+                        {showNewBusinessWizard && (
+                            <div className="flex flex-col gap-3 rounded-[20px] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(17,69,122,0.08)] sm:max-w-[420px]">
+                                <div>
+                                    <div className="text-[15px] font-black text-[var(--ds-blue)]">נתקעתם בהרשמה?</div>
+                                    <div className="mt-0.5 text-[13px] leading-snug text-[var(--ds-ink-subtle)]">אנחנו כאן. מענה מיידי בוואטסאפ, או שיחה חוזרת בזמן שנוח לכם.</div>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <a
+                                        href={`https://wa.me/972535220700?text=${encodeURIComponent('אני מנסה להירשם אני צריך עזרה')}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--ds-green)] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#45a821]"
+                                    >
+                                        <MessageCircle className="h-4 w-4" />
+                                        וואטסאפ
+                                    </a>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowHelpRequest(true)}
+                                        className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ds-border-soft)] bg-white px-4 text-[14px] font-bold text-[var(--ds-blue)] transition-colors hover:border-[var(--ds-blue)]"
+                                    >
+                                        <PhoneCall className="h-4 w-4" />
+                                        שיחה חוזרת
+                                    </button>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Add business buttons */}
                         {!showNewBusinessWizard && !showAiWizard && (businesses.length > 0 || draftBusiness) && (
