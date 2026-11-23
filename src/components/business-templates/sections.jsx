@@ -280,8 +280,8 @@ export function HeroSplit() {
           </div>
         </div>
         {p.images[0] && (
-          <div className="relative mx-auto w-full max-w-[690px] lg:w-[690px]">
-            <Slides images={p.images} alt={p.name} className="aspect-[690/560] w-full rounded-[var(--ds-r-xl)]" />
+          <div className="relative mx-auto w-full max-w-[440px] lg:w-[440px]">
+            <Slides images={p.heroImages} alt={p.name} className="aspect-[210/297] w-full rounded-[var(--ds-r-xl)]" />
             <OpenBubble className="absolute right-4 top-4" />
             <Rating className="absolute bottom-5 left-5" />
           </div>
@@ -353,7 +353,7 @@ export function HeroGrid() {
   const hasImg = Boolean(p.images[0]);
   return (
     <section className="bg-[rgba(251,196,3,0.10)] pb-14 pt-12 lg:pt-[72px]">
-      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', hasImg && 'lg:grid-cols-[minmax(0,660px)_minmax(0,774px)] lg:justify-between')}>
+      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', hasImg && 'lg:grid-cols-[minmax(0,660px)_minmax(0,460px)] lg:justify-between')}>
         <div className="flex flex-col items-start gap-6">
           {(p.logo || p.logoIcon || p.category) && (
             <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !(p.logo || p.logoIcon) && 'ps-4')}>
@@ -372,8 +372,8 @@ export function HeroGrid() {
           </div>
         </div>
         {hasImg && (
-          <div className="relative w-full">
-            <Slides images={p.images} alt={p.name} className={cn('aspect-[774/697] w-full rounded-[var(--ds-r-xl)]', SOFT_SHADOW)} />
+          <div className="relative mx-auto w-full max-w-[460px]">
+            <Slides images={p.heroImages} alt={p.name} className={cn('aspect-[210/297] w-full rounded-[var(--ds-r-xl)]', SOFT_SHADOW)} />
             <Rating className="absolute bottom-5 left-5" />
           </div>
         )}

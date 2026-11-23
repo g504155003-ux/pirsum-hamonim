@@ -134,6 +134,10 @@ export function useBusinessPage(business, viewer) {
 
   const hidden = b.hidden_image_urls || [];
   const images = (b.image_urls || []).filter((u) => u && !hidden.includes(u));
+  // image_urls[0] is the cover (landscape, for the business card); the page images after it are A4 portrait.
+  // Portrait heroes show the page images, and fall back to the cover when there are none.
+  const pageImages = (b.image_urls || []).slice(1).filter((u) => u && !hidden.includes(u));
+  const heroImages = pageImages.length ? pageImages : images;
   const phones = (b.phone_numbers || [])
     .map((p) => (typeof p === 'string' ? { number: p, has_whatsapp: false } : p))
     .filter((p) => filled(p?.number));
@@ -162,6 +166,7 @@ export function useBusinessPage(business, viewer) {
     logo: filled(b.logo_url) ? b.logo_url : null,
     logoIcon: filled(b.logo_url) ? null : businessIconUrl(b),
     images,
+    heroImages,
     video: filled(b.business_video_url) ? b.business_video_url : null,
     category: filled(b.sub_category) ? b.sub_category : filled(b.main_category) ? b.main_category : null,
     tags: (b.categories || []).filter(filled),
