@@ -44,6 +44,7 @@ export default function BusinessVideoCard({ videoUrl, isUploading, onUpload, onR
       <CardHeader>
         <CardTitle className="text-lg md:text-3xl font-bold">סרטון העסק</CardTitle>
         <CardDescription className="text-sm md:text-lg">העלה סרטון היכרות קצר עד 2 דקות. הסרטון יוצג בדף העסק.</CardDescription>
+        <p className="mt-1 text-[13px] text-slate-500">מומלץ סרטון רוחבי (16:9), למשל 1920×1080 פיקסלים. סרטון לאורך יוצג עם שוליים בצדדים.</p>
         <div className="ds-notice flex items-start gap-3 p-3 mt-3 text-right" dir="rtl">
           <EyeOff className="mt-0.5 h-4 w-4 text-amber-600" />
           <div className="min-w-0">

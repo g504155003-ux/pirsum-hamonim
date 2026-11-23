@@ -6,7 +6,7 @@ import { PageContext } from './context';
 import { useBusinessPage } from './useBusinessPage';
 import {
   HeroSplit, HeroBanner, HeroGrid, TagTicker,
-  DealSection, AudienceSection, WhatWeDoSection, AdvantagesSection, UrgencyBanner,
+  VideoSection, DealSection, AudienceSection, WhatWeDoSection, AdvantagesSection, UrgencyBanner,
   CatalogBanner, ReviewsSection, ProductsGrid, ProductsFeatured, StickyColumn,
   ContactSplit, ContactCards, ContactCompact,
 } from './sections';
@@ -17,6 +17,7 @@ export const TEMPLATES = {
   service_a: () => [
     <HeroSplit key="hero" />,
     <TagTicker key="tags" variant="pills" />,
+    <VideoSection key="video" />,
     <DealSection key="deal" />,
     <AudienceSection key="aud" />,
     <WhatWeDoSection key="about" />,
@@ -27,6 +28,7 @@ export const TEMPLATES = {
   service_b: () => [
     <HeroBanner key="hero" />,
     <TagTicker key="tags" variant="strip" />,
+    <VideoSection key="video" />,
     <DealSection key="deal" />,
     <AudienceSection key="aud" />,
     <WhatWeDoSection key="about" />,
@@ -41,6 +43,7 @@ export const TEMPLATES = {
     <HeroBanner key="hero" />,
     <StickyColumn key="rest">
       <UrgencyBanner />
+      <VideoSection />
       <DealSection />
       <ProductsGrid />
       <AdvantagesSection variant="cards" />
@@ -51,6 +54,7 @@ export const TEMPLATES = {
   products_b: (p) => [
     <HeroGrid key="hero" />,
     <UrgencyBanner key="now" />,
+    <VideoSection key="video" />,
     <DealSection key="deal" />,
     <ProductsFeatured key="products" />,
     <AdvantagesSection key="adv" variant="numbers" />,

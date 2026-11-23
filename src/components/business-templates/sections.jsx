@@ -415,6 +415,27 @@ function dealBadge(deal) {
   return `תקף עד ${d.getDate()}.${d.getMonth() + 1}`;
 }
 
+// Landscape video between the 2nd and 3rd sections of every template (her call, 23.11.2026); hidden without a video.
+// A portrait upload still fits: it's letterboxed on the blue frame instead of being cropped.
+export function VideoSection() {
+  const p = usePage();
+  if (!p.video) return null;
+  return (
+    <Section id="video" className="lg:!py-[60px]">
+      <div className="mx-auto w-full max-w-[1080px] overflow-hidden rounded-[23px] bg-[var(--ds-blue)] shadow-[0_10px_34px_rgba(17,69,122,0.14)]">
+        <video
+          src={p.video}
+          controls
+          preload="metadata"
+          playsInline
+          poster={p.images?.[0] || undefined}
+          className="aspect-video h-full w-full object-contain"
+        />
+      </div>
+    </Section>
+  );
+}
+
 // Service templates: the section has no title in Figma; product templates: "מה חדש אצלנו"
 export function DealSection() {
   const p = usePage();
