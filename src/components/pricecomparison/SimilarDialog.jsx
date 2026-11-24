@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Loader2, Plus, Check, Award } from "lucide-react";
 import { priceRpc } from "./priceApi";
@@ -27,13 +27,15 @@ export default function SimilarDialog({ product, counts, cart, onAdd, onOpen, on
     return () => c.abort();
   }, [product.product_id]);
 
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    const esc = e => { if (e.key === "Escape") onClose(); };
+    const esc = e => { if (e.key === "Escape") close.current(); };
     document.addEventListener("keydown", esc);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = overflow; };
-  }, [onClose]);
+  }, []);
 
   const list = data?.[tab] || [];
   const bestId = list.find(i => i.unit_price != null)?.product_id;
