@@ -719,14 +719,11 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                         חזור לבחירת מסלול
                                     </Button>
                                 </div>
-                                <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-2xl p-6 mb-6">
-                                    <h3 className="text-xl font-bold text-purple-900 mb-2 flex items-center gap-2">
-                                        <div className="bg-purple-100 p-2 rounded-lg">
-                                            💳
-                                        </div>
+                                <div className="mb-6 px-1">
+                                    <h3 className="mb-1 text-[24px] font-black text-[#11457a]">
                                         תשלום — מסלול פרמיום
                                     </h3>
-                                    <p className="text-slate-600 text-sm">
+                                    <p className="text-[14.5px] text-[#5b7593]">
                                         לאחר השלמת התשלום, העסק שלך יישלח לאישור המנהל. לאחר האישור יוצג לתקופה ששולמה.
                                     </p>
                                 </div>

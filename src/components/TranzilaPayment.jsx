@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { tranzilaCreateHandshake } from '@/functions/tranzilaCreateHandshake';
-import { Loader2, CreditCard, AlertCircle, CheckCircle, Mail, HelpCircle, X as XIcon } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle, Check, Lock, ShieldCheck, Mail, HelpCircle, X as XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 
@@ -209,137 +209,173 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
     const userPhone = business?.phone_numbers?.[0]?.number || '';
 
     if (isLoadingPrice) {
-        return <div className="flex justify-center items-center py-16"><Loader2 className="animate-spin w-8 h-8 text-purple-500" /></div>;
+        return <div className="flex justify-center items-center py-16"><Loader2 className="animate-spin w-8 h-8 text-[#11457a]" /></div>;
     }
 
     // reset handshake when plan/banner changes
     const handlePlanChange = (plan) => { setSelectedPlan(plan); setHandshakeData(null); };
     const handleBannerChange = (banner) => { setSelectedBanner(banner); setHandshakeData(null); };
 
+    // what the total is made of (same arithmetic as computeTotalPrice)
+    const siteMonths = selectedBanner.value === 'none' ? selectedPlan.months : Math.max(0, selectedPlan.months - 1);
+    const sitePrice = selectedBanner.value === 'none' ? selectedPlan.price : siteMonths * monthlyPrice;
+    const monthsText = (n) => (n === 1 ? 'חודש אחד' : `${n} חודשים`);
+
     // הצגת מסך הצלחה
     if (paymentSuccess) {
         return (
-            <div className="text-center py-8 space-y-6" dir="rtl">
-                <div className="bg-green-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto">
-                    <CheckCircle className="w-12 h-12 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-black text-slate-900">התשלום עבר בהצלחה! 🎉</h2>
-                <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl p-6 max-w-sm mx-auto text-right">
-                    <h3 className="font-bold text-purple-900 mb-3 text-lg">פרטי הרכישה</h3>
-                    <div className="space-y-2 text-sm">
-                        <div className="flex justify-between"><span className="text-slate-500">מסלול:</span><span className="font-bold">{selectedPlan.label}</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">סכום:</span><span className="font-bold text-purple-700 text-lg">{selectedPlan.price} ₪</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">תקופת פרסום:</span><span className="font-bold">{selectedPlan.months} {selectedPlan.months === 1 ? 'חודש' : 'חודשים'}</span></div>
+            <div className="mx-auto flex max-w-md flex-col items-center py-6 text-center" dir="rtl">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#4fbf26] text-white"><Check className="h-8 w-8" strokeWidth={3} /></span>
+                <h2 className="mt-5 text-[26px] font-black text-[#11457a]">התשלום עבר בהצלחה!</h2>
+                <div className="mt-6 w-full rounded-[18px] bg-[#f4f7fb] p-5 text-right">
+                    <h3 className="mb-3 text-[15px] font-black text-[#11457a]">פרטי הרכישה</h3>
+                    <div className="space-y-2 text-[14.5px]">
+                        <div className="flex justify-between"><span className="text-[#5b7593]">מסלול</span><span className="font-bold text-[#11457a]">{selectedPlan.label}</span></div>
+                        {selectedBanner.value !== 'none' && <div className="flex justify-between"><span className="text-[#5b7593]">באנר</span><span className="font-bold text-[#11457a]">{selectedBanner.label}</span></div>}
+                        <div className="flex justify-between"><span className="text-[#5b7593]">סכום</span><span className="font-black text-[#11457a]">{handshakeData?.price ?? totalPrice} ₪</span></div>
+                        <div className="flex justify-between"><span className="text-[#5b7593]">תקופת פרסום</span><span className="font-bold text-[#11457a]">{selectedPlan.months} {selectedPlan.months === 1 ? 'חודש' : 'חודשים'}</span></div>
                     </div>
                 </div>
-                <div className="ds-notice p-4 text-right max-w-sm mx-auto">
-                    <p className="text-yellow-800 font-semibold text-sm">⏳ העסק שלך ממתין לאישור המנהל</p>
-                    <p className="text-yellow-700 text-xs mt-1">לאחר האישור העסק יופיע באתר אוטומטית. נשלח לך מייל אישור.</p>
+                <div className="ds-notice mt-3 w-full p-4 text-right">
+                    <p className="text-sm font-bold">העסק שלך ממתין לאישור המנהל</p>
+                    <p className="mt-1 text-xs">לאחר האישור העסק יופיע באתר אוטומטית. נשלח לך מייל אישור.</p>
                 </div>
-                <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-right max-w-sm mx-auto">
-                    <div className="flex items-center gap-2 mb-2">
-                        <Mail className="w-4 h-4 text-green-600" />
-                        <span className="font-bold text-green-900 text-sm">הגדל את החשיפה שלך!</span>
+                <div className="mt-3 w-full rounded-[18px] border border-[rgba(17,69,122,0.12)] p-4 text-right">
+                    <div className="mb-2 flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-[#11457a]" />
+                        <span className="text-sm font-bold text-[#11457a]">הגדל את החשיפה שלך!</span>
                     </div>
-                    <ul className="text-green-800 text-xs space-y-1">
+                    <ul className="space-y-1 text-xs text-[#5b7593]">
                         <li>• שלח מיילים לבקשת המלצות מלקוחות</li>
                         <li>• שלח מיילים פרסומיים לחברים ומכרים</li>
                         <li>• כל שליחה מקדמת את העסק בדירוג למשך חודש!</li>
                     </ul>
                 </div>
-                <p className="text-sm text-slate-500">מייל אישור נשלח אליך לכתובת <strong>{userEmail}</strong></p>
+                <p className="mt-5 text-sm text-[#5b7593]">מייל אישור נשלח אליך לכתובת <strong className="text-[#11457a]">{userEmail}</strong></p>
             </div>
         );
     }
 
+    const optionCls = (on) => `relative flex flex-col items-center justify-center rounded-[16px] border-2 px-3 py-4 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fbc403] ${
+        on ? 'border-[#11457a] bg-[#eef3f9]' : 'border-[rgba(17,69,122,0.14)] bg-white hover:border-[rgba(17,69,122,0.4)]'}`;
+    const OnMark = () => (
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#11457a] text-white"><Check className="h-3 w-3" strokeWidth={3.5} /></span>
+    );
+    const StepTitle = ({ n, children, extra }) => (
+        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fbc403] text-[13px] font-black text-[#11457a]">{n}</span>
+            <h3 className="text-[17px] font-black text-[#11457a]">{children}</h3>
+            {extra}
+        </div>
+    );
+
     return (
-        <div className="space-y-6" dir="rtl">
+        <div dir="rtl">
             <BannerExplainDialog open={showBannerDialog} onClose={() => setShowBannerDialog(false)} bannerPrimaryPrice={bannerPrimaryPrice} bannerSecondaryPrice={bannerSecondaryPrice} />
-            <div>
-                <h3 className="text-lg font-bold text-slate-900 mb-4">בחר תקופת פרסום:</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    {plans.map(plan => (
-                        <button
-                            key={plan.months}
-                            onClick={() => handlePlanChange(plan)}
-                            className={`relative p-4 rounded-xl border-2 text-center transition-all ${
-                                selectedPlan.months === plan.months
-                                    ? 'border-purple-500 bg-purple-50 shadow-md'
-                                    : 'border-slate-200 bg-white hover:border-purple-200'
-                            }`}
-                        >
-                            {plan.badge && (
-                                <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-                                    {plan.badge}
-                                </span>
-                            )}
-                            <div className="font-bold text-slate-900 text-sm">{plan.label}</div>
-                            <div className="text-2xl font-black text-purple-700 mt-1">{plan.price}₪</div>
-                            {plan.months > 1 && (
-                                <div className={`mt-0.5 ${plan.months === 12 ? 'font-bold text-green-600 text-sm' : 'text-xs text-slate-400'}`}>{plan.months === 12 ? 'רק ב ' : ''}{Math.round(plan.price / plan.months)}₪/חודש</div>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </div>
 
-            {/* בחירת באנר */}
-            <div>
-                <div className="flex items-center gap-2 mb-3">
-                    <h3 className="text-lg font-bold text-slate-900">בחר פרסום בבאנר (אופציונלי):</h3>
-                    <button onClick={() => setShowBannerDialog(true)} className="flex items-center gap-1 text-xs text-purple-600 hover:text-purple-800 underline">
-                        <HelpCircle className="w-4 h-4" /> מה זה?
-                    </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {bannerOptions.map(banner => (
-                        <button
-                            key={banner.value}
-                            onClick={() => handleBannerChange(banner)}
-                            className={`relative p-3 rounded-xl border-2 text-center transition-all ${
-                                selectedBanner.value === banner.value
-                                    ? 'border-purple-500 bg-purple-50 shadow-md'
-                                    : 'border-slate-200 bg-white hover:border-purple-200'
-                            }`}
-                        >
-                            <div className="font-bold text-slate-900 text-sm">{banner.label}</div>
-                            {banner.price > 0 ? (
+            {!handshakeData && (
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                    {/* choices */}
+                    <div className="flex flex-col gap-7">
+                        <section>
+                            <StepTitle n="1">תקופת פרסום</StepTitle>
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="תקופת פרסום">
+                                {plans.map(plan => {
+                                    const on = selectedPlan.months === plan.months;
+                                    return (
+                                        <button key={plan.months} type="button" role="radio" aria-checked={on} onClick={() => handlePlanChange(plan)} className={optionCls(on)}>
+                                            {on && <OnMark />}
+                                            <span className="text-[14px] font-bold text-[#11457a]">{plan.label}</span>
+                                            <span className="mt-1 text-[28px] font-black leading-none text-[#11457a]">{plan.price}₪</span>
+                                            {plan.months > 1 && (
+                                                <span className={`mt-1.5 text-[12.5px] ${plan.months === 12 ? 'font-bold text-[#2f7d14]' : 'text-[#5b7593]'}`}>{plan.months === 12 ? 'רק ב ' : ''}{Math.round(plan.price / plan.months)}₪/חודש</span>
+                                            )}
+                                            {plan.badge && (
+                                                <span className="mt-2 rounded-full bg-[#e8f6e1] px-2 py-0.5 text-[11.5px] font-bold text-[#2f7d14]">{plan.badge}</span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </section>
+
+                        <section>
+                            <StepTitle n="2" extra={
                                 <>
-                                    <div className="text-xl font-black text-purple-700 mt-1">{banner.price} ₪</div>
-                                    <div className="text-[10px] text-orange-600 font-semibold mt-0.5">⚠️ לחודש אחד בלבד</div>
+                                    <span className="text-[14px] text-[#5b7593]">(אופציונלי)</span>
+                                    <button type="button" onClick={() => setShowBannerDialog(true)} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#11457a] underline underline-offset-2">
+                                        <HelpCircle className="h-4 w-4" /> מה זה?
+                                    </button>
                                 </>
-                            ) : (
-                                <div className="text-sm text-slate-400 mt-1">ללא תוספת</div>
+                            }>פרסום בבאנר</StepTitle>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="פרסום בבאנר">
+                                {bannerOptions.map(banner => {
+                                    const on = selectedBanner.value === banner.value;
+                                    return (
+                                        <button key={banner.value} type="button" role="radio" aria-checked={on} onClick={() => handleBannerChange(banner)} className={optionCls(on)}>
+                                            {on && <OnMark />}
+                                            <span className="text-[14px] font-bold text-[#11457a]">{banner.label}</span>
+                                            {banner.price > 0 ? (
+                                                <>
+                                                    <span className="mt-1 text-[24px] font-black leading-none text-[#11457a]">{banner.price} ₪</span>
+                                                    <span className="mt-1.5 text-[12.5px] text-[#5b7593]">לחודש אחד בלבד</span>
+                                                </>
+                                            ) : (
+                                                <span className="mt-1 text-[13px] text-[#5b7593]">ללא תוספת</span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            {selectedBanner.value !== 'none' && (
+                                <div className="ds-notice mt-3 p-3 text-[13.5px]">
+                                    הפרסום בבאנר הוא לחודש אחד בלבד. מחיר הבאנר כולל חודש פרסום באתר — לכן חודש אחד מתוך תקופת הפרסום שבחרת מקוזז.
+                                </div>
                             )}
+                        </section>
+                    </div>
+
+                    {/* order summary + pay */}
+                    <aside className="rounded-[20px] bg-[#11457a] p-6 text-white lg:sticky lg:top-0">
+                        <h3 className="text-[15px] font-bold text-white/75">סיכום הזמנה</h3>
+                        <div className="mt-4 space-y-2.5 text-[14.5px]">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <span className="text-white/85">פרסום באתר · {monthsText(siteMonths)}</span>
+                                <span className="font-bold">{sitePrice} ₪</span>
+                            </div>
+                            {selectedBanner.value !== 'none' && (
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <span className="text-white/85">{selectedBanner.label} · חודש אחד</span>
+                                    <span className="font-bold">{selectedBanner.price} ₪</span>
+                                </div>
+                            )}
+                        </div>
+                        <div className="my-4 h-px bg-white/15" />
+                        <div className="flex items-end justify-between gap-3">
+                            <span className="pb-1 text-[15px] font-bold">סה"כ לתשלום</span>
+                            <span className="text-[40px] font-black leading-none text-[#fbc403]">{totalPrice} ₪</span>
+                        </div>
+                        <p className="mt-2 text-[12.5px] text-white/70">{selectedPlan.months} חודשי פרסום. לאחר אישור המנהל, העסק יוצג לתקופה הנ"ל</p>
+
+                        {error && (
+                            <div className="mt-4 flex items-start gap-2 rounded-[12px] bg-[#fdecec] p-3 text-[13px] text-[#c0392b]">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                {error}
+                            </div>
+                        )}
+
+                        <button type="button" onClick={() => initPayment(selectedPlan, selectedBanner)} disabled={isLoading}
+                            className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[17px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5 disabled:opacity-70">
+                            {isLoading
+                                ? <><Loader2 className="h-5 w-5 animate-spin" />טוען טופס תשלום...</>
+                                : <><Lock className="h-5 w-5" />מעבר לתשלום — {totalPrice} ₪</>}
                         </button>
-                    ))}
-                </div>
-                {selectedBanner.value !== 'none' && (
-                    <div className="ds-notice mt-2 p-3 text-sm">
-                        ⚠️ הפרסום בבאנר הוא לחודש אחד בלבד. מחיר הבאנר כולל חודש פרסום באתר — לכן חודש אחד מתוך תקופת הפרסום שבחרת מקוזז.
-                    </div>
-                )}
-            </div>
-
-            {/* סיכום מחיר */}
-            <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
-                <div className="flex items-center justify-between">
-                    <span className="font-bold text-purple-900 text-lg">סה"כ לתשלום — {totalPrice} ₪</span>
-                    <span className="text-sm text-purple-600">{selectedPlan.months} חודשי פרסום</span>
-                </div>
-                {selectedBanner.value !== 'none' && (
-                    <div className="mt-1 text-xs text-purple-700 space-y-0.5">
-                        <div>פרסום באתר ({Math.max(0, selectedPlan.months - 1)} חודשים): {Math.max(0, selectedPlan.months - 1) * monthlyPrice} ₪</div>
-                        <div>{selectedBanner.label}: {selectedBanner.price} ₪</div>
-                    </div>
-                )}
-                <p className="text-xs text-purple-700 mt-1">לאחר אישור המנהל, העסק יוצג לתקופה הנ"ל</p>
-            </div>
-
-            {error && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    {error}
+                        <button type="button" onClick={onCancel} className="mt-2 w-full py-2 text-[14px] font-bold text-white/70 hover:text-white">ביטול</button>
+                        <p className="mt-2 flex items-start gap-1.5 text-[11.5px] leading-snug text-white/60">
+                            <ShieldCheck className="mt-[1px] h-3.5 w-3.5 shrink-0" />
+                            התשלום מאובטח ומעובד ע"י טרנזילה — פרטי הכרטיס אינם עוברים דרך האתר שלנו
+                        </p>
+                    </aside>
                 </div>
             )}
 
@@ -379,81 +415,63 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
 
             {/* Tranzila iFrame */}
             {handshakeData && (
-                <div className="border-2 border-purple-200 rounded-2xl overflow-hidden bg-white">
-                    <div className="bg-purple-50 px-4 py-3 border-b border-purple-100">
-                        <div className="flex items-center gap-2 text-purple-800">
-                            <CreditCard className="w-4 h-4" />
-                            <span className="font-bold text-sm">תשלום מאובטח — {selectedPlan.price} ₪</span>
-                            <span className="mr-auto text-xs text-purple-500">🔒 PCI-DSS</span>
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-[#11457a] px-5 py-3.5 text-white">
+                        <span className="text-[14.5px] text-white/85">
+                            {selectedPlan.label}{selectedBanner.value !== 'none' ? ` + ${selectedBanner.label}` : ''}
+                        </span>
+                        <span className="text-[20px] font-black text-[#fbc403]">{handshakeData.price} ₪</span>
+                    </div>
+                    <div className="overflow-hidden rounded-[18px] border border-[rgba(17,69,122,0.14)] bg-white">
+                        <div className="flex items-center gap-2 border-b border-[rgba(17,69,122,0.1)] bg-[#f4f7fb] px-4 py-3 text-[#11457a]">
+                            <Lock className="h-4 w-4" />
+                            <span className="text-sm font-bold">תשלום מאובטח — {handshakeData.price} ₪</span>
+                            <span className="mr-auto text-xs text-[#5b7593]">PCI-DSS</span>
                         </div>
+                        <iframe
+                            name="tranzila-frame"
+                            id="tranzila-frame"
+                            allowPaymentRequest={true}
+                            allow="payment"
+                            style={{ width: '100%', height: '520px', border: 'none' }}
+                            title="טופס תשלום מאובטח"
+                            onLoad={() => setShowConfirmButton(false)}
+                        />
                     </div>
-                    <iframe
-                        name="tranzila-frame"
-                        id="tranzila-frame"
-                        allowPaymentRequest={true}
-                        allow="payment"
-                        style={{ width: '100%', height: '520px', border: 'none' }}
-                        title="טופס תשלום מאובטח"
-                        onLoad={() => setShowConfirmButton(false)}
-                    />
-                </div>
-            )}
 
-            {/* כפתור אישור ידני — מוצג רק לאחר קבלת postMessage מטרנזילה (הצלחה/שינוי מסך) */}
-            {handshakeData && !paymentSuccess && showConfirmButton && (
-                <div className="bg-green-50 border-2 border-green-400 rounded-2xl p-5 text-center" dir="rtl">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <p className="text-green-900 font-bold text-sm">התשלום הושלם! לחץ להמשך</p>
+                    {/* כפתור אישור ידני — מוצג רק לאחר קבלת postMessage מטרנזילה (הצלחה/שינוי מסך) */}
+                    {!paymentSuccess && showConfirmButton && (
+                        <div className="rounded-[18px] border-2 border-[#4fbf26] bg-[#e8f6e1] p-5 text-center">
+                            <p className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-[#2f7d14]">
+                                <CheckCircle className="h-5 w-5" />
+                                התשלום הושלם! לחץ להמשך
+                            </p>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    if (paymentConfirmedRef.current) return;
+                                    paymentConfirmedRef.current = true;
+                                    clearInterval(pollingRef.current);
+                                    await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price, bannerType: handshakeData.bannerType, bannerPrice: handshakeData.bannerPrice });
+                                    setPaymentSuccess(true);
+                                    await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
+                                }}
+                                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#4fbf26] px-8 font-bold text-white hover:bg-[#45a821]"
+                            >
+                                <CheckCircle className="h-5 w-5" />
+                                המשך לשלב הבא
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="flex items-center gap-3">
+                        <button type="button" onClick={() => { setHandshakeData(null); initPayment(selectedPlan, selectedBanner); }}
+                            className="inline-flex h-10 items-center rounded-full border border-[rgba(17,69,122,0.2)] px-4 text-sm font-bold text-[#11457a] hover:border-[#11457a]">
+                            טען מחדש את הטופס
+                        </button>
+                        <button type="button" onClick={onCancel} className="text-sm font-bold text-[#5b7593] hover:text-[#11457a]">ביטול</button>
                     </div>
-                    <Button
-                        onClick={async () => {
-                            if (paymentConfirmedRef.current) return;
-                            paymentConfirmedRef.current = true;
-                            clearInterval(pollingRef.current);
-                            await onPaymentComplete({ months: handshakeData.months, price: handshakeData.price, bannerType: handshakeData.bannerType, bannerPrice: handshakeData.bannerPrice });
-                            setPaymentSuccess(true);
-                            await handlePaymentConfirmed(handshakeData.months, handshakeData.price);
-                        }}
-                        className="bg-green-600 hover:bg-green-700 text-white font-bold px-8 h-11 rounded-xl"
-                    >
-                        <CheckCircle className="w-5 h-5 ml-2" />
-                        המשך לשלב הבא
-                    </Button>
                 </div>
-            )}
-
-            <div className="flex gap-3">
-                {!handshakeData ? (
-                    <Button
-                        onClick={() => initPayment(selectedPlan, selectedBanner)}
-                        disabled={isLoading}
-                        className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold h-12 rounded-xl text-base"
-                    >
-                        {isLoading ? (
-                            <><Loader2 className="animate-spin ml-2 w-5 h-5" />טוען טופס תשלום...</>
-                        ) : (
-                            <><CreditCard className="w-5 h-5 ml-2" />מעבר לתשלום — {totalPrice} ₪</>
-                        )}
-                    </Button>
-                ) : (
-                    <Button
-                        onClick={() => { setHandshakeData(null); initPayment(selectedPlan, selectedBanner); }}
-                        variant="outline"
-                        className="text-sm"
-                    >
-                        טען מחדש את הטופס
-                    </Button>
-                )}
-                <Button variant="ghost" onClick={onCancel} className="text-slate-500">
-                    ביטול
-                </Button>
-            </div>
-
-            {!handshakeData && (
-                <p className="text-center text-xs text-slate-400">
-                    התשלום מאובטח ומעובד ע"י טרנזילה — פרטי הכרטיס אינם עוברים דרך האתר שלנו
-                </p>
             )}
         </div>
     );
