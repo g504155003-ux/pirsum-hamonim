@@ -9,6 +9,7 @@ import PriceDisclaimer from "@/components/pricecomparison/PriceDisclaimer";
 import ChainPicker from "@/components/pricecomparison/ChainPicker";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
+import SimilarDialog from "@/components/pricecomparison/SimilarDialog";
 
 const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
@@ -34,6 +35,8 @@ export default function PriceComparison() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [cart, setCart] = useState(() => getShoppingList().map(p => p.barcode));
+  const [simCounts, setSimCounts] = useState({});
+  const [similarOf, setSimilarOf] = useState(null);
   const [retry, setRetry] = useState(0);
   // the chains the product cards compare between (empty = all); it does not change which products are listed
   const [compare, setCompare] = useState([]);
@@ -327,6 +330,7 @@ export default function PriceComparison() {
         )}
         <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {rows.map(p => <ProductCard key={p.product_id + "|" + compare.join(",")} product={p} inCart={cart.includes(p.barcode)} onAdd={add} compare={compare} images={siteSettings.rami_levy_images}
+            similar={simCounts[p.product_id]} onSimilar={setSimilarOf}
             onOpen={other => {
               // the other card of a merged product: weight vs. unit
               setQuery(other.name || "");
@@ -348,6 +352,16 @@ export default function PriceComparison() {
         )}
         {more && <div ref={loadMoreRef} aria-hidden="true" className="h-1 w-full" />}
         <PriceDisclaimer className="mt-8" />
+        {similarOf && (
+          <SimilarDialog product={similarOf} counts={simCounts[similarOf.product_id]} cart={cart} onAdd={add}
+            onClose={() => setSimilarOf(null)}
+            onOpen={item => {
+              setSimilarOf(null);
+              setQuery(item.product_name || "");
+              setView(startSearch(view, { query: "#" + item.product_id, label: item.product_name || "", category: "", subcategory: "" }));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }} />
+        )}
       </div>
     </main>
   );
