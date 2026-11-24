@@ -8,18 +8,20 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
 export default function WhyJoinSection({ hideBusinessCount = false }) {
-    const { data: activeBusinesses = 0 } = useQuery({
+    const { data: activeBusinesses, isLoading, isError } = useQuery({
         queryKey: ['activeBusinessCount'],
         queryFn: async () => {
-            const total = await base44.entities.Business.count({ is_active: true });
+            const res = await base44.functions.invoke('getActiveBusinessCount', {});
+            const total = res?.data?.count ?? res?.count ?? 0;
             return typeof total === 'number' ? total : 0;
         },
-        initialData: 0,
-        staleTime: 1000 * 60,
-        refetchInterval: 1000 * 60,
+        staleTime: 1000 * 60 * 5,
+        retry: 1,
     });
 
-    const displayCount = activeBusinesses > 0 ? Math.floor(activeBusinesses / 10) * 10 : 0;
+    const isPending = isLoading && typeof activeBusinesses !== 'number';
+    const countValue = typeof activeBusinesses === 'number' ? activeBusinesses : 0;
+    const displayCount = countValue > 0 ? Math.floor(countValue / 10) * 10 : 0;
     return (
         <section className="py-12 md:py-20 bg-slate-900 text-white overflow-hidden relative">
             {/* Background elements */}
@@ -83,9 +85,14 @@ export default function WhyJoinSection({ hideBusinessCount = false }) {
                             
                             <h3 className="text-2xl font-bold mb-2 relative z-10">כבר</h3>
                             <div className="text-7xl font-black text-white mb-2 relative z-10 tracking-tighter">
-                                {displayCount > 0 ? `${displayCount}+` : '0'}
+                                {isPending ? (
+                                    <span className="inline-block h-14 w-28 rounded-2xl bg-slate-700/70 animate-pulse align-middle" />
+                                ) : displayCount > 0 ? `${displayCount}+` : '—'}
                             </div>
                             <h3 className="text-xl text-slate-400 relative z-10">עסקים הצטרפו</h3>
+                            {isError && (
+                                <p className="text-xs text-slate-500 mt-1 relative z-10">לא הצלחנו לטעון את המספר כעת</p>
+                            )}
                             
                             <div className="mt-8 flex -space-x-4 space-x-reverse relative z-10">
                                 {[1,2,3,4].map(i => (
@@ -94,7 +101,7 @@ export default function WhyJoinSection({ hideBusinessCount = false }) {
                                     </div>
                                 ))}
                                 <div className="w-12 h-12 rounded-full border-2 border-slate-800 bg-teal-600 flex items-center justify-center text-xs font-bold text-white">
-                                    {displayCount}+
+                                    {displayCount > 0 ? `${displayCount}+` : '—'}
                                 </div>
                             </div>
                         </div>
