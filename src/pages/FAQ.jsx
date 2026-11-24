@@ -345,7 +345,7 @@ export default function FAQPage() {
                     <h1 className="text-[38px] font-black leading-[1.2] text-[#11457a] sm:text-[48px] lg:text-[56px]">
                         שאלות <Highlight>ותשובות</Highlight>
                     </h1>
-                    <p className="mt-5 max-w-[620px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
+                    <p className="mt-5 max-w-[860px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
                         כל מה שצריך לדעת על "פרסום המונים" - איך זה עובד, איך מצטרפים, ואיך מקדמים את העסק שלכם
                     </p>
                     <div className="mt-8 flex flex-wrap gap-2">
