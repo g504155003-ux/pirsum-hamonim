@@ -4,6 +4,7 @@ import { priceRpc } from "@/components/pricecomparison/priceApi";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split, Download } from "lucide-react";
 import { downloadShoppingPdf } from "@/components/pricecomparison/shoppingPdf";
+import PriceDisclaimer from "@/components/pricecomparison/PriceDisclaimer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -295,6 +296,8 @@ export default function ShoppingList() {
                 ? <><Loader2 className="w-5 h-5 animate-spin ml-2" /> מחשב...</>
                 : <><Calculator className="w-5 h-5 ml-2" /> {cities.length ? "מצא את הסניף הכי זול לסל המלא" : "מצא את הרשת הכי זולה לסל המלא"}</>}
             </Button>
+
+            <PriceDisclaimer />
 
             {error && (
               <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl">
