@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { priceRpc } from "@/components/pricecomparison/priceApi";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
-import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split, Download } from "lucide-react";
+import { downloadShoppingPdf } from "@/components/pricecomparison/shoppingPdf";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -64,6 +65,46 @@ function findSplits(rows, sameCity) {
     }
   });
   return best;
+}
+
+const placeText = store => !store ? "" : store.online ? `קנייה באתר${store.address ? ` · ${store.address}` : ""}`
+  : [`סניף ${store.name}`, store.city, store.address].filter(Boolean).join(" · ");
+const pdfLines = lines => lines.filter(l => l.price != null)
+  .map(l => ({ name: l.item.product_name, qty: l.item.qty || 1, barcode: l.item.barcode, price: l.price, sum: l.sum }));
+const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").trim();
+
+function pdfForRow(row, notFound) {
+  return downloadShoppingPdf({
+    fileName: `רשימת קניות - ${safeName(row.chain_name)}.pdf`,
+    heading: `רשימת קניות – ${row.chain_name}`,
+    note: notFound.length ? `מוצרים שאין להם מחיר עדכני: ${notFound.map(i => i.product_name).join(" · ")}` : "",
+    grandTotal: row.total,
+    groups: [{ title: row.chain_name, place: placeText(row.store), lines: pdfLines(row.lines), total: row.total,
+      missing: row.lines.filter(l => l.price == null).map(l => l.item.product_name) }]
+  });
+}
+
+function pdfForSplit(split, allLines, notFound, kind) {
+  const bought = new Set(split.parts.flatMap(p => p.lines.map(l => l.item.barcode)));
+  const left = [...allLines.filter(l => !bought.has(l.item.barcode)).map(l => l.item.product_name), ...notFound.map(i => i.product_name)];
+  return downloadShoppingPdf({
+    fileName: `רשימת קניות - פיצול ל-${split.parts.length} ${kind}.pdf`,
+    heading: `רשימת קניות – פיצול ל־${split.parts.length} ${kind}`,
+    note: left.length ? `מוצרים שלא נמצאו במקומות האלה: ${left.join(" · ")}` : "",
+    grandTotal: split.total,
+    groups: split.parts.map(p => ({ title: p.row.chain_name, place: placeText(p.row.store), lines: pdfLines(p.lines), total: p.total }))
+  });
+}
+
+function PdfButton({ onClick }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button type="button" disabled={busy}
+      onClick={async e => { e.stopPropagation(); setBusy(true); try { await onClick(); } catch { alert("לא הצלחנו ליצור את הקובץ. נסו שוב."); } setBusy(false); }}
+      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-60">
+      {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} PDF
+    </button>
+  );
 }
 
 // One row per chain: the place with the most products from the list, then the cheapest.
@@ -310,12 +351,12 @@ export default function ShoppingList() {
                   </div>
                 )}
 
-                {full.map((row, idx) => <ResultCard key={row.chain_id} row={row} best={idx === 0} />)}
+                {full.map((row, idx) => <ResultCard key={row.chain_id} row={row} best={idx === 0} onPdf={() => pdfForRow(row, results.notFound)} />)}
 
                 {results.partial.length > 0 && (
                   <>
                     {full.length > 0 && <h3 className="font-bold text-slate-600 pt-2">רשתות שחסרים בהן מוצרים מהרשימה</h3>}
-                    {results.partial.map(row => <ResultCard key={row.chain_id} row={row} />)}
+                    {results.partial.map(row => <ResultCard key={row.chain_id} row={row} onPdf={() => pdfForRow(row, results.notFound)} />)}
                   </>
                 )}
               </div>
@@ -345,7 +386,10 @@ function SplitBox({ results, sameCity }) {
       {shown.map(s => (
         <div key={s.parts.length} className="bg-white rounded-lg border border-amber-100 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <p className="font-bold text-slate-800">פיצול ל־{s.parts.length} {results.mode === "store" ? "סניפים" : "רשתות"}: {money(s.total)}</p>
+            <div className="flex items-center gap-2">
+              <p className="font-bold text-slate-800">פיצול ל־{s.parts.length} {results.mode === "store" ? "סניפים" : "רשתות"}: {money(s.total)}</p>
+              <PdfButton onClick={() => pdfForSplit(s, results.rows[0]?.lines || [], results.notFound, results.mode === "store" ? "סניפים" : "רשתות")} />
+            </div>
             {single && s.covered >= results.found
               ? <span className="text-sm font-bold text-green-700">חיסכון {money(single.total - s.total)} לעומת {single.chain_name}</span>
               : <span className="text-sm font-bold text-green-700">{s.covered >= results.found ? "משלים את כל הרשימה" : `${s.covered} מתוך ${results.found} מוצרים`}</span>}
@@ -370,7 +414,7 @@ function SplitBox({ results, sameCity }) {
   );
 }
 
-function ResultCard({ row, best = false }) {
+function ResultCard({ row, best = false, onPdf }) {
   const store = row.store;
   return (
     <div className={`bg-white rounded-xl border shadow-sm overflow-hidden ${best ? "border-green-200" : "border-slate-100"}`}>
@@ -391,6 +435,7 @@ function ResultCard({ row, best = false }) {
           <div className={`text-xl font-black ${best ? "text-green-600" : "text-slate-800"}`}>{money(row.total)}</div>
           {best && <div className="text-xs text-green-500 font-bold">הכי זול! 🏆</div>}
           {row.missing > 0 && <div className="text-[11px] text-slate-400">על {row.lines.length - row.missing} מוצרים</div>}
+          {onPdf && <div className="mt-1"><PdfButton onClick={onPdf} /></div>}
         </div>
       </div>
       <div className="px-4 py-2 space-y-1">
