@@ -166,7 +166,6 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
                         <ActionTile icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => setShowPromoModal(true)} />
                     </ActionGroup>
                     <ActionGroup title="הדפים שלך">
-                        <ActionTile icon={Edit} title="עריכת דף העסק" text="פרטים, תמונות, תוכן, מבצעים ועיצוב" to={`/BusinessPageEditor?id=${business.id}`} />
                         <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />
                     </ActionGroup>
                     <ActionGroup title="לקוחות ונתונים">

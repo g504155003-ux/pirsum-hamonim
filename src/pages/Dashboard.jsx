@@ -8,7 +8,7 @@ import PendingRecommendations from '@/components/PendingRecommendations';
 import GmailConnectButton from '@/components/dashboard/GmailConnectButton';
 import { getGmailPromotionSetting } from '@/functions/getGmailPromotionSetting';
 import BusinessExpandedView from '@/components/dashboard/BusinessExpandedView';
-import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift, MessageCircle, PhoneCall } from 'lucide-react';
+import { AlertCircle, Plus, Building, AlertTriangle, Trash2, ChevronDown, ArrowRight, Loader2, Bot, PlayCircle, Gift, MessageCircle, PhoneCall, Pencil } from 'lucide-react';
 import HelpRequestDialog from '@/components/HelpRequestDialog';
 import { differenceInDays } from 'date-fns';
 import { getBusinessMonthEnd } from '@/lib/businessSubscriptionUtils';
@@ -566,7 +566,16 @@ export default function Dashboard() {
                                                       <p className="text-slate-500 text-sm mt-1">{(business.locations || []).join(', ')}</p>
                                                  </div>
 
-                                                 <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-4">
+                                                 <div className="flex flex-wrap items-center justify-between md:justify-end w-full md:w-auto gap-4">
+                                                     {/* the main action, next to the business's name and image (her call, 24.11.2026) */}
+                                                     <Link
+                                                         to={`/BusinessPageEditor?id=${business.id}`}
+                                                         onClick={(e) => e.stopPropagation()}
+                                                         className="inline-flex h-11 items-center gap-2 rounded-full bg-[#11457a] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#0d3761]"
+                                                     >
+                                                         <Pencil className="h-4 w-4" />
+                                                         עריכת דף העסק
+                                                     </Link>
                                                      <StatusBadge business={business} />
                                                      <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition-all duration-200 ${
                                                         isExpanded 
