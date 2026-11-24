@@ -5,6 +5,7 @@ import { addToShoppingList, getShoppingList } from "./ShoppingList";
 import { priceRpc } from "@/components/pricecomparison/priceApi";
 import ProductCard, { dateTime } from "@/components/pricecomparison/ProductCard";
 import ProductSuggest from "@/components/pricecomparison/ProductSuggest";
+import PriceDisclaimer from "@/components/pricecomparison/PriceDisclaimer";
 import ChainPicker from "@/components/pricecomparison/ChainPicker";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
@@ -346,6 +347,7 @@ export default function PriceComparison() {
           </div>
         )}
         {more && <div ref={loadMoreRef} aria-hidden="true" className="h-1 w-full" />}
+        <PriceDisclaimer className="mt-8" />
       </div>
     </main>
   );
