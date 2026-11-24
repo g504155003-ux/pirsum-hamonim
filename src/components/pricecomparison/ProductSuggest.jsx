@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, Search } from "lucide-react";
+import { LayoutGrid, Loader2, Search } from "lucide-react";
 import { priceRpc } from "./priceApi";
 import { money } from "./ProductCard";
 
@@ -71,10 +71,11 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   function onKeyDown(e) {
     if (e.key === "Escape") { setOpen(false); return; }
     if (!open) return;
-    const last = items.length;             // index of the "all results" row
+    // row 0 is "show all results", rows 1..n are the products
+    const last = items.length;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(a => (a >= last ? 0 : a + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(a => (a <= 0 ? last : a - 1)); }
-    else if (e.key === "Enter" && active >= 0 && active < items.length) { e.preventDefault(); pick(items[active]); }
+    else if (e.key === "Enter" && active >= 1 && active <= items.length) { e.preventDefault(); pick(items[active - 1]); }
   }
   const rowClass = index => "w-full text-right px-3 py-2 flex justify-between items-baseline gap-3 "
     + (index === active ? "bg-[#E6F6F3]" : "hover:bg-slate-50");
@@ -95,7 +96,17 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
           style={{ position: "fixed", right: place.right, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.height, zIndex: 1000 }}
           className="overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-2xl border border-[#DCE5E3] divide-y divide-slate-100">
           {items.length === 0 && <li className="px-3 py-3 text-sm text-slate-500">לא נמצאו מוצרים שמתאימים ל"{text}"</li>}
-          {items.map((item, index) => (
+          {items.length > 0 && (
+            <li role="option" aria-selected={active === 0} className="sticky top-0 z-10 bg-white p-2">
+              <button type="button" onMouseEnter={() => setActive(0)} onClick={submit}
+                className={"flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold text-white "
+                  + (active === 0 ? "bg-[#095F54]" : "bg-[#0B7F70] hover:bg-[#095F54]")}>
+                <LayoutGrid size={16} aria-hidden="true" />
+                הצג את כל {items.length >= 20 ? "" : `${items.length} `}התוצאות עבור "{text}" ככרטיסיות
+              </button>
+            </li>
+          )}
+          {items.map((item, i) => { const index = i + 1; return (
             <li key={item.product_id} role="option" aria-selected={index === active}>
               <button type="button" className={rowClass(index)} onMouseEnter={() => setActive(index)} onClick={() => pick(item)}>
                 <span>
@@ -105,15 +116,7 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
                 {item.min_price != null && <span className="shrink-0 text-sm text-slate-600">מ־{money(item.min_price)}</span>}
               </button>
             </li>
-          ))}
-          {items.length > 0 && (
-            <li role="option" aria-selected={active === items.length}>
-              <button type="button" onMouseEnter={() => setActive(items.length)} onClick={submit}
-                className={rowClass(items.length) + " text-[#0B6F62] font-semibold"}>
-                הצג את כל התוצאות עבור "{text}"
-              </button>
-            </li>
-          )}
+          ); })}
         </ul>,
         document.body)}
     </div>
