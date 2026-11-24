@@ -24,6 +24,31 @@ async function read(path){
   const text=await readText('ivr2:'+path.replace(/\/$/,'')+'/ext.ini');
   return text===null?null:ini(text);
 }
+async function routeReport(states){
+  const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jerusalem'});
+  const month=day.slice(0,7);
+  let raw;
+  for(const suffix of ['','-00']){
+    try {raw=await readText('ivr2:/Log/LogFolderEnterExit-'+month+suffix+'.ymgr');}catch{}
+    if(raw) break;
+  }
+  const entries=[];
+  for(const line of (raw||'').split(/\r?\n/).slice(-500)){
+    const fields=Object.fromEntries(line.split('%').map(field=>{
+      const i=field.indexOf('#');return [field.slice(0,i),field.slice(i+1).trim()];
+    }));
+    if(!/^\d\d:\d\d(:\d\d)?$/.test(fields.EnterTime||''))continue;
+    if(!Object.hasOwn(fields,'Folder')||! /^(?:\/?(?:[0-9]{1,2}\/){0,2}[0-9]{0,2}\/?)$/.test(fields.Folder))continue;
+    entries.push(fields.EnterTime+' '+(fields.Folder||'/'));
+  }
+  const c=states['/2']||{};
+  const route=slots.map(p=>p+' '+(owned(p,states[p])?'תקין':'דורש בדיקה')).join(', ');
+  const gates=['check_api','white_list','black_list','enter_id'].filter(k=>c[k]==='yes');
+  const text=route+'. בדיקות כניסה פעילות בשלוחה 2: '+(gates.join(', ')||'לא נמצאו בהגדרה המקומית')+
+    '. רישומי כניסה אחרונים בקו (שעה ושלוחה): '+(entries.slice(-16).join(' | ')||'אין רישום קריא');
+  console.info('price route inspection: '+text);
+  return text;
+}
 async function backupLegacy(){
   const source='ivr2:/2/ext.ini';
   const raw=await readText(source);
@@ -63,7 +88,8 @@ export default async function(req){
     const fields={type:'api',api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_log:'no'};
     const configured=Object.entries(fields).every(([k,v])=>states['/2']?.[k]===v);
     const ready=configured&&slots.slice(1).every(p=>owned(p,states[p]))&&menus.every(p=>states[p].menu_voice.includes(intro));
-    if(ready||action==='inspect')return Response.json({ok:true,ready,message:ready?'שלוחה 2 וההפניות אליה אומתו בקו':'אפשר להפעיל את שלוחה 2'});
+    if(action==='inspect')return Response.json({ok:true,ready,message:(ready?'ההגדרות אומתו. ':'ההגדרות אינן מלאות. ')+await routeReport(states)});
+    if(ready)return Response.json({ok:true,ready,message:ready?'שלוחה 2 וההפניות אליה אומתו בקו':'אפשר להפעיל את שלוחה 2'});
     const probe=await fetch(endpoint,{method:'POST',body:new URLSearchParams({token:secret,ApiExtension:'/2'}),signal:AbortSignal.timeout(15000)});
     if(!probe.ok||!(await probe.text()).includes('=Ph1,'))throw Error('השירות המפורסם עדיין אינו מחזיר את תפריט המחירים');
     if(!configured){
