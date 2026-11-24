@@ -1,10 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { format, addMonths, differenceInDays } from 'date-fns';
 import { he } from 'date-fns/locale';
-import { Mail, Clock, CheckCircle, AlertCircle, MailOpen, Eye } from 'lucide-react';
+import { Mail, Eye } from 'lucide-react';
 
 // סינון נמענים וירטואליים/אוטומטיים (כגון מסלול חינמי 3 חודשים) - הם מוצגים רק בלוח הניהול של המנהל
 const isVirtualRecipient = (email) => {
@@ -68,194 +66,93 @@ export default function RecipientsHistory({ business }) {
     const blockedRecipients = processedRecipients.filter(r => !r.isExpired);
     const availableRecipients = processedRecipients.filter(r => r.isExpired);
 
-    // אם אין היסטוריה אבל יש מיילים ממתינים לשליחה (עסק שממתין לאישור)
+    const fmt = (d) => format(d, 'd.M.yyyy');
+
+    // waiting for admin approval: the emails go out only after the business is approved
     if (recipientsHistory.length === 0 && pendingRecipients.length > 0) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Clock className="w-5 h-5 text-orange-600" />
-                        מיילים ממתינים לשליחה
-                    </CardTitle>
-                    <CardDescription>
-                        המיילים הבאים יישלחו אוטומטית לאחר אישור המנהל
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="ds-notice p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                            <AlertCircle className="w-5 h-5 text-orange-600" />
-                            <span className="font-bold text-orange-900">ממתין לאישור מנהל</span>
-                        </div>
-                        <p className="text-sm text-orange-800">
-                            המיילים יישלחו רק לאחר שהמנהל יאשר את העסק שלך. תקבל עדכון במייל כשהעסק יאושר והמיילים יישלחו.
-                        </p>
-                    </div>
-
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <div className="text-2xl font-bold text-blue-900 mb-1">{pendingRecipients.length}</div>
-                        <div className="text-sm text-blue-700">מיילים ממתינים לשליחה</div>
-                    </div>
-
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                        {pendingRecipients.map((email, index) => (
-                            <div key={index} className="flex items-center gap-2 p-3 bg-white border border-gray-200 rounded-lg">
-                                <Mail className="w-4 h-4 text-gray-600" />
-                                <span className="font-medium text-gray-900" style={{ direction: 'ltr', textAlign: 'left' }}>{email}</span>
-                                <Badge className="bg-orange-500 text-white mr-auto">
-                                    <Clock className="w-3 h-3 ml-1" />
-                                    ממתין
-                                </Badge>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="rounded-[20px] bg-[var(--ds-surface-cream,#fdf8ec)] p-6 md:p-8">
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+                    <span className="text-[40px] font-black leading-none text-[#11457a]">{pendingRecipients.length}</span>
+                    <span className="pb-1 text-[16px] font-bold text-[#11457a]">מיילים ממתינים לשליחה</span>
+                </div>
+                <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-[#5b7593]">
+                    המיילים יישלחו אוטומטית אחרי שהמנהל יאשר את העסק. כשזה יקרה תקבלו עדכון במייל.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                    {pendingRecipients.map((email, i) => (
+                        <span key={i} dir="ltr" className="inline-flex h-8 items-center rounded-full border border-[rgba(17,69,122,0.12)] bg-white px-3 text-[13px] text-[#11457a]">{email}</span>
+                    ))}
+                </div>
+            </div>
         );
     }
 
     if (recipientsHistory.length === 0) {
         return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>היסטוריית נמענים</CardTitle>
-                    <CardDescription>עדיין לא נשלחו מיילים פרסומיים</CardDescription>
-                </CardHeader>
-            </Card>
+            <div className="flex items-center gap-5 rounded-[20px] border border-dashed border-[rgba(17,69,122,0.2)] px-6 py-6 md:px-8">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#fef3cd] text-[#11457a]"><Mail className="h-5 w-5" /></span>
+                <div>
+                    <p className="text-[16px] font-bold text-[#11457a]">עדיין לא נשלחו מיילים פרסומיים</p>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-[#5b7593]">אחרי השליחה הראשונה יופיעו כאן הנמענים, מתי אפשר לשלוח לכל אחד שוב, וכמה פעמים המייל נפתח.</p>
+                </div>
+            </div>
         );
     }
 
-    return (
-        <Card className="border-0 shadow-sm bg-white rounded-3xl overflow-hidden">
-            <CardHeader className="border-b border-slate-100 pb-4 bg-slate-50/30">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <CardTitle className="flex items-center gap-3 text-xl font-black text-slate-900">
-                            <div className="p-2 bg-slate-100 rounded-xl">
-                                <Mail className="w-5 h-5 text-slate-700" />
-                            </div>
-                            היסטוריית נמענים
-                        </CardTitle>
-                        <CardDescription className="mt-1 text-slate-500 font-medium">
-                            מעקב אחר נמענים, חסימה למניעת ספאם ופתיחות מיילים
-                        </CardDescription>
-                    </div>
-                    {totalOpens > 0 && (
-                        <div className="flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2">
-                            <MailOpen className="w-5 h-5 text-teal-600" />
-                            <div className="text-right">
-                                <div className="text-[11px] text-teal-600 font-medium leading-none">סה"כ פתיחות</div>
-                                <div className="text-base font-black text-teal-700 leading-tight">{totalOpens}</div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-6 p-6">
-                {/* סטטיסטיקות */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
-                        <div className="text-3xl font-black text-slate-900">{processedRecipients.length}</div>
-                        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mt-1">סה"כ נמענים</div>
-                    </div>
-                    <div className="bg-red-50 p-4 rounded-2xl border border-red-100 text-center">
-                        <div className="text-3xl font-black text-red-600">{blockedRecipients.length}</div>
-                        <div className="text-xs font-bold text-red-400 uppercase tracking-wide mt-1">חסומים לשימוש</div>
-                    </div>
-                    <div className="bg-teal-50 p-4 rounded-2xl border border-teal-100 text-center">
-                        <div className="text-3xl font-black text-teal-600">{availableRecipients.length}</div>
-                        <div className="text-xs font-bold text-teal-500 uppercase tracking-wide mt-1">זמינים לשימוש</div>
-                    </div>
-                </div>
+    const stats = [
+        { label: 'נמענים', value: processedRecipients.length },
+        { label: 'אפשר לשלוח שוב', value: availableRecipients.length, note: 'עברו 3 חודשים מהשליחה' },
+        { label: 'חסומים כרגע', value: blockedRecipients.length, note: 'נשלח אליהם בשלושת החודשים האחרונים' },
+        ...(totalOpens > 0 ? [{ label: 'פתיחות', value: totalOpens }] : []),
+    ];
 
-                {/* רשימת נמענים */}
-                <div className="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-                    {processedRecipients.map((recipient, index) => {
-                        const openCount = opensByRecipient[(recipient.email || '').toLowerCase()] || 0;
+    return (
+        <div className="flex flex-col gap-4">
+            <div className="rounded-[20px] bg-[var(--ds-surface-cream,#fdf8ec)] px-6 py-3 md:px-8 md:py-7">
+                <div className={`grid grid-cols-2 gap-y-2 ${stats.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'} md:divide-x md:divide-x-reverse md:divide-[rgba(17,69,122,0.12)]`}>
+                    {stats.map((st) => (
+                        <div key={st.label} className="flex min-w-0 flex-col py-3 md:px-8 md:py-1 md:first:ps-0 md:last:pe-0">
+                            <span className="text-[13px] font-bold text-[#5b7593]">{st.label}</span>
+                            <span className={`mt-2 text-[34px] font-black leading-none tracking-tight ${st.value > 0 ? 'text-[#11457a]' : 'text-[#9fb2c8]'}`}>{st.value}</span>
+                            {st.note && <span className="mt-2 hidden text-[12.5px] leading-snug text-[#5b7593] md:block">{st.note}</span>}
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="overflow-hidden rounded-[20px] border border-[rgba(17,69,122,0.12)] bg-white">
+                <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)] gap-4 border-b border-[rgba(17,69,122,0.12)] px-6 py-3 text-[12.5px] font-bold text-[#5b7593] md:grid">
+                    <span>נמען</span><span>נשלח</span><span>מתי אפשר לשלוח שוב</span><span>פתיחות</span>
+                </div>
+                <ul className="max-h-[420px] divide-y divide-[rgba(17,69,122,0.08)] overflow-y-auto">
+                    {processedRecipients.map((r, i) => {
+                        const opens = opensByRecipient[(r.email || '').toLowerCase()] || 0;
+                        const status = r.isExpired
+                            ? { text: 'אפשר כבר עכשיו', cls: 'bg-[#e8f6e1] text-[#2f7d14]', dot: 'bg-[#4fbf26]' }
+                            : r.isExpiringSoon
+                                ? { text: `בעוד ${r.daysUntilExpiry} ימים`, cls: 'bg-[#fef3cd] text-[#8a6a00]', dot: 'bg-[#fbc403]' }
+                                : { text: `מ-${fmt(r.expiryDate)}`, cls: 'bg-[#eef3f9] text-[#5b7593]', dot: 'bg-[#9fb2c8]' };
                         return (
-                            <div
-                                key={index}
-                                className={`p-4 rounded-2xl border transition-all duration-200 ${
-                                    recipient.isExpired
-                                        ? 'bg-teal-50/30 border-teal-100 hover:border-teal-200'
-                                        : recipient.isExpiringSoon
-                                            ? 'bg-yellow-50/30 border-yellow-100 hover:border-yellow-200'
-                                            : 'bg-white border-slate-100 hover:border-slate-200'
-                                }`}
-                            >
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex-1 min-w-0">
-                                       <div className="flex flex-col md:flex-row md:items-center gap-3 mb-2">
-                                           <div className="flex items-center gap-2 min-w-0">
-                                               <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
-                                                    <Mail className="w-4 h-4 text-slate-500" />
-                                               </div>
-                                               <span className="font-bold text-slate-900 text-sm md:text-base truncate">{recipient.email}</span>
-                                           </div>
-                                           <div className="flex items-center gap-2 flex-wrap">
-                                               {recipient.isExpired ? (
-                                                   <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
-                                                       <CheckCircle className="w-3 h-3 ml-1" />
-                                                       זמין לשימוש
-                                                   </Badge>
-                                               ) : recipient.isExpiringSoon ? (
-                                                   <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
-                                                       <Clock className="w-3 h-3 ml-1" />
-                                                       יפוג בקרוב
-                                                   </Badge>
-                                               ) : (
-                                                   <Badge className="bg-red-100 text-red-700 hover:bg-red-200 border-0 text-xs whitespace-nowrap px-2 py-1 rounded-lg">
-                                                       <AlertCircle className="w-3 h-3 ml-1" />
-                                                       חסום כרגע
-                                                   </Badge>
-                                               )}
-                                               {openCount > 0 && (
-                                                   <Badge className="bg-teal-50 text-teal-700 border border-teal-200 text-xs whitespace-nowrap px-2 py-1 rounded-lg gap-1">
-                                                       <Eye className="w-3 h-3" />
-                                                       נפתח {openCount} פעמים
-                                                   </Badge>
-                                               )}
-                                           </div>
-                                       </div>
-                                        <div className="text-xs md:text-sm space-y-1">
-                                            <div className="text-gray-600 break-words">
-                                                <span className="font-medium">תאריך שליחה:</span>{' '}
-                                                {format(recipient.sentDate, 'd בMMMM yyyy', { locale: he })}
-                                            </div>
-                                            <div className="text-gray-600 break-words">
-                                                <span className="font-medium">תאריך פקיעה (3 חודשים):</span>{' '}
-                                                {format(recipient.expiryDate, 'd בMMMM yyyy', { locale: he })}
-                                            </div>
-                                            {!recipient.isExpired && (
-                                                <div className={`font-semibold break-words ${
-                                                    recipient.isExpiringSoon ? 'text-yellow-800' : 'text-red-800'
-                                                }`}>
-                                                    ⏳ נשארו {recipient.daysUntilExpiry} ימים עד שניתן יהיה לשלוח שוב
-                                                </div>
-                                            )}
-                                            {recipient.isExpired && (
-                                                <div className="font-semibold text-green-800 break-words">
-                                                    ✅ ניתן לשלוח לכתובת זו שוב
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <li key={i} className="grid grid-cols-2 items-center gap-x-4 gap-y-2 px-6 py-3.5 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.8fr)]">
+                                <span dir="ltr" className="col-span-2 truncate text-start text-[14px] font-bold text-[#11457a] md:col-span-1 md:text-right">{r.email}</span>
+                                <span className="text-[13.5px] text-[#5b7593]"><span className="md:hidden">נשלח </span>{fmt(r.sentDate)}</span>
+                                <span><span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold ${status.cls}`}><span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />{status.text}</span></span>
+                                <span className={`inline-flex items-center gap-1.5 text-[13.5px] ${opens > 0 ? 'font-bold text-[#11457a]' : 'text-[#9fb2c8]'}`}><Eye className="h-4 w-4" />{opens > 0 ? opens : '—'}</span>
+                            </li>
                         );
                     })}
-                </div>
+                </ul>
+            </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h4 className="font-semibold text-blue-900 mb-2">💡 מידע חשוב</h4>
-                    <ul className="text-sm text-blue-800 space-y-1">
-                        <li>• לא ניתן לשלוח לאותה כתובת מייל פעמיים תוך 3 חודשים</li>
-                        <li>• נמענים "חסומים" יהפכו ל"זמינים" אוטומטית לאחר 3 חודשים</li>
-                        <li>• הנמענים משמשים לפרסום החודשי הנדרש להחזקת העסק באתר</li>
-                        <li>• מספר הפתיחות מתבסס על טעינת תמונת מעקב — ייתכן שיהיה נמוך ממספר הפתיחות האמיתי עקב חסימת תמונות בחלק מלקוחות המייל</li>
-                    </ul>
-                </div>
-            </CardContent>
-        </Card>
+            <div className="ds-notice p-4 text-[13.5px] leading-relaxed">
+                <p className="font-bold">איך זה עובד</p>
+                <ul className="mt-1 list-disc space-y-0.5 ps-5">
+                    <li>אי אפשר לשלוח לאותה כתובת פעמיים בתוך 3 חודשים. אחרי 3 חודשים הכתובת נפתחת שוב אוטומטית.</li>
+                    <li>הנמענים משמשים לפרסום החודשי שנדרש כדי שהעסק יישאר באתר.</li>
+                    <li>הפתיחות נספרות לפי טעינת תמונת מעקב, ולכן המספר האמיתי יכול להיות גבוה יותר (יש תוכנות מייל שחוסמות תמונות).</li>
+                </ul>
+            </div>
+        </div>
     );
 }

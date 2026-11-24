@@ -271,11 +271,8 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
             <PromotionStatusCard business={business} />
 
-            <div className="bg-white border border-slate-100 rounded-xl p-6 mb-8">
-                <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-teal-500" />
-                    פעילות והיסטוריה
-                </h4>
+            <div className="mb-8">
+                <h3 className="mb-4 text-[20px] font-black text-[#11457a]">היסטוריית שליחות</h3>
                 <RecipientsHistory business={business} />
             </div>
 
