@@ -5,6 +5,7 @@ import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split, Download } from "lucide-react";
 import { downloadShoppingPdf } from "@/components/pricecomparison/shoppingPdf";
 import PriceDisclaimer, { PRICE_DISCLAIMER } from "@/components/pricecomparison/PriceDisclaimer";
+import { FeedbackBanner, FeedbackHost } from "@/components/pricecomparison/Feedback";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -230,6 +231,12 @@ export default function ShoppingList() {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        <FeedbackBanner />
+        <FeedbackHost page="רשימת קניות" getContext={() => [
+          `${items.length} מוצרים ברשימה`,
+          cities.length && `ערים: ${cities.join(", ")}`,
+          items.length && `מוצרים: ${items.slice(0, 10).map(i => i.product_name).join(", ")}`
+        ].filter(Boolean).join(" · ")} />
         {items.length === 0 && (
           <div className="text-center py-16">
             <ShoppingCart className="w-12 h-12 text-slate-300 mx-auto mb-3" />
