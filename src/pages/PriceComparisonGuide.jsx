@@ -3,7 +3,7 @@ import {
   ShoppingCart, ArrowLeft, Database, Search, SlidersHorizontal, LayoutGrid, Scale, ListChecks, Split,
   FileDown, Lightbulb, MessageCircle, LogIn, Layers, Flag, Tag
 } from "lucide-react";
-import { openFeedback } from "@/components/pricecomparison/Feedback";
+import { openFeedback, FeedbackHost } from "@/components/pricecomparison/Feedback";
 
 // Explains everything the price comparison pages can do, with a way in at the top and at the bottom.
 const SECTIONS = [
@@ -128,6 +128,7 @@ export default function PriceComparisonGuide() {
           <Cta />
         </div>
       </section>
+      <FeedbackHost page="הסבר על השוואת המחירים" getContext={() => ""} />
     </main>
   );
 }
