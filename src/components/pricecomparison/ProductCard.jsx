@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode, TrendingDown, Equal, Layers } from "lucide-react";
+import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode, TrendingDown, Equal, Layers, Flag } from "lucide-react";
 import StoreList from "./StoreList";
+import { openFeedback } from "./Feedback";
 
 export const money = value => Number(value).toLocaleString("he-IL", { style: "currency", currency: "ILS" });
 export const dateTime = value => value ? new Date(value).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }) : "טרם עודכן";
@@ -522,6 +523,10 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
             {merge
               ? <p className="text-center text-[11px] text-slate-400">איחוד של מוצרים שלכל רשת קוד משלה</p>
               : <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400"><Barcode className="h-3 w-3" /> {product.shared_barcode ? "ברקוד" : "קוד מוצר"}: <bdi>{product.barcode}</bdi></p>}
+            <button type="button" onClick={() => openFeedback({ product })}
+              className="mx-auto flex items-center gap-1 text-[11px] font-semibold text-slate-500 underline underline-offset-2 hover:text-[#0B6F62]">
+              <Flag className="h-3 w-3" aria-hidden="true" /> דווחו על טעות במוצר זה
+            </button>
           </div>
         </details>
         <button type="button" onClick={() => onAdd(product)} disabled={inCart}
