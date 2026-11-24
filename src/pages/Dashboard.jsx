@@ -416,72 +416,6 @@ export default function Dashboard() {
                     </div>
                 )}
                 
-                {draftBusiness && !showNewBusinessWizard && !showAiWizard && (
-                    <div className="ds-notice p-6 md:p-8">
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="bg-orange-100 p-2 rounded-lg">
-                                        <AlertTriangle className="w-5 h-5 text-orange-600" />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-orange-900">תהליך רישום לא הושלם</h3>
-                                </div>
-                                <p className="text-orange-800 mb-2 font-medium text-lg">
-                                    {draftBusiness.name || 'עסק חדש'}
-                                </p>
-                                {!freeWithoutEmailsEnabled && (
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-2 w-32 bg-orange-200 rounded-full overflow-hidden">
-                                            <div 
-                                                className="h-full bg-orange-500 rounded-full" 
-                                                style={{ width: `${Math.min(((draftBusiness.current_month_recipients_count || 0) / 7) * 100, 100)}%` }}
-                                            ></div>
-                                        </div>
-                                        <p className="text-sm text-orange-700 font-medium">
-                                            {draftBusiness.current_month_recipients_count >= 7 
-                                                ? `ממתין לאישור (${draftBusiness.current_month_recipients_count} נקודות)`
-                                                : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7`
-                                            }
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <Button 
-                                    onClick={() => setShowNewBusinessWizard(true)}
-                                    className="bg-orange-600 hover:bg-orange-700 text-white border-0 rounded-xl px-6 h-12 font-bold shadow-md shadow-orange-600/20"
-                                >
-                                    המשך ברישום <ArrowRight className="w-5 h-5 mr-2" />
-                                </Button>
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button variant="ghost" className="text-slate-400 hover:text-red-500 hover:bg-red-50">
-                                            <Trash2 className="w-4 h-4" />
-                                        </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent dir="rtl">
-                                        <AlertDialogHeader>
-                                            <AlertDialogTitle>מחיקת טיוטה</AlertDialogTitle>
-                                            <AlertDialogDescription>
-                                                האם למחוק את הטיוטה? פעולה זו אינה הפיכה.
-                                            </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                            <AlertDialogCancel>ביטול</AlertDialogCancel>
-                                            <AlertDialogAction 
-                                                onClick={() => handleDeleteBusiness(draftBusiness.id)} 
-                                                className="bg-red-600 hover:bg-red-700"
-                                            >
-                                                מחק
-                                            </AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                            </div>
-                        </div>
-                    </div>
-                )}
-                
                 {showAiWizard && (
                     <Suspense fallback={<div className="h-60 flex items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>}>
                          <AiBusinessWizard 
@@ -511,7 +445,7 @@ export default function Dashboard() {
                     </Suspense>
                 )}
                 
-                {businesses.length > 0 && !showNewBusinessWizard && !showAiWizard && (
+                {(businesses.length > 0 || draftBusiness) && !showNewBusinessWizard && !showAiWizard && (
                     <div className="space-y-8">
                          {gmailForPromotionEnabled && (
                              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
@@ -532,6 +466,73 @@ export default function Dashboard() {
                             <h2 className="text-2xl font-bold text-slate-900">העסקים שלי</h2>
                          </div>
                          <div className="grid gap-6">
+                            {/* a business whose registration wasn't finished: first in "my businesses", light yellow, orange button (her call, 24.11.2026) */}
+                            {draftBusiness && (
+                                <div className="overflow-hidden rounded-3xl border border-[#fbc403]/60 bg-[#fffbeb] shadow-sm">
+                                    <div className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
+                                        <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#fbc403]/50 bg-white">
+                                            {draftBusiness.image_urls && draftBusiness.image_urls[0]
+                                                ? <img src={draftBusiness.image_urls[0]} alt={draftBusiness.name} className="h-full w-full object-cover" />
+                                                : <Building className="h-6 w-6 text-[#d9a400]" />}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h3 className="text-xl font-medium text-slate-900">{draftBusiness.name || 'עסק חדש'}</h3>
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef3cd] px-2.5 py-1 text-xs font-bold text-[#9a5b00]">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+                                                    הרישום לא הושלם
+                                                </span>
+                                            </div>
+                                            {!freeWithoutEmailsEnabled ? (
+                                                <div className="mt-2 flex items-center gap-2">
+                                                    <div className="h-1.5 w-32 overflow-hidden rounded-full bg-orange-200">
+                                                        <div className="h-full rounded-full bg-orange-500" style={{ width: `${Math.min(((draftBusiness.current_month_recipients_count || 0) / 7) * 100, 100)}%` }} />
+                                                    </div>
+                                                    <p className="text-sm font-medium text-[#9a5b00]">
+                                                        {draftBusiness.current_month_recipients_count >= 7
+                                                            ? `ממתין לאישור (${draftBusiness.current_month_recipients_count} נקודות)`
+                                                            : `הושלמו ${draftBusiness.current_month_recipients_count || 0} מתוך 7`}
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <p className="mt-1 text-sm text-[#9a5b00]">העסק עוד לא מופיע באתר. אפשר להמשיך מהמקום שבו עצרת.</p>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <Button
+                                                onClick={() => setShowNewBusinessWizard(true)}
+                                                className="h-12 rounded-full border-0 bg-orange-600 px-6 font-bold text-white shadow-md shadow-orange-600/20 hover:bg-orange-700"
+                                            >
+                                                המשך ברישום <ArrowRight className="mr-2 h-5 w-5 rotate-180" />
+                                            </Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" className="text-slate-400 hover:text-red-500 hover:bg-red-50">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent dir="rtl">
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>מחיקת טיוטה</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                האם למחוק את הטיוטה? פעולה זו אינה הפיכה.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>ביטול</AlertDialogCancel>
+                                            <AlertDialogAction 
+                                                onClick={() => handleDeleteBusiness(draftBusiness.id)} 
+                                                className="bg-red-600 hover:bg-red-700"
+                                            >
+                                                מחק
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                             {businesses.map(business => {
                                      const isExpanded = expandedBusinesses[business.id] !== false;
                                      return (
