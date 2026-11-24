@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode, TrendingDown, Equal } from "lucide-react";
+import { Check, Plus, Package, Tag, ChevronDown, ShoppingBasket, Barcode, TrendingDown, Equal, Layers } from "lucide-react";
 import StoreList from "./StoreList";
 
 export const money = value => Number(value).toLocaleString("he-IL", { style: "currency", currency: "ILS" });
