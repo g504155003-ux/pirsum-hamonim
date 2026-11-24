@@ -20,6 +20,7 @@ const SETTING_KEYS = {
 };
 
 export default function TzintukAdmin() {
+  const [access, setAccess] = useState("checking");
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
   const [assignments, setAssignments] = useState([]);
@@ -87,7 +88,21 @@ export default function TzintukAdmin() {
 
   useEffect(() => {
     (async () => {
-      await loadAll();
+      let user;
+      try {
+        user = await base44.auth.me();
+      } catch (err) {
+        const status = err.status ?? err.response?.status;
+        setAccess([401, 403].includes(status) ? 'guest' : 'unavailable');
+        setLoading(false);
+        return;
+      }
+      if (user?.role === 'admin') {
+        setAccess('admin');
+        await loadAll();
+      } else {
+        setAccess(user ? 'member' : 'guest');
+      }
       setLoading(false);
     })();
   }, [loadAll]);
@@ -183,6 +198,20 @@ export default function TzintukAdmin() {
   const isGlobalStop = !!settingsMap[SETTING_KEYS.GLOBAL_STOP]?.is_enabled;
   const isSimulation = settingsMap[SETTING_KEYS.SIMULATION] ? settingsMap[SETTING_KEYS.SIMULATION].is_enabled !== false : true;
   const isBillingStop = !!settingsMap[SETTING_KEYS.BILLING_STOP]?.is_enabled;
+
+  if (access !== 'admin') {
+    return (
+      <div dir="rtl" className="mx-auto max-w-lg p-8">
+        <h1 className="mb-4 text-xl font-bold">ניהול הקו הטלפוני</h1>
+        <p className="mb-4">{access === 'member' ? 'לחשבון המחובר אין הרשאת מנהל באתר.' :
+          access === 'unavailable' ? 'לא הצלחנו לבדוק את הרשאות החשבון.' : 'כדי לנהל את השלוחה יש להתחבר לחשבון מנהל האתר.'}</p>
+        {access === 'unavailable'
+          ? <Button onClick={() => window.location.reload()}>בדיקה חוזרת</Button>
+          : <Button onClick={() => access === 'member' ? base44.auth.logout(window.location.href) :
+              base44.auth.redirectToLogin(window.location.href)}>{access === 'member' ? 'התנתקות להחלפת חשבון' : 'כניסה לחשבון מנהל'}</Button>}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4" dir="rtl">

@@ -55,7 +55,11 @@ async function readYemotListNumbers(listNum) {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await base44.auth.me().catch(err => {
+      const status = err.status ?? err.response?.status;
+      if (status === 401 || status === 403) return null;
+      throw err;
+    });
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     const service = base44.asServiceRole;
@@ -64,11 +68,11 @@ export default async function(req) {
     const action = body.action || 'list';
 
     if (action === 'list') {
-      const assignments = await service.entities.TzintukListAssignment.list({ limit: 100 });
+      const assignments = await service.entities.TzintukListAssignment.list("-created_date", 100);
       // רשימת המשתמשים נשלפת בצד הלקוח בתור מנהל — ישות User אינה זמינה לרשימה מפונקציית שרת
       return Response.json({
         success: true,
-        assignments: assignments.items || [],
+        assignments: assignments.items ?? assignments,
         pilot_lists: PILOT_LISTS,
       });
     }
