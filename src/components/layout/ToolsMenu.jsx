@@ -1,12 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ChevronDown, Mail, LayoutTemplate, BellRing } from 'lucide-react';
+import { Sparkles, ChevronDown, Mail, LayoutTemplate, BellRing, ShoppingCart } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
 const tools = [
   { id: 'email-designer', label: 'מעצב המיילים', to: '/EmailDesignerHome', icon: Mail },
   { id: 'landing-editor', label: 'עריכת דפי נחיתה', to: '/Dashboard', icon: LayoutTemplate },
   { id: 'tzintuk-calendar', label: 'התראות יומן גוגל לטלפון הכשר', to: '/TzintukCalendar', icon: BellRing, badge: 'חדש' },
+  { id: 'price-comparison', label: 'השוואת מחירי רשתות המזון', to: '/PriceComparisonGuide', icon: ShoppingCart, badge: 'חדש' },
 ];
 
 export default function ToolsMenu() {
