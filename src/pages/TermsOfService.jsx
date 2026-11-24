@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { FileText, CheckCircle2, AlertCircle, Scale, Shield, UserCheck, AlertTriangle, Link as LinkIcon, Mail, ShoppingCart } from 'lucide-react';
+import { FileText, CheckCircle2, Scale, Shield, UserCheck, AlertTriangle, Mail, ShoppingCart } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { PRICE_TERMS } from '@/components/pricecomparison/PriceDisclaimer';
 
