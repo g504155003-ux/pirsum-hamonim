@@ -63,7 +63,7 @@ export default function ContactPage() {
                     <h1 className="text-[38px] font-black leading-[1.2] text-[#11457a] sm:text-[48px] lg:text-[56px]">
                         צור <Highlight>קשר</Highlight>
                     </h1>
-                    <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
+                    <p className="mt-5 max-w-[760px] text-[17px] leading-relaxed text-[var(--ds-ink-subtle)] lg:text-[19px]">
                         אנחנו כאן לכל שאלה, הצעה או רעיון. הצוות שלנו ישמח לעזור לך בכל נושא.
                     </p>
                 </div>
