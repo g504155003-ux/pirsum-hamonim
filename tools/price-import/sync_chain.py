@@ -73,8 +73,9 @@ class Gateway:
                 self.token = json.load(r)["value"]
             self.renew_at = time.monotonic() + 120
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
-        last = None
-        for attempt in range(3):
+        last, attempts, slow = None, 3, False
+        attempt = 0
+        while attempt < attempts:
             request = Request(ENDPOINT, data=raw, headers={"Authorization": "Bearer " + self.token,
                                                            "Content-Type": "application/json"})
             try:
@@ -85,9 +86,15 @@ class Gateway:
                 last = RuntimeError("Gateway HTTP " + str(error.code) + ": " + detail)
                 if error.code < 500:
                     break
+                # The database is restarting or reloading its schema (PGRST002): this takes a minute or two,
+                # so wait longer and try more times instead of failing the run.
+                if "PGRST002" in detail or "schema cache" in detail:
+                    slow, attempts = True, 7
             except Exception as error:  # noqa: BLE001
                 last = RuntimeError("Gateway " + type(error).__name__)
-            time.sleep(3 * (attempt + 1))
+            attempt += 1
+            if attempt < attempts:
+                time.sleep(30 if slow else 3 * attempt)
         raise last
 
 
