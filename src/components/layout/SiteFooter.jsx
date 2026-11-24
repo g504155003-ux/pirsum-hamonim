@@ -65,7 +65,7 @@ export default function SiteFooter({ user, onOpenAssistant }) {
           </Column>
 
           <Column title="לבעל העסק">
-            <Item to={dashboard} onClick={toDashboard}>הוספת עסק</Item>
+            <Item to={dashboard + '?action=new'} onClick={user ? undefined : () => base44.auth.redirectToLogin(dashboard + '?action=new')}>הוספת עסק</Item>
             <Item to="/EmailDesignerHome">מעצב המיילים</Item>
             <Item to={createPageUrl("JoinUs")}>הצטרפות לקהילה</Item>
             <Item to={dashboard} onClick={toDashboard}>אזור אישי</Item>

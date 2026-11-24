@@ -52,7 +52,8 @@ function SearchPopover() {
 
 export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAssistant }) {
   const login = () => base44.auth.redirectToLogin(window.location.href);
-  const addBusinessHref = createPageUrl("Dashboard");
+  // same destination as the dashboard's "add business" button: the new-business flow (24.11.2026)
+  const addBusinessHref = createPageUrl("Dashboard") + "?action=new";
   const onAddBusiness = (e) => {
     if (!user) {
       e.preventDefault();

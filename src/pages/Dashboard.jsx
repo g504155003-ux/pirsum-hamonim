@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -112,6 +112,15 @@ export default function Dashboard() {
     const initialWizardStep = continueDraft && urlStep ? parseFloat(urlStep) : null;
     const [showNewBusinessWizard, setShowNewBusinessWizard] = useState(urlAction === 'new' || continueDraft);
     const [showAiWizard, setShowAiWizard] = useState(false);
+    // the header's "add business" link may be clicked while already on the dashboard: open the flow then too
+    const location = useLocation();
+    useEffect(() => {
+        if (new URLSearchParams(location.search).get('action') === 'new') {
+            setShowAiWizard(false);
+            setShowNewBusinessWizard(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }, [location.search, location.key]);
     const [showHelpRequest, setShowHelpRequest] = useState(false);
     const [editingBusiness, setEditingBusiness] = useState(null);
     const [promotingBusiness, setPromotingBusiness] = useState(null);
@@ -335,7 +344,7 @@ export default function Dashboard() {
                                 ) : (
                                     <Button onClick={() => setShowNewBusinessWizard(true)} className="ds-btn-clouds h-auto rounded-[var(--ds-r-sm)] bg-[var(--ds-blue)] px-6 py-3 text-base font-bold text-white hover:bg-[var(--ds-blue)]">
                                         <Plus className="w-5 h-5 ml-2" />
-                                        <span>הוסף עסק חדש</span>
+                                        <span>הוספת עסק חדש</span>
                                     </Button>
                                 )}
                                 <Button asChild variant="outline" className="h-auto rounded-[var(--ds-r-sm)] border-0 bg-white px-6 py-3 text-base font-bold text-[var(--ds-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.08)] hover:bg-white hover:text-[var(--ds-blue)] ds-btn-clouds ds-btn-clouds--white">
