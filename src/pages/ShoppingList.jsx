@@ -4,7 +4,7 @@ import { priceRpc } from "@/components/pricecomparison/priceApi";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split, Download } from "lucide-react";
 import { downloadShoppingPdf } from "@/components/pricecomparison/shoppingPdf";
-import PriceDisclaimer from "@/components/pricecomparison/PriceDisclaimer";
+import PriceDisclaimer, { PRICE_DISCLAIMER } from "@/components/pricecomparison/PriceDisclaimer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -77,6 +77,7 @@ const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, " ").trim();
 function pdfForRow(row, notFound) {
   return downloadShoppingPdf({
     fileName: `רשימת קניות - ${safeName(row.chain_name)}.pdf`,
+    footer: PRICE_DISCLAIMER,
     heading: `רשימת קניות – ${row.chain_name}`,
     note: notFound.length ? `מוצרים שאין להם מחיר עדכני: ${notFound.map(i => i.product_name).join(" · ")}` : "",
     grandTotal: row.total,
@@ -90,6 +91,7 @@ function pdfForSplit(split, allLines, notFound, kind) {
   const left = [...allLines.filter(l => !bought.has(l.item.barcode)).map(l => l.item.product_name), ...notFound.map(i => i.product_name)];
   return downloadShoppingPdf({
     fileName: `רשימת קניות - פיצול ל-${split.parts.length} ${kind}.pdf`,
+    footer: PRICE_DISCLAIMER,
     heading: `רשימת קניות – פיצול ל־${split.parts.length} ${kind}`,
     note: left.length ? `מוצרים שלא נמצאו במקומות האלה: ${left.join(" · ")}` : "",
     grandTotal: split.total,
