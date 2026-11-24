@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import CountUpNumber from '@/components/home/CountUpNumber';
 
 export default function WhyJoinSection({ hideBusinessCount = false }) {
     const { data: activeBusinesses, isLoading, isError } = useQuery({
@@ -87,7 +88,9 @@ export default function WhyJoinSection({ hideBusinessCount = false }) {
                             <div className="text-7xl font-black text-white mb-2 relative z-10 tracking-tighter">
                                 {isPending ? (
                                     <span className="inline-block h-14 w-28 rounded-2xl bg-slate-700/70 animate-pulse align-middle" />
-                                ) : displayCount > 0 ? `${displayCount}+` : '—'}
+                                ) : displayCount > 0 ? (
+                                    <CountUpNumber value={displayCount} />
+                                ) : '—'}
                             </div>
                             <h3 className="text-xl text-slate-400 relative z-10">עסקים הצטרפו</h3>
                             {isError && (
@@ -101,7 +104,7 @@ export default function WhyJoinSection({ hideBusinessCount = false }) {
                                     </div>
                                 ))}
                                 <div className="w-12 h-12 rounded-full border-2 border-slate-800 bg-teal-600 flex items-center justify-center text-xs font-bold text-white">
-                                    {displayCount > 0 ? `${displayCount}+` : '—'}
+                                    {displayCount > 0 ? <CountUpNumber value={displayCount} /> : '—'}
                                 </div>
                             </div>
                         </div>
