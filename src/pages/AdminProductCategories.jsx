@@ -171,6 +171,9 @@ export default function AdminProductCategories() {
           <Link to="/AdminProductMerges" className="rounded-lg bg-teal-600 px-4 py-2 font-bold text-white hover:bg-teal-700">
             איחוד מוצרים של רשתות ←
           </Link>
+          <Link to="/AdminPriceFeedback" className="rounded-lg bg-teal-600 px-4 py-2 font-bold text-white hover:bg-teal-700">
+            משובים מהמבקרים ←
+          </Link>
         </div>
         <p className="text-slate-500 mt-1">
           כל מוצר מופיע פעם אחת לכל ברקוד. בחרו תחום ותת־תחום ולחצו "אשר". מה שנקבע כאן חל בכל הרשתות, והמיון האוטומטי לא ישנה אותו.
