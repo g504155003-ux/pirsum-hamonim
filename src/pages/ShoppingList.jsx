@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { priceRpc } from "@/components/pricecomparison/priceApi";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
-import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin, Split } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
@@ -26,6 +26,56 @@ export function getShoppingListCount() {
 
 const money = v => `${Number(v).toFixed(2)} ₪`;
 
+function better(a, b) {
+  return !b || a.covered > b.covered || (a.covered === b.covered && a.total < b.total - 0.001);
+}
+
+// The cheapest way to buy the list in 2 or 3 places: every product is bought where it is cheapest among the chosen places.
+// "sameCity" keeps the places of one split in one city (online shops are then left out).
+function findSplits(rows, sameCity) {
+  const pool = rows.filter(r => !sameCity || (r.store && !r.store.online));
+  const groups = {};
+  pool.forEach(r => { const g = sameCity ? r.store.city || "" : "all"; (groups[g] ||= []).push(r); });
+  const best = { 2: null, 3: null };
+  Object.values(groups).forEach(group => {
+    const list = group.slice().sort((a, b) => a.missing - b.missing || a.total - b.total).slice(0, 40);
+    const n = list.length, m = list[0]?.lines.length || 0;
+    const evaluate = combo => {
+      if (new Set(combo.map(i => list[i].chain_id)).size !== combo.length) return;
+      const parts = combo.map(i => ({ row: list[i], lines: [], total: 0 }));
+      let covered = 0, total = 0;
+      for (let j = 0; j < m; j++) {
+        let pick = -1;
+        combo.forEach((i, p) => {
+          const s = list[i].lines[j].sum;
+          if (s != null && (pick < 0 || s < parts[pick].row.lines[j].sum)) pick = p;
+        });
+        if (pick < 0) continue;
+        const line = parts[pick].row.lines[j];
+        parts[pick].lines.push(line); parts[pick].total += line.sum; covered++; total += line.sum;
+      }
+      if (parts.some(p => p.lines.length === 0)) return;
+      const result = { covered, total, parts };
+      if (better(result, best[combo.length])) best[combo.length] = result;
+    };
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      evaluate([a, b]);
+      for (let c = b + 1; c < n; c++) evaluate([a, b, c]);
+    }
+  });
+  return best;
+}
+
+// One row per chain: the place with the most products from the list, then the cheapest.
+function perChain(rows) {
+  const byChain = {};
+  rows.forEach(r => {
+    const cur = byChain[r.chain_id];
+    if (!cur || r.missing < cur.missing || (r.missing === cur.missing && r.total < cur.total)) byChain[r.chain_id] = r;
+  });
+  return Object.values(byChain);
+}
+
 export default function ShoppingList() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -35,6 +85,7 @@ export default function ShoppingList() {
   const [calculating, setCalculating] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+  const [splitScope, setSplitScope] = useState("city");
 
   useEffect(() => {
     base44.auth.me()
@@ -77,9 +128,10 @@ export default function ShoppingList() {
         });
         return { ...r, lines, missing: lines.filter(l => l.price == null).length, total: lines.reduce((s, l) => s + (l.sum || 0), 0) };
       });
-      const full = rows.filter(r => r.missing === 0).sort((a, b) => a.total - b.total);
-      const partial = rows.filter(r => r.missing > 0).sort((a, b) => a.missing - b.missing || a.total - b.total);
-      setResults({ mode: data.mode, full, partial, notFound: items.filter(i => !card(i)), cityNames: cities });
+      const chains = perChain(rows);
+      const full = chains.filter(r => r.missing === 0).sort((a, b) => a.total - b.total);
+      const partial = chains.filter(r => r.missing > 0).sort((a, b) => a.missing - b.missing || a.total - b.total);
+      setResults({ mode: data.mode, rows, found: found.length, full, partial, notFound: items.filter(i => !card(i)), cityNames: cities });
     } catch {
       setError("לא הצלחנו לחשב כרגע. נסו שוב בעוד רגע.");
     }
@@ -229,6 +281,20 @@ export default function ShoppingList() {
                   <div className="text-center py-2 text-slate-500 text-sm">אין רשת שמוכרת את כל המוצרים ברשימה. אלה הרשתות שמוכרות את רובם:</div>
                 )}
 
+                {results.mode === "store" && results.found >= 2 && (
+                  <div className="bg-white rounded-xl border border-slate-100 p-3 space-y-1.5">
+                    <p className="text-sm font-bold text-slate-700">איך לפצל את הקנייה?</p>
+                    {[["city", "רק בין סניפים באותה עיר"], ["all", "בין כל הסניפים בערים שבחרתי, כולל קנייה באתר"]].map(([value, text]) => (
+                      <label key={value} className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                        <input type="radio" name="splitScope" checked={splitScope === value} onChange={() => setSplitScope(value)} className="accent-red-600" />
+                        {text}
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                <SplitBox results={results} sameCity={results.mode === "store" && splitScope === "city"} />
+
                 {full.length > 0 && (
                   <div className="flex items-center justify-between">
                     <h2 className="font-black text-slate-800 text-lg">
@@ -257,6 +323,49 @@ export default function ShoppingList() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function SplitBox({ results, sameCity }) {
+  const splits = useMemo(() => results.found >= 2 ? findSplits(results.rows, sameCity) : {}, [results, sameCity]);
+  const single = results.full[0];
+  const shown = [];
+  // A split is shown when it is cheaper than the cheapest single place or buys more of the list.
+  const worth = s => s && (single ? s.covered >= results.found && s.total < single.total - 0.001
+    : s.covered > Math.max(0, ...results.partial.map(r => r.lines.length - r.missing)));
+  if (worth(splits[2])) shown.push(splits[2]);
+  if (worth(splits[3]) && better(splits[3], splits[2])) shown.push(splits[3]);
+  if (shown.length === 0) return null;
+  return (
+    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
+      <div className="flex items-center gap-2 font-black text-amber-800">
+        <Split className="w-5 h-5" /> 💡 פיצול קנייה
+      </div>
+      {shown.map(s => (
+        <div key={s.parts.length} className="bg-white rounded-lg border border-amber-100 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="font-bold text-slate-800">פיצול ל־{s.parts.length} {results.mode === "store" ? "סניפים" : "רשתות"}: {money(s.total)}</p>
+            {single && s.covered >= results.found
+              ? <span className="text-sm font-bold text-green-700">חיסכון {money(single.total - s.total)} לעומת {single.chain_name}</span>
+              : <span className="text-sm font-bold text-green-700">{s.covered >= results.found ? "משלים את כל הרשימה" : `${s.covered} מתוך ${results.found} מוצרים`}</span>}
+          </div>
+          {s.parts.map(p => (
+            <div key={p.row.chain_id + (p.row.store?.store_id || "")} className="border-t border-slate-100 pt-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-bold text-slate-700">
+                  {p.row.chain_name}
+                  {p.row.store && <span className="font-normal text-slate-500"> · {p.row.store.online ? "קנייה באתר" : `${p.row.store.name}${p.row.store.city ? `, ${p.row.store.city}` : ""}`}</span>}
+                </span>
+                <span className="font-bold text-slate-800 shrink-0">{money(p.total)}</span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {p.lines.map(l => `${l.item.product_name}${(l.item.qty || 1) > 1 ? ` ×${l.item.qty}` : ""}`).join(" · ")}
+              </p>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
