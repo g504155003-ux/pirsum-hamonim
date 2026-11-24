@@ -1,7 +1,5 @@
 import React from 'react';
-import { Calendar, TrendingUp, Clock, Flame } from 'lucide-react';
 import { format } from 'date-fns';
-import { he } from 'date-fns/locale';
 import {
     getActivePromotionPointsCount,
     getNextPromotionPointExpiry,
@@ -9,6 +7,20 @@ import {
     getPublishingDaysRemaining,
     isPublishingActive
 } from '@/lib/promotionUtils';
+
+// Publishing & promotion status (redesigned 24.11.2026): one cream panel, three typographic figures
+// split by hairlines, instead of three tinted boxes with icon chips.
+function Stat({ label, value, note, tone = 'ink', children }) {
+    const valueCls = tone === 'muted' ? 'text-[#9fb2c8]' : 'text-[#11457a]';
+    return (
+        <div className="flex min-w-0 flex-col py-5 md:px-8 md:py-1 md:first:ps-0 md:last:pe-0">
+            <span className="text-[13px] font-bold text-[#5b7593]">{label}</span>
+            <span className={`mt-2 text-[34px] font-black leading-none tracking-tight ${valueCls}`}>{value}</span>
+            {note && <span className="mt-2 text-[13px] leading-snug text-[#5b7593]">{note}</span>}
+            {children}
+        </div>
+    );
+}
 
 export default function PromotionStatusCard({ business }) {
     if (!business) return null;
@@ -21,79 +33,48 @@ export default function PromotionStatusCard({ business }) {
 
     const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
     const isExpired = daysRemaining !== null && daysRemaining <= 0;
+    const fmt = (d) => format(d, 'd.M.yyyy');
+
+    const daysPill = endDate && (
+        <span className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-bold ${
+            isExpired ? 'bg-[#eef1f5] text-[#5b7593]' : isExpiringSoon ? 'bg-[#fdecec] text-[#c0392b]' : 'bg-[#e8f6e1] text-[#2f7d14]'
+        }`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${isExpired ? 'bg-[#9fb2c8]' : isExpiringSoon ? 'bg-[#c0392b]' : 'bg-[#4fbf26]'}`} />
+            {isExpired ? 'תקופת הפרסום הסתיימה' : `עוד ${daysRemaining} ימים`}
+        </span>
+    );
 
     return (
-        <div className="bg-white border border-slate-100 rounded-xl p-6 mb-4">
-            <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-orange-500" />
-                סטטוס פרסום וקידום
-            </h4>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* תאריך סיום פרסום */}
-                <div className={`p-4 rounded-xl border ${isExpiringSoon ? 'bg-red-50/50 border-red-100' : isExpired ? 'bg-gray-50 border-gray-200' : 'bg-slate-50/50 border-slate-100'}`}>
-                    <div className="flex items-center gap-2 mb-2 justify-end">
-                        <p className="text-sm font-bold text-slate-900">תוקף פרסום</p>
-                        <div className={`${isExpiringSoon ? 'bg-red-100' : 'bg-slate-200'} p-1.5 rounded-lg`}>
-                            <Calendar className={`w-4 h-4 ${isExpiringSoon ? 'text-red-600' : 'text-slate-600'}`} />
-                        </div>
-                    </div>
-                    {endDate ? (
-                        <>
-                            <p className="text-lg font-black text-right text-slate-700">
-                                {format(endDate, 'd/M/yyyy', { locale: he })}
-                            </p>
-                            <p className={`text-xs font-medium mt-1 text-right ${isExpiringSoon ? 'text-red-600' : isExpired ? 'text-gray-500' : 'text-slate-500'}`}>
-                                {isExpired ? 'פג תוקפו' : `${daysRemaining} ימים נותרו`}
-                            </p>
-                        </>
-                    ) : (
-                        <p className="text-base font-bold text-slate-400 text-right mt-2">טרם הוגדר</p>
-                    )}
-                </div>
-
-                {/* נקודות קידום פעילות */}
-                <div className="p-4 rounded-xl border bg-teal-50/50 border-teal-100">
-                    <div className="flex items-center gap-2 mb-2 justify-end">
-                        <p className="text-sm font-bold text-teal-900">נקודות קידום</p>
-                        <div className="bg-teal-100 p-1.5 rounded-lg">
-                            <TrendingUp className="w-4 h-4 text-teal-600" />
-                        </div>
-                    </div>
-                    <p className="text-3xl font-black text-teal-700 text-right">{promoPoints}</p>
-                    <p className="text-xs font-medium text-teal-600 mt-1 text-right">
-                        {isActive ? 'פעילות ב-30 ימים האחרונים' : 'לא זכאי (פרסום לא פעיל)'}
-                    </p>
-                </div>
-
-                {/* תאריך פקיעת הקידום הקרוב */}
-                <div className="p-4 rounded-xl border bg-orange-50/50 border-orange-100">
-                    <div className="flex items-center gap-2 mb-2 justify-end">
-                        <p className="text-sm font-bold text-orange-900">פקיעת קידום הבא</p>
-                        <div className="bg-orange-100 p-1.5 rounded-lg">
-                            <Clock className="w-4 h-4 text-orange-600" />
-                        </div>
-                    </div>
-                    {nextExpiry ? (
-                        <>
-                            <p className="text-lg font-black text-right text-orange-700">
-                                {format(nextExpiry, 'd/M/yyyy', { locale: he })}
-                            </p>
-                            <p className="text-xs font-medium text-orange-600 mt-1 text-right">
-                                נקודה ראשונה תפוג
-                            </p>
-                        </>
-                    ) : (
-                        <p className="text-base font-bold text-orange-400 text-right mt-2">אין נקודות</p>
-                    )}
+        <div className="mb-8">
+            <h3 className="mb-4 text-[20px] font-black text-[#11457a]">סטטוס הפרסום</h3>
+            <div className="rounded-[20px] bg-[var(--ds-surface-cream,#fdf8ec)] px-6 py-3 md:px-8 md:py-7">
+                <div className="grid grid-cols-1 divide-y divide-[rgba(17,69,122,0.12)] md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-x-reverse">
+                    <Stat
+                        label={isExpired ? 'הפרסום הסתיים ב-' : 'הפרסום פעיל עד'}
+                        value={endDate ? fmt(endDate) : '—'}
+                        tone={endDate && !isExpired ? 'ink' : 'muted'}
+                        note={endDate ? null : 'תקופת הפרסום עוד לא הוגדרה'}
+                    >
+                        {daysPill}
+                    </Stat>
+                    <Stat
+                        label="נקודות קידום"
+                        value={promoPoints}
+                        tone={promoPoints > 0 ? 'ink' : 'muted'}
+                        note={isActive ? 'נצברו מפעילות ב-30 הימים האחרונים' : 'לא נספרות כשהפרסום אינו פעיל'}
+                    />
+                    <Stat
+                        label="הנקודה הבאה פגה"
+                        value={nextExpiry ? fmt(nextExpiry) : '—'}
+                        tone={nextExpiry ? 'ink' : 'muted'}
+                        note={nextExpiry ? 'נקודה שפגה כבר לא משפיעה על הדירוג' : 'אין כרגע נקודות פעילות'}
+                    />
                 </div>
             </div>
 
             {!isActive && endDate && (
-                <div className="mt-4 bg-gray-50 border border-gray-200 rounded-lg p-3 text-right">
-                    <p className="text-sm text-gray-600 font-medium">
-                        ⚠️ תקופת הפרסום אינה פעילה — נקודות הקידום אינן משפיעות על הדירוג.
-                    </p>
+                <div className="ds-notice mt-3 p-3 text-right text-sm">
+                    תקופת הפרסום אינה פעילה, ולכן נקודות הקידום אינן משפיעות על הדירוג.
                 </div>
             )}
         </div>
