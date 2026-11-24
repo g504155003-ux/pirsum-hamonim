@@ -35,6 +35,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
   const queryClient = useQueryClient();
   const [showPlanDialog, setShowPlanDialog] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
+  const [initialBanner, setInitialBanner] = useState('none');
   const [showInsights, setShowInsights] = useState(false);
   const [showPromoModal, setShowPromoModal] = useState(false);
   const [showLandingManager, setShowLandingManager] = useState(false);
@@ -234,8 +235,9 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
             paymentEnabled={paymentEnabled}
             freeWithoutEmails={freeWithoutEmailsEnabled}
             lockedToPremium={true}
-            onSelectPlan={(plan) => {
+            onSelectPlan={(plan, opts) => {
               if (plan === 'premium') {
+                setInitialBanner(opts?.banner || 'none');
                 setShowPayment(true);
               } else {
                 // community — reset payment plan
@@ -251,6 +253,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
           <TranzilaPayment
             business={business}
             user={currentUser}
+            initialBanner={initialBanner}
             onPaymentComplete={async ({ months, price }) => {
               const existingMonths = business.payment_months || 0;
               await base44.entities.Business.update(businessId, {

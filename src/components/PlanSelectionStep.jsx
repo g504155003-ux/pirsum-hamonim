@@ -69,6 +69,9 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
 
     const yearlyPrice = Math.round(monthlyPrice * 12 * 0.83);
     const premiumOn = paymentEnabled;
+    // optional banner add-on (one of the two, like on the payment screen); passed on as the payment screen's initial choice
+    const [banner, setBanner] = useState('none');
+    const toggleBanner = (v) => setBanner((b) => (b === v ? 'none' : v));
 
     return (
         <div className="py-4" dir="rtl">
@@ -194,22 +197,32 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                 מה זה?
                             </button>
                         </div>
-                        <div className="flex flex-col gap-1.5">
-                            {[['באנר ראשי', bannerPrimaryPrice], ['באנר משני', bannerSecondaryPrice]].map(([label, price]) => (
-                                <div key={label} className={`flex items-center justify-between rounded-[10px] px-3 py-2 text-[14px] ${premiumOn ? 'bg-white/10 text-white' : 'bg-white text-[#2b3f55]'}`}>
-                                    <span>{label}</span>
-                                    <span className="font-black">{price} ₪</span>
-                                </div>
-                            ))}
+                        <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="תוספת באנר">
+                            {[['primary', 'באנר ראשי', bannerPrimaryPrice], ['secondary', 'באנר משני', bannerSecondaryPrice]].map(([value, label, price]) => {
+                                const on = banner === value;
+                                return (
+                                    <button key={value} type="button" role="radio" aria-checked={on} disabled={!premiumOn}
+                                        onClick={() => toggleBanner(value)}
+                                        className={`flex items-center gap-2.5 rounded-[10px] border px-3 py-2 text-right text-[14px] transition-colors ${premiumOn
+                                            ? (on ? 'border-[#fbc403] bg-[#fbc403]/15 text-white' : 'border-transparent bg-white/10 text-white hover:bg-white/15')
+                                            : 'border-transparent bg-white text-[#2b3f55]'}`}>
+                                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border-2 ${on ? 'border-[#fbc403] bg-[#fbc403] text-[#11457a]' : premiumOn ? 'border-white/50' : 'border-[#9fb2c8]'}`}>
+                                            {on && <Check className="h-3 w-3" strokeWidth={3.5} />}
+                                        </span>
+                                        <span className="flex-1">{label}</span>
+                                        <span className="font-black">+{price} ₪</span>
+                                    </button>
+                                );
+                            })}
                         </div>
                         <p className={`mt-2 text-[12px] ${premiumOn ? 'text-white/65' : 'text-[#9fb2c8]'}`}>הפרסום בבאנר הוא לחודש אחד בלבד</p>
                     </div>
                     </div>
 
                     {premiumOn ? (
-                        <button type="button" onClick={() => onSelectPlan('premium')}
+                        <button type="button" onClick={() => onSelectPlan('premium', { banner })}
                             className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[16px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5">
-                            בחר מסלול זה
+                            {banner === 'none' ? 'בחר מסלול זה' : `בחר מסלול זה + ${banner === 'primary' ? 'באנר ראשי' : 'באנר משני'}`}
                             <ArrowLeft className="h-4 w-4" />
                         </button>
                     ) : (

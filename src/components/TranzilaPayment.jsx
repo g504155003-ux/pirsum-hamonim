@@ -42,7 +42,8 @@ function buildPlans(monthlyPrice) {
     ];
 }
 
-export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel }) {
+// initialBanner: the banner add-on ticked on the plan screen ('none' | 'primary' | 'secondary'); the user can still change it here
+export default function TranzilaPayment({ business, user, onPaymentComplete, onCancel, initialBanner = 'none' }) {
     const paymentSessionStartRef = React.useRef(null);
     const [monthlyPrice, setMonthlyPrice] = useState(29);
     const [plans, setPlans] = useState(buildPlans(29));
@@ -125,7 +126,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     { value: 'secondary', label: 'באנר משני', price: secondary },
                 ];
                 setBannerOptions(newBannerOptions);
-                setSelectedBanner(newBannerOptions[0]);
+                setSelectedBanner(newBannerOptions.find((o) => o.value === initialBanner) || newBannerOptions[0]);
             } catch (e) {
                 console.error('Failed to load prices:', e);
             } finally {

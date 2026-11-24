@@ -75,6 +75,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
         return 1;
     };
     const [step, setStep] = useState(initialStep || getResumeStep(existingDraft, freeWithoutEmailsEnabled));
+    const [initialBanner, setInitialBanner] = useState('none'); // banner add-on ticked on the plan screen → payment screen's initial choice
     const [businessData, setBusinessData] = useState(existingDraft || null);
     // step inside the 8-step setup (1–7); 8 = the plan/payment steps below
     const [setupStep, setSetupStepRaw] = useState(() => (existingDraft?.id && readSetup(existingDraft.id)?.step) || (existingDraft?.email_verified ? 3 : 1));
@@ -683,7 +684,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                             <PlanSelectionStep
                                 paymentEnabled={paymentEnabled}
                                 freeWithoutEmails={freeWithoutEmailsEnabled}
-                                onSelectPlan={(plan) => {
+                                onSelectPlan={(plan, opts) => {
                                     if (plan === 'community') {
                                         if (freeWithoutEmailsEnabled) {
                                             handleFreeNoEmailsSubmit();
@@ -692,6 +693,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                             window.scrollTo(0, 0);
                                         }
                                     } else if (plan === 'premium') {
+                                        setInitialBanner(opts?.banner || 'none');
                                         setStep(4);
                                         window.scrollTo(0, 0);
                                     }
@@ -731,6 +733,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                                 <TranzilaPayment
                                     business={businessData}
                                     user={user}
+                                    initialBanner={initialBanner}
                                     onPaymentComplete={async ({ months, price, bannerType, bannerPrice }) => {
                                         // עדכון DB בלבד — מסך ההצלחה מוצג ע"י TranzilaPayment
                                         const today = new Date().toISOString().split('T')[0];
