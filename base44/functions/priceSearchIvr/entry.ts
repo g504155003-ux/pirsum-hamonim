@@ -38,11 +38,21 @@ export default async function(req) {
     const p=Object.fromEntries(new URL(req.url).searchParams);
     if(req.method==='POST') Object.assign(p,Object.fromEntries(new URLSearchParams(await req.text())));
     const secret=secrets.get('VOICE_SEARCH_IVR_SECRET');
-    if(!secret || p.token!==secret) return send('id_list_message='+speech('השירות אינו זמין'));
+    if(!secret || p.token!==secret) {
+      console.info('price-ivr: authentication rejected');
+      return send('id_list_message='+speech('השירות אינו זמין'));
+    }
     if(p.hangup==='yes') return send('');
-    if(!/^\/?2\/?$/.test(p.ApiExtension||'')) return send('go_to_folder=/');
+    const extension=String(p.ApiExtension||'').trim().replace(/^\/+|\/+$/g,'');
+    if(!['2','8/2','9/2'].includes(extension)) {
+      console.info('price-ivr: unexpected extension');
+      return send('id_list_message='+speech('הפנייה לשלוחת המחירים התקבלה עם נתיב שגוי'));
+    }
     const last=Object.keys(p).map(k=>k.match(/^P([hbrms])([0-9]{1,3})$/)).filter(Boolean).sort((a,b)=>+b[2]-+a[2])[0];
-    if(!last) return start(1);
+    if(!last) {
+      console.info('price-ivr: opening menu sent for '+extension);
+      return start(1);
+    }
     const [,stage,num]=last, n=+num+1, input=p[last[0]];
     if(n>240) return send('go_to_folder=/2');
     if('hms'.includes(stage) && input==='0') return send('go_to_folder=/');
