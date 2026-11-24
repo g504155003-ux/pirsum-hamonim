@@ -39,13 +39,14 @@ async function routeReport(states){
     }));
     if(!/^\d\d:\d\d(:\d\d)?$/.test(fields.EnterTime||''))continue;
     if(!Object.hasOwn(fields,'Folder')||! /^(?:\/?(?:[0-9]{1,2}\/){0,2}[0-9]{0,2}\/?)$/.test(fields.Folder))continue;
-    entries.push(fields.EnterTime+' '+(fields.Folder||'/'));
+    if(!/^\d{4}[-/]\d{2}[-/]\d{2}$|^\d{2}[-/]\d{2}[-/]\d{4}$/.test(fields.EnterDate||''))continue;
+    entries.push(fields.EnterDate+' '+fields.EnterTime+' '+(fields.Folder||'/'));
   }
   const c=states['/2']||{};
   const route=slots.map(p=>p+' '+(owned(p,states[p])?'תקין':'דורש בדיקה')).join(', ');
   const gates=['check_api','white_list','black_list','enter_id'].filter(k=>c[k]==='yes');
   const text=route+'. בדיקות כניסה פעילות בשלוחה 2: '+(gates.join(', ')||'לא נמצאו בהגדרה המקומית')+
-    '. רישומי כניסה אחרונים בקו (שעה ושלוחה): '+(entries.slice(-16).join(' | ')||'אין רישום קריא');
+    '. רישומי כניסה בקובץ (תאריך, שעה ושלוחה): '+(entries.slice(-16).join(' | ')||'אין רישום קריא');
   console.info('price route inspection: '+text);
   return text;
 }
@@ -87,7 +88,11 @@ export default async function(req){
     if(!secret)throw Error('חסר מפתח החיבור לקו');
     const fields={type:'api',api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_log:'no'};
     const configured=Object.entries(fields).every(([k,v])=>states['/2']?.[k]===v);
-    const ready=configured&&slots.slice(1).every(p=>owned(p,states[p]))&&menus.every(p=>states[p].menu_voice.includes(intro));
+    const repeat=menus.filter(p=>states[p].again==='2');
+    const reserved=menus.filter(p=>['root','up'].some(k=>states[p][k]==='2'));
+    if(reserved.length)return Response.json({ok:false,message:'מקש 2 משמש לחזרה לתפריט בשלוחות '+reserved.join(', ')});
+    if(action==='inspect'&&repeat.length)return Response.json({ok:true,ready:false,message:'מקש 2 מוגדר להשמעה חוזרת בתפריטים '+repeat.join(', ')+'. לחצו על הפעלת שלוחת המחירים כדי לשחרר את המקש.'});
+    const ready=repeat.length===0&&configured&&slots.slice(1).every(p=>owned(p,states[p]))&&menus.every(p=>states[p].menu_voice.includes(intro));
     if(action==='inspect')return Response.json({ok:true,ready,message:(ready?'ההגדרות אומתו. ':'ההגדרות אינן מלאות. ')+await routeReport(states)});
     if(ready)return Response.json({ok:true,ready,message:ready?'שלוחה 2 וההפניות אליה אומתו בקו':'אפשר להפעיל את שלוחה 2'});
     const probe=await fetch(endpoint,{method:'POST',body:new URLSearchParams({token:secret,ApiExtension:'/2'}),signal:AbortSignal.timeout(15000)});
@@ -102,7 +107,10 @@ export default async function(req){
     for(const p of menus){
       const c=await read(p);
       if(c?.type!=='menu'||!c.menu_voice)throw Error('יש לבדוק את תפריט '+p);
-      if(!c.menu_voice.includes(intro))await update(p,{type:'menu',menu_voice:c.menu_voice+'. '+intro,say_menu_voice:'yes'});
+      const patch={};
+      if(c.again==='2')patch.again='0';
+      if(!c.menu_voice.includes(intro))Object.assign(patch,{menu_voice:c.menu_voice+'. '+intro,say_menu_voice:'yes'});
+      if(Object.keys(patch).length)await update(p,{type:'menu',...patch});
     }
     console.info('Price IVR: extension 2 and menu routes verified');
     return Response.json({ok:true,ready:true,message:'שלוחה 2 הופעלה ואומתה בקו'});
