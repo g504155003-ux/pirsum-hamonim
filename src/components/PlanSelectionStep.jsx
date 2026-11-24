@@ -80,9 +80,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
             </button>
 
             <div className="mb-8 mt-4 text-center">
-                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">בחר את מסלול הפרסום שלך</h2>
-                <p className="mt-2 text-[15px] text-[#5b7593]">שני מסלולים שונים - בחר את המתאים לך ביותר</p>
-            </div>
+                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">בחר את מסלול הפרסום שלך</h2>            </div>
 
             <div className="mx-auto grid max-w-3xl items-stretch gap-5 md:grid-cols-2">
 
