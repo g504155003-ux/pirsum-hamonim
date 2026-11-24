@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { calculateCheapestBasket } from "@/functions/calculateCheapestBasket";
-import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle } from "lucide-react";
+import { priceRpc } from "@/components/pricecomparison/priceApi";
+import MultiPicker from "@/components/pricecomparison/MultiPicker";
+import { ShoppingCart, Trash2, Plus, Minus, Calculator, Store, LogIn, ArrowRight, Trophy, Loader2, AlertCircle, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { SUB_CHAIN_COLORS } from "@/components/pricecomparison/subChainColors";
 import { Link } from "react-router-dom";
 
 const STORAGE_KEY = "groceryShoppingList";
@@ -25,10 +24,14 @@ export function getShoppingListCount() {
   return getShoppingList().length;
 }
 
+const money = v => `${Number(v).toFixed(2)} ₪`;
+
 export default function ShoppingList() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [items, setItems] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [allCities, setAllCities] = useState([]);
   const [calculating, setCalculating] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
@@ -38,6 +41,7 @@ export default function ShoppingList() {
       .then(u => { setUser(u); setAuthChecked(true); })
       .catch(() => { setAuthChecked(true); });
     setItems(getShoppingList());
+    priceRpc("price_v2_coverage", {}).then(r => setAllCities(r.cities || [])).catch(() => {});
   }, []);
 
   const saveList = (newItems) => {
@@ -47,41 +51,37 @@ export default function ShoppingList() {
   };
 
   const updateQty = (barcode, delta) => {
-    const updated = items.map(i =>
-      i.barcode === barcode ? { ...i, qty: Math.max(1, (i.qty || 1) + delta) } : i
-    );
-    saveList(updated);
+    saveList(items.map(i => i.barcode === barcode ? { ...i, qty: Math.max(1, (i.qty || 1) + delta) } : i));
   };
 
-  const removeItem = (barcode) => {
-    saveList(items.filter(i => i.barcode !== barcode));
-  };
+  const removeItem = (barcode) => saveList(items.filter(i => i.barcode !== barcode));
 
   const handleCalculate = async () => {
     if (items.length === 0) return;
     setCalculating(true);
     setError(null);
     setResults(null);
-
-    // הרחב ברקודים לפי כמות
-    const barcodes = items.flatMap(i => Array(i.qty || 1).fill(i.barcode));
-    const uniqueBarcodes = [...new Set(items.map(i => i.barcode))];
-
-    const res = await calculateCheapestBasket({ barcodes: uniqueBarcodes });
-    if (res.data?.results) {
-      // חשב סה"כ אמיתי עם כמויות
-      const resultsWithQty = res.data.results.map(branch => ({
-        ...branch,
-        total: items.reduce((sum, item) => {
-          const price = branch.prices_per_item[item.barcode] || 0;
-          return sum + price * (item.qty || 1);
-        }, 0),
-        prices_per_item: branch.prices_per_item
-      })).sort((a, b) => a.total - b.total);
-
-      setResults({ ...res.data, results: resultsWithQty });
-    } else {
-      setError(res.data?.error || "שגיאה בחישוב");
+    try {
+      const data = await priceRpc("price_v2_shopping_list", {
+        p_items: items.map(i => ({ key: i.barcode, barcode: i.barcode, product_id: i.product_id ?? null })),
+        p_city: cities.join("|")
+      });
+      const resolved = data.resolved || {};
+      const card = item => resolved[item.barcode];
+      const found = items.filter(card);
+      // The totals include the quantities on the list.
+      const rows = (data.results || []).map(r => {
+        const lines = found.map(item => {
+          const price = r.items?.[String(card(item))];
+          return { item, price: price ?? null, sum: price != null ? price * (item.qty || 1) : null };
+        });
+        return { ...r, lines, missing: lines.filter(l => l.price == null).length, total: lines.reduce((s, l) => s + (l.sum || 0), 0) };
+      });
+      const full = rows.filter(r => r.missing === 0).sort((a, b) => a.total - b.total);
+      const partial = rows.filter(r => r.missing > 0).sort((a, b) => a.missing - b.missing || a.total - b.total);
+      setResults({ mode: data.mode, full, partial, notFound: items.filter(i => !card(i)), cityNames: cities });
+    } catch {
+      setError("לא הצלחנו לחשב כרגע. נסו שוב בעוד רגע.");
     }
     setCalculating(false);
   };
@@ -115,14 +115,11 @@ export default function ShoppingList() {
     );
   }
 
-  const cheapest = results?.results?.[0];
-  const savings = results?.results?.length > 1
-    ? results.results[results.results.length - 1].total - cheapest.total
-    : null;
+  const full = results?.full || [];
+  const savings = full.length > 1 ? full[full.length - 1].total - full[0].total : null;
 
   return (
     <div dir="rtl" className="min-h-screen bg-slate-50">
-      {/* Header */}
       <div className="bg-gradient-to-l from-red-700 to-red-600 text-white">
         <div className="max-w-2xl mx-auto px-4 py-6">
           <div className="flex items-center gap-3 mb-1">
@@ -132,36 +129,28 @@ export default function ShoppingList() {
             <ShoppingCart className="w-6 h-6" />
             <h1 className="text-xl font-black">רשימת קניות</h1>
           </div>
-          <p className="text-red-100 text-sm mr-11">מצא את הסניף הזול ביותר עבור כל הפריטים</p>
+          <p className="text-red-100 text-sm mr-11">מצא את הרשת והסניף הזולים ביותר עבור כל הפריטים</p>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-
-        {/* רשימה ריקה */}
         {items.length === 0 && (
           <div className="text-center py-16">
             <ShoppingCart className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-slate-600 mb-1">הרשימה ריקה</h3>
             <p className="text-slate-400 mb-4">חפש מוצרים בדף השוואת המחירים והוסף אותם לרשימה</p>
             <Link to="/PriceComparison">
-              <Button className="bg-red-600 hover:bg-red-700 text-white">
-                עבור לחיפוש מחירים
-              </Button>
+              <Button className="bg-red-600 hover:bg-red-700 text-white">עבור לחיפוש מחירים</Button>
             </Link>
           </div>
         )}
 
-        {/* פריטי הרשימה */}
         {items.length > 0 && (
           <>
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-50 flex items-center justify-between">
                 <h2 className="font-bold text-slate-800">{items.length} מוצרים ברשימה</h2>
-                <button
-                  onClick={() => saveList([])}
-                  className="text-xs text-red-400 hover:text-red-600 transition-colors"
-                >
+                <button onClick={() => saveList([])} className="text-xs text-red-400 hover:text-red-600 transition-colors">
                   נקה הכל
                 </button>
               </div>
@@ -172,26 +161,18 @@ export default function ShoppingList() {
                       <p className="font-medium text-slate-800 text-sm leading-tight">{item.product_name}</p>
                       <p className="text-xs text-slate-400 mt-0.5">ברקוד: {item.barcode}</p>
                     </div>
-                    {/* כמות */}
                     <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => updateQty(item.barcode, -1)}
-                        className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"
-                      >
+                      <button onClick={() => updateQty(item.barcode, -1)}
+                        className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
                         <Minus className="w-3 h-3 text-slate-600" />
                       </button>
                       <span className="w-6 text-center text-sm font-bold text-slate-800">{item.qty || 1}</span>
-                      <button
-                        onClick={() => updateQty(item.barcode, 1)}
-                        className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors"
-                      >
+                      <button onClick={() => updateQty(item.barcode, 1)}
+                        className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors">
                         <Plus className="w-3 h-3 text-slate-600" />
                       </button>
                     </div>
-                    <button
-                      onClick={() => removeItem(item.barcode)}
-                      className="text-slate-300 hover:text-red-400 transition-colors shrink-0"
-                    >
+                    <button onClick={() => removeItem(item.barcode)} className="text-slate-300 hover:text-red-400 transition-colors shrink-0">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -199,17 +180,27 @@ export default function ShoppingList() {
               </div>
             </div>
 
-            {/* כפתור חישוב */}
-            <Button
-              onClick={handleCalculate}
-              disabled={calculating}
-              className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-black text-base rounded-xl"
-            >
-              {calculating ? (
-                <><Loader2 className="w-5 h-5 animate-spin ml-2" /> מחשב...</>
-              ) : (
-                <><Calculator className="w-5 h-5 ml-2" /> מצא את הסניף הכי זול לסל המלא</>
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                <MapPin className="w-4 h-4 text-red-500" /> איפה לחפש?
+              </div>
+              {allCities.length > 0 && (
+                <MultiPicker label="ערים" allLabel="כל הארץ (לפי רשת)" noun="ערים" searchable value={cities}
+                  items={allCities.map(c => ({ value: c.city, label: c.city, hint: `${c.stores} סניפים` }))}
+                  onChange={v => { setCities(v); setResults(null); }} />
               )}
+              <p className="text-xs text-slate-500">
+                {cities.length
+                  ? "יוצג הסניף הזול ביותר של כל רשת בערים שנבחרו (וגם אתרי קנייה אונליין). המחירים הם מחירי מדף, בלי מבצעים."
+                  : "בלי בחירת עיר, החישוב הוא לפי רשת: המחיר הזול ביותר ברשת, כולל מבצעים שפתוחים לכולם."}
+              </p>
+            </div>
+
+            <Button onClick={handleCalculate} disabled={calculating}
+              className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-black text-base rounded-xl">
+              {calculating
+                ? <><Loader2 className="w-5 h-5 animate-spin ml-2" /> מחשב...</>
+                : <><Calculator className="w-5 h-5 ml-2" /> {cities.length ? "מצא את הסניף הכי זול לסל המלא" : "מצא את הרשת הכי זולה לסל המלא"}</>}
             </Button>
 
             {error && (
@@ -219,83 +210,89 @@ export default function ShoppingList() {
               </div>
             )}
 
-            {/* תוצאות */}
             {results && (
               <div className="space-y-3">
-                {results.message && (
-                  <div className="text-center py-6 text-slate-500">{results.message}</div>
+                {results.notFound.length > 0 && (
+                  <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-sm">
+                    לא מצאנו מחירים עדכניים עבור: {results.notFound.map(i => i.product_name).join(", ")}.
+                    {" "}אפשר להסיר אותם ולהוסיף אותם מחדש מדף השוואת המחירים.
+                  </div>
                 )}
-                {results.results?.length > 0 && (
+
+                {full.length === 0 && results.partial.length === 0 && (
+                  <div className="text-center py-6 text-slate-500">
+                    {results.cityNames.length ? "אין מחירים למוצרים האלה בסניפים בערים שנבחרו." : "אין כרגע מחירים למוצרים האלה."}
+                  </div>
+                )}
+
+                {full.length === 0 && results.partial.length > 0 && (
+                  <div className="text-center py-2 text-slate-500 text-sm">אין רשת שמוכרת את כל המוצרים ברשימה. אלה הרשתות שמוכרות את רובם:</div>
+                )}
+
+                {full.length > 0 && (
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-black text-slate-800 text-lg">
+                      {results.mode === "store" ? "סניפים שמוכרים את כל הרשימה" : "רשתות שמוכרות את כל הרשימה"}
+                    </h2>
+                    <span className="text-xs text-slate-400">{full.length}</span>
+                  </div>
+                )}
+
+                {savings != null && savings > 0.5 && (
+                  <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-center">
+                    <p className="text-green-700 font-bold">💰 חיסכון עד <strong>{money(savings)}</strong> בין הזול ליקר</p>
+                  </div>
+                )}
+
+                {full.map((row, idx) => <ResultCard key={row.chain_id} row={row} best={idx === 0} />)}
+
+                {results.partial.length > 0 && (
                   <>
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-black text-slate-800 text-lg">תוצאות השוואה</h2>
-                      <span className="text-xs text-slate-400">
-                        נבדקו {results.total_branches_checked} סניפים
-                      </span>
-                    </div>
-
-                    {savings != null && savings > 0.5 && (
-                      <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-center">
-                        <p className="text-green-700 font-bold">
-                          💰 חיסכון עד <strong>{savings.toFixed(2)} ₪</strong> בין הסניף הזול לייקר
-                        </p>
-                      </div>
-                    )}
-
-                    {results.results.map((branch, idx) => (
-                      <div
-                        key={branch.branch_id}
-                        className={`bg-white rounded-xl border shadow-sm overflow-hidden ${
-                          idx === 0 ? 'border-green-200' : 'border-slate-100'
-                        }`}
-                      >
-                        <div className={`px-4 py-3 flex items-center justify-between ${
-                          idx === 0 ? 'bg-green-50 border-b border-green-100' : 'border-b border-slate-50'
-                        }`}>
-                          <div className="flex items-center gap-2">
-                            {idx === 0 && <Trophy className="w-4 h-4 text-green-500" />}
-                            <div>
-                              <p className="font-bold text-slate-800">{branch.branch_name}</p>
-                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                {branch.city && <span className="text-xs text-slate-400">{branch.city}</span>}
-                                <Badge
-                                  variant="outline"
-                                  className={`text-xs px-1.5 py-0 border ${SUB_CHAIN_COLORS[branch.sub_chain] || "bg-slate-100 text-slate-600"}`}
-                                >
-                                  {branch.sub_chain}
-                                </Badge>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className={`text-xl font-black ${idx === 0 ? 'text-green-600' : 'text-slate-800'}`}>
-                              {branch.total.toFixed(2)} ₪
-                            </div>
-                            {idx === 0 && <div className="text-xs text-green-500 font-bold">הכי זול! 🏆</div>}
-                          </div>
-                        </div>
-
-                        {/* פירוט מחירים */}
-                        <div className="px-4 py-2 space-y-1">
-                          {items.map(item => (
-                            <div key={item.barcode} className="flex items-center justify-between text-sm py-0.5">
-                              <span className="text-slate-600 text-xs truncate flex-1 ml-2">{item.product_name}</span>
-                              <span className="text-slate-500 text-xs shrink-0">
-                                ×{item.qty || 1} ×{" "}
-                                {branch.prices_per_item[item.barcode]?.toFixed(2) ?? "—"} ₪
-                                {" "}= {((branch.prices_per_item[item.barcode] || 0) * (item.qty || 1)).toFixed(2)} ₪
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                    {full.length > 0 && <h3 className="font-bold text-slate-600 pt-2">רשתות שחסרים בהן מוצרים מהרשימה</h3>}
+                    {results.partial.map(row => <ResultCard key={row.chain_id} row={row} />)}
                   </>
                 )}
               </div>
             )}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function ResultCard({ row, best = false }) {
+  const store = row.store;
+  return (
+    <div className={`bg-white rounded-xl border shadow-sm overflow-hidden ${best ? "border-green-200" : "border-slate-100"}`}>
+      <div className={`px-4 py-3 flex items-center justify-between gap-3 ${best ? "bg-green-50 border-b border-green-100" : "border-b border-slate-50"}`}>
+        <div className="flex items-center gap-2 min-w-0">
+          {best ? <Trophy className="w-4 h-4 text-green-500 shrink-0" /> : <Store className="w-4 h-4 text-slate-400 shrink-0" />}
+          <div className="min-w-0">
+            <p className="font-bold text-slate-800">{row.chain_name}</p>
+            {store && (
+              <p className="text-xs text-slate-500 truncate">
+                {store.online ? "קנייה באתר" : "סניף"} {store.name}{store.city ? ` · ${store.city}` : ""}{store.address && !store.online ? ` · ${store.address}` : ""}
+              </p>
+            )}
+            {row.missing > 0 && <p className="text-xs font-bold text-amber-600">חסרים {row.missing} מוצרים מהרשימה</p>}
+          </div>
+        </div>
+        <div className="text-left shrink-0">
+          <div className={`text-xl font-black ${best ? "text-green-600" : "text-slate-800"}`}>{money(row.total)}</div>
+          {best && <div className="text-xs text-green-500 font-bold">הכי זול! 🏆</div>}
+          {row.missing > 0 && <div className="text-[11px] text-slate-400">על {row.lines.length - row.missing} מוצרים</div>}
+        </div>
+      </div>
+      <div className="px-4 py-2 space-y-1">
+        {row.lines.map(({ item, price, sum }) => (
+          <div key={item.barcode} className="flex items-center justify-between text-sm py-0.5">
+            <span className={`text-xs truncate flex-1 ml-2 ${price == null ? "text-slate-300 line-through" : "text-slate-600"}`}>{item.product_name}</span>
+            <span className="text-slate-500 text-xs shrink-0">
+              {price == null ? "לא נמכר כאן" : `×${item.qty || 1} × ${money(price)} = ${money(sum)}`}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
