@@ -225,7 +225,7 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
       
 
             <Dialog open={showPlanDialog} onOpenChange={(open) => {setShowPlanDialog(open);if (!open) setShowPayment(false);}}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+                <DialogContent className="max-w-[1000px] max-h-[94vh] overflow-y-auto" dir="rtl">
                     <DialogHeader>
                         <DialogTitle>בחירת מסלול פרסום — {business?.name}</DialogTitle>
                     </DialogHeader>

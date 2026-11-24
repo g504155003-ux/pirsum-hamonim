@@ -79,10 +79,12 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                 חזור לעריכת פרטי העסק
             </button>
 
-            <div className="mb-8 mt-4 text-center">
-                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">בחר את מסלול הפרסום שלך</h2>            </div>
+            <div className="mb-6 mt-2 text-center">
+                <h2 className="text-[26px] font-black leading-tight text-[#11457a] sm:text-[30px]">בחר את מסלול הפרסום שלך</h2>
+            </div>
 
-            <div className="mx-auto grid max-w-3xl items-stretch gap-5 md:grid-cols-2">
+            {/* wide, not tall (her review 24.11.2026): the premium card splits into price+perks | banners */}
+            <div className="mx-auto grid max-w-[940px] items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
 
                 {/* מסלול קהילתי / חינמי */}
                 <div className={`flex flex-col rounded-[22px] border border-[rgba(17,69,122,0.14)] bg-white p-6 sm:p-7 ${lockedToPremium ? 'opacity-60 select-none' : ''}`}>
@@ -161,7 +163,9 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                     )}
                     <h3 className={`mt-3 text-[20px] font-black ${premiumOn ? 'text-white' : 'text-[#11457a]'}`}>מסלול פרמיום - בתשלום</h3>
 
-                    <div className={`mt-4 border-b pb-5 ${premiumOn ? 'border-white/15' : 'border-[rgba(17,69,122,0.1)]'}`}>
+                    <div className="mt-4 grid flex-grow gap-5 lg:grid-cols-2">
+                    <div>
+                    <div className={`border-b pb-4 ${premiumOn ? 'border-white/15' : 'border-[rgba(17,69,122,0.1)]'}`}>
                         <div className="flex items-baseline gap-1.5">
                             <span className={`text-[15px] font-bold ${premiumOn ? 'text-white/75' : 'text-[#5b7593]'}`}>רק</span>
                             <span className={`text-[44px] font-black leading-none ${premiumOn ? 'text-[#fbc403]' : 'text-[#11457a]'}`}>{monthlyPrice}₪</span>
@@ -173,14 +177,15 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         </div>
                     </div>
 
-                    <p className={`mt-5 text-[14.5px] ${premiumOn ? 'text-white/85' : 'text-[#5b7593]'}`}>פרסום עסק ישיר ומהיר.</p>
+                    <p className={`mt-4 text-[14.5px] ${premiumOn ? 'text-white/85' : 'text-[#5b7593]'}`}>פרסום עסק ישיר ומהיר.</p>
                     <ul className="mt-4 flex flex-col gap-2.5">
                         <Feature light={premiumOn}>מיקום מועדף בעמוד הבית - חשיפה גבוהה ללקוחות</Feature>
                         <Feature light={premiumOn}>הבלטת כרטיס העסק בעמוד הבית</Feature>
                     </ul>
+                    </div>
 
                     {/* תוספת באנרים */}
-                    <div className={`mb-6 mt-5 flex-grow rounded-[16px] p-4 ${premiumOn ? 'bg-white/10' : 'bg-[#f4f7fb]'}`}>
+                    <div className={`self-start rounded-[16px] p-4 ${premiumOn ? 'bg-white/10' : 'bg-[#f4f7fb]'}`}>
                         <div className="mb-2.5 flex items-center justify-between gap-2">
                             <p className={`text-[13px] font-bold ${premiumOn ? 'text-white' : 'text-[#11457a]'}`}>אפשרויות פרסום בבאנר (אופציונלי)</p>
                             <button type="button" onClick={() => setShowBannerDialog(true)}
@@ -199,15 +204,16 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                         </div>
                         <p className={`mt-2 text-[12px] ${premiumOn ? 'text-white/65' : 'text-[#9fb2c8]'}`}>הפרסום בבאנר הוא לחודש אחד בלבד</p>
                     </div>
+                    </div>
 
                     {premiumOn ? (
                         <button type="button" onClick={() => onSelectPlan('premium')}
-                            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[16px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5">
+                            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[16px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5">
                             בחר מסלול זה
                             <ArrowLeft className="h-4 w-4" />
                         </button>
                     ) : (
-                        <button type="button" disabled className="inline-flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#eef3f9] text-[15px] font-bold text-[#9fb2c8]">
+                        <button type="button" disabled className="mt-6 inline-flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#eef3f9] text-[15px] font-bold text-[#9fb2c8]">
                             <Lock className="h-4 w-4" />
                             בקרוב...
                         </button>
