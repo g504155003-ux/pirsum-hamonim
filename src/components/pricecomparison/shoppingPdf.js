@@ -45,16 +45,23 @@ function pageHtml({ heading, note, groups, grandTotal }) {
   `).join("")}`;
 }
 
-export async function downloadShoppingPdf({ fileName, ...content }) {
+export async function downloadShoppingPdf({ fileName, footer, ...content }) {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import("jspdf"), import("html2canvas")]);
   const box = document.createElement("div");
   box.dir = "rtl";
   box.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;padding:4px 16px;background:#fff;color:#0f172a;font-family:Arial,'Segoe UI',sans-serif;line-height:1.35";
   box.innerHTML = pageHtml(content);
   document.body.appendChild(box);
+  // The footer line (the disclaimer) is drawn once and placed at the bottom of every page.
+  const foot = document.createElement("div");
+  foot.dir = "rtl";
+  foot.style.cssText = box.style.cssText + ";top:2000px;font-size:10px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:6px";
+  foot.textContent = footer || "";
+  if (footer) document.body.appendChild(foot);
   try {
     if (document.fonts?.ready) await document.fonts.ready;
     const canvas = await html2canvas(box, { scale: 2, backgroundColor: "#ffffff", logging: false });
+    const footCanvas = footer ? await html2canvas(foot, { scale: 2, backgroundColor: "#ffffff", logging: false }) : null;
     const ratio = canvas.width / box.offsetWidth;
     const top = box.getBoundingClientRect().top;
     const cuts = [...box.querySelectorAll("[data-row]")].map(el => Math.round((el.getBoundingClientRect().bottom - top) * ratio));
@@ -62,7 +69,10 @@ export async function downloadShoppingPdf({ fileName, ...content }) {
     const pdf = new jsPDF({ unit: "pt", format: "a4" });
     const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
     const margin = 28, width = pageW - margin * 2;
-    const pxPerPt = canvas.width / width, room = Math.floor((pageH - margin * 2) * pxPerPt);
+    const pxPerPt = canvas.width / width;
+    const footH = footCanvas ? footCanvas.height / (footCanvas.width / width) : 0;
+    const footImg = footCanvas ? footCanvas.toDataURL("image/jpeg", 0.92) : null;
+    const room = Math.floor((pageH - margin * 2 - (footH ? footH + 8 : 0)) * pxPerPt);
     let y = 0, page = 0;
     while (y < canvas.height - 2) {
       let end = Math.min(y + room, canvas.height);
@@ -77,6 +87,7 @@ export async function downloadShoppingPdf({ fileName, ...content }) {
       ctx.drawImage(canvas, 0, y, canvas.width, end - y, 0, 0, canvas.width, end - y);
       if (page++) pdf.addPage();
       pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", margin, margin, width, (end - y) / pxPerPt);
+      if (footImg) pdf.addImage(footImg, "JPEG", margin, pageH - margin - footH, width, footH);
       pdf.setFontSize(8); pdf.setTextColor(150);
       pdf.text(String(page), pageW / 2, pageH - 12, { align: "center" });
       y = end;
@@ -84,5 +95,6 @@ export async function downloadShoppingPdf({ fileName, ...content }) {
     pdf.save(fileName);
   } finally {
     box.remove();
+    foot.remove();
   }
 }
