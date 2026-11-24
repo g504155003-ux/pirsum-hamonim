@@ -160,21 +160,19 @@ export default function BusinessExpandedView({ businessId, initialData, onEdit, 
 
             <div className="mb-8">
                 <h3 className="mb-4 text-[20px] font-black text-[#11457a]">מה אפשר לעשות עם העסק</h3>
-                <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-3">
                     <ActionGroup title="קידום העסק">
                         <ActionTile icon={Send} title="שליחת פרסום / בקשת המלצה" text="קדם את העסק" onClick={handleSendClick} />
                         <ActionTile icon={Flame} title="פרסם מבצע / הנחה מיוחדת" text="העלה תמונה ותפורסם בניוזלטר המבצעים" onClick={() => setShowPromoModal(true)} />
                     </ActionGroup>
-                    <ActionGroup title="הדפים שלך">
+                    <ActionGroup title="דפים והגדרות">
                         <ActionTile icon={LayoutTemplate} title="ניהול דפי נחיתה" text="תבניות מוכנות ודפים מרובים" onClick={() => setShowLandingManager(true)} />
+                        <ActionTile icon={Bell} title="התראות מערכת" text="בחר איזה מיילים לקבל מהמערכת" onClick={() => setShowNotifPrefs(true)} />
                     </ActionGroup>
                     <ActionGroup title="לקוחות ונתונים">
                         <ActionTile icon={Mail} title="הודעות מלקוחות" text="פניות שהתקבלו דרך האתר" count={messagesCount} onClick={() => setShowMessages(true)} />
                         <ActionTile icon={Star} title="המלצות העסק" text="אשר או דחה המלצות" count={recsCount} extra={pendingRecsCount > 0 ? `${pendingRecsCount} ממתינות` : null} onClick={() => setShowRecommendations(true)} />
                         <ActionTile icon={BarChart2} title="נתוני חשיפה" text="צפיות, קליקים וסטטיסטיקות" onClick={() => setShowInsights(true)} />
-                    </ActionGroup>
-                    <ActionGroup title="הגדרות">
-                        <ActionTile icon={Bell} title="התראות מערכת" text="בחר איזה מיילים לקבל מהמערכת" onClick={() => setShowNotifPrefs(true)} />
                     </ActionGroup>
                 </div>
             </div>
