@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Plus, Minus, MessageCircle, Rocket, Mail, TrendingUp, Building, Calendar, Users, Shield, Star } from 'lucide-react';
+import { Plus, Minus, MessageCircle, HelpCircle, Rocket, Mail, TrendingUp, Building, Calendar, Users, Shield, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Highlight } from '@/components/ds';
 
