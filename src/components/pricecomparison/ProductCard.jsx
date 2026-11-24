@@ -46,11 +46,13 @@ const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[
 // Decide how the chains of one product can be compared fairly.
 // Same pack size everywhere: by shelf price. Different pack sizes: by price per kilogram / litre.
 // A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
-export function compareChains(chains) {
+// sameItem: the chains sell one shared barcode, so it is the same pack everywhere and the pack prices are compared
+// as they are; a different size in one chain's file is a mistake in that file, not another pack.
+export function compareChains(chains, sameItem = false) {
   const sized = chains.filter(c => Number(c.pack_qty) > 0 && c.pack_unit);
   const notes = {};
   let mode = "shelf";
-  if (sized.length >= 2) {
+  if (!sameItem && sized.length >= 2) {
     const sameUnit = sized.every(c => c.pack_unit === sized[0].pack_unit);
     const sizes = sized.map(c => Number(c.pack_qty));
     if (sameUnit && Math.max(...sizes) / Math.min(...sizes) > 1.15) mode = "unit";
@@ -65,7 +67,7 @@ export function compareChains(chains) {
     const median = sorted[Math.floor((sorted.length - 1) / 2)];
     comparable = chains.filter(c => {
       const ratio = Number(c.min_price) / median;
-      const known = sized.includes(c) && sized.length >= 2;
+      const known = !sameItem && sized.includes(c) && sized.length >= 2;
       if (!known && (ratio > 3 || ratio < 1 / 3)) { notes[c.chain_id] = "ייתכן שגודל האריזה שונה"; return false; }
       return true;
     });
@@ -291,7 +293,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
   const allOffers = joinStoreGroups(dropSuperseded(mergeOffers(product.offers || [])));
   const offers = limited ? allOffers.filter(o => compare.includes(o.chain_id)) : allOffers;
   const priced = withPromoPrices(sourceChains, offers);
-  const comparison = kgMode ? compareKg(withKg(priced)) : compareChains(priced);
+  const comparison = kgMode ? compareKg(withKg(priced)) : compareChains(priced, !!product.shared_barcode && !merge);
   const chains = comparison.ordered;
   const several = chains.length > 1;
   const cheapest = comparison.cheapest;
