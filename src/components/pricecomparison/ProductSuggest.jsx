@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Loader2, Search } from "lucide-react";
 import { priceRpc } from "./priceApi";
 import { money } from "./ProductCard";
@@ -7,12 +8,15 @@ const MIN_CHARS = 3;
 
 // Search box with a drop-down of matching products once three characters are typed.
 // Picking a row shows that one product; Enter (or the last row) runs the ordinary search.
+// The list is drawn in a layer of its own above the whole page, so a box around the search field cannot cut it.
 export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef(null);
+  const list = useRef(null);
+  const [place, setPlace] = useState(null);
   const skip = useRef(false);            // do not reopen the list for the text we just filled in
   const text = value.trim();
 
@@ -30,10 +34,29 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   }, [text]);
 
   useEffect(() => {
-    const close = e => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const close = e => { if (!box.current?.contains(e.target) && !list.current?.contains(e.target)) setOpen(false); };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("touchstart", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("touchstart", close); };
   }, []);
+
+  // Place the list under the search field (or above it when there is no room below) and follow it on scroll.
+  function measure() {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+    const up = below < 220 && above > below;
+    setPlace({ right: window.innerWidth - r.right, width: r.width, height: Math.max(140, Math.min(360, up ? above : below)),
+      top: up ? undefined : r.bottom + 6, bottom: up ? window.innerHeight - r.top + 6 : undefined });
+  }
+  useLayoutEffect(() => { if (open) measure(); }, [open, items.length]);
+  useEffect(() => {
+    if (!open) return;
+    const follow = e => { if (!list.current?.contains(e.target)) measure(); };
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", measure);
+    return () => { window.removeEventListener("scroll", follow, true); window.removeEventListener("resize", measure); };
+  }, [open]);
 
   function pick(item) {
     skip.current = (item.product_name || "").trim() !== text;
@@ -67,9 +90,10 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
           {loading ? <Loader2 className="animate-spin" /> : <Search />}
         </button>
       </form>
-      {open && (
-        <ul id="product-suggestions" role="listbox"
-          className="absolute z-30 right-0 left-0 mt-2 max-h-80 overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-xl border border-[#DCE5E3] divide-y divide-slate-100">
+      {open && place && createPortal(
+        <ul id="product-suggestions" role="listbox" ref={list} dir="rtl"
+          style={{ position: "fixed", right: place.right, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.height, zIndex: 1000 }}
+          className="overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-2xl border border-[#DCE5E3] divide-y divide-slate-100">
           {items.length === 0 && <li className="px-3 py-3 text-sm text-slate-500">לא נמצאו מוצרים שמתאימים ל"{text}"</li>}
           {items.map((item, index) => (
             <li key={item.product_id} role="option" aria-selected={index === active}>
@@ -90,8 +114,8 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
               </button>
             </li>
           )}
-        </ul>
-      )}
+        </ul>,
+        document.body)}
     </div>
   );
 }
