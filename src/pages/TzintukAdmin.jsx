@@ -35,6 +35,17 @@ export default function TzintukAdmin() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  const [priceStatus, setPriceStatus] = useState('');
+  async function priceLine(action) {
+    setBusy(true);
+    try {
+      const {data} = await base44.functions.invoke('installPriceIvr', {action});
+      setPriceStatus(data.message || data.error);
+    } catch (err) {
+      setPriceStatus(err.response?.data?.error || 'לא ניתן להתחבר לניהול השלוחה');
+    } finally { setBusy(false); }
+  }
+
   const loadAll = useCallback(async () => {
     try {
       const res = await base44.functions.invoke('adminAssignTzintukLists', { action: 'list' });
@@ -186,6 +197,14 @@ export default function TzintukAdmin() {
           </div>
         </div>
 
+        <Card className="mb-6">
+          <CardHeader><CardTitle>שלוחה 2 · השוואת מחירי מזון</CardTitle></CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" disabled={busy} onClick={() => priceLine('inspect')}>בדיקת מצב השלוחה</Button>
+            <Button disabled={busy} onClick={() => priceLine('install')}>הפעלת שלוחת המחירים</Button>
+            <span role="status">{priceStatus}</span>
+          </CardContent>
+        </Card>
         {message && (
           <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</div>
         )}

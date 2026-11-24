@@ -2,7 +2,7 @@ import {createClientFromRequest} from 'npm:@base44/sdk@0.8.54';
 import {secrets} from 'base44:runtime';
 import {sanitizeYemotText} from '../../shared/tzintuk.ts';
 import {transcribeIvrRecording} from '../../shared/ivrTranscription.ts';
-import {priceRpc} from '../../../src/components/pricecomparison/priceApi.js';
+import {priceRpc} from '../../shared/priceApi.js';
 
 const mishnat = '5144744100002';
 const menu = 'לחיפוש מוצר בקול הקישו 1, להקלדת ברקוד 2, לחיפוש במשנת יוסף 3, לתפריט הראשי 0';
@@ -89,5 +89,5 @@ export default async function(req) {
       return choose('Ps'+n,item.name+', רשת '+(state.j+1)+' מתוך '+item.chains.length+', '+item.chains[state.j]+', '+prices,'01234');
     }
     return choose('Pm'+n,'מוצר '+(state.i+1)+' מתוך '+state.items.length+', '+item.name+', '+products,'0124');
-  } catch {return choose('Ph1','אירעה תקלה בחיפוש, '+menu,'0123');}
+  } catch {return send('id_list_message='+speech('אירעה תקלה בחיפוש, נסו שוב')+'&go_to_folder=/2');}
 }

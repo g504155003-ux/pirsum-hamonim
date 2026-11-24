@@ -1,0 +1,60 @@
+import {createClientFromRequest} from 'npm:@base44/sdk@0.8.54';
+import {secrets} from 'base44:runtime';
+import {yemotApiCall} from '../../shared/tzintukTasks.ts';
+
+const endpoint='https://pirsum-hamonim.com/api/functions/priceSearchIvr';
+const intro='להשוואת מחירי מזון הקישו 2';
+const menus=['/','/8','/9'];
+const slots=['/2','/8/2','/9/2'];
+function ini(raw) {
+  const fields={};
+  for(const line of String(raw).split(/\r?\n/)){
+    const match=line.match(/^\s*([^=;\s]+)\s*=(.*)$/);
+    if(match) fields[match[1]]=match[2].trim();
+  }
+  return fields;
+}
+async function read(path){
+  const r=await yemotApiCall('GetTextFile',{what:'ivr2:'+path.replace(/\/$/,'')+'/ext.ini'});
+  if(r.ok && typeof r.data?.contents==='string') return ini(r.data.contents);
+  if(!r.inconclusive && /not exist|not found|לא קיים/i.test(r.error||'')) return null;
+  throw Error('קריאת הגדרות הקו נכשלה בשלוחה '+path);
+}
+function owned(path,c) {
+  return path==='/2'?c?.type==='api' && c.api_link===endpoint:c?.type==='go_to_folder'&&c.go_to_folder==='/2';
+}
+async function update(path,fields) {
+  const r=await yemotApiCall('UpdateExtension',{path:'ivr2:'+path,...fields});
+  if(!r.ok) throw Error('העדכון נכשל בשלוחה '+path);
+  const c=await read(path);
+  if(!Object.entries(fields).every(([k,v])=>c?.[k]===v)) throw Error('ממתינים לאימות העדכון בשלוחה '+path+', אפשר לבדוק שוב');
+}
+export default async function(req){
+  const me=await createClientFromRequest(req).auth.me().catch(()=>null);
+  if(me?.role!=='admin')return Response.json({error:'נדרשת כניסה כמנהל'},{status:403});
+  try{
+    const {action}=await req.json();
+    if(!['inspect','install'].includes(action))return Response.json({error:'פעולה לא מוכרת'},{status:400});
+    const states=Object.fromEntries(await Promise.all([...slots,...menus].map(async path=>[path,await read(path)])));
+    for(const path of slots) if(states[path]&&!owned(path,states[path]))
+      return Response.json({ok:false,message:'שלוחה '+path+' כבר בשימוש ('+(states[path].type||'ללא סוג')+'). ההגדרה הקיימת נשמרה'});
+    for(const path of menus) if(states[path]?.type!=='menu'||!states[path]?.menu_voice)
+      return Response.json({ok:false,message:'יש לבדוק ידנית את ברכת הכניסה בתפריט '+path});
+    const secret=secrets.get('VOICE_SEARCH_IVR_SECRET');
+    if(!secret)throw Error('חסר מפתח החיבור לקו');
+    const fields={type:'api',api_link:endpoint,api_url_post:'yes',api_add_0:'token='+secret,api_log:'no'};
+    const configured=Object.entries(fields).every(([k,v])=>states['/2']?.[k]===v);
+    const ready=configured&&slots.slice(1).every(p=>owned(p,states[p]))&&menus.every(p=>states[p].menu_voice.includes(intro));
+    if(ready||action==='inspect')return Response.json({ok:true,ready,message:ready?'שלוחה 2 וההפניות אליה אומתו בקו':'אפשר להפעיל את שלוחה 2'});
+    const probe=await fetch(endpoint,{method:'POST',body:new URLSearchParams({token:secret,ApiExtension:'/2'}),signal:AbortSignal.timeout(15000)});
+    if(!probe.ok||!(await probe.text()).includes('=Ph1,'))throw Error('השירות המפורסם עדיין אינו מחזיר את תפריט המחירים');
+    if(!configured)await update('/2',fields);
+    for(const p of slots.slice(1))if(!owned(p,states[p]))await update(p,{type:'go_to_folder',go_to_folder:'/2'});
+    for(const p of menus){
+      const c=await read(p);
+      if(c?.type!=='menu'||!c.menu_voice)throw Error('יש לבדוק את תפריט '+p);
+      if(!c.menu_voice.includes(intro))await update(p,{type:'menu',menu_voice:c.menu_voice+'. '+intro,say_menu_voice:'yes'});
+    }
+    return Response.json({ok:true,ready:true,message:'שלוחה 2 הופעלה ואומתה בקו'});
+  }catch(error){return Response.json({ok:false,message:String(error.message).slice(0,180)});}
+}
