@@ -2,7 +2,7 @@
 const API = "https://cjwaywprzeirpiwdocaj.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_ZmWO1jxpFJy60R9OzxA9Kg_RG7h2cHO";
 const ENDPOINTS = [
-  "price_v2_catalog", "price_v2_total", "price_v2_coverage", "price_v2_stores", "price_v2_set_stores", "price_v2_suggest", "price_v2_categories", "price_v2_site_settings", "price_v2_basket", "price_v2_shopping_list",
+  "price_v2_catalog", "price_v2_total", "price_v2_coverage", "price_v2_stores", "price_v2_set_stores", "price_v2_suggest", "price_v2_categories", "price_v2_site_settings", "price_v2_basket", "price_v2_shopping_list", "price_v2_similar", "price_v2_similar_counts",
 ];
 // A momentary failure (a busy database, a dropped connection) is retried once before the visitor sees an error.
 export async function priceRpc(name, body = {}, signal) {
