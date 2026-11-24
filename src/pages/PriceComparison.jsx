@@ -372,7 +372,7 @@ export default function PriceComparison() {
           view.query && `חיפוש: ${view.label || view.query}`,
           view.mode === "promotions" && "תצוגה: מבצעים",
           view.category && `תחום: ${activeCategory?.label || view.category}${view.subcategory ? ` / ${activeSubs.find(s => s.sub === view.subcategory)?.label || view.subcategory}` : ""}`,
-          view.chains.length && `רשתות: ${view.chains.map(k => coverage.chains.find(c => c.chain_id === k)?.chain_name || k).join(", ")}`,
+          view.chains.length && `רשתות: ${view.chains.map(k => coverage.chains.find(c => c.chain_id === k)?.name || k).join(", ")}`,
           view.cities.length && `ערים: ${view.cities.join(", ")}`,
           view.stores.length && `סניפים: ${view.stores.length}`
         ].filter(Boolean).join(" · ")} />
