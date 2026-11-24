@@ -10,6 +10,7 @@ import ChainPicker from "@/components/pricecomparison/ChainPicker";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
 import SimilarDialog from "@/components/pricecomparison/SimilarDialog";
+import { FeedbackBanner, FeedbackHost } from "@/components/pricecomparison/Feedback";
 
 const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
@@ -197,6 +198,7 @@ export default function PriceComparison() {
               // "#<id>" asks the catalog for exactly this product.
               setView(startSearch(view, { query: "#" + item.product_id, label: item.product_name }));
             }} />
+          <FeedbackBanner />
           <div className="flex flex-wrap gap-2 mt-3">
             {coverage.chains.length > 1 && (
               <ChainPicker chains={coverage.chains} value={view.chains} label="מוצרים מרשתות"
@@ -366,6 +368,14 @@ export default function PriceComparison() {
         )}
         {more && <div ref={loadMoreRef} aria-hidden="true" className="h-1 w-full" />}
         <PriceDisclaimer className="mt-8" />
+        <FeedbackHost page="השוואת מחירים" getContext={() => [
+          view.query && `חיפוש: ${view.label || view.query}`,
+          view.mode === "promotions" && "תצוגה: מבצעים",
+          view.category && `תחום: ${activeCategory?.label || view.category}${view.subcategory ? ` / ${activeSubs.find(s => s.sub === view.subcategory)?.label || view.subcategory}` : ""}`,
+          view.chains.length && `רשתות: ${view.chains.map(k => coverage.chains.find(c => c.chain_id === k)?.chain_name || k).join(", ")}`,
+          view.cities.length && `ערים: ${view.cities.join(", ")}`,
+          view.stores.length && `סניפים: ${view.stores.length}`
+        ].filter(Boolean).join(" · ")} />
         {similarOf && (
           <SimilarDialog product={similarOf} counts={simCounts[similarOf.product_id]} cart={cart} onAdd={add}
             onClose={() => setSimilarOf(null)}
