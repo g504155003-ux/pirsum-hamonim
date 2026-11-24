@@ -210,7 +210,7 @@ export default function PlanSelectionStep({ onSelectPlan, onBack, paymentEnabled
                                             {on && <Check className="h-3 w-3" strokeWidth={3.5} />}
                                         </span>
                                         <span className="flex-1">{label}</span>
-                                        <span className="font-black">+{price} ₪</span>
+                                        <span className="font-black">{price} ₪</span>
                                     </button>
                                 );
                             })}
