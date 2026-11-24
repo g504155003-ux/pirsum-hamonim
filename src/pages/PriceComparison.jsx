@@ -11,6 +11,8 @@ import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
 import SimilarDialog from "@/components/pricecomparison/SimilarDialog";
 import { FeedbackBanner, FeedbackHost } from "@/components/pricecomparison/Feedback";
+import LoginPrompt from "@/components/pricecomparison/LoginPrompt";
+import { base44 } from "@/api/base44Client";
 
 const PAGE = 20;
 // "chains" are display chains: a chain id, or "<chain id>:<sub-chain name>" where sub-chains are shown as chains of their own.
@@ -38,6 +40,10 @@ export default function PriceComparison() {
   const [cart, setCart] = useState(() => getShoppingList().map(p => p.barcode));
   const [simCounts, setSimCounts] = useState({});
   const [similarOf, setSimilarOf] = useState(null);
+  // The page is open to everyone; saving to the shopping list needs an account.
+  const [signedIn, setSignedIn] = useState(null);
+  const [askLogin, setAskLogin] = useState(false);
+  useEffect(() => { base44.auth.me().then(u => setSignedIn(!!u)).catch(() => setSignedIn(false)); }, []);
   // How many similar products each shown card has; fetched after the cards, so it never slows them down.
   useEffect(() => {
     const ids = rows.map(p => p.product_id).filter(id => simCounts[id] === undefined).slice(0, 60);
@@ -169,6 +175,7 @@ export default function PriceComparison() {
   const activeCategory = categories.find(c => c.category === view.category);
   const activeSubs = activeCategory?.subs || [];
   function add(p) {
+    if (signedIn === false) { setAskLogin(true); return; }
     addToShoppingList({ barcode: p.barcode, product_id: p.product_id, product_name: p.product_name });
     setCart(getShoppingList().map(x => x.barcode));
   }
@@ -376,6 +383,7 @@ export default function PriceComparison() {
           view.cities.length && `ערים: ${view.cities.join(", ")}`,
           view.stores.length && `סניפים: ${view.stores.length}`
         ].filter(Boolean).join(" · ")} />
+        {askLogin && <LoginPrompt onClose={() => setAskLogin(false)} />}
         {similarOf && (
           <SimilarDialog product={similarOf} counts={simCounts[similarOf.product_id]} cart={cart} onAdd={add}
             onClose={() => setSimilarOf(null)}
