@@ -275,7 +275,7 @@ function priceGap(comparison) {
   return { amount: high - low, percent: Math.round((high - low) / high * 100), chains: values.length };
 }
 
-export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [], images = false }) {
+export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [], images = false, similar, onSimilar }) {
   const merge = product.merge || null;
   const other = merge?.other || null;
   const kgMode = merge?.kind === "weight";
@@ -529,6 +529,13 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
           {inCart ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           {inCart ? "נוסף לרשימה" : "הוספה לרשימה"}
         </button>
+        {onSimilar && !(similar && similar.same + similar.alt === 0) && (
+          <button type="button" onClick={() => onSimilar(product)}
+            className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#BFE3DC] bg-white px-3 py-2 text-[13px] font-bold text-[#0B6F62] transition-colors hover:bg-[#E6F6F3]">
+            <Layers className="h-4 w-4" aria-hidden="true" />
+            מוצרים דומים{similar ? ` (${similar.same + similar.alt})` : ""}
+          </button>
+        )}
       </div>
     </article>
   );
