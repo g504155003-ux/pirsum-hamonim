@@ -256,15 +256,15 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
         );
     }
 
-    const optionCls = (on) => `relative flex flex-col items-center justify-center rounded-[16px] border-2 px-3 py-4 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fbc403] ${
-        on ? 'border-[#11457a] bg-[#eef3f9]' : 'border-[rgba(17,69,122,0.14)] bg-white hover:border-[rgba(17,69,122,0.4)]'}`;
+    const optionCls = (on) => `relative flex flex-col items-center justify-center rounded-[14px] border px-3 py-3.5 text-center transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fbc403] ${
+        on ? 'border-[#11457a] bg-[#f5f8fc] shadow-[inset_0_0_0_1px_#11457a]' : 'border-[rgba(17,69,122,0.12)] bg-white hover:border-[rgba(17,69,122,0.35)]'}`;
     const OnMark = () => (
-        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#11457a] text-white"><Check className="h-3 w-3" strokeWidth={3.5} /></span>
+        <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#11457a] text-white"><Check className="h-2.5 w-2.5" strokeWidth={4} /></span>
     );
     const StepTitle = ({ n, children, extra }) => (
         <div className="mb-3 flex flex-wrap items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fbc403] text-[13px] font-black text-[#11457a]">{n}</span>
-            <h3 className="text-[17px] font-black text-[#11457a]">{children}</h3>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#fbc403] text-[12px] font-bold text-[#11457a]">{n}</span>
+            <h3 className="text-[15.5px] font-bold text-[#11457a]">{children}</h3>
             {extra}
         </div>
     );
@@ -276,7 +276,7 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
             {!handshakeData && (
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                     {/* choices */}
-                    <div className="flex flex-col gap-7">
+                    <div className="flex flex-col gap-6">
                         <section>
                             <StepTitle n="1">תקופת פרסום</StepTitle>
                             <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="תקופת פרסום">
@@ -285,13 +285,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                                     return (
                                         <button key={plan.months} type="button" role="radio" aria-checked={on} onClick={() => handlePlanChange(plan)} className={optionCls(on)}>
                                             {on && <OnMark />}
-                                            <span className="text-[14px] font-bold text-[#11457a]">{plan.label}</span>
-                                            <span className="mt-1 text-[28px] font-black leading-none text-[#11457a]">{plan.price}₪</span>
+                                            <span className="text-[13px] text-[#5b7593]">{plan.label}</span>
+                                            <span className="mt-1.5 text-[24px] font-extrabold leading-none tracking-tight text-[#11457a]">{plan.price}₪</span>
                                             {plan.months > 1 && (
-                                                <span className={`mt-1.5 text-[12.5px] ${plan.months === 12 ? 'font-bold text-[#2f7d14]' : 'text-[#5b7593]'}`}>{plan.months === 12 ? 'רק ב ' : ''}{Math.round(plan.price / plan.months)}₪/חודש</span>
+                                                <span className={`mt-1.5 text-[12px] ${plan.months === 12 ? 'font-semibold text-[#2f7d14]' : 'text-[#7d93ab]'}`}>{plan.months === 12 ? 'רק ב ' : ''}{Math.round(plan.price / plan.months)}₪/חודש</span>
                                             )}
                                             {plan.badge && (
-                                                <span className="mt-2 rounded-full bg-[#e8f6e1] px-2 py-0.5 text-[11.5px] font-bold text-[#2f7d14]">{plan.badge}</span>
+                                                <span className="mt-1 text-[11.5px] font-semibold text-[#2f7d14]">{plan.badge}</span>
                                             )}
                                         </button>
                                     );
@@ -314,21 +314,21 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                                     return (
                                         <button key={banner.value} type="button" role="radio" aria-checked={on} onClick={() => handleBannerChange(banner)} className={optionCls(on)}>
                                             {on && <OnMark />}
-                                            <span className="text-[14px] font-bold text-[#11457a]">{banner.label}</span>
+                                            <span className="text-[13px] text-[#5b7593]">{banner.label}</span>
                                             {banner.price > 0 ? (
                                                 <>
-                                                    <span className="mt-1 text-[24px] font-black leading-none text-[#11457a]">{banner.price} ₪</span>
-                                                    <span className="mt-1.5 text-[12.5px] text-[#5b7593]">לחודש אחד בלבד</span>
+                                                    <span className="mt-1.5 text-[21px] font-extrabold leading-none tracking-tight text-[#11457a]">{banner.price} ₪</span>
+                                                    <span className="mt-1.5 text-[12px] text-[#7d93ab]">לחודש אחד בלבד</span>
                                                 </>
                                             ) : (
-                                                <span className="mt-1 text-[13px] text-[#5b7593]">ללא תוספת</span>
+                                                <span className="mt-1.5 text-[15px] font-semibold text-[#11457a]">ללא תוספת</span>
                                             )}
                                         </button>
                                     );
                                 })}
                             </div>
                             {selectedBanner.value !== 'none' && (
-                                <div className="ds-notice mt-3 p-3 text-[13.5px]">
+                                <div className="ds-notice mt-3 px-3.5 py-2.5 text-[12.5px] leading-relaxed">
                                     הפרסום בבאנר הוא לחודש אחד בלבד. מחיר הבאנר כולל חודש פרסום באתר — לכן חודש אחד מתוך תקופת הפרסום שבחרת מקוזז.
                                 </div>
                             )}
@@ -336,26 +336,26 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                     </div>
 
                     {/* order summary + pay */}
-                    <aside className="rounded-[20px] bg-[#11457a] p-6 text-white lg:sticky lg:top-0">
-                        <h3 className="text-[15px] font-bold text-white/75">סיכום הזמנה</h3>
-                        <div className="mt-4 space-y-2.5 text-[14.5px]">
+                    <aside className="rounded-[18px] bg-[#11457a] p-5 text-white shadow-[0_12px_32px_rgba(17,69,122,0.22)] lg:sticky lg:top-0">
+                        <h3 className="text-[12.5px] font-semibold tracking-wide text-white/60">סיכום הזמנה</h3>
+                        <div className="mt-3 space-y-2 text-[13.5px]">
                             <div className="flex items-baseline justify-between gap-3">
-                                <span className="text-white/85">פרסום באתר · {monthsText(siteMonths)}</span>
-                                <span className="font-bold">{sitePrice} ₪</span>
+                                <span className="text-white/75">פרסום באתר · {monthsText(siteMonths)}</span>
+                                <span className="font-semibold tabular-nums">{sitePrice} ₪</span>
                             </div>
                             {selectedBanner.value !== 'none' && (
                                 <div className="flex items-baseline justify-between gap-3">
-                                    <span className="text-white/85">{selectedBanner.label} · חודש אחד</span>
-                                    <span className="font-bold">{selectedBanner.price} ₪</span>
+                                    <span className="text-white/75">{selectedBanner.label} · חודש אחד</span>
+                                    <span className="font-semibold tabular-nums">{selectedBanner.price} ₪</span>
                                 </div>
                             )}
                         </div>
-                        <div className="my-4 h-px bg-white/15" />
+                        <div className="my-4 h-px bg-white/10" />
                         <div className="flex items-end justify-between gap-3">
-                            <span className="pb-1 text-[15px] font-bold">סה"כ לתשלום</span>
-                            <span className="text-[40px] font-black leading-none text-[#fbc403]">{totalPrice} ₪</span>
+                            <span className="pb-0.5 text-[14px] font-semibold">סה"כ לתשלום</span>
+                            <span className="text-[32px] font-extrabold leading-none tracking-tight text-[#fbc403] tabular-nums">{totalPrice} ₪</span>
                         </div>
-                        <p className="mt-2 text-[12.5px] text-white/70">{selectedPlan.months} חודשי פרסום. לאחר אישור המנהל, העסק יוצג לתקופה הנ"ל</p>
+                        <p className="mt-2 text-[12px] leading-snug text-white/60">{selectedPlan.months} חודשי פרסום. לאחר אישור המנהל, העסק יוצג לתקופה הנ"ל</p>
 
                         {error && (
                             <div className="mt-4 flex items-start gap-2 rounded-[12px] bg-[#fdecec] p-3 text-[13px] text-[#c0392b]">
@@ -365,13 +365,13 @@ export default function TranzilaPayment({ business, user, onPaymentComplete, onC
                         )}
 
                         <button type="button" onClick={() => initPayment(selectedPlan, selectedBanner)} disabled={isLoading}
-                            className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[17px] font-black text-[#11457a] transition-transform hover:-translate-y-0.5 disabled:opacity-70">
+                            className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbc403] text-[15.5px] font-bold text-[#11457a] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(251,196,3,0.35)] disabled:opacity-70">
                             {isLoading
-                                ? <><Loader2 className="h-5 w-5 animate-spin" />טוען טופס תשלום...</>
-                                : <><Lock className="h-5 w-5" />מעבר לתשלום — {totalPrice} ₪</>}
+                                ? <><Loader2 className="h-4 w-4 animate-spin" />טוען טופס תשלום...</>
+                                : <><Lock className="h-4 w-4" />מעבר לתשלום — {totalPrice} ₪</>}
                         </button>
-                        <button type="button" onClick={onCancel} className="mt-2 w-full py-2 text-[14px] font-bold text-white/70 hover:text-white">ביטול</button>
-                        <p className="mt-2 flex items-start gap-1.5 text-[11.5px] leading-snug text-white/60">
+                        <button type="button" onClick={onCancel} className="mt-1.5 w-full py-2 text-[13px] text-white/60 hover:text-white">ביטול</button>
+                        <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-snug text-white/50">
                             <ShieldCheck className="mt-[1px] h-3.5 w-3.5 shrink-0" />
                             התשלום מאובטח ומעובד ע"י טרנזילה — פרטי הכרטיס אינם עוברים דרך האתר שלנו
                         </p>
