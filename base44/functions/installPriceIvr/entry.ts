@@ -14,11 +14,28 @@ function ini(raw) {
   }
   return fields;
 }
-async function read(path){
-  const r=await yemotApiCall('GetTextFile',{what:'ivr2:'+path.replace(/\/$/,'')+'/ext.ini'});
-  if(r.ok && typeof r.data?.contents==='string') return ini(r.data.contents);
+async function readText(what){
+  const r=await yemotApiCall('GetTextFile',{what});
+  if(r.ok && typeof r.data?.contents==='string') return r.data.contents;
   if(!r.inconclusive && /not exist|not found|לא קיים/i.test(r.error||'')) return null;
-  throw Error('קריאת הגדרות הקו נכשלה בשלוחה '+path);
+  throw Error('קריאת הגדרות הקו נכשלה: '+what);
+}
+async function read(path){
+  const text=await readText('ivr2:'+path.replace(/\/$/,'')+'/ext.ini');
+  return text===null?null:ini(text);
+}
+async function backupLegacy(){
+  const source='ivr2:/2/ext.ini';
+  const raw=await readText(source);
+  if(ini(raw).type!=='tzintuk')throw Error('סוג שלוחה 2 השתנה לפני הגיבוי');
+  const backup='ivr2:/price-ivr-before-extension-2-tzintuk.ini';
+  const existing=await readText(backup);
+  if(existing===null){
+    const uploaded=await yemotApiCall('UploadTextFile',{what:backup,contents:raw});
+    if(!uploaded.ok)throw Error('שמירת גיבוי שלוחה 2 נכשלה');
+  }
+  if(await readText(backup)!==raw || await readText(source)!==raw)
+    throw Error('הגיבוי וההגדרה הנוכחית של שלוחה 2 אינם תואמים');
 }
 function owned(path,c) {
   return path==='/2'?c?.type==='api' && c.api_link===endpoint:c?.type==='go_to_folder'&&c.go_to_folder==='/2';
@@ -36,7 +53,8 @@ export default async function(req){
     const {action}=await req.json();
     if(!['inspect','install'].includes(action))return Response.json({error:'פעולה לא מוכרת'},{status:400});
     const states=Object.fromEntries(await Promise.all([...slots,...menus].map(async path=>[path,await read(path)])));
-    for(const path of slots) if(states[path]&&!owned(path,states[path]))
+    const legacy=states['/2']?.type==='tzintuk';
+    for(const path of slots) if(states[path]&&!owned(path,states[path])&&!(path==='/2'&&legacy))
       return Response.json({ok:false,message:'שלוחה '+path+' כבר בשימוש ('+(states[path].type||'ללא סוג')+'). ההגדרה הקיימת נשמרה'});
     for(const path of menus) if(states[path]?.type!=='menu'||!states[path]?.menu_voice)
       return Response.json({ok:false,message:'יש לבדוק ידנית את ברכת הכניסה בתפריט '+path});
@@ -48,13 +66,19 @@ export default async function(req){
     if(ready||action==='inspect')return Response.json({ok:true,ready,message:ready?'שלוחה 2 וההפניות אליה אומתו בקו':'אפשר להפעיל את שלוחה 2'});
     const probe=await fetch(endpoint,{method:'POST',body:new URLSearchParams({token:secret,ApiExtension:'/2'}),signal:AbortSignal.timeout(15000)});
     if(!probe.ok||!(await probe.text()).includes('=Ph1,'))throw Error('השירות המפורסם עדיין אינו מחזיר את תפריט המחירים');
-    if(!configured)await update('/2',fields);
+    if(!configured){
+      const current=await read('/2');
+      if(current?.type==='tzintuk'&&legacy)await backupLegacy();
+      else if(current&&!owned('/2',current))throw Error('הגדרת שלוחה 2 השתנתה');
+      await update('/2',fields);
+    }
     for(const p of slots.slice(1))if(!owned(p,states[p]))await update(p,{type:'go_to_folder',go_to_folder:'/2'});
     for(const p of menus){
       const c=await read(p);
       if(c?.type!=='menu'||!c.menu_voice)throw Error('יש לבדוק את תפריט '+p);
       if(!c.menu_voice.includes(intro))await update(p,{type:'menu',menu_voice:c.menu_voice+'. '+intro,say_menu_voice:'yes'});
     }
+    console.info('Price IVR: extension 2 and menu routes verified');
     return Response.json({ok:true,ready:true,message:'שלוחה 2 הופעלה ואומתה בקו'});
   }catch(error){return Response.json({ok:false,message:String(error.message).slice(0,180)});}
 }
