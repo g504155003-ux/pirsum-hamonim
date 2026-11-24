@@ -1,3 +1,4 @@
+import { emailShell } from './mchadashEmail.ts';
 // תבנית המייל המשותפת — משמשת גם לשליחה דרך Resend וגם דרך Gmail האישי
 export const COLORS = {
     primary: "#11457a",
@@ -40,40 +41,11 @@ export function generateEmailTemplate(
     hideAutomatedMessage?: boolean,
     includeUnsubscribe: boolean = true
 ) {
-    return `
-<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${subject}</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Heebo:wght@400;500;700;900&display=swap');
-        body { margin: 0; padding: 0; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif; }
-        div, p, a, h1, h2, h3, h4, h5, h6, span { font-family: 'Heebo', 'Assistant', Arial, sans-serif; }
-        a:hover { opacity: 0.9; }
-    </style>
-</head>
-<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-    <div style="${STYLES.container}">
-        <div style="${STYLES.header}">
-            <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-            <div style="color: #11457a; font-size: 14px; margin-top: 8px; letter-spacing: 0.5px;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div>
-        </div>
-        
-        <div style="${STYLES.body}">
-            ${content}
-        </div>
-        
-        <div style="${STYLES.footer}">
-            ${!hideAutomatedMessage ? `<p style="margin: 0;">הודעה זו נשלחה ממערכת מ׳חדש</p>` : ''}
-            ${includeUnsubscribe ? `<p style="margin: 10px 0;">
-                <a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a>
-            </p>` : ''}
-            <p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} מ׳חדש · כל הזכויות שמורות</p>
-        </div>
-    </div>
-</body>
-</html>
-    `;
+    // the מ'חדש shell (24.11.2026) — same signature as before, so every caller keeps working
+    return emailShell({
+        title: subject,
+        body: content,
+        unsubscribeUrl: includeUnsubscribe ? unsubscribeUrl : undefined,
+        hideAutomatedMessage,
+    });
 }

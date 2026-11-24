@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
+import { emailShell, h1, h2, p, notice, card, button, signature } from '../../shared/mchadashEmail.ts';
 
 // תמונת הפתיחה של סרטון ההדרכה המוצגת במייל
 const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
@@ -99,49 +100,23 @@ Deno.serve(async (req) => {
       // כיבוי התראות — אם בעל העסק כיבה תזכורות קידום או את המתג הראשי, דלג
       if (business.notif_master_enabled === false || business.notif_promotion_reminders === false) continue;
 
-      const promoHtml = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
-<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-</div>
-<div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #11457a; margin-top: 0;">🚀 כל שליחה מקדמת את העסק שלך</h2>
-<p>שלום,</p>
-<p>רצינו להכיר לך עוד דרך פשוטה וחינמית להגדיל את החשיפה של העסק <strong>"${business.name}"</strong> ולהגיע ללקוחות חדשים:</p>
-<div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #1e40af; margin-top: 0;">שליחת מיילים פרסומיים ובקשת המלצות — ישירות מהאתר</h3>
-<p style="color: #334155; margin: 8px 0 0;">מתוך האתר תוכל לשלוח <strong>מיילים מעוצבים ופרסומיים</strong> ללקוחות שלך, או לבקש מהם <strong>המלצה על העסק</strong>. אפשר גם לקבל <strong>קישור לשליחה דרך הוואטסאפ</strong>, כדי לשתף את העסק שלך בקלות עם כמה שיותר אנשים.</p>
-</div>
-<div style="background: linear-gradient(135deg, #fffbeb 0%, #fbe7a1 100%); border: 2px solid #11457a; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #11457a; margin-top: 0;">כל שליחה וכל לחיצה — מקדמת את העסק שלך</h3>
-<p style="color: #334155; margin: 8px 0 0;">כל שליחת מייל או לחיצה של משתמש חדש על הקישור שלך, <strong>מקדמת את העסק למקום גבוה יותר</strong> בעמוד הבית ובעמוד הקטגוריה שלך. ככל שתהיה פעיל יותר בשליחות — כך העסק שלך יקבל <strong>יותר חשיפה ללקוחות פוטנציאליים</strong> שמחפשים בדיוק את השירות שלך.</p>
-</div>
-<h3 style="color: #0f172a; margin: 28px 0 10px;">🎬 צפו בסרטון ההדרכה הקצר</h3>
-<div style="text-align: center; margin: 0 0 30px;">
-<a href="${origin}/VideoGuide" style="text-decoration: none; display: block; max-width: 500px; margin: 0 auto;">
-<div style="position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.15);">
-<img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="500" style="display: block; width: 100%; height: auto; border: 0;">
-<div style="position: absolute; top: 50%; left: 50%; margin-top: -34px; margin-left: -34px; width: 68px; height: 68px; background: #11457a; border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); text-align: center; line-height: 62px; font-size: 24px; color: #ffffff;">▶</div>
-</div>
-</a>
-<p style="color: #475569; font-size: 15px; margin: 12px 0 0;">לחיצה על התמונה תפתח את עמוד ההדרכות באתר</p>
-</div>
-<div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">כניסה ללוח הבקרה</a>
-</div>
-<p>בהצלחה,<br>צוות מ׳חדש</p>
-<p style="background: #f8fafc; border-right: 4px solid #11457a; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
-</div>
-<div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
-<p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
-</div>
-</div>
-</body>
-</html>`;
+      const promoHtml = emailShell({
+        title: 'כל שליחה מקדמת את העסק שלך',
+        preheader: `עוד דרך פשוטה וחינמית להגדיל את החשיפה של "${business.name}"`,
+        unsubscribeUrl: `${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}`,
+        body: [
+          h1('כל שליחה מקדמת', 'את העסק שלך'),
+          p('שלום,'),
+          p(`רצינו להכיר לך עוד דרך פשוטה וחינמית להגדיל את החשיפה של העסק <strong>"${business.name}"</strong> ולהגיע ללקוחות חדשים:`),
+          notice('מתוך האתר תוכל לשלוח <strong>מיילים מעוצבים ופרסומיים</strong> ללקוחות שלך, או לבקש מהם <strong>המלצה על העסק</strong>. אפשר גם לקבל <strong>קישור לשליחה דרך הוואטסאפ</strong>, כדי לשתף את העסק שלך בקלות עם כמה שיותר אנשים.', 'שליחת מיילים פרסומיים ובקשת המלצות — ישירות מהאתר', 'blue'),
+          notice('כל שליחת מייל או לחיצה של משתמש חדש על הקישור שלך, <strong>מקדמת את העסק למקום גבוה יותר</strong> בעמוד הבית ובעמוד הקטגוריה שלך. ככל שתהיה פעיל יותר בשליחות — כך העסק שלך יקבל <strong>יותר חשיפה ללקוחות פוטנציאליים</strong> שמחפשים בדיוק את השירות שלך.', 'כל שליחה וכל לחיצה — מקדמת את העסק שלך'),
+          h2('צפו בסרטון ההדרכה הקצר'),
+          card('לחיצה על התמונה תפתח את עמוד ההדרכות באתר', { image: GUIDE_VIDEO_POSTER_URL, href: `${origin}/VideoGuide` }),
+          button(`${origin}/Dashboard`, 'כניסה ללוח הבקרה'),
+          signature('בהצלחה,<br>צוות מ׳חדש'),
+          notice('יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר.', undefined, 'blue'),
+        ].join(''),
+      });
 
       const emailData = {
         from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,

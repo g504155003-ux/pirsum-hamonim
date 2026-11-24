@@ -1,17 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { emailShell } from '../../shared/mchadashEmail.ts';
 
-const STYLES = {
-  container: `max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Heebo', 'Assistant', Arial, sans-serif;`,
-  header: `background: #fbc403; padding: 30px 20px; text-align: center;`,
-  logo: `color: white; font-size: 24px; font-weight: 800; text-decoration: none; letter-spacing: 1px;`,
-  body: `padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;`,
-  footer: `background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;`,
-  unsubscribe: `color: #11457a; text-decoration: none; font-weight: 600;`
-};
-
+// System wrapper only — the campaign's own designed body (campaign.body_html) is inserted untouched.
 function generateEmailTemplate(content, unsubscribeUrl, subject) {
-  return `<!DOCTYPE html><html dir="rtl" lang="he"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${subject}</title></head><body style="margin:0;padding:20px;background-color:#fffbeb;font-family:'Heebo','Assistant',Arial,sans-serif;"><div style="${STYLES.container}"><div style="${STYLES.header}"><div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div><div style="color:#11457a;font-size:14px;margin-top:8px;letter-spacing:0.5px;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div></div><div style="${STYLES.body}">${content}</div><div style="${STYLES.footer}"><p style="margin:0;">הודעה זו נשלחה ממערכת מ׳חדש</p><p style="margin:10px 0;"><a href="${unsubscribeUrl}" style="${STYLES.unsubscribe}">הסרה מרשימת התפוצה</a></p><p style="margin:5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p></div></div></body></html>`;
+  return emailShell({ title: subject, body: content, unsubscribeUrl });
 }
 
 function matchCondition(business, cond) {

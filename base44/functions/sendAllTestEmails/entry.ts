@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.3';
+import { kicker, h1, h2, p, list, steps, button, notice, card, signature, C } from '../../shared/mchadashEmail.ts';
 
 // Mock Data
 const business = {
@@ -14,137 +15,74 @@ const templates = [
     {
         name: "אישור עסק",
         subject: `🎉 העסק "${business.name}" אושר ועלה לפרסום!`,
-        html: `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #4fbf26;">מזל טוב! העסק שלך אושר!</h2>
-                <p>שלום,</p>
-                <p>יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".</p>
-                
-                <div style="background-color: #fffbeb; border: 1px solid #fbe7a1; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                    <h3 style="color: #11457a; margin-top: 0;">מה הלאה?</h3>
-                    <p>✅ העסק שלך כעת גלוי לכל המבקרים באתר</p>
-                    <p>✅ תוכל לערוך ולעדכן את פרטי העסק בכל עת</p>
-                    <p>✅ המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל</p>
-                </div>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="https://pirsum-hamonim.com" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(17, 69, 122, 0.2);">
-                        כנס ללוח הבקרה שלך
-                    </a>
-                </div>
-                
-                <p>תודה שהצטרפת לקהילת "מ׳חדש"!</p>
-                <p>בהצלחה,<br>צוות מ׳חדש</p>
-            </div>
-        `
+        html: [
+            h1('מזל טוב! העסק שלך', 'אושר!'),
+            p('שלום,'),
+            p(`יש לנו חדשות מעולות! העסק שלך <strong>"${business.name}"</strong> אושר ועכשיו מופיע באתר "מ׳חדש".`),
+            notice(list([
+                'העסק שלך כעת גלוי לכל המבקרים באתר',
+                'תוכל לערוך ולעדכן את פרטי העסק בכל עת',
+                'המשך לשלוח פרסומים חודשיים כדי לשמור על העסק פעיל',
+            ]), 'מה הלאה?', 'green'),
+            button('https://pirsum-hamonim.com', 'כנס ללוח הבקרה שלך'),
+            p('תודה שהצטרפת לקהילת "מ׳חדש"!'),
+            signature('בהצלחה,<br>צוות מ׳חדש'),
+        ].join('')
     },
     {
         name: "התראה 1 (נשארו 3 ימים)",
         subject: `⏰ התראה: נשארו 3 ימים לסיום הפרסום של "${business.name}"`,
-        html: `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #f59e0b;">⏰ התראת תזכורת</h2>
-                <p>שלום,</p>
-                <p>זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.</p>
-                
-                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 3 ימים!</h3>
-                    <p style="font-size: 18px; color: #78350f;">כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.</p>
-                </div>
-                
-                <div style="background-color: #e0e7ff; border: 2px solid #6366f1; border-radius: 12px; padding: 20px; margin: 20px 0;">
-                    <h3 style="color: #312e81; margin-top: 0;">👀 העסק שלך כבר קיבל ${business.view_count} צפיות!</h3>
-                    <p style="font-size: 16px; color: #4338ca;">חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.</p>
-                </div>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="#" style="background: #11457a; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(17, 69, 122, 0.2);">
-                        שלח פרסום עכשיו
-                    </a>
-                </div>
-            </div>
-        `
+        html: [
+            kicker('התראת תזכורת'),
+            h1('נשארו רק', '3 ימים!'),
+            p('שלום,'),
+            p(`זו תזכורת שחודש הפרסום של העסק שלך <strong>"${business.name}"</strong> מסתיים בקרוב.`),
+            notice('כדי לשמור על העסק שלך פעיל, עליך לשלוח פרסום ל-7 נמענים חדשים.', 'נשארו רק 3 ימים!', 'yellow'),
+            notice('חבל שהעסק לא ימשיך להיות גלוי באתר ויפסיד עוד צפיות ופוטנציאל ללקוחות חדשים.', `העסק שלך כבר קיבל ${business.view_count} צפיות!`, 'blue'),
+            button('#', 'שלח פרסום עכשיו'),
+        ].join('')
     },
     {
         name: "התראה 2 (פג תוקף)",
         subject: `🚨 דחוף: פרסום העסק "${business.name}" הסתיים`,
-        html: `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #dc2626;">🚨 פרסום העסק שלך הסתיים</h2>
-                <p>שלום,</p>
-                <p>חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.</p>
-                
-                <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                    <h3 style="color: #991b1b; margin-top: 0;">העסק שלך אינו מופיע יותר באתר</h3>
-                    <p style="font-size: 18px; color: #7f1d1d;">לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.</p>
-                </div>
-                
-                <h3 style="color: #11457a;">איך אני מחזיר את העסק לאוויר?</h3>
-                <p>כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:</p>
-                <ol style="font-size: 16px; line-height: 2;">
-                    <li>היכנס ללוח הבקרה שלך</li>
-                    <li>שלח פרסום ל-7 נמענים חדשים</li>
-                    <li>העסק יחזור להיות פעיל ל-30 יום נוספים</li>
-                </ol>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="#" style="background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);">
-                        חזור לפרסום עכשיו!
-                    </a>
-                </div>
-            </div>
-        `
+        html: [
+            h1('פרסום העסק שלך הסתיים'),
+            p('שלום,'),
+            p(`חודש הפרסום של העסק <strong>"${business.name}"</strong> הסתיים.`),
+            notice('לקוחות פוטנציאליים לא יכולים למצוא אותך כרגע.', 'העסק שלך אינו מופיע יותר באתר', 'red'),
+            h2('איך אני מחזיר את העסק לאוויר?'),
+            p('כדי להחזיר את העסק לאתר ולהמשיך לקבל חשיפה:'),
+            steps([
+                'היכנס ללוח הבקרה שלך',
+                'שלח פרסום ל-7 נמענים חדשים',
+                'העסק יחזור להיות פעיל ל-30 יום נוספים',
+            ]),
+            button('#', 'חזור לפרסום עכשיו!'),
+        ].join('')
     },
     {
         name: "המלצה ללקוח (מהעסק)",
         subject: `${business.name} - המלצה על עסק מעולה`,
-        html: `
-            <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #0f172a;">שלום!</h2>
-                <p>${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:</p>
-                
-                <div style="background: #fbc403; border-radius: 16px; padding: 24px; margin: 24px 0; color: white; border-bottom: 4px solid #11457a;">
-                    <h3 style="margin-top: 0; font-size: 24px;">${business.name}</h3>
-                    <p style="font-size: 16px; margin: 16px 0;">${business.description}</p>
-                    <p style="font-size: 14px; opacity: 0.9;">📍 ${business.locations.join(', ')}</p>
-                </div>
-                
-                <div style="text-align: center; margin: 32px 0;">
-                    <a href="#" style="background: #11457a; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px rgba(17, 69, 122, 0.25);">
-                        לחץ כאן לצפייה בעסק
-                    </a>
-                </div>
-                
-                <div style="background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0;">
-                    <h4 style="color: #4b5563; margin-top: 0;">💡 מה זה "מ׳חדש"?</h4>
-                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
-                        "מ׳חדש" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.
-                    </p>
-                </div>
-            </div>
-        `
+        html: [
+            h1('שלום!'),
+            p(`${business.name} חושב/ת שהעסק הזה יכול לעניין אותך:`),
+            card(`<div style="font-size:20px;font-weight:800;color:${C.blue};margin:0 0 8px;">${business.name}</div>
+                <div style="margin:0 0 8px;">${business.description}</div>
+                <div style="font-size:14px;color:${C.muted};">${business.locations.join(', ')}</div>`),
+            button('#', 'לחץ כאן לצפייה בעסק'),
+            notice('"מ׳חדש" היא קהילה של עסקים חרדיים שמפרסמים אחד את השני.', 'מה זה "מ׳חדש"?', 'blue'),
+        ].join('')
     },
     {
         name: "מייל דחיפה (Push)",
         subject: `🚀 סיים את רישום העסק "${business.name}" - רק 2 נמענים נותרו!`,
-        html: `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
-                <h2 style="color: #f59e0b;">⏰ העסק שלך כמעט מוכן לפרסום!</h2>
-                <p>שלום,</p>
-                <p>ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"מ׳חדש", אך טרם השלמת את התהליך.</p>
-                
-                <div style="background-color: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
-                    <h3 style="color: #92400e; margin-top: 0;">נשארו רק 2 נמענים נוספים! 🎯</h3>
-                    <p style="font-size: 18px; color: #78350f;">כבר הזנת 5 מתוך 7 הנדרשים - כמעט שם!</p>
-                </div>
-                
-                <div style="text-align: center; margin: 30px 0;">
-                    <a href="#" style="background: #f59e0b; color: #451a03; padding: 15px 30px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px; box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);">
-                        השלם את הרישום עכשיו! 🚀
-                    </a>
-                </div>
-            </div>
-        `
+        html: [
+            h1('העסק שלך כמעט', 'מוכן לפרסום!'),
+            p('שלום,'),
+            p(`ראינו שהתחלת לרשום את העסק <strong>"${business.name}"</strong> ב"מ׳חדש", אך טרם השלמת את התהליך.`),
+            notice('כבר הזנת 5 מתוך 7 הנדרשים - כמעט שם!', 'נשארו רק 2 נמענים נוספים!', 'yellow'),
+            button('#', 'השלם את הרישום עכשיו!'),
+        ].join('')
     }
 ];
 

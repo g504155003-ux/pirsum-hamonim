@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { emailShell, h1, p, notice, button, signature } from '../../shared/mchadashEmail.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -87,34 +88,19 @@ Deno.serve(async (req) => {
       // כיבוי התראות — אם בעל העסק כיבה מיילי המלצות או את המתג הראשי, דלג
       if (business.notif_master_enabled === false || business.notif_recommendation_pending === false) continue;
 
-      const recHtml = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
-<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-</div>
-<div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #11457a; margin-top: 0;">רק 6 עסקים מופיעים ב"המומלצים ביותר"</h2>
-<p>שלום,</p>
-<p>בעמוד הבית, תחת הכותרת <strong>"המומלצים ביותר"</strong>, מופיעים רק <strong>ששת העסקים עם הכי הרבה המלצות</strong> — זה המקום הראשון שכל לקוח רואה.</p>
-<div style="background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); border: 2px solid #eab308; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #854d0e; margin-top: 0;">לקוחות מחפשים עסקים עם המלצות</h3>
-<p style="color: #334155; margin: 8px 0 0;">לקוח חדש בוחר עסק לפי ההמלצות של לקוחות מרוצים. ככל שתאסוף יותר המלצות — כך תעלה לטופ 6 ותגיע לעיני יותר לקוחות. בקש מכל לקוח מרוצה המלצה קצרה, והיא תתפרסם בדף העסק שלך לעיני כל הגולשים.</p>
-</div>
-<div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">בקשת המלצה מלקוחות</a>
-</div>
-<p>בהצלחה,<br>צוות מ׳חדש</p>
-</div>
-<div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
-<p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
-</div>
-</div>
-</body>
-</html>`;
+      const recHtml = emailShell({
+        title: 'רק 6 עסקים מופיעים ב"המומלצים ביותר"',
+        preheader: 'המקום הראשון שכל לקוח רואה בעמוד הבית',
+        unsubscribeUrl: `${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}`,
+        body: [
+          h1('רק 6 עסקים מופיעים ב', '"המומלצים ביותר"'),
+          p('שלום,'),
+          p('בעמוד הבית, תחת הכותרת <strong>"המומלצים ביותר"</strong>, מופיעים רק <strong>ששת העסקים עם הכי הרבה המלצות</strong> — זה המקום הראשון שכל לקוח רואה.'),
+          notice('לקוח חדש בוחר עסק לפי ההמלצות של לקוחות מרוצים. ככל שתאסוף יותר המלצות — כך תעלה לטופ 6 ותגיע לעיני יותר לקוחות. בקש מכל לקוח מרוצה המלצה קצרה, והיא תתפרסם בדף העסק שלך לעיני כל הגולשים.', 'לקוחות מחפשים עסקים עם המלצות'),
+          button(`${origin}/Dashboard`, 'בקשת המלצה מלקוחות'),
+          signature('בהצלחה,<br>צוות מ׳חדש'),
+        ].join(''),
+      });
 
       const emailData = {
         from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,

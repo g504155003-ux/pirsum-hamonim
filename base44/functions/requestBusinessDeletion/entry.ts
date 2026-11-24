@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { kicker, h1, p, button, notice, infoBox } from '../../shared/mchadashEmail.ts';
 
 export default async function(req) {
   try {
@@ -50,20 +51,19 @@ export default async function(req) {
         await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
           to,
           subject: `בקשת מחיקת עסק: ${business.name}`,
-          html: `
-            <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-              <h1 style="color: #dc2626; font-size: 22px; font-weight: 800; margin: 0 0 16px 0;">בקשת מחיקת עסק חדשה</h1>
-              <p style="font-size: 16px;">בעל העסק <strong>"${business.name}"</strong> ביקש למחוק את העסק מהמערכת.</p>
-              <div style="background: #fef2f2; border-right: 4px solid #dc2626; border-radius: 8px; padding: 14px; margin: 16px 0;">
-                <strong>פרטי הבקשה:</strong><br/>
-                שם העסק: ${business.name}<br/>
-                מייל בעל העסק: ${business.owner_email || user.email}<br/>
-                תאריך הבקשה: ${new Date().toLocaleString('he-IL')}
-              </div>
-              <p style="font-size: 15px;">העסק סומן כבלתי-פעיל בינתיים. יש לאשר או לדחות את הבקשה מלוח הניהול.</p>
-              <a href="https://pirsum-hamonim.com/Admin" style="display: inline-block; background: #11457a; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 12px;">מעבר ללוח הניהול ←</a>
-            </div>
-          `,
+          // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש
+          html: [
+            kicker('התראת מערכת'),
+            h1('בקשת מחיקת עסק חדשה'),
+            p(`בעל העסק <strong>"${business.name}"</strong> ביקש למחוק את העסק מהמערכת.`),
+            infoBox([
+              ['שם העסק', `${business.name}`],
+              ['מייל בעל העסק', `${business.owner_email || user.email}`],
+              ['תאריך הבקשה', new Date().toLocaleString('he-IL')],
+            ], 'פרטי הבקשה:'),
+            notice('העסק סומן כבלתי-פעיל בינתיים. יש לאשר או לדחות את הבקשה מלוח הניהול.', undefined, 'red'),
+            button('https://pirsum-hamonim.com/Admin', 'מעבר ללוח הניהול ←'),
+          ].join(''),
           from_name: 'מ׳חדש - מערכת'
         });
       }

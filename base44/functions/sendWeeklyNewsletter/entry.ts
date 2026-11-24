@@ -5,6 +5,7 @@ import { createOpenTokensBulk, pixelHtmlForToken, injectPixel, wrapLinksForTrack
 import { isServiceIdentity } from '../../shared/authGuards.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { kicker, h1, h2, p, button, notice, card, divider, C } from '../../shared/mchadashEmail.ts';
 
 const APP_BASE_URL = 'https://pirsum-hamonim.com';
 
@@ -13,39 +14,31 @@ function buildNewsletterContentHtml(issue: any, items: any[], viewerUrl: string)
     const promos = items.filter((i: any) => i.type === 'promo');
     const news = items.filter((i: any) => i.type === 'new');
 
-    const row = (b: any): string => `<tr>
-        <td style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
-            <div style="font-weight:700;color:#0f172a;font-size:16px;">${escapeHtml(b.name)}</div>
-            <a href="${APP_BASE_URL}${b.url}" style="color:#11457a;font-size:13px;font-weight:600;text-decoration:none;">לעמוד העסק באתר ←</a>
-        </td>
-    </tr>`;
+    const row = (b: any): string => card(
+        `<div style="font-weight:800;color:${C.blue};font-size:17px;margin:0 0 4px;">${escapeHtml(b.name)}</div>
+            <a href="${APP_BASE_URL}${b.url}" style="color:${C.blue};font-size:13.5px;font-weight:700;text-decoration:none;">לעמוד העסק באתר ←</a>`,
+    );
 
-    const section = (title: string, rows: any[]): string => rows.length === 0 ? '' : `
-        <h3 style="font-size:19px;font-weight:800;color:#0f172a;margin:26px 0 8px;">${title} <span style="color:#94a3b8;font-weight:600;font-size:14px;">(${rows.length})</span></h3>
-        <table width="100%" cellpadding="0" cellspacing="0" dir="rtl">${rows.map(row).join('')}</table>`;
+    const section = (title: string, rows: any[]): string => rows.length === 0 ? '' :
+        h2(`${title} <span style="color:${C.faint};font-weight:600;font-size:14px;">(${rows.length})</span>`) + rows.map(row).join('');
 
     const shareText = `🔥 ניוזלטר המבצעים של מ׳חדש – גיליון ${issue.issue_number}\nכל המבצעים של השבוע במקום אחד:\n${viewerUrl}`;
 
-    return `
-        <div style="text-align:center;margin-bottom:24px;">
-            <div style="font-size:15px;font-weight:700;color:#11457a;">🔥 ניוזלטר המבצעים · גיליון ${issue.issue_number}</div>
-            <h1 style="font-size:27px;font-weight:900;color:#0f172a;margin:8px 0 4px;">${escapeHtml(issue.title)}</h1>
-            <div style="color:#94a3b8;font-size:14px;">${escapeHtml(issue.date_text)}</div>
-        </div>
-        <p style="margin:0 0 22px;text-align:center;">כל המבצעים והעסקים החדשים של השבוע — מרוכזים בגיליון אחד.</p>
-        <div style="text-align:center;margin-bottom:28px;">
-            <a href="${viewerUrl}" style="display:inline-block;background:#11457a;color:#ffffff;padding:15px 44px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;">צפה בניוזלטר 🎁</a>
-        </div>
-        ${section('🔥 מבצעי השבוע', promos)}
-        ${section('✨ עסקים חדשים באתר', news)}
-        <div style="margin-top:28px;padding:20px;background:#fffbeb;border:1px solid #fbe7a1;border-radius:14px;text-align:center;">
-            <p style="margin:0 0 12px;font-weight:700;color:#0f172a;">🎁 רוצה לקבל את הניוזלטר כל שבוע?</p>
-            <a href="${viewerUrl}?join=1" style="display:inline-block;background:#0f172a;color:#ffffff;padding:12px 32px;border-radius:10px;font-weight:700;text-decoration:none;">הצטרפות לניוזלטר</a>
-        </div>
-        <div style="text-align:center;margin-top:18px;">
-            <a href="https://wa.me/?text=${encodeURIComponent(shareText)}" style="color:#11457a;font-weight:700;text-decoration:none;font-size:14px;">📤 העבר לחבר בוואטסאפ</a>
-        </div>
-    `;
+    return [
+        kicker(`ניוזלטר המבצעים · גיליון ${issue.issue_number}`),
+        h1(escapeHtml(issue.title)),
+        p(escapeHtml(issue.date_text), { muted: true, small: true }),
+        p('כל המבצעים והעסקים החדשים של השבוע — מרוכזים בגיליון אחד.'),
+        button(viewerUrl, 'צפה בניוזלטר'),
+        section('מבצעי השבוע', promos),
+        section('עסקים חדשים באתר', news),
+        divider(),
+        notice(
+            `<div style="text-align:center;"><div style="font-weight:800;margin:0 0 4px;">רוצה לקבל את הניוזלטר כל שבוע?</div></div>` +
+            button(`${viewerUrl}?join=1`, 'הצטרפות לניוזלטר', 'outline'),
+        ),
+        p(`<a href="https://wa.me/?text=${encodeURIComponent(shareText)}" style="color:${C.blue};font-weight:700;text-decoration:none;">העבר לחבר בוואטסאפ</a>`, { center: true, small: true }),
+    ].join('');
 }
 
 Deno.serve(async (req) => {

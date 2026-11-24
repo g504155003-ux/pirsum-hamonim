@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { phoneEventSummaryBody } from '../../shared/phoneEventSummaryEmail.ts';
+import { notice } from '../../shared/mchadashEmail.ts';
 import {secrets} from 'base44:runtime';
 import {yemotApiCall} from '../../shared/tzintukTasks.ts';
 const nativeText='ברוכים הבאים לפרסום המונים לשמיעת התראות היומן הקישו 3 להרשמה לצינתוקים הקישו 7';
@@ -21,10 +22,10 @@ export default async function(req){
   const event={event_title:'פגישת תכנון — אירוע לדוגמה',event_start:start.toISOString(),
    event_location:'רחוב רבי עקיבא 15, בני ברק — מיקום לדוגמה',minutes_before:40,
    send_at:new Date(start.getTime()-40*60000).toISOString(),google_email_minutes:30};
-  const html='<div dir="rtl" style="padding:14px;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;"><strong>מייל לדוגמה בלבד</strong><p>לא נוצר אירוע ביומן, לא נקבע צינתוק ולא הופעלה תזכורת Google. כל הפרטים להמחשה בלבד.</p></div>'+
+  const html=notice('לא נוצר אירוע ביומן, לא נקבע צינתוק ולא הופעלה תזכורת Google. כל הפרטים להמחשה בלבד.','מייל לדוגמה בלבד','blue')+
    phoneEventSummaryBody(event,[{phone:'0504155003',ok:true}]);
   const response=await service.functions.invoke('sendEmailViaResend',{to:'g504155003@gmail.com',
-   subject:'מייל לדוגמה — סיכום אירוע מהטלפון ותזכורת Google',html,raw_html:false,from_name:'פרסום המונים'});
+   subject:'מייל לדוגמה — סיכום אירוע מהטלפון ותזכורת Google',html,raw_html:false,from_name:'מ׳חדש'});
   const data=response?.data ?? response;
   return Response.json({success:data?.success===true && !!data.messageId && !data.deferred,
    status:data?.status||null,messageId:data?.messageId||null,error:data?.error||null});

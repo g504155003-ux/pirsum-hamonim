@@ -1,62 +1,58 @@
 import { createClient } from 'npm:@base44/sdk@0.8.23';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { h1, p, list, steps, notice, button, signature } from '../../shared/mchadashEmail.ts';
 
 // בלוק הסבר על התועלת של פרסום מבצע — משותף לשני המיילים
-const promoBenefitsBlock = `
-    <div style="background-color: #fff7ed; border-right: 4px solid #f59e0b; border-radius: 12px; padding: 18px; margin: 24px 0;">
-        <h3 style="color: #9a3412; margin: 0 0 8px; font-size: 18px;">🔥 למה כדאי לפרסם מבצע?</h3>
-        <ul style="margin: 0; padding-right: 18px; line-height: 1.9; color: #7c2d12; font-size: 15px;">
-            <li>העסק שלך מוצג לגולשים שמסננים לפי הכפתור <strong>"עכשיו במבצע"</strong> — קהל שמחפש דווקא מבצעים</li>
-            <li>המבצע מופץ למנויי <strong>הניוזלטר של העסקים במבצע</strong> — חשיפה נוספת לקהל חדש</li>
-            <li>כרטיס העסק שלך בולט עם תג "מבצע" 🔥 שמושך לחיצות ופניות</li>
-        </ul>
-    </div>
-`;
+const promoBenefitsBlock = notice(
+    list([
+        'העסק שלך מוצג לגולשים שמסננים לפי הכפתור <strong>"עכשיו במבצע"</strong> — קהל שמחפש דווקא מבצעים',
+        'המבצע מופץ למנויי <strong>הניוזלטר של העסקים במבצע</strong> — חשיפה נוספת לקהל חדש',
+        'כרטיס העסק שלך בולט עם תג "מבצע" שמושך לחיצות ופניות',
+    ]),
+    'למה כדאי לפרסם מבצע?',
+    'yellow'
+);
 
-const dashboardCta = `
-    <div style="text-align: center; margin: 28px 0;">
-        <a href="https://pirsum-hamonim.com/Dashboard" style="display: inline-block; background-color: #11457a; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3);">
-            כניסה להאיזור האישי
-        </a>
-    </div>
-`;
+const dashboardCta = button('https://pirsum-hamonim.com/Dashboard', 'כניסה להאיזור האישי');
 
 // התראה ראשונה — נשלחת פעם אחת בערך 24 שעות לפני פקיעת המבצע
 function preExpiryEmail(business) {
     const name = escapeHtml(business.name);
-    return `
-        <h1 style="color: #f59e0b; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">⏳ המבצע שלך מסתיים בעוד פחות מיממה</h1>
-        <p>שלום,</p>
-        <p>המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.</p>
-        ${promoBenefitsBlock}
-        <div style="background-color: #fffbeb; border-right: 4px solid #11457a; border-radius: 12px; padding: 18px; margin: 24px 0;">
-            <p style="margin: 0 0 6px; font-weight: 700; color: #11457a;">רוצה להאריך את המבצע?</p>
-            <p style="margin: 0; color: #334155;">כנס ל<strong>"האיזור האישי"</strong> ← לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong> ← הארך את תקופת המבצע בכמה לחיצות. התמונה נשמרה אצלך, אין צורך להעלות אותה מחדש.</p>
-        </div>
-        ${dashboardCta}
-        <p>בהצלחה,<br>צוות מ׳חדש</p>
-    `;
+    return [
+        h1('המבצע שלך מסתיים בעוד פחות מיממה'),
+        p('שלום,'),
+        p(`המבצע/ההנחה המיוחדת של העסק <strong>"${name}"</strong> עומדת להסתיים — בעוד פחות מ-24 שעות תוקף הפרסום יפוג והמבצע יוסר מהאתר.`),
+        promoBenefitsBlock,
+        notice(
+            'כנס ל<strong>"האיזור האישי"</strong> ← לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong> ← הארך את תקופת המבצע בכמה לחיצות. התמונה נשמרה אצלך, אין צורך להעלות אותה מחדש.',
+            'רוצה להאריך את המבצע?',
+            'blue'
+        ),
+        dashboardCta,
+        signature('בהצלחה,<br>צוות מ׳חדש'),
+    ].join('');
 }
 
 // התראה שנייה — נשלחת פעם אחת לאחר שהמבצע הוסר
 function expiredEmail(business) {
     const name = escapeHtml(business.name);
-    return `
-        <h1 style="color: #ef4444; font-size: 26px; font-weight: 800; margin: 0 0 16px 0;">הפרסום של המבצע הוסר מהאתר</h1>
-        <p>שלום,</p>
-        <p>תוקף המבצע של העסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.</p>
-        <div style="background-color: #f0fdf4; border-right: 4px solid #16a34a; border-radius: 12px; padding: 18px; margin: 24px 0;">
-            <p style="margin: 0; color: #14532d;"><strong>הכל לא אבוד — את המבצע ניתן להחזיר בכמה לחיצות:</strong></p>
-            <ol style="margin: 10px 0 0 0; padding-right: 18px; line-height: 1.9; color: #166534;">
-                <li>כנס ל<strong>"האיזור האישי"</strong> (לוח הבקרה)</li>
-                <li>לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong></li>
-                <li>התמונה נשמרה אצלך — פשוט הארך את התוקף, או העלה מבצע חדש</li>
-            </ol>
-        </div>
-        ${promoBenefitsBlock}
-        ${dashboardCta}
-        <p>בהצלחה,<br>צוות מ׳חדש</p>
-    `;
+    return [
+        h1('הפרסום של המבצע הוסר מהאתר'),
+        p('שלום,'),
+        p(`תוקף המבצע של העסק <strong>"${name}"</strong> פג, והפרסום הוסר מהאתר.`),
+        notice(
+            steps([
+                'כנס ל<strong>"האיזור האישי"</strong> (לוח הבקרה)',
+                'לחץ על הכפתור <strong>"פרסם מבצע/הנחה מיוחדת"</strong>',
+                'התמונה נשמרה אצלך — פשוט הארך את התוקף, או העלה מבצע חדש',
+            ]),
+            'הכל לא אבוד — את המבצע ניתן להחזיר בכמה לחיצות:',
+            'green'
+        ),
+        promoBenefitsBlock,
+        dashboardCta,
+        signature('בהצלחה,<br>צוות מ׳חדש'),
+    ].join('');
 }
 
 Deno.serve(async (req) => {

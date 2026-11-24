@@ -154,7 +154,7 @@ export default function AdminUpdateSender() {
                                 <AlertDialogDescription>
                                     פעולה זו תשלח מייל ל-{recipientCount} משתמשים ומוזמנים (לאחר סינון כפילויות).
                                     <br /><br />
-                                    <strong>נושא המייל:</strong> התחדשנו! עיצוב חדש ושדרוג חווית השימוש בפרסום המונים
+                                    <strong>נושא המייל:</strong> התחדשנו! עיצוב חדש ושדרוג חווית השימוש במ׳חדש
                                     <br />
                                     המייל מכיל הסבר על השדרוג וכפתור כניסה לאתר החדש.
                                 </AlertDialogDescription>

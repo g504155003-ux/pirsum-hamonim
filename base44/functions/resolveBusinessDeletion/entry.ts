@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { h1, p, notice, signature } from '../../shared/mchadashEmail.ts';
 
 export default async function(req) {
   try {
@@ -39,13 +40,13 @@ export default async function(req) {
           await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
             to: delReq.owner_email,
             subject: `העסק "${delReq.business_name}" נמחק מהמערכת`,
-            html: `
-              <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-                <h1 style="color: #1e293b; font-size: 22px; font-weight: 800; margin: 0 0 16px 0;">שלום,</h1>
-                <p style="font-size: 16px;">בקשתך למחוק את העסק <strong>"${delReq.business_name}"</strong> אושרה, והעסק נמחק בהצלחה מהמערכת.</p>
-                <p style="font-size: 15px; color: #64748b;">תודה שפנית אלינו.</p>
-              </div>
-            `,
+            // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש
+            html: [
+              h1('שלום,'),
+              p(`בקשתך למחוק את העסק <strong>"${delReq.business_name}"</strong> אושרה, והעסק נמחק בהצלחה מהמערכת.`),
+              p('תודה שפנית אלינו.', { muted: true }),
+              signature(),
+            ].join(''),
             from_name: 'מ׳חדש'
           });
         }
@@ -72,14 +73,14 @@ export default async function(req) {
           await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
             to: delReq.owner_email,
             subject: `בקשת מחיקת העסק "${delReq.business_name}" נדחתה`,
-            html: `
-              <div style="direction: rtl; font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-                <h1 style="color: #1e293b; font-size: 22px; font-weight: 800; margin: 0 0 16px 0;">שלום,</h1>
-                <p style="font-size: 16px;">בקשתך למחוק את העסק <strong>"${delReq.business_name}"</strong> נדחתה על ידי מנהל המערכת.</p>
-                ${rejection_reason ? `<div style="background: #f8fafc; border-right: 4px solid #64748b; border-radius: 8px; padding: 14px; margin: 16px 0;"><strong>סיבה:</strong> ${rejection_reason}</div>` : ''}
-                <p style="font-size: 15px;">העסק הוחזר לפעילות. לכל שאלה ניתן לפנות למנהל המערכת.</p>
-              </div>
-            `,
+            // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש
+            html: [
+              h1('שלום,'),
+              p(`בקשתך למחוק את העסק <strong>"${delReq.business_name}"</strong> נדחתה על ידי מנהל המערכת.`),
+              rejection_reason ? notice(`${rejection_reason}`, 'סיבה:', 'blue') : '',
+              p('העסק הוחזר לפעילות. לכל שאלה ניתן לפנות למנהל המערכת.'),
+              signature(),
+            ].join(''),
             from_name: 'מ׳חדש'
           });
         }

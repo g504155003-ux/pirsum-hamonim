@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { emailShell, kicker, h1, h2, button, infoBox, card } from '../../shared/mchadashEmail.ts';
 
 /**
  * פעולה ממוקדת לטפסי "צור קשר" ציבוריים (אתר, דף עסק, דף נחיתה).
@@ -45,32 +46,37 @@ export default async function(req: Request): Promise<Response> {
             subject = `פנייה חדשה מאתר "מ׳חדש" מאת: ${safeName}`;
             fromName = 'טופס צור קשר (מ׳חדש)';
             rawHtml = true;
-            html = `
-                <div dir="rtl">
-                    <h3>פנייה חדשה התקבלה דרך טופס צור הקשר:</h3>
-                    <p><strong>שם הפונה:</strong> ${safeName}</p>
-                    <p><strong>דוא"ל לחזרה:</strong> ${safeEmail}</p>
-                    <hr />
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <p>${safeMessage}</p>
-                </div>`;
+            // raw_html=true → נשלח כמות שהוא, לכן המעטפת המלאה נבנית כאן
+            html = emailShell({
+                title: subject,
+                hideAutomatedMessage: true,
+                body: [
+                    kicker('טופס צור קשר'),
+                    h1('פנייה חדשה התקבלה דרך טופס צור הקשר'),
+                    infoBox([
+                        ['שם הפונה', safeName],
+                        ['דוא"ל לחזרה', safeEmail],
+                    ]),
+                    h2('תוכן ההודעה'),
+                    card(safeMessage),
+                ].join(''),
+            });
         } else {
             const sourceLabel = source === 'landing_page' ? 'מתוך דף נחיתה' : 'באתר';
             subject = `הודעה חדשה לעסק "${safeBusinessName}" ממתינה לאישור`;
             fromName = 'מערכת התראות';
-            html = `
-                <div dir="rtl" style="font-family: Arial, sans-serif;">
-                    <h2>התקבלה הודעה חדשה ${sourceLabel}</h2>
-                    <p><strong>מאת:</strong> ${safeName} (${safeEmail})</p>
-                    <p><strong>אל עסק:</strong> ${safeBusinessName}</p>
-                    <p><strong>תוכן ההודעה:</strong></p>
-                    <p style="background-color: #f3f4f6; padding: 10px; border-radius: 5px;">${safeMessage}</p>
-                    <p>
-                        <a href="${APP_URL}/Admin" style="background-color: #11457a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
-                            לחץ כאן לניהול הודעות
-                        </a>
-                    </p>
-                </div>`;
+            // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש
+            html = [
+                kicker('מערכת התראות'),
+                h1(`התקבלה הודעה חדשה ${sourceLabel}`),
+                infoBox([
+                    ['מאת', `${safeName} (${safeEmail})`],
+                    ['אל עסק', safeBusinessName],
+                ]),
+                h2('תוכן ההודעה'),
+                card(safeMessage),
+                button(`${APP_URL}/Admin`, 'לחץ כאן לניהול הודעות'),
+            ].join('');
         }
 
         let sent = 0;

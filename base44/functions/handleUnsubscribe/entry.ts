@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { kicker, h1, p, infoBox } from '../../shared/mchadashEmail.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -34,18 +35,17 @@ Deno.serve(async (req) => {
             try {
                 const safeEmail = escapeHtml(email);
                 const safeReason = escapeHtml(reason);
-                const emailContent = `
-                    <div dir="rtl" style="font-family: Arial, sans-serif; padding: 20px;">
-                        <h2 style="color: #8b5cf6;">ביטול הרשמה למיילים</h2>
-                        <p>נמען הסיר את עצמו מרשימת התפוצה:</p>
-                        <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0;">
-                            <p><strong>כתובת מייל:</strong> ${safeEmail}</p>
-                            ${safeReason ? `<p><strong>סיבה:</strong> ${safeReason}</p>` : ''}
-                            <p><strong>תאריך:</strong> ${new Date().toLocaleString('he-IL')}</p>
-                        </div>
-                        <p style="color: #6b7280; font-size: 14px;">מייל זה לא יקבל יותר הודעות מהמערכת.</p>
-                    </div>
-                `;
+                // גוף בלבד — sendEmailViaResend עוטף אותו במעטפת מ׳חדש (generateEmailTemplate)
+                const infoRows: [string, string][] = [['כתובת מייל', safeEmail]];
+                if (safeReason) infoRows.push(['סיבה', safeReason]);
+                infoRows.push(['תאריך', new Date().toLocaleString('he-IL')]);
+                const emailContent = [
+                    kicker('התראת מערכת'),
+                    h1('ביטול הרשמה למיילים'),
+                    p('נמען הסיר את עצמו מרשימת התפוצה:'),
+                    infoBox(infoRows),
+                    p('מייל זה לא יקבל יותר הודעות מהמערכת.', { muted: true, small: true }),
+                ].join('');
 
                 await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
                     to: 'g504155003@gmail.com',

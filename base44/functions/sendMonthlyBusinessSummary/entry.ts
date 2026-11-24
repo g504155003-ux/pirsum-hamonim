@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.41';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
+import { kicker, h1, h2, p, stats, notice, card, button, C } from '../../shared/mchadashEmail.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -182,77 +183,61 @@ function buildSummaryHtml({ businessName, monthlyViews, totalViews, recCount, ha
     const videoGuideUrl = 'https://pirsum-hamonim.com/VideoGuide';
     // תמונת הפתיחה של סרטון ההדרכה — זהה לכרטיס הוידאו במייל האוטומטי שאחרי אישור עסק חדש
     const GUIDE_VIDEO_POSTER_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/f73415a93_Screenshot2026-09-15021042.png';
-    const landingBadge = hasLanding
-        ? `<span style="display:inline-block; background:#dcfce7; color:#15803d; padding:6px 14px; border-radius:50px; font-weight:700; font-size:14px;">✅ קיים דף נחיתה פרטי</span>`
-        : `<span style="display:inline-block; background:#fef3c7; color:#b45309; padding:6px 14px; border-radius:50px; font-weight:700; font-size:14px;">⚠️ עדיין ללא דף נחיתה פרטי</span>`;
+    const landingStatus = hasLanding
+        ? notice('קיים דף נחיתה פרטי', undefined, 'green')
+        : notice('עדיין ללא דף נחיתה פרטי', undefined, 'yellow');
 
-    return `
-        <h1 style="color:#0f172a; font-size:26px; font-weight:800; margin:0 0 8px 0;">📊 סיכום חודשי — ${businessName}</h1>
-        <p style="font-size:15px; color:#64748b; margin:0 0 24px 0;">הנה סיכום הביצועים של העסק שלך במ׳חדש בחודש האחרון.</p>
+    return [
+        kicker('סיכום חודשי'),
+        h1(`סיכום חודשי — ${businessName}`),
+        p('הנה סיכום הביצועים של העסק שלך במ׳חדש בחודש האחרון.', { muted: true }),
 
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin:0 0 24px 0;">
-            <h2 style="color:#0f172a; font-size:18px; font-weight:700; margin:0 0 16px 0;">📈 נתוני ביצועים</h2>
-            <table style="width:100%; border-collapse:collapse; font-size:15px;">
-                <tr>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; color:#475569;">צפיות בחודש האחרון</td>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; text-align:left; font-weight:800; color:#0f172a; font-size:18px;">${monthlyViews.toLocaleString()}</td>
-                </tr>
-                <tr>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; color:#475569;">צפיות מצטברות מתחילת הפרסום</td>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; text-align:left; font-weight:800; color:#0f172a; font-size:18px;">${totalViews.toLocaleString()}</td>
-                </tr>
-                <tr>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; color:#475569;">המלצות שהתקבלו</td>
-                    <td style="padding:10px 0; border-bottom:1px solid #e2e8f0; text-align:left; font-weight:800; color:#0f172a; font-size:18px;">${recCount.toLocaleString()}</td>
-                </tr>
-                <tr>
-                    <td style="padding:10px 0; color:#475569;">דף נחיתה פרטי</td>
-                    <td style="padding:10px 0; text-align:left;">${landingBadge}</td>
-                </tr>
-            </table>
-        </div>
+        h2('נתוני ביצועים'),
+        stats([
+            [monthlyViews.toLocaleString(), 'צפיות בחודש האחרון'],
+            [totalViews.toLocaleString(), 'צפיות מצטברות מתחילת הפרסום'],
+            [recCount.toLocaleString(), 'המלצות שהתקבלו'],
+        ]),
+        landingStatus,
 
-        <h2 style="color:#0f172a; font-size:18px; font-weight:700; margin:0 0 14px 0;">🚀 כיצד לקדם את העסק עוד יותר?</h2>
+        h2('כיצד לקדם את העסק עוד יותר?'),
 
-        <div style="background:#fff1f2; border:1px solid #fda4af; border-radius:10px; padding:16px; margin-bottom:12px;">
-            <h3 style="color:#be123c; margin:0 0 6px 0; font-size:16px;">🎁 הוספת מבצע — הדרך המהירה לתפוס את העין</h3>
-            <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">צרכנים אוהבים מבצעים. מילה אחת טובה על מחיר, מתנה או הטבה — ומי שגלש בלי מטרה פתאום עוצר, מתעניין ומרים טלפון. מבצע הוא לא הנחה, הוא סיבה טובה לפנות אליך דווקא עכשיו.</p>
-            <p style="margin:0 0 10px 0; font-size:14px; color:#9f1239; line-height:1.5;">וכאן זה נהיה עוד יותר שווה: <strong>עסק שמפרסם מבצע מופיע ראשון בעמוד הבית</strong> — לפני כולם, בעין של כל הגולשים. בנוסף, המבצע שלך נכנס ל<strong>ניוזלטר המבצעים</strong> היוצא לקהילה, כך שההטבה שלך מגיעה ישר לתיבת המייל של לקוחות פוטנציאליים.</p>
-            <p style="margin:0; font-size:14px; color:#9f1239; line-height:1.5;">הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.</p>
-        </div>
+        notice(
+            p('צרכנים אוהבים מבצעים. מילה אחת טובה על מחיר, מתנה או הטבה — ומי שגלש בלי מטרה פתאום עוצר, מתעניין ומרים טלפון. מבצע הוא לא הנחה, הוא סיבה טובה לפנות אליך דווקא עכשיו.', { small: true }) +
+            p('וכאן זה נהיה עוד יותר שווה: <strong>עסק שמפרסם מבצע מופיע ראשון בעמוד הבית</strong> — לפני כולם, בעין של כל הגולשים. בנוסף, המבצע שלך נכנס ל<strong>ניוזלטר המבצעים</strong> היוצא לקהילה, כך שההטבה שלך מגיעה ישר לתיבת המייל של לקוחות פוטנציאליים.', { small: true }) +
+            p('הכל מתנהל מתוך לוח הבקרה שלך בקלות — הוסף מבצע קצר וקולע, עם תמונה ותאריך סיום, ותן לקהילה סיבה לבחור בך.', { small: true }),
+            'הוספת מבצע — הדרך המהירה לתפוס את העין',
+            'yellow'
+        ),
 
-        <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:16px; margin-bottom:12px;">
-            <h3 style="color:#15803d; margin:0 0 6px 0; font-size:16px;">⭐ קבל המלצות מלקוחות מרוצים</h3>
-            <p style="margin:0; font-size:14px; color:#166534; line-height:1.5;">ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.</p>
-        </div>
+        notice(
+            'ככל שתצבר יותר המלצות, העסק יופיע גבוה יותר בתוצאות החיפוש. בקש מלקוחות מרוצים להוסיף המלצה דרך דף העסק.',
+            'קבל המלצות מלקוחות מרוצים',
+            'green'
+        ),
 
-        <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:16px; margin-bottom:12px;">
-            <h3 style="color:#1d4ed8; margin:0 0 6px 0; font-size:16px;">✉️ שליחת מיילים פרסומיים / קבלת המלצה</h3>
-            <p style="margin:0 0 14px 0; font-size:14px; color:#1e40af; line-height:1.5;">שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.</p>
-            <a href="${videoGuideUrl}" style="text-decoration:none; display:block; max-width:420px; margin:0 auto;">
-                <div style="position:relative; border-radius:12px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.15);">
-                    <img src="${GUIDE_VIDEO_POSTER_URL}" alt="צפו בסרטון ההדרכה" width="420" style="display:block; width:100%; height:auto; border:0;">
-                    <div style="position:absolute; top:50%; left:50%; margin-top:-30px; margin-left:-30px; width:60px; height:60px; background:#11457a; border:3px solid #ffffff; border-radius:50%; box-shadow:0 4px 16px rgba(0,0,0,0.35); text-align:center; line-height:54px; font-size:22px; color:#ffffff;">▶</div>
-                </div>
-            </a>
-            <p style="text-align:center; color:#475569; font-size:13px; margin:10px 0 0;">🎬 לחיצה על התמונה תפתח את סרטון ההדרכה באתר</p>
-        </div>
+        notice(
+            'שלח את כרטיס העסק לחברים ומכרים או בקש מהם המלצה — כל שליחה מקדמת את העסק בדירוג ומרחיבה את חשיפתו.',
+            'שליחת מיילים פרסומיים / קבלת המלצה',
+            'blue'
+        ),
+        card(
+            `<strong>צפו בסרטון ההדרכה</strong><br><span style="color:${C.muted};font-size:13px;">לחיצה על התמונה תפתח את סרטון ההדרכה באתר</span>`,
+            { image: GUIDE_VIDEO_POSTER_URL, href: videoGuideUrl }
+        ),
 
-        <div style="background:#faf5ff; border:1px solid #c4b5fd; border-radius:10px; padding:16px; margin-bottom:24px;">
-            <h3 style="color:#11457a; margin:0 0 6px 0; font-size:16px;">📄 הוספת דף נחיתה אישי</h3>
-            <p style="margin:0; font-size:14px; color:#5b21b6; line-height:1.5;">דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.</p>
-        </div>
+        notice(
+            'דף נחיתה אישי מאפשר לך להציג את העסק בעיצוב ייחודי ומותאם. ניתן להשתמש בו כדף העסק הראשי או כדף נוסף למבצעים וקמפיינים.',
+            'הוספת דף נחיתה אישי',
+            'blue'
+        ),
 
-        <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:16px; margin-bottom:24px;">
-            <h3 style="color:#b45309; margin:0 0 8px 0; font-size:16px;">💡 יש לך טיפ, רעיון או מאמר לשתף?</h3>
-            <p style="margin:0 0 10px 0; font-size:14px; color:#92400e; line-height:1.5;">אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? <strong>השב למייל הזה</strong> ונפנה אותך בדיוק לאן לכתוב את מה שיש לך.</p>
-        </div>
+        notice(
+            'אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים, שיעשירו את הידע של הגולשים ויחשפו את המקצועיות שלך לעיני כולם. חושב שיש לך מה לכתוב? <strong>השב למייל הזה</strong> ונפנה אותך בדיוק לאן לכתוב את מה שיש לך.',
+            'יש לך טיפ, רעיון או מאמר לשתף?',
+            'yellow'
+        ),
 
-        <div style="text-align:center;">
-            <a href="${dashboardUrl}"
-               style="display:inline-block; background:#11457a; color:white; padding:16px 40px; border-radius:50px; text-decoration:none; font-weight:700; font-size:17px; box-shadow:0 4px 12px rgba(17,69,122,0.3);">
-                לניהול העסק באתר ←
-            </a>
-        </div>
-    `;
+        button(dashboardUrl, 'לניהול העסק באתר ←'),
+    ].join('');
 }

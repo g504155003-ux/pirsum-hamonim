@@ -18,7 +18,8 @@ import { Loader2, Plus, Trash2, Send, AlertCircle, CheckCircle, Users, Calendar,
 import { Badge } from '@/components/ui/badge';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import { createLandingPageFullUrl } from '@/lib/landingPageSlug';
-import EmailPreview from '@/components/EmailPreview';
+import EmailPreview, { buildDefaultPromotionEmailBody } from '@/components/EmailPreview';
+import { emailShell, h1, infoBox, notice } from '@/lib/mchadashEmail';
 import EmailExplainDialog from '@/components/EmailExplainDialog';
 import GmailRecipientPicker from '@/components/email-designer/GmailRecipientPicker';
 import { Progress } from '@/components/ui/progress';
@@ -217,15 +218,20 @@ export default function PromotionSender({ user, business: businessProp, onPromot
       await sendEmailViaResend({
         to: 'admin@pirsum-hamonim.com',
         subject: `⚠️ שגיאה בשליחת פרסום - עסק: ${business?.name}`,
-        html: `
-                    <h2>שגיאה בשליחת פרסום</h2>
-                    <p><strong>עסק:</strong> ${business?.name} (ID: ${business?.id})</p>
-                    <p><strong>בעל עסק:</strong> ${user?.email}</p>
-                    <p><strong>סוג מייל:</strong> ${emailType === 'recommendation' ? 'בקשת המלצה' : 'פרסומי'}</p>
-                    <p><strong>כתובות שנסו לשלוח:</strong> ${emailsList?.join(', ')}</p>
-                    <p><strong>פרטי השגיאה:</strong> ${errorMsg}</p>
-                    <p><strong>זמן:</strong> ${new Date().toLocaleString('he-IL')}</p>
-                `,
+        html: emailShell({
+          title: 'שגיאה בשליחת פרסום',
+          body: [
+          h1('שגיאה בשליחת פרסום'),
+          infoBox([
+          ['עסק', `${business?.name} (ID: ${business?.id})`],
+          ['בעל עסק', `${user?.email}`],
+          ['סוג מייל', emailType === 'recommendation' ? 'בקשת המלצה' : 'פרסומי'],
+          ['כתובות שנסו לשלוח', `${emailsList?.join(', ')}`],
+          ['זמן', new Date().toLocaleString('he-IL')]]
+          ),
+          notice(`${errorMsg}`, 'פרטי השגיאה', 'red')].
+          join('')
+        }),
         raw_html: true
       });
     } catch (e) {
@@ -781,69 +787,11 @@ export default function PromotionSender({ user, business: businessProp, onPromot
           } else if (emailType === 'recommendation') {
             // מייל בקשת המלצה
             emailSubject = `${business.name} - נשמח להמלצה שלך!`;
-            emailBody = `
-                            <h1 style="color: #0f172a; font-size: 28px; font-weight: 800; margin: 0 0 16px 0; line-height: 1.2;">שלום יקר/ה!</h1>
-                            <p>אני בעל/ת העסק <strong>"${business.name}"</strong>.</p>
-                            <p>שמחתי מאוד לשרת אותך ומקווה שהשירות עמד בציפיותיך!</p>
-                            
-                            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 30px; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin: 24px 0; text-align: center;">
-                                ${businessImage ? `
-                                    <div style="margin-bottom: 20px;">
-                                        <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
-                                    </div>
-                                ` : ''}
-                                <h3 style="margin-top: 0; font-size: 24px; color: white;">💜 נשמח מאוד להמלצה שלך</h3>
-                                <p style="font-size: 16px; margin: 16px 0; opacity: 0.9;">ההמלצות שלך עוזרות לנו להמשיך לצמוח ולשפר את השירות</p>
-                            </div>
-                            
-                            <div style="text-align: center; margin: 32px 0;">
-                                <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
-                                    👉 לחץ כאן להמליץ
-                                </a>
-                            </div>
-                            
-                            <div style="padding: 20px; border-radius: 12px; margin: 24px 0; border-right: 4px solid #f59e0b; background-color: #fffbeb;">
-                                <p style="color: #92400e; font-size: 13px; margin: 0; line-height: 1.5;">
-                                    💬 <strong>יש לך שאלות?</strong> תשובה למייל זה תגיע ישירות אליי.
-                                </p>
-                            </div>
-                        `;
+            emailBody = buildDefaultPromotionEmailBody({ business, businessUrl, businessImage, emailType: 'recommendation' });
           } else {
             // מייל פרסומי רגיל
             emailSubject = `${business.name} - המלצה על עסק מעולה`;
-            emailBody = `
-                            <h1 style="text-align: center; color: #0f172a; font-size: 28px; font-weight: 800; margin: 0 0 16px 0;">המלצה חמה בשבילך ✨</h1>
-                            <p style="text-align: center; margin-bottom: 30px;">${business.name} חושב/ת שהעסק הזה בדיוק בשבילך:</p>
-                            
-                            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 30px; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); position: relative; overflow: hidden; margin-bottom: 30px;">
-                                <div style="position: absolute; top: -20px; left: -20px; width: 100px; height: 100px; background: #14b8a6; opacity: 0.1; border-radius: 50%;"></div>
-                                
-                                ${businessImage ? `
-                                    <div style="text-align: center; margin-bottom: 20px;">
-                                        <img src="${businessImage}" alt="${business.name}" style="max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover;" />
-                                    </div>
-                                ` : ''}
-                                
-                                <h2 style="color: white; margin-top: 0; font-size: 26px; border-bottom: 2px solid #14b8a6; display: inline-block; padding-bottom: 10px;">${business.name}</h2>
-                                <p style="font-size: 16px; opacity: 0.9; margin: 20px 0;">${business.description}</p>
-                                
-                                ${business.locations && business.locations.length > 0 ? `
-                                    <div style="display: flex; gap: 10px; margin-top: 20px;">
-                                        <span style="background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; font-size: 14px;">📍 ${business.locations.join(', ')}</span>
-                                    </div>
-                                ` : ''}
-                            </div>
-                            
-                            <div style="text-align: center;">
-                                <a href="${businessUrl}" style="display: inline-block; background-color: #14b8a6; color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); transition: all 0.3s ease;">
-                                    לפרטים נוספים וצפייה בעסק
-                                </a>
-                            </div>
-                            
-                            <p style="text-align: center; font-size: 14px; color: #94a3b8; margin-top: 30px;">
-                                "פרסום המונים" - הקהילה של העסקים החרדיים
-                            </p>
-                        `;
+            emailBody = buildDefaultPromotionEmailBody({ business, businessUrl, businessImage, emailType: 'promotion' });
           }
 
           const sendFn = useGmail ? sendEmailViaGmail : sendEmailViaResend;

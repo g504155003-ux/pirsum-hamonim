@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { h1, h2, p, list, button, notice, divider, signature } from '@/lib/mchadashEmail';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -67,67 +68,30 @@ export default function AdminInviteSender() {
             await sendEmailViaResend({
                 to: invite.email,
                 subject: `${invite.business_name} - פנייה מצוות מ׳חדש`,
-                html: `
-                    <div dir="rtl" style="font-family: 'Assistant', sans-serif; text-align: right; line-height: 1.8; max-width: 600px; margin: 0 auto; background: white; padding: 40px; border: 1px solid #e5e7eb; border-radius: 12px;">
-                        <h2 style="color: #0f172a; margin-top: 0; border-bottom: 2px solid #0d9488; padding-bottom: 10px;">
-                            שלום ${invite.business_name},
-                        </h2>
-                        
-                        <p style="color: #4b5563; font-size: 16px; margin-top: 20px;">
-                            שלחנו אליכם לאחרונה הזמנה להצטרף למיזם "פרסום המונים" ונראה שטרם הצטרפתם.
-                        </p>
-                        
-                        <p style="color: #4b5563; font-size: 16px;">
-                            כצוות המיזם, חשוב לנו להבין ולשפר, ולכן נשמח אם תוכלו לשתף אותנו:
-                        </p>
-                        
-                        <ul style="color: #4b5563; font-size: 16px; padding-right: 25px; line-height: 1.8;">
-                            <li style="margin-bottom: 10px;">מה הסיבה שטרם הצטרפתם?</li>
-                            <li style="margin-bottom: 10px;">האם יש משהו שלא היה ברור לגבי המיזם?</li>
-                            <li style="margin-bottom: 10px;">איך נוכל לעזור או להסיר חסמים?</li>
-                        </ul>
-                        
-                        <p style="color: #4b5563; font-size: 16px;">
-                            <strong>המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.</strong>
-                        </p>
-                        
-                        <div style="background: #f0fdfa; border: 2px solid #0d9488; border-radius: 12px; padding: 20px; margin: 25px 0;">
-                            <h3 style="color: #11457a; margin-top: 0; font-size: 18px;">💡 מהו מ׳חדש?</h3>
-                            <p style="color: #115e59; font-size: 15px; line-height: 1.7; margin: 10px 0;">
-                                פרסום המונים היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. 
-                                אתם שולחים פרסום ל-7 אנשי קשר בחודש, ובתמורה - העסק שלכם מוצג באתר ומקבל חשיפה רחבה.
-                            </p>
-                            <p style="color: #115e59; font-size: 15px; line-height: 1.7; margin: 10px 0;">
-                                <strong>כך המיזם מקדם את העסק שלכם:</strong>
-                            </p>
-                            <ul style="color: #115e59; font-size: 14px; padding-right: 20px; margin: 10px 0;">
-                                <li style="margin-bottom: 8px;">דף עסק מעוצב ומפורט באתר</li>
-                                <li style="margin-bottom: 8px;">חשיפה לקהל היעד הרלוונטי</li>
-                                <li style="margin-bottom: 8px;">אפשרות קבלת פניות ישירות מלקוחות</li>
-                                <li style="margin-bottom: 8px;">עלות מינימלית (רק 13₪ לחודש לאחר 3 חודשים חינם)</li>
-                            </ul>
-                            <div style="text-align: center; margin-top: 15px;">
-                                <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold; font-size: 16px;">
-                                    הצטרפו עכשיו בחינם! 🚀
-                                </a>
-                            </div>
-                        </div>
-                        
-                        <p style="color: #64748b; font-size: 15px; font-style: italic; background: #f8fafc; padding: 15px; border-right: 3px solid #0d9488; border-radius: 4px; margin: 20px 0;">
-                            תודה מראש על כל תשובה שתסייע להצלחת המיזם ולשיפור השירות שלנו.
-                        </p>
-                        
-                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-                            <p style="color: #64748b; font-size: 14px; margin: 0;">
-                                בברכה,<br>
-                                <strong style="color: #11457a;">צוות מ׳חדש</strong>
-                            </p>
-                            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">
-                                לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #11457a; text-decoration: none;">אתר מ׳חדש</a>
-                            </p>
-                        </div>
-                    </div>
-                `,
+                html: [
+                    h1(`שלום ${invite.business_name},`),
+                    p('שלחנו אליכם לאחרונה הזמנה להצטרף למיזם מ׳חדש ונראה שטרם הצטרפתם.'),
+                    p('כצוות המיזם, חשוב לנו להבין ולשפר, ולכן נשמח אם תוכלו לשתף אותנו:'),
+                    list([
+                        'מה הסיבה שטרם הצטרפתם?',
+                        'האם יש משהו שלא היה ברור לגבי המיזם?',
+                        'איך נוכל לעזור או להסיר חסמים?',
+                    ]),
+                    p('<strong>המשוב שלכם חשוב לנו מאוד ויעזור לנו לשפר את השירות ולסייע לעסקים נוספים.</strong>'),
+                    h2('מהו מ׳חדש?'),
+                    p('מ׳חדש היא קהילה של עסקים חרדיים שמפרסמים אחד את השני. אתם שולחים פרסום ל-7 אנשי קשר בחודש, ובתמורה - העסק שלכם מוצג באתר ומקבל חשיפה רחבה.'),
+                    p('<strong>כך המיזם מקדם את העסק שלכם:</strong>'),
+                    list([
+                        'דף עסק מעוצב ומפורט באתר',
+                        'חשיפה לקהל היעד הרלוונטי',
+                        'אפשרות קבלת פניות ישירות מלקוחות',
+                        'עלות מינימלית (רק 13₪ לחודש לאחר 3 חודשים חינם)',
+                    ]),
+                    button(`${window.location.origin}${createPageUrl("Dashboard")}`, 'הצטרפו עכשיו בחינם!'),
+                    notice('תודה מראש על כל תשובה שתסייע להצלחת המיזם ולשיפור השירות שלנו.', undefined, 'blue'),
+                    signature(),
+                    p(`לפרטים נוספים: <a href="${window.location.origin}${createPageUrl("Home")}" style="color: #11457a; text-decoration: none;">אתר מ׳חדש</a>`, { muted: true, small: true }),
+                ].join(''),
                 from_name: 'צוות מ׳חדש'
             });
             
@@ -231,102 +195,27 @@ export default function AdminInviteSender() {
                 const result = await sendEmailViaResend({
                     to: invite.email,
                     subject: `${invite.businessName} - הזמנה להצטרף לאתר פרסום עסקים ונותני שירות לציבור החרדי`,
-                    html: `
-                        <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; max-width: 800px; margin: 0 auto; background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%); padding: 40px 20px;">
-                            <!-- תצוגת מסך מחשב -->
-                            <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 700px; margin: 0 auto;">
-
-                                
-                                <!-- תוכן המייל -->
-                                <div style="background: white; padding: 40px 35px;">
-                                    <h2 style="color: #1f2937; margin-top: 0; font-size: 24px;">שלום ${invite.businessName}! 👋</h2>
-                                    
-                                    <p style="color: #4b5563; font-size: 17px; line-height: 1.7;">
-                                        אנחנו שמחים להזמין אתכם להצטרף ל<strong>"מ׳חדש"</strong> - אתר חדשני לפרסום עסקים ונותני שירות לציבור החרדי.
-                                    </p>
-                                    
-                                    <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 16px; margin: 24px 0;">
-                                        <p style="color: #92400e; font-size: 16px; margin: 0; font-weight: bold; text-align: center;">
-                                            🎁 200 העסקים הראשונים מקבלים 2 חודשים חינם!
-                                        </p>
-                                    </div>
-                                    
-                                    <!-- מה תקבלו - החלק המודגש -->
-                                    <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border: 3px solid #0d9488; border-radius: 20px; padding: 30px; margin: 30px 0; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);">
-                                        <h3 style="color: #0f766e; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 25px;">✨ מה תקבלו?</h3>
-                                        <div style="color: #115e59; font-size: 16px; line-height: 2;">
-                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🎨</span>
-                                                <span><strong>דף עסק מעוצב באתר</strong> - פרופיל מקצועי המציג את העסק שלכם</span>
-                                            </div>
-                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🎯</span>
-                                                <span><strong>חשיפה לקהל היעד שלכם</strong> - הגעה ממוקדת לציבור הרלוונטי</span>
-                                            </div>
-                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">📧</span>
-                                                <span><strong>אפשרות קבלת פניות מלקוחות</strong> - ממשק פשוט לתקשורת עם לקוחות</span>
-                                            </div>
-                                            <div style="display: flex; align-items: start; margin-bottom: 15px; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">⭐</span>
-                                                <span><strong>איסוף המלצות מלקוחות</strong> - בניית מוניטין דרך המלצות אמיתיות</span>
-                                            </div>
-                                            <div style="display: flex; align-items: start; padding: 12px; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                                                <span style="font-size: 24px; margin-left: 15px; flex-shrink: 0;">🔍</span>
-                                                <span><strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- מה זה פרסום המונים -->
-                                    <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius: 20px; padding: 30px; margin: 30px 0; border: 3px solid #0d9488; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);">
-                                        <h3 style="color: #11457a; margin-top: 0; font-size: 24px; text-align: center; margin-bottom: 20px;">🚀 מה זה „מ׳חדש"?</h3>
-                                        <p style="color: #115e59; font-size: 17px; line-height: 1.8; text-align: center; margin: 0;">
-                                            „פרסום המונים" הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>
-                                            כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.
-                                        </p>
-                                    </div>
-                                    
-                                    <!-- הצטרף לעסקים -->
-                                    <div style="text-align: center; margin: 30px 0 10px 0;">
-                                        <p style="color: #0f766e; font-size: 18px; font-weight: bold; margin: 0;">
-                                            🤝 הצטרפו ל-${activeBusinessCount}+ עסקים שכבר מפרסמים בפרסום המונים!
-                                        </p>
-                                    </div>
-                                    
-                                    <!-- כפתור הצטרפות -->
-                                    <div style="text-align: center; margin: 20px 0 35px 0;">
-                                        <a href="${window.location.origin}${createPageUrl("Dashboard")}" style="background: #0d9488; color: white; padding: 20px 50px; text-decoration: none; border-radius: 15px; display: inline-block; font-weight: 800; font-size: 20px; box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4); transition: all 0.3s;">
-                                            הצטרפו עכשיו בחינם! 🎉
-                                        </a>
-                                    </div>
-                                    
-                                    <!-- כפתור צפייה בעסקים -->
-                                    <div style="text-align: center; margin: 25px 0;">
-                                        <a href="${window.location.origin}${createPageUrl("Home")}" style="background: #f1f5f9; border: 2px solid #0f172a; color: #0f172a; padding: 15px 35px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 16px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.1);">
-                                            👀 לחצו כאן לצפייה בעסקים שכבר הצטרפו
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- טקסט סיום מודגש -->
-                            <div style="text-align: center; margin-top: 40px;">
-                                <h2 style="color: #1f2937; font-size: 28px; font-weight: bold; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                                    הצטרפו לקהילת העסקים ונותני השירות לציבור החרדי
-                                </h2>
-                            </div>
-                            
-                            <!-- פוטר -->
-                            <div style="text-align: center; margin-top: 30px;">
-                                <p style="color: #9ca3af; font-size: 13px; margin: 0;">
-                                    פרסום המונים - מאגר עסקים ונותני שירות למגזר החרדי<br>
-                                    <a href="${window.location.origin}${createPageUrl("About")}" style="color: #0d9488; text-decoration: none;">קראו עוד</a> | 
-                                    <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #0d9488; text-decoration: none;">צרו קשר</a>
-                                </p>
-                            </div>
-                        </div>
-                    `,
+                    html: [
+                        h1(`שלום ${invite.businessName}!`),
+                        p('אנחנו שמחים להזמין אתכם להצטרף ל<strong>מ׳חדש</strong> - אתר חדשני לפרסום עסקים ונותני שירות לציבור החרדי.'),
+                        notice('<strong>200 העסקים הראשונים מקבלים 2 חודשים חינם!</strong>'),
+                        h2('מה תקבלו?'),
+                        list([
+                            '<strong>דף עסק מעוצב באתר</strong> - פרופיל מקצועי המציג את העסק שלכם',
+                            '<strong>חשיפה לקהל היעד שלכם</strong> - הגעה ממוקדת לציבור הרלוונטי',
+                            '<strong>אפשרות קבלת פניות מלקוחות</strong> - ממשק פשוט לתקשורת עם לקוחות',
+                            '<strong>איסוף המלצות מלקוחות</strong> - בניית מוניטין דרך המלצות אמיתיות',
+                            `<strong>הופעה בחיפוש בגוגל</strong> - כשמחפשים את "${invite.businessName}" בגוגל, העסק שלכם יופיע כאתר מקצועי`,
+                        ]),
+                        h2('מה זה מ׳חדש?'),
+                        p('מ׳חדש הוא אתר לפרסום עסקים ונותני שירות לציבור החרדי, המבוסס על פרסום הדדי בין בעלי עסקים.<br>כל עסק שמצטרף – נהנה מחשיפה רחבה יותר, בזכות כך שכולם מפרסמים יחד אחד את השני.'),
+                        p(`<strong>הצטרפו ל-${activeBusinessCount}+ עסקים שכבר מפרסמים במ׳חדש!</strong>`, { center: true }),
+                        button(`${window.location.origin}${createPageUrl("Dashboard")}`, 'הצטרפו עכשיו בחינם!'),
+                        button(`${window.location.origin}${createPageUrl("Home")}`, 'לחצו כאן לצפייה בעסקים שכבר הצטרפו', 'outline'),
+                        divider(),
+                        h2('הצטרפו לקהילת העסקים ונותני השירות לציבור החרדי'),
+                        p(`מ׳חדש - מאגר עסקים ונותני שירות למגזר החרדי<br><a href="${window.location.origin}${createPageUrl("About")}" style="color: #11457a; text-decoration: none;">קראו עוד</a> | <a href="${window.location.origin}${createPageUrl("Contact")}" style="color: #11457a; text-decoration: none;">צרו קשר</a>`, { muted: true, small: true, center: true }),
+                    ].join(''),
                     from_name: 'מ׳חדש'
                 });
 
@@ -395,7 +284,7 @@ export default function AdminInviteSender() {
                     שליחת הזמנות לעסקים
                 </CardTitle>
                 <CardDescription>
-                    שלח הזמנות מעוצבות לעסקים ונותני שירות להצטרף לפרסום המונים
+                    שלח הזמנות מעוצבות לעסקים ונותני שירות להצטרף למ׳חדש
                 </CardDescription>
             </CardHeader>
             <CardContent>

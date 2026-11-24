@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
+import { emailShell, h1, p, notice, button, signature } from '../../shared/mchadashEmail.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -82,35 +83,20 @@ Deno.serve(async (req) => {
 
       const subject = `✍️ יש לך טיפ או מאמר לשתף עם הגולשים?`;
 
-      const html = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
-<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-</div>
-<div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #11457a; margin-top: 0;">✍️ יש לך טיפ או מאמר לשתף?</h2>
-<p>פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים. שתף את הידע שלך והעסק שלך מקבל חשיפה מקצועית לאלפי גולשים.</p>
-<div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #b45309; margin-top: 0;">💡 למה לכתוב?</h3>
-<p style="color: #334155; margin: 8px 0 0;">כל טיפ או מאמר מתפרסם עם קרדיט לעסק שלך. גולשים קוראים, מכירים את המקצועיות שלך — ומגיעים אליך. חשיפה שנשארת לאורך זמן.</p>
-</div>
-<p style="font-size: 18px; font-weight: 800; color: #11457a; text-align: center; margin: 6px 0 0;">השב למייל הזה — ונפנה אותך לכתיבה ✅</p>
-<div style="text-align: center; margin: 24px 0;">
-<a href="mailto:info@pirsum-hamonim.com?subject=מעוניין לכתוב טיפ/מאמר" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 17px;">השב עכשיו ונתחיל</a>
-</div>
-<p>בהצלחה,<br>צוות מ׳חדש</p>
-<p style="background: #f8fafc; border-right: 4px solid #11457a; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">פשוט השיבו למייל זה עם הרעיון שלכם — ונסביר בדיוק איפה ואיך לכתוב. 😊</p>
-</div>
-<div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
-<p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
-</div>
-</div>
-</body>
-</html>`;
+      const html = emailShell({
+        title: 'יש לך טיפ או מאמר לשתף?',
+        preheader: 'מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים',
+        unsubscribeUrl: `${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}`,
+        body: [
+          h1('יש לך טיפ או מאמר', 'לשתף?'),
+          p('פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים. שתף את הידע שלך והעסק שלך מקבל חשיפה מקצועית לאלפי גולשים.'),
+          notice('כל טיפ או מאמר מתפרסם עם קרדיט לעסק שלך. גולשים קוראים, מכירים את המקצועיות שלך — ומגיעים אליך. חשיפה שנשארת לאורך זמן.', 'למה לכתוב?'),
+          p('<strong>השב למייל הזה — ונפנה אותך לכתיבה</strong>', { center: true }),
+          button('mailto:info@pirsum-hamonim.com?subject=מעוניין לכתוב טיפ/מאמר', 'השב עכשיו ונתחיל'),
+          signature('בהצלחה,<br>צוות מ׳חדש'),
+          notice('פשוט השיבו למייל זה עם הרעיון שלכם — ונסביר בדיוק איפה ואיך לכתוב.', undefined, 'blue'),
+        ].join(''),
+      });
 
       const emailData = {
         from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,

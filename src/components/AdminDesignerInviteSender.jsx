@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
+import { emailShell, h2, p, list, button, notice, fallbackLink, signature } from '@/lib/mchadashEmail';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -62,57 +63,47 @@ export default function AdminDesignerInviteSender() {
 
     const getDesignerInviteHtml = (name) => {
         const displayName = name || 'שם הגרפיקאי/ת';
-        return `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
-                <p style="font-size: 16px;">שלום ${displayName},</p>
-                
-                <p>הוקם מיזם חדש בשם <strong>"מ׳חדש"</strong> – אינדקס עסקים ייעודי וחדשני למגזר החרדי.<br>
-                👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488;">https://pirsum-hamonim.com/Home</a></p>
-
-                <p>הרעיון: לתת לבעלי עסקים במה מכובדת, מקצועית ומרכזית – עם גלריית תמונות, המלצות, וכל המידע שהלקוח באמת מחפש, ולא רק "שורה" באינדקס רגיל.</p>
-
-                <p>אנחנו פונים אליך כשותף להפצה:<br>
-                במסגרת עבודתך עם בעלי עסקים, נשמח שתצרף את הלקוחות שלך למיזם, ותאפשר להם ליהנות מחשיפה איכותית – ובמקביל תחזק את המיתוג והנראות שלך מולם.</p>
-
-                <p>🎯 <strong>מבצע השקה – 250 העסקים הראשונים:</strong><br>
-                הרישום חינמי לחלוטין ל־3 חודשים, ולכן זו הזדמנות מצוינת עבורך לצרף כמה שיותר עסקים שאתה עובד איתם.</p>
-
-                <p><strong>מה יוצא לך מזה?</strong></p>
-                <ul style="padding-right: 20px;">
-                    <li style="margin-bottom: 8px;">🎁 <strong>ערך מוסף משמעותי ללקוחות שלך</strong> – פרסום דיגיטלי איכותי במתנה.</li>
-                    <li style="margin-bottom: 8px;">📢 <strong>קרדיט ומיתוג שלך</strong> – בכל דף עסק שתצרף, תופיע שורת קרדיט בולטת עם שמך ופרטי ההתקשרות שלך, לחשיפה רחבה מול בעלי עסקים נוספים.</li>
-                    <li style="margin-bottom: 8px;">🚀 <strong>מינוף עסקי</strong> – כל עסק שתצרף מגדיל את החשיפה שלך ומייצר עבורך לידים פוטנציאליים חדשים.</li>
-                </ul>
-
-                <p>למעבר לאתר והתרשמות:<br>
-                👉 <a href="https://pirsum-hamonim.com/Home" style="color: #0d9488; font-weight: bold; text-decoration: underline;">https://pirsum-hamonim.com/Home</a></p>
-
-                <br>
-                <p>בברכה,<br>צוות מ׳חדש</p>
-                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">נשמח לשמוע מכם – ניתן להשיב ישירות למייל זה.</p>
-            </div>
-        `;
+        const siteLink = `<a href="https://pirsum-hamonim.com/Home" style="color: #11457a; font-weight: bold; text-decoration: underline;">https://pirsum-hamonim.com/Home</a>`;
+        return emailShell({
+            title: "הצעה לשיתוף פעולה (ללא עלות) – מיזם 'מ׳חדש'",
+            hideAutomatedMessage: true,
+            body: [
+                p(`שלום ${displayName},`),
+                p(`הוקם מיזם חדש בשם <strong>מ׳חדש</strong> – אינדקס עסקים ייעודי וחדשני למגזר החרדי.<br>${siteLink}`),
+                p('הרעיון: לתת לבעלי עסקים במה מכובדת, מקצועית ומרכזית – עם גלריית תמונות, המלצות, וכל המידע שהלקוח באמת מחפש, ולא רק "שורה" באינדקס רגיל.'),
+                p('אנחנו פונים אליך כשותף להפצה:<br>במסגרת עבודתך עם בעלי עסקים, נשמח שתצרף את הלקוחות שלך למיזם, ותאפשר להם ליהנות מחשיפה איכותית – ובמקביל תחזק את המיתוג והנראות שלך מולם.'),
+                notice('הרישום חינמי לחלוטין ל־3 חודשים, ולכן זו הזדמנות מצוינת עבורך לצרף כמה שיותר עסקים שאתה עובד איתם.', 'מבצע השקה – 250 העסקים הראשונים:'),
+                h2('מה יוצא לך מזה?'),
+                list([
+                    '<strong>ערך מוסף משמעותי ללקוחות שלך</strong> – פרסום דיגיטלי איכותי במתנה.',
+                    '<strong>קרדיט ומיתוג שלך</strong> – בכל דף עסק שתצרף, תופיע שורת קרדיט בולטת עם שמך ופרטי ההתקשרות שלך, לחשיפה רחבה מול בעלי עסקים נוספים.',
+                    '<strong>מינוף עסקי</strong> – כל עסק שתצרף מגדיל את החשיפה שלך ומייצר עבורך לידים פוטנציאליים חדשים.',
+                ]),
+                p('למעבר לאתר והתרשמות:'),
+                button('https://pirsum-hamonim.com/Home', 'לאתר מ׳חדש'),
+                fallbackLink('https://pirsum-hamonim.com/Home'),
+                signature(),
+                p('<strong>נשמח לשמוע מכם – ניתן להשיב ישירות למייל זה.</strong>', { small: true }),
+            ].join(''),
+        });
     };
 
     const getFollowUpHtml = (name) => {
         const displayName = name || 'שם הגרפיקאי/ת';
-        return `
-            <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.8; color: #333;">
-                <p style="font-size: 16px;">שלום ${displayName},</p>
-
-                <p>לפני מספר ימים שלחתי לך הצעה לשיתוף פעולה עם <strong>מ׳חדש</strong>, ורציתי לבדוק האם הייתה לך הזדמנות לעיין בה.</p>
-
-                <p>אשמח לשמוע את דעתך – האם ההצעה מעניינת אותך? יש שאלות שמנעו ממך להגיב? אשמח לענות על כל שאלה ולמצוא ביחד את הדרך הנכונה להתקדם.</p>
-
-                <p>אם עוד לא הספקת להיכנס לאתר, הנה הקישור:<br>
-                👉 <a href="https://pirsum-hamonim.com" style="color: #0d9488; font-weight: bold;">https://pirsum-hamonim.com</a></p>
-
-                <p>מחכה לתגובתך,<br>
-                צוות פרסום המונים</p>
-
-                <p style="font-size: 14px; color: #0d9488; font-weight: bold;">ניתן להשיב ישירות למייל זה.</p>
-            </div>
-        `;
+        return emailShell({
+            title: 'המשך שיחה – הצעת שיתוף פעולה עם מ׳חדש',
+            hideAutomatedMessage: true,
+            body: [
+                p(`שלום ${displayName},`),
+                p('לפני מספר ימים שלחתי לך הצעה לשיתוף פעולה עם <strong>מ׳חדש</strong>, ורציתי לבדוק האם הייתה לך הזדמנות לעיין בה.'),
+                p('אשמח לשמוע את דעתך – האם ההצעה מעניינת אותך? יש שאלות שמנעו ממך להגיב? אשמח לענות על כל שאלה ולמצוא ביחד את הדרך הנכונה להתקדם.'),
+                p('אם עוד לא הספקת להיכנס לאתר, הנה הקישור:'),
+                button('https://pirsum-hamonim.com', 'לאתר מ׳חדש'),
+                fallbackLink('https://pirsum-hamonim.com'),
+                signature('מחכה לתגובתך,<br>צוות מ׳חדש'),
+                p('<strong>ניתן להשיב ישירות למייל זה.</strong>', { small: true }),
+            ].join(''),
+        });
     };
 
     const handleSendFollowUp = async (inv) => {
@@ -441,10 +432,12 @@ export default function AdminDesignerInviteSender() {
                             כך יראה המייל שישלח לגרפיקאים (השם יוחלף אוטומטית)
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="mt-4 p-4 border rounded-lg bg-gray-50 overflow-hidden">
-                        <div 
-                            className="bg-white p-4 rounded shadow-sm"
-                            dangerouslySetInnerHTML={{ __html: getDesignerInviteHtml('ישראל ישראלי') }} 
+                    <div className="mt-4 border rounded-lg overflow-hidden" style={{ background: '#fdf8ec' }}>
+                        <iframe
+                            title="תצוגה מקדימה של המייל"
+                            sandbox=""
+                            srcDoc={getDesignerInviteHtml('ישראל ישראלי')}
+                            style={{ width: '100%', height: '60vh', border: 0, display: 'block' }}
                         />
                     </div>
                 </DialogContent>

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
+import { emailShell, h1, p, notice, button, signature } from '../../shared/mchadashEmail.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -96,39 +97,21 @@ Deno.serve(async (req) => {
 
       const subject = `🎁 יש לך מבצע? תנו ללקוחות של "${business.name}" לדעת עליו`;
 
-      const saleHtml = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin: 0; padding: 20px; background-color: #fffbeb; font-family: 'Heebo', 'Assistant', Arial, sans-serif;">
-<div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-<div style="background: #fbc403; padding: 30px 20px; text-align: center;">
-<div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-</div>
-<div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
-<h2 style="color: #11457a; margin-top: 0;">🎁 יש לך מבצע?</h2>
-<p>פרסם אותו בכמה לחיצות דרך <strong>'פרסם מבצע'</strong> באיזור האישי — והעסק עולה לראש עמוד הבית.</p>
-<div style="background: linear-gradient(135deg, #fffbeb 0%, #fbe7a1 100%); border: 2px solid #11457a; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #11457a; margin-top: 0;">⭐ המבצעים הכי מעודכנים — בראש העמוד</h3>
-<p style="color: #334155; margin: 8px 0 0;">6 העסקים עם המבצעים המעודכנים ביותר מופיעים בראש עמוד הבית. לקוחות אוהבים מבצעים — ככל שתעדכן, כך תעלה גבוה יותר ותקבל חשיפה גבוהה.</p>
-</div>
-<div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #3b82f6; border-radius: 12px; padding: 22px; margin: 20px 0;">
-<h3 style="color: #1e40af; margin-top: 0;">📩 וגם בניוזלטר המבצעים</h3>
-<p style="color: #334155; margin: 8px 0 0;">כל מבצע נשלח אוטומטית בניוזלטר לכל רשימת התפוצה. מבצע אחד = חשיפה בשני מקומות חמים.</p>
-</div>
-<p style="font-size: 18px; font-weight: 800; color: #11457a; text-align: center; margin: 6px 0 0;">יותר חשיפה = יותר לקוחות ✅</p>
-<div style="text-align: center; margin: 30px 0;">
-<a href="${origin}/Dashboard" style="background: #11457a; color: white; padding: 14px 28px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 800; font-size: 18px;">פרסום מבצע באיזור האישי</a>
-</div>
-<p>בהצלחה,<br>צוות מ׳חדש</p>
-<p style="background: #f8fafc; border-right: 4px solid #11457a; padding: 12px 16px; border-radius: 8px; margin-top: 20px; font-size: 15px; color: #475569;">יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר. 😊</p>
-</div>
-<div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0;">
-<p style="margin: 10px 0;"><a href="${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}" style="color: #11457a; text-decoration: none; font-weight: 600;">הסרה מרשימת התפוצה</a></p>
-<p style="margin: 5px 0 0 0;">© ${new Date().getFullYear()} כל הזכויות שמורות לקהילת העסקים</p>
-</div>
-</div>
-</body>
-</html>`;
+      const saleHtml = emailShell({
+        title: 'יש לך מבצע?',
+        preheader: 'פרסם אותו בכמה לחיצות — והעסק עולה לראש עמוד הבית',
+        unsubscribeUrl: `${origin}/unsubscribe?email=${encodeURIComponent(ownerEmail)}&t=${encodeURIComponent(unsubToken)}`,
+        body: [
+          h1('יש לך', 'מבצע?'),
+          p("פרסם אותו בכמה לחיצות דרך <strong>'פרסם מבצע'</strong> באיזור האישי — והעסק עולה לראש עמוד הבית."),
+          notice('6 העסקים עם המבצעים המעודכנים ביותר מופיעים בראש עמוד הבית. לקוחות אוהבים מבצעים — ככל שתעדכן, כך תעלה גבוה יותר ותקבל חשיפה גבוהה.', 'המבצעים הכי מעודכנים — בראש העמוד'),
+          notice('כל מבצע נשלח אוטומטית בניוזלטר לכל רשימת התפוצה. מבצע אחד = חשיפה בשני מקומות חמים.', 'וגם בניוזלטר המבצעים', 'blue'),
+          p('<strong>יותר חשיפה = יותר לקוחות</strong>', { center: true }),
+          button(`${origin}/Dashboard`, 'פרסום מבצע באיזור האישי'),
+          signature('בהצלחה,<br>צוות מ׳חדש'),
+          notice('יש לכם שאלה או משהו לא ברור? פשוט השיבו למייל זה ונשמח לעמוד לרשותכם ולענות על כל דבר.', undefined, 'blue'),
+        ].join(''),
+      });
 
       const emailData = {
         from: `צוות מ׳חדש <info@pirsum-hamonim.com>`,

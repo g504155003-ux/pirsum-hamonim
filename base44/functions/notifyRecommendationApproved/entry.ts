@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { h1, p, notice, card, button } from '../../shared/mchadashEmail.ts';
 
 /**
  * נקרא כשמנהל מאשר המלצה. שולח לבעל העסק מייל אישור קצר וקולע:
@@ -102,40 +103,35 @@ export default async function(req: Request): Promise<Response> {
             if (pool.length < TOP) {
                 // אין עדיין 6 מומלצים — מי שפעיל עם לפחות המלצה אחת כבר מופיע
                 if (thisSubActive && thisCount > 0) {
-                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #4fbf26;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לטפס לראש הרשימה.</p>`;
+                    homepageLine = notice(`העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לטפס לראש הרשימה.`, undefined, 'green');
                 } else if (thisSubActive) {
-                    homepageLine = `<p style="background:#fff7ed;border-right:4px solid #f59e0b;border-radius:6px;padding:10px 14px;margin:14px 0;">🚀 עוד המלצה אחת — והעסק שלך יופיע בעמוד הבית תחת "המומלצים ביותר".</p>`;
+                    homepageLine = notice(`עוד המלצה אחת — והעסק שלך יופיע בעמוד הבית תחת "המומלצים ביותר".`, undefined, 'yellow');
                 } else {
-                    homepageLine = `<p style="background:#eff6ff;border-right:4px solid #3b82f6;border-radius:6px;padding:10px 14px;margin:14px 0;">💡 ככל שתצבור יותר המלצות, כך גוברים הסיכויים שהעסק יופיע בעמוד הבית תחת "המומלצים ביותר".</p>`;
+                    homepageLine = notice(`ככל שתצבור יותר המלצות, כך גוברים הסיכויים שהעסק יופיע בעמוד הבית תחת "המומלצים ביותר".`, undefined, 'blue');
                 }
             } else {
                 const topIds = new Set(pool.slice(0, TOP).map((p: any) => p.id));
                 const threshold = pool[TOP - 1].count;
                 if (topIds.has(businessId)) {
-                    homepageLine = `<p style="background:#ecfdf5;border-right:4px solid #4fbf26;border-radius:6px;padding:10px 14px;margin:14px 0;">🎯 העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לשמור על המקום ולטפס לראש הרשימה.</p>`;
+                    homepageLine = notice(`העסק שלך כבר מופיע בעמוד הבית תחת "המומלצים ביותר"! המשיכו לאסוף המלצות כדי לשמור על המקום ולטפס לראש הרשימה.`, undefined, 'green');
                 } else {
                     const needed = Math.max(1, threshold + 1 - thisCount);
-                    homepageLine = `<p style="background:#fff7ed;border-right:4px solid #f59e0b;border-radius:6px;padding:10px 14px;margin:14px 0;">🚀 כרגע אתה צריך עוד <strong style="font-size:1.15em;">${needed}</strong> המלצות בלבד כדי להופיע בעמוד הבית תחת "המומלצים ביותר".</p>`;
+                    homepageLine = notice(`כרגע אתה צריך עוד <strong>${needed}</strong> המלצות בלבד כדי להופיע בעמוד הבית תחת "המומלצים ביותר".`, undefined, 'yellow');
                 }
             }
         }
 
         const subject = `ההמלצה שלך אושרה 🎉 — "${businessName}"`;
 
-        const html = `
-            <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.7; color: #0f172a; text-align: right;">
-                <h2 style="margin-bottom: 8px;">ההמלצה שלך אושרה 🎉</h2>
-                <p>ההמלצה החדשה מ<strong>${recommender}</strong> לעסק <strong>${businessName}</strong> אושרה ומופיעה כעת בדף העסק שלך.</p>
-                ${commentHtml ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin:12px 0;color:#475569;">"${commentHtml}"</div>` : ''}
-                ${homepageLine}
-                <p style="margin-top: 14px;">ככל שהעסק שלך יצבור יותר המלצות, כך גוברים הסיכויים ללקוחות נוספים.</p>
-                <p style="color:#64748b;font-size:13px;">בעמוד הבית מופיעים 6 העסקים עם מספר ההמלצות הגבוה ביותר תחת "המומלצים ביותר".</p>
-                <p>
-                    <a href="${APP_URL}/Dashboard" style="display:inline-block;background:#11457a;color:#ffffff;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:700;">
-                        לאזור האישי
-                    </a>
-                </p>
-            </div>`;
+        const html = [
+            h1('ההמלצה שלך אושרה'),
+            p(`ההמלצה החדשה מ<strong>${recommender}</strong> לעסק <strong>${businessName}</strong> אושרה ומופיעה כעת בדף העסק שלך.`),
+            commentHtml ? card(`"${commentHtml}"`) : '',
+            homepageLine,
+            p('ככל שהעסק שלך יצבור יותר המלצות, כך גוברים הסיכויים ללקוחות נוספים.'),
+            p('בעמוד הבית מופיעים 6 העסקים עם מספר ההמלצות הגבוה ביותר תחת "המומלצים ביותר".', { muted: true, small: true }),
+            button(`${APP_URL}/Dashboard`, 'לאזור האישי'),
+        ].join('');
 
         const res = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
             to: ownerEmail,

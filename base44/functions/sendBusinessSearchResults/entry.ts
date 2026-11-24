@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { emailShell, h1, p, button, card, C } from '../../shared/mchadashEmail.ts';
 
 const APP_URL = 'https://pirsum-hamonim.com';
 const MAX_RESULTS = 12;
@@ -27,66 +28,25 @@ function buildCard(business) {
   const category = business.main_category || (business.categories || [])[0] || '';
   const area = (business.locations || []).join(', ');
   const meta = [category, area].filter(Boolean).join(' · ');
-  return `
-  <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;border-collapse:separate;">
-    <tr>
-      <td style="padding:0;border-radius:14px 14px 0 0;overflow:hidden;line-height:0;">
-        <img src="${escapeHtml(imageOf(business))}" alt="${escapeHtml(business.name)}" width="536" style="display:block;width:100%;max-width:536px;height:190px;object-fit:cover;border:0;border-radius:14px 14px 0 0;" />
-      </td>
-    </tr>
-    <tr>
-      <td dir="rtl" align="right" style="padding:16px 20px 4px;font-family:'Assistant',Arial,sans-serif;text-align:right;">
-        <a href="${escapeHtml(url)}" style="color:#0f172a;font-size:18px;font-weight:800;text-decoration:none;line-height:1.3;">${escapeHtml(business.name)}</a>
-        ${meta ? `<div dir="rtl" style="color:#64748b;font-size:13px;margin-top:6px;text-align:right;">${escapeHtml(meta)}</div>` : ''}
-      </td>
-    </tr>
-    <tr>
-      <td align="center" style="padding:14px 20px 6px;text-align:center;">
-        <a href="${escapeHtml(url)}" style="display:inline-block;background:#11457a;color:#ffffff;font-family:'Assistant',Arial,sans-serif;font-size:14px;font-weight:700;padding:11px 20px;border-radius:10px;text-decoration:none;text-align:center;">ליצירת קשר עם העסק לחץ כאן</a>
-      </td>
-    </tr>
-    <tr>
-      <td dir="rtl" align="center" style="padding:0 20px 20px;font-family:'Assistant',Arial,sans-serif;font-size:13px;color:#475569;text-align:center;line-height:1.6;">
-        נהנית מבעל העסק?
-        <a href="${escapeHtml(url)}" style="color:#11457a;font-weight:700;text-decoration:underline;">הוסף לו המלצה בדף העסק</a>
-      </td>
-    </tr>
-  </table>`;
+  return card(`
+    <a href="${escapeHtml(url)}" style="color:${C.blue};font-size:18px;font-weight:800;text-decoration:none;line-height:1.3;">${escapeHtml(business.name)}</a>
+    ${meta ? `<div dir="rtl" style="color:${C.muted};font-size:13px;margin-top:6px;text-align:right;">${escapeHtml(meta)}</div>` : ''}
+    ${button(escapeHtml(url), 'ליצירת קשר עם העסק לחץ כאן', 'yellow', 'center')}
+    ${p(`נהנית מבעל העסק? <a href="${escapeHtml(url)}" style="color:${C.blue};font-weight:700;text-decoration:underline;">הוסף לו המלצה בדף העסק</a>`, { small: true, center: true, muted: true })}`,
+    { image: escapeHtml(imageOf(business)) });
 }
 
 function buildHtml(businesses) {
   const cards = businesses.map(buildCard).join('');
-  return `<!DOCTYPE html>
-<html dir="rtl" lang="he"><body style="margin:0;padding:0;background:#fffbeb;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#fffbeb;padding:24px 12px;">
-  <tr><td align="center">
-    <table width="600" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:600px;width:100%;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;direction:rtl;">
-      <tr>
-        <td dir="rtl" align="center" style="background: #fbc403;padding:30px 20px;font-family:'Heebo','Assistant',Arial,sans-serif;text-align:center;">
-          <div style="font-size:30px;font-weight:900;color:#11457a;letter-spacing:0.5px;font-family:'Assistant','Heebo',Arial,sans-serif;">מ׳חדש<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4fbf26;margin-right:3px;vertical-align:top;"></span></div>
-          <div style="color:#11457a;font-size:14px;margin-top:8px;letter-spacing:0.5px;text-align:center;">פלטפורמת פרסום וגילוי עסקים לציבור החרדי</div>
-        </td>
-      </tr>
-      <tr>
-        <td dir="rtl" align="right" style="padding:28px 24px 10px;font-family:'Assistant',Arial,sans-serif;text-align:right;">
-          <div style="color:#0f172a;font-size:22px;font-weight:800;line-height:1.3;text-align:right;">תוצאות החיפוש שלך</div>
-          <div style="color:#334155;font-size:15px;line-height:1.7;margin-top:12px;text-align:right;">
-            הנה ${businesses.length === 1 ? 'העסק שמצאנו' : `${businesses.length} העסקים שמצאנו`} עבורך. לכל עסק יש קישור ישיר לדף שלו, ושם תוכלו ליצור קשר.
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:8px 16px 16px;">${cards}</td>
-      </tr>
-      <tr>
-        <td dir="rtl" align="center" style="background:#fffbeb;padding:16px 24px;font-family:'Assistant',Arial,sans-serif;color:#64748b;font-size:12px;text-align:center;">
-          נשלח לחשבון המחובר שלך ב<a href="${APP_URL}" style="color:#11457a;text-decoration:none;font-weight:600;">מ׳חדש</a>
-        </td>
-      </tr>
-    </table>
-  </td></tr>
-</table>
-</body></html>`;
+  return emailShell({
+    title: 'תוצאות החיפוש שלך',
+    body: [
+      h1('תוצאות החיפוש שלך'),
+      p(`הנה ${businesses.length === 1 ? 'העסק שמצאנו' : `${businesses.length} העסקים שמצאנו`} עבורך. לכל עסק יש קישור ישיר לדף שלו, ושם תוכלו ליצור קשר.`),
+      cards,
+    ].join(''),
+    footerNote: `נשלח לחשבון המחובר שלך ב<a href="${APP_URL}" style="color:${C.blue};text-decoration:none;font-weight:600;">מ׳חדש</a>`,
+  });
 }
 
 export default async function (req) {
