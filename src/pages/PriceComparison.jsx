@@ -150,7 +150,7 @@ export default function PriceComparison() {
   const activeCategory = categories.find(c => c.category === view.category);
   const activeSubs = activeCategory?.subs || [];
   function add(p) {
-    addToShoppingList({ barcode: p.barcode, product_name: p.product_name });
+    addToShoppingList({ barcode: p.barcode, product_id: p.product_id, product_name: p.product_name });
     setCart(getShoppingList().map(x => x.barcode));
   }
   const heading = view.mode === "promotions" ? "מוצרים המשתתפים במבצעים ובהטבות"
