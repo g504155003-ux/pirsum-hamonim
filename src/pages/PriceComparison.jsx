@@ -37,6 +37,20 @@ export default function PriceComparison() {
   const [cart, setCart] = useState(() => getShoppingList().map(p => p.barcode));
   const [simCounts, setSimCounts] = useState({});
   const [similarOf, setSimilarOf] = useState(null);
+  // How many similar products each shown card has; fetched after the cards, so it never slows them down.
+  useEffect(() => {
+    const ids = rows.map(p => p.product_id).filter(id => simCounts[id] === undefined).slice(0, 60);
+    if (!ids.length) return;
+    const c = new AbortController();
+    priceRpc("price_v2_similar_counts", { p_ids: ids }, c.signal)
+      .then(r => setSimCounts(prev => {
+        const next = { ...prev };
+        ids.forEach(id => { next[id] = r[id] || { same: 0, alt: 0 }; });
+        return next;
+      }))
+      .catch(() => {});
+    return () => c.abort();
+  }, [rows]); // eslint-disable-line react-hooks/exhaustive-deps
   const [retry, setRetry] = useState(0);
   // the chains the product cards compare between (empty = all); it does not change which products are listed
   const [compare, setCompare] = useState([]);
