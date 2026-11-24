@@ -38,7 +38,7 @@ const MINUTE_KEYS = '0123456789';
 const readCmd = (varName, text, max, min, keys) =>
   `read=t-${sanitizeYemotText(text)}=${varName},no,${max},${min},7,NO,yes,no,,${max === 1 ? keys : ''},,,,,no`;
 const mainMenuRead = (round, prefix = '') =>
-  readCmd(`IvrC${round}`, `${prefix}לשמיעת התראות יומן הקש 3, להרשמה וניהול צינתוקים הקש 7`, 1, 1, MENU_KEYS);
+  readCmd(`IvrC${round}`, `${prefix}להשוואת מחירי מזון הקש 2, לשמיעת התראות יומן הקש 3, להרשמה וניהול צינתוקים הקש 7`, 1, 1, MENU_KEYS);
 const menuRead = (i, round, prefix = '') =>
   readCmd(`IvrM${round}e${i}`, `${prefix}לשמיעה חוזרת הקש 1, להתראה הבאה הקש 2, לקבלת צינתוק נוסף הקש 3, לביטול תזכורת נוספת הקש 4`, 1, 1, '1234');
 const minutesRead = (i, round, prefix = '') =>
@@ -107,6 +107,9 @@ export default async function(req) {
     }
     if (!authorized) {
       return endRes(params, 'שירות זה אינו זמין כרגע. להתראות.');
+    }
+    if (['', '8', '9'].includes(firstSeg) && latestVar?.type === 'C' && params[latestVar.key] === '2') {
+      return res(params, ['go_to_folder=/2']);
     }
     const nowISO = new Date().toISOString();
 
