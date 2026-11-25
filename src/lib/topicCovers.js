@@ -3,7 +3,7 @@
 // The path is fixed per field, so replacing a file in public/ds/covers updates every business that uses it.
 const BASE = '/ds/covers/';
 
-// Order matters: the specific fields come before the general ones. Checked on the sub-category first, then tags, then the main category.
+// Order matters: the specific fields come before the general ones. The sub-category comes first, then the main category, then the tags.
 const COVERS = [
   [/ניקיון|תחזוקה/, 'cleaning'],
   [/צימר|נופש|תיירות|נסיעות|טיסות|מלונות|אירוח/, 'travel'],
@@ -28,7 +28,9 @@ const COVERS = [
 const keyFor = (name) => (name ? COVERS.find(([re]) => re.test(name))?.[1] : undefined);
 
 export const topicCoverFor = (b) => {
-  const key = [b?.sub_category, ...(b?.categories || []), b?.main_category].map(keyFor).find(Boolean);
+  const main = keyFor(b?.main_category);
+  const general = main === 'pros' || main === 'business'; // too broad: the tags say more
+  const key = keyFor(b?.sub_category) || (!general && main) || (b?.categories || []).map(keyFor).find(Boolean) || main;
   return `${BASE}${key || 'general'}.jpg`;
 };
 
