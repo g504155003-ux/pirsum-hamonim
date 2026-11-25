@@ -200,9 +200,6 @@ function offerUnitPrice(offer) {
   return minQty > 1 ? (Number.isInteger(minQty) ? price / minQty : null) : price;
 }
 
-// Every price of every chain as one list, cheapest first: a chain's stores can sit on both sides of another chain.
-// Chains that cannot be compared (unknown or different pack) go last; an offer without a stated price sits just
-// above its chain's cheapest shelf price.
 // A chain often publishes the same price for several groups of stores (the groups differ in other columns of
 // its file); those are shown as one row with all their stores. For merged products the item and its sale unit count too.
 function joinPriceGroups(prices, merged) {
@@ -219,6 +216,9 @@ function joinPriceGroups(prices, merged) {
   return [...joined.values()];
 }
 
+// Every price of every chain as one list, cheapest first: a chain's stores can sit on both sides of another chain.
+// Chains that cannot be compared (unknown or different pack) go last; an offer without a stated price sits just
+// above its chain's cheapest shelf price.
 function priceRows(chains, offers, comparison, merged = false) {
   const rows = [];
   for (const chain of chains) {
