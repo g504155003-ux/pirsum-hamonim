@@ -288,15 +288,19 @@ function Offer({ offer, shelfPrice, showChain }) {
   );
 }
 
-// Product photo by barcode from Rami Levy's image server, for products Rami Levy sells (the site owner's decision).
-// A missing photo answers with an error, and the card falls back to the placeholder.
+// Product photos, in the order they are tried: Open Food Facts (free to show, with credit; the site owner's first choice),
+// then Rami Levy's image server by barcode for products Rami Levy sells. A photo that fails to load moves on to the next,
+// and in the end to the placeholder. images: { off, rami } are the site switches.
 const RAMI_LEVY = "7290058140886";
-function productImage(product) {
-  if (product.merge) return null;
+function productImages(product, images) {
+  const list = [];
+  if (images?.off && product.image_url) list.push({ url: product.image_url, credit: "Open Food Facts" });
   const code = String(product.barcode ?? "").trim();
-  if (!/^\d{6,14}$/.test(code)) return null;
   const soldByRamiLevy = (product.chains || []).some(c => String(c.chain_id).split(":")[0] === RAMI_LEVY);
-  return soldByRamiLevy ? `https://img.rami-levy.co.il/product/${code}/small.jpg` : null;
+  if (images?.rami && !product.merge && /^\d{6,14}$/.test(code) && soldByRamiLevy) {
+    list.push({ url: `https://img.rami-levy.co.il/product/${code}/small.jpg`, credit: "רמי לוי" });
+  }
+  return list;
 }
 
 // The gap between the cheapest and the dearest chain the card compares, by the same measure it compares by.
@@ -309,14 +313,14 @@ function priceGap(comparison) {
   return { amount: high - low, percent: Math.round((high - low) / high * 100), chains: values.length };
 }
 
-export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [], images = false, similar, onSimilar }) {
+export default function ProductCard({ product, inCart, onAdd, onOpen, compare = [], images = null, similar, onSimilar }) {
   const merge = product.merge || null;
   const other = merge?.other || null;
   const kgMode = merge?.kind === "weight";
   // "compare": the chains the visitor chose to compare between (empty = all); this card can still show them all.
   const [showAll, setShowAll] = useState(false);
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = images ? productImage(product) : null;
+  const [imageTry, setImageTry] = useState(0);
+  const image = productImages(product, images)[imageTry] || null;
   const limited = compare.length > 0 && !showAll;
   const allChains = product.chains || [];
   const sourceChains = limited ? allChains.filter(c => compare.includes(c.chain_id)) : allChains;
@@ -353,12 +357,12 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
       <div className="relative flex aspect-[1.9/1] w-full items-center justify-center overflow-hidden bg-[#E9F4F2]">
         <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#D5ECE7]/70" aria-hidden="true" />
         <div className="absolute -bottom-16 -left-9 h-40 w-40 rounded-full bg-[#CBE6E0]/50" aria-hidden="true" />
-        {imageUrl && !imageFailed ? (
+        {image ? (
           <>
-            <img src={imageUrl} alt={title} loading="lazy" decoding="async" referrerPolicy="no-referrer"
-              onError={() => setImageFailed(true)}
+            <img key={image.url} src={image.url} alt={title} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+              onError={() => setImageTry(t => t + 1)}
               className="relative h-full w-full object-contain p-3 mix-blend-multiply" />
-            <span className="absolute bottom-1.5 left-2 text-[9px] text-slate-400">תמונה: רמי לוי</span>
+            <span className="absolute bottom-1.5 left-2 text-[9px] text-slate-400" dir="rtl">תמונה: {image.credit}</span>
           </>
         ) : (
           <div className="relative flex flex-col items-center gap-1.5 text-[#5F807C]">
