@@ -42,9 +42,9 @@ export default function OpeningHoursEditor({ value, onChange }) {
             <div className="flex-1 space-y-2">
               {!isClosed && ranges.map((r, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <Input type="time" value={r.open} onChange={(e) => setRange(day.key, idx, 'open', e.target.value)} className="w-32 bg-white text-sm [direction:ltr]" />
+                  <Input type="time" value={r.open} onChange={(e) => setRange(day.key, idx, 'open', e.target.value)} className="w-32 min-w-0 flex-1 bg-white px-2 text-sm [direction:ltr] sm:flex-none sm:px-3" />
                   <span className="text-slate-400 text-sm">עד</span>
-                  <Input type="time" value={r.close} onChange={(e) => setRange(day.key, idx, 'close', e.target.value)} className="w-32 bg-white text-sm [direction:ltr]" />
+                  <Input type="time" value={r.close} onChange={(e) => setRange(day.key, idx, 'close', e.target.value)} className="w-32 min-w-0 flex-1 bg-white px-2 text-sm [direction:ltr] sm:flex-none sm:px-3" />
                   {ranges.length > 1 && (
                     <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => removeRange(day.key, idx)}>
                       <Trash2 className="w-3.5 h-3.5" />

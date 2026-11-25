@@ -16,12 +16,12 @@ export default function OpeningHoursDisplay({ openingHours }) {
 
   return (
     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 text-slate-900 font-bold">
           <Clock className="w-4 h-4 text-teal-600" />
           <span>שעות פתיחה ושירות</span>
         </div>
-        <span className={`text-sm font-bold px-3 py-1 rounded-full ${status === 'open' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
+        <span className={`shrink-0 whitespace-nowrap text-sm font-bold px-3 py-1 rounded-full ${status === 'open' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
           {status === 'open' ? '🟢 פתוח כעת' : '🔴 סגור כעת'}
         </span>
       </div>

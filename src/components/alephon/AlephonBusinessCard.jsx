@@ -22,15 +22,14 @@ export default function AlephonBusinessCard({ business }) {
 
     return (
         <div
-            className="flex gap-4 rounded-xl border-2 border-slate-200 bg-gradient-to-bl from-white to-slate-50 shadow-sm overflow-hidden"
-            style={{ flex: '1 1 0', minHeight: '76mm', maxHeight: '82mm' }}
+            className="alephon-card flex gap-3 sm:gap-4 rounded-xl border-2 border-slate-200 bg-gradient-to-bl from-white to-slate-50 shadow-sm overflow-hidden"
         >
             {/* Right accent bar */}
             <div className="w-1.5 bg-gradient-to-b from-teal-500 to-teal-700 flex-shrink-0 rounded-r-xl" />
 
             {/* Image */}
-            <div className="flex-shrink-0 flex items-center py-4 pl-1">
-                <div style={{ width: '80px', height: '80px' }}>
+            <div className="flex-shrink-0 flex items-start sm:items-center py-4 pl-1">
+                <div className="h-16 w-16 sm:h-20 sm:w-20">
                     {mainImage ? (
                         <img
                             src={mainImage}
@@ -47,12 +46,12 @@ export default function AlephonBusinessCard({ business }) {
             </div>
 
             {/* Content */}
-            <div className="flex-1 flex flex-col text-right py-4 pr-4 pl-2 gap-1.5 overflow-hidden">
+            <div className="flex-1 flex flex-col text-right min-w-0 py-4 pr-0 pl-3 gap-1.5 sm:pr-4 sm:pl-2 overflow-hidden">
                 {/* Name & Category */}
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col items-stretch justify-between gap-2 sm:flex-row sm:items-start">
                     <div className="flex-1 text-right">
-                        <h3 className="text-lg font-black text-slate-900 leading-tight">{business.name}</h3>
-                        <div className="flex flex-wrap gap-1 mt-1 justify-end">
+                        <h3 className="text-lg font-black text-slate-900 leading-tight break-words">{business.name}</h3>
+                        <div className="flex flex-wrap gap-1 mt-1 sm:justify-end">
                             {mainCategory && (
                                 <span className="bg-teal-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                                     {mainCategory}
@@ -69,7 +68,7 @@ export default function AlephonBusinessCard({ business }) {
                         href={businessPageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-shrink-0 flex items-center gap-1 text-teal-600 hover:text-teal-700 text-xs font-bold border border-teal-200 bg-teal-50 rounded-lg px-2 py-1 mt-0.5"
+                        className="flex-shrink-0 flex items-center gap-1 text-teal-600 hover:text-teal-700 text-sm sm:text-xs font-bold border border-teal-200 bg-teal-50 rounded-lg px-2 py-2 sm:py-1 mt-0.5 justify-center"
                     >
                         <ExternalLink className="w-3 h-3" />
                         <span>לדף העסק</span>

@@ -67,7 +67,7 @@ export function HomeHero({ feed }) {
         </h1>
         <Smile className="relative z-10 mx-auto -mb-[42px] mt-1 w-[180px] lg:-mb-[60px] lg:w-[260px]" />
         {/* same height as when the category chips sat under the search, with the search centered vertically */}
-        <div className="relative px-4 py-[68px] md:py-[88px] lg:px-10 lg:py-24">
+        <div className="relative px-4 pb-11 pt-[68px] md:py-[88px] lg:px-10 lg:py-24">
           {/* the bag: rounded yellow trapezoid, wide at the top and narrower at the bottom (Figma 333:331) */}
           <div aria-hidden className="absolute inset-0 origin-top rounded-[48px] bg-[var(--ds-yellow)] shadow-[var(--ds-shadow-raised)] [transform:perspective(1100px)_rotateX(7deg)]" />
           <div className="relative">
@@ -76,7 +76,7 @@ export function HomeHero({ feed }) {
               <span className="ds-xs text-[var(--ds-ink-muted)]">מה מחפשים?</span>
               <span className="flex items-center gap-2">
                 <Search className="h-4 w-4 shrink-0 text-[var(--ds-ink-muted)]" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="עסק, מוצר, שירות — או פשוט תארו את הצורך…" className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="עסק, מוצר, שירות או הצורך שלכם…" className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none" />
               </span>
             </label>
             {/* both fields render right away (their lists fill in when the data arrives), so the grid never shifts */}
@@ -160,7 +160,7 @@ function BusinessFeedCard({ b }) {
           <div className="mt-auto pt-6">
               <div className="h-px bg-[rgba(17,69,122,0.13)]" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {b.views > 0 && <span className={FEED_CHIP}><Eye className="h-4 w-4" />{b.views} צפיות</span>}
+                {b.views > 0 && <span className={FEED_CHIP}><Eye className="h-4 w-4" />{b.views}<span className="max-sm:hidden">צפיות</span></span>}
                 {b.city && <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{b.city}</span>}
                 <BusinessLikeButton businessId={b.id} className="ms-auto" />
               </div>
@@ -308,7 +308,7 @@ export function BotQuiz({ feed }) {
       <Card tone="cream" className="grid items-center gap-8 p-6 lg:grid-cols-[1fr_1.3fr] lg:p-10">
         <div className="relative">
           <DotToSmile className="-ms-3 mb-1 h-[88px] w-[128px]" />
-          <h2 className="ds-h1">לא יודעים מה לחפש?<br />הבוט ישאל 3 שאלות קצרות<br />ויכוון אתכם</h2>
+          <h2 className="ds-h1">לא יודעים מה לחפש?<br />הבוט ישאל 3 שאלות קצרות <br className="hidden sm:inline" />ויכוון אתכם</h2>
         </div>
         <Card className="flex flex-col gap-4 p-6">
           <p className="ds-sm font-bold text-[var(--ds-yellow)]">0{step + 1}/{total}</p>
@@ -643,7 +643,7 @@ export function JoinBanner({ user }) {
     <section className="bg-[var(--ds-yellow)] py-14 text-center">
       <div className="mx-auto flex max-w-[900px] flex-col items-center gap-5 px-4">
         <RiseTitle className="ds-h1 text-white [text-shadow:0_1px_0_rgba(17,69,122,.15)]" text="בעלי עסק? הצטרפו לקהילה - 3 חודשים חינם" />
-        <p className="ds-body-lg font-semibold text-[var(--ds-blue)]">דף עסק מלא · המלצות מהקהילה · פרסום מבצעים · כלים חינמיים</p>
+        <p className="ds-body-lg font-semibold text-[var(--ds-blue)]"><span className="inline-block">דף עסק מלא · המלצות מהקהילה</span><span className="hidden sm:inline"> · </span><span className="inline-block">פרסום מבצעים · כלים חינמיים</span></p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button variant="outline" size="lg" pill={false} className="ds-btn-clouds ds-btn-clouds--white border-0 hover:border-0" onClick={add}>הוספת העסק שלי</Button>
           <Button as={Link} to={createPageUrl('JoinUs')} variant="ghost" size="lg" pill={false} className="ds-btn-clouds ds-btn-clouds--yellow border border-white text-white hover:bg-transparent">איך זה עובד?</Button>

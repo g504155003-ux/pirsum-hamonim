@@ -25,7 +25,7 @@ export default function EmailDesignerToolbar({
         )}
         {saveState === 'idle' && <span className="text-slate-400">—</span>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
         <Button variant="outline" size="sm" onClick={onSaveTemplate} className="gap-2">
           <SaveIcon className="w-4 h-4" /> שמור כתבנית
         </Button>

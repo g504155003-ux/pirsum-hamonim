@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DirectoryPage() {
     const [categories, setCategories] = useState([]);
+    const [allOpen, setAllOpen] = useState(false); // phones: the long category list opens on tap
     const [cities, setCities] = useState([]);
     const [stats, setStats] = useState({ businesses: 0, reviews: 0 });
     const [isLoading, setIsLoading] = useState(true);
@@ -131,17 +132,20 @@ export default function DirectoryPage() {
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                            {categories.map(cat => (
+                            {categories.map((cat, i) => (
                                 <Link 
                                     key={cat.id} 
                                     to={`${createPageUrl("Search")}?category=${encodeURIComponent(cat.name)}`}
-                                    className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 hover:border-teal-500 hover:shadow-md hover:-translate-y-1 transition-all group flex justify-between items-center"
+                                    className={`bg-white p-4 rounded-xl shadow-sm border border-slate-100 hover:border-teal-500 hover:shadow-md hover:-translate-y-1 transition-all group flex justify-between items-center ${!allOpen && i >= 24 ? "max-md:hidden" : ""}`}
                                 >
                                     <span className="font-bold text-slate-700 group-hover:text-teal-700">{cat.name}</span>
                                     <ArrowLeft className="w-4 h-4 text-slate-300 group-hover:text-teal-500 opacity-0 group-hover:opacity-100 transition-all" />
                                 </Link>
                             ))}
                         </div>
+                    )}
+                    {!isLoading && !allOpen && categories.length > 24 && (
+                        <Button variant="outline" onClick={() => setAllOpen(true)} className="mt-5 h-12 w-full rounded-full text-base font-bold md:hidden">כל {categories.length} התחומים</Button>
                     )}
                 </section>
 
@@ -187,7 +191,7 @@ export default function DirectoryPage() {
                         <p className="text-slate-300 text-lg">
                             מנוע החיפוש המתקדם שלנו יעזור לך למצוא בדיוק את בעל המקצוע שאתה צריך, עם סינונים לפי דירוג, זמינות ועוד.
                         </p>
-                        <Link to={createPageUrl("Search")}>
+                        <Link to={createPageUrl("Search")} className="inline-block pt-2">
                             <Button size="lg" className="bg-teal-500 hover:bg-teal-600 text-white font-bold px-8 h-14 rounded-full text-lg shadow-lg hover:shadow-teal-500/25">
                                 עבור לחיפוש מתקדם
                             </Button>

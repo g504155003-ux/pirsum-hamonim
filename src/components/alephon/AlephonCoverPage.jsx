@@ -2,17 +2,7 @@ import React from 'react';
 
 export default function AlephonCoverPage() {
     return (
-        <div className="alephon-page relative bg-white shadow-xl mb-6 overflow-hidden" style={{
-            width: '210mm',
-            minHeight: '297mm',
-            margin: '0 auto 24px',
-            padding: '0',
-            pageBreakAfter: 'always',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-        }}>
+        <div className="alephon-sheet alephon-sheet--cover relative bg-white shadow-xl overflow-hidden">
             {/* Decorative border */}
             <div className="absolute inset-3 border-4 border-slate-800 rounded pointer-events-none" style={{ zIndex: 1 }} />
             <div className="absolute inset-5 border border-teal-600 rounded pointer-events-none" style={{ zIndex: 1 }} />
@@ -23,10 +13,10 @@ export default function AlephonCoverPage() {
             <CornerOrnament pos="bottom-3 right-3" flipY />
             <CornerOrnament pos="bottom-3 left-3" rotate flipY />
 
-            <div className="relative z-10 flex flex-col items-center justify-center text-center px-16 py-12">
+            <div className="relative z-10 flex flex-col items-center justify-center text-center px-8 py-16 sm:px-16 sm:py-12">
                 {/* Logo */}
                 <div className="mb-8">
-                    <h1 className="text-6xl font-black text-slate-900 tracking-tight leading-none">
+                    <h1 className="text-[42px] sm:text-6xl font-black text-slate-900 tracking-tight leading-none">
                         פרסום המונים
                         <span className="text-teal-600">.</span>
                     </h1>
@@ -34,7 +24,7 @@ export default function AlephonCoverPage() {
                 </div>
 
                 {/* Tagline */}
-                <p className="text-2xl font-bold text-slate-700 mb-6 leading-relaxed">
+                <p className="text-xl sm:text-2xl font-bold text-slate-700 mb-6 leading-relaxed">
                     פלטפורמה לפרסום עסקים,<br />
                     נותני שירות ובעלי מקצוע<br />
                     <span className="text-teal-600">למגזר החרדי</span>
@@ -53,7 +43,7 @@ export default function AlephonCoverPage() {
                 </p>
 
                 {/* Bottom note */}
-                <div className="mt-4 bg-teal-50 border border-teal-200 rounded-xl px-8 py-4">
+                <div className="mt-4 bg-teal-50 border border-teal-200 rounded-xl px-5 py-4 sm:px-8">
                     <p className="text-teal-800 font-bold text-lg">
                         כל הפרטים בתוך האלפון שלנו...
                     </p>

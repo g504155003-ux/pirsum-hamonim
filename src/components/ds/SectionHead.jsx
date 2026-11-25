@@ -69,7 +69,7 @@ export default function SectionHead({ title, highlight, highlightFirst = false, 
         <H className="ds-h1 text-[var(--ds-ink)]">
           {highlightFirst ? <>{hl} {title}</> : <>{title} {hl}</>}
         </H>
-        {subtitle && <p className="ds-xs mt-2 text-[var(--ds-ink-muted)]">· {subtitle}</p>}
+        {subtitle && <p className="ds-xs mt-2 text-[var(--ds-ink-muted)]"><span className="max-sm:hidden">· </span>{subtitle}</p>}
       </div>
       {link && (
         <a href={link} className="ds-sm font-semibold text-[var(--ds-ink)] hover:underline">

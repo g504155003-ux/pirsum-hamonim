@@ -167,11 +167,11 @@ export default function AdminCategoryManager() {
                     />
                   ) : (
                     <div className="rounded-xl border border-slate-100 bg-white overflow-hidden">
-                      <div className="flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-3 hover:bg-slate-50 transition-colors">
                         <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-teal-50 text-teal-600 flex-shrink-0">
                           {(() => { const found = ICON_OPTIONS.find(o => o.key === sc.icon); const Ic = found?.Icon || Briefcase; return <Ic className="w-4 h-4" />; })()}
                         </div>
-                        <span className="font-bold text-slate-800 flex-1">{sc.name}</span>
+                        <span className="font-bold text-slate-800 flex-1 min-w-[calc(100%-48px)] sm:min-w-0">{sc.name}</span>
                         <Badge variant="outline" className="text-xs text-slate-400">סדר: {sc.order ?? 0}</Badge>
                         <button
                           onClick={() => toggleExpandSuper(sc.id)}

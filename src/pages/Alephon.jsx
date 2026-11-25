@@ -107,9 +107,18 @@ export default function Alephon() {
 
     return (
         <div dir="rtl" className="min-h-screen bg-slate-200 py-8 px-4">
+            {/* A4 sheets on wide screens and in print; on phones the sheets follow the screen width */}
+            <style>{`
+              .alephon-sheet { width: 100%; max-width: 210mm; margin: 0 auto 24px; padding: 0; page-break-after: always; display: flex; flex-direction: column; }
+              .alephon-sheet--cover { justify-content: center; align-items: center; }
+              @media (min-width: 860px), print {
+                .alephon-sheet { width: 210mm; min-height: 297mm; }
+                .alephon-card { flex: 1 1 0; min-height: 76mm; max-height: 82mm; }
+              }
+            `}</style>
             <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-black text-slate-900 mb-1">האלפון של פרסום המונים</h1>
+                    <h1 className="text-[26px] sm:text-3xl font-black text-slate-900 mb-1">האלפון של פרסום המונים</h1>
                     <p className="text-slate-500 text-sm">{validBusinesses.length} עסקים פעילים • {businessPages.length + 3} עמודים</p>
                 </div>
 

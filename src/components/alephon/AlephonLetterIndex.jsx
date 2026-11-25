@@ -14,28 +14,20 @@ export default function AlephonLetterIndex({ categoryPageMap }) {
     const sortedLetters = Object.keys(letterMap).sort((a, b) => a.localeCompare(b, 'he'));
 
     return (
-        <div className="bg-white shadow-xl mb-6 relative overflow-hidden" style={{
-            width: '210mm',
-            minHeight: '297mm',
-            margin: '0 auto 24px',
-            padding: '0',
-            pageBreakAfter: 'always',
-            display: 'flex',
-            flexDirection: 'column',
-        }}>
+        <div className="alephon-sheet bg-white shadow-xl relative overflow-hidden">
             {/* Border */}
             <div className="absolute inset-3 border-2 border-slate-700 rounded pointer-events-none" style={{ zIndex: 1 }} />
             <div className="absolute inset-4 border border-teal-500 rounded pointer-events-none" style={{ zIndex: 1 }} />
 
             <AlephonPageHeader pageNumber={2} isEven={true} categoryLabel="אינדקס לפי אותיות" />
 
-            <div className="flex-1 px-12 pt-6 pb-10 relative z-10">
-                <h2 className="text-2xl font-black text-slate-900 text-center mb-2 border-b-2 border-teal-500 pb-3">
+            <div className="flex-1 px-7 sm:px-12 pt-6 pb-10 relative z-10">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 text-center mb-2 border-b-2 border-teal-500 pb-3">
                     אינדקס קטגוריות לפי א"ב
                 </h2>
                 <p className="text-center text-slate-500 text-sm mb-8">לחץ על אות כדי לנווט לקטגוריה המתאימה</p>
 
-                <div className="grid grid-cols-2 gap-x-10 gap-y-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1">
                     {sortedLetters.map(letter => (
                         <div key={letter} className="mb-4">
                             <div className="flex items-center gap-2 mb-2">
@@ -45,7 +37,7 @@ export default function AlephonLetterIndex({ categoryPageMap }) {
                             {letterMap[letter]
                                 .sort((a, b) => a.cat.localeCompare(b.cat, 'he'))
                                 .map(({ cat, page }) => (
-                                    <div key={cat} className="flex items-baseline justify-between pr-10 py-0.5">
+                                    <div key={cat} className="flex items-baseline justify-between pr-3 sm:pr-10 py-1 sm:py-0.5">
                                         <span className="text-slate-800 text-sm font-medium">{cat}</span>
                                         <span className="text-slate-400 flex-1 border-b border-dotted border-slate-300 mx-2 mb-0.5" />
                                         <span className="text-slate-600 text-sm font-bold min-w-[2rem] text-left">{page}</span>

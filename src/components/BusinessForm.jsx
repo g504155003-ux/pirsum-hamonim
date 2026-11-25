@@ -1021,11 +1021,11 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                       }
                                     </div>
                                     <div>
-                                        <div className="flex justify-between items-center mb-2">
-                                            <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => handleAiGenerate('detailed_description')} disabled={isAiGenerating['detailed_description']}>
-                                                {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}AI כתוב תיאור מלא עם
-                                            </Button>
+                                        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                                             <Label className="text-base md:text-2xl font-bold text-slate-800">תיאור מפורט על העסק</Label>
+                                            <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-sm text-purple-600 hover:text-purple-700 hover:bg-purple-50" onClick={() => handleAiGenerate('detailed_description')} disabled={isAiGenerating['detailed_description']}>
+                                                {isAiGenerating['detailed_description'] ? <Loader2 className="w-3 h-3 animate-spin ml-1" /> : <Sparkles className="w-3 h-3 ml-1" />}כתוב תיאור מלא עם AI
+                                            </Button>
                                         </div>
                                         <div className="border rounded-md" dir="rtl" translate="no">
                                             <ReactQuill theme="snow" value={formData.detailed_description} onChange={(value) => handleChange('detailed_description', value)} modules={quillModules} formats={quillFormats} placeholder="הוסף מידע מפורט על העסק..." style={{ minHeight: '200px', textAlign: 'right', direction: 'rtl' }} className="[direction:rtl] [&_.ql-container]:text-right [&_.ql-editor]:text-right" />
@@ -1136,9 +1136,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                             <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest whitespace-nowrap">שלב 2</span>
                                             <div className="flex-1 h-px bg-slate-200" />
                                         </div>
-                                        <div className="flex justify-between items-center mb-1">
-                                            <Button type="button" className="h-9 px-4 text-sm font-bold bg-gradient-to-l from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white shadow-md hover:shadow-lg transition-all rounded-lg" onClick={handleGenerateTags} disabled={isGeneratingTags}>
-                                                {isGeneratingTags ? <Loader2 className="w-4 h-4 animate-spin ml-1" /> : <Sparkles className="w-4 h-4 ml-1" />} AI צור תגיות עם
+                                        <div className="mb-2 flex flex-col-reverse items-start gap-2 sm:mb-1 sm:flex-row sm:items-center sm:justify-between">
+                                            <Button type="button" className="h-9 shrink-0 px-4 text-sm font-bold bg-gradient-to-l from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white shadow-md hover:shadow-lg transition-all rounded-lg" onClick={handleGenerateTags} disabled={isGeneratingTags}>
+                                                {isGeneratingTags ? <Loader2 className="w-4 h-4 animate-spin ml-1" /> : <Sparkles className="w-4 h-4 ml-1" />} צור תגיות עם AI
                                             </Button>
                                             <Label className="text-base md:text-xl font-bold text-slate-800 block">
                                                 בחירת תגיות <span className="text-slate-400 font-normal text-sm">(מומלץ לבחור כמה שיותר לחשיפה טובה יותר)</span>
@@ -1563,7 +1563,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <Label className="text-base md:text-2xl font-bold text-slate-800">מספרי טלפון</Label>
                                         {(formData.phone_numbers || [{ number: '', has_whatsapp: false }]).map((phone, index) =>
                       <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100" dir="rtl">
-                                                <div className="flex-1 min-w-[200px]">
+                                                <div className="min-w-[180px] flex-1">
                                                     <Input type="tel" value={phone.number} onChange={(e) => handlePhoneChange(index, 'number', e.target.value)} placeholder="050-1234567" className="bg-white text-sm md:text-2xl !text-right [direction:ltr] placeholder:text-right" />
                                                 </div>
                                                 <button

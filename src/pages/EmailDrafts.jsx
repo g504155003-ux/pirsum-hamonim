@@ -33,7 +33,7 @@ export default function EmailDrafts() {
       <div className="mb-4">
         <EmailDesignerBackButton />
       </div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
             <FileEdit className="w-6 h-6 text-teal-600" /> הטיוטות שלי

@@ -240,7 +240,7 @@ export default function EmailContacts() {
             רשימת תפוצה אישית השמורה עבורך וזמינה לבחירה בעת שליחת מיילים ממעצב המיילים.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="file"
             accept=".csv,.txt"

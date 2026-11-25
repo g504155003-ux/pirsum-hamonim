@@ -431,14 +431,14 @@ export default function CommunicationLog() {
                                 <div className="bg-teal-50 p-2 rounded-lg"><Mail className="w-5 h-5 text-teal-600" /></div>
                                 סה"כ שליחות: {unifiedList.length}
                             </CardTitle>
-                            <div className="flex items-center gap-2">
-                                <div className="relative">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="relative min-w-0 flex-1">
                                     <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
                                     <Input
                                         placeholder="חיפוש..."
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
-                                        className="pr-9 w-56"
+                                        className="pr-9 w-full min-w-[180px] sm:w-56"
                                     />
                                 </div>
                                 <Button variant="outline" size="icon" onClick={loadAll} title="רענן">

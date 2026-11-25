@@ -47,10 +47,12 @@ export default function MobileSidebar({ isOpen, onOpenChange, user }) {
     const menuItems = [
         { icon: Home, label: "עמוד הבית", path: createPageUrl("Home") },
         // { icon: Sparkles, label: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
+        { icon: Sparkles, label: "מה חדש", path: "/newest" },
         { icon: LayoutGrid, label: "אינדקס עסקים", path: createPageUrl("Directory") },
         { icon: Search, label: "חיפוש מתקדם", path: createPageUrl("Search") },
         { icon: Map, label: "עסקים במפה", path: createPageUrl("BusinessMap") },
         { icon: Info, label: "אודות", path: createPageUrl("About") },
+        { icon: FileText, label: "שאלות ותשובות", path: createPageUrl("FAQ") },
         { icon: Phone, label: "צור קשר", path: createPageUrl("Contact") },
     ];
 
@@ -61,7 +63,7 @@ export default function MobileSidebar({ isOpen, onOpenChange, user }) {
 
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
-            <SheetContent side="right" className="w-[85vw] sm:w-[380px] p-0 border-l-0">
+            <SheetContent side="right" className="w-[85vw] sm:w-[380px] p-0 border-l-0 [&>button]:text-white">
                 <div className="flex flex-col h-full bg-[#F8F9FA]">
                     {/* User Header */}
                     <div className="p-6 bg-slate-900 text-white relative overflow-hidden">

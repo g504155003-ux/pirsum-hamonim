@@ -656,7 +656,7 @@ export default function Dashboard() {
                                 setSendTarget(null);
                                 setSendMethodSignal(s => s + 1);
                             }}
-                            className="mt-2 gap-2 w-full"
+                            className="mt-2 h-auto min-h-[40px] gap-2 w-full whitespace-normal py-2"
                         >
                             <ArrowRight className="w-4 h-4" />
                             חזרה לבחירת אופן השליחה (מייל / WhatsApp)
@@ -696,7 +696,7 @@ export default function Dashboard() {
                                             setSendTarget(null);
                                             setSendMethodSignal(s => s + 1);
                                         }}
-                                        className="gap-2 w-full"
+                                        className="h-auto min-h-[40px] gap-2 w-full whitespace-normal py-2"
                                     >
                                         <ArrowRight className="w-4 h-4" />
                                         חזרה לבחירת אופן השליחה (מייל / WhatsApp)

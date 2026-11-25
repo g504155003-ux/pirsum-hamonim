@@ -70,7 +70,7 @@ export default function ContactPage() {
             </section>
 
             <div className="mx-auto -mt-20 max-w-[1100px] px-4 pb-16 lg:-mt-24 lg:pb-24">
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-10">
+                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-10">
                     {/* channels */}
                     <div className="flex flex-col gap-4 lg:pt-6">
                         <a
@@ -88,7 +88,7 @@ export default function ContactPage() {
                             <ArrowLeft className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1" />
                         </a>
 
-                        <a href={`mailto:${EMAIL}`} className="group flex items-center gap-4 rounded-[20px] border border-[rgba(17,69,122,0.12)] bg-white p-5 transition-shadow hover:shadow-[0_8px_24px_rgba(17,69,122,0.1)] sm:p-6">
+                        <a href={`mailto:${EMAIL}`} className="group flex items-center gap-4 rounded-[20px] border border-[rgba(17,69,122,0.12)] bg-white p-5 [&>*]:min-w-0 [overflow-wrap:anywhere] transition-shadow hover:shadow-[0_8px_24px_rgba(17,69,122,0.1)] sm:p-6">
                             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#fef3cd] text-[#11457a]"><Mail className="h-5 w-5" /></span>
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[13px] font-bold text-[#5b7593]">מייל</span>

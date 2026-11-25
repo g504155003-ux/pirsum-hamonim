@@ -301,7 +301,7 @@ export default function EmailDesigner() {
   // legacy
   if (stage === 'legacy') {
     return (
-      <div className="flex flex-col h-screen" dir="rtl">
+      <div className="flex flex-col h-screen max-md:pb-[60px]" dir="rtl">
         <EmailDesignerToolbar
           saveState={saveState}
           onPreview={() => { setPreviewHtml(legacyHtml); setPreviewOpen(true); }}
@@ -310,7 +310,7 @@ export default function EmailDesigner() {
           onSaveTemplate={() => setSaveTplOpen(true)}
           disabledSend={!gmailConnected}
         />
-        <div className="flex items-center gap-2 bg-white border-b border-slate-200 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 bg-white border-b border-slate-200 px-3 py-2 sm:flex-nowrap">
           <EmailDesignerBackButton />
           <Link to="/EmailDrafts" className="flex items-center gap-1 text-slate-500 hover:text-slate-800 text-sm">
             <ArrowRight className="w-4 h-4" /> חזרה
@@ -319,7 +319,7 @@ export default function EmailDesigner() {
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="נושא המייל"
-            className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold"
+            className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold max-sm:order-last max-sm:basis-full"
             dir="rtl"
           />
           <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />
@@ -347,7 +347,7 @@ export default function EmailDesigner() {
 
   // editing
   return (
-    <div className="flex flex-col h-screen" dir="rtl">
+    <div className="flex flex-col h-screen max-md:pb-[60px]" dir="rtl">
       <EmailDesignerToolbar
         saveState={saveState}
         onPreview={handlePreview}
@@ -356,7 +356,7 @@ export default function EmailDesigner() {
         onSaveTemplate={() => setSaveTplOpen(true)}
         disabledSend={!gmailConnected}
       />
-      <div className="flex items-center gap-2 bg-white border-b border-slate-200 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 bg-white border-b border-slate-200 px-3 py-2 sm:flex-nowrap">
         <EmailDesignerBackButton />
         <Link to="/EmailDrafts" className="flex items-center gap-1 text-slate-500 hover:text-slate-800 text-sm">
           <ArrowRight className="w-4 h-4" /> חזרה
@@ -365,7 +365,7 @@ export default function EmailDesigner() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="נושא המייל"
-          className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold"
+          className="flex-1 border-0 focus-visible:ring-0 text-base font-semibold max-sm:order-last max-sm:basis-full"
           dir="rtl"
         />
         <GmailAccountBadge gmailEmail={gmailEmail} onChanged={loadGmail} />

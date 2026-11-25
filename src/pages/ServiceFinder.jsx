@@ -9,9 +9,9 @@ export default function ServiceFinder() {
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-6 flex flex-col gap-4" dir="rtl">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <div className="inline-flex items-center justify-center p-3 bg-teal-100 rounded-full">
+                    <div className="inline-flex shrink-0 items-center justify-center p-3 bg-teal-100 rounded-full">
                         <Bot className="w-7 h-7 text-teal-600" />
                     </div>
                     <div>
@@ -19,7 +19,7 @@ export default function ServiceFinder() {
                         <p className="text-slate-500 text-sm">מחפש בעל מקצוע ומעיין בפרופילים מקצועיים</p>
                     </div>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => chatRef.current?.startNewChat()} className="gap-1.5 text-xs">
+                <Button variant="outline" size="sm" onClick={() => chatRef.current?.startNewChat()} className="h-10 gap-1.5 text-sm sm:h-8 sm:text-xs">
                     <Plus className="w-3.5 h-3.5" />
                     שיחה חדשה
                 </Button>

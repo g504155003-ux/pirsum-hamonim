@@ -26,7 +26,7 @@ export default function BlockSettingsPanel({ block, onUpdateStyle, onUpdateProps
   const currentValue = currentMode === 'icon' ? p.icon_name : currentMode === 'emoji' ? p.emoji : p.image_url;
 
   return (
-    <div className="fixed left-0 top-28 md:top-32 h-[calc(100%-7rem)] md:h-[calc(100%-8rem)] w-80 bg-white shadow-2xl z-30 overflow-y-auto border-r border-slate-200" dir="rtl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-x-0 bottom-0 h-[58dvh] rounded-t-2xl md:rounded-none md:inset-x-auto md:bottom-auto md:left-0 md:top-32 md:h-[calc(100%-8rem)] md:w-80 bg-white shadow-2xl z-[46] md:z-30 overflow-y-auto border-r border-slate-200" dir="rtl" onClick={(e) => e.stopPropagation()}>
       <div className="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10">
         <h3 className="font-bold text-slate-900">{bt?.label || type}</h3>
         <button onClick={onClose} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5" /></button>

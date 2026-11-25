@@ -89,7 +89,7 @@ export default function BusinessOwnerWelcomeModal({ user }) {
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogContent
                 dir="rtl"
-                className="ds-root gap-0 overflow-hidden rounded-[var(--ds-r-xl)] border-0 bg-white p-0 shadow-[var(--ds-shadow-float)] sm:max-w-[440px] [&>button]:left-4 [&>button]:right-auto [&>button]:top-4"
+                className="ds-root gap-0 overflow-y-auto overflow-x-hidden rounded-[var(--ds-r-xl)] border-0 bg-white p-0 shadow-[var(--ds-shadow-float)] sm:max-w-[440px] [&>button]:left-4 [&>button]:right-auto [&>button]:top-4"
             >
                 {/* header: cream band with the numbers */}
                 <div className="relative bg-[var(--ds-surface-cream)] px-7 pb-7 pt-8">

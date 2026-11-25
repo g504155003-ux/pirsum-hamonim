@@ -147,7 +147,7 @@ export default function GmailConnectButton({ showInfoText = true, onConnected })
             <Button
                 onClick={() => setShowConfirm(true)}
                 variant="outline"
-                className="border-2 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 font-semibold gap-2 w-full justify-center"
+                className="border-2 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 font-semibold gap-2 w-full justify-center h-auto min-h-[44px] whitespace-normal py-2"
             >
                 <Mail className="w-4 h-4" />
                 חבר את ה-Gmail שלך לשליחת פרסומים

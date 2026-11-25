@@ -12,6 +12,7 @@ const cloneBlock = (b) => { const nb = JSON.parse(JSON.stringify(b)); nb.id = ne
 const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, onAutoSave }, ref) {
   const [blocks, setBlocks] = useState(initialBlocks || []);
   const [selectedId, setSelectedId] = useState(null);
+  const [pane, setPane] = useState('canvas'); // phones: one pane at a time
   const firstSave = useRef(true);
 
   const applyPatch = useCallback((id, patch) => {
@@ -30,6 +31,7 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
     if (!nb) return;
     setBlocks((prev) => [...prev, nb]);
     setSelectedId(nb.id);
+    setPane('canvas');
   }, []);
 
   const insertBlockAt = useCallback((type, index) => {
@@ -104,11 +106,17 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="flex h-full" dir="rtl">
-        <aside className="w-56 flex-shrink-0 border-l border-slate-200 bg-white overflow-hidden">
+      <div className="flex h-full flex-col md:flex-row" dir="rtl">
+        <div className="grid shrink-0 grid-cols-3 gap-1 border-b border-slate-200 bg-white p-2 md:hidden">
+          {[['canvas', 'המייל'], ['blocks', 'הוספת רכיב'], ['settings', 'הגדרות']].map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={pane === k} onClick={() => setPane(k)}
+              className={`min-h-[44px] rounded-full text-sm font-bold transition-colors ${pane === k ? 'bg-[#11457a] text-white' : 'bg-slate-100 text-[#11457a]'}`}>{label}</button>
+          ))}
+        </div>
+        <aside className={`${pane === 'blocks' ? '' : 'max-md:hidden'} flex-shrink-0 border-l border-slate-200 bg-white overflow-hidden max-md:min-h-0 max-md:flex-1 md:w-56`}>
           <BlocksLibrary onAdd={addBlock} />
         </aside>
-        <main className="flex-1 min-w-0 min-h-0">
+        <main className={`${pane === 'canvas' ? '' : 'max-md:hidden'} flex-1 min-w-0 min-h-0`}>
           <EmailCanvas
             blocks={blocks}
             selectedId={selectedId}
@@ -120,7 +128,7 @@ const EmailBlockEditor = forwardRef(function EmailBlockEditor({ initialBlocks, o
             onMoveDown={(i) => move(i, 1)}
           />
         </main>
-        <aside className="w-64 flex-shrink-0 border-r border-slate-200 bg-white overflow-hidden">
+        <aside className={`${pane === 'settings' ? '' : 'max-md:hidden'} flex-shrink-0 border-r border-slate-200 bg-white overflow-hidden max-md:min-h-0 max-md:flex-1 md:w-64`}>
           <BlockSettingsPanel block={selectedBlock} onChange={(patch) => selectedBlock && applyPatch(selectedBlock.id, patch)} />
         </aside>
       </div>

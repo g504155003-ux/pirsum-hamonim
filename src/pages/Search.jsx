@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import {
     Sheet,
+    SheetClose,
     SheetContent,
     SheetHeader,
     SheetTitle,
@@ -34,6 +35,8 @@ import BusinessCard from '@/components/BusinessCard';
 import { motion, AnimatePresence } from 'framer-motion';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
 import { sortBusinessesImagesFirst } from '@/lib/promotionUtils';
+
+const RESULTS_BATCH = 24;
 
 // Simple List Item Component for List View
 const BusinessListItem = ({ business, recommendationCount }) => {
@@ -95,6 +98,9 @@ export default function SearchPage() {
         return () => clearTimeout(timeout);
     }, [searchTerm]);
     const [filteredBusinesses, setFilteredBusinesses] = useState([]);
+    // the results open in batches: 300 cards in one column made the page endless on phones
+    const [visibleCount, setVisibleCount] = useState(RESULTS_BATCH);
+    useEffect(() => setVisibleCount(RESULTS_BATCH), [filteredBusinesses]);
     const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
     
     // Filter States
@@ -271,9 +277,9 @@ export default function SearchPage() {
     return (
         <div className="min-h-screen bg-slate-50 pb-20">
             {/* Header / Search Bar */}
-            <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-sm">
+            <div className="bg-white border-b border-slate-200 md:sticky md:top-[112px] lg:top-[131px] z-30 shadow-sm">
                 <div className="container mx-auto px-4 py-3">
-                    <div className="flex flex-col md:flex-row gap-3 items-center">
+                    <div className="flex flex-col lg:flex-row gap-3 items-center">
                         <div className="relative flex-grow w-full">
                             <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                             <Input 
@@ -292,7 +298,7 @@ export default function SearchPage() {
                             )}
                         </div>
                         
-                        <div className="flex items-center gap-2 w-full md:w-auto">
+                        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:flex-nowrap">
                             {/* Mobile Filter Sheet */}
                             <Sheet>
                                 <SheetTrigger asChild>
@@ -301,11 +307,11 @@ export default function SearchPage() {
                                         סינון {activeFiltersCount > 0 && `(${activeFiltersCount})`}
                                     </Button>
                                 </SheetTrigger>
-                                <SheetContent side="bottom" className="h-[80vh] rounded-t-2xl">
+                                <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl">
                                     <SheetHeader>
                                         <SheetTitle>סינון מתקדם</SheetTitle>
                                     </SheetHeader>
-                                    <div className="py-6 space-y-6 overflow-y-auto max-h-full pb-20">
+                                    <div className="py-6 space-y-6 pb-2">
                                         <div className="space-y-2">
                                             <label className="text-sm font-medium">קטגוריה</label>
                                             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -365,13 +371,16 @@ export default function SearchPage() {
                                                 </label>
                                             </div>
                                         </div>
+                                        <SheetClose asChild>
+                                            <Button className="h-12 w-full rounded-full bg-[#11457a] text-base font-bold text-white hover:bg-[#0d3866]">הצגת {filteredBusinesses.length} עסקים</Button>
+                                        </SheetClose>
                                         </div>
                                         </SheetContent>
                             </Sheet>
 
                             {/* Desktop Filters are inline below or separate? Inline for now */}
                             
-                            <div className="hidden md:flex gap-2">
+                            <div className="hidden md:flex flex-wrap gap-2 lg:flex-nowrap">
                                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                                     <SelectTrigger className="w-[160px] h-10">
                                         <SelectValue placeholder="קטגוריה" />
@@ -483,7 +492,7 @@ export default function SearchPage() {
                                     ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" 
                                     : "flex flex-col gap-4 max-w-4xl mx-auto"
                             }>
-                                {filteredBusinesses.map(business => (
+                                {filteredBusinesses.slice(0, visibleCount).map(business => (
                                     viewMode === 'grid' ? (
                                         <BusinessCard 
                                             key={business.id} 
@@ -514,16 +523,24 @@ export default function SearchPage() {
                             </div>
                         )}
 
+                        {filteredBusinesses.length > visibleCount && (
+                            <div className="mt-8 text-center">
+                                <Button onClick={() => setVisibleCount((n) => n + RESULTS_BATCH)} variant="outline" className="h-12 w-full rounded-full px-8 text-base font-bold sm:w-auto">
+                                    הצגת עוד עסקים ({filteredBusinesses.length - visibleCount})
+                                </Button>
+                            </div>
+                        )}
+
                         {/* CTA עוזר חכם */}
-                        <Link to={`/AgentSearch?q=${encodeURIComponent(searchTerm)}`} className="mt-8 flex items-center gap-3 bg-gradient-to-l from-teal-50 to-white border border-teal-200 rounded-2xl p-4 hover:shadow-md transition-all group">
+                        <Link to={`/AgentSearch?q=${encodeURIComponent(searchTerm)}`} className="mt-8 flex flex-wrap items-center gap-3 bg-gradient-to-l from-teal-50 to-white border border-teal-200 rounded-2xl p-4 hover:shadow-md transition-all group">
                             <div className="w-11 h-11 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center flex-shrink-0">
                                 <Bot className="w-6 h-6" />
                             </div>
-                            <div className="flex-1">
+                            <div className="min-w-0 flex-1">
                                 <div className="font-bold text-slate-800 group-hover:text-teal-700">לא מצאתם בדיוק את מה שחיפשתם?</div>
                                 <div className="text-sm text-slate-500">העוזר החכם שלנו יחפש עמוק וימצא גם את מה שהחיפוש הרגיל מפספס 🤖</div>
                             </div>
-                            <div className="text-teal-600 font-bold text-sm whitespace-nowrap">לעוזר החכם ←</div>
+                            <div className="w-full rounded-full bg-[#11457a] py-3 text-center text-white font-bold text-sm whitespace-nowrap sm:w-auto sm:bg-transparent sm:py-0 sm:text-[#11457a]">לעוזר החכם ←</div>
                         </Link>
 
                         {/* דפי תוכן נוספים מתוך האתר */}

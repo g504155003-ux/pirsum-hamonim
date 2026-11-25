@@ -66,7 +66,7 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
       {/* Top strip */}
       <div className="bg-[var(--ds-blue)] text-white">
         <div className="mx-auto flex h-10 max-w-[1920px] items-center justify-between gap-4 px-4 text-[14px] lg:px-[42px]">
-          <p className="truncate">מתחילים בחינם · מצטרפים ומפרסמים ללא עלות וללא התחייבות</p>
+          <p className="truncate">מתחילים בחינם<span className="hidden sm:inline"> · מצטרפים ומפרסמים ללא עלות וללא התחייבות</span></p>
           <div className="flex shrink-0 items-center gap-3">
             <nav aria-label="מידע" className="hidden items-center gap-3 md:flex">
               <Link to={createPageUrl("About")} className={STRIP_LINK}>אודות</Link>
@@ -103,13 +103,13 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
       </div>
 
       {/* Main row */}
-      <div className="mx-auto flex h-[72px] max-w-[1920px] items-center gap-6 px-4 lg:h-[91px] lg:px-[42px]">
+      <div className="mx-auto flex h-[72px] max-w-[1920px] items-center gap-3 px-4 min-[375px]:gap-6 lg:h-[91px] lg:px-[42px]">
         <button type="button" onClick={onOpenMenu} className="-ms-2 rounded-lg p-2 text-[var(--ds-blue)] lg:hidden" aria-label="תפריט">
           <Menu className="h-6 w-6" />
         </button>
 
         <Link to={createPageUrl("Home")} className="shrink-0" aria-label="מ׳חדש — לעמוד הבית">
-          <Logo className="text-[34px] lg:text-[44px]" />
+          <Logo className="text-[29px] min-[375px]:text-[34px] lg:text-[44px]" />
         </Link>
 
         <nav id="tour-nav-desktop" className="me-auto ms-[min(6vw,110px)] hidden items-center gap-[clamp(20px,2.5vw,47px)] lg:flex" aria-label="ניווט ראשי">
@@ -123,7 +123,7 @@ export default function SiteHeader({ user, isCheckingAuth, onOpenMenu, onOpenAss
             id={user ? "tour-add-business" : "tour-add-business-guest"}
             to={addBusinessHref}
             onClick={onAddBusiness}
-            className="inline-flex h-9 items-center whitespace-nowrap rounded-full ds-btn-clouds bg-[var(--ds-blue)] px-4 text-[13px] text-white shadow-[var(--ds-shadow-raised)] sm:h-[38px] sm:px-5 sm:text-[15px]"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-full ds-btn-clouds bg-[var(--ds-blue)] px-3 text-[13px] min-[375px]:px-4 text-white shadow-[var(--ds-shadow-raised)] sm:h-[38px] sm:px-5 sm:text-[15px]"
           >
             הוספת עסק<span className="hidden sm:inline">&nbsp;חינם</span>
           </Link>

@@ -112,7 +112,7 @@ export default function SearchConsole() {
         )}
 
         <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v); setSearch(""); }}>
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 flex h-auto flex-wrap justify-start sm:inline-flex">
             <TabsTrigger value="coverage">כיסוי אינדקס</TabsTrigger>
             <TabsTrigger value="performance">ביצועי חיפוש</TabsTrigger>
             <TabsTrigger value="sitemaps">Sitemaps</TabsTrigger>

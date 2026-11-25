@@ -1679,10 +1679,10 @@ export default function AdminPage() {
     
     return (
         <div className="min-h-screen bg-[#F8F9FA]">
-            <div className="bg-white border-b border-slate-100 mb-12">
-                <div className="container mx-auto px-4 py-12 md:py-16">
+            <div className="bg-white border-b border-slate-100 mb-6 lg:mb-12">
+                <div className="container mx-auto px-4 py-8 md:py-16">
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="max-w-4xl">
-                        <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4 relative inline-block">
+                        <h1 className="text-[32px] md:text-5xl font-black text-slate-900 tracking-tight mb-4 relative inline-block">
                             לוח בקרה למנהל
                             <span className="text-teal-600 text-5xl">.</span>
                             <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ delay: 0.5, duration: 0.8 }} className="absolute -bottom-2 right-0 h-2 bg-gradient-to-r from-teal-500 to-transparent rounded-full" />
@@ -1730,7 +1730,7 @@ export default function AdminPage() {
                         }}
                     />
                     
-                    <div className="flex-1 min-w-0 space-y-12">
+                    <div className="w-full flex-1 min-w-0 space-y-12">
 
             {activeSection === 'system-settings' && <div id="system-settings" className="mb-8">
                 <AdminSystemSettings />

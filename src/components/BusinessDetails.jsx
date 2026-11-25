@@ -755,7 +755,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
 
                 {videoUrl && (
                     <div className="md:hidden mb-8 rounded-3xl overflow-hidden bg-slate-900 flex items-center justify-center shadow-sm" dir="rtl">
-                        <video src={videoUrl} controls preload="metadata" playsInline className="max-h-[60vh] aspect-[9/16] object-contain" />
+                        <video src={videoUrl} controls preload="metadata" playsInline className="block w-full max-h-[70vh] object-contain" />
                     </div>
                 )}
 

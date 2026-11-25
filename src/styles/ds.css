@@ -363,3 +363,18 @@
 .ds-notice :is([class~="bg-amber-100"], [class~="bg-orange-100"], [class~="bg-yellow-100"]) { background: var(--ds-yellow, #fbc403); border-radius: 9999px; }
 .ds-notice :is([class~="bg-amber-100"], [class~="bg-orange-100"], [class~="bg-yellow-100"]) svg { background: none; padding: 0; color: var(--ds-blue, #11457a); }
 .ds-notice :is([class~="border-amber-300"], [class~="border-orange-300"], [class~="border-yellow-300"]) { border-color: rgba(17, 69, 122, 0.25); }
+
+/* phones: a field under 16px makes iOS zoom the whole page in on focus */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px !important; }
+}
+
+/* the rich text toolbar in RTL: the arrow sits at the end of the label instead of on top of the text */
+[dir='rtl'] .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) .ql-picker-label svg { right: auto; left: 0; }
+[dir='rtl'] .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) .ql-picker-label { padding: 0 8px 0 18px; }
+
+/* touch screens have no hover: buttons that appear on hover are always shown (otherwise a tap hits an invisible delete button) */
+@media (hover: none) {
+  [class*='group-hover:opacity-100']:is(button, :has(button)) { opacity: 1 !important; }
+  [class*='group-hover:opacity-100'][class*='inset-0']:has(button) { background-color: transparent !important; }
+}

@@ -114,20 +114,20 @@ export default function PrivacyPolicyPage() {
                         <div className="text-slate-600 leading-relaxed space-y-3 text-[15px]">
                             <p>אנו <strong className="text-slate-800">לא מוכרים ולא מעבירים</strong> את המידע האישי שלך לצדדים שלישיים לצרכי שיווק. המידע עשוי לעבור בידי הגורמים הבאים בלבד, לצרכי תפעול השירות:</p>
                             <ul className="space-y-3 pr-4 mt-3">
-                                <li className="flex items-start gap-2">
-                                    <span className="font-bold text-slate-800 min-w-fit">Base44 (תשתית אחסון ומסד נתונים):</span>
+                                <li className="sm:flex sm:items-start sm:gap-2">
+                                    <span className="block font-bold text-slate-800 sm:min-w-fit">Base44 (תשתית אחסון ומסד נתונים):</span>
                                     <span>פלטפורמת הפיתוח המאחסנת את נתוני האתר.</span>
                                 </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="font-bold text-slate-800 min-w-fit">Resend (שירות דוא"ל):</span>
+                                <li className="sm:flex sm:items-start sm:gap-2">
+                                    <span className="block font-bold text-slate-800 sm:min-w-fit">Resend (שירות דוא"ל):</span>
                                     <span>משמש לשליחת מיילים מהאתר (עדכונים, הודעות פרסום).</span>
                                 </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="font-bold text-slate-800 min-w-fit">Google Analytics:</span>
+                                <li className="sm:flex sm:items-start sm:gap-2">
+                                    <span className="block font-bold text-slate-800 sm:min-w-fit">Google Analytics:</span>
                                     <span>כלי אנליטיקה המסייע לנו להבין כיצד הגולשים משתמשים באתר. Google עשויה לאחסן נתוני גלישה אנונימיים. ניתן לבטל מעקב זה דרך <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-teal-600 underline">תוסף הביטול של Google</a>.</span>
                                 </li>
-                                <li className="flex items-start gap-2">
-                                    <span className="font-bold text-slate-800 min-w-fit">רשויות מוסמכות:</span>
+                                <li className="sm:flex sm:items-start sm:gap-2">
+                                    <span className="block font-bold text-slate-800 sm:min-w-fit">רשויות מוסמכות:</span>
                                     <span>במקרים בהם נדרש על פי חוק, צו שיפוטי, או לצורך הגנה על זכויות החברה.</span>
                                 </li>
                             </ul>

@@ -290,24 +290,24 @@ export default function AdminInviteSender() {
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-3">
-                        <div className="grid grid-cols-12 gap-2 text-sm font-semibold text-gray-700">
-                            <div className="col-span-4">שם העסק</div>
-                            <div className="col-span-4">כתובת מייל</div>
-                            <div className="col-span-3">טלפון (לבירורים)</div>
+                        <div className="hidden grid-cols-12 gap-2 text-sm font-semibold text-gray-700 sm:grid">
+                            <div className="sm:col-span-4">שם העסק</div>
+                            <div className="sm:col-span-4">כתובת מייל</div>
+                            <div className="sm:col-span-3">טלפון (לבירורים)</div>
                             <div className="col-span-1"></div>
                         </div>
                         
                         {invites.map((invite, index) => (
                             <div key={index} className="space-y-1">
-                                <div className="grid grid-cols-12 gap-2 items-center">
+                                <div className="grid grid-cols-1 gap-2 items-center rounded-xl border border-slate-200 p-3 sm:grid-cols-12 sm:border-0 sm:p-0">
                                     <Input
                                         placeholder="שם העסק..."
                                         value={invite.businessName}
                                         onChange={(e) => handleChange(index, 'businessName', e.target.value)}
-                                        className="col-span-4"
+                                        className="sm:col-span-4"
                                         disabled={isLoading}
                                     />
-                                    <div className="col-span-4 relative">
+                                    <div className="relative sm:col-span-4">
                                         <Input
                                             type="email"
                                             placeholder="email@example.com"
@@ -323,11 +323,11 @@ export default function AdminInviteSender() {
                                         placeholder="050-1234567"
                                         value={invite.phone}
                                         onChange={(e) => handleChange(index, 'phone', e.target.value)}
-                                        className="col-span-3"
+                                        className="sm:col-span-3"
                                         style={{ direction: 'ltr', textAlign: 'left' }}
                                         disabled={isLoading}
                                     />
-                                    <div className="col-span-1 flex justify-center">
+                                    <div className="flex justify-end sm:col-span-1 sm:justify-center">
                                         {invites.length > 1 && (
                                             <Button
                                                 type="button"
@@ -462,7 +462,7 @@ export default function AdminInviteSender() {
                                                    (inv.phone && inv.phone.includes(search));
                                         })
                                         .map((inv, index) => (
-                                    <div key={index} className={`flex justify-between items-center gap-3 p-3 rounded-lg ${inv.is_blocked ? 'bg-red-50 border border-red-200' : 'bg-gray-50'}`}>
+                                    <div key={index} className={`flex flex-wrap justify-between items-center gap-3 p-3 rounded-lg ${inv.is_blocked ? 'bg-red-50 border border-red-200' : 'bg-gray-50'}`}>
                                         <div className="flex items-start gap-3 flex-1">
                                             <div className="pt-1">
                                                 <Checkbox
@@ -490,7 +490,7 @@ export default function AdminInviteSender() {
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2 flex-shrink-0">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <Badge variant="outline" className="text-xs">
                                                 {format(new Date(inv.sent_date), 'd MMM yyyy', { locale: he })}
                                             </Badge>

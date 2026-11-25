@@ -580,7 +580,7 @@ export default function NewBusinessWizard({ user, onSave, onCancel, existingDraf
                 </DialogContent>
             </Dialog>
 
-            <Card className="rounded-3xl shadow-sm border-slate-100 bg-white overflow-hidden mb-12">
+            <Card className="rounded-3xl shadow-sm border-slate-100 bg-white overflow-hidden mb-12 max-sm:overflow-visible max-sm:rounded-none max-sm:border-0 max-sm:shadow-none [&>*]:max-sm:px-0">
                 {step === 3 && (
                     <div className="p-6 pb-0">
                         <Button 

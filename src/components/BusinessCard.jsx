@@ -127,12 +127,15 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                 <div className="absolute inset-0 pointer-events-none rounded-[22px] hidden" />
             )}
             {/* Image Section */}
-            <div className="relative h-20 sm:h-40 overflow-hidden bg-slate-100">
+            <div className="relative h-40 overflow-hidden bg-slate-100">
+                {/* phones: a soft blurred copy fills the sides, so a portrait image does not float in an empty strip */}
+                {displayedImage && <img src={displayedImage} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl sm:hidden" />}
                 {displayedImage ? (
-                    <img 
-                        src={displayedImage} 
-                        alt={business.name} 
-                        className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700"
+                    <img
+                        src={displayedImage}
+                        alt={business.name}
+                        loading="lazy"
+                        className="relative w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-slate-100 p-4 overflow-hidden">
@@ -141,9 +144,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         </span>
                     </div>
                 )}
-                <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 flex items-center gap-1 sm:gap-2">
+                <div className="absolute top-3 right-3 max-w-[calc(100%-68px)] flex items-center gap-1 sm:gap-2">
                     <div 
-                        className="bg-white/90 backdrop-blur-sm px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
+                        className="bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm cursor-pointer hover:bg-teal-500 hover:text-white hover:shadow-md hover:scale-105 hover:border-2 hover:border-teal-600 transition-all duration-200"
                         onClick={(e) => {
                             e.stopPropagation();
                             if (onCategoryClick) {
@@ -154,11 +157,11 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         {categoryText}
                     </div>
                 </div>
-                <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
+                <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 sm:gap-1.5" onClick={(e) => e.stopPropagation()}>
                     {isAdmin && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setEditModalOpen(true); }}
-                            className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md transition-colors"
+                            className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2 py-1 rounded-full shadow-md transition-colors"
                         >
                             <Pencil className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             ערוך
@@ -166,7 +169,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     )}
                     <FavoriteButton businessId={business.id} />
                     {business.payment_plan === 'premium' && (
-                        <div className="flex items-center gap-0.5 sm:gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[8px] sm:text-[10px] font-black px-1 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-md">
+                        <div className="flex items-center gap-0.5 sm:gap-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[12px] font-black px-2 py-1 rounded-full shadow-md">
                             <Crown className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
                             פרמיום
                         </div>
@@ -176,7 +179,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div className="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3 bg-slate-900/80 backdrop-blur-sm px-1 py-0.5 sm:px-2 sm:py-1 rounded sm:rounded-lg flex items-center gap-0.5 sm:gap-1 text-amber-400 text-[10px] sm:text-xs font-bold cursor-help">
+                                <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-amber-400 text-xs font-bold cursor-help">
                                     <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-amber-400" />
                                     <span>{recommendationCount}</span>
                                 </div>
@@ -188,12 +191,12 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     </TooltipProvider>
                 )}
                 {business.business_video_url && (
-                    <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <div className="absolute bottom-3 left-3 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                         {business.business_video_url && (
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <div className="bg-slate-900/80 backdrop-blur-sm px-1 py-0.5 sm:px-2 sm:py-1 rounded sm:rounded-lg flex items-center gap-0.5 sm:gap-1 text-teal-300 text-[10px] sm:text-xs font-bold cursor-help">
+                                        <div className="bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-teal-300 text-xs font-bold cursor-help">
                                             <Video className="w-3 h-3 sm:w-4 sm:h-4" />
                                         </div>
                                     </TooltipTrigger>
@@ -210,7 +213,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             {/* round logo on the image edge, like the home page cards (her call, 23.11.2026);
                 without a logo: the field's icon, and only then an empty profile placeholder */}
             <div className="relative z-10 h-0">
-                <div className="absolute left-1/2 top-0 h-12 w-12 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-white bg-[var(--ds-surface-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.25)] sm:h-[72px] sm:w-[72px] sm:border-[3px]">
+                <div className="absolute left-1/2 top-0 h-16 w-16 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-white bg-[var(--ds-surface-blue)] shadow-[0_4px_14px_rgba(17,69,122,0.25)] sm:h-[72px] sm:w-[72px] sm:border-[3px]">
                     {business.logo_url ? <img src={business.logo_url} alt="" loading="lazy" className="h-full w-full object-cover" />
                         : logoIcon ? <span className="flex h-full w-full items-center justify-center bg-[#fef3cd]"><img src={logoIcon} alt="" className="h-[64%] w-[64%]" /></span>
                         : <EmptyProfile />}
@@ -218,15 +221,15 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             </div>
 
             {/* Content Section */}
-            <div className="p-2 pt-7 sm:p-4 sm:pt-11 flex-grow flex flex-col">
+            <div className="p-4 pt-10 sm:pt-11 flex-grow flex flex-col">
                 <div className="flex justify-between items-start mb-0.5 sm:mb-1">
-                    <h3 className="text-sm sm:text-lg font-bold text-slate-900 line-clamp-1 group-hover:text-teal-600 transition-colors">
+                    <h3 className="text-lg font-bold text-slate-900 line-clamp-2 sm:line-clamp-1 group-hover:text-teal-600 transition-colors">
                         {business.name}
                     </h3>
                     <BusinessLikeButton businessId={business.id} className="ms-2" />
                 </div>
 
-                <div className="flex items-center gap-1 text-slate-500 text-xs sm:text-sm mb-1 sm:mb-1.5">
+                <div className="flex items-center gap-1 text-slate-500 text-sm mb-1.5">
                     <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
                     <span className="truncate">{locationText}</span>
                 </div>
@@ -240,24 +243,24 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                     </div>
                 )}
 
-                <p className="text-slate-600 text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 mb-2 sm:mb-3 flex-grow">
+                <p className="text-slate-600 text-sm line-clamp-2 mb-3 flex-grow">
                     {business.description}
                 </p>
 
                 {/* Actions Footer */}
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 mt-auto pt-1.5 sm:pt-3 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
+                <div className="flex gap-2 sm:grid sm:grid-cols-4 sm:gap-2.5 mt-auto pt-3 [&>*]:min-h-[44px] [&>*]:flex-1 sm:[&>*]:min-h-0 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
                     <Link 
                         to={createBusinessUrl(business.id, business.name)}
-                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} ds-btn-clouds bg-[#11457a] text-white rounded-lg sm:rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-1 sm:py-2 text-xs sm:text-sm font-bold group/btn`}
+                        className={`${hasActivePromo ? 'col-span-1' : 'col-span-2'} ds-btn-clouds bg-[#11457a] text-white rounded-xl flex items-center justify-center gap-1 sm:gap-2 py-2 text-sm !flex-[1.6] font-bold group/btn`}
                     >
                         פרטים
-                        <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />
+                        {!hasActivePromo && <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 group-hover/btn:-translate-x-1 transition-transform" />}
                     </Link>
 
                     {hasActivePromo && (
                         <button
                             onClick={(e) => { e.stopPropagation(); setPromoModalOpen(true); }}
-                            className="col-span-1 ds-btn-clouds ds-btn-clouds--yellow bg-[#fbc403] text-[#11457a] rounded-lg sm:rounded-xl flex items-center justify-center gap-1 py-1 sm:py-2 text-xs sm:text-sm font-bold"
+                            className="col-span-1 ds-btn-clouds ds-btn-clouds--yellow bg-[#fbc403] text-[#11457a] rounded-xl flex items-center justify-center gap-1 py-2 text-sm font-bold"
                         >
                             מבצע
                         </button>
@@ -267,10 +270,10 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                         <a 
                             href={`tel:${mainPhone}`}
                             onClick={() => trackEvent(business.id, 'phone_call')}
-                            className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-lg sm:rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
+                            className="bg-teal-50 hover:bg-teal-500 text-teal-600 hover:text-white border border-teal-100 hover:border-teal-500 rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/phone"
                             title="חייג לעסק"
                         >
-                            <Phone className="w-4 h-4 sm:w-5 sm:h-5 group-hover/phone:rotate-12 transition-transform" />
+                            <Phone className="w-5 h-5 group-hover/phone:rotate-12 transition-transform" />
                         </a>
                     )}
 
@@ -280,10 +283,10 @@ export default function BusinessCard({ business, recommendationCount, onCategory
                             target="_blank" 
                             rel="noopener noreferrer"
                             onClick={() => trackEvent(business.id, 'whatsapp_click')}
-                            className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-lg sm:rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
+                            className="bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-100 hover:border-green-500 rounded-xl flex items-center justify-center py-1.5 sm:py-0 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 group/wa"
                             title="שלח הודעה"
                         >
-                            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 group-hover/wa:scale-110 transition-transform" />
+                            <MessageCircle className="w-5 h-5 group-hover/wa:scale-110 transition-transform" />
                         </a>
                     )}
                 </div>

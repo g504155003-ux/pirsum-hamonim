@@ -136,18 +136,18 @@ export default function SyncDashboard() {
     });
 
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 p-6 font-sans">
+    <div dir="rtl" className="min-h-screen bg-slate-50 p-4 sm:p-6 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">דשבורד סנכרון שופרסל</h1>
             <p className="text-slate-500 text-sm mt-1">
               {cursor ? `Cursor נוכחי: סניף ${cursor} (${cursor_idx + 1}/${stats.total})` : "מחזור הושלם — cursor מאופס"}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={load} disabled={loading}>
               <RefreshCw className={`w-4 h-4 ml-1 ${loading ? "animate-spin" : ""}`} />
               רענן

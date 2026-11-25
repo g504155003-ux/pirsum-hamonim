@@ -28,6 +28,8 @@ export default function HomePage() {
 
   // welcome tour (unchanged)
   useEffect(() => {
+    // the tour points at the desktop header, so on phones it only covered the page (25.11.2026)
+    if (window.innerWidth < 1024) return undefined;
     const timer = setTimeout(() => {
       startTour('welcome-tour', [
         { target: null, title: 'ברוכים הבאים לפרסום המונים! 👋', content: 'הפלטפורמה המובילה לעסקים חרדיים. בואו נעשה סיור קצר כדי שתכירו את האפשרויות.' },

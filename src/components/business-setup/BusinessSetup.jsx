@@ -75,9 +75,19 @@ const NewTag = () => <Badge className="shrink-0">חדש</Badge>;
 
 // hide: steps not shown (a new business sees 4–7 only after choosing to upgrade to a landing page); numbers follow what's shown
 export function SetupStepper({ current, reached = 8, skip = [], hide = [], onGo, showNew }) {
+  // phones: the row scrolls sideways, so the current step is brought into view (only the row moves, not the page)
+  const rowRef = useRef(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const el = row?.querySelector('[aria-current="step"]');
+    if (!el || row.scrollWidth <= row.clientWidth) return;
+    const r = el.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    row.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: 'smooth' });
+  }, [current]);
   return (
     <nav aria-label="שלבי הדף" className="ds-root">
-      <ol className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+      <ol ref={rowRef} className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
         {SETUP_STEPS.filter((s) => !hide.includes(s.n)).map((s, i) => {
           const skipped = skip.includes(s.n);
           const active = s.n === current;
@@ -314,7 +324,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
       {celebrate && <SetupCelebrate busy={busy} error={msg?.ok === false ? msg.text : null} onUpgrade={upgradeNow} onFinish={finishNow} />}
 
       {/* stays mounted under the celebration (it holds the classic form's data) */}
-      <div className={cn('flex flex-col gap-6 rounded-[var(--ds-r-xl)] bg-[var(--ds-surface-cream)] p-4 sm:p-6 lg:p-8', celebrate && 'hidden')}>
+      <div className={cn('flex flex-col gap-6 rounded-[var(--ds-r-xl)] bg-[var(--ds-surface-cream)] p-4 max-sm:-mx-4 max-sm:rounded-none max-sm:px-4 max-sm:py-5 sm:p-6 lg:p-8', celebrate && 'hidden')}>
         <StepHead n={step} showNew={showNew} />
 
         {/* 4 · page type */}
@@ -504,7 +514,7 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
 
       {/* edit mode: one save bar for all steps */}
       {!isNewMode && (
-        <div className="fixed inset-x-0 bottom-[72px] z-40 border-t border-[var(--ds-border-soft)] bg-white/95 backdrop-blur md:bottom-0">
+        <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-40 border-t border-[var(--ds-border-soft)] bg-white/95 backdrop-blur md:bottom-0">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4 px-4 py-3">
             <Button onClick={saveEdit} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}שמירת השינויים</Button>
             {msg?.ok && <span className="ds-sm text-[var(--ds-green-text)]">{msg.text}</span>}

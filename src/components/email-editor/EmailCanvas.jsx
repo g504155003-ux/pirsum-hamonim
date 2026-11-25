@@ -16,7 +16,7 @@ export default function EmailCanvas({ blocks, selectedId, onSelect, onChangeBloc
                     <Mail className="w-7 h-7 text-teal-500" />
                   </div>
                   <p className="text-slate-600 font-semibold">המייל ריק</p>
-                  <p className="text-slate-400 text-sm mt-1">גרור רכיבים מהספרייה מימין, או לחץ עליהם, כדי להתחיל לעצב</p>
+                  <p className="text-slate-400 text-sm mt-1"><span className="md:hidden">לחצו על "הוספת רכיב" כדי להתחיל לעצב</span><span className="max-md:hidden">גרור רכיבים מהספרייה מימין, או לחץ עליהם, כדי להתחיל לעצב</span></p>
                 </div>
               ) : (
                 blocks.map((b, i) => (

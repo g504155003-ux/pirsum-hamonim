@@ -56,7 +56,23 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
         if (onSectionChange) onSectionChange(id);
     };
 
+    const go = (id) => {
+        const item = menuItems.find((m) => m.id === id);
+        if (item?.route) navigate(item.route); else handleClick(id);
+    };
+
     return (
+        <>
+        {/* phones and tablets: the side menu becomes one picker */}
+        <label className="block w-full lg:hidden">
+            <span className="mb-1.5 block text-sm font-bold text-slate-900">תפריט ניהול</span>
+            <select value={activeSection} onChange={(e) => go(e.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-base font-bold text-slate-800 shadow-sm">
+                {menuItems.map((m) => {
+                    const count = m.countKey ? (counts[m.countKey] || 0) : 0;
+                    return <option key={m.id} value={m.id}>{m.label}{count ? ` (${count})` : ''}</option>;
+                })}
+            </select>
+        </label>
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block w-72 flex-shrink-0">
             <h3 className="text-slate-900 font-bold mb-4 px-2">תפריט ניהול</h3>
             <nav className="space-y-1">
@@ -86,5 +102,6 @@ export default function AdminSidebar({ counts = {}, activeSection = 'system-sett
                 })}
             </nav>
         </div>
+        </>
     );
 }

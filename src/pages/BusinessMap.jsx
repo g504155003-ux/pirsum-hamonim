@@ -172,7 +172,7 @@ export default function BusinessMap() {
                 {showFilter && (
                     <div className="container mx-auto mt-4 pt-4 border-t border-slate-100">
                         <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">סנן לפי קטגוריה</p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex max-h-[38vh] flex-wrap gap-2 overflow-y-auto overscroll-contain pb-2 md:max-h-none">
                             {allCategories.map(cat => (
                                 <button
                                     key={cat}

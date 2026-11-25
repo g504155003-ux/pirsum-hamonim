@@ -49,7 +49,7 @@ export default function EmailDesignerPromoBanner({ user }) {
   };
 
   return (
-    <div dir="rtl" className="fixed bottom-5 left-5 z-[60] max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div dir="rtl" className="fixed inset-x-4 bottom-[76px] z-[45] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:z-[60] sm:max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="relative bg-white rounded-2xl shadow-2xl border border-teal-200 overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-l from-teal-400 to-teal-600" />
         <button
@@ -83,7 +83,7 @@ export default function EmailDesignerPromoBanner({ user }) {
               כניסה למעצב המיילים
             </Button>
           </div>
-          <p className="text-[11px] text-slate-400 mt-3 flex items-center gap-1">
+          <p className="text-xs text-slate-500 mt-3 flex items-center gap-1">
             <Send className="w-3 h-3" />
             שליחה מה-Gmail האישי שלך · ללא תוספות · בחינם
           </p>

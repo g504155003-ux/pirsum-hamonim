@@ -34,14 +34,14 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                         dir="rtl"
                         className="fixed top-0 right-0 h-full w-full sm:w-[470px] bg-slate-50 shadow-2xl z-[80] flex flex-col"
                     >
-                        <div className="bg-gradient-to-l from-teal-700 to-teal-600 text-white px-5 py-4 flex items-center justify-between gap-2 flex-shrink-0 shadow-sm">
+                        <div className="bg-gradient-to-l from-teal-700 to-teal-600 text-white px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 flex-shrink-0 shadow-sm">
                             <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
                                     <Bot className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <p className="font-extrabold text-lg leading-tight">מוצא השירותים</p>
-                                    <p className="text-[13px] opacity-90 leading-tight mt-0.5">מחפש בעל מקצוע ומעיין בפרופילים</p>
+                                    <p className="font-extrabold text-[17px] sm:text-lg leading-tight whitespace-nowrap">מוצא השירותים</p>
+                                    <p className="max-sm:hidden text-[13px] opacity-90 leading-tight mt-0.5">מחפש בעל מקצוע ומעיין בפרופילים</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-1">
@@ -53,7 +53,7 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                                         aria-label="היסטוריית שיחות"
                                     >
                                         <History className="w-4 h-4 sm:w-5 sm:h-5" />
-                                        היסטוריה
+                                        <span className="max-sm:sr-only">היסטוריה</span>
                                     </Button>
                                 )}
                                 <Button
@@ -66,7 +66,7 @@ export default function AssistantDrawer({ open, onOpenChange, user }) {
                                     aria-label="שיחה חדשה"
                                 >
                                     <Plus className="w-5 h-5" />
-                                    חדש
+                                    <span className="max-sm:sr-only">חדש</span>
                                 </Button>
                                 <Button
                                     variant="ghost"

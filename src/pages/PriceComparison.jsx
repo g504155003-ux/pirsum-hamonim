@@ -13,7 +13,7 @@ function splitChain(value) {
   const cut = value.indexOf(":");
   return cut < 0 ? [value, ""] : [value.slice(0, cut), value.slice(cut + 1)];
 }
-const selectClass = "rounded-lg p-2 text-slate-800 max-w-full";
+const selectClass = "min-h-[44px] w-full rounded-lg p-2 text-slate-800 max-w-full sm:min-h-0 sm:w-auto";
 
 export default function PriceComparison() {
   const [query, setQuery] = useState("");
@@ -134,7 +134,7 @@ export default function PriceComparison() {
       <header className="bg-[#11457a] text-white">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-3xl font-black">השוואת מחירים ומבצעים</h1>
-          <p className="mt-2 text-white/75">
+          <p className="mt-2 line-clamp-2 text-white/75 sm:line-clamp-none">
             {coverage.chains.length ? coverage.chains.map(c => c.name).join(" · ") + " · " : ""}מחיר, תנאי מבצע והסניפים שבהם הוא תקף
           </p>
           <ProductSuggest value={query} onChange={setQuery}

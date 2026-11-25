@@ -100,7 +100,7 @@ export default function BusinessTemplatePage({ business, template }) {
 
   return (
     <PageContext.Provider value={ctx}>
-      <div dir="rtl" className="ds-root bg-white">
+      <div dir="rtl" className="ds-root overflow-x-clip bg-white">
         {sections}
       </div>
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>

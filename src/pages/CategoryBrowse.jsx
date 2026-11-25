@@ -166,7 +166,7 @@ export default function CategoryBrowse() {
                             {validSub ? `תחת: ${superCategory.name}` : 'כל העסקים בתחום זה'}
                         </p>
                     </div>
-                    <div className="ms-auto flex items-baseline gap-1.5 rounded-full bg-white px-4 py-2 shadow-[0_4px_14px_rgba(17,69,122,0.08)]">
+                    <div className="flex items-baseline gap-1.5 sm:ms-auto rounded-full bg-white px-4 py-2 shadow-[0_4px_14px_rgba(17,69,122,0.08)]">
                         <span className="text-[22px] font-black text-[var(--ds-blue)]">{businesses.length}</span>
                         <span className="text-[14px] text-[var(--ds-ink-subtle)]">עסקים</span>
                     </div>

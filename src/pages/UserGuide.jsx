@@ -78,7 +78,7 @@ export default function UserGuide() {
     <div dir="rtl" className="min-h-screen bg-slate-100 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Action bar (not printed) */}
-        <div className="flex items-center justify-between gap-3 mb-6 print:hidden sticky top-0 z-10 bg-slate-100 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 print:hidden sticky top-0 z-10 bg-slate-100 py-2">
           <EmailDesignerBackButton />
           <div className="flex gap-2">
             <Button onClick={handleDownloadPdf} disabled={isGenerating}

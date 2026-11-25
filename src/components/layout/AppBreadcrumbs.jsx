@@ -34,7 +34,9 @@ const routeNameMap = {
     "ShoppingList": "רשימת קניות",
     "TzintukSettings": "הגדרות צינתוקים",
     "TzintukCalendar": "תזכורות יומן לטלפון",
+    "newsletter": "ניוזלטר המבצעים",
     "ServiceFinder": "איתור שירות",
+    "AgentSearch": "העוזר החכם",
     "UserGuide": "מדריך למשתמש",
     "BusinessPageEditor": "עיצוב דף העסק",
     "notification-preferences": "העדפות התראות",
@@ -54,7 +56,7 @@ const routeNameMap = {
 };
 
 // pages that draw their own breadcrumb trail inside the page header
-const pagesWithOwnTrail = ["category", "all-categories", "newest", "rankings"];
+const pagesWithOwnTrail = ["category", "all-categories", "newest", "rankings", "c"];
 
 // עמודים ששייכים לאיזור האישי — השורש שלהם הוא לוח הבקרה ולא דף הבית
 const personalAreaPages = {

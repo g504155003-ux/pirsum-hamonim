@@ -46,7 +46,7 @@ function Head({ title, subtitle, link, onLink, linkStyle = 'muted', light, class
     <div className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-2', className)}>
       <div>
         <h2 className={cn('text-[30px] font-black leading-[1.18] lg:text-[37px]', light ? 'text-white' : BLUE)}>{title}</h2>
-        {subtitle && <p className="mt-3 text-[13px] text-[rgba(17,69,122,0.7)]">· {subtitle}</p>}
+        {subtitle && <p className="mt-3 text-[13px] text-[rgba(17,69,122,0.7)]"><span className="max-sm:hidden">· </span>{subtitle}</p>}
       </div>
       {link && (
         <button type="button" onClick={onLink} className={cn('hover:underline', linkStyle === 'ink' ? 'text-[13px] text-[var(--ds-blue)]' : 'text-[15px] text-[#737373]')}>
@@ -283,7 +283,7 @@ export function HeroSplit() {
           <div className="relative mx-auto w-full max-w-[560px] lg:w-[440px] xl:w-[560px]">
             <Slides images={p.images} alt={p.name} className="aspect-square w-full rounded-[var(--ds-r-xl)]" />
             <OpenBubble className="absolute right-4 top-4" />
-            <Rating className="absolute bottom-5 left-5" />
+            <Rating className="absolute bottom-9 left-4 lg:bottom-5 lg:left-5" />
           </div>
         )}
       </div>
@@ -374,7 +374,7 @@ export function HeroGrid() {
         {hasImg && (
           <div className="relative mx-auto w-full max-w-[560px]">
             <Slides images={p.images} alt={p.name} className={cn('aspect-square w-full rounded-[var(--ds-r-xl)]', SOFT_SHADOW)} />
-            <Rating className="absolute bottom-5 left-5" />
+            <Rating className="absolute bottom-9 left-4 lg:bottom-5 lg:left-5" />
           </div>
         )}
       </div>
@@ -552,7 +552,7 @@ export function AudienceSection() {
       <Head title="זה בשבילכם אם…" className={a ? 'mb-6' : 'mb-9'} />
       <div className={cn('flex flex-wrap justify-center', a ? 'gap-5' : 'gap-6')}>
         {p.audience.map((x) => (a ? (
-          <div key={x.title} className="flex w-full flex-col gap-2.5 rounded-[20px] bg-[var(--ds-surface-blue)] p-[26px] sm:w-[calc(50%-10px)] lg:w-auto lg:flex-1">
+          <div key={x.title} className="flex w-full flex-col gap-2.5 rounded-[20px] bg-[var(--ds-surface-blue)] p-[26px] max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-4 max-sm:gap-y-1 max-sm:p-5 max-sm:[&>span]:row-span-2 sm:w-[calc(50%-10px)] lg:w-auto lg:flex-1">
             <span className="relative flex h-[53px] w-[53px] items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
@@ -563,7 +563,7 @@ export function AudienceSection() {
         ) : (
           <div key={x.title} className={cn('w-full overflow-hidden rounded-[25px] bg-white sm:w-[calc(50%-12px)]', p.audience.length !== 4 ? 'lg:w-[calc(33.333%-16px)]' : 'lg:w-[calc(50%-12px)]', SOFT_SHADOW)}>
             <div className="h-2 bg-[var(--ds-yellow)]" aria-hidden />
-            <div className="flex flex-col gap-3.5 px-8 pb-[34px] pt-[30px]">
+            <div className="flex flex-col gap-3.5 px-8 pb-[34px] pt-[30px] max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:px-5 max-sm:pb-6 max-sm:pt-5 max-sm:[&>span]:row-span-2">
               <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ds-blue)] text-white">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--ds-green)]" aria-hidden />
@@ -1119,14 +1119,14 @@ export function ProductsFeatured() {
         {rest.length > 0 && (
           <div className={cn('grid content-start gap-5 md:grid-cols-2', featured && 'lg:col-start-2 lg:row-start-1')}>
             {rest.map((x) => (
-              <div key={x.id} className="group flex items-center gap-[18px] rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white py-4 pe-[18px] ps-4">
-                <Img src={x.image_url} alt={x.name} className="h-[110px] w-[110px] shrink-0 rounded-[14px]" />
+              <div key={x.id} className="group grid min-w-0 grid-cols-[96px_1fr] items-start gap-x-4 gap-y-3 rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white p-4 sm:flex sm:items-center sm:gap-[18px] sm:pe-[18px]">
+                <Img src={x.image_url} alt={x.name} className="h-24 w-24 shrink-0 rounded-[14px] sm:h-[110px] sm:w-[110px]" />
                 <div className="min-w-0 flex-1">
                   {x.badge && <span className={cn(TAG, 'mb-1')}>{x.badge}</span>}
                   <h3 className={cn('text-[18px] font-semibold', BLUE)}>{x.name}</h3>
                   {x.description && <p className="mt-1 line-clamp-2 text-[13px] font-light leading-[1.5] text-black">{x.description}</p>}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="col-span-2 flex items-center justify-between gap-2 border-t border-[rgba(17,69,122,0.1)] pt-3 sm:shrink-0 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
                   <Price price={x.price} was={x.compare_at_price} className="[&>span:first-child]:text-[22px]" />
                   {want(x) && <button type="button" onClick={want(x)} className={cn('rounded-[8px] bg-[rgba(17,69,122,0.06)] px-3.5 py-2 text-[13px] font-semibold hover:bg-[rgba(17,69,122,0.12)]', BLUE)}>+ הוספה</button>}
                 </div>
@@ -1365,7 +1365,7 @@ export function ContactSplit() {
       {p.addresses[0] && (
         <div className="relative">
           <MapPanel className="h-[240px] lg:h-[300px]" />
-          <a href={dir} target="_blank" rel="noopener noreferrer" className={cn('absolute bottom-5 right-5 rounded-[16px] bg-white px-4 py-2 text-[13px]', BLUE, SOFT_SHADOW)}>· ניווט בלחיצה</a>
+          <a href={dir} target="_blank" rel="noopener noreferrer" className={cn('absolute bottom-5 right-5 rounded-[16px] bg-white px-4 py-2 text-[13px]', BLUE, SOFT_SHADOW)}>ניווט בלחיצה</a>
         </div>
       )}
     </section>

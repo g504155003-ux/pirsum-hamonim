@@ -38,12 +38,12 @@ const ReviewCard = ({ review, delay }) => {
                 </blockquote>
 
                 <div className="flex items-center gap-4 mt-auto pt-6 border-t border-slate-50">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center text-teal-600 border border-teal-200 shadow-sm">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center text-teal-600 border border-teal-200 shadow-sm">
                         <User className="w-6 h-6" />
                     </div>
                     <div>
                         <div className="font-bold text-slate-900">{review.display_name || 'לקוח מרוצה'}</div>
-                        <div className="text-sm text-slate-500 flex items-center gap-1">
+                        <div className="text-sm text-slate-500">
                             המלצה על: <span className="text-teal-600 font-medium">{review.business_name}</span>
                         </div>
                     </div>
