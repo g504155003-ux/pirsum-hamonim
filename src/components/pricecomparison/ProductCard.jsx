@@ -43,11 +43,6 @@ function joinStoreGroups(offers) {
 const UNIT_LABEL = { kg: "ק\"ג", l: "ליטר" };
 const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[chain.pack_unit] || ""}` : "";
 
-// Decide how the chains of one product can be compared fairly.
-// Same pack size everywhere: by shelf price. Different pack sizes: by price per kilogram / litre.
-// A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
-// sameItem: the chains sell one shared barcode, so it is the same pack everywhere and the pack prices are compared
-// as they are; a different size in one chain's file is a mistake in that file, not another pack.
 // The price per unit of measure ("100 גרם", "1 ליטר"...) worked out from the pack price and size. The figure the chains
 // write in their files is used only when the pack size is unknown: some files give it per gram under a "100 גרם" label.
 export function uomPrice(group, chain, uom) {
@@ -63,6 +58,11 @@ export function uomPrice(group, chain, uom) {
   return Number(group.unit_price) > 0 ? Number(group.unit_price) : null;
 }
 
+// Decide how the chains of one product can be compared fairly.
+// Same pack size everywhere: by shelf price. Different pack sizes: by price per kilogram / litre.
+// A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
+// sameItem: the chains sell one shared barcode, so it is the same pack everywhere and the pack prices are compared
+// as they are; a different size in one chain's file is a mistake in that file, not another pack.
 export function compareChains(chains, sameItem = false) {
   const sized = chains.filter(c => Number(c.pack_qty) > 0 && c.pack_unit);
   const notes = {};
