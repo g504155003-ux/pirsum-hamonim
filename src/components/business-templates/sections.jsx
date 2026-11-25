@@ -789,15 +789,15 @@ export function UrgencyBanner() {
           </div>
         ) : (
           // Products B: a white ticket, blue top with flip tiles, notches and a perforation line
-          <div className={cn('relative mx-auto w-full max-w-[330px] -rotate-3', !d.image_url && 'h-[420px]')}>
+          <div className={cn('relative mx-auto w-full max-w-[284px] -rotate-3', !d.image_url && 'h-[360px]')}>
             {sparkles}
             <div className="relative h-full overflow-hidden rounded-[26px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
-              <div className="flex h-[190px] flex-col items-center justify-center gap-3 bg-[var(--ds-blue)] px-4">
+              <div className="flex h-[164px] flex-col items-center justify-center gap-2.5 bg-[var(--ds-blue)] px-4">
                 <p className="flex items-center gap-2 self-start text-[13px] font-medium text-white/75"><span className="h-2.5 w-2.5 rounded-full bg-[var(--ds-green)]" aria-hidden />ההצעה מסתיימת בעוד</p>
                 <div className="flex gap-2" dir="rtl">
                   {units.map(([v, l]) => (
                     <div key={l} className="flex flex-col items-center gap-1">
-                      <div className="relative flex h-[92px] w-[76px] items-center sm:h-[100px] sm:w-[88px] justify-center overflow-hidden rounded-[14px] bg-[linear-gradient(#fff_50%,#edf2fa_50%)]">
+                      <div className="relative flex h-[78px] w-[74px] items-center justify-center overflow-hidden rounded-[14px] bg-[linear-gradient(#fff_50%,#edf2fa_50%)]">
                         <b className={cn('text-[40px] font-black leading-none', BLUE)}>{String(v).padStart(2, '0')}</b>
                         <span className="absolute inset-x-0 top-1/2 h-px bg-[rgba(17,69,122,0.12)]" aria-hidden />
                       </div>
@@ -806,11 +806,11 @@ export function UrgencyBanner() {
                   ))}
                 </div>
               </div>
-              <div className="absolute inset-x-6 top-[220px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
-              {d.image_url && <div className="px-5 pb-5 pt-[50px]"><Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[16px]" /></div>}
+              <div className="absolute inset-x-6 top-[184px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
+              {d.image_url && <div className="px-6 pb-6 pt-[40px]"><Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[16px]" /></div>}
             </div>
-            <span className="absolute -left-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
-            <span className="absolute -right-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
+            <span className="absolute -left-4 top-[172px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
+            <span className="absolute -right-4 top-[172px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
           </div>
         )}
       </div>
