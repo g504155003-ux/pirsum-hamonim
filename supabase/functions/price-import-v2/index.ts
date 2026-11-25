@@ -54,6 +54,12 @@ Deno.serve(async (req: Request) => {
     rpc = "price_v2_refresh_live"; args = {};
   } else if (body?.action === "relay_config") {
     rpc = "price_v2_relay_config"; args = {};
+  } else if (body?.action === "image_codes") {
+    rpc = "price_v2_image_codes"; args = {};
+  } else if (body?.action === "images_load" && Array.isArray(body.rows) && typeof body.stamp === "string") {
+    rpc = "price_v2_images_load"; args = { p_rows: body.rows, p_stamp: body.stamp };
+  } else if (body?.action === "images_finish" && typeof body.stamp === "string") {
+    rpc = "price_v2_images_finish"; args = { p_stamp: body.stamp };
   } else { return reply({ error: "invalid_action" }, 400); }
 
   const url = Deno.env.get("SUPABASE_URL");
