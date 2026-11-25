@@ -1,3 +1,4 @@
+import { absoluteImageUrl } from '@/lib/topicCovers';
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { sendEmailViaResend } from '@/functions/sendEmailViaResend';
@@ -754,7 +755,7 @@ export default function PromotionSender({ user, business: businessProp, onPromot
 
     try {
       const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
-      const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
+      const businessImage = absoluteImageUrl(business.image_urls?.[0]) || '';
 
       const emailResults = {};
       const deliveredEmails = [];

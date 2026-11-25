@@ -1,3 +1,4 @@
+import { isTopicCover, topicCoverFor } from '@/lib/topicCovers';
 import React, { useState, useEffect, useMemo, useImperativeHandle } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -524,13 +525,31 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
       const result = await base44.integrations.Core.UploadFile({ file });
       const cur = formData.image_urls || [];
       // the old cover moves to the page images, unless they're already full
-      handleChange('image_urls', cur.length >= MAX_PAGE_IMAGES + 1 ? [result.file_url, ...cur.slice(1)] : [result.file_url, ...cur]);
+      const replace = cur.length >= MAX_PAGE_IMAGES + 1 || isTopicCover(cur[0]);
+      handleChange('image_urls', replace ? [result.file_url, ...cur.slice(1)] : [result.file_url, ...cur]);
     } catch (err) {
       setError("העלאת תמונת הקאבר נכשלה.");
     }
     setIsUploading(false);
     e.target.value = '';
   };
+
+  // "no suitable image" tick: the field's default cover becomes image_urls[0]; unticking brings the previous images back
+  const usesTopicCover = isTopicCover(formData.image_urls?.[0]);
+  const topicCover = topicCoverFor(formData);
+  const toggleTopicCover = (on) => {
+    const own = (formData.image_urls || []).filter((u) => !isTopicCover(u));
+    handleChange('image_urls', on ? [topicCover, ...own] : own);
+  };
+
+  // the default cover follows the field when the owner changes it
+  useEffect(() => {
+    setFormData((prev) => {
+      const first = prev.image_urls?.[0];
+      if (!isTopicCover(first) || first === topicCover) return prev;
+      return { ...prev, image_urls: [topicCover, ...prev.image_urls.slice(1)] };
+    });
+  }, [topicCover]);
 
   const moveImageUp = (index) => {
     if (index === 0) return;
@@ -1317,7 +1336,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                         <section className="flex flex-col gap-3 self-start rounded-xl bg-[var(--ds-surface-blue,#eef3f9)] p-4">
                                             <div>
                                                 <h4 className="text-base md:text-xl font-bold text-[var(--ds-blue,#11457a)]">תמונת קאבר</h4>
-                                                <p className="mt-1 text-sm text-slate-600">התמונה הזו תופיע בכרטיס החיצוני של העסק. מומלץ להעלות תמונת אווירה רוחבית.</p>
+                                                <p className="mt-1 text-sm text-slate-600">התמונה הזו תופיע בכרטיס החיצוני של העסק.</p>
+                                                <p className="mt-2.5 rounded-lg border border-[rgba(251,196,3,0.55)] bg-[#fffbeb] px-3 py-2 text-[15px] font-bold leading-snug text-[var(--ds-blue,#11457a)]">יש להעלות תמונת אווירה רוחבית, <span className="underline decoration-[#fbc403] decoration-2 underline-offset-4">ולא תמונת פרסום</span>.</p>
                                                 <p className="mt-1 text-xs font-semibold text-slate-500">גודל מומלץ: 1600×1000 פיקסלים (יחס 8:5)</p>
                                             </div>
                                             {(formData.image_urls || []).length > 0
@@ -1349,6 +1369,15 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <Input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploading} />
                                             </Label>
                                             )}
+                                            <label className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors ${usesTopicCover ? 'border-[var(--ds-blue,#11457a)]' : 'border-slate-200 hover:border-[rgba(17,69,122,0.4)]'}`}>
+                                                <input type="checkbox" checked={usesTopicCover} onChange={(e) => toggleTopicCover(e.target.checked)} disabled={isUploading}
+                                                  className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#11457a]" />
+                                                <span className="min-w-0 flex-1 text-sm leading-snug text-slate-600">
+                                                    <b className="block text-[var(--ds-blue,#11457a)]">אין לכם תמונה מתאימה?</b>
+                                                    סמנו וי ותופיע תמונת נושא ברירת מחדל המתאימה לתחומכם.
+                                                </span>
+                                                {!usesTopicCover && <img src={topicCover} alt="" className="aspect-[8/5] w-[88px] shrink-0 rounded-md object-cover" />}
+                                            </label>
                                         </section>
 
                                         <section className="flex flex-col gap-3">

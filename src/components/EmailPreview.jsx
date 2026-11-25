@@ -1,3 +1,4 @@
+import { absoluteImageUrl } from '@/lib/topicCovers';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { createBusinessUrl } from '@/components/business/businessSlug';
@@ -133,7 +134,7 @@ export default function EmailPreview({ isOpen, onClose, user, business, emailTyp
   if (!business || !user) return null;
 
   const businessUrl = linkUrlOverride || `${window.location.origin}${createBusinessUrl(business.id, business.name)}`;
-  const businessImage = business.image_urls && business.image_urls.length > 0 ? business.image_urls[0] : '';
+  const businessImage = absoluteImageUrl(business.image_urls?.[0]) || '';
 
   const currentTheme = COLOR_THEMES[selectedTheme];
 

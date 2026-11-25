@@ -1,3 +1,4 @@
+import { absoluteImageUrl } from '@/lib/topicCovers';
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import BusinessForm from './BusinessForm';
@@ -469,7 +470,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         setMetaTag('og:type', 'business.business');
         setMetaTag('og:url', canonicalUrl);
         if (effectiveBusiness.image_urls?.[0]) {
-            setMetaTag('og:image', effectiveBusiness.image_urls[0]);
+            setMetaTag('og:image', absoluteImageUrl(effectiveBusiness.image_urls[0]));
         }
 
         const allCities = [
@@ -504,7 +505,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
         };
 
         if (effectiveBusiness.image_urls?.length > 0) {
-            schemaData.image = effectiveBusiness.image_urls;
+            schemaData.image = effectiveBusiness.image_urls.map(absoluteImageUrl);
         }
         if (phoneNumbers[0]?.number) {
             schemaData.telephone = phoneNumbers[0].number;
