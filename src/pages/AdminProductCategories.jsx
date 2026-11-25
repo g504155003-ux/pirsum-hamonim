@@ -24,27 +24,29 @@ export default function AdminProductCategories() {
   const [rowState, setRowState] = useState({});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
-  // site switch: product photos from Rami Levy's image server (null = not loaded yet)
+  // site switches for product photos: Open Food Facts and Rami Levy's image server (null = not loaded yet)
   const [photos, setPhotos] = useState(null);
-  const [photosSaving, setPhotosSaving] = useState(false);
+  const [photosSaving, setPhotosSaving] = useState("");
   const request = useRef(0);
 
   useEffect(() => {
     base44.auth.me().then(u => setAccess(u?.role === "admin" ? "admin" : "forbidden")).catch(() => setAccess("forbidden"));
     priceRpc("price_v2_categories").then(r => setCategories(Array.isArray(r) ? r : [])).catch(() => setCategories([]));
-    priceRpc("price_v2_site_settings").then(r => setPhotos(r?.rami_levy_images === true)).catch(() => setPhotos(null));
+    priceRpc("price_v2_site_settings")
+      .then(r => setPhotos({ off_images: r?.off_images === true, rami_levy_images: r?.rami_levy_images === true }))
+      .catch(() => setPhotos(null));
   }, []);
 
-  async function togglePhotos() {
-    const next = !photos;
-    setPhotosSaving(true); setError("");
+  async function togglePhotos(key) {
+    const next = !photos?.[key];
+    setPhotosSaving(key); setError("");
     try {
-      const r = await base44.functions.invoke("adminProductCategories", { action: "set_setting", key: "rami_levy_images", on: next });
-      if (typeof r?.data?.rami_levy_images !== "boolean") throw new Error("bad answer");
-      setPhotos(r.data.rami_levy_images);
+      const r = await base44.functions.invoke("adminProductCategories", { action: "set_setting", key, on: next });
+      if (typeof r?.data?.[key] !== "boolean") throw new Error("bad answer");
+      setPhotos({ off_images: r.data.off_images === true, rami_levy_images: r.data.rami_levy_images === true });
     } catch {
       setError("לא הצלחנו לשנות את הגדרת התמונות. נסו שוב.");
-    } finally { setPhotosSaving(false); }
+    } finally { setPhotosSaving(""); }
   }
 
   async function load() {
@@ -158,16 +160,22 @@ export default function AdminProductCategories() {
         <Link to="/Admin" className="inline-flex items-center gap-1 text-sm text-teal-700 mb-3"><ArrowRight size={16} />חזרה ללוח הבקרה</Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-black text-slate-900">תחומי מוצרים</h1>
-          <button type="button" role="switch" aria-checked={photos === true} disabled={photos === null || photosSaving} onClick={togglePhotos}
-            title="תמונות מוצרים בדף השוואת המחירים, ישירות משרת התמונות של רמי לוי"
-            className={"inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-bold disabled:opacity-50 " +
-              (photos ? "border-teal-300 bg-teal-50 text-teal-800" : "border-slate-300 bg-white text-slate-600")}>
-            <span className={"relative inline-block h-5 w-9 rounded-full transition-colors " + (photos ? "bg-teal-600" : "bg-slate-300")}>
-              <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (photos ? "right-0.5" : "right-[18px]")} />
-            </span>
-            {photosSaving ? <Loader2 size={15} className="animate-spin" /> : null}
-            תמונות מרמי לוי: {photos === null ? "…" : photos ? "פעיל" : "כבוי"}
-          </button>
+          {[["off_images", "תמונות מ־Open Food Facts", "תמונות מוצרים ממאגר הפתוח Open Food Facts (מוצגות ראשונות, עם קרדיט)"],
+            ["rami_levy_images", "תמונות מרמי לוי", "תמונות מוצרים ישירות משרת התמונות של רמי לוי, כשאין תמונה מ־Open Food Facts"]].map(([key, label, hint]) => {
+            const on = photos?.[key] === true;
+            return (
+              <button key={key} type="button" role="switch" aria-checked={on} disabled={photos === null || !!photosSaving} onClick={() => togglePhotos(key)}
+                title={hint}
+                className={"inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-bold disabled:opacity-50 " +
+                  (on ? "border-teal-300 bg-teal-50 text-teal-800" : "border-slate-300 bg-white text-slate-600")}>
+                <span className={"relative inline-block h-5 w-9 rounded-full transition-colors " + (on ? "bg-teal-600" : "bg-slate-300")}>
+                  <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (on ? "right-0.5" : "right-[18px]")} />
+                </span>
+                {photosSaving === key ? <Loader2 size={15} className="animate-spin" /> : null}
+                {label}: {photos === null ? "…" : on ? "פעיל" : "כבוי"}
+              </button>
+            );
+          })}
           <Link to="/AdminProductMerges" className="rounded-lg bg-teal-600 px-4 py-2 font-bold text-white hover:bg-teal-700">
             איחוד מוצרים של רשתות ←
           </Link>
