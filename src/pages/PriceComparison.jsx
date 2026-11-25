@@ -62,7 +62,7 @@ export default function PriceComparison() {
   // the chains the product cards compare between (empty = all); it does not change which products are listed
   const [compare, setCompare] = useState([]);
   // site switches from the admin page; photos stay off until the switch is known
-  const [siteSettings, setSiteSettings] = useState({ rami_levy_images: false });
+  const [siteSettings, setSiteSettings] = useState({ off: false, rami: false });
   const request = useRef(0);
   const controller = useRef(null);
   const loadingRef = useRef(false);
@@ -77,7 +77,7 @@ export default function PriceComparison() {
       .then(r => setCategories(Array.isArray(r) ? r : []))
       .catch(() => setCategories([]));
     priceRpc("price_v2_site_settings", {}, c.signal)
-      .then(r => setSiteSettings({ rami_levy_images: r?.rami_levy_images === true }))
+      .then(r => setSiteSettings({ off: r?.off_images === true, rami: r?.rami_levy_images === true }))
       .catch(() => {});
     return () => c.abort();
   }, [retry]);
@@ -352,7 +352,7 @@ export default function PriceComparison() {
           </div>
         )}
         <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {rows.map(p => <ProductCard key={p.product_id + "|" + compare.join(",")} product={p} inCart={cart.includes(p.barcode)} onAdd={add} compare={compare} images={siteSettings.rami_levy_images}
+          {rows.map(p => <ProductCard key={p.product_id + "|" + compare.join(",")} product={p} inCart={cart.includes(p.barcode)} onAdd={add} compare={compare} images={siteSettings}
             similar={simCounts[p.product_id]} onSimilar={setSimilarOf}
             onOpen={other => {
               // the other card of a merged product: weight vs. unit
