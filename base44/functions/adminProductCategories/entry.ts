@@ -60,9 +60,9 @@ Deno.serve(async (req) => {
             console.log(`[adminProductCategories] admin=${user.email} reset ${body.items.length}`);
             return Response.json(data);
         }
-        // Site switches (e.g. product photos from Rami Levy's image server).
+        // Site switches: product photos from Open Food Facts and from Rami Levy's image server.
         if (action === 'set_setting') {
-            if (body.key !== 'rami_levy_images' || typeof body.on !== 'boolean') {
+            if (!['rami_levy_images', 'off_images'].includes(body.key) || typeof body.on !== 'boolean') {
                 return Response.json({ error: 'Bad request' }, { status: 400 });
             }
             const data = await rpc('price_v2_admin_set_setting', { p_secret: secret, p_key: body.key, p_on: body.on });
