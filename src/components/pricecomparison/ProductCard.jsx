@@ -203,14 +203,30 @@ function offerUnitPrice(offer) {
 // Every price of every chain as one list, cheapest first: a chain's stores can sit on both sides of another chain.
 // Chains that cannot be compared (unknown or different pack) go last; an offer without a stated price sits just
 // above its chain's cheapest shelf price.
-function priceRows(chains, offers, comparison) {
+// A chain often publishes the same price for several groups of stores (the groups differ in other columns of
+// its file); those are shown as one row with all their stores. For merged products the item and its sale unit count too.
+function joinPriceGroups(prices, merged) {
+  const joined = new Map();
+  for (const g of prices || []) {
+    const key = [Number(g.price), g.brand || "", merged ? [g.item_name, g.weighted, g.uom, g.kg_price].join("~") : ""].join("|");
+    const part = { stores: Array.isArray(g.stores) ? g.stores : null, runId: g.run_id, setNo: g.set_no };
+    const current = joined.get(key);
+    if (!current) { joined.set(key, { ...g, parts: [part] }); continue; }
+    current.parts.push(part);
+    current.store_count = (Number(current.store_count) || 0) + (Number(g.store_count) || 0);
+    current.stores = current.stores && part.stores ? [...current.stores, ...part.stores] : null;
+  }
+  return [...joined.values()];
+}
+
+function priceRows(chains, offers, comparison, merged = false) {
   const rows = [];
   for (const chain of chains) {
     const comparable = !comparison.notes[chain.chain_id];
     const kgMode = comparison.mode === "kg";
     const factor = comparison.mode === "unit" && Number(chain.pack_qty) > 0 ? 1 / Number(chain.pack_qty) : 1;
     const at = price => comparable ? Number(price) * factor : Infinity;
-    for (const group of chain.prices) {
+    for (const group of joinPriceGroups(chain.prices, merged)) {
       const value = kgMode ? (comparable && Number(group.kg_price) > 0 ? Number(group.kg_price) : Infinity) : at(group.price);
       rows.push({ kind: "shelf", chain, group, value, order: 1 });
     }
@@ -316,7 +332,7 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
   const kashrut = product.kashrut || [];
   const shelfByChain = Object.fromEntries(chains.map(c => [c.chain_id, c.min_price]));
   const orphanOffers = offers.filter(o => !(o.chain_id in shelfByChain));
-  const rows = priceRows(chains, offers, comparison);
+  const rows = priceRows(chains, offers, comparison, !!merge);
   const featured = cheapest || chains[0] || null;
   // The highlighted price is for the actual package, not a normalized kg/liter price.
   const featuredValue = !featured ? null : kgMode && featured.kg_min > 0 ? chainValue(featured, "kg") : Number(featured.best_price ?? featured.min_price);
@@ -531,7 +547,8 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
                       {comparison.notes[chain.chain_id] && <p className="text-amber-800">{comparison.notes[chain.chain_id]}</p>}
                     </div>
                   )}
-                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name} />
+                  <StoreList count={group.store_count} stores={group.stores} runId={group.run_id} setNo={group.set_no} brand={group.brand} chain={chain.chain_name}
+                    parts={group.parts && group.parts.length > 1 ? group.parts : null} />
                 </div>
               );
             })}
