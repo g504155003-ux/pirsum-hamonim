@@ -24,10 +24,10 @@ export const C = {
 const FONT = `'Heebo','Assistant',Arial,sans-serif`;
 const SITE = 'https://pirsum-hamonim.com';
 
-/** Logo wordmark: "מ׳חדש" in blue + the green dot */
-export function logo(size = 28) {
-    const dot = Math.round(size * 0.3);
-    return `<span style="font-family:${FONT};font-size:${size}px;font-weight:900;color:${C.blue};letter-spacing:0.3px;line-height:1;">מ׳חדש<span style="display:inline-block;width:${dot}px;height:${dot}px;border-radius:50%;background:${C.green};margin-right:3px;vertical-align:top;"></span></span>`;
+/** The real logo (PNG: email clients do not show SVG). Source file: public/ds/logo-mchadash.png, 796×220 */
+export const LOGO_URL = 'https://media.base44.com/images/public/68bc9c6dd094981d49282e0d/7bf37ce916d0c252dd0ddebb3cf69e96_mchadash-logo.png';
+export function logo(width = 140) {
+    return `<img src="${LOGO_URL}" alt="מ׳חדש" width="${width}" height="${Math.round(width * 220 / 796)}" style="display:inline-block;border:0;width:${width}px;height:auto;max-width:100%;font-family:${FONT};font-size:24px;font-weight:900;color:${C.blue};" />`;
 }
 
 /** Small label above a title */
@@ -151,7 +151,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;c
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.cream};">
 <tr><td align="center" style="padding:28px 12px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="width:100%;max-width:600px;">
-    <tr><td style="padding:0 6px 16px;text-align:right;"><a href="${SITE}" target="_blank" style="text-decoration:none;">${logo(28)}</a></td></tr>
+    <tr><td style="padding:0 6px 16px;text-align:right;"><a href="${SITE}" target="_blank" style="text-decoration:none;">${logo()}</a></td></tr>
     <tr><td style="background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 8px 28px rgba(17,69,122,0.08);">
       <div style="height:6px;line-height:6px;font-size:6px;background:${C.yellow};">&nbsp;</div>
       <div class="m-pad m-h1" style="padding:36px 36px 32px;direction:rtl;text-align:right;font-family:${FONT};">

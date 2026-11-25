@@ -1,3 +1,4 @@
+import { LOGO_URL } from './mchadashEmail';
 // רכיבי עורך המיילים מבוסס בלוקים — רישום, מפעלי ברירת מחדל, סכמת הגדרות, מיגרציה ופורמט אחסון.
 import {
   LayoutTemplate, Heading, Type, Image, MousePointerClick,
@@ -25,7 +26,7 @@ export const uid = () => `b${Date.now().toString(36)}${(_seq++).toString(36)}`;
 const base = (type, props = {}, style = {}) => ({ id: uid(), type, props, style });
 
 export const BLOCK_TYPES = [
-  { type: 'header', label: 'כותרת עליונה', icon: LayoutTemplate, factory: () => base('header', { logo_text: 'מ׳חדש', logo_url: '' }, { bg_color: '#11457a', color: '#ffffff', padding: 'small', align: 'center' }) },
+  { type: 'header', label: 'כותרת עליונה', icon: LayoutTemplate, factory: () => base('header', { logo_text: 'מ׳חדש', logo_url: LOGO_URL }, { bg_color: '#ffffff', color: '#11457a', padding: 'small', align: 'center' }) },
   { type: 'heading', label: 'כותרת', icon: Heading, factory: () => base('heading', { text: 'כותרת חדשה' }, { bg_color: '#ffffff', color: '#11457a', font_size: 28, align: 'center', padding: 'medium' }) },
   { type: 'text', label: 'טקסט', icon: Type, factory: () => base('text', { content: '<p>כתוב כאן את הטקסט שלך...</p>' }, { bg_color: '#ffffff', color: '#2b3f55', font_size: 16, align: 'right', padding: 'medium', line_height: 1.7 }) },
   { type: 'image', label: 'תמונה', icon: Image, factory: () => base('image', { src: '', alt: '', link: '' }, { bg_color: '#ffffff', padding: 'medium', align: 'center', rounded: true, width: 100 }) },
