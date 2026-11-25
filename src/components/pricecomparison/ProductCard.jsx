@@ -48,6 +48,21 @@ const packText = chain => chain.pack_qty ? `${qty(chain.pack_qty)} ${UNIT_LABEL[
 // A chain whose pack size is unknown and whose price is far off is shown, but never called the cheapest.
 // sameItem: the chains sell one shared barcode, so it is the same pack everywhere and the pack prices are compared
 // as they are; a different size in one chain's file is a mistake in that file, not another pack.
+// The price per unit of measure ("100 גרם", "1 ליטר"...) worked out from the pack price and size. The figure the chains
+// write in their files is used only when the pack size is unknown: some files give it per gram under a "100 גרם" label.
+export function uomPrice(group, chain, uom) {
+  const qty = Number(group.pack_qty) > 0 ? Number(group.pack_qty) : Number(chain?.pack_qty);
+  const unit = Number(group.pack_qty) > 0 ? group.pack_unit : chain?.pack_unit;
+  const price = Number(group.price);
+  const text = String(uom || "");
+  if (qty > 0 && price > 0 && (unit === "kg" || unit === "l")) {
+    if (/100\s*(גרם|גר|מ["״']?ל|מיליליטר)/.test(text)) return Math.round(price / (qty * 10) * 100) / 100;
+    if (/(ק["״']?ג|קילו|ליטר)/.test(text)) return Math.round(price / qty * 100) / 100;
+    return null;
+  }
+  return Number(group.unit_price) > 0 ? Number(group.unit_price) : null;
+}
+
 export function compareChains(chains, sameItem = false) {
   const sized = chains.filter(c => Number(c.pack_qty) > 0 && c.pack_unit);
   const notes = {};
@@ -494,9 +509,10 @@ export default function ProductCard({ product, inCart, onAdd, onOpen, compare = 
                     <strong className="text-sm text-slate-900">{chain.chain_name}</strong>
                     <strong className="text-base font-extrabold text-[#196b34]">{money(group.price)}</strong>
                     <span className="text-xs text-slate-600">{group.store_count} סניפים</span>
-                    {Number(group.unit_price) > 0 && product.unit_of_measure && Number(group.unit_price) !== Number(group.price) && (
-                      <span className="text-[11px] text-slate-500">{money(group.unit_price)} ל־{product.unit_of_measure}</span>
-                    )}
+                    {(() => {
+                      const v = uomPrice(group, chain, product.unit_of_measure);
+                      return v > 0 && v !== Number(group.price) && <span className="text-[11px] text-slate-500">{money(v)} ל־{product.unit_of_measure}</span>;
+                    })()}
                     {byUnit && Number(chain.pack_qty) > 0 && (
                       <span className="text-[11px] text-slate-600">{money(Number(group.price) / Number(chain.pack_qty))} ל{UNIT_LABEL[chain.pack_unit]}</span>
                     )}
