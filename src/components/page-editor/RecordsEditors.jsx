@@ -76,7 +76,7 @@ export function DealsEditor({ business }) {
       <ShowRule>בתבניות השירות מוצג המבצע הפעיל האחרון שעוד לא הסתיים. בתבניות המוצרים יש שני מקומות: מבצע עם תאריך סיום מוצג בבאנר ספירה לאחור, ופריט נוסף (למשל שירות חדש או מבצע בלי תאריך) ב"מה חדש אצלנו". בלי פריט מתאים — הסקשן לא מופיע.</ShowRule>
       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : list.map((d) => (
         <Card key={d.id} className="flex items-center gap-4 p-4 shadow-none">
-          {d.image_url ? <img src={d.image_url} alt="" className="h-16 w-16 rounded-[var(--ds-r-sm)] object-cover" /> : <div className="h-16 w-16 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)]" />}
+          {d.image_url ? <img src={d.image_url} alt="" className="h-[68px] w-12 rounded-[var(--ds-r-sm)] object-cover" /> : <div className="h-[68px] w-12 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)]" />}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2"><b>{d.title}</b><Badge tone={status(d)[1]}>{status(d)[0]}</Badge></div>
             <p className="ds-xs text-[var(--ds-ink-muted)]">{d.kind === 'new' ? 'חידוש' : 'מבצע'}{d.ends_at && ` · עד ${fmt(d.ends_at)}`}</p>
@@ -105,7 +105,7 @@ export function DealsEditor({ business }) {
             <Field label="תוקף עד" hint="תאריך סיום מפעיל את הספירה לאחור בתבניות המוצרים"><input type="date" className={inputCls} value={toDateInput(edit.ends_at)} onChange={(e) => set('ends_at')(fromDateInput(e.target.value, true))} /></Field>
             <Field label="הערת דחיפות" hint="לדוגמה: נשארו 40 יחידות"><Text value={edit.scarcity_note} onChange={set('scarcity_note')} maxLength={60} /></Field>
           </div>
-          <Field label="תמונה" hint="מומלץ להעלות תמונה ריבועית, בגודל 1080×1080 פיקסלים. התמונה מוצגת בריבוע בכל התבניות."><ImageUpload value={edit.image_url} onChange={set('image_url')} /></Field>
+          <Field label="תמונה" hint="מומלץ להעלות תמונה לאורך ביחס A4, בגודל 1240×1754 פיקסלים. התמונה מוצגת במלבן A4 לאורך בכל התבניות."><ImageUpload portrait value={edit.image_url} onChange={set('image_url')} /></Field>
           <Toggle checked={edit.is_active} onChange={set('is_active')} label="להציג בדף" />
           <SaveBar busy={busy} error={error} onSave={save} onCancel={() => { setEdit(null); setError(''); }} />
         </Card>

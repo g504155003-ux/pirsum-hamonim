@@ -457,18 +457,18 @@ export function DealSection() {
       <Section id="deal" className="!pt-0 lg:!pb-[60px]">
         <div className="flex flex-col gap-[26px] lg:flex-row-reverse lg:items-stretch">
           {d.image_url && (
-            <div className="relative lg:w-[431px] lg:shrink-0">
-              <Img src={d.image_url} alt={d.title} className="aspect-square w-full rounded-[23px]" />
+            <div className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:w-[400px] lg:shrink-0">
+              <Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[23px]" />
               <Starburst size={106} text={25} className="-bottom-8 right-4 rotate-12 sm:-right-10">{burst}</Starburst>
             </div>
           )}
-          <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
+          <div className={cn('flex flex-1 flex-col items-start justify-center gap-5 rounded-[23px] bg-white p-7 lg:p-[52px]', HAIR, A_SHADOW)}>
             {dealBadge(d) && <span className={cn('rounded-full bg-white px-3 py-1 text-[13px]', BLUE, A_SHADOW)}>{dealBadge(d)}</span>}
-            <h3 className={cn('text-[30px] font-black leading-[1.18] lg:text-[35px]', BLUE)}>{d.title}</h3>
-            {d.description && <p className={cn('text-[15px]', MUTED)}>{d.description}</p>}
+            <h3 className={cn('text-[30px] font-black leading-[1.18] lg:text-[42px]', BLUE)}>{d.title}</h3>
+            {d.description && <p className={cn('max-w-[600px] text-[16px] leading-[1.6] lg:text-[18px]', MUTED)}>{d.description}</p>}
             {points.length > 0 && (
-              <ul className="flex flex-col gap-2.5">
-                {points.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[15px]', BLUE)}><CircleCheck className="h-[25px] w-[25px] shrink-0" strokeWidth={1.5} />{x}</li>)}
+              <ul className="w-full divide-y divide-[rgba(17,69,122,0.1)] border-y border-[rgba(17,69,122,0.1)]">
+                {points.map((x) => <li key={x} className={cn('flex items-center gap-3 py-3.5 text-[16px] lg:text-[17px]', BLUE)}><CircleCheck className="h-[25px] w-[25px] shrink-0" strokeWidth={1.5} />{x}</li>)}
               </ul>
             )}
             {buttons(true)}
@@ -484,19 +484,19 @@ export function DealSection() {
         <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-8" />
         <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch">
           {d.image_url && (
-            <div className="relative lg:w-[380px] lg:shrink-0">
-              <Img src={d.image_url} alt={d.title} className="aspect-square w-full rounded-[24px]" />
+            <div className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:w-[380px] lg:shrink-0">
+              <Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[24px]" />
               <Starburst size={106} text={25} className="left-2 top-[72%] -rotate-12 sm:-left-10">{burst}</Starburst>
             </div>
           )}
-          <div className={cn('flex flex-1 flex-col items-start gap-4 rounded-[28px] bg-white px-7 pb-10 pt-8 lg:min-h-[420px] lg:px-10', HAIR, SOFT_SHADOW)}>
+          <div className={cn('flex flex-1 flex-col items-start gap-5 rounded-[28px] bg-white px-7 pb-10 pt-8 lg:min-h-[420px] lg:px-11 lg:py-11', HAIR, SOFT_SHADOW)}>
             {/* the section title already says "חדש" — no small kind chip */}
             {dealBadge(d) && <span className={cn('rounded-full border border-[#c7c7c7] bg-white px-[14px] py-1.5 text-[13px]', BLUE)}>{dealBadge(d)}</span>}
             <h3 className={cn('text-[32px] font-black leading-[1.2] lg:text-[40px]', BLUE)}>{d.title}</h3>
             {d.description && <p className={cn('text-[17px] leading-[1.5]', MUTED)}>{d.description}</p>}
             {points.length > 0 && (
-              <ul className="flex flex-col gap-2.5">
-                {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[16px]', BLUE)}><CircleCheck className="h-7 w-7 shrink-0" strokeWidth={1.5} />{x}</li>)}
+              <ul className="w-full divide-y divide-[rgba(17,69,122,0.1)] border-y border-[rgba(17,69,122,0.1)]">
+                {points.map((x) => <li key={x} className={cn('flex items-center gap-3 py-3.5 text-[16px] lg:text-[17px]', BLUE)}><CircleCheck className="h-7 w-7 shrink-0" strokeWidth={1.5} />{x}</li>)}
               </ul>
             )}
             <div className="mt-auto w-full">{buttons(true)}</div>
@@ -511,28 +511,28 @@ export function DealSection() {
   return (
     <Section id="deal" className={prodB ? 'lg:!pb-24 lg:!pt-12' : 'lg:!pb-24 lg:!pt-16'}>
       {prodB && <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-5" />}
-      <div className={cn('grid items-center gap-12', d.image_url && 'lg:grid-cols-[1fr_600px]')}>
-        <div className="flex flex-col items-start gap-4">
+      <div className={cn('grid items-center gap-12', d.image_url && 'lg:grid-cols-[1fr_480px]')}>
+        <div className="flex flex-col items-start gap-5 lg:gap-6">
           <div className="flex flex-wrap gap-2">
             {!prodB && <span className={TAG}>{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</span>}
             {dealBadge(d) && <span className={GREY_CHIP}>{dealBadge(d)}</span>}
           </div>
-          <h3 className={cn('text-[32px] font-black leading-[1.18] lg:text-[40px]', BLUE)}>{d.title}</h3>
-          {d.description && <p className="text-[16px] font-light leading-[1.6] text-black">{d.description}</p>}
+          <h3 className={cn('text-[32px] font-black leading-[1.15] lg:text-[50px]', BLUE)}>{d.title}</h3>
+          {d.description && <p className="max-w-[640px] text-[16px] font-light leading-[1.6] text-black lg:text-[18px]">{d.description}</p>}
           {points.length > 0 && (prodB ? (
-            <ul className="flex flex-col gap-3">
-              {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[16px] font-medium', BLUE)}><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />{x}</li>)}
+            <ul className="flex flex-col gap-4">
+              {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[17px] font-medium lg:text-[18px]', BLUE)}><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />{x}</li>)}
             </ul>
           ) : (
-            <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-12">
-              {points.map((x) => <li key={x} className={cn('flex items-center gap-2.5 text-[16px] font-medium', BLUE)}><GreenCheck size={24} />{x}</li>)}
+            <ul className="flex flex-col gap-4">
+              {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[17px] font-medium lg:text-[18px]', BLUE)}><GreenCheck size={24} />{x}</li>)}
             </ul>
           ))}
           {buttons(false)}
         </div>
         {d.image_url && (
-          <div className="relative lg:justify-self-end">
-            <Img src={d.image_url} alt={d.title} className={cn('aspect-square w-full rounded-[32px] lg:w-[460px]', SOFT_SHADOW)} />
+          <div className="relative mx-auto w-full max-w-[420px] lg:mx-0 lg:justify-self-end">
+            <Img src={d.image_url} alt={d.title} className={cn('aspect-[210/297] w-full rounded-[32px]', SOFT_SHADOW)} />
             <Starburst size={127} text={30} className="-bottom-10 right-4 rotate-[10deg] sm:-right-8">{burst}</Starburst>
           </div>
         )}
@@ -753,26 +753,22 @@ export function UrgencyBanner() {
     <Section id="now" className="lg:!pb-12 lg:!pt-[60px]">
       <div className="grid items-center gap-12 rounded-[36px] bg-[linear-gradient(270deg,#fbc403,#ffdb40)] p-7 lg:grid-cols-[1fr_auto] lg:py-9 lg:pe-[120px] lg:ps-[90px]">
         <div className="flex flex-col items-start gap-5">
-          <h2 className={cn('max-w-[700px] text-[36px] font-black leading-[1.1] lg:text-[48px]', BLUE)}>{d.title}</h2>
-          {d.description && <p className="max-w-[640px] text-[18px] leading-[1.25] text-[rgba(17,69,122,0.85)]">{d.description}</p>}
-          {points.length > 0 && (a ? (
-            <ul className="flex flex-col gap-[15px]">
-              {points.map((x) => <li key={x} className={cn('text-[13px] font-semibold', BLUE)}>✓ {x}</li>)}
+          <h2 className={cn('max-w-[700px] text-[36px] font-black leading-[1.1] lg:text-[56px]', BLUE)}>{d.title}</h2>
+          {d.description && <p className="max-w-[640px] text-[18px] leading-[1.45] text-[rgba(17,69,122,0.85)] lg:text-[20px]">{d.description}</p>}
+          {points.length > 0 && (
+            <ul className="flex flex-col gap-3.5">
+              {points.map((x) => <li key={x} className={cn('flex items-center gap-3 text-[16px] font-semibold lg:text-[17px]', BLUE)}><CircleCheck className="h-6 w-6 shrink-0" strokeWidth={1.75} />{x}</li>)}
             </ul>
-          ) : (
-            <ul className="grid gap-4 sm:grid-cols-3 sm:gap-8">
-              {points.map((x) => <li key={x} className={cn('max-w-[180px] text-[13px] font-semibold leading-snug', BLUE)}>{x}</li>)}
-            </ul>
-          ))}
+          )}
           <LeadButton subject={d.title} size="lg" className="px-9 text-[17px] font-black">אשמח לשמוע על המבצע</LeadButton>
         </div>
 
         {a ? (
           // Products A: a white catalog-cover card, countdown in its blue header
-          <div className="relative mx-auto h-[357px] w-[282px] -rotate-6">
+          <div className={cn('relative mx-auto w-[290px] -rotate-3', !d.image_url && 'h-[357px]')}>
             {sparkles}
             <div className="relative flex h-full flex-col overflow-hidden rounded-[15px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
-              <div className="flex h-[150px] items-center justify-center gap-2 bg-[var(--ds-blue)] px-3" dir="rtl">
+              <div className="flex h-[128px] shrink-0 items-center justify-center gap-2 bg-[var(--ds-blue)] px-3" dir="rtl">
                 {units.map(([v, l]) => (
                   <div key={l} className="flex h-[92px] w-[78px] flex-col items-center justify-center rounded-[14px] bg-white">
                     <b className={cn('text-[40px] font-black leading-none', BLUE)}>{String(v).padStart(2, '0')}</b>
@@ -780,7 +776,7 @@ export function UrgencyBanner() {
                   </div>
                 ))}
               </div>
-              {d.image_url ? <Img src={d.image_url} alt={d.title} className="min-h-0 flex-1" /> : (
+              {d.image_url ? <Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full" /> : (
                 <div className="flex flex-1 flex-col gap-3 p-6" aria-hidden>
                   <span className="h-2.5 w-3/4 rounded-full bg-[#eef3f9]" />
                   <span className="h-2.5 w-1/2 rounded-full bg-[#eef3f9]" />
@@ -793,7 +789,7 @@ export function UrgencyBanner() {
           </div>
         ) : (
           // Products B: a white ticket, blue top with flip tiles, notches and a perforation line
-          <div className="relative mx-auto h-[420px] w-full max-w-[330px] -rotate-3 sm:-rotate-[6.5deg]">
+          <div className={cn('relative mx-auto w-full max-w-[330px] -rotate-3', !d.image_url && 'h-[420px]')}>
             {sparkles}
             <div className="relative h-full overflow-hidden rounded-[26px] bg-white shadow-[0_13px_33px_rgba(17,69,122,0.25)]">
               <div className="flex h-[190px] flex-col items-center justify-center gap-3 bg-[var(--ds-blue)] px-4">
@@ -811,7 +807,7 @@ export function UrgencyBanner() {
                 </div>
               </div>
               <div className="absolute inset-x-6 top-[220px] border-t-2 border-dashed border-[rgba(17,69,122,0.18)]" aria-hidden />
-              {d.image_url && <Img src={d.image_url} alt={d.title} className="absolute inset-x-5 bottom-5 top-[236px] rounded-[16px]" />}
+              {d.image_url && <div className="px-5 pb-5 pt-[50px]"><Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[16px]" /></div>}
             </div>
             <span className="absolute -left-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />
             <span className="absolute -right-4 top-[208px] h-6 w-6 rounded-full bg-[#fdcf1f]" aria-hidden />

@@ -32,7 +32,7 @@ export function ShowRule({ children }) {
   return <p className="ds-xs flex items-start gap-1.5 text-[var(--ds-ink-muted)]"><Eye className="mt-[3px] h-3.5 w-3.5 shrink-0" />{children}</p>;
 }
 
-export function ImageUpload({ value, onChange, label = 'העלאת תמונה', round }) {
+export function ImageUpload({ value, onChange, label = 'העלאת תמונה', round, portrait }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const pick = async (e) => {
@@ -53,8 +53,8 @@ export function ImageUpload({ value, onChange, label = 'העלאת תמונה', 
   return (
     <div className="flex items-center gap-3">
       {value
-        ? <img src={value} alt="" className={cn('h-20 w-20 border border-[var(--ds-border-soft)] object-cover', round ? 'rounded-full' : 'rounded-[var(--ds-r-md)]')} />
-        : <div className={cn('flex h-20 w-20 items-center justify-center bg-[var(--ds-surface-blue)] text-[var(--ds-ink-muted)]', round ? 'rounded-full' : 'rounded-[var(--ds-r-md)]')}><Upload className="h-5 w-5" /></div>}
+        ? <img src={value} alt="" className={cn(portrait ? 'h-[113px] w-20' : 'h-20 w-20', 'border border-[var(--ds-border-soft)] object-cover', round ? 'rounded-full' : 'rounded-[var(--ds-r-md)]')} />
+        : <div className={cn('flex items-center justify-center', portrait ? 'h-[113px] w-20' : 'h-20 w-20', 'bg-[var(--ds-surface-blue)] text-[var(--ds-ink-muted)]', round ? 'rounded-full' : 'rounded-[var(--ds-r-md)]')}><Upload className="h-5 w-5" /></div>}
       <div className="flex flex-col items-start gap-1">
         <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--ds-r-sm)] bg-[var(--ds-surface-blue)] px-4 text-[13px] font-bold text-[var(--ds-blue)] hover:bg-[#dfe8f3]">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}

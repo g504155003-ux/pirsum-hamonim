@@ -401,8 +401,8 @@ export default function BusinessSetup({ mode = 'edit', business, user, isAdmin, 
         {/* 5 · content (image) or products (sales) */}
         {step === 5 && kind === 'image' && (
           <>
-            <Block title='"זה בשבילכם אם…"' isNew={showNew} hint="עד 5 מצבים שהעסק פותר. בלי מצבים הסקשן לא מופיע.">
-              <ItemsEditor items={pd.audience_points} onChange={set('audience_points')} max={5} titleLabel="המצב" titlePlaceholder="לדוגמה: אתם מחפשים פתרון מהיר ואמין" textLabel="הסבר קצר" />
+            <Block title="המוצר מתאים ל..." isNew={showNew} hint={<><b className="block text-[var(--ds-blue)]">במקום להסביר שוב ושוב בטלפון, כדאי להסביר כבר פה.</b>כתבו 5 בעיות או צרכים שהמוצר פותר. בלי תוכן הסקשן לא מופיע בדף.</>}>
+              <ItemsEditor items={pd.audience_points} onChange={set('audience_points')} max={5} titleLabel="הבעיה או הצורך" titlePlaceholder="לדוגמה: מבזבזים שעות על עבודה ידנית" textLabel="הסבר קצר" />
             </Block>
             <Block title="היתרונות שלכם" isNew={showNew} hint="עד 3 יתרונות. בלי יתרונות הסקשן לא מופיע.">
               <ItemsEditor items={pd.advantages} onChange={set('advantages')} max={3} numbered titleLabel="היתרון" textLabel="הסבר קצר" />
