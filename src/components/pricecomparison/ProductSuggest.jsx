@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { LayoutGrid, Loader2, Search } from "lucide-react";
 import { priceRpc } from "./priceApi";
 import { money } from "./ProductCard";
+import { VoiceButton, ScanButton } from "./SearchTools";
 
 const MIN_CHARS = 3;
 
@@ -83,10 +84,16 @@ export default function ProductSuggest({ value, onChange, onPick, onSearch }) {
   return (
     <div ref={box} className="relative mt-5">
       <form className="flex gap-2.5" onSubmit={e => { e.preventDefault(); submit(); }}>
+        <div className="relative min-w-0 flex-1">
         <input aria-label="חיפוש מוצר" value={value} onChange={e => onChange(e.target.value)}
           onFocus={() => { if (items.length && text.length >= MIN_CHARS) setOpen(true); }} onKeyDown={onKeyDown}
           role="combobox" aria-expanded={open} aria-controls="product-suggestions" aria-autocomplete="list" autoComplete="off"
-          placeholder="שם מוצר או ברקוד" className="min-h-[56px] w-full rounded-2xl bg-white px-5 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:text-lg" minLength={2} />
+          placeholder="שם מוצר או ברקוד" className="min-h-[56px] w-full rounded-2xl bg-white pr-5 pl-[92px] text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] sm:text-lg" minLength={2} />
+          <div className="absolute left-1.5 top-1/2 flex -translate-y-1/2 items-center">
+            <VoiceButton onText={text => onChange(text)} onDone={text => { setOpen(false); onSearch(text); }} />
+            <ScanButton onCode={code => { skip.current = true; onChange(code); setOpen(false); onSearch(code); }} />
+          </div>
+        </div>
         <button aria-label="חיפוש" disabled={text.length < 2} className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-2xl bg-[#FF7A1A] px-5 text-[#1B0F05] hover:bg-[#FF8D3A] disabled:opacity-60">
           {loading ? <Loader2 className="animate-spin" /> : <Search />}
         </button>
