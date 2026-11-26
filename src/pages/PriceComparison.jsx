@@ -10,7 +10,7 @@ import ChainPicker from "@/components/pricecomparison/ChainPicker";
 import MultiPicker from "@/components/pricecomparison/MultiPicker";
 import BasketCompare from "@/components/pricecomparison/BasketCompare";
 import SimilarDialog from "@/components/pricecomparison/SimilarDialog";
-import { FeedbackBanner, FeedbackHost } from "@/components/pricecomparison/Feedback";
+import { FeedbackBanner, FeedbackHost, openFeedback } from "@/components/pricecomparison/Feedback";
 import LoginPrompt from "@/components/pricecomparison/LoginPrompt";
 import { base44 } from "@/api/base44Client";
 
@@ -369,6 +369,12 @@ export default function PriceComparison() {
                 <p>לא נמצאו מוצרים במבצע בבחירה הזו.</p>
                 <button onClick={() => setView({ ...view, mode: "branch", back: "branch", query: "", label: "" })}
                   className="mt-3 min-h-11 rounded-xl bg-[#0B7F70] px-6 py-2 font-bold text-white hover:bg-[#096B5F]">הצג את כל המוצרים</button>
+              </>
+            ) : view.mode === "search" && /^\d{6,14}$/.test(String(view.query).trim()) ? (
+              <>
+                <p>המוצר עם הברקוד <bdi className="font-bold">{String(view.query).trim()}</bdi> לא נמצא במאגר{view.chains.length || view.cities.length || view.stores.length ? " ברשתות או בסניפים שנבחרו" : ""}.</p>
+                <button type="button" onClick={() => openFeedback({ product: { product_name: "מוצר שלא נמצא", barcode: String(view.query).trim() } })}
+                  className="mt-2 font-bold text-[#0B6F62] underline underline-offset-2">דווחו לנו</button>
               </>
             ) : <p>לא נמצאו מוצרים מתאימים בסניפים שנבחרו.</p>}
           </div>
