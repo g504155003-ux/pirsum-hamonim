@@ -24,18 +24,21 @@ on:
     - cron: '41 3 * * *'   # all chains (Shufersal publishes at 03:00 Israel time)
     # Osher Ad and Rami Levy (same public server). Measured 13-16 Nov 2026, every day of the week alike:
     # Osher Ad's account is emptied at midnight; all stores are up by 08:00 Israel time and are published
-    # again around 11:15 and 14:15. One run after the first full set and one after the last; both hours
-    # hold in summer and winter time. A run that finds nothing new does nothing.
-    - cron: '25 6 * * *'
-    - cron: '40 12 * * *'
+    # again around 11:15 and 14:15. To stay within the monthly Actions minutes (private repository) there is
+    # one more run a day, after the 11:15 set (11:30 in winter, 12:30 in summer). It runs only these two chains.
+    - cron: '30 9 * * *'
+    - cron: '7 2 * * 0'    # Sundays: product pictures from Open Food Facts only
 permissions:
   contents: read
 jobs:
   sync:
+    # Only the chains this run needs get a job (each job costs at least a full minute):
+    # a chosen chain, the two chains of the midday run, or all of them.
+    if: inputs.images != true && github.event.schedule != '7 2 * * 0'
     strategy:
       fail-fast: false
       matrix:
-        chain: [shufersal, osherad, mishnatyosef, ramilevy, netivhesed, maayan2000, kingstore, supersapir, shukhayir, zolvebegadol, shefabirkathashem, superbareket]
+        chain: ${{ fromJSON(inputs.only != '' && inputs.only != null && format('["{0}"]', inputs.only) || github.event.schedule == '30 9 * * *' && '["osherad","ramilevy"]' || '["shufersal","osherad","mishnatyosef","ramilevy","netivhesed","maayan2000","kingstore","supersapir","shukhayir","zolvebegadol","shefabirkathashem","superbareket"]') }}
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
@@ -51,7 +54,6 @@ jobs:
           python-version: '3.12'
       - run: python3 tests/test_chain_model.py
       - name: Import
-        if: inputs.images != true && (github.event_name != 'schedule' || github.event.schedule == '41 3 * * *' || matrix.chain == 'osherad' || matrix.chain == 'ramilevy') && (inputs.only == '' || inputs.only == null || inputs.only == matrix.chain)
         env:
           DRY_INPUT: ${{ inputs.dry_run }}
           FORCE_INPUT: ${{ inputs.force }}
@@ -67,7 +69,7 @@ jobs:
   # New products get their category once every chain has finished.
   categorize:
     needs: sync
-    if: always() && inputs.dry_run != true
+    if: always() && inputs.dry_run != true && inputs.images != true && github.event.schedule != '7 2 * * 0'
     concurrency:                 # two runs at once (e.g. manual re-runs) take turns instead of waiting on each other's locks
       group: price-sync-v2-categorize
       cancel-in-progress: false
@@ -85,7 +87,7 @@ jobs:
 
   # Product pictures from Open Food Facts: weekly (the script runs on Sundays only) and on request.
   images:
-    if: inputs.images == true || github.event.schedule == '41 3 * * *'
+    if: inputs.images == true || github.event.schedule == '7 2 * * 0'
     concurrency:
       group: price-sync-v2-images
       cancel-in-progress: false
