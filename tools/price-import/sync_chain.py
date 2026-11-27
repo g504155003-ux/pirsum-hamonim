@@ -86,9 +86,10 @@ class Gateway:
                 last = RuntimeError("Gateway HTTP " + str(error.code) + ": " + detail)
                 if error.code < 500:
                     break
-                # The database is restarting or reloading its schema (PGRST002): this takes a minute or two,
-                # so wait longer and try more times instead of failing the run.
-                if "PGRST002" in detail or "schema cache" in detail:
+                # The database is restarting, reloading its schema (PGRST002) or too busy to answer in time
+                # (database_unavailable): this passes in a minute or two, so wait longer and try more times.
+                # Every gateway action is safe to repeat.
+                if "PGRST002" in detail or "schema cache" in detail or "database_unavailable" in detail or error.code == 504:
                     slow, attempts = True, 7
             except Exception as error:  # noqa: BLE001
                 last = RuntimeError("Gateway " + type(error).__name__)
