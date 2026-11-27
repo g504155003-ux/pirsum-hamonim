@@ -19,16 +19,22 @@ export default function BusinessClean() {
     const navigate = useNavigate();
     const shortId = extractShortIdFromSlug(slug);
 
-    const { data: business, isLoading, error } = useQuery({
+    const { data: business, isLoading, error, refetch, isFetching } = useQuery({
         queryKey: ['business-clean', shortId],
         queryFn: async () => {
             if (!shortId) throw new Error('כתובת עסק לא תקינה');
             const res = await getBusinessByShortId({ short_id: shortId });
-            if (!res?.data?.business) throw new Error('העסק לא נמצא');
-            return res.data.business;
+            const found = res?.data?.business || res?.business;
+            if (!found) {
+                const notFound = new Error('העסק לא נמצא');
+                notFound.notFound = true;
+                throw notFound;
+            }
+            return found;
         },
         enabled: !!shortId,
         staleTime: 1000 * 60 * 5,
+        retry: (failureCount, err) => (err?.notFound || err?.response?.status === 404 ? false : failureCount < 2),
     });
 
     const { data: activeLandingPage } = useQuery({
@@ -77,16 +83,30 @@ export default function BusinessClean() {
     }
 
     if (error || !business) {
+        const notFound = error?.notFound || error?.response?.status === 404;
         return (
-            <div className="flex flex-col justify-center items-center h-screen">
-                <div className="text-6xl mb-4">😕</div>
+            <div className="flex flex-col justify-center items-center h-screen px-4 text-center">
+                <div className="text-6xl mb-4">{notFound ? '😕' : '⏳'}</div>
                 <h2 className="text-2xl font-bold text-gray-700 mb-2">
-                    {error?.message || 'העסק לא נמצא'}
+                    {notFound ? 'העסק לא נמצא' : 'לא הצלחנו לטעון את העסק'}
                 </h2>
-                <button onClick={() => navigate('/')}
-                    className="mt-4 bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-xl font-bold transition-colors">
-                    חזרה לדף הבית
-                </button>
+                <p className="text-gray-500 mb-6 max-w-md">
+                    {notFound
+                        ? 'ייתכן שהקישור שגוי או שהעסק הוסר מהאתר.'
+                        : 'משהו נתקע לרגע בדרך. נסו שוב, ואם התקלה נמשכת חזרו מאוחר יותר.'}
+                </p>
+                <div className="flex flex-wrap gap-3 justify-center">
+                    {!notFound && (
+                        <button onClick={() => refetch()} disabled={isFetching}
+                            className="bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white px-6 py-3 rounded-xl font-bold transition-colors">
+                            {isFetching ? 'טוען…' : 'נסו שוב'}
+                        </button>
+                    )}
+                    <button onClick={() => navigate('/')}
+                        className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-6 py-3 rounded-xl font-bold transition-colors">
+                        חזרה לדף הבית
+                    </button>
+                </div>
             </div>
         );
     }
