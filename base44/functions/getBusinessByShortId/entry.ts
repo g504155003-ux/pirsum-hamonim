@@ -112,7 +112,10 @@ Deno.serve(async (req) => {
                 short_id: short_id.slice(0, 6),
                 business_id: match.id
             });
-        } catch (_) { /* האינדקס יתעדכן בניסיון הבא */ }
+        } catch (err) {
+            // האינדקס יתעדכן בניסיון הבא — הלוג מאפשר לאבחן כשל כתיבה
+            console.error('index write failed:', err?.message || String(err));
+        }
         writeCache(short_id, publicBusiness);
         return Response.json({ business: publicBusiness });
 
