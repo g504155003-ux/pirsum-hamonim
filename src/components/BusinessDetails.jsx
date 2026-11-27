@@ -874,6 +874,7 @@ export default function BusinessDetails({ business, onBack, seoH1, canonicalUrl:
 
                         {/* Special Offer / Temporary Image Button */}
                         {effectiveBusiness.temporary_image_url && 
+                         !effectiveBusiness.temporary_image_hidden &&
                          effectiveBusiness.temporary_image_expiry_date && 
                          new Date(effectiveBusiness.temporary_image_expiry_date) > new Date() && (
                             <Dialog>
