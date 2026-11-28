@@ -16,7 +16,11 @@ ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v
 AUDIENCE = "pirsum-hamonim-price-import"
 MAX_FAILED_SHARE = 0.05          # more missing stores than this: keep yesterday's snapshot
 CHUNK_BYTES = 4_000_000
-TABLES = ("stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items")
+# A job may spend at most this long waiting on a failing gateway (failed attempts + pauses) before it gives up.
+# Without a cap, 7 attempts of up to 120 s + 30 s pauses kept a job alive for ~18 minutes of billed Actions time
+# for a database that was not answering. The next scheduled run imports the chain again.
+GATEWAY_WAIT_BUDGET = 420
+TABLES =("stores", "products", "chain_items", "product_tags", "sets", "prices", "promotions", "item_attrs", "promo_items")
 UNCOUNTED = ("product_tags",)      # shared across runs, so not part of the run's row check
 
 
@@ -63,6 +67,7 @@ def nothing_new(source, have):
 class Gateway:
     def __init__(self):
         self.token, self.renew_at = None, 0
+        self.wasted = 0.0            # seconds spent on failed attempts and pauses, across all calls of this job
 
     def call(self, body):
         if time.monotonic() >= self.renew_at:
@@ -78,6 +83,7 @@ class Gateway:
         while attempt < attempts:
             request = Request(ENDPOINT, data=raw, headers={"Authorization": "Bearer " + self.token,
                                                            "Content-Type": "application/json"})
+            started = time.monotonic()
             try:
                 with urlopen(request, timeout=120) as r:
                     return json.load(r)
@@ -94,8 +100,14 @@ class Gateway:
             except Exception as error:  # noqa: BLE001
                 last = RuntimeError("Gateway " + type(error).__name__)
             attempt += 1
+            self.wasted += time.monotonic() - started
             if attempt < attempts:
-                time.sleep(30 if slow else 3 * attempt)
+                pause = 30 if slow else 3 * attempt
+                if self.wasted + pause > GATEWAY_WAIT_BUDGET:
+                    raise RuntimeError("Gateway unavailable for %d s; giving up so the job does not burn Actions "
+                                       "minutes (last error: %s)" % (self.wasted, last))
+                self.wasted += pause
+                time.sleep(pause)
         raise last
 
 
