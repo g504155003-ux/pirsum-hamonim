@@ -37,13 +37,14 @@ jobs:
     if: inputs.images != true && github.event.schedule != '7 2 * * 0'
     strategy:
       fail-fast: false
+      max-parallel: 6          # 12 chains uploading at once overloaded the database (statement timeouts, 28 Nov)
       matrix:
         chain: ${{ fromJSON(inputs.only != '' && inputs.only != null && format('["{0}"]', inputs.only) || github.event.schedule == '30 9 * * *' && '["osherad","ramilevy"]' || '["shufersal","osherad","mishnatyosef","ramilevy","netivhesed","maayan2000","kingstore","supersapir","shukhayir","zolvebegadol","shefabirkathashem","superbareket"]') }}
     concurrency:
       group: price-sync-v2-${{ matrix.chain }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25      # the slowest healthy chain (Shufersal) needs ~15; a longer job is stuck and only burns minutes
     permissions:
       contents: read
       id-token: write
@@ -66,9 +67,37 @@ jobs:
             python3 tools/price-import/sync_chain.py --chain ${{ matrix.chain }}
           fi
 
+  # When some chains failed (e.g. the database did not answer), try again once after a pause, in ONE job.
+  # Chains that are already up to date end in seconds ("nothing to do"), so this costs minutes only on failure days
+  # and the data is still refreshed the same day.
+  retry:
+    needs: sync
+    if: always() && needs.sync.result == 'failure' && inputs.dry_run != true && inputs.images != true && inputs.only == '' && github.event.schedule != '7 2 * * 0'
+    concurrency:
+      group: price-sync-v2-retry
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retry the chains that are not up to date
+        run: |
+          sleep 180
+          failed=0
+          for chain in shufersal osherad mishnatyosef ramilevy netivhesed maayan2000 kingstore supersapir shukhayir zolvebegadol shefabirkathashem superbareket; do
+            python3 tools/price-import/sync_chain.py --chain "$chain" || { echo "::warning::$chain failed again"; failed=1; }
+          done
+          exit $failed
+
   # New products get their category once every chain has finished.
   categorize:
-    needs: sync
+    needs: [sync, retry]
     if: always() && inputs.dry_run != true && inputs.images != true && github.event.schedule != '7 2 * * 0'
     concurrency:                 # two runs at once (e.g. manual re-runs) take turns instead of waiting on each other's locks
       group: price-sync-v2-categorize
