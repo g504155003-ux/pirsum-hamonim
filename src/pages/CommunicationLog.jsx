@@ -59,6 +59,7 @@ export default function CommunicationLog() {
     const [user, setUser] = useState(null);
     const [isAdmin, setIsAdmin] = useState(false);
     const [adminEmails, setAdminEmails] = useState([]);
+    const [gmailAdminEmails, setGmailAdminEmails] = useState([]);
     const [contactMessages, setContactMessages] = useState([]);
     const [recommendationMessages, setRecommendationMessages] = useState([]);
     const [sentEmails, setSentEmails] = useState([]);
@@ -94,14 +95,17 @@ export default function CommunicationLog() {
     }, []);
 
     const loadAll = async () => {
-        const [emails, contacts, recs, sent, opens] = await Promise.all([
+        // שליחות ה-Gmail הפרטי נשלפות ישירות מהשרת — אחרת הן נדחקות מחוץ לחלון 500 הרשומות האחרונות
+        const [emails, contacts, recs, sent, opens, gmailRes] = await Promise.all([
             base44.entities.AdminEmail.list('-sent_at', 500).catch(() => []),
             base44.entities.ContactMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.RecommendationMessage.list('-sent_date', 500).catch(() => []),
             base44.entities.SentEmail.list('-sent_at', 500).catch(() => []),
             base44.entities.EmailOpen.list('-created_date', 1000).catch(() => []),
+            base44.entities.AdminEmail.filter({ send_method: 'gmail' }, { sort: '-sent_at', limit: 500 }).catch(() => ({ items: [] })),
         ]);
         setAdminEmails(emails || []);
+        setGmailAdminEmails(gmailRes?.items || []);
         setContactMessages(contacts || []);
         setRecommendationMessages(recs || []);
         setSentEmails(sent || []);
@@ -120,11 +124,16 @@ export default function CommunicationLog() {
 
     const unifiedList = useMemo(() => {
         const items = [];
+        const seenAdminIds = new Set();
 
-        (adminEmails || []).forEach(e => {
+        // איחוד מיילי המנהל עם שליחות ה-Gmail הפרטי (ללא כפילויות)
+        [...(adminEmails || []), ...(gmailAdminEmails || [])].forEach(e => {
+            if (!e?.id || seenAdminIds.has(e.id)) return;
+            seenAdminIds.add(e.id);
             items.push({
                 id: e.id,
                 type: 'admin_email',
+                isGmail: e.send_method === 'gmail',
                 // מיילי בקשת המלצה מחלון הפרסום (email_type='recommendation') מוצגים תחת לשונית "בקשות המלצה"
                 filterType: e.email_type === 'recommendation' ? 'recommendation' : 'admin_email',
                 source: 'מייל מנהל',
@@ -183,13 +192,15 @@ export default function CommunicationLog() {
                 : s.status === 'test'
                 ? { label: 'בדיקה', color: 'bg-amber-100 text-amber-700' }
                 : { label: 'נשלח', color: 'bg-teal-100 text-teal-700' };
+            const sentViaGmail = !!s.gmail_message_id;
             items.push({
                 id: s.id,
                 type: 'sent_email',
+                isGmail: sentViaGmail,
                 filterType: 'sent_email',
-                source: 'מעצב המיילים',
-                sourceLabel: 'מעצב המיילים',
-                sourceColor: 'bg-teal-100 text-teal-700',
+                source: sentViaGmail ? 'Gmail פרטי' : 'מעצב המיילים',
+                sourceLabel: sentViaGmail ? 'Gmail פרטי' : 'מעצב המיילים',
+                sourceColor: sentViaGmail ? 'bg-blue-100 text-blue-700' : 'bg-teal-100 text-teal-700',
                 recipient: recipientSummary,
                 subject: s.subject || '—',
                 businessName: null,
@@ -200,12 +211,12 @@ export default function CommunicationLog() {
         });
 
         return items.sort((a, b) => new Date(b.sentDate) - new Date(a.sentDate));
-    }, [adminEmails, contactMessages, recommendationMessages, sentEmails]);
+    }, [adminEmails, gmailAdminEmails, contactMessages, recommendationMessages, sentEmails]);
 
     const filteredList = useMemo(() => {
         return unifiedList.filter(item => {
             if (filter !== 'all' && item.filterType !== filter) return false;
-            if (gmailOnly && !(item.type === 'admin_email' && item.raw?.send_method === 'gmail')) return false;
+            if (gmailOnly && !item.isGmail) return false;
             if (designerOnly && item.type !== 'sent_email') return false;
             if (search) {
                 const q = search.toLowerCase();
@@ -228,8 +239,8 @@ export default function CommunicationLog() {
     }), [unifiedList]);
 
     const gmailCount = useMemo(
-        () => (adminEmails || []).filter(e => e.send_method === 'gmail').length,
-        [adminEmails]
+        () => unifiedList.filter(i => i.isGmail).length,
+        [unifiedList]
     );
 
     const designerCount = useMemo(
