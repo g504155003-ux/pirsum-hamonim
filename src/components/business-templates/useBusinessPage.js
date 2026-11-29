@@ -5,6 +5,7 @@ import { recordViewCount } from '@/functions/recordViewCount';
 import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { getOpenStatus, hasOpeningHours, normalizeOpeningHours, DAYS } from '@/lib/openingHoursUtils';
 import { businessIconUrl } from '@/lib/categoryIcons';
+import { demoBusiness, demoDeals, demoProducts, demoReviews } from './demoData';
 
 // Everything the four new business templates need, derived once.
 // Rule of the templates: anything the owner didn't fill is simply absent here (null / empty array),
@@ -76,9 +77,13 @@ function relativeDate(iso) {
 }
 
 // Pending (not yet approved) edits are shown only to the owner and to admins — the public sees the approved record
-export function useBusinessPage(business, viewer) {
+// demo: null | '1' | 'offer' (see demoData.js) — sample content, nothing is read from or written to the DB for it
+export function useBusinessPage(business, viewer, demo = null) {
   const canSeePending = !!viewer && (viewer.role === 'admin' || viewer.email === business?.owner_email || viewer.email === business?.created_by);
-  const b = useMemo(() => (canSeePending ? withPendingChanges(business) : { ...business }), [business, canSeePending]);
+  const b = useMemo(() => {
+    const base = canSeePending ? withPendingChanges(business) : { ...business };
+    return demo ? demoBusiness(base, demo) : base;
+  }, [business, canSeePending, demo]);
   const id = business?.id;
 
   const { data: reviewsData } = useQuery({
@@ -90,10 +95,11 @@ export function useBusinessPage(business, viewer) {
     },
   });
 
-  const reviews = reviewsData || EMPTY;
+  const demoRev = useMemo(() => (demo ? demoReviews() : null), [demo]);
+  const reviews = demoRev || reviewsData || EMPTY;
 
   // every active deal that is running now, newest first
-  const { data: deals = [] } = useQuery({
+  const { data: dealsData = EMPTY } = useQuery({
     queryKey: ['tpl-deal', id],
     enabled: !!id,
     queryFn: async () => {
@@ -102,14 +108,23 @@ export function useBusinessPage(business, viewer) {
       return (all || []).filter((d) => (!d.ends_at || new Date(d.ends_at).getTime() > now) && (!d.starts_at || new Date(d.starts_at).getTime() <= now));
     },
   });
-  const deal = deals[0] || null;
+  const demoDl = useMemo(() => (demo ? demoDeals(demo, business) : null), [demo, business]);
+  const deals = demoDl || dealsData;
+  // the classic page's temporary "special offer" (image or PDF with an expiry date) fills the deal slot when there's no deal
+  const tempDeal = useMemo(() => {
+    const url = b.temporary_image_url;
+    if (!url || !b.temporary_image_expiry_date || new Date(b.temporary_image_expiry_date) <= new Date()) return null;
+    const pdf = url.toLowerCase().includes('pdf');
+    return { id: null, temp: true, kind: 'deal', title: 'מבצע מיוחד', image_url: pdf ? null : url, pdf_url: pdf ? url : null, file_url: url, ends_at: b.temporary_image_expiry_date };
+  }, [b.temporary_image_url, b.temporary_image_expiry_date]);
+  const deal = deals[0] || tempDeal;
   // Product templates show two different items: the countdown banner takes the newest deal with an end date,
   // "מה חדש אצלנו" the newest other one (preferably without an end date) — never the same deal twice
   const countdownDeal = deals.find((d) => d.ends_at) || null;
   const others = deals.filter((d) => d !== countdownDeal);
-  const newsDeal = others.find((d) => !d.ends_at) || others[0] || null;
+  const newsDeal = others.find((d) => !d.ends_at) || others[0] || tempDeal;
 
-  const { data: products = [] } = useQuery({
+  const { data: productsData = EMPTY } = useQuery({
     queryKey: ['tpl-products', id],
     enabled: !!id,
     queryFn: async () => {
@@ -118,9 +133,12 @@ export function useBusinessPage(business, viewer) {
     },
   });
 
-  // View counting — identical to the classic page
+  const demoProd = useMemo(() => (demo ? demoProducts(business) : null), [demo, business]);
+  const products = demoProd || productsData;
+
+  // View counting — identical to the classic page (not in demo mode)
   useEffect(() => {
-    if (!id) return;
+    if (!id || demo) return;
     (async () => {
       try {
         const stored = JSON.parse(localStorage.getItem('owned_business_ids') || '[]');
@@ -133,7 +151,7 @@ export function useBusinessPage(business, viewer) {
       } catch (_) {}
       try { await recordViewCount({ businessId: id, fingerprint }); } catch (_) {}
     })();
-  }, [id]);
+  }, [id, demo]);
 
   const hidden = b.hidden_image_urls || [];
   const images = (b.image_urls || []).filter((u) => u && !hidden.includes(u));
@@ -159,6 +177,7 @@ export function useBusinessPage(business, viewer) {
   return {
     b,
     id,
+    demo,
     name: b.name,
     description: filled(b.description) ? b.description : null,
     detailsHtml: filled(b.detailed_description) ? b.detailed_description : null,

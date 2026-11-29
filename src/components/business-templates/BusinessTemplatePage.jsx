@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import BusinessForm from '@/components/BusinessForm';
 import { useBusinessSeo } from '@/lib/useBusinessSeo';
+import BusinessPrevNextNav from '@/components/business/BusinessPrevNextNav';
 import AddRecommendation from '@/components/AddRecommendation';
 import { PageContext } from './context';
 import { useBusinessPage } from './useBusinessPage';
@@ -79,7 +80,9 @@ export default function BusinessTemplatePage({ business, template, seoH1, canoni
   const [presetSubject, setPresetSubject] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const page = useBusinessPage(business, user);
+  // ?demo=1 / ?demo=offer: sample content for reviewing the design (nothing is saved)
+  const demo = new URLSearchParams(window.location.search).get('demo') || null;
+  const page = useBusinessPage(business, user, demo);
   useBusinessSeo(page.b, page.rawReviews, canonicalUrl);
   const look = LOOK[template] || template;
 
@@ -114,6 +117,8 @@ export default function BusinessTemplatePage({ business, template, seoH1, canoni
     <PageContext.Provider value={ctx}>
       <div dir="rtl" className="ds-root overflow-x-clip bg-white">
         {sections}
+        {/* previous / next business in the same field and city, at the bottom of every template */}
+        <BusinessPrevNextNav business={page.b} className="mx-auto w-full max-w-[1242px] px-4 pb-12 lg:px-6" />
       </div>
       {/* admins: edit the business from its page (kept from the classic page) */}
       {user?.role === 'admin' && (

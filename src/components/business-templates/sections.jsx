@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Phone, Mail, MapPin, Clock, Download, MessageCircle, Heart, Sparkles, ShieldCheck, CircleCheck, ArrowLeft } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, Download, MessageCircle, Heart, Sparkles, ShieldCheck, CircleCheck, ArrowLeft, Share2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import FavoriteButton from '@/components/FavoriteButton';
 import { cn } from '@/lib/utils';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { base44 } from '@/api/base44Client';
@@ -176,13 +178,7 @@ function LeadButton({ variant = 'primary', size = 'md', className, subject, arro
 
 function ShareButton({ className }) {
   const p = usePage();
-  const share = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: p.name, text: `מצאתי עסק מעולה בפרסום המונים: ${p.name}`, url: window.location.href });
-      else await navigator.clipboard.writeText(window.location.href);
-    } catch (_) {}
-  };
-  return <Button variant="outline" className={cn('border-[#c7c7c7]', className)} onClick={share}>שיתוף בקהילה</Button>;
+  return <Button variant="outline" className={cn('border-[#c7c7c7]', className)} onClick={() => sharePage(p.name)}>שיתוף בקהילה</Button>;
 }
 
 // ♡ 58 — the same DealLike records the home page uses
@@ -255,10 +251,24 @@ function Starburst({ children, className, size = 106, text = 25 }) {
 
 // ---------- heroes ----------
 
-// The business's like count (yellow heart) next to each hero's main button
+// Next to each hero's main button: the like (yellow heart + count), save to favorites, share
+async function sharePage(name) {
+  try {
+    if (navigator.share) await navigator.share({ title: name, text: `מצאתי עסק מעולה בפרסום המונים: ${name}`, url: window.location.href });
+    else await navigator.clipboard.writeText(window.location.href);
+  } catch (_) {}
+}
+
+const ROUND = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(17,69,122,0.25)] bg-white text-[var(--ds-blue)] transition-colors hover:bg-[var(--ds-surface-blue)]';
 function HeroLike() {
   const p = usePage();
-  return <BusinessLikeButton businessId={p.id} size="lg" />;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <BusinessLikeButton businessId={p.id} size="lg" />
+      <FavoriteButton businessId={p.id} className={cn(ROUND, 'p-0 hover:scale-100')} />
+      <button type="button" onClick={() => sharePage(p.name)} aria-label="שיתוף העסק" title="שיתוף" className={ROUND}><Share2 className="h-5 w-5" /></button>
+    </span>
+  );
 }
 
 // Service A (358:91): text on the right, tall image on the left
@@ -441,12 +451,15 @@ export function DealSection() {
   const p = usePage();
   const t = p.template;
   const d = t === 'products_a' || t === 'products_b' ? p.newsDeal : p.deal;
+  const pdfImg = useCatalogCover(d?.pdf_url ? { url: d.pdf_url } : null);
   if (!d) return null;
+  const img = d.image_url || pdfImg;
   const points = [d.included, d.suits, d.terms].filter(Boolean);
   const burst = d.kind === 'new' ? 'חדש' : 'מבצע';
   const buttons = (like) => (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      <LeadButton subject={d.title}>{d.kind === 'new' ? 'רוצה לשמוע פרטים' : 'אשמח לשמוע על המבצע'}</LeadButton>
+      {d.file_url && <Button as="a" href={d.file_url} target="_blank" rel="noopener noreferrer">לצפייה במבצע</Button>}
+      <LeadButton variant={d.file_url ? 'outline' : 'primary'} subject={d.title}>{d.kind === 'new' ? 'רוצה לשמוע פרטים' : 'אשמח לשמוע על המבצע'}</LeadButton>
       <ShareButton />
       {like && <DealLikeButton id={d.id} />}
     </div>
@@ -456,9 +469,9 @@ export function DealSection() {
     return (
       <Section id="deal" className="!pt-0 lg:!pb-[60px]">
         <div className="flex flex-col gap-[26px] lg:flex-row-reverse lg:items-stretch">
-          {d.image_url && (
+          {img && (
             <div className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:w-[400px] lg:shrink-0">
-              <Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[23px]" />
+              <Img src={img} alt={d.title} className="aspect-[210/297] w-full rounded-[23px]" />
               <Starburst size={106} text={25} className="-bottom-8 right-4 rotate-12 sm:-right-10">{burst}</Starburst>
             </div>
           )}
@@ -483,9 +496,9 @@ export function DealSection() {
       <Section id="deal" className="bg-[rgba(251,196,3,0.06)] lg:!py-[72px]">
         <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-8" />
         <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch">
-          {d.image_url && (
+          {img && (
             <div className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:w-[380px] lg:shrink-0">
-              <Img src={d.image_url} alt={d.title} className="aspect-[210/297] w-full rounded-[24px]" />
+              <Img src={img} alt={d.title} className="aspect-[210/297] w-full rounded-[24px]" />
               <Starburst size={106} text={25} className="left-2 top-[72%] -rotate-12 sm:-left-10">{burst}</Starburst>
             </div>
           )}
@@ -511,7 +524,7 @@ export function DealSection() {
   return (
     <Section id="deal" className={prodB ? 'lg:!pb-24 lg:!pt-12' : 'lg:!pb-24 lg:!pt-16'}>
       {prodB && <Head title={<>מה <Highlight>חדש אצלנו</Highlight></>} className="mb-5" />}
-      <div className={cn('grid items-center gap-12', d.image_url && 'lg:grid-cols-[1fr_480px]')}>
+      <div className={cn('grid items-center gap-12', img && 'lg:grid-cols-[1fr_480px]')}>
         <div className="flex flex-col items-start gap-5 lg:gap-6">
           <div className="flex flex-wrap gap-2">
             {!prodB && <span className={TAG}>{d.kind === 'new' ? 'חדש' : 'מבצע חדש'}</span>}
@@ -530,9 +543,9 @@ export function DealSection() {
           ))}
           {buttons(false)}
         </div>
-        {d.image_url && (
+        {img && (
           <div className="relative mx-auto w-full max-w-[420px] lg:mx-0 lg:justify-self-end">
-            <Img src={d.image_url} alt={d.title} className={cn('aspect-[210/297] w-full rounded-[32px]', SOFT_SHADOW)} />
+            <Img src={img} alt={d.title} className={cn('aspect-[210/297] w-full rounded-[32px]', SOFT_SHADOW)} />
             <Starburst size={127} text={30} className="-bottom-10 right-4 rotate-[10deg] sm:-right-8">{burst}</Starburst>
           </div>
         )}
@@ -1253,7 +1266,7 @@ const SUBJECTS = ['שאלה כללית', 'הצעת מחיר', 'תיאום פגי
 // variant: card (service A) | dark (service B / products A, on the blue panel) | compact (products B)
 export function LeadForm({ variant = 'card' }) {
   const p = usePage();
-  const [f, setF] = useState({ name: '', phone: '', email: '', subject: '', message: '', consent: false });
+  const [f, setF] = useState({ name: '', phone: '', email: '', subject: '', message: '', consent: false, privacy: false });
   const [state, setState] = useState('idle');
   useEffect(() => { if (p.presetSubject) setF((x) => ({ ...x, subject: p.presetSubject })); }, [p.presetSubject]);
   if (!p.acceptsContact) return null;
@@ -1267,9 +1280,10 @@ export function LeadForm({ variant = 'card' }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const submit = async (e) => {
     e.preventDefault();
+    if (!f.privacy) return;
     setState('sending');
     try {
-      await submitLead(p, f);
+      if (!p.demo) await submitLead(p, f);
       setState('sent');
     } catch (_) {
       setState('error');
@@ -1300,10 +1314,14 @@ export function LeadForm({ variant = 'card' }) {
       </div>
       {field(compact ? 'הודעה (לא חובה)' : 'ההודעה שלכם', <textarea className={cn(input, 'h-24 py-2')} value={f.message} onChange={set('message')} />)}
       {!compact && <label className={cn('flex items-center gap-2 text-[13px]', !dark && BLUE)}><input type="checkbox" checked={f.consent} onChange={set('consent')} className="h-4 w-4 accent-[var(--ds-green)]" />אני מאשר/ת קבלת עדכונים ומבצעים מהעסק</label>}
+      <label className={cn('flex items-start gap-2 text-[13px] leading-relaxed', !dark && BLUE)}>
+        <input type="checkbox" required checked={f.privacy} onChange={set('privacy')} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--ds-green)]" />
+        <span>קראתי ואני מסכים/ה ל<Link to="/PrivacyPolicy" target="_blank" className="underline underline-offset-2">מדיניות הפרטיות</Link>, והפרטים ישמשו להעברת הפנייה לבעל העסק בלבד.</span>
+      </label>
       {state === 'error' && <p className="text-[13px] text-[var(--ds-danger)]">אירעה שגיאה בשליחה, נסו שוב.</p>}
       {dark ? (
         <div className="flex flex-col gap-3">
-          <button type="submit" disabled={sending} className={cn('flex h-[46px] w-full items-center justify-between rounded-[12px] bg-white pe-1.5 ps-5 text-[15px] disabled:opacity-60', BLUE)}>
+          <button type="submit" disabled={sending || !f.privacy} className={cn('flex h-[46px] w-full items-center justify-between rounded-[12px] bg-white pe-1.5 ps-5 text-[15px] disabled:opacity-60', BLUE)}>
             {sending ? 'שולח…' : 'שליחת הפנייה'}
             <span className="flex h-[33px] w-[33px] items-center justify-center rounded-full bg-[var(--ds-blue)] text-white"><ArrowLeft className="h-4 w-4" /></span>
           </button>
@@ -1315,10 +1333,10 @@ export function LeadForm({ variant = 'card' }) {
           )}
         </div>
       ) : compact ? (
-        <Button type="submit" size="lg" disabled={sending} arrow className="self-start px-12 text-[15px]">{sending ? 'שולח…' : 'שליחה'}</Button>
+        <Button type="submit" size="lg" disabled={sending || !f.privacy} arrow className="self-start px-12 text-[15px]">{sending ? 'שולח…' : 'שליחה'}</Button>
       ) : (
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={sending} className="px-8">{sending ? 'שולח…' : 'שליחת הפנייה'}</Button>
+          <Button type="submit" disabled={sending || !f.privacy} className="px-8">{sending ? 'שולח…' : 'שליחת הפנייה'}</Button>
           <CallButton variant="outline" icon={false} label="שיחה מיידית" />
           <WhatsAppButton icon={false} />
         </div>

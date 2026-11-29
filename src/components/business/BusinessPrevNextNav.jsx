@@ -10,7 +10,7 @@ import { createBusinessUrl } from '@/components/business/businessSlug';
  * רצועת ניווט בתחתית דף העסק — מעבר לעסק הקודם/הבא
  * מאותה קטגוריה ואותה עיר, בסדר זהה לעמוד הקטגוריה-עיר.
  */
-export default function BusinessPrevNextNav({ business }) {
+export default function BusinessPrevNextNav({ business, className }) {
     const [neighbors, setNeighbors] = useState(null);
 
     useEffect(() => {
@@ -49,20 +49,19 @@ export default function BusinessPrevNextNav({ business }) {
 
     if (!neighbors || (!neighbors.prev && !neighbors.next)) return null;
 
+    // new design (DS tokens); shown at the bottom of every business page template
     return (
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 mt-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <nav aria-label="ניווט בין עסקים" className={className}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {neighbors.prev ? (
                     <Link
                         to={createBusinessUrl(neighbors.prev.id, neighbors.prev.name)}
-                        className="flex items-center gap-3 rounded-2xl border-2 border-slate-200 hover:border-teal-300 hover:bg-teal-50/50 p-4 transition-all group"
+                        className="group flex min-w-0 items-center gap-3 rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white p-4 transition-shadow hover:shadow-[0_0_19px_rgba(17,69,122,0.15)]"
                     >
-                        <ChevronRight className="w-6 h-6 text-teal-600 flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                        <ChevronRight className="h-6 w-6 shrink-0 text-[var(--ds-blue)] transition-transform group-hover:translate-x-0.5" />
                         <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-500">לעסק הקודם</div>
-                            <div className="font-bold text-slate-900 truncate group-hover:text-teal-700 transition-colors">
-                                {neighbors.prev.name}
-                            </div>
+                            <div className="text-[13px] text-[var(--ds-ink-muted)]">לעסק הקודם</div>
+                            <div className="truncate text-[17px] font-black text-[var(--ds-blue)]">{neighbors.prev.name}</div>
                         </div>
                     </Link>
                 ) : (
@@ -71,18 +70,16 @@ export default function BusinessPrevNextNav({ business }) {
                 {neighbors.next && (
                     <Link
                         to={createBusinessUrl(neighbors.next.id, neighbors.next.name)}
-                        className="flex items-center gap-3 justify-end text-left rounded-2xl border-2 border-slate-200 hover:border-teal-300 hover:bg-teal-50/50 p-4 transition-all group"
+                        className="group flex min-w-0 items-center gap-3 rounded-[20px] border border-[rgba(17,69,122,0.15)] bg-white p-4 transition-shadow hover:shadow-[0_0_19px_rgba(17,69,122,0.15)] justify-end text-left"
                     >
                         <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-500">לעסק הבא</div>
-                            <div className="font-bold text-slate-900 truncate group-hover:text-teal-700 transition-colors">
-                                {neighbors.next.name}
-                            </div>
+                            <div className="text-[13px] text-[var(--ds-ink-muted)]">לעסק הבא</div>
+                            <div className="truncate text-[17px] font-black text-[var(--ds-blue)]">{neighbors.next.name}</div>
                         </div>
-                        <ChevronLeft className="w-6 h-6 text-teal-600 flex-shrink-0 group-hover:-translate-x-0.5 transition-transform" />
+                        <ChevronLeft className="h-6 w-6 shrink-0 text-[var(--ds-blue)] transition-transform group-hover:-translate-x-0.5" />
                     </Link>
                 )}
             </div>
-        </div>
+        </nav>
     );
 }
