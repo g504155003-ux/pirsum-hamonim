@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useHomeData } from '@/hooks/useHomeData';
 import RankedBusinessGrid from '@/components/home/RankedBusinessGrid';
 import PromoFilters from '@/components/ranking/PromoFilters';
+import PromoCategoryGroups from '@/components/ranking/PromoCategoryGroups';
 import { base44 } from '@/api/base44Client';
 import { useState } from 'react';
 
@@ -37,7 +38,7 @@ const CONFIG = {
 export default function BusinessRanking() {
     const { type } = useParams();
     const cfg = CONFIG[type] || CONFIG.viewed;
-    const { businesses, recommendationCounts, promos, recommended, viewed, promoting, favorites, isLoading } = useHomeData();
+    const { businesses, recommendationCounts, superCategoryIcons, promos, recommended, viewed, promoting, favorites, isLoading } = useHomeData();
     const [user, setUser] = useState(null);
     const [selectedCities, setSelectedCities] = useState([]);
     const [selectedSupers, setSelectedSupers] = useState([]);
@@ -107,14 +108,31 @@ export default function BusinessRanking() {
                         setSelectedSubs={setSelectedSubs}
                     />
                 )}
-                <RankedBusinessGrid
-                    items={visibleItems}
-                    user={user}
-                    recommendationCounts={recommendationCounts}
-                    onCategoryClick={handleCategoryClick}
-                    isLoading={isLoading}
-                    rotatePromo={type === 'promos'}
-                />
+                {isLoading ? (
+                    <RankedBusinessGrid
+                        items={[]}
+                        user={user}
+                        recommendationCounts={recommendationCounts}
+                        onCategoryClick={handleCategoryClick}
+                        isLoading
+                    />
+                ) : type === 'promos' ? (
+                    <PromoCategoryGroups
+                        items={visibleItems}
+                        superCategoryIcons={superCategoryIcons}
+                        recommendationCounts={recommendationCounts}
+                        user={user}
+                        onCategoryClick={handleCategoryClick}
+                    />
+                ) : (
+                    <RankedBusinessGrid
+                        items={visibleItems}
+                        user={user}
+                        recommendationCounts={recommendationCounts}
+                        onCategoryClick={handleCategoryClick}
+                        isLoading={false}
+                    />
+                )}
             </div>
         </div>
     );
