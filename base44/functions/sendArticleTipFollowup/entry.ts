@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { isSendRestrictedToday } from '../../shared/sendRestrictions.ts';
 import { createNotifPrefsToken } from '../../shared/notifPrefsToken.ts';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -92,7 +93,8 @@ Deno.serve(async (req) => {
 </div>
 <div style="padding: 40px 30px; text-align: right; direction: rtl; color: #334155; font-size: 16px; line-height: 1.6;">
 <h2 style="color: #0d9488; margin-top: 0;">✍️ יש לך טיפ או מאמר לשתף?</h2>
-<p>פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים. שתף את הידע שלך והעסק שלך מקבל חשיפה מקצועית לאלפי גולשים.</p>
+<h3 style="color: #0f172a; margin: 18px 0 8px; font-size: 19px;">פותחים מדור חדש באתר</h3>
+<p style="margin: 0;">בעל העסק ${escapeHtml(business.name)}, אנו פותחים מדור חדש באתר — טיפים, רעיונות ומאמרים מאת בעלי עסקים. שתף את הידע שלך והעסק שלך מקבל חשיפה מקצועית לאלפי גולשים.</p>
 <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 12px; padding: 22px; margin: 20px 0;">
 <h3 style="color: #b45309; margin-top: 0;">💡 למה לכתוב?</h3>
 <p style="color: #334155; margin: 8px 0 0;">כל טיפ או מאמר מתפרסם עם קרדיט לעסק שלך. גולשים קוראים, מכירים את המקצועיות שלך — ומגיעים אליך. חשיפה שנשארת לאורך זמן.</p>
