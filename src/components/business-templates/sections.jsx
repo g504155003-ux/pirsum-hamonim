@@ -402,7 +402,8 @@ export function TagTicker({ variant = 'strip' }) {
   const strip = variant === 'strip';
   return (
     <div className={cn('overflow-hidden', strip ? 'bg-[var(--ds-yellow)] py-4' : 'bg-white py-12')} dir="rtl">
-      <div className={cn('ds-marquee flex w-max whitespace-nowrap', strip ? 'gap-7' : 'gap-[7px] opacity-50')}>
+      {/* slow, steady pace (~30px/s) whatever the number of tags (Mendi: it was too fast, 29.11.2026) */}
+      <div className={cn('ds-marquee flex w-max whitespace-nowrap', strip ? 'gap-7' : 'gap-[7px] opacity-50')} style={{ animationDuration: `${Math.max(p.tags.length * 20, 80)}s` }}>
         {[row, row].map((r, k) => (
           <div key={k} className={cn('flex', strip ? 'gap-7' : 'gap-[7px]')} aria-hidden={k === 1}>
             {r.map((t, i) => (
