@@ -18,6 +18,7 @@ const trackLandingEvent = (businessId, eventType) => {
     event_type: eventType,
     source: 'landing_page',
     timestamp: new Date().toISOString(),
+    user_agent: navigator.userAgent,
   }).catch(() => {});
 };
 

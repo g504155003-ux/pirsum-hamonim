@@ -38,6 +38,7 @@ const trackEvent = (businessId, eventType) => {
         event_type: eventType,
         source: 'business_page',
         timestamp: new Date().toISOString(),
+        user_agent: navigator.userAgent,
     }).catch(() => {});
 };
 

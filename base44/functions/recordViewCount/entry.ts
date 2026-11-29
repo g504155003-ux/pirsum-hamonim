@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { isBotUserAgent } from '../../shared/botDetection.ts';
 
 // פונקציה לרישום צפייה בעסק — בודקת אם הצופה הוא בעל העסק
 // אם כן, לא מעלה את מספר הצפיות
@@ -16,6 +17,12 @@ Deno.serve(async (req) => {
         const business = await base44.asServiceRole.entities.Business.get(businessId);
         if (!business) {
             return Response.json({ error: 'Business not found' }, { status: 404 });
+        }
+
+        // בוטים וסורקים מוכרים אינם נספרים כצפייה
+        const userAgent = req.headers.get('user-agent') || null;
+        if (isBotUserAgent(userAgent)) {
+            return Response.json({ counted: false, reason: 'bot' });
         }
 
         // בדיקה 1: האם המשתמש מחובר והוא הבעלים?
@@ -53,6 +60,16 @@ Deno.serve(async (req) => {
         // לא הבעל — מעלים את מספר הצפיות
         const newCount = (business.view_count || 0) + 1;
         await base44.asServiceRole.entities.Business.update(businessId, { view_count: newCount });
+
+        // רישום הצפייה כאירוע עם חותמת זמן — בסיס לדוח הפעילות היומי
+        await base44.asServiceRole.entities.BusinessAnalyticsEvent.create({
+            business_id: businessId,
+            event_type: 'page_view',
+            source: 'business_page',
+            timestamp: new Date().toISOString(),
+            user_agent: userAgent,
+            is_bot: false,
+        }).catch(() => {});
 
         return Response.json({ counted: true, view_count: newCount });
     } catch (error) {
