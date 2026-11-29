@@ -24,7 +24,12 @@ export default async function (req: Request): Promise<Response> {
             return Response.json({ error: 'Business not found' }, { status: 404 });
         }
 
-        const ownerEmail = business.owner_email || business.created_by || '';
+        let ownerEmail = String(business.owner_email || '').trim();
+        // גיבוי: אם לעסק לא הוגדר owner_email — משתמשים במייל של יוצר העסק
+        if (!ownerEmail && business.created_by) {
+            const creator = await base44.asServiceRole.entities.User.filter({ id: business.created_by }).catch(() => []);
+            ownerEmail = String(creator?.[0]?.email || '').trim();
+        }
         const businessName = business.name || '';
 
         if (type === 'contact') {
@@ -47,7 +52,62 @@ export default async function (req: Request): Promise<Response> {
                 sent_date: new Date().toISOString()
             });
 
-            return Response.json({ success: true, id: created?.id || null });
+            // שליחה מיידית לבעל העסק — הכתובת נקבעת בצד השרת לפי owner_email של העסק
+            let ownerNotified = false;
+            if (ownerEmail) {
+                const safeName = escapeHtml(senderName);
+                const safeSenderEmail = escapeHtml(senderEmail);
+                const safeBody = escapeHtml(message).replace(/\n/g, '<br>');
+                const safeBusinessName = escapeHtml(businessName);
+                const subject = `הודעה חדשה מלקוח פוטנציאלי - ${businessName}`;
+                const fromName = 'פרסום המונים - הודעת לקוח';
+                const html = `
+                    <div dir="rtl" style="font-family: Arial, sans-serif; text-align: right; line-height: 1.6;">
+                        <h2 style="color: #0f172a;">קיבלת הודעה חדשה מאתר פרסום המונים</h2>
+                        <p>לקוח פוטנציאלי שלח אליך הודעה לגבי העסק שלך: <strong>${safeBusinessName}</strong></p>
+                        <hr>
+                        <p><strong>שם השולח:</strong> ${safeName}</p>
+                        <p><strong>אימייל השולח:</strong> ${safeSenderEmail}</p>
+                        <p><strong>תוכן ההודעה:</strong></p>
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin: 15px 0; color: #334155;">
+                            ${safeBody}
+                        </div>
+                        <hr>
+                        <p>תוכל להשיב לשולח ישירות במייל: <a href="mailto:${safeSenderEmail}" style="color: #0d9488; text-decoration: none;">${safeSenderEmail}</a></p>
+                        <p style="font-size: 12px; color: #666; margin-top: 20px;">💡 טיפ: לחיצה על "תשובה" תשלח את המייל ישירות ללקוח.</p>
+                    </div>`;
+
+                try {
+                    const sendRes = await base44.asServiceRole.functions.invoke('sendEmailViaResend', {
+                        to: ownerEmail,
+                        subject,
+                        html,
+                        from_name: fromName,
+                        reply_to: senderEmail,
+                        business_id: business.id,
+                        business_name: businessName,
+                        email_type: 'message'
+                    });
+                    const result = sendRes?.data || sendRes;
+                    ownerNotified = result?.success === true;
+
+                    if (ownerNotified) {
+                        await base44.asServiceRole.entities.ContactMessage.update(created.id, {
+                            status: 'approved',
+                            approved_date: new Date().toISOString(),
+                            sent_subject: subject,
+                            sent_html: html,
+                            sent_from_name: fromName
+                        });
+                    } else {
+                        console.error('Owner email not sent:', result?.error || 'unknown error');
+                    }
+                } catch (err) {
+                    console.error('Failed to email business owner:', err);
+                }
+            }
+
+            return Response.json({ success: true, id: created?.id || null, owner_notified: ownerNotified });
         }
 
         if (type === 'recommendation') {

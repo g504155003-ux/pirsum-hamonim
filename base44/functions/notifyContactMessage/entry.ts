@@ -56,7 +56,7 @@ export default async function(req: Request): Promise<Response> {
                 </div>`;
         } else {
             const sourceLabel = source === 'landing_page' ? 'מתוך דף נחיתה' : 'באתר';
-            subject = `הודעה חדשה לעסק "${safeBusinessName}" ממתינה לאישור`;
+            subject = `הודעה חדשה לעסק "${safeBusinessName}" מאת ${safeName}`;
             fromName = 'מערכת התראות';
             html = `
                 <div dir="rtl" style="font-family: Arial, sans-serif;">
