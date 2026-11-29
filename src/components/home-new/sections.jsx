@@ -104,16 +104,16 @@ function FreshRow({ items }) {
   const loop = [...items, ...items];
   return (
     <div className="mt-10">
-      <h2 className="ds-h3 mb-4">טרי מהשבוע</h2>
+      <h2 className="mb-5 text-[27px] font-black leading-tight md:text-[31px]">טרי מהשבוע</h2>
       <div className="overflow-hidden [mask-image:linear-gradient(to_left,transparent,#000_4%,#000_96%,transparent)]">
-        <div className="ds-marquee flex w-max gap-4 pb-2" style={{ animationDuration: `${Math.max(items.length * 6, 30)}s` }}>
+        <div className="ds-marquee flex w-max gap-[22px] pb-3" style={{ animationDuration: `${Math.max(items.length * 6, 30)}s` }}>
           {loop.map((x, i) => (
-            <Link key={`${x.key}-${i}`} to={x.url} aria-hidden={i >= items.length || undefined} tabIndex={i >= items.length ? -1 : undefined} className="flex w-[220px] shrink-0 items-start gap-3 rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-3 hover:shadow-[var(--ds-shadow-card)]">
-              <Thumb src={x.image} className="h-12 w-12 shrink-0 rounded-[var(--ds-r-sm)]" />
+            <Link key={`${x.key}-${i}`} to={x.url} aria-hidden={i >= items.length || undefined} tabIndex={i >= items.length ? -1 : undefined} className="flex w-[308px] shrink-0 items-start gap-4 rounded-[var(--ds-r-md)] border border-[var(--ds-border-soft)] bg-white p-[17px] hover:shadow-[var(--ds-shadow-card)]">
+              <Thumb src={x.image} className="h-[68px] w-[68px] shrink-0 rounded-[var(--ds-r-sm)]" />
               <div className="min-w-0 flex-1">
-                <Badge tone="yellow" className="mb-1">{x.tag}</Badge>
-                <p className="ds-sm line-clamp-2 font-bold">{x.title}</p>
-                {x.sub && <p className="ds-xs truncate text-[var(--ds-ink-muted)]">{x.sub}</p>}
+                <Badge tone="yellow" className="mb-1.5 px-3.5 py-1 text-[16px] leading-6">{x.tag}</Badge>
+                <p className="line-clamp-2 text-[18px] font-bold leading-snug">{x.title}</p>
+                {x.sub && <p className="mt-0.5 truncate text-[16px] text-[var(--ds-ink-muted)]">{x.sub}</p>}
               </div>
             </Link>
           ))}

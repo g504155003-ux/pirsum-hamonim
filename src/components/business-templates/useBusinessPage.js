@@ -27,6 +27,7 @@ export function whatsappHref(number) {
   return `https://wa.me/${intl}?text=${WA_TEXT}`;
 }
 
+const EMPTY = [];
 const filled = (s) => typeof s === 'string' && s.trim().length > 0;
 const items = (arr) => (Array.isArray(arr) ? arr.filter((x) => x && filled(x.title)) : []);
 
@@ -80,7 +81,7 @@ export function useBusinessPage(business, viewer) {
   const b = useMemo(() => (canSeePending ? withPendingChanges(business) : { ...business }), [business, canSeePending]);
   const id = business?.id;
 
-  const { data: reviews = [] } = useQuery({
+  const { data: reviewsData } = useQuery({
     queryKey: ['tpl-reviews', id],
     enabled: !!id,
     queryFn: async () => {
@@ -88,6 +89,8 @@ export function useBusinessPage(business, viewer) {
       return (all || []).filter((r) => r.business_owner_approved && r.admin_approved);
     },
   });
+
+  const reviews = reviewsData || EMPTY;
 
   // every active deal that is running now, newest first
   const { data: deals = [] } = useQuery({
@@ -185,6 +188,7 @@ export function useBusinessPage(business, viewer) {
     countdownDeal,
     newsDeal,
     products,
+    rawReviews: reviews,
     reviews: reviews.map((r) => ({ id: r.id, name: r.display_name || 'לקוח/ה', rating: Number(r.rating) || 5, text: r.comment, meta: relativeDate(r.created_date), verified: true })),
     ratings,
     avg,

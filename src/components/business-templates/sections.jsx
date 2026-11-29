@@ -269,7 +269,7 @@ export function HeroSplit() {
       <div className="mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:px-6">
         <div className="flex max-w-[560px] flex-col items-start gap-5">
           <Logo />
-          <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[40px] lg:text-[58px]', BLUE)}>{p.name}</h1>
+          <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[40px] lg:text-[58px]', BLUE)}>{p.seoH1 || p.name}</h1>
           {p.description && <p className={cn('max-w-[464px] text-[16px] leading-relaxed', MUTED)}>{p.description}</p>}
           <Chips />
           <div className="flex flex-wrap gap-3">
@@ -1222,6 +1222,19 @@ export function StickyColumn({ children }) {
 
 // ---------- contact ----------
 
+// same UTM tags the classic page added to the business website link
+function websiteHref(url) {
+  try {
+    const u = new URL(/^https?:\/\//.test(url) ? url : `https://${url}`);
+    u.searchParams.set('utm_source', 'pirsum-hamonim');
+    u.searchParams.set('utm_medium', 'referral');
+    u.searchParams.set('utm_campaign', 'business-listing');
+    return u.toString();
+  } catch (_) {
+    return url;
+  }
+}
+
 function hoursLine(p) {
   const h = p.hours.find((x) => !x.closed);
   return h ? `${h.label} ${h.text}` : null;
@@ -1352,7 +1365,7 @@ export function ContactSplit() {
             {item('כתובת', p.addresses[0])}
             {item('אזור שירות', p.serviceArea)}
             {item('שעות פעילות', hl, p.openStatus === 'open' && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ds-green)]" aria-hidden />)}
-            {item('אתר', p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '')}</a>)}
+            {item('אתר', p.website && <a href={websiteHref(p.website)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '')}</a>)}
           </div>
         </div>
         {p.acceptsContact && (
@@ -1390,18 +1403,24 @@ export function ContactCards() {
             <Logo size="sm" className="h-14 w-14" />
             <h3 className="text-[20px] font-black text-white">פרטי קשר</h3>
           </div>
-          {row('כתובת', p.addresses[0])}
+          {p.addresses.map((a, i) => <React.Fragment key={`${a}-${i}`}>{row(p.addresses.length > 1 ? `כתובת ${i + 1}` : 'כתובת', <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{a}</a>)}</React.Fragment>)}
           {row(p.phones.length > 1 ? 'טלפונים' : 'טלפון', p.phones.length > 0 && <span className="flex flex-col">{p.phones.map((x) => <span key={x.number}>{telLink(p, x.number)}</span>)}</span>)}
           {row('וואטסאפ', p.whatsapp && waLink(p))}
           {row('אימייל', p.email && <a href={`mailto:${p.email}`} className="break-all hover:underline">{p.email}</a>)}
           {row('אזור שירות', p.serviceArea)}
+          {row('אתר', p.website && <a href={websiteHref(p.website)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent(p.id, 'website_click')} className="break-all hover:underline" dir="ltr">{p.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>)}
           {p.hours.length > 0 && (
             <div className="border-t border-white/[0.14] pt-2 text-[13px]">
               <p className="mb-1 text-white/65">שעות פעילות</p>
               {p.hours.map((h) => <div key={h.label} className={cn('flex justify-between', h.closed && 'opacity-60')}><span>{h.label}</span><span>{h.text}</span></div>)}
             </div>
           )}
-          <MapPanel className="h-[182px] rounded-[16px] bg-white/[0.08]" />
+          {p.addresses[0] && (
+            <div className="relative">
+              <MapPanel className="h-[182px] rounded-[16px] bg-white/[0.08]" />
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.addresses[0])}`} target="_blank" rel="noopener noreferrer" className={cn('absolute bottom-3 right-3 rounded-[16px] bg-white px-4 py-2 text-[13px]', BLUE, SOFT_SHADOW)}>ניווט בלחיצה</a>
+            </div>
+          )}
         </div>
         {p.acceptsContact && (
           <div className={cn('rounded-[23px] bg-white p-7 lg:order-first lg:p-[33px]', HAIR, A_SHADOW)}>

@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { Pencil } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import BusinessForm from '@/components/BusinessForm';
+import { useBusinessSeo } from '@/lib/useBusinessSeo';
 import AddRecommendation from '@/components/AddRecommendation';
 import { PageContext } from './context';
 import { useBusinessPage } from './useBusinessPage';
@@ -11,10 +14,9 @@ import {
   ContactSplit, ContactCards, ContactCompact,
 } from './sections';
 
-// The four new business page templates (Figma 358:91, 472:335, 409:492, 472:825).
-// "classic" keeps the existing BusinessDetails page and never reaches this component.
-export const TEMPLATES = {
-  service_a: () => [
+// The four new business page templates (Figma 358:91, 472:335, 409:492, 472:825), plus "classic":
+// the page every existing business gets until it picks a template, built like service A (her call, 29.11.2026).
+const SERVICE_A = () => [
     <HeroSplit key="hero" />,
     <TagTicker key="tags" variant="pills" />,
     <VideoSection key="video" />,
@@ -24,7 +26,11 @@ export const TEMPLATES = {
     <CatalogBanner key="cat" />,
     <ReviewsSection key="rev" />,
     <ContactCards key="contact" />,
-  ],
+];
+
+export const TEMPLATES = {
+  service_a: SERVICE_A,
+  classic: SERVICE_A,
   service_b: () => [
     <HeroBanner key="hero" />,
     <TagTicker key="tags" variant="strip" />,
@@ -65,11 +71,17 @@ export const TEMPLATES = {
 
 export const isNewTemplate = (t) => Object.prototype.hasOwnProperty.call(TEMPLATES, t);
 
-export default function BusinessTemplatePage({ business, template }) {
+// sections are styled by look: classic uses the service A design
+const LOOK = { classic: 'service_a' };
+
+export default function BusinessTemplatePage({ business, template, seoH1, canonicalUrl }) {
+  const [editOpen, setEditOpen] = useState(false);
   const [presetSubject, setPresetSubject] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [user, setUser] = useState(null);
   const page = useBusinessPage(business, user);
+  useBusinessSeo(page.b, page.rawReviews, canonicalUrl);
+  const look = LOOK[template] || template;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -95,7 +107,7 @@ export default function BusinessTemplatePage({ business, template }) {
     setReviewOpen(true);
   }, [user, business]);
 
-  const ctx = useMemo(() => ({ ...page, template, user, presetSubject, scrollTo, goToContact, writeReview }), [page, template, user, presetSubject, scrollTo, goToContact, writeReview]);
+  const ctx = useMemo(() => ({ ...page, template: look, pageTemplate: template, seoH1, user, presetSubject, scrollTo, goToContact, writeReview }), [page, look, template, seoH1, user, presetSubject, scrollTo, goToContact, writeReview]);
   const sections = (TEMPLATES[template] || TEMPLATES.service_b)(ctx).filter(Boolean);
 
   return (
@@ -103,6 +115,21 @@ export default function BusinessTemplatePage({ business, template }) {
       <div dir="rtl" className="ds-root overflow-x-clip bg-white">
         {sections}
       </div>
+      {/* admins: edit the business from its page (kept from the classic page) */}
+      {user?.role === 'admin' && (
+        <>
+          <button type="button" onClick={() => setEditOpen(true)} className="fixed bottom-20 left-4 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ds-blue)] px-4 text-[14px] font-bold text-white shadow-[var(--ds-shadow-raised)] md:bottom-6">
+            <Pencil className="h-4 w-4" />עריכת העסק
+          </button>
+          {editOpen && (
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto p-4" dir="rtl">
+                <BusinessForm business={business} isAdmin onSave={() => setEditOpen(false)} onCancel={() => setEditOpen(false)} />
+              </DialogContent>
+            </Dialog>
+          )}
+        </>
+      )}
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
         <DialogContent className="max-w-lg">
           <AddRecommendation
