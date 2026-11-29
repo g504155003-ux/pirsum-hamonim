@@ -601,6 +601,7 @@ export function WhatWeDoSection() {
   if (!hasMain && !p.advantages.length) return null;
   const a = p.template === 'service_a';
   const n = p.advantages.length;
+  // without advantages the section title is already "מה אנחנו עושים", so the card drops its own (her call, 29.11.2026)
   const title = n ? (a ? 'מה אנחנו עושים - ובמה אנחנו שונים' : 'מה אנחנו עושים — ובמה אנחנו שונים') : 'מה אנחנו עושים';
   const subtitle = !a && n > 1 && NUM_WORD[n] ? `${NUM_WORD[n]} בידולים${p.steps.length ? ' ותהליך עבודה ברור' : ''}` : null;
 
@@ -611,7 +612,7 @@ export function WhatWeDoSection() {
         <div className={cn('grid gap-[26px]', hasMain && n && 'lg:grid-cols-[1fr_464px]')}>
           {hasMain && (
             <div className={cn('flex flex-col gap-5 rounded-[23px] bg-white p-7 lg:p-[33px]', HAIR, A_SHADOW)}>
-              <h3 className={cn('text-[22px] font-black', BLUE)}>מה אנחנו עושים</h3>
+              {n > 0 && <h3 className={cn('text-[22px] font-black', BLUE)}>מה אנחנו עושים</h3>}
               {html && <div className={cn('text-[15px] leading-relaxed [&_a]:underline [&_p]:mb-2', MUTED)} dangerouslySetInnerHTML={{ __html: html }} />}
               {p.steps.length > 0 && (
                 <ol className="relative flex flex-col gap-4 before:absolute before:bottom-4 before:right-[14px] before:top-4 before:w-px before:bg-[rgba(17,69,122,0.2)]">
@@ -652,7 +653,7 @@ export function WhatWeDoSection() {
       <div className={cn('grid gap-8', hasMain && n && 'lg:grid-cols-[620px_1fr]')}>
         {hasMain && (
           <div className={cn('flex flex-col gap-6 rounded-[32px] bg-[var(--ds-blue)] p-8 text-white lg:p-11', SOFT_SHADOW)}>
-            <h3 className="text-[28px] font-black text-white lg:text-[32px]">מה אנחנו עושים</h3>
+            {n > 0 && <h3 className="text-[28px] font-black text-white lg:text-[32px]">מה אנחנו עושים</h3>}
             {html && <div className="text-[15px] leading-relaxed text-white/80 [&_a]:underline [&_p]:mb-2" dangerouslySetInnerHTML={{ __html: html }} />}
             {p.steps.length > 0 && (
               <ol className="relative flex flex-col gap-5 before:absolute before:bottom-5 before:right-[18px] before:top-5 before:w-[2px] before:bg-white/25">
