@@ -1,10 +1,9 @@
 import React from 'react';
 import { Phone, Globe, MessageCircle, ExternalLink } from 'lucide-react';
+import { businessCover } from '@/lib/topicCovers';
 
 export default function AlephonBusinessCard({ business }) {
-    const mainImage = business.image_urls && business.image_urls.length > 0
-        ? business.image_urls[0]
-        : null;
+    const mainImage = businessCover(business);
 
     const primaryPhone = business.phone_numbers && business.phone_numbers.length > 0
         ? business.phone_numbers[0]

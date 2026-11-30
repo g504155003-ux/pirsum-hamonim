@@ -8,6 +8,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { isBusinessSubscriptionActive } from '@/lib/businessSubscriptionUtils';
+import { businessCover } from '@/lib/topicCovers';
 
 // Reusing icon logic (could be a shared util)
 const getIconForCategory = (categoryName) => {
@@ -132,8 +133,8 @@ export default function MobileSearchDrawer({ isOpen, onOpenChange, trigger }) {
                                              className="w-full flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:bg-slate-50 transition-all text-right"
                                          >
                                              <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                                 {business.image_urls?.[0] ? (
-                                                     <img src={business.image_urls[0]} alt="" className="w-full h-full object-cover rounded-lg" />
+                                                 {businessCover(business) ? (
+                                                     <img src={businessCover(business)} alt="" className="w-full h-full object-cover rounded-lg" />
                                                  ) : (
                                                      <Briefcase className="w-4 h-4 text-teal-600" />
                                                  )}

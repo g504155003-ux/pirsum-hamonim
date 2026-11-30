@@ -6,6 +6,7 @@ import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { getOpenStatus, hasOpeningHours, normalizeOpeningHours, DAYS } from '@/lib/openingHoursUtils';
 import { businessIconUrl } from '@/lib/categoryIcons';
 import { demoBusiness, demoDeals, demoProducts, demoReviews } from './demoData';
+import { topicCoverFor } from '@/lib/topicCovers';
 
 // Everything the four new business templates need, derived once.
 // Rule of the templates: anything the owner didn't fill is simply absent here (null / empty array),
@@ -154,7 +155,8 @@ export function useBusinessPage(business, viewer, demo = null) {
   }, [id, demo]);
 
   const hidden = b.hidden_image_urls || [];
-  const images = (b.image_urls || []).filter((u) => u && !hidden.includes(u));
+  const own = (b.image_urls || []).filter((u) => u && !hidden.includes(u));
+  const images = own.length ? own : [topicCoverFor(b)]; // no image of its own: the field's default cover
   const phones = (b.phone_numbers || [])
     .map((p) => (typeof p === 'string' ? { number: p, has_whatsapp: false } : p))
     .filter((p) => filled(p?.number));

@@ -34,6 +34,13 @@ export const topicCoverFor = (b) => {
   return `${BASE}${key || 'general'}.jpg`;
 };
 
+// The cover shown for a business: its first own (visible) image, otherwise the field's default cover.
+// Display only - nothing is saved, so the cover changes the moment the owner uploads an image.
+export const businessCover = (b) => {
+  const hidden = b?.hidden_image_urls || [];
+  return (b?.image_urls || []).find((u) => u && !hidden.includes(u)) || topicCoverFor(b);
+};
+
 export const isTopicCover = (url) => typeof url === 'string' && url.startsWith(BASE);
 
 // Emails and share tags need a full address

@@ -13,6 +13,7 @@ import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
 import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
 import { businessIconUrl } from '@/lib/categoryIcons';
+import { businessCover } from '@/lib/topicCovers';
 
 // Default avatar silhouette for a business with no logo and no field icon (same as the home page cards)
 function EmptyProfile() {
@@ -48,9 +49,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         new Date(business.temporary_image_expiry_date) > new Date() &&
         !business?.temporary_image_hidden;
     
-    const imageUrl = (business?.image_urls && business.image_urls.length > 0) 
-        ? business.image_urls[0] 
-        : null;
+    const imageUrl = business ? businessCover(business) : null;
 
     const logoIcon = business?.logo_url ? null : businessIconUrl(business);
 

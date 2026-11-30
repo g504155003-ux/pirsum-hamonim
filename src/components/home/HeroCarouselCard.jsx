@@ -2,13 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
+import { businessCover } from '@/lib/topicCovers';
 
 // כרטיס עסק בודד בקרוסלת ה-Hero.
 // - מציג את התמונה הראשית בלבד (ללא החלפה).
 // - מתחת לתמונה: שם העסק.
 // - מתחת לשם: ימין = תיאור (עד 4 מילים + "..."), שמאל = מיקום אחד (+ "…" אם יש עוד).
 export default function HeroCarouselCard({ business }) {
-    const primaryImage = (business.image_urls || []).filter(Boolean)[0] || null;
+    const primaryImage = businessCover(business);
 
     // תיאור — עד 4 מילים ראשונות
     const truncateDescription = (text) => {
