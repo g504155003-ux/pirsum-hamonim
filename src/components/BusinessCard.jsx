@@ -127,14 +127,12 @@ export default function BusinessCard({ business, recommendationCount, onCategory
             )}
             {/* Image Section */}
             <div className="relative h-40 overflow-hidden bg-slate-100">
-                {/* phones: a soft blurred copy fills the sides, so a portrait image does not float in an empty strip */}
-                {displayedImage && <img src={displayedImage} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl sm:hidden" />}
                 {displayedImage ? (
                     <img
                         src={displayedImage}
                         alt={business.name}
                         loading="lazy"
-                        className="relative w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-700"
+                        className="relative w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-slate-100 p-4 overflow-hidden">
