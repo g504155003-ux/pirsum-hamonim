@@ -9,6 +9,7 @@ import { Button, Price, RatingPill, Stars, LogoMark, Highlight } from '@/compone
 import { usePage } from './context';
 import { trackEvent, whatsappHref, submitLead } from './useBusinessPage';
 import { pdfToImageUrl } from '@/lib/pdfToImage';
+import { isTopicCover } from '@/lib/topicCovers';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
 
 // Section-by-section build of the four Figma templates:
@@ -439,7 +440,7 @@ export function VideoSection() {
           controls
           preload="metadata"
           playsInline
-          poster={p.images?.[0] || undefined}
+          poster={p.images?.find((u) => !isTopicCover(u))}
           className="aspect-video h-full w-full object-contain"
         />
       </div>

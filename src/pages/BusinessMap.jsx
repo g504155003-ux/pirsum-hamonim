@@ -1,3 +1,4 @@
+import { coverOf } from '@/lib/topicCovers';
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { base44 } from '@/api/base44Client';
@@ -215,9 +216,9 @@ export default function BusinessMap() {
                             <Marker key={business.id} position={[lat, lng]} icon={tealIcon}>
                                 <Popup maxWidth={240} className="business-popup">
                                     <div dir="rtl" className="text-right p-1">
-                                        {business.image_urls?.[0] && (
+                                        {coverOf(business) && (
                                             <img
-                                                src={business.image_urls[0]}
+                                                src={coverOf(business)}
                                                 alt={business.name}
                                                 className="w-full h-24 object-cover rounded-lg mb-2"
                                             />

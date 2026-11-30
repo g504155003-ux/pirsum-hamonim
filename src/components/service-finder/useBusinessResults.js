@@ -27,7 +27,7 @@ export default function useBusinessResults(ids) {
                     ],
                 }, {
                     limit: ids.length,
-                    fields: ['id', 'name', 'description', 'image_urls', 'locations', 'phone_numbers', 'temporary_image_url', 'temporary_image_expiry_date', 'temporary_image_hidden'],
+                    fields: ['id', 'name', 'description', 'image_urls', 'main_category', 'sub_category', 'categories', 'locations', 'phone_numbers', 'temporary_image_url', 'temporary_image_expiry_date', 'temporary_image_hidden'],
                 }),
                 base44.entities.Recommendation.filter(
                     { business_id: { $in: ids }, admin_approved: true },

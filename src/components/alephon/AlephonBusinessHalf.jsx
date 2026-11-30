@@ -1,9 +1,9 @@
+import { coverOf } from '@/lib/topicCovers';
 import React from 'react';
 import { Phone, Globe, MessageCircle, ExternalLink } from 'lucide-react';
-import { businessCover } from '@/lib/topicCovers';
 
 export default function AlephonBusinessHalf({ business }) {
-    const mainImage = businessCover(business);
+    const mainImage = coverOf(business);
 
     const primaryPhone = business.phone_numbers && business.phone_numbers.length > 0
         ? business.phone_numbers[0]

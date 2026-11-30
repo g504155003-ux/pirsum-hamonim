@@ -159,3 +159,6 @@ button:focus-visible {
     @apply bg-background text-foreground;
   }
 }
+
+/* the categories' default covers (src/lib/topicCovers.js) always fill their frame, also where owners' images are shown whole */
+img[src^="/ds/covers/"] { object-fit: cover !important; }

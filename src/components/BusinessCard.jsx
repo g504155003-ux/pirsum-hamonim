@@ -13,7 +13,7 @@ import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
 import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
 import { businessIconUrl } from '@/lib/categoryIcons';
-import { businessCover } from '@/lib/topicCovers';
+import { ownCoverOf, topicCoverFor } from '@/lib/topicCovers';
 
 // Default avatar silhouette for a business with no logo and no field icon (same as the home page cards)
 function EmptyProfile() {
@@ -49,7 +49,7 @@ export default function BusinessCard({ business, recommendationCount, onCategory
         new Date(business.temporary_image_expiry_date) > new Date() &&
         !business?.temporary_image_hidden;
     
-    const imageUrl = business ? businessCover(business) : null;
+    const imageUrl = ownCoverOf(business);
 
     const logoIcon = business?.logo_url ? null : businessIconUrl(business);
 
@@ -79,9 +79,9 @@ export default function BusinessCard({ business, recommendationCount, onCategory
     if (!business) return null;
 
     const promoImageSrc = promoIsPdf ? promoImage : (promoIsVideo ? null : promoUrl);
-    // בלי תמונת עסק — מוצגת מודעת המבצע עצמה; עם תמונת עסק — מחזור ביניהן
+    // בלי תמונת עסק — מוצגת מודעת המבצע עצמה; עם תמונת עסק — מחזור ביניהן; בלי שתיהן — תמונת הקטגוריה
     const showingPromo = !!promoImageSrc && (!imageUrl || (canRotate && showPromo));
-    const displayedImage = showingPromo ? promoImageSrc : imageUrl;
+    const displayedImage = showingPromo ? promoImageSrc : (imageUrl || topicCoverFor(business));
 
     const whatsappNumber = business.phone_numbers?.find(p => p.has_whatsapp)?.number;
     const mainPhone = business.phone_numbers?.[0]?.number;

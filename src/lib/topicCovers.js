@@ -1,47 +1,83 @@
-// Default cover per field (public/ds/covers/<key>.jpg), for an owner without a suitable atmosphere image of their own.
-// The owner ticks a box in the images step and the path is saved as the cover (image_urls[0]).
-// The path is fixed per field, so replacing a file in public/ds/covers updates every business that uses it.
+// Default cover per main category (public/ds/covers/<key>.jpg, her images, 25.11.2026).
+// Shown automatically for every business that has no image of its own; nothing is written to the record.
+// The path is fixed per category, so replacing a file in public/ds/covers updates every business that shows it.
 const BASE = '/ds/covers/';
 
-// Order matters: the specific fields come before the general ones. The sub-category comes first, then the main category, then the tags.
-const COVERS = [
-  [/ניקיון|תחזוקה/, 'cleaning'],
-  [/צימר|נופש|תיירות|נסיעות|טיסות|מלונות|אירוח/, 'travel'],
+// The site's main categories (SuperCategory names), one image each
+const BY_CATEGORY = {
+  'אוכל, מסעדות ומזון': 'food',
+  'אירועים ושמחות': 'events',
+  'בעלי מקצוע': 'pros',
+  'בריאות, רפואה ורווחה': 'health',
+  'הדרכה, חינוך וילדים': 'education',
+  'לבית, בנייה ושיפוצים': 'renovation',
+  'לימודים ומקצועות': 'study',
+  'מוזיקה, אולפנים וכלי נגינה': 'music',
+  'מחשבים, תקשורת וסלולר': 'computers',
+  'נדל"ן, נכסים והשקעות': 'realestate',
+  'ספרים, הוצאה לאור ויודאיקה': 'books',
+  'פאות, קוסמטיקה וטיפוח': 'beauty',
+  'פיננסים, משפט ועסקים': 'finance',
+  'קודש ויודאיקה': 'judaica',
+  'קניות, אופנה וטקסטיל': 'clothing',
+  'רכב, תחבורה ומשלוחים': 'vehicles',
+  'שירותים, ייעוץ ומחשוב לעסקים (B2B)': 'business',
+  'תיירות, נופש ואירוח': 'travel',
+};
+
+// For records whose main_category is not one of these (older records, a renamed or a new category).
+// Order matters: the specific fields come before the general ones.
+const KEYWORDS = [
+  [/צימר|נופש|תיירות|נסיעות|טיסות|מלונות/, 'travel'],
   [/מוזיק|אולפן|כלי נגינה|זמר/, 'music'],
-  [/פאות|פאנ|קוסמטיקה|טיפוח|איפור|מספר|שיער|לייזר|אפילציה/, 'beauty'],
+  [/פאות|פאנ|קוסמטיקה|טיפוח|איפור|מאפר|מספר|שיער|לייזר|אפילציה/, 'beauty'],
   [/רכב|תחבורה|משלוח|הובל|הסע|מוסכ|שילוח/, 'vehicles'],
-  [/אוכל|מזון|מסעד|קייטרינג|קצבי|בשר|דגים|מאפ|מכולת|מרקט|סנדוויצ|קונדיט|קיוסק/, 'food'],
-  [/סת"ם|סת״ם|קודש|קדושה|יודאיקה|ספרים|הוצאה לאור|עימוד|טהרה/, 'judaica'],
-  [/אירוע|שמחות|צלם|צילום|מגנט|בלונ|הפעלה|הרקדה|הגברה|תאורה/, 'events'],
-  [/ביגוד|בגד|אופנה|קניות|טקסטיל|נעל|בנדנ|שטריימל|תופר|תכשיט|כלי כסף/, 'clothing'],
-  [/נדל|תיווך|נכסים|דירות|שמאי|אדריכל|מדידות|התחדשות עירונית/, 'realestate'],
-  [/שיפוצ|בניי?ה|לבית|חשמל|מנעול|מסגר|נגר|אינסטל|חיפוי|עיצוב פנים/, 'renovation'],
-  [/פיננס|ביטוח|השקע|משכנת|חשבון|יועצי מס|כלכל|פנסי|בורסה|משפט|עורכי דין|מגשר|זכויות|זכיות/, 'finance'],
-  [/בריאות|רפואה|מרפא|אופטיקה|פסיכולוג|כושר|קלינאות|ריפוי|רגשי/, 'health'],
-  [/חינוך|לימוד|הדרכה|ילדים|חוג|קורס|סדנ|הרצא|הורים|תרפיה|קשב/, 'education'],
-  [/סלולר|קווית|מחשב|תקשורת|אתרים|טכנולוג|אוטומצ|מערכות מידע/, 'computers'],
-  [/B2B|שיווק|פרסום|מיתוג|גרפיק|משרד|עסקי|כתיבה|איור|הדפס|תמלול/, 'business'],
-  [/חסד|גמ"ח|גמ״ח/, 'chesed'],
+  [/אירוע|שמחות|מסיב|צלם|צילום|מגנט|בלונ|הפעלה|הרקדה|הגברה|תאורה|קייטרינג|קיטרינג|פרחים/, 'events'],
+  [/אוכל|מזון|מסעד|קצבי|בשר|דגים|מאפי|מכולת|מרקט|סנדוויצ|קונדיט|קיוסק/, 'food'],
+  [/סת"ם|סת״ם|קודש|קדושה|ספר תורה|תפילין|יודאיקה|טהרה/, 'judaica'],
+  [/ספרים|הוצאה לאור|עימוד|תמלול|איור|עלונים/, 'books'],
+  [/ביגוד|בגד|הלבש|אופנה|קניות|טקסטיל|נעל|בנדנ|שטריימל|תופר|תכשיט|כלי כסף/, 'clothing'],
+  [/נדל|תיווך|נכסים|דירות|שמאי|מדידות|התחדשות עירונית/, 'realestate'],
+  [/פיננס|ביטוח|השקע|משכנת|חשבון|יועצי מס|כלכל|פנסי|בורסה|משפט|עור(?:ך|כי) דין|מגשר|זכויות|זכיות/, 'finance'],
+  [/שיפוצ|בניי?ה|לבית|חשמל|מנעול|מסגר|נגר|אינסטל|חיפוי|אדריכל|עיצוב פנים|ריהוט/, 'renovation'],
+  [/בריאות|רפוא|מרפא|אופטיקה|פסיכולוג|כושר|קלינאות|ריפוי|רגשי/, 'health'],
+  [/חינוך|הדרכה|ילדים|חוג|סדנ|הרצא|הורים|תרפיה|קשב/, 'education'],
+  [/לימוד|קורס|מקצועות/, 'study'],
+  [/סלולר|קווית|מחשב|תקשורת|טכנולוג|מערכות מידע/, 'computers'],
+  [/B2B|שיווק|פרסום|מיתוג|גרפיק|משרד|עסקי|אתרים|אוטומצ|כתיבה|הדפס|ניקיון|תחזוקה/, 'business'],
   [/בעלי מקצוע/, 'pros'],
 ];
 
-const keyFor = (name) => (name ? COVERS.find(([re]) => re.test(name))?.[1] : undefined);
+const clean = (name) => (name || '').replace(/״/g, '"').replace(/\s+/g, ' ').trim();
+const keyFor = (name) => (name ? KEYWORDS.find(([re]) => re.test(name))?.[1] : undefined);
 
+// The main category decides. Only when it is missing or unknown do the sub-category and the tags help; 'general' = nothing to go by.
 export const topicCoverFor = (b) => {
-  const main = keyFor(b?.main_category);
-  const general = main === 'pros' || main === 'business'; // too broad: the tags say more
-  const key = keyFor(b?.sub_category) || (!general && main) || (b?.categories || []).map(keyFor).find(Boolean) || main;
+  const key = BY_CATEGORY[clean(b?.main_category)]
+    || [b?.main_category, b?.sub_category, ...(b?.categories || [])].map(keyFor).find(Boolean);
   return `${BASE}${key || 'general'}.jpg`;
 };
 
-// The cover shown for a business: its first own (visible) image, otherwise the field's default cover.
-// Display only - nothing is saved, so the cover changes the moment the owner uploads an image.
-export const businessCover = (b) => {
-  const hidden = b?.hidden_image_urls || [];
-  return (b?.image_urls || []).find((u) => u && !hidden.includes(u)) || topicCoverFor(b);
+export const isTopicCover = (url) => typeof url === 'string' && url.startsWith(BASE);
+
+// A default cover that was saved on the record (the owner's tick) follows the business's current category
+const current = (b, url) => (isTopicCover(url) ? topicCoverFor(b) : url);
+
+// The business's own first image, or null (a saved default cover counts: the owner chose it)
+export const ownCoverOf = (b) => {
+  const url = (b?.image_urls || []).find(Boolean);
+  return url ? current(b, url) : null;
 };
 
-export const isTopicCover = (url) => typeof url === 'string' && url.startsWith(BASE);
+// The image of a business card / thumbnail: its own first image, otherwise its category's image
+export const coverOf = (b) => ownCoverOf(b) || topicCoverFor(b);
+
+// The images of the business page: its own visible images, otherwise its category's image
+export const pageImagesOf = (b) => {
+  const hidden = b?.hidden_image_urls || [];
+  const own = (b?.image_urls || []).filter((u) => u && !hidden.includes(u)).map((u) => current(b, u));
+  return own.length ? own : [topicCoverFor(b)];
+};
 
 // Emails and share tags need a full address
 export const absoluteImageUrl = (url) => (typeof url === 'string' && url.startsWith('/') ? `${window.location.origin}${url}` : url);

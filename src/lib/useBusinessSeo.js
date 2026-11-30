@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { absoluteImageUrl } from '@/lib/topicCovers';
+import { absoluteImageUrl, coverOf } from '@/lib/topicCovers';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { buildOpeningHoursSchema } from '@/lib/openingHoursUtils';
 
@@ -75,9 +75,7 @@ export function useBusinessSeo(effectiveBusiness, approvedReviews, canonicalUrlP
         setMetaTag('og:description', description);
         setMetaTag('og:type', 'business.business');
         setMetaTag('og:url', canonicalUrl);
-        if (effectiveBusiness.image_urls?.[0]) {
-            setMetaTag('og:image', absoluteImageUrl(effectiveBusiness.image_urls[0]));
-        }
+        setMetaTag('og:image', absoluteImageUrl(coverOf(effectiveBusiness)));
 
         const allCities = [
             ...addresses.map(a => a.city).filter(Boolean),

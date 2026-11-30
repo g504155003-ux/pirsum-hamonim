@@ -1357,9 +1357,9 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 </div>);
                       })
                                               : (
-                                            <Label className="aspect-[8/5] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 bg-white rounded-lg cursor-pointer hover:border-[var(--ds-blue,#11457a)] transition-colors">
-                                                <Upload className="w-8 h-8 text-slate-400 mb-2" />
-                                                <span className="text-sm font-semibold text-slate-600">{isUploading ? 'מעלה...' : 'העלאת תמונת קאבר'}</span>
+                                            <Label className="relative aspect-[8/5] flex flex-col items-center justify-center overflow-hidden border-2 border-dashed border-slate-300 bg-white rounded-lg cursor-pointer hover:border-[var(--ds-blue,#11457a)] transition-colors">
+                                                <img src={topicCover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                                                <span className="relative inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[var(--ds-blue,#11457a)] shadow-md"><Upload className="w-4 h-4" />{isUploading ? 'מעלה...' : 'העלאת תמונת קאבר'}</span>
                                                 <Input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploading} />
                                             </Label>
                                               )}
@@ -1369,7 +1369,8 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                 <Input type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploading} />
                                             </Label>
                                             )}
-                                            <label className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors ${usesTopicCover ? 'border-[var(--ds-blue,#11457a)]' : 'border-slate-200 hover:border-[rgba(17,69,122,0.4)]'}`}>
+                                            {(formData.image_urls || []).length === 0 && <p className="text-sm leading-snug text-slate-600">עד שתעלו תמונה, תופיע כאן אוטומטית תמונת הנושא של התחום שלכם.</p>}
+                                            {(formData.image_urls || []).length > 0 && <label className={`flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors ${usesTopicCover ? 'border-[var(--ds-blue,#11457a)]' : 'border-slate-200 hover:border-[rgba(17,69,122,0.4)]'}`}>
                                                 <input type="checkbox" checked={usesTopicCover} onChange={(e) => toggleTopicCover(e.target.checked)} disabled={isUploading}
                                                   className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#11457a]" />
                                                 <span className="min-w-0 flex-1 text-sm leading-snug text-slate-600">
@@ -1377,7 +1378,7 @@ export default function BusinessForm({ business, onSave, onCancel, submitButtonT
                                                     סמנו וי ותופיע תמונת נושא ברירת מחדל המתאימה לתחומכם.
                                                 </span>
                                                 {!usesTopicCover && <img src={topicCover} alt="" className="aspect-[8/5] w-[88px] shrink-0 rounded-md object-cover" />}
-                                            </label>
+                                            </label>}
                                         </section>
 
                                         <section className="flex flex-col gap-3">

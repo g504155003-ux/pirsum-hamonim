@@ -1,3 +1,4 @@
+import { coverOf } from '@/lib/topicCovers';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useCommunities } from '@/lib/communities';
 import { base44 } from '@/api/base44Client';
@@ -40,9 +41,7 @@ const RESULTS_BATCH = 24;
 
 // Simple List Item Component for List View
 const BusinessListItem = ({ business, recommendationCount }) => {
-    const imageUrl = (business.image_urls && business.image_urls.length > 0) 
-        ? business.image_urls[0] 
-        : "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
+    const imageUrl = coverOf(business);
 
     const locationText = business.locations?.join(', ') || 'כל הארץ';
     const categoryText = business.categories?.[0] || 'כללי';

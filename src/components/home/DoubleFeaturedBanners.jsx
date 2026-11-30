@@ -1,3 +1,4 @@
+import { coverOf } from '@/lib/topicCovers';
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -10,7 +11,8 @@ import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
 
 // Card לבאנר מסוג עסק
 function BusinessBannerCard({ business, bannerConfig, height }) {
-    const allImages = business.image_urls?.filter(Boolean) || [];
+    const ownImages = business.image_urls?.filter(Boolean) || [];
+    const allImages = ownImages.length ? ownImages : [coverOf(business)];
     const showAll = bannerConfig?.show_all_images !== false && bannerConfig?.show_all_images !== 'false';
     const images = showAll ? allImages : allImages.slice(0, 1);
     const hideText = bannerConfig?.hide_business_text === true || bannerConfig?.hide_business_text === 'true';

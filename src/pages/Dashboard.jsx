@@ -1,3 +1,4 @@
+import { coverOf } from '@/lib/topicCovers';
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -554,8 +555,8 @@ export default function Dashboard() {
                                                  }))}
                                              >
                                                  <div className="w-16 h-16 bg-slate-50 rounded-lg flex items-center justify-center flex-shrink-0 border border-slate-100">
-                                                     {business.image_urls && business.image_urls[0] ? (
-                                                         <img src={business.image_urls[0]} alt={business.name} className="w-full h-full object-cover rounded-lg"/>
+                                                     {coverOf(business) ? (
+                                                         <img src={coverOf(business)} alt={business.name} className="w-full h-full object-cover rounded-lg"/>
                                                      ) : <Building className="w-6 h-6 text-slate-300"/>}
                                                  </div>
                                                  

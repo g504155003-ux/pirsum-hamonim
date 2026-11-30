@@ -1,9 +1,9 @@
+import { coverOf } from '@/lib/topicCovers';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, ExternalLink, Gift, BadgeCheck } from 'lucide-react';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 import PromoModal from '@/components/PromoModal';
-import { businessCover } from '@/lib/topicCovers';
 
 export default function BusinessCard({ biz }) {
     const [isPromoOpen, setIsPromoOpen] = useState(false);
@@ -21,9 +21,9 @@ export default function BusinessCard({ biz }) {
             isHighlighted ? 'border-2 border-amber-400 ring-2 ring-amber-100 shadow-md' : 'border border-slate-200'
         }`}>
             <div className="relative h-28 bg-slate-100 overflow-hidden">
-                {businessCover(biz) ? (
+                {coverOf(biz) ? (
                     <img 
-                        src={businessCover(biz)} 
+                        src={coverOf(biz)} 
                         alt={biz.name}
                         className="w-full h-full object-cover"
                     />

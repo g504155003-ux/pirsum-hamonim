@@ -1,3 +1,4 @@
+import { coverOf } from '@/lib/topicCovers';
 import React from 'react';
 import { Phone, Globe, MapPin } from 'lucide-react';
 
@@ -177,9 +178,9 @@ export default function BusinessPdfLayout({ businesses, filters, sortOption, tit
             {businesses.map((business, index) => (
                 <div key={business.id} className="business-card">
                     <div className="business-header">
-                        {business.image_urls && business.image_urls[0] && (
+                        {coverOf(business) && (
                             <img 
-                                src={business.image_urls[0]} 
+                                src={coverOf(business)} 
                                 alt={business.name}
                                 className="business-image"
                             />

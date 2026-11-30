@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { useHomeData } from '@/hooks/useHomeData';
 import { businessIconUrl } from '@/lib/categoryIcons';
+import { coverOf } from '@/lib/topicCovers';
 import { createBusinessUrl } from '@/components/business/businessSlug';
-import { businessCover } from '@/lib/topicCovers';
 
 // Data for the מ'חדש home page (Figma 331:243): "בכל כניסה — יש חדש".
 // Everything is limited to active, paid-up businesses (useHomeData already filters them),
@@ -57,7 +57,7 @@ export function useHomeFeed() {
     url: createBusinessUrl(b.id, b.name),
     logo: b.logo_url || null,
     logoIcon: b.logo_url ? null : businessIconUrl(b),
-    image: businessCover(b),
+    image: coverOf(b),
     city: cityOf(b),
     cities: [...new Set([...(b.addresses || []).map((a) => a?.city), ...(b.locations || [])].filter(Boolean))],
     mainCategory: b.main_category?.trim() || null,
@@ -72,7 +72,7 @@ export function useHomeFeed() {
   const dealCards = [
     ...deals.map((d) => {
       const b = byId[d.business_id];
-      return { key: `d-${d.id}`, title: d.title, badge: d.kind === 'new' ? 'חדש' : 'מבצע', label: d.badge_label || null, likeKey: d.id, image: d.image_url || businessCover(b), ends: d.ends_at, created: d.created_date, business: biz(b) };
+      return { key: `d-${d.id}`, title: d.title, badge: d.kind === 'new' ? 'חדש' : 'מבצע', label: d.badge_label || null, likeKey: d.id, image: d.image_url || coverOf(b), ends: d.ends_at, created: d.created_date, business: biz(b) };
     }),
     ...(home.promos || []).map((b) => ({ key: `p-${b.id}`, title: `מבצע ב${b.name}`, badge: 'מבצע', likeKey: `promo:${b.id}`, image: b.temporary_image_url, ends: b.temporary_image_expiry_date, created: b.updated_date, business: biz(b), isPdf: /pdf/i.test(b.temporary_image_url || '') })),
   ].filter((x) => x.image && !x.isPdf).sort((a, b) => new Date(b.created) - new Date(a.created));
