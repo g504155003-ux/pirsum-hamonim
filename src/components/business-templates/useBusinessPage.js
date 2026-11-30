@@ -166,7 +166,12 @@ export function useBusinessPage(business, viewer, demo = null) {
     return { ...f, cover: x.cover_url || null, description: filled(x.description) ? x.description.trim() : null, highlights: (x.highlights || []).filter(filled), pages: x.page_count || null };
   });
   const addresses = (b.addresses || []).filter((a) => filled(a?.address) || filled(a?.city));
-  const addressText = (a) => (a ? (filled(a.address) ? a.address : [a.street, a.number, a.city].filter(Boolean).join(' ')) : null);
+  // the city is added when the address line doesn't already name it (also so the map finds the right place)
+  const addressText = (a) => {
+    if (!a) return null;
+    if (!filled(a.address)) return [a.street, a.number, a.city].filter(Boolean).join(' ');
+    return filled(a.city) && !a.address.includes(a.city.trim()) ? `${a.address.trim()}, ${a.city.trim()}` : a.address;
+  };
   const hasHours = hasOpeningHours(b);
   const oh = hasHours ? normalizeOpeningHours(b.opening_hours) : null;
   const ratings = reviews.map((r) => Number(r.rating) || 0).filter(Boolean);

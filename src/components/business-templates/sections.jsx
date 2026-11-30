@@ -1071,10 +1071,11 @@ function useProductTabs(products, limit) {
 function ProductTabs({ tabs, tab, setTab, big }) {
   if (!tabs.length) return null;
   return (
-    <div className="mb-8 flex flex-wrap items-center gap-2">
+    // one row on mobile too: scrolls sideways instead of wrapping into a second line
+    <div className="-mx-4 mb-8 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
       {tabs.map(([k, l]) => (
         <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
-          className={cn('inline-flex items-center rounded-full transition-colors', big ? 'h-10 px-[18px] text-[14px]' : 'h-9 px-4 text-[13px]', tab === k ? 'bg-[var(--ds-blue)] text-white' : 'border border-[#c7c7c7] bg-white text-black hover:border-[var(--ds-blue)]')}>
+          className={cn('inline-flex shrink-0 items-center whitespace-nowrap rounded-full transition-colors', big ? 'h-10 px-[18px] text-[14px]' : 'h-9 px-4 text-[13px]', tab === k ? 'bg-[var(--ds-blue)] text-white' : 'border border-[#c7c7c7] bg-white text-black hover:border-[var(--ds-blue)]')}>
           {l}
         </button>
       ))}
