@@ -51,10 +51,10 @@ const KEYWORDS = [
 const clean = (name) => (name || '').replace(/״/g, '"').replace(/\s+/g, ' ').trim();
 const keyFor = (name) => (name ? KEYWORDS.find(([re]) => re.test(name))?.[1] : undefined);
 
-// The main category decides. Only when it is missing or unknown do the sub-category and the tags help; 'general' = nothing to go by.
+// The main category decides. Only when it is missing or unknown do the sub-category, the tags and finally the business name help; 'general' = nothing to go by.
 export const topicCoverFor = (b) => {
   const key = BY_CATEGORY[clean(b?.main_category)]
-    || [b?.main_category, b?.sub_category, ...(b?.categories || [])].map(keyFor).find(Boolean);
+    || [b?.main_category, b?.sub_category, ...(b?.categories || []), b?.name].map(keyFor).find(Boolean);
   return `${BASE}${key || 'general'}.jpg`;
 };
 
