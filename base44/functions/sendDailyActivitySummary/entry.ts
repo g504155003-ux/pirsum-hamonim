@@ -10,6 +10,27 @@ const TIME_ZONE = 'Asia/Jerusalem';
 
 const toArray = (res: any): any[] => Array.isArray(res) ? res : (res?.items || []);
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// ניסיון חוזר על מגבלת קצב (429) — כדי שכשל זמני לא יפיל את הדוח
+async function withRetry<T>(fn: () => Promise<T>, attempts = 5): Promise<T> {
+    let lastError: any;
+    for (let i = 0; i < attempts; i++) {
+        try {
+            return await fn();
+        } catch (err: any) {
+            lastError = err;
+            const msg = String(err?.message || err || '');
+            const isRateLimit = /rate limit|429/i.test(msg);
+            if (!isRateLimit || i === attempts - 1) throw err;
+            const match = msg.match(/retry after (\d+)/i);
+            const waitMs = match ? (Number(match[1]) + 3) * 1000 : 8000 * (i + 1);
+            await sleep(Math.min(waitMs, 45000));
+        }
+    }
+    throw lastError;
+}
+
 function jerusalemDateStr(d: Date): string {
     return new Intl.DateTimeFormat('en-CA', {
         timeZone: TIME_ZONE,
@@ -60,13 +81,12 @@ async function fetchInWindow(entityApi: any, field: string, startISO: string, en
     const startMs = new Date(startISO).getTime();
     const endMs = new Date(endISO).getTime();
     try {
-        const rows = toArray(await entityApi.filter({ [field]: { $gte: startISO, $lt: endISO } }));
-        if (rows.length > 0) return rows;
+        return toArray(await withRetry(() => entityApi.filter({ [field]: { $gte: startISO, $lt: endISO } })));
     } catch (_) {
         // נופלים לשליפה רחבה ומסננים בצד השרת
     }
     try {
-        const recent = toArray(await entityApi.list('-created_date', 2000));
+        const recent = toArray(await withRetry(() => entityApi.list('-created_date', 2000)));
         return recent.filter((r: any) => {
             const t = new Date(r?.[field] || r?.created_date || 0).getTime();
             return t >= startMs && t < endMs;
@@ -181,7 +201,7 @@ export default async function (req: Request): Promise<Response> {
 
         // מניעת שליחה כפולה לאותו יום
         const sentKey = `daily_activity_summary_sent_${reportDate}`;
-        const alreadySent = toArray(await base44.asServiceRole.entities.SystemSetting.filter({ key: sentKey }));
+        const alreadySent = toArray(await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: sentKey })));
         if (!dryRun && alreadySent.length > 0) {
             return Response.json({ success: true, skipped: true, message: 'הדוח היומי כבר נשלח עבור יום זה', date: reportDate });
         }
@@ -222,14 +242,15 @@ export default async function (req: Request): Promise<Response> {
         }
 
         const businessIds = [...perBusiness.keys()];
-        let businessNameById = new Map<string, string>();
-        if (businessIds.length > 0) {
+        const businessNameById = new Map<string, string>();
+        // שליפה בקבוצות של 100 מזהים — מספר בקשות קטן וקבוע, בלי בקשה לכל עסק
+        for (let i = 0; i < businessIds.length; i += 100) {
+            const chunk = businessIds.slice(i, i + 100);
             try {
-                const businesses = toArray(await base44.asServiceRole.entities.Business.filter({ id: { $in: businessIds } }));
-                businessNameById = new Map(businesses.map((b: any) => [b.id, b.name || 'עסק ללא שם']));
-            } catch (_) {
-                const loaded = await Promise.all(businessIds.map((id) => base44.asServiceRole.entities.Business.get(id).catch(() => null)));
-                businessNameById = new Map(loaded.filter(Boolean).map((b: any) => [b.id, b.name || 'עסק ללא שם']));
+                const businesses = toArray(await withRetry(() => base44.asServiceRole.entities.Business.filter({ id: { $in: chunk } })));
+                for (const b of businesses) businessNameById.set(b.id, b.name || 'עסק ללא שם');
+            } catch (err) {
+                console.error('sendDailyActivitySummary business names error:', err);
             }
         }
 
@@ -252,7 +273,7 @@ export default async function (req: Request): Promise<Response> {
             return acc;
         }, emptyRow());
 
-        const recipientsRaw = toArray(await base44.asServiceRole.entities.AdminNotificationRecipient.filter({ is_active: true }));
+        const recipientsRaw = toArray(await withRetry(() => base44.asServiceRole.entities.AdminNotificationRecipient.filter({ is_active: true })));
         const recipients = [...new Set(recipientsRaw.map((r: any) => (r.email || '').trim().toLowerCase()).filter(Boolean))];
 
         const origin = 'https://pirsum-hamonim.com';
