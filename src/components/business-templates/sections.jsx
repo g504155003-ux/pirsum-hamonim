@@ -277,7 +277,7 @@ export function HeroSplit() {
   const p = usePage();
   return (
     <section className="bg-[rgba(251,196,3,0.10)] py-10 lg:py-14">
-      <div className="mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:px-6">
+      <div className="mx-auto grid max-w-[1242px] items-center gap-10 px-4 lg:grid-cols-[1fr_auto] lg:gap-12 lg:px-6">
         <div className="flex max-w-[560px] flex-col items-start gap-5">
           <Logo />
           <h1 className={cn('text-[32px] font-black leading-[1.12] sm:text-[40px] lg:text-[58px]', BLUE)}>{p.seoH1 || p.name}</h1>
@@ -364,7 +364,7 @@ export function HeroGrid() {
   const hasImg = Boolean(p.images[0]);
   return (
     <section className="bg-[rgba(251,196,3,0.10)] pb-14 pt-12 lg:pt-[72px]">
-      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', hasImg && 'lg:grid-cols-[minmax(0,660px)_minmax(0,560px)] lg:justify-between')}>
+      <div className={cn('mx-auto grid max-w-[1488px] items-center gap-10 px-4 lg:px-6', hasImg && 'lg:grid-cols-[minmax(0,620px)_minmax(0,560px)] lg:justify-center lg:gap-16')}>
         <div className="flex flex-col items-start gap-6">
           {(p.logo || p.logoIcon || p.category) && (
             <span className={cn('inline-flex items-center gap-3 rounded-full bg-white py-2 pe-4 ps-2 text-[16px] font-bold', BLUE, SOFT_SHADOW, !(p.logo || p.logoIcon) && 'ps-4')}>
