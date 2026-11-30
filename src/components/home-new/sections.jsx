@@ -3,7 +3,7 @@ import { categoryIconFor } from '@/lib/categoryIcons';
 import BusinessLikeButton from '@/components/BusinessLikeButton';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, MapPin, Eye, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
+import { Search, MapPin, Clock, ChevronLeft, ChevronRight, Mail, LayoutTemplate, BellRing, X, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -126,7 +126,7 @@ function FreshRow({ items }) {
 // ---------- מה חדש ----------
 
 // Card per Figma 331:717 ("מה חדש"): 0.5px blue border, 25px radius, soft blue glow; logo (97px) on the image edge;
-// SemiBold 22.5px title, Light 14.4px text, a hairline, then views + city chips. Category tag top-left, yellow-tinted.
+// SemiBold 22.5px title, Light 14.4px text, a hairline, then the city chip (view counts are not shown). Category tag top-left, yellow-tinted.
 // Default avatar silhouette (head + shoulders) for a business without a logo
 function EmptyProfile() {
   return (
@@ -160,7 +160,6 @@ function BusinessFeedCard({ b }) {
           <div className="mt-auto pt-6">
               <div className="h-px bg-[rgba(17,69,122,0.13)]" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {b.views > 0 && <span className={FEED_CHIP}><Eye className="h-4 w-4" />{b.views}<span className="max-sm:hidden">צפיות</span></span>}
                 {b.city && <span className={FEED_CHIP}><MapPin className="h-4 w-4" />{b.city}</span>}
                 <BusinessLikeButton businessId={b.id} className="ms-auto" />
               </div>
