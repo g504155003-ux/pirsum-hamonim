@@ -202,7 +202,7 @@ export default async function (req: Request): Promise<Response> {
     try {
         const base44 = createClientFromRequest(req);
         const body = await req.json().catch(() => ({}));
-        const { date: requestedDate, dryRun } = body || {};
+        const { date: requestedDate, dryRun, resend } = body || {};
 
         // הרצה מתוזמנת מגיעה ללא משתמש; משתמש מחובר חייב להיות מנהל
         let user = null;
@@ -230,7 +230,7 @@ export default async function (req: Request): Promise<Response> {
         // מניעת שליחה כפולה לאותו יום
         const sentKey = `daily_activity_summary_sent_${reportDate}`;
         const alreadySent = toArray(await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: sentKey })));
-        if (!dryRun && alreadySent.length > 0) {
+        if (!dryRun && !resend && alreadySent.length > 0) {
             return Response.json({ success: true, skipped: true, message: 'הדוח היומי כבר נשלח עבור יום זה', date: reportDate });
         }
 
