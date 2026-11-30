@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
+import { fetchIsraelTraffic, resolvePropertyId } from '../../shared/googleAnalyticsTraffic.ts';
 
 // דוח פעילות יומי לעסקים — נשלח לכתובות המנהלים הנבחרות (AdminNotificationRecipient)
 // חלון הדיווח: היום הקלנדרי הקודם בחצות עד חצות לפי Asia/Jerusalem.
@@ -104,7 +105,7 @@ function rowTotal(r: any): number {
     return r.views + r.phone_reveals + r.phone_calls + r.whatsapp + r.messages + r.recommendations;
 }
 
-function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: string): string {
+function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: string, ga: any): string {
     const rowHtml = rows.length === 0
         ? `<tr><td colspan="7" style="padding:24px;text-align:center;color:#64748b;">לא נרשמה פעילות אנושית מזוהה ביום זה.</td></tr>`
         : rows.map((r, i) => `
@@ -118,6 +119,31 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
           <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#0f172a;">${r.recommendations}</td>
         </tr>`).join('');
 
+    const num = (v: any) => Number(v || 0).toLocaleString('he-IL');
+    const gaBlock = ga
+        ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin:0 0 20px;text-align:right;">
+      <div style="font-size:15px;font-weight:800;color:#0f172a;">תנועה מישראל — לפי Google Analytics</div>
+      <div style="font-size:13px;color:#64748b;margin:4px 0 12px;">תנועת האתר ביום ${formatDateHe(reportDate)} שמקורה בישראל בלבד.</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:33%;text-align:center;padding:6px 4px;">
+            <div style="font-size:22px;font-weight:800;color:#0f172a;">${num(ga.activeUsers)}</div>
+            <div style="font-size:12px;color:#64748b;">משתמשים פעילים</div>
+          </td>
+          <td style="width:34%;text-align:center;padding:6px 4px;border-right:1px solid #e2e8f0;border-left:1px solid #e2e8f0;">
+            <div style="font-size:22px;font-weight:800;color:#0f172a;">${num(ga.sessions)}</div>
+            <div style="font-size:12px;color:#64748b;">סשנים</div>
+          </td>
+          <td style="width:33%;text-align:center;padding:6px 4px;">
+            <div style="font-size:22px;font-weight:800;color:#0f172a;">${num(ga.pageViews)}</div>
+            <div style="font-size:12px;color:#64748b;">צפיות בעמודים</div>
+          </td>
+        </tr>
+      </table>
+      <div style="font-size:12px;color:#94a3b8;margin-top:10px;">סה״כ בכל המדינות: ${num(ga.totalActiveUsers)} משתמשים פעילים · ${num(ga.totalPageViews)} צפיות — תנועה מחוץ לישראל מוחרגת מהמספרים למעלה.</div>
+    </div>`
+        : `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:13px;color:#9a3412;">לא ניתן היה לשלוף נתוני Google Analytics עבור יום זה.</div>`;
+
     return `<!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>סיכום פעילות יומי — ${formatDateHe(reportDate)}</title></head>
@@ -129,7 +155,9 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
   </div>
   <div style="padding:28px;text-align:right;direction:rtl;color:#0f172a;">
     <h1 style="font-size:22px;margin:0 0 6px;">פעילות ביום ${formatDateHe(reportDate)}</h1>
-    <p style="margin:0 0 20px;color:#64748b;font-size:15px;">הנתונים מתייחסים לחצות עד חצות (שעון ישראל) של היום החולף, בהחרגת בוטים וסורקים מזוהים בלבד.</p>
+    <p style="margin:0 0 20px;color:#64748b;font-size:15px;">הנתונים מתייחסים לחצות עד חצות (שעון ישראל) של היום החולף, בהחרגת בוטים וסורקים מזוהים ובהצגת תנועה מישראל בלבד.</p>
+
+    ${gaBlock}
 
     <table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
       <thead>
@@ -158,7 +186,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
     </table>
 
     <div style="background:#f8fafc;border-right:4px solid #dc2626;border-radius:8px;padding:12px 16px;margin-top:20px;font-size:13px;color:#475569;">
-      הנתונים אינם כוללים כניסות ולחיצות של בעלי העסקים עצמם, ואינם כוללים בוטים וסורקים מוכרים. תעבורת בוטים שאינה מזוהה אינה ניתנת להחרגה.
+      הנתונים אינם כוללים כניסות ולחיצות של בעלי העסקים עצמם, אינם כוללים בוטים וסורקים מוכרים ואינם כוללים תנועה מחוץ לישראל. תעבורת בוטים שאינה מזוהה אינה ניתנת להחרגה.
     </div>
     <p style="margin:18px 0 0;font-size:14px;color:#475569;">לצפייה מלאה: <a href="${origin}/AdminAnalytics" style="color:#dc2626;font-weight:700;text-decoration:none;">אנליטיקס בממשק הניהול</a></p>
   </div>
@@ -219,10 +247,16 @@ export default async function (req: Request): Promise<Response> {
         };
 
         let excludedBotEvents = 0;
+        let excludedForeignEvents = 0;
         for (const event of eventsRaw) {
             if (!event?.business_id) continue;
             if (event.is_bot === true || isBotUserAgent(event.user_agent)) {
                 excludedBotEvents++;
+                continue;
+            }
+            const country = String(event.country || '').toUpperCase();
+            if (country && country !== 'IL') {
+                excludedForeignEvents++;
                 continue;
             }
             const row = rowFor(event.business_id);
@@ -276,8 +310,19 @@ export default async function (req: Request): Promise<Response> {
         const recipientsRaw = toArray(await withRetry(() => base44.asServiceRole.entities.AdminNotificationRecipient.filter({ is_active: true })));
         const recipients = [...new Set(recipientsRaw.map((r: any) => (r.email || '').trim().toLowerCase()).filter(Boolean))];
 
+        // תנועה מישראל לפי Google Analytics — כשל כאן לא מונע את שליחת הדוח
+        let ga = null;
+        try {
+            const { accessToken } = await base44.asServiceRole.connectors.getConnection('google_analytics');
+            const savedProperty = toArray(await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: 'google_analytics_property_id' })));
+            const propertyId = await resolvePropertyId(accessToken, savedProperty[0]?.value || null);
+            ga = await fetchIsraelTraffic(accessToken, propertyId, reportDate);
+        } catch (err) {
+            console.error('sendDailyActivitySummary google analytics error:', err);
+        }
+
         const origin = 'https://pirsum-hamonim.com';
-        const html = buildEmailHtml(reportDate, rows, totals, origin);
+        const html = buildEmailHtml(reportDate, rows, totals, origin, ga);
         const subject = `📊 סיכום פעילות יומי — ${formatDateHe(reportDate)}`;
 
         if (dryRun) {
@@ -289,6 +334,8 @@ export default async function (req: Request): Promise<Response> {
                 businesses_count: rows.length,
                 totals,
                 excluded_bot_events: excludedBotEvents,
+                excluded_foreign_events: excludedForeignEvents,
+                google_analytics: ga,
                 recipients,
                 rows,
             });
