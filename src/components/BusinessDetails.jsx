@@ -27,19 +27,14 @@ import { notifyContactMessage } from '@/functions/notifyContactMessage';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { getBusinessSchemaType } from '@/lib/businessSchemaType';
 import { recordViewCount } from '@/functions/recordViewCount';
+import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 import { getActivePromotionPointsCount } from '@/lib/promotionUtils';
 import OpeningHoursDisplay from '@/components/business/OpeningHoursDisplay';
 import BusinessPrevNextNav from '@/components/business/BusinessPrevNextNav';
 import { buildOpeningHoursSchema, hasOpeningHours } from '@/lib/openingHoursUtils';
 
 const trackEvent = (businessId, eventType) => {
-    base44.entities.BusinessAnalyticsEvent.create({
-        business_id: businessId,
-        event_type: eventType,
-        source: 'business_page',
-        timestamp: new Date().toISOString(),
-        user_agent: navigator.userAgent,
-    }).catch(() => {});
+    trackBusinessEvent({ businessId, eventType, source: 'business_page' }).catch(() => {});
 };
 
 // --- Sub-components ---

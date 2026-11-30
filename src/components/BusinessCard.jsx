@@ -6,20 +6,14 @@ import { createPageUrl } from '@/utils';
 import FavoriteButton from './FavoriteButton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createBusinessUrl } from '@/components/business/businessSlug';
-import { base44 } from '@/api/base44Client';
+import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import BusinessForm from './BusinessForm';
 import PromoModal from './PromoModal';
 import { isPdfUrl, pdfToImageUrl } from '@/lib/pdfToImage';
 
 const trackEvent = (businessId, eventType) => {
-    base44.entities.BusinessAnalyticsEvent.create({
-        business_id: businessId,
-        event_type: eventType,
-        source: 'business_card',
-        timestamp: new Date().toISOString(),
-        user_agent: navigator.userAgent,
-    }).catch(() => {});
+    trackBusinessEvent({ businessId, eventType, source: 'business_card' }).catch(() => {});
 };
 
 export default function BusinessCard({ business, recommendationCount, onCategoryClick, showOnSale, user, distanceKm, rotatePromo = false }) {

@@ -85,3 +85,47 @@ export async function fetchIsraelTraffic(accessToken: string, propertyId: string
         totalPageViews: totals.pageViews,
     };
 }
+
+export type GaPageViews = { path: string; views: number; shortId: string | null };
+
+const SHORT_ID_RE = /-([a-f0-9]{8})$/i;
+
+// כתובות דפי עסק באתר: /b/שם-עסק-XXXXXXXX, /lp/שם-עסק-XXXXXXXX/עמוד, /שם-עסק-XXXXXXXX/קטגוריה/עיר
+export function shortIdFromPath(path: string): string | null {
+    let decoded = path || '';
+    try {
+        decoded = decodeURIComponent(decoded);
+    } catch (_) {
+        // נתיב לא תקין — לא מזוהה כעסק
+    }
+    for (const segment of decoded.split('/')) {
+        const match = segment.match(SHORT_ID_RE);
+        if (match) return match[1].toLowerCase();
+    }
+    return null;
+}
+
+// צפיות בדפי עסק לפי נתיב, בתנועה מישראל בלבד
+export async function fetchIsraelBusinessPageViews(accessToken: string, propertyId: string, date: string): Promise<GaPageViews[]> {
+    const data = await gaFetch(`${GA_DATA_URL}/properties/${propertyId}:runReport`, accessToken, {
+        method: 'POST',
+        body: JSON.stringify({
+            dateRanges: [{ startDate: date, endDate: date }],
+            dimensions: [{ name: 'pagePath' }],
+            metrics: [{ name: 'screenPageViews' }],
+            dimensionFilter: {
+                filter: { fieldName: 'country', stringFilter: { matchType: 'EXACT', value: 'Israel' } },
+            },
+            orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+            limit: 1000,
+        }),
+    });
+
+    const rows: GaPageViews[] = [];
+    for (const row of (data?.rows || [])) {
+        const path = row?.dimensionValues?.[0]?.value || '';
+        const views = Number(row?.metricValues?.[0]?.value || 0);
+        if (views > 0) rows.push({ path, views, shortId: shortIdFromPath(path) });
+    }
+    return rows;
+}

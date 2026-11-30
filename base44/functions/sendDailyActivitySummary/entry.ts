@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { isBotUserAgent } from '../../shared/botDetection.ts';
 import { escapeHtml } from '../../shared/escapeHtml.ts';
-import { fetchIsraelTraffic, resolvePropertyId } from '../../shared/googleAnalyticsTraffic.ts';
+import { fetchIsraelBusinessPageViews, fetchIsraelTraffic, resolvePropertyId } from '../../shared/googleAnalyticsTraffic.ts';
 
 // דוח פעילות יומי לעסקים — נשלח לכתובות המנהלים הנבחרות (AdminNotificationRecipient)
 // חלון הדיווח: היום הקלנדרי הקודם בחצות עד חצות לפי Asia/Jerusalem.
@@ -186,7 +186,7 @@ function buildEmailHtml(reportDate: string, rows: any[], totals: any, origin: st
     </table>
 
     <div style="background:#f8fafc;border-right:4px solid #dc2626;border-radius:8px;padding:12px 16px;margin-top:20px;font-size:13px;color:#475569;">
-      הנתונים אינם כוללים כניסות ולחיצות של בעלי העסקים עצמם, אינם כוללים בוטים וסורקים מוכרים ואינם כוללים תנועה מחוץ לישראל. תעבורת בוטים שאינה מזוהה אינה ניתנת להחרגה.
+      הצפיות לפי עסק נלקחות מ-Google Analytics ומציגות תנועה מישראל בלבד. הלחיצות והפניות נרשמות באתר, בהחרגת בוטים וסורקים מוכרים ובהחרגת תנועה שזוהתה מחוץ לישראל.
     </div>
     <p style="margin:18px 0 0;font-size:14px;color:#475569;">לצפייה מלאה: <a href="${origin}/AdminAnalytics" style="color:#dc2626;font-weight:700;text-decoration:none;">אנליטיקס בממשק הניהול</a></p>
   </div>
@@ -259,9 +259,9 @@ export default async function (req: Request): Promise<Response> {
                 excludedForeignEvents++;
                 continue;
             }
+            if (event.event_type === 'page_view') continue; // הצפיות מגיעות מ-Google Analytics
             const row = rowFor(event.business_id);
-            if (event.event_type === 'page_view') row.views++;
-            else if (event.event_type === 'phone_revealed') row.phone_reveals++;
+            if (event.event_type === 'phone_revealed') row.phone_reveals++;
             else if (event.event_type === 'phone_call') row.phone_calls++;
             else if (event.event_type === 'whatsapp_click') row.whatsapp++;
         }
@@ -273,6 +273,35 @@ export default async function (req: Request): Promise<Response> {
         for (const rec of recommendationsRaw) {
             if (!rec?.business_id) continue;
             rowFor(rec.business_id).recommendations++;
+        }
+
+        // צפיות לפי עסק מ-Google Analytics (ישראל בלבד) — כשל כאן לא מונע את שליחת הדוח
+        let ga = null;
+        try {
+            const { accessToken } = await base44.asServiceRole.connectors.getConnection('google_analytics');
+            const savedProperty = toArray(await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: 'google_analytics_property_id' })));
+            const propertyId = await resolvePropertyId(accessToken, savedProperty[0]?.value || null);
+            ga = await fetchIsraelTraffic(accessToken, propertyId, reportDate);
+
+            const pageViews = await fetchIsraelBusinessPageViews(accessToken, propertyId, reportDate);
+            // כתובת דף העסק מסתיימת ב-8 התווים הראשונים של מזהה העסק
+            const needed = new Set(pageViews.map((p) => p.shortId).filter(Boolean) as string[]);
+            const idByShortId = new Map<string, string>();
+            if (needed.size > 0) {
+                const activeBusinesses = toArray(await withRetry(() => base44.asServiceRole.entities.Business.filter({ is_active: true })));
+                for (const business of activeBusinesses) {
+                    const shortId = String(business?.id || '').slice(0, 8).toLowerCase();
+                    if (needed.has(shortId)) idByShortId.set(shortId, business.id);
+                }
+            }
+            for (const pv of pageViews) {
+                if (!pv.shortId) continue;
+                const businessId = idByShortId.get(pv.shortId);
+                if (!businessId) continue;
+                rowFor(businessId).views += pv.views;
+            }
+        } catch (err) {
+            console.error('sendDailyActivitySummary google analytics error:', err);
         }
 
         const businessIds = [...perBusiness.keys()];
@@ -309,17 +338,6 @@ export default async function (req: Request): Promise<Response> {
 
         const recipientsRaw = toArray(await withRetry(() => base44.asServiceRole.entities.AdminNotificationRecipient.filter({ is_active: true })));
         const recipients = [...new Set(recipientsRaw.map((r: any) => (r.email || '').trim().toLowerCase()).filter(Boolean))];
-
-        // תנועה מישראל לפי Google Analytics — כשל כאן לא מונע את שליחת הדוח
-        let ga = null;
-        try {
-            const { accessToken } = await base44.asServiceRole.connectors.getConnection('google_analytics');
-            const savedProperty = toArray(await withRetry(() => base44.asServiceRole.entities.SystemSetting.filter({ key: 'google_analytics_property_id' })));
-            const propertyId = await resolvePropertyId(accessToken, savedProperty[0]?.value || null);
-            ga = await fetchIsraelTraffic(accessToken, propertyId, reportDate);
-        } catch (err) {
-            console.error('sendDailyActivitySummary google analytics error:', err);
-        }
 
         const origin = 'https://pirsum-hamonim.com';
         const html = buildEmailHtml(reportDate, rows, totals, origin, ga);

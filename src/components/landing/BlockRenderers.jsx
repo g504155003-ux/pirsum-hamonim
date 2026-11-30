@@ -10,16 +10,11 @@ import IconPickerModal, { ICON_MAP } from './IconPickerModal';
 import AddRecommendationBlockView from './AddRecommendationBlockView';
 import CompactOpeningHours from './CompactOpeningHours';
 import { notifyContactMessage } from '@/functions/notifyContactMessage';
+import { trackBusinessEvent } from '@/functions/trackBusinessEvent';
 
 const trackLandingEvent = (businessId, eventType) => {
   if (!businessId) return;
-  base44.entities.BusinessAnalyticsEvent.create({
-    business_id: businessId,
-    event_type: eventType,
-    source: 'landing_page',
-    timestamp: new Date().toISOString(),
-    user_agent: navigator.userAgent,
-  }).catch(() => {});
+  trackBusinessEvent({ businessId, eventType, source: 'landing_page' }).catch(() => {});
 };
 
 const getPresetClasses = (style) => {
