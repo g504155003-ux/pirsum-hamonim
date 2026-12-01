@@ -15,7 +15,7 @@ from chain_model import ChainModel
 ENDPOINT = "https://cjwaywprzeirpiwdocaj.supabase.co/functions/v1/price-import-v2"
 AUDIENCE = "pirsum-hamonim-price-import"
 MAX_FAILED_SHARE = 0.05          # more missing stores than this: keep yesterday's snapshot
-CHUNK_BYTES = 4_000_000
+CHUNK_BYTES = 2_000_000   # smaller requests: the gateway ran out of memory on 4 MB batches (Shufersal, 1.12.2026)
 # A job may spend at most this long waiting on a failing gateway (failed attempts + pauses) before it gives up.
 # Without a cap, 7 attempts of up to 120 s + 30 s pauses kept a job alive for ~18 minutes of billed Actions time
 # for a database that was not answering. The next scheduled run imports the chain again.
@@ -95,7 +95,8 @@ class Gateway:
                 # The database is restarting, reloading its schema (PGRST002) or too busy to answer in time
                 # (database_unavailable): this passes in a minute or two, so wait longer and try more times.
                 # Every gateway action is safe to repeat.
-                if "PGRST002" in detail or "schema cache" in detail or "database_unavailable" in detail or error.code == 504:
+                if ("PGRST002" in detail or "schema cache" in detail or "database_unavailable" in detail
+                        or "WORKER_RESOURCE_LIMIT" in detail or error.code in (504, 546)):
                     slow, attempts = True, 7
             except Exception as error:  # noqa: BLE001
                 last = RuntimeError("Gateway " + type(error).__name__)
