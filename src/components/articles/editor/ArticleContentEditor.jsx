@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill, { Quill } from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import './articleToolbar.css';
+import useArticleImageFlow from '../useArticleImageFlow';
 import { ImagePlus, Images, Loader2, ClipboardPaste, Undo2, Redo2, Table2, Minus, FileUp } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import {importArticleFile,compressArticleImage} from './articleImport';
@@ -101,6 +102,8 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [selected,setSelected] = useState(null), [galleryOpen,setGalleryOpen] = useState(false);
   const editorHost = useRef(null);
   const imageTools = useRef(null);
+  const getImageBody = React.useCallback(() => ref.current?.getEditor().root, []);
+  const flow = useArticleImageFlow(getImageBody);
   const actionBar = useRef(null);
   React.useLayoutEffect(() => {
     const host = editorHost.current;
@@ -270,7 +273,8 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     </div>
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     <div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardPaste size={16}/> אפשר להדביק תוכן מעוצב ממייל או Word, לגרור תמונות לתוכן או להדביק אותן באמצעות Ctrl+V.</div>
-    <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
+    <style ref={flow.styles} />
+    <div id={flow.scope} data-article-flow="" className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
       <ReactQuill ref={ref} theme="snow" value={toEditorHtml(value)} onChange={html=>onChange(RICH_PREFIX+html)} onChangeSelection={range=>{if(range)selection.current=range;}} modules={modules} formats={formats} placeholder="כאן מתחילים לכתוב את המאמר..."/>
     </div>
     {images.length > 0 && <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
