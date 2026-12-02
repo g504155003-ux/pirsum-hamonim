@@ -99,6 +99,42 @@ function labelArticleToolbar(toolbar) {
 export default function ArticleContentEditor({ value, onChange, business, onBusyChange }) {
   const ref = useRef(null), input = useRef(null), importInput=useRef(null), selection = useRef(null);
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [selected,setSelected] = useState(null), [galleryOpen,setGalleryOpen] = useState(false);
+  const editorHost = useRef(null);
+  const imageTools = useRef(null);
+  React.useLayoutEffect(() => {
+    const host = editorHost.current;
+    const panel = imageTools.current;
+    if (!selected || !panel || !host) return;
+    const dialog = host.closest('[role="dialog"]');
+    const position = () => {
+      const image = selected.getBoundingClientRect();
+      const bounds = host.getBoundingClientRect();
+      const clip = dialog?.getBoundingClientRect();
+      const top = Math.max(0, clip?.top ?? 0) + 8;
+      const bottom = Math.min(window.innerHeight, clip?.bottom ?? window.innerHeight) - 8;
+      panel.style.visibility = image.bottom < top || image.top > bottom ? 'hidden' : 'visible';
+      panel.style.maxHeight = Math.max(0, bottom - top) + 'px';
+      const height = panel.offsetHeight;
+      const below = image.bottom + 8;
+      const above = image.top - height - 8;
+      const preferred = below + height <= bottom ? below : above;
+      const y = Math.max(top, Math.min(preferred, bottom - height));
+      const x = Math.max(0, Math.min(image.right - bounds.left - panel.offsetWidth, bounds.width - panel.offsetWidth));
+      panel.style.top = (y - bounds.top) + 'px';
+      panel.style.left = x + 'px';
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    [selected, host, panel, dialog].filter(Boolean).forEach(node => observer.observe(node));
+    document.addEventListener('scroll', position, true);
+    window.addEventListener('resize', position);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', position);
+    };
+  }, [selected, value]);
+
   const [images, setImages] = useState([]);
   React.useLayoutEffect(() => {
     const root = ref.current?.getEditor().root;
@@ -197,7 +233,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const insertBlock=(name,value)=>{const q=ref.current.getEditor();const at=selection.current?.index??q.getLength()-1;q.insertEmbed(at,name,value,'user');q.setSelection(Math.min(at+1,q.getLength()-1),0);};
   const replaceImage=useRef(null);
   const words=articleText(value).split(/\s+/).filter(Boolean).length;
-  return <div className="space-y-3" dir="rtl">
+  return <div ref={editorHost} className="relative space-y-3" dir="rtl">
     <div className="flex flex-wrap gap-2 items-center">
       <button type="button" disabled={busy} onClick={()=>input.current.click()} className="inline-flex items-center gap-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 text-sm font-bold"><ImagePlus size={17}/> הוספת תמונה</button>
       <button type="button" onClick={()=>setGalleryOpen(!galleryOpen)} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Images size={17}/> גלריית העסק</button>
@@ -219,12 +255,20 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     </div>
     {images.length > 0 && <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
       בחירת תמונה לעריכה
-      <select className="rounded-lg border px-2 py-1" value={images.indexOf(selected)} onChange={e=>setSelected(images[Number(e.target.value)] || null)}>
+      <select className="rounded-lg border px-2 py-1" value={images.indexOf(selected)} onChange={e=>{
+        const image = images[Number(e.target.value)] || null;
+        setSelected(image);
+        image?.scrollIntoView({block:'center', inline:'nearest'});
+      }}>
         <option value={-1}>בחרו תמונה או לחצו עליה במאמר</option>
         {images.map((img,i)=><option key={i} value={i}>תמונה {i+1}{img.alt ? ' · '+img.alt : ''}</option>)}
       </select>
     </label>}
-    {selected&&<div className="flex flex-wrap items-center gap-2 border rounded-lg bg-slate-50 p-2 text-sm"><b>עריכת תמונה {images.indexOf(selected)+1} מתוך {images.length}</b><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" value={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onChange={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" value={selected.alt} onChange={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" disabled={busy} onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
+    {selected&&<div ref={imageTools} role="group" aria-label="עריכת התמונה הנבחרת" className="absolute z-30 flex w-full max-w-lg flex-wrap items-center gap-2 overflow-y-auto rounded-xl border border-teal-300 bg-white p-3 text-sm shadow-lg" style={{margin:0}}>
+      <div className="flex w-full items-center justify-between">
+        <b>עריכת תמונה {images.indexOf(selected)+1} מתוך {images.length}</b>
+        <button type="button" className="rounded px-2 py-1 text-slate-600" onClick={()=>setSelected(null)}>סגירה</button>
+      </div><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" value={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onChange={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" value={selected.alt} onChange={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" disabled={busy} onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
     <div className="flex justify-between flex-wrap gap-2 text-xs text-slate-500"><span>{words} מילים · כ־{Math.max(1,Math.ceil(words/200))} דקות קריאה</span><span>תמונות וקובצי PDF שמועלים כאן מיועדים לפרסום פומבי; אין לצרף מידע פרטי.</span></div>
   </div>;
 }
