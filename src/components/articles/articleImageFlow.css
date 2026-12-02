@@ -1,2 +1,5 @@
+.article-pdf { position: relative; display: inline-block; width: fit-content; max-width: 100%; padding: 0; border: 0; background: transparent; vertical-align: top; }
+.article-pdf img { display: block; max-width: 100%; height: auto; margin: 0 !important; }
+.article-pdf .article-pdf-label { position: absolute; bottom: 6px; right: 6px; background: #115e59; color: white; padding: 4px 10px; border-radius: 6px; font: bold 14px/1.5 sans-serif; cursor: pointer; }
 [data-article-flow].ql-editor, [data-article-flow] .ql-editor { display: flow-root; }
 [data-article-flow] .article-editor-table, [data-article-flow] hr { clear: both; }
