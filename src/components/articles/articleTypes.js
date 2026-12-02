@@ -21,6 +21,7 @@ export function getTypeMeta(value) {
 }
 
 export const STATUS_LABELS = {
+  scheduled:{label:'מתוזמן',className:'bg-indigo-50 text-indigo-700'},
   draft: { label: 'טיוטה', className: 'bg-slate-100 text-slate-600' },
   pending: { label: 'ממתין לאישור', className: 'bg-amber-50 text-amber-700' },
   published: { label: 'פורסם', className: 'bg-teal-50 text-teal-700' },

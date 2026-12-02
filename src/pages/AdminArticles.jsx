@@ -3,17 +3,19 @@ import { Link } from 'react-router-dom';
 import { Loader2, Check, X, Eye, Star, Trash2, ShieldAlert } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import ArticleStatusBadge from '@/components/articles/ArticleStatusBadge';
 import ArticleImage from '@/components/articles/ArticleImage';
-import ArticleBody from '@/components/articles/ArticleBody';
+import ArticleReadingContent from '@/components/articles/ArticleReadingContent';
 import {articleAction} from '@/components/articles/articleApi';
 import { getTypeMeta } from '@/components/articles/articleTypes';
 
 const TABS = [
   { value: 'pending', label: 'ממתינים לאישור' },
   { value: 'published', label: 'מפורסמים' },
+  {value:'scheduled',label:'מתוזמנים'},
   { value: 'all', label: 'כל התכנים' },
 ];
 
@@ -26,6 +28,7 @@ export default function AdminArticles() {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [schedule,setSchedule]=useState(null),[when,setWhen]=useState('');
 
   const load = async (currentTab = tab) => {
     setIsLoading(true);
@@ -70,7 +73,7 @@ export default function AdminArticles() {
 
   const reject = async () => {
     if (!rejectTarget) return;
-    await update(rejectTarget, { status: 'rejected', rejection_reason: rejectReason.trim() || 'לא צוין נימוק' });
+    try{await articleAction('reject',{id:rejectTarget.id,reason:rejectReason.trim()});await load(tab);}catch(e){window.alert(e.message);return;}
     setRejectTarget(null);
     setRejectReason('');
   };
@@ -163,6 +166,8 @@ export default function AdminArticles() {
                       <Eye className="w-4 h-4 ml-1.5" />
                       תצוגה מקדימה
                     </Button>
+                    {article.status === 'pending' && <Button variant="outline" size="sm" onClick={()=>{setWhen('');setSchedule(article);}}>תזמון פרסום</Button>}
+                    {article.status==='scheduled'&&<Button variant="outline" size="sm" onClick={async()=>{try{await articleAction('cancelSchedule',{id:article.id});await load(tab);}catch(e){window.alert(e.message);}}}>ביטול תזמון</Button>}
                     {article.status === 'pending' && (
                       <Button
                         size="sm"
@@ -239,12 +244,7 @@ export default function AdminArticles() {
               </span>
               <h2 className="text-2xl font-black text-slate-900 mt-3">{preview.title}</h2>
               <p className="text-slate-500 mt-2">{preview.summary}</p>
-              {preview.cover_image_uri && (
-                <ArticleImage uri={preview.cover_image_uri} alt="" className="w-full rounded-xl mt-4 max-h-64 object-cover" />
-              )}
-              <div className="mt-4">
-                <ArticleBody content={preview.content} />
-              </div>
+              <ArticleReadingContent article={preview}/>
               {preview.status === 'pending' && (
                 <div className="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
                   <Button variant="outline" onClick={() => setPreview(null)}>סגירה</Button>
@@ -261,6 +261,7 @@ export default function AdminArticles() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={!!schedule} onOpenChange={v=>!v&&setSchedule(null)}><DialogContent dir="rtl"><DialogTitle>תזמון פרסום</DialogTitle><DialogDescription>המועד לפי שעון המכשיר. אישור מנהל נדרש.</DialogDescription><Input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/><Button disabled={!when||busy} onClick={async()=>{setBusy(true);try{await articleAction('schedule',{id:schedule.id,publishAt:new Date(when).toISOString()});setSchedule(null);await load(tab);}catch(e){window.alert(e.message);}finally{setBusy(false);}}}>אישור ותזמון</Button></DialogContent></Dialog>
       <Dialog open={!!rejectTarget} onOpenChange={(open) => !open && setRejectTarget(null)}>
         <DialogContent className="max-w-md" dir="rtl">
           <DialogHeader>
