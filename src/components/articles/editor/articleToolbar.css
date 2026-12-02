@@ -39,7 +39,7 @@
 .article-quill .ql-toolbar button::after,
 .article-quill .ql-toolbar .ql-picker-label::after { content: attr(aria-label); white-space: nowrap; }
 .article-quill .ql-toolbar .ql-picker .ql-picker-label::before { display: none; }
-.article-quill .ql-toolbar .ql-picker-item[data-caption]::before { content: attr(data-caption); }
+.article-quill .ql-toolbar .ql-picker-item[data-caption]::before { content: attr(data-caption) !important; }
 .article-quill .ql-toolbar .ql-align .ql-picker-item { width: auto; }
 .article-quill .ql-toolbar .ql-align .ql-picker-item svg { display: none; }
 .article-quill .ql-toolbar .ql-picker-options { right: 0; left: auto; min-width: 100%; text-align: right; white-space: nowrap; }
