@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill, { Quill } from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import './articleToolbar.css';
 import { ImagePlus, Images, Loader2, ClipboardPaste, Undo2, Redo2, Table2, Minus, FileUp } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import {importArticleFile,compressArticleImage} from './articleImport';
@@ -16,6 +17,36 @@ class ArticleRule extends BlockEmbed {static blotName='articleRule';static tagNa
 Quill.register(ArticleTable,true);Quill.register(ArticleRule,true);
 const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','articleTable','articleRule'];
 const imageTypes = ['image/jpeg','image/png','image/webp','image/gif'];
+
+function labelArticleToolbar(toolbar) {
+  const captions = {
+    header: 'סגנון פסקה', size: 'גודל גופן', bold: 'מודגש', italic: 'נטוי',
+    underline: 'קו תחתון', strike: 'קו חוצה', color: 'צבע טקסט', background: 'צבע רקע',
+    align: 'יישור', direction: 'כתיבה מימין לשמאל', blockquote: 'ציטוט', link: 'קישור', clean: 'ניקוי עיצוב',
+    list: { ordered: 'רשימה ממוספרת', bullet: 'רשימת תבליטים' },
+    indent: { '+1': 'הגדלת הזחה', '-1': 'הקטנת הזחה' },
+  };
+  const choices = {
+    header: { '': 'טקסט רגיל', 1: 'כותרת 1', 2: 'כותרת 2', 3: 'כותרת 3' },
+    size: { small: 'קטן', '': 'רגיל', large: 'גדול', huge: 'גדול מאוד' },
+    align: { '': 'לשמאל', center: 'למרכז', right: 'לימין', justify: 'לשני הצדדים' },
+  };
+  for (const [format, caption] of Object.entries(captions)) {
+    toolbar.querySelectorAll('button.ql-' + format + ', .ql-picker.ql-' + format).forEach(control => {
+      const label = typeof caption === 'string' ? caption : caption[control.value];
+      const trigger = control.querySelector('.ql-picker-label') || control;
+      trigger.setAttribute('aria-label', label);
+      trigger.title = label;
+      control.querySelectorAll('.ql-picker-item').forEach(item => {
+        const choice = choices[format]?.[item.dataset.value || ''];
+        if (choice) {
+          item.dataset.caption = choice;
+          item.setAttribute('aria-label', choice);
+        }
+      });
+    });
+  }
+}
 
 export default function ArticleContentEditor({ value, onChange, business, onBusyChange }) {
   const ref = useRef(null), input = useRef(null), importInput=useRef(null), selection = useRef(null);
@@ -46,8 +77,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
   useEffect(() => {
     const q = ref.current?.getEditor(); if (!q) return;
-    const toolLabels={header:'סגנון כותרת',size:'גודל גופן',bold:'מודגש',italic:'נטוי',underline:'קו תחתון',strike:'קו חוצה',color:'צבע טקסט',background:'צבע רקע',align:'יישור',direction:'כיוון כתיבה',list:'רשימה',indent:'הזחה',blockquote:'ציטוט',link:'קישור',clean:'ניקוי עיצוב'};
-    q.getModule('toolbar').container.querySelectorAll('button,.ql-picker').forEach(el=>{const k=Object.keys(toolLabels).find(k=>el.classList.contains('ql-'+k)); if(k){el.title=toolLabels[k];el.setAttribute('aria-label',toolLabels[k]);}});
+    labelArticleToolbar(q.getModule('toolbar').container);
     const paste = (e) => {
       const files = Array.from(e.clipboardData?.files || []).filter(f => imageTypes.includes(f.type));
       const html=e.clipboardData?.getData('text/html');
@@ -88,8 +118,8 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
       <button type="button" disabled={busy} title="ייבוא Word או HTML" onClick={()=>importInput.current.click()} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><FileUp size={17}/> ייבוא Word / HTML</button><input ref={importInput} type="file" accept=".docx,.html,.htm" className="hidden" onChange={e=>{importFile(e.target.files?.[0]);e.target.value='';}}/>
       <button type="button" title="הוספת טבלה" onClick={()=>setTable({at:null,rows:[['כותרת 1','כותרת 2'],['','']]})} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Table2 size={17}/> טבלה</button>
       <button type="button" title="קו מפריד" onClick={()=>insertBlock('articleRule',true)} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Minus size={17}/> קו מפריד</button>
-      <button type="button" title="ביטול פעולה" aria-label="ביטול פעולה" onClick={()=>ref.current.getEditor().history.undo()} className="border rounded-lg p-2"><Undo2 size={17}/></button>
-      <button type="button" title="ביצוע חוזר" aria-label="ביצוע חוזר" onClick={()=>ref.current.getEditor().history.redo()} className="border rounded-lg p-2"><Redo2 size={17}/></button>
+      <button type="button" title="ביטול פעולה" aria-label="ביטול פעולה" onClick={()=>ref.current.getEditor().history.undo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Undo2 size={17}/> ביטול פעולה</button>
+      <button type="button" title="ביצוע חוזר" aria-label="ביצוע חוזר" onClick={()=>ref.current.getEditor().history.redo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Redo2 size={17}/> ביצוע חוזר</button>
       <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{upload(e.target.files);e.target.value='';}}/>
       <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{const q=ref.current.getEditor(),blot=selected&&Quill.find(selected);if(blot)upload(e.target.files,false,null,q.getIndex(blot));e.target.value='';}}/>
       {busy&&<span className="flex items-center gap-1 text-sm text-teal-700"><Loader2 size={16} className="animate-spin"/> מעלה קובץ...</span>}
@@ -98,7 +128,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     {table && <div className="border rounded-xl p-3 space-y-2 bg-slate-50"><b>עריכת טבלה</b><div className="overflow-x-auto"><table className="w-full border-collapse"> <tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j} className="border p-1"><input aria-label={'תא '+(i+1)+','+(j+1)} className="w-full min-w-[65px] border rounded p-1 bg-white" value={cell} onChange={e=>setTable(t=>({...t,rows:t.rows.map((r,a)=>r.map((c,b)=>a===i&&b===j?e.target.value:c))}))}/></td>)}</tr>)}</tbody></table></div><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setTable(t=>({...t,rows:[...t.rows,Array(t.rows[0].length).fill('')]}))} disabled={table.rows.length>=20} className="border rounded p-2">+ שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>[...r,''])}))} disabled={table.rows[0].length>=8} className="border rounded p-2">+ עמודה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.slice(0,-1)}))} disabled={table.rows.length<=1} className="border rounded p-2">− שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>r.slice(0,-1))}))} disabled={table.rows[0].length<=1} className="border rounded p-2">− עמודה</button><button type="button" onClick={()=>{if(table.at!==null){const q=ref.current.getEditor();q.deleteText(table.at,1,'user');q.insertEmbed(table.at,'articleTable',table.rows,'user');}else insertBlock('articleTable',table.rows);setTable(null);}} className="bg-teal-700 text-white rounded p-2">שמירת טבלה</button><button type="button" onClick={()=>{if(table.at!==null)ref.current.getEditor().deleteText(table.at,1,'user');setTable(null);}} className="border rounded p-2">{table.at!==null?'מחיקת טבלה':'ביטול'}</button></div></div>}
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     <div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardPaste size={16}/> אפשר להדביק תוכן מעוצב ממייל או Word, לגרור תמונות לתוכן או להדביק אותן באמצעות Ctrl+V.</div>
-    <div className="rounded-xl overflow-hidden border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:text-right [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
+    <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:text-right [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
       <ReactQuill ref={ref} theme="snow" value={toEditorHtml(value)} onChange={html=>onChange(RICH_PREFIX+html)} onChangeSelection={range=>{if(range)selection.current=range;}} modules={modules} formats={formats} placeholder="כאן מתחילים לכתוב את המאמר..."/>
     </div>
     {selected&&<div className="flex flex-wrap items-center gap-2 border rounded-lg bg-slate-50 p-2 text-sm"><b>עריכת תמונה:</b><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" defaultValue={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onPointerUp={e=>editImage('width',e.currentTarget.value)} onKeyUp={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" key={selected.src} defaultValue={selected.alt} onBlur={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
