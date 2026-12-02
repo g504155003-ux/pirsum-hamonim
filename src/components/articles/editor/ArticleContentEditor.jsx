@@ -101,6 +101,21 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [selected,setSelected] = useState(null), [galleryOpen,setGalleryOpen] = useState(false);
   const editorHost = useRef(null);
   const imageTools = useRef(null);
+  const actionBar = useRef(null);
+  React.useLayoutEffect(() => {
+    const host = editorHost.current;
+    const actions = actionBar.current;
+    const header = host.closest('[role="dialog"]')?.querySelector('[data-article-dialog-header]');
+    const measure = () => {
+      host.style.setProperty('--article-header-height', (header?.offsetHeight || 0) + 'px');
+      host.style.setProperty('--article-actions-height', actions.offsetHeight + 'px');
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(actions);
+    if (header) observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   React.useLayoutEffect(() => {
     const host = editorHost.current;
     const panel = imageTools.current;
@@ -110,7 +125,8 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
       const image = selected.getBoundingClientRect();
       const bounds = host.getBoundingClientRect();
       const clip = dialog?.getBoundingClientRect();
-      const top = Math.max(0, clip?.top ?? 0) + 8;
+      const toolbarBottom = host.querySelector('.ql-toolbar')?.getBoundingClientRect().bottom ?? 0;
+      const top = Math.max(0, clip?.top ?? 0, toolbarBottom) + 8;
       const bottom = Math.min(window.innerHeight, clip?.bottom ?? window.innerHeight) - 8;
       panel.style.visibility = image.bottom < top || image.top > bottom ? 'hidden' : 'visible';
       panel.style.maxHeight = Math.max(0, bottom - top) + 'px';
@@ -234,7 +250,8 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
   const replaceImage=useRef(null);
   const words=articleText(value).split(/\s+/).filter(Boolean).length;
   return <div ref={editorHost} className="relative space-y-3" dir="rtl">
-    <div className="flex flex-wrap gap-2 items-center">
+    <div ref={actionBar} className="article-action-bar">
+    <div className="article-actions flex flex-wrap gap-2 items-center">
       <button type="button" disabled={busy} onClick={()=>input.current.click()} className="inline-flex items-center gap-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 text-sm font-bold"><ImagePlus size={17}/> הוספת תמונה</button>
       <button type="button" onClick={()=>setGalleryOpen(!galleryOpen)} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><Images size={17}/> גלריית העסק</button>
       <button type="button" disabled={busy} title="ייבוא Word או HTML" onClick={()=>importInput.current.click()} className="inline-flex gap-2 items-center rounded-lg border px-3 py-2 text-sm"><FileUp size={17}/> ייבוא Word / HTML</button><input ref={importInput} type="file" accept=".docx,.html,.htm" className="hidden" onChange={e=>{importFile(e.target.files?.[0]);e.target.value='';}}/>
@@ -246,8 +263,11 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
       <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{if(selected)upload(e.target.files,false,null,selected);e.target.value='';}}/>
       {busy&&<span className="flex items-center gap-1 text-sm text-teal-700"><Loader2 size={16} className="animate-spin"/> מעלה קובץ...</span>}
     </div>
+    {(galleryOpen || table) && <div className="article-action-panel">
     {galleryOpen && <div className="border rounded-xl p-3">{gallery.length ? <div className="grid grid-cols-3 gap-2">{[...new Set(gallery)].map(url=><button key={url} type="button" onClick={()=>{const q=ref.current.getEditor(),at=selection.current?.index??q.getLength()-1;q.insertEmbed(at,'image',url,'user');q.insertText(at+1,'\n','user');setGalleryOpen(false);}}><img src={url} className="w-full h-24 object-cover rounded-lg" alt="הוספה למאמר"/></button>)}</div> : <p className="text-sm text-slate-500">לא נמצאו תמונות זמינות בגלריה.</p>}</div>}
     {table && <div className="border rounded-xl p-3 space-y-2 bg-slate-50"><b>עריכת טבלה</b><div className="overflow-x-auto"><table className="w-full border-collapse"> <tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j} className="border p-1"><input aria-label={'תא '+(i+1)+','+(j+1)} className="w-full min-w-[65px] border rounded p-1 bg-white" value={cell} onChange={e=>setTable(t=>({...t,rows:t.rows.map((r,a)=>r.map((c,b)=>a===i&&b===j?e.target.value:c))}))}/></td>)}</tr>)}</tbody></table></div><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setTable(t=>({...t,rows:[...t.rows,Array(t.rows[0].length).fill('')]}))} disabled={table.rows.length>=20} className="border rounded p-2">+ שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>[...r,''])}))} disabled={table.rows[0].length>=8} className="border rounded p-2">+ עמודה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.slice(0,-1)}))} disabled={table.rows.length<=1} className="border rounded p-2">− שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>r.slice(0,-1))}))} disabled={table.rows[0].length<=1} className="border rounded p-2">− עמודה</button><button type="button" onClick={()=>{if(table.at!==null){const q=ref.current.getEditor();q.deleteText(table.at,1,'user');q.insertEmbed(table.at,'articleTable',table.rows,'user');}else insertBlock('articleTable',table.rows);setTable(null);}} className="bg-teal-700 text-white rounded p-2">שמירת טבלה</button><button type="button" onClick={()=>{if(table.at!==null)ref.current.getEditor().deleteText(table.at,1,'user');setTable(null);}} className="border rounded p-2">{table.at!==null?'מחיקת טבלה':'ביטול'}</button></div></div>}
+    </div>}
+    </div>
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     <div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardPaste size={16}/> אפשר להדביק תוכן מעוצב ממייל או Word, לגרור תמונות לתוכן או להדביק אותן באמצעות Ctrl+V.</div>
     <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
