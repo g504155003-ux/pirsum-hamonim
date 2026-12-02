@@ -32,7 +32,11 @@ function render(node, key) {
     const src = safeUrl(node.getAttribute('src'), true);
     if (!src) return null;
     const width = node.getAttribute('width');
-    return <img key={key} src={src} alt={node.getAttribute('alt') || ''} loading="lazy" className="inline-block max-w-full h-auto rounded-lg" style={{width: /^\d{1,4}$/.test(width || '') ? Math.min(Number(width),1200) + 'px' : undefined}} />;
+    const align = node.dataset.imageAlign;
+    const imageStyle = ['left','center','right'].includes(align)
+      ? { display: 'block', marginLeft: align === 'left' ? 0 : 'auto', marginRight: align === 'right' ? 0 : 'auto' }
+      : {};
+    return <img key={key} src={src} alt={node.getAttribute('alt') || ''} loading="lazy" className="inline-block max-w-full h-auto rounded-lg" style={{...imageStyle, width: /^\d{1,4}$/.test(width || '') ? Math.min(Number(width),1200) + 'px' : undefined}} />;
   }
   return React.createElement(tag, props, ['br','hr'].includes(tag) ? undefined : children);
 }
