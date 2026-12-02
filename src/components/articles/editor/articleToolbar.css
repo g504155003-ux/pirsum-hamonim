@@ -76,5 +76,21 @@
 .article-quill .ql-toolbar .ql-align .ql-picker-item svg { display: none; }
 .article-quill .ql-toolbar .ql-picker-options { right: 0; left: auto; min-width: 100%; text-align: right; white-space: nowrap; }
 .article-quill .ql-toolbar .ql-color-picker .ql-picker-options { width: 152px; }
+.article-quill .ql-toolbar .ql-articleIcon.ql-expanded .ql-picker-options {
+  display: grid;
+  grid-template-columns: repeat(4, 2.35rem);
+  gap: 2px;
+  padding: 5px;
+  max-height: min(44vh, 15rem);
+  overflow-y: auto;
+}
+.article-quill .ql-toolbar .ql-articleIcon .ql-picker-item {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  border-radius: 5px;
+  font: 20px/1.2 system-ui, sans-serif;
+}
+.article-quill .ql-toolbar .ql-articleIcon .ql-picker-item:is(:hover, :focus-visible) { background: #ccfbf1; }
 .article-quill .ql-toolbar button.ql-active { background: #ccfbf1; border-color: #0f766e; }
 .article-quill .ql-toolbar :focus-visible { outline: 2px solid #0f766e; outline-offset: 1px; }
