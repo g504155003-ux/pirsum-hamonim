@@ -50,23 +50,32 @@
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(ol, ul) { padding-inline: 0; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]) {
   --article-indent: 0;
-  --marker-space: 0em;
   --indent-space: calc(var(--article-indent) * min(2em, 4vw));
   padding-inline-end: 0 !important;
-  padding-inline-start: calc(var(--indent-space) + var(--marker-space)) !important;
-}
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li {
-  position: relative;
-  --marker-space: 2.8em;
+  padding-inline-start: var(--indent-space) !important;
 }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]):not([class*="ql-align-"]) { text-align: start; }
-:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li::before {
-  position: absolute;
-  inset-inline-start: var(--indent-space);
-  width: calc(var(--marker-space) - .4em);
-  margin: 0 !important;
-  text-align: end !important;
+
+/* The browser aligns outside markers with the first text baseline. Reserve
+   room on the item's writing side, including for wrapped lines. */
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(ol, ul) > li {
+  display: list-item;
+  list-style-position: outside;
+  margin-inline-start: calc(var(--indent-space) + 2em);
+  padding-inline-start: .35em !important;
 }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) li::before { content: none !important; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ul > li { list-style-type: disc; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li { list-style-type: decimal; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li::marker { content: counter(list-0, decimal) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-1::marker { content: counter(list-1, lower-alpha) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-2::marker { content: counter(list-2, lower-roman) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-3::marker { content: counter(list-3, decimal) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-4::marker { content: counter(list-4, lower-alpha) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-5::marker { content: counter(list-5, lower-roman) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-6::marker { content: counter(list-6, decimal) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-7::marker { content: counter(list-7, lower-alpha) "."; }
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) ol > li.ql-indent-8::marker { content: counter(list-8, lower-roman) "."; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-1 { --article-indent: 1; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-2 { --article-indent: 2; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) .ql-indent-3 { --article-indent: 3; }
