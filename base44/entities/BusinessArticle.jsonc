@@ -157,6 +157,13 @@
     "show_contact": {
       "type": "boolean",
       "default": true
+    },
+    "revision_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
     }
   },
   "required": [
