@@ -1,5 +1,5 @@
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.54';
-import {snapshot,publishArticle,notifyArticle} from '../../shared/articlePublication.ts';
+import {snapshot,publishArticle,notifyArticle,notifyArticleReview} from '../../shared/articlePublication.ts';
 const reply=(error,status=400)=>Response.json({error},{status});
 const fields=['title','summary','content','content_type','category','cover_image_uri','cover_alt','author_name','tags','gallery_uris','attachments','show_phone','show_contact'];
 const text=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -77,11 +77,14 @@ export default async function(req){
  if(pending&&!valid(data))return reply('יש למלא כותרת, תקציר ותוכן');
  const payload={...data,business_id:b.id,business_name:b.name,business_slug:slug(b),owner_email:existing?.owner_email||user.email,reading_minutes:Math.max(1,Math.ceil(bodyText(data.content).split(/\s+/).filter(Boolean).length/200)),status:pending?'pending':'draft',rejection_reason:null,submitted_at:pending?new Date().toISOString():null,published_at:null};
  let result;
+ let previousStatus = existing?.status;
  if(existing?.status==='published'){
    const page=await articles.filter({revision_of:existing.id,owner_email:existing.owner_email},{limit:10});const revision=page.items?.[0];if(revision?.status==='scheduled')return reply('יש לבטל את תזמון הגרסה לפני עריכתה',409);payload.revision_of=existing.id;
+   previousStatus = revision?.status;
    result=revision?await articles.update(revision.id,payload):await articles.create(payload);
  }else if(existing)result=await articles.update(existing.id,payload);
  else result=await articles.create(payload);
+ if (pending && previousStatus !== 'pending') await notifyArticleReview(api, payload);
  return Response.json({ok:true,id:result.id});
  }catch(e){console.error('manageBusinessArticle',e?.message);return reply('פעולת המאמר נכשלה. נסו שוב.',500);}
 }
