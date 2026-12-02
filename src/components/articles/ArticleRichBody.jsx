@@ -24,7 +24,7 @@ function render(node, key, openPdf) {
   const children = Array.from(node.childNodes).map((n,i) => render(n,i,openPdf));
   if (!allowed.has(tag)) return <React.Fragment key={key}>{children}</React.Fragment>;
   const props = { key };
-  const classes = Array.from(node.classList).filter(c => /^ql-(align-(center|right|left|justify)|direction-(rtl|ltr)|size-(small|large|huge)|indent-[1-8])$/.test(c) || (c.startsWith('ql-font-') && Object.hasOwn(articleFonts, c.slice(8))));
+  const classes = Array.from(node.classList).filter(c => /^ql-(align-(center|right|left|justify)|direction-(rtl|ltr)|size-(small|large|huge)|indent-[1-8]|marker-(disc|circle|square|dash|decimal|hebrew|latin))$/.test(c) || (c.startsWith('ql-font-') && Object.hasOwn(articleFonts, c.slice(8))));
   if (classes.length) props.className = classes.join(' ');
   const color = node.style.color, bg = node.style.backgroundColor;
   if (color || bg) props.style = { color: color || undefined, backgroundColor: bg || undefined };
