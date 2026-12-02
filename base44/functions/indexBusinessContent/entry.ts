@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
-import * as cheerio from 'npm:cheerio@1.0.0-rc.12';
+import { scanWebsite, summarizeSite } from '../../shared/siteScan.ts';
 import pdf from 'npm:pdf-parse@1.1.1';
 import { Buffer } from "node:buffer";
 
@@ -31,30 +31,34 @@ Deno.serve(async (req) => {
         if (business.categories) contentParts.push(business.categories.join(' '));
         if (business.locations) contentParts.push(business.locations.join(' '));
 
-        // 3. Scrape Website
-        if (business.website_url) {
-            try {
-                // Add https if missing
-                let url = business.website_url;
-                if (!url.startsWith('http')) url = 'https://' + url;
+        // 3. Scrape Website (home + up to 3 relevant inner pages) and summarize it with AI.
+        // Skip a fresh re-scan if the URL is unchanged and it was scanned successfully within 7 days (unless force).
+        const prevIndex = await base44.asServiceRole.entities.BusinessSearchIndex.filter({ business_id });
+        const prev = prevIndex && prevIndex[0];
+        const currentUrl = String(business.website_url || '').trim();
+        const scannedRecently = prev && prev.site_scan_status === 'ok' && prev.site_scan_url === currentUrl
+            && prev.site_scanned_at && (Date.now() - new Date(prev.site_scanned_at).getTime()) < 7 * 24 * 3600 * 1000;
 
-                const response = await fetch(url, {
-                    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Base44Bot/1.0)' },
-                    signal: AbortSignal.timeout(5000) // 5s timeout
-                });
-                
-                if (response.ok) {
-                    const html = await response.text();
-                    const $ = cheerio.load(html);
-                    // Remove scripts, styles
-                    $('script, style, nav, footer, header').remove();
-                    const text = $('body').text().replace(/\s+/g, ' ').trim();
-                    contentParts.push(text.substring(0, 5000)); // Limit to 5000 chars
-                }
-            } catch (err) {
-                console.warn(`Failed to scrape website for business ${business_id}:`, err.message);
+        let siteSummary = prev?.site_summary || '';
+        let siteScanStatus = prev?.site_scan_status || 'no_url';
+        let siteScannedAt = prev?.site_scanned_at || null;
+
+        if (!currentUrl) {
+            siteSummary = '';
+            siteScanStatus = 'no_url';
+            siteScannedAt = null;
+        } else if (!scannedRecently || body.force) {
+            const scan = await scanWebsite(currentUrl);
+            siteScanStatus = scan.status;
+            siteScannedAt = new Date().toISOString();
+            if (scan.status === 'ok') {
+                contentParts.push(scan.text);
+                siteSummary = await summarizeSite(base44, business.name || '', scan.text) || '';
+            } else {
+                siteSummary = '';
             }
         }
+        if (siteSummary) contentParts.push(siteSummary);
 
         // 4. Parse PDFs
         if (business.pdf_files && business.pdf_files.length > 0) {
@@ -123,18 +127,26 @@ Deno.serve(async (req) => {
             await base44.asServiceRole.entities.BusinessSearchIndex.update(existingIndex[0].id, {
                 content: fullContent,
                 keywords: keywords,
-                last_indexed: new Date().toISOString()
+                last_indexed: new Date().toISOString(),
+                site_summary: siteSummary,
+                site_scan_status: siteScanStatus,
+                site_scanned_at: siteScannedAt,
+                site_scan_url: currentUrl
             });
         } else {
             await base44.asServiceRole.entities.BusinessSearchIndex.create({
                 business_id: business_id,
                 content: fullContent,
                 keywords: keywords,
-                last_indexed: new Date().toISOString()
+                last_indexed: new Date().toISOString(),
+                site_summary: siteSummary,
+                site_scan_status: siteScanStatus,
+                site_scanned_at: siteScannedAt,
+                site_scan_url: currentUrl
             });
         }
 
-        return Response.json({ success: true, length: fullContent.length, keywords_count: keywords.length });
+        return Response.json({ success: true, site_scan_status: siteScanStatus, length: fullContent.length, keywords_count: keywords.length });
 
     } catch (error) {
         console.error('Indexing error:', error);
