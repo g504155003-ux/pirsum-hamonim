@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FileText, Printer, Download, X } from "lucide-react";
 
-export default function DocumentPreview({ file, open, onOpenChange }) {
+export default function DocumentPreview({ file, open, onOpenChange, trigger }) {
     const [localOpen, setLocalOpen] = useState(false);
     const isOpen = open ?? localOpen;
     const setIsOpen = onOpenChange ?? setLocalOpen;
@@ -37,7 +37,7 @@ export default function DocumentPreview({ file, open, onOpenChange }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             {open === undefined && <DialogTrigger asChild>
-                <div className="group cursor-pointer rounded-xl overflow-hidden border border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all bg-white">
+                {trigger ?? <div className="group cursor-pointer rounded-xl overflow-hidden border border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all bg-white">
                     <div className="relative w-full bg-slate-100" style={{ aspectRatio: '1 / 1.414' }}>
                         {isImage ? (
                             <img
@@ -65,7 +65,7 @@ export default function DocumentPreview({ file, open, onOpenChange }) {
                             {file.name || 'מסמך מצורף'}
                         </span>
                     </div>
-                </div>
+                </div>}
             </DialogTrigger>}
             <DialogContent className="max-w-5xl h-[90vh] p-0 overflow-hidden flex flex-col bg-slate-50">
                 <div className="p-4 border-b bg-white flex justify-between items-center shadow-sm z-10">
