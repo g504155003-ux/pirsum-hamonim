@@ -5,6 +5,7 @@ import { base44 } from '@/api/base44Client';
 import ArticleReadingContent from '@/components/articles/ArticleReadingContent';
 import ArticleImage from '@/components/articles/ArticleImage';
 import ArticleCard from '@/components/articles/ArticleCard';
+import {recordArticleUsage} from '@/components/articles/articleApi';
 import { getTypeMeta } from '@/components/articles/articleTypes';
 import { createBusinessUrl } from '@/components/business/businessSlug';
 
@@ -59,8 +60,8 @@ export default function ArticlePage() {
       return () => tag.remove();
     }
     if (!article) return;
-    const description = article.summary || '';
-    document.title = `${article.title} | פרסום המונים`;
+    const description = article.seo_description || article.summary || '';
+    document.title = (article.seo_title || article.title)+' | פרסום המונים';
     const setMeta = (name, content, property = false) => {
       const attr = property ? 'property' : 'name';
       let tag = document.querySelector(`meta[${attr}="${name}"]`);
@@ -76,12 +77,15 @@ export default function ArticlePage() {
     setMeta('og:description', description, true);
     setMeta('og:type', 'article', true);
     setMeta('og:url', window.location.href, true);
+    if(/^https:\/\//.test(article.cover_image_uri||''))setMeta('og:image',article.cover_image_uri,true);
+    if(article.status!=='published'){const tag=document.createElement('meta');tag.name='robots';tag.content='noindex,nofollow';document.head.appendChild(tag);return()=>tag.remove();}
   }, [article, state]);
 
+  useEffect(()=>{if(article?.status==='published')recordArticleUsage(article.id,'view');},[article?.id,article?.status]);
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
+      setCopied(true);recordArticleUsage(article.id,'share');
       setTimeout(() => setCopied(false), 2000);
     } catch (_) {
       // דפדפן ללא הרשאת לוח
@@ -110,7 +114,7 @@ export default function ArticlePage() {
 
   const type = getTypeMeta(article.content_type);
   const phone = business?.phone_numbers?.[0];
-  const whatsapp = business?.phone_numbers?.find((p) => p.has_whatsapp) || phone;
+  const whatsapp = business?.phone_numbers?.find((p) => p.has_whatsapp);
   const businessPath = article.business_slug
     ? `/b/${encodeURIComponent(article.business_slug)}`
     : createBusinessUrl(article.business_id, article.business_name);
@@ -170,7 +174,7 @@ export default function ArticlePage() {
               {copied ? 'הקישור הועתק' : 'שיתוף המאמר'}
             </button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${article.title} ${window.location.href}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${article.title} ${window.location.href}`)}`} onClick={()=>recordArticleUsage(article.id,"share")}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 border border-slate-200 hover:border-teal-300 text-slate-700 font-bold text-sm rounded-xl px-4 py-2.5 transition-colors"
@@ -208,7 +212,7 @@ export default function ArticlePage() {
             <div className="space-y-2 mt-5">
               {article.show_phone !== false && phone && (
                 <a
-                  href={`tel:${phone.number}`}
+                  href={`tel:${phone.number}`} onClick={()=>recordArticleUsage(article.id,"phone")}
                   className="flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl px-4 py-2.5 transition-colors"
                 >
                   <Phone className="w-4 h-4" />
@@ -217,7 +221,7 @@ export default function ArticlePage() {
               )}
               {article.show_contact !== false && whatsapp && (
                 <a
-                  href={`https://wa.me/972${whatsapp.number.replace(/\D/g, '').replace(/^0/, '')}`}
+                  href={`https://wa.me/972${whatsapp.number.replace(/\D/g, '').replace(/^0/, '')}`} onClick={()=>recordArticleUsage(article.id,"contact")}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 border border-teal-200 text-teal-700 hover:bg-teal-50 font-bold text-sm rounded-xl px-4 py-2.5 transition-colors"
@@ -227,7 +231,7 @@ export default function ArticlePage() {
                 </a>
               )}
               <Link
-                to={businessPath}
+                to={businessPath} onClick={()=>recordArticleUsage(article.id,"business")}
                 className="flex items-center justify-center gap-2 border border-slate-200 text-slate-700 hover:border-teal-300 font-bold text-sm rounded-xl px-4 py-2.5 transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />

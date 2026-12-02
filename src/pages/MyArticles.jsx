@@ -19,6 +19,7 @@ export default function MyArticles() {
   const [editing, setEditing] = useState(null);
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   const [emailImport,setEmailImport]=useState(null);
+  const [details,setDetails]=useState(null);
 
   const load = async (currentUser) => {
     const page = await base44.entities.BusinessArticle.filter(
@@ -209,7 +210,8 @@ export default function MyArticles() {
                       </Button>
                     )}
                     <Button size="sm" variant="outline" onClick={async()=>{try{await articleAction('save',{form:{...article,title:('עותק: '+article.title).slice(0,120)}});await load(user);}catch(e){window.alert(e.message);}}}>שכפול</Button>
-                    <Button size="sm" variant="outline" onClick={() => openEdit(article)} className="rounded-lg">
+                    {article.status==='published'&&<Button size="sm" variant="outline" onClick={async()=>{try{const [stats,history]=await Promise.all([articleAction('stats',{id:article.id}),articleAction('history',{id:article.id})]);setDetails({article,stats:stats.counts,history:history.items});}catch(e){window.alert(e.message);}}}>נתונים וגרסאות</Button>}
+                    <Button size="sm" variant="outline" disabled={article.status==='scheduled'} onClick={() => openEdit(article)} className="rounded-lg">
                       <Pencil className="w-4 h-4 ml-1.5" />
                       עריכה
                     </Button>
@@ -229,6 +231,7 @@ export default function MyArticles() {
         )}
       </div>
 
+      <Dialog open={!!details} onOpenChange={v=>!v&&setDetails(null)}><DialogContent dir="rtl" className="max-h-[85vh] overflow-y-auto"><DialogTitle>נתונים וגרסאות</DialogTitle><DialogDescription>{details?.article.title}</DialogDescription>{details&&<><div className="grid grid-cols-2 gap-2">{Object.entries({view:'צפיות',business:'מעברים לעסק',phone:'לחיצות טלפון',contact:'לחיצות יצירת קשר',share:'שיתופים'}).map(([k,label])=><div key={k} className="border rounded-lg p-2"><p className="text-sm">{label}</p><b>{details.stats?.[k]||0}</b></div>)}</div><p className="text-xs">ספירה משוערת של פעולות לפי ביקור בדפדפן, לא פניות בפועל.</p><h3 className="font-bold">גרסאות קודמות</h3>{details.history?.length?details.history.map(v=><div key={v.id} className="border p-2 rounded flex items-center gap-2"><span className="flex-1">{v.title} · {new Date(v.saved_at).toLocaleString('he-IL')}</span><Button size="sm" variant="outline" onClick={async()=>{if(!window.confirm('לשחזר עותק כטיוטה חדשה? טיוטת עדכון קיימת עשויה להתחלף.'))return;try{const res=await articleAction('restoreVersion',{id:details.article.id,versionId:v.id});await articleAction('save',{id:details.article.id,form:{...res.draft,business_id:details.article.business_id}});setDetails(null);await load(user);}catch(e){window.alert(e.message);}}}>שחזור כטיוטה</Button></div>):<p>אין גרסאות קודמות.</p>}</>}</DialogContent></Dialog>
       {user && (
         <ArticleEditorDialog
           open={editorOpen}
