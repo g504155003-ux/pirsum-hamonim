@@ -157,6 +157,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     }
   };
 
+  if (!open) return null;
+
   return (
     <>
       <Dialog open={open} onOpenChange={close}>
