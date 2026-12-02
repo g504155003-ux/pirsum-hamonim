@@ -47,11 +47,14 @@
 .article-quill .ql-font .ql-picker-item[data-value="suezone"] { font-family: 'Suez One', sans-serif; }
 .article-quill .ql-toolbar .ql-font .ql-picker-label[data-value="suezone"]::after { content: 'סואץ וואן'; }
 .article-quill .ql-font .ql-picker-options { max-height: min(45vh, 20rem); overflow-y: auto; }
+.ql-editor[data-article-flow] { text-align: start; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(ol, ul) { padding-inline: 0; }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]) {
   --article-indent: 0;
   --indent-space: calc(var(--article-indent) * min(2em, 4vw));
   padding-inline-end: 0 !important;
+}
+:is(.article-quill .ql-editor, .ql-editor[data-article-flow]) [class*="ql-indent-"]:not(li) {
   padding-inline-start: var(--indent-space) !important;
 }
 :is(.article-quill .ql-editor, .ql-editor[data-article-flow]) :is(li, [class*="ql-indent-"]):not([class*="ql-align-"]) { text-align: start; }
