@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill, { Quill } from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import './articleToolbar.css';
+import {articleFonts} from '../articleFonts';
 import { ArticlePdf, articleMediaBlot } from './articlePdfEmbed';
 import { pdfCoverFile } from '@/lib/pdfToImage';
 import DocumentPreview from '@/components/business/DocumentPreview';
@@ -67,18 +68,27 @@ class ArticleImageEmbed extends ImageEmbed {
 }
 Quill.register(ArticleImageEmbed, true);
 
-const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articlePdf','articleTable','articleRule'];
+const Font = Quill.import('formats/font');
+Font.whitelist = [...new Set([...Font.whitelist, ...Object.keys(articleFonts)])];
+Quill.register(Font, true);
+
+function changeArticleIndent(step) {
+  this.quill.format('indent', step, 'user');
+}
+
+const formats = ['header','size','font','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articlePdf','articleTable','articleRule'];
 const imageTypes = ['image/jpeg','image/png','image/webp','image/gif'];
 
 function labelArticleToolbar(toolbar) {
   const captions = {
-    header: 'סגנון פסקה', size: 'גודל גופן', bold: 'מודגש', italic: 'נטוי',
+    header: 'סגנון פסקה', font: 'גופן', size: 'גודל גופן', bold: 'מודגש', italic: 'נטוי',
     underline: 'קו תחתון', strike: 'קו חוצה', color: 'צבע טקסט', background: 'צבע רקע',
     align: 'יישור', direction: 'כתיבה מימין לשמאל', blockquote: 'ציטוט', link: 'קישור', clean: 'ניקוי עיצוב',
     list: { ordered: 'רשימה ממוספרת', bullet: 'רשימת תבליטים' },
-    indent: { '+1': 'הגדלת הזחה', '-1': 'הקטנת הזחה' },
+    indent: { '+1': 'הגדלת כניסה', '-1': 'הקטנת כניסה' },
   };
   const choices = {
+    font: { '': 'ברירת מחדל', ...articleFonts },
     header: { '': 'טקסט רגיל', 1: 'כותרת 1', 2: 'כותרת 2', 3: 'כותרת 3' },
     size: { small: 'קטן', '': 'רגיל', large: 'גדול', huge: 'גדול מאוד' },
     align: { '': 'לשמאל', center: 'למרכז', right: 'לימין', justify: 'לשני הצדדים' },
@@ -219,7 +229,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     try{const result=await importArticleFile(file);const q=ref.current.getEditor();const at=selection.current?.index??Math.max(0,q.getLength()-1);q.clipboard.dangerouslyPasteHTML(at,result.html,'user');if(result.skipped)setError('הייבוא הושלם, אך '+result.skipped+' תמונות לא הועברו.');}
     catch(e){setError(e.message||'הייבוא נכשל');}finally{setBusy(false);onBusyChange?.(false);}
   };
-  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{direction:toggleArticleDirection}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
+  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{font:[false,...Object.keys(articleFonts)]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{direction:toggleArticleDirection,indent:changeArticleIndent}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
   useEffect(() => {
     const q = ref.current?.getEditor(); if (!q) return;
     const toolbar = q.getModule('toolbar').container;
