@@ -7,6 +7,38 @@ import { base44 } from '@/api/base44Client';
 import {importArticleFile,compressArticleImage} from './articleImport';
 import { RICH_PREFIX, toEditorHtml, articleText, safeUrl } from '../richArticle';
 
+// Unformatted article paragraphs inherit Hebrew direction. Store an explicit
+// LTR value so switching direction survives HTML serialization and reopening.
+const Parchment = Quill.import('parchment');
+Quill.register(new Parchment.Attributor.Class('direction', 'ql-direction', {
+  scope: Parchment.Scope.BLOCK,
+  whitelist: ['rtl', 'ltr'],
+}), true);
+
+function nextArticleDirection(editor, range) {
+  const direction = editor.getFormat(range.index, range.length).direction;
+  return direction === 'ltr' ? 'rtl' : 'ltr';
+}
+
+function toggleArticleDirection() {
+  const editor = this.quill;
+  const range = editor.getSelection(true);
+  if (!range) return;
+  const direction = nextArticleDirection(editor, range);
+  const lines = editor.getLines(range.index, Math.max(range.length, 1));
+  const Delta = Quill.import('delta');
+  const change = new Delta();
+  let offset = 0;
+  for (const line of lines) {
+    const newline = editor.getIndex(line) + line.length() - 1;
+    const attributes = { direction };
+    if (direction === 'ltr' && line.formats().align === 'right') attributes.align = null;
+    change.retain(newline - offset).retain(1, attributes);
+    offset = newline + 1;
+  }
+  editor.updateContents(change, 'user');
+}
+
 const BlockEmbed = Quill.import('blots/block/embed');
 class ArticleTable extends BlockEmbed {
   static blotName = 'articleTable'; static tagName = 'DIV'; static className = 'article-editor-table';
@@ -74,10 +106,20 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     try{const result=await importArticleFile(file);const q=ref.current.getEditor();const at=selection.current?.index??Math.max(0,q.getLength()-1);q.clipboard.dangerouslyPasteHTML(at,result.html,'user');if(result.skipped)setError('הייבוא הושלם, אך '+result.skipped+' תמונות לא הועברו.');}
     catch(e){setError(e.message||'הייבוא נכשל');}finally{setBusy(false);onBusyChange?.(false);}
   };
-  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
+  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{direction:toggleArticleDirection}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
   useEffect(() => {
     const q = ref.current?.getEditor(); if (!q) return;
-    labelArticleToolbar(q.getModule('toolbar').container);
+    const toolbar = q.getModule('toolbar').container;
+    labelArticleToolbar(toolbar);
+    const directionButton = toolbar.querySelector('button.ql-direction');
+    const syncDirectionLabel = () => {
+      const range = q.getSelection() || selection.current || { index: 0, length: 0 };
+      const label = nextArticleDirection(q, range) === 'ltr' ? 'כתיבה משמאל לימין' : 'כתיבה מימין לשמאל';
+      directionButton.setAttribute('aria-label', label);
+      directionButton.title = label;
+    };
+    syncDirectionLabel();
+    q.on('editor-change', syncDirectionLabel);
     const paste = (e) => {
       const files = Array.from(e.clipboardData?.files || []).filter(f => imageTypes.includes(f.type));
       const html=e.clipboardData?.getData('text/html');
@@ -96,7 +138,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     const drag = e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); };
     const click = e => {setSelected(e.target.tagName === 'IMG' ? e.target : null);const el=e.target.closest('.article-editor-table');if(el){const blot=Quill.find(el);if(blot)setTable({at:q.getIndex(blot),rows:ArticleTable.value(el)});}};
     q.root.addEventListener('paste',paste,true);q.root.addEventListener('drop',drop);q.root.addEventListener('dragover',drag);q.root.addEventListener('click',click);
-    return () => {q.root.removeEventListener('paste',paste,true);q.root.removeEventListener('drop',drop);q.root.removeEventListener('dragover',drag);q.root.removeEventListener('click',click);};
+    return () => {q.off('editor-change',syncDirectionLabel);q.root.removeEventListener('paste',paste,true);q.root.removeEventListener('drop',drop);q.root.removeEventListener('dragover',drag);q.root.removeEventListener('click',click);};
   },[busy]);
   const editImage = (kind,value) => {
     const q=ref.current?.getEditor(); if(!q || !selected?.isConnected) return;
@@ -128,7 +170,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     {table && <div className="border rounded-xl p-3 space-y-2 bg-slate-50"><b>עריכת טבלה</b><div className="overflow-x-auto"><table className="w-full border-collapse"> <tbody>{table.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j} className="border p-1"><input aria-label={'תא '+(i+1)+','+(j+1)} className="w-full min-w-[65px] border rounded p-1 bg-white" value={cell} onChange={e=>setTable(t=>({...t,rows:t.rows.map((r,a)=>r.map((c,b)=>a===i&&b===j?e.target.value:c))}))}/></td>)}</tr>)}</tbody></table></div><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setTable(t=>({...t,rows:[...t.rows,Array(t.rows[0].length).fill('')]}))} disabled={table.rows.length>=20} className="border rounded p-2">+ שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>[...r,''])}))} disabled={table.rows[0].length>=8} className="border rounded p-2">+ עמודה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.slice(0,-1)}))} disabled={table.rows.length<=1} className="border rounded p-2">− שורה</button><button type="button" onClick={()=>setTable(t=>({...t,rows:t.rows.map(r=>r.slice(0,-1))}))} disabled={table.rows[0].length<=1} className="border rounded p-2">− עמודה</button><button type="button" onClick={()=>{if(table.at!==null){const q=ref.current.getEditor();q.deleteText(table.at,1,'user');q.insertEmbed(table.at,'articleTable',table.rows,'user');}else insertBlock('articleTable',table.rows);setTable(null);}} className="bg-teal-700 text-white rounded p-2">שמירת טבלה</button><button type="button" onClick={()=>{if(table.at!==null)ref.current.getEditor().deleteText(table.at,1,'user');setTable(null);}} className="border rounded p-2">{table.at!==null?'מחיקת טבלה':'ביטול'}</button></div></div>}
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     <div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardPaste size={16}/> אפשר להדביק תוכן מעוצב ממייל או Word, לגרור תמונות לתוכן או להדביק אותן באמצעות Ctrl+V.</div>
-    <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:text-right [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
+    <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
       <ReactQuill ref={ref} theme="snow" value={toEditorHtml(value)} onChange={html=>onChange(RICH_PREFIX+html)} onChangeSelection={range=>{if(range)selection.current=range;}} modules={modules} formats={formats} placeholder="כאן מתחילים לכתוב את המאמר..."/>
     </div>
     {selected&&<div className="flex flex-wrap items-center gap-2 border rounded-lg bg-slate-50 p-2 text-sm"><b>עריכת תמונה:</b><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" defaultValue={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onPointerUp={e=>editImage('width',e.currentTarget.value)} onKeyUp={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" key={selected.src} defaultValue={selected.alt} onBlur={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
