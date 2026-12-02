@@ -76,7 +76,27 @@ function changeArticleIndent(step) {
   this.quill.format('indent', step, 'user');
 }
 
-const formats = ['header','size','font','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articlePdf','articleTable','articleRule'];
+const bulletChoices = { disc: '• עיגול מלא', circle: '○ עיגול חלול', square: '▪ ריבוע', dash: '– מקף' };
+const numberChoices = { decimal: '1, 2, 3 · מספרים', hebrew: 'א, ב, ג · אותיות בעברית', latin: 'a, b, c · אותיות באנגלית' };
+Quill.register(new Parchment.Attributor.Class('articleMarker', 'ql-marker', {
+  scope: Parchment.Scope.BLOCK,
+  whitelist: [...Object.keys(bulletChoices), ...Object.keys(numberChoices)],
+}), true);
+
+function listChoiceHandler(type) {
+  return function (choice) {
+    const editor = this.quill;
+    const range = editor.getSelection(true);
+    if (!range) return;
+    const remove = choice === 'remove';
+    editor.formatLine(range.index, range.length, {
+      list: remove ? false : type,
+      articleMarker: remove ? false : choice,
+    }, 'user');
+  };
+}
+
+const formats = ['articleMarker','header','size','font','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articlePdf','articleTable','articleRule'];
 const imageTypes = ['image/jpeg','image/png','image/webp','image/gif'];
 
 function labelArticleToolbar(toolbar) {
@@ -84,10 +104,12 @@ function labelArticleToolbar(toolbar) {
     header: 'סגנון פסקה', font: 'גופן', size: 'גודל גופן', bold: 'מודגש', italic: 'נטוי',
     underline: 'קו תחתון', strike: 'קו חוצה', color: 'צבע טקסט', background: 'צבע רקע',
     align: 'יישור', direction: 'כתיבה מימין לשמאל', blockquote: 'ציטוט', link: 'קישור', clean: 'ניקוי עיצוב',
-    list: { ordered: 'רשימה ממוספרת', bullet: 'רשימת תבליטים' },
+    numberChoice: 'רשימה ממוספרת', bulletChoice: 'רשימת תבליטים',
     indent: { '+1': 'הגדלת כניסה', '-1': 'הקטנת כניסה' },
   };
   const choices = {
+    numberChoice: { ...numberChoices, remove: 'הסרת הרשימה' },
+    bulletChoice: { ...bulletChoices, remove: 'הסרת הרשימה' },
     font: { '': 'ברירת מחדל', ...articleFonts },
     header: { '': 'טקסט רגיל', 1: 'כותרת 1', 2: 'כותרת 2', 3: 'כותרת 3' },
     size: { small: 'קטן', '': 'רגיל', large: 'גדול', huge: 'גדול מאוד' },
@@ -229,7 +251,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     try{const result=await importArticleFile(file);const q=ref.current.getEditor();const at=selection.current?.index??Math.max(0,q.getLength()-1);q.clipboard.dangerouslyPasteHTML(at,result.html,'user');if(result.skipped)setError('הייבוא הושלם, אך '+result.skipped+' תמונות לא הועברו.');}
     catch(e){setError(e.message||'הייבוא נכשל');}finally{setBusy(false);onBusyChange?.(false);}
   };
-  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{font:[false,...Object.keys(articleFonts)]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{list:'ordered'},{list:'bullet'},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{direction:toggleArticleDirection,indent:changeArticleIndent}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
+  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{font:[false,...Object.keys(articleFonts)]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{numberChoice:[...Object.keys(numberChoices),'remove']},{bulletChoice:[...Object.keys(bulletChoices),'remove']},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{numberChoice:listChoiceHandler('ordered'),bulletChoice:listChoiceHandler('bullet'),direction:toggleArticleDirection,indent:changeArticleIndent}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
   useEffect(() => {
     const q = ref.current?.getEditor(); if (!q) return;
     const toolbar = q.getModule('toolbar').container;
