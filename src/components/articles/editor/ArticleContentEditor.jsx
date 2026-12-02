@@ -28,7 +28,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     try {
       for (const file of Array.from(files).slice(0,10)) {
         if (file.size > 10*1024*1024 || !(isPdf ? file.type === 'application/pdf' : imageTypes.includes(file.type))) throw new Error('יש לבחור קובץ מתאים עד 10MB.');
-        const {file_url} = await base44.integrations.Core.UploadPublicFile({file:isPdf?file:await compressArticleImage(file)});
+        const {file_url} = await base44.integrations.Core.UploadFile({file:isPdf?file:await compressArticleImage(file)});
         if (!safeUrl(file_url,true)) throw new Error('לא התקבלה כתובת תקינה לקובץ.');
         if (isPdf) { const name = '📎 ' + file.name; q.insertText(at,name,{link:file_url},'user'); q.insertText(at+name.length,'\n','user'); at += name.length+1; }
         else { if(replaceIndex!==null){q.deleteText(replaceIndex,1,'user');at=replaceIndex;replaceIndex=null;} q.insertEmbed(at,'image',file_url,'user'); q.insertText(at+1,'\n','user'); at+=2; }
@@ -51,7 +51,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     const paste = (e) => {
       const files = Array.from(e.clipboardData?.files || []).filter(f => imageTypes.includes(f.type));
       const html=e.clipboardData?.getData('text/html');
-      if(html){const doc=new DOMParser().parseFromString(html,'text/html');const embedded=[...doc.querySelectorAll('img')].filter(im=>/^data:image\/(png|jpeg|webp|gif);base64,/i.test(im.getAttribute('src')||''));if(embedded.length){e.preventDefault();e.stopImmediatePropagation();const at=q.getSelection()?.index??q.getLength()-1;setBusy(true);onBusyChange?.(true);(async()=>{try{for(const im of embedded){try{const blob=await (await fetch(im.src)).blob();if(blob.size>10*1024*1024)throw Error('image too large');const result=await base44.integrations.Core.UploadPublicFile({file:new File([blob],'pasted-image.'+blob.type.split('/')[1],{type:blob.type})});if(!safeUrl(result.file_url,true))throw Error('upload');im.src=result.file_url;}catch{im.remove();setError('חלק מהתמונות בהדבקה לא הועלו. אפשר להעלות אותן בנפרד.');}}q.clipboard.dangerouslyPasteHTML(at,doc.body.innerHTML,'user');}finally{setBusy(false);onBusyChange?.(false);}})();return;}}
+      if(html){const doc=new DOMParser().parseFromString(html,'text/html');const embedded=[...doc.querySelectorAll('img')].filter(im=>/^data:image\/(png|jpeg|webp|gif);base64,/i.test(im.getAttribute('src')||''));if(embedded.length){e.preventDefault();e.stopImmediatePropagation();const at=q.getSelection()?.index??q.getLength()-1;setBusy(true);onBusyChange?.(true);(async()=>{try{for(const im of embedded){try{const blob=await (await fetch(im.src)).blob();if(blob.size>10*1024*1024)throw Error('image too large');const result=await base44.integrations.Core.UploadFile({file:new File([blob],'pasted-image.'+blob.type.split('/')[1],{type:blob.type})});if(!safeUrl(result.file_url,true))throw Error('upload');im.src=result.file_url;}catch{im.remove();setError('חלק מהתמונות בהדבקה לא הועלו. אפשר להעלות אותן בנפרד.');}}q.clipboard.dangerouslyPasteHTML(at,doc.body.innerHTML,'user');}finally{setBusy(false);onBusyChange?.(false);}})();return;}}
       if (files.length && !html) {e.preventDefault(); e.stopImmediatePropagation(); upload(files,false,q.getSelection()?.index);}
     };
     const drop = (e) => {

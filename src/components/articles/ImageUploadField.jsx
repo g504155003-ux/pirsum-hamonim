@@ -17,7 +17,7 @@ export default function ImageUploadField({ label, value, onChange, multiple = fa
     for (const file of (multiple?files.slice(0,20-uris.length):files.slice(0,1))) {
       try {
         if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 10*1024*1024) throw new Error('יש לבחור תמונה תקינה עד 10MB');
-        const res = await base44.integrations.Core.UploadPublicFile({ file: await compressArticleImage(file) });
+        const res = await base44.integrations.Core.UploadFile({ file: await compressArticleImage(file) });
         if(!res.file_url)throw Error('לא התקבלה כתובת תמונה');uploaded.push(res.file_url);
       } catch (e) { setError(e.message || 'העלאת התמונה נכשלה'); }
     }

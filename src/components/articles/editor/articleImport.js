@@ -17,7 +17,7 @@ export async function importArticleHtml(html){
   for(const img of [...doc.querySelectorAll('img')].slice(0,30)){
     const src=img.getAttribute('src')||'';
     if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src)){
-      try{const blob=await(await fetch(src)).blob();if(blob.size>10*1024*1024)throw Error('size');const res=await base44.integrations.Core.UploadPublicFile({file:new File([blob],'imported-image.'+blob.type.split('/')[1],{type:blob.type})});if(!/^https:\/\//i.test(res.file_url))throw Error('url');img.setAttribute('src',res.file_url);}
+      try{const blob=await(await fetch(src)).blob();if(blob.size>10*1024*1024)throw Error('size');const res=await base44.integrations.Core.UploadFile({file:new File([blob],'imported-image.'+blob.type.split('/')[1],{type:blob.type})});if(!/^https:\/\//i.test(res.file_url))throw Error('url');img.setAttribute('src',res.file_url);}
       catch{img.remove();skipped++;}
     }else if(!/^https:\/\//i.test(src)){img.remove();skipped++;}
   }
@@ -52,7 +52,7 @@ export async function importArticleFile(file){
       for(const blip of descendants(run,'blip')){
         const target=links.get(blip.getAttribute('r:embed'));if(!target||!/^media\/[^/]+$/.test(target)){skipped++;continue;}
         try{if(!media.has(target)){
-          const bytes=zip['word/'+target],ext=target.split('.').pop().toLowerCase(),mime=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'})[ext];if(!bytes||!mime||bytes.length>10*1024*1024)throw Error('image');const result=await base44.integrations.Core.UploadPublicFile({file:new File([bytes],target.split('/').pop(),{type:mime})});if(!/^https:\/\//.test(result.file_url))throw Error('upload');media.set(target,result.file_url);}
+          const bytes=zip['word/'+target],ext=target.split('.').pop().toLowerCase(),mime=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'})[ext];if(!bytes||!mime||bytes.length>10*1024*1024)throw Error('image');const result=await base44.integrations.Core.UploadFile({file:new File([bytes],target.split('/').pop(),{type:mime})});if(!/^https:\/\//.test(result.file_url))throw Error('upload');media.set(target,result.file_url);}
           t+='<img src="'+escape(media.get(target))+'" alt="">';
         }catch{skipped++;}
       }

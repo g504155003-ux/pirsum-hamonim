@@ -41,7 +41,8 @@ export default async function(req){
       await articles.update(existing.id,{status:'pending',scheduled_at:null});
       return Response.json({ok:true});
    }
-   if(existing.status!=='pending'||!valid(existing))return reply('המאמר אינו מוכן לאישור');
+   if(existing.status!=='pending')return reply('המאמר אינו ממתין לאישור');
+   if(action!=='reject'&&!valid(existing))return reply('המאמר אינו מוכן לאישור');
    if(action==='reject'){await articles.update(existing.id,{status:'rejected',rejection_reason:text(reason,2000)||'נדרש תיקון'});await notifyArticle(api,existing,'rejected',text(reason,2000));return Response.json({ok:true});}
    if(action==='schedule'){
      const t=Date.parse(publishAt);if(!Number.isFinite(t)||t<=Date.now()+60000||t>Date.now()+366*86400000)return reply('יש לבחור מועד עתידי בשנה הקרובה');
@@ -62,6 +63,7 @@ export default async function(req){
    if(action==='loadDraft')return Response.json({draft:row?JSON.parse(row.payload):null,saved_at:row?.saved_at});
    if(action==='clearDraft'){for(const item of rows)await drafts.delete(item.id);return Response.json({ok:true});}
    if(!form||typeof form!=='object')return reply('חסר תוכן');
+   if(typeof form.content==='string'&&form.content.length>180000)return reply('המאמר ארוך מדי');
    const payload=JSON.stringify({...clean(form),business_id:b.id});const record={owner_email:user.email,draft_key:draftKey,business_id:b.id,payload,saved_at:new Date().toISOString()};
    if(row)await drafts.update(row.id,record);else await drafts.create(record);
    return Response.json({ok:true,saved_at:record.saved_at});
@@ -69,12 +71,13 @@ export default async function(req){
  if(existing?.status==='scheduled')return reply('יש לבטל את התזמון לפני שינוי המאמר',409);
  if(!['save','submit'].includes(action))return reply('פעולה לא תקינה');
  if(existing&&existing.status==='published'&&action==='submit'&&!form)return reply('יש לערוך גרסה חדשה');
+ if(typeof form?.content==='string'&&form.content.length>180000)return reply('המאמר ארוך מדי; יש לקצר אותו לפני שמירה');
  const data=clean(form||existing||{});const pending=action==='submit';
  if(pending&&!valid(data))return reply('יש למלא כותרת, תקציר ותוכן');
  const payload={...data,business_id:b.id,business_name:b.name,business_slug:slug(b),owner_email:existing?.owner_email||user.email,reading_minutes:Math.max(1,Math.ceil(bodyText(data.content).split(/\s+/).filter(Boolean).length/200)),status:pending?'pending':'draft',rejection_reason:null,submitted_at:pending?new Date().toISOString():null,published_at:null};
  let result;
  if(existing?.status==='published'){
-   const page=await articles.filter({revision_of:existing.id,owner_email:existing.owner_email},{limit:10});const revision=page.items?.[0];payload.revision_of=existing.id;
+   const page=await articles.filter({revision_of:existing.id,owner_email:existing.owner_email},{limit:10});const revision=page.items?.[0];if(revision?.status==='scheduled')return reply('יש לבטל את תזמון הגרסה לפני עריכתה',409);payload.revision_of=existing.id;
    result=revision?await articles.update(revision.id,payload):await articles.create(payload);
  }else if(existing)result=await articles.update(existing.id,payload);
  else result=await articles.create(payload);
