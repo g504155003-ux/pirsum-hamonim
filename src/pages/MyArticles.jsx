@@ -18,6 +18,7 @@ export default function MyArticles() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
+  const [emailImport,setEmailImport]=useState(null);
 
   const load = async (currentUser) => {
     const page = await base44.entities.BusinessArticle.filter(
@@ -55,6 +56,7 @@ export default function MyArticles() {
       const requested = new URLSearchParams(window.location.search).get('businessId');
       active.sort((a, b) => (a.id === requested ? -1 : b.id === requested ? 1 : 0));
       setBusinesses(active);
+      if(new URLSearchParams(window.location.search).get('importEmail')==='1'&&active.length){try{const raw=sessionStorage.getItem('article-import-email:'+me.email);const data=JSON.parse(raw||'null');if(data?.html&&Date.now()-data.created<3600000){setEmailImport(data);setEditing(null);setEditorOpen(true);}}catch{}}
       await load(me);
       setIsLoading(false);
     })();
@@ -232,6 +234,8 @@ export default function MyArticles() {
           open={editorOpen}
           onOpenChange={setEditorOpen}
           article={editing}
+          emailImport={emailImport}
+          onEmailImported={()=>{try{sessionStorage.removeItem('article-import-email:'+user.email)}catch{}setEmailImport(null);window.history.replaceState(null,'',window.location.pathname);}}
           businesses={businesses}
           user={user}
           onSaved={() => load(user)}

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { articleAction } from './articleApi';
+import {importArticleHtml} from './editor/articleImport';
 import { createBusinessSlug } from '@/components/business/businessSlug';
 import { ARTICLE_CATEGORIES, ARTICLE_TYPES, getTypeMeta } from './articleTypes';
 import ImageUploadField from './ImageUploadField';
@@ -31,7 +32,7 @@ const EMPTY = {
   attachments: [], author_name: '', tags: '', cover_alt: '', show_phone: true, show_contact: true,
 };
 
-export default function ArticleEditorDialog({ open, onOpenChange, article, businesses, user, onSaved }) {
+export default function ArticleEditorDialog({ open, onOpenChange, article, businesses, user, onSaved, emailImport, onEmailImported }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -40,6 +41,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   const [localSaved, setLocalSaved] = useState(false);
   const [uploads,setUploads]=useState({});
   const [focusMode,setFocusMode]=useState(false);
+  const importingEmail=useRef(false);
   const uploading=Object.values(uploads).some(Boolean);
   const uploadState=(key,busy)=>setUploads(prev=>({...prev,[key]:busy}));
   const initial = useRef(null);
@@ -98,6 +100,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
 
   const set = (key, value) => {setLocalSaved(false);setForm((prev) => ({ ...prev, [key]: value }));};
   const sample=()=>{if(!window.confirm('לטעון תוכן לדוגמה במקום הטקסט הנוכחי?'))return;setForm(f=>({...f,title:'איך לבחור שירות מקצועי שמתאים לכם?',summary:'שלושה טיפים שימושיים לבחירת בעל מקצוע.',content:RICH_PREFIX+'<h2>מה כדאי לבדוק?</h2><p>לפני שמזמינים שירות, חשוב להבין מה כלול בו.</p><ol><li>בדקו ניסיון והמלצות.</li><li>השוו הצעות מחיר.</li><li>בררו את תנאי השירות.</li></ol><blockquote>בחירה נכונה מתחילה במידע ברור.</blockquote>'}));};
+  const importEmail=async()=>{if(!emailImport||importingEmail.current)return;if(!window.confirm('להעתיק את תוכן המייל אל המאמר? ודאו שאין בו שמות נמענים, קישורים אישיים או מידע פרטי.'))return;importingEmail.current=true;uploadState('email',true);try{const r=await importArticleHtml(emailImport.html);setForm(f=>({...f,title:emailImport.title?.slice(0,120)||f.title,content:RICH_PREFIX+r.html}));if(r.skipped)setError(r.skipped+' תמונות לא הועברו. בדקו את המאמר לפני שליחה.');onEmailImported?.();}catch(e){setError(e.message||'ייבוא המייל נכשל');}finally{importingEmail.current=false;uploadState('email',false);}};
   const reset=()=>{if(!window.confirm('לנקות את כל השדות בעורך? המאמר השמור באתר לא יימחק.'))return;try{localStorage.removeItem(draftKey)}catch{}setServerSaved(false);setForm({...EMPTY,business_id:form.business_id,category:businessCategory(business)});};
 
   const business = businesses.find((b) => b.id === form.business_id);
@@ -192,6 +195,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
           </div>
 
           <div className="flex flex-wrap items-center gap-3 px-6 py-2 bg-teal-50 border-b text-xs text-teal-800"><span className="flex-1">{uploading?'מעלה קבצים, אין לסגור את העורך': 'עריכת מאמר · השינויים נשמרים מקומית'}</span><button type="button" onClick={()=>setFocusMode(v=>!v)} className="font-bold underline">{focusMode?'הצגת כל השדות':'מצב כתיבה ממוקד'}</button><button type="button" disabled={uploading||saving} onClick={sample} className="font-bold underline">טעינת תוכן לדוגמה</button><button type="button" disabled={uploading||saving} onClick={reset} className="font-bold underline">התחלה מחדש</button></div>
+          {emailImport&&<div className="mx-6 mt-3 bg-teal-50 border border-teal-200 rounded-xl p-4 flex flex-wrap gap-3 items-center"><div className="flex-1"><b>מייל מוכן לייבוא למאמר</b><p className="text-sm">{emailImport.title} — יש לבדוק את התוכן ולהסיר מידע אישי לפני פרסום.</p></div><Button type="button" disabled={uploading} onClick={importEmail}>ייבוא מהמייל</Button></div>}
           {error && (
             <div role="alert" aria-live="assertive" className="mx-4 md:mx-6 mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold px-4 py-2.5">
               {error}
