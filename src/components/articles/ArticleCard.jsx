@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, ArrowLeft, FileText } from 'lucide-react';
 import { getTypeMeta } from './articleTypes';
 import ArticleImage from './ArticleImage';
+import {createBusinessUrl} from '@/components/business/businessSlug';
 
 export default function ArticleCard({ article }) {
   const type = getTypeMeta(article.content_type);
@@ -45,7 +46,7 @@ export default function ArticleCard({ article }) {
               {(article.business_name || 'ע').charAt(0)}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-800 truncate">{article.business_name}</p>
+              <Link to={article.business_slug ? "/b/"+encodeURIComponent(article.business_slug) : createBusinessUrl(article.business_id,article.business_name)} className="block text-xs font-bold text-teal-700 truncate hover:underline">{article.business_name} ←</Link>
               <p className="text-[11px] text-slate-400 truncate">{article.category}</p>
             </div>
           </div>

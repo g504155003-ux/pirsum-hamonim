@@ -5,24 +5,24 @@ import ArticleImage from './ArticleImage';
 
 export default function ImageUploadField({ label, value, onChange, multiple = false, hint }) {
   const [uploading, setUploading] = useState(false);
+  const [error,setError] = useState('');
   const uris = multiple ? value || [] : value ? [value] : [];
 
-  const handleFiles = async (event) => {
-    const files = Array.from(event.target.files || []);
+  const upload = async (list) => {
+    const files = Array.from(list || []);
     if (!files.length) return;
-    setUploading(true);
+    setUploading(true); setError('');
     const uploaded = [];
     for (const file of files) {
       try {
+        if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 10*1024*1024) throw new Error('יש לבחור תמונה תקינה עד 10MB');
         const res = await base44.integrations.Core.UploadPrivateFile({ file });
         uploaded.push(res.file_uri);
-      } catch (_) {
-        // דילוג על קובץ שנכשל
-      }
+      } catch (e) { setError(e.message || 'העלאת התמונה נכשלה'); }
     }
     if (uploaded.length) onChange(multiple ? [...uris, ...uploaded] : uploaded[0]);
     setUploading(false);
-    event.target.value = '';
+
   };
 
   const remove = (uri) => {
@@ -33,11 +33,12 @@ export default function ImageUploadField({ label, value, onChange, multiple = fa
   return (
     <div>
       {label && <label className="block font-bold text-slate-700 text-sm mb-1.5">{label}</label>}
-      <label className="flex items-center justify-center gap-2 border-2 border-dashed border-teal-200 bg-teal-50/40 hover:bg-teal-50 rounded-xl p-4 cursor-pointer text-sm text-teal-700 font-bold transition-colors">
+      <label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!uploading)upload(e.dataTransfer.files);}} className="flex items-center justify-center gap-2 border-2 border-dashed border-teal-200 bg-teal-50/40 hover:bg-teal-50 rounded-xl p-4 cursor-pointer text-sm text-teal-700 font-bold transition-colors">
         {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-        {uploading ? 'מעלה תמונה...' : multiple ? 'הוספת תמונות' : 'העלאת תמונה'}
-        <input type="file" accept="image/*" multiple={multiple} onChange={handleFiles} className="hidden" disabled={uploading} />
+        {uploading ? 'מעלה תמונה...' : multiple ? 'הוספת תמונות' : 'גררו תמונה לכאן או בחרו קובץ'}
+        <input type="file" accept="image/*" multiple={multiple} onChange={e=>{upload(e.target.files);e.target.value='';}} className="hidden" disabled={uploading} />
       </label>
+      {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}
       {hint && <p className="text-[11px] text-slate-400 mt-1">{hint}</p>}
       {uris.length > 0 && (
         <div className="grid grid-cols-3 gap-2 mt-2">

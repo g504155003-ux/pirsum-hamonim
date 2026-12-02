@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Loader2, Eye, Save, Send, CheckCircle2, Circle } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import EditorSection from './editor/EditorSection';
 import ArticleContentEditor from './editor/ArticleContentEditor';
 import ArticleCardPreview from './editor/ArticleCardPreview';
 import ArticlePreviewOverlay from './editor/ArticlePreviewOverlay';
+import { articleText, hasArticleContent } from './richArticle';
 
 const businessCategory = (business) =>
   business?.main_category || (Array.isArray(business?.categories) ? business.categories[0] : '') || 'כללי';
@@ -33,13 +34,18 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const [localSaved, setLocalSaved] = useState(false);
+  const initial = useRef(null);
+  const draftKey = 'article-draft-v2:' + user?.email + ':' + (article?.id || businesses[0]?.id || 'new');
 
   useEffect(() => {
     if (!open) return;
     setError('');
     setPreviewOpen(false);
+    let next;
     if (article) {
-      setForm({
+      next = {
         business_id: article.business_id || '',
         content_type: article.content_type || 'article',
         category: article.category || ARTICLE_CATEGORIES[0],
@@ -48,30 +54,47 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         content: article.content || '',
         cover_image_uri: article.cover_image_uri || '',
         gallery_uris: article.gallery_uris || [],
-      });
+      };
     } else {
       const first = businesses[0];
-      setForm({ ...EMPTY, business_id: first?.id || '', category: businessCategory(first) });
+      next = { ...EMPTY, business_id: first?.id || '', category: businessCategory(first) };
     }
-  }, [open, article, businesses]);
+    initial.current = JSON.stringify(next);
+    setRestored(false); setLocalSaved(false);
+    try { const cached = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (cached?.business_id === next.business_id) { next = {...next,...cached}; setRestored(true); } } catch {}
+    setForm(next);
+  }, [open, article, businesses, draftKey]);
+
+  useEffect(() => {
+    if (!open || !initial.current || !form.business_id || JSON.stringify(form) === initial.current) return;
+    const timer = setTimeout(() => { try { localStorage.setItem(draftKey, JSON.stringify(form)); setLocalSaved(true); } catch { setLocalSaved(false); } }, 600);
+    return () => clearTimeout(timer);
+  }, [form, open, draftKey]);
+  const close = (next) => {
+    if (!next && saving) return;
+    if (!next && JSON.stringify(form) !== initial.current) {
+      try { localStorage.setItem(draftKey, JSON.stringify(form)); } catch { if (!window.confirm('לא ניתן לשמור את הטיוטה במכשיר. לצאת ללא שמירה?')) return; }
+    }
+    onOpenChange(next);
+  };
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const business = businesses.find((b) => b.id === form.business_id);
   const typeMeta = getTypeMeta(form.content_type);
-  const words = form.content.trim() ? form.content.trim().split(/\s+/).length : 0;
+  const words = articleText(form.content).split(/\s+/).filter(Boolean).length;
   const readingMinutes = Math.max(1, Math.round(words / 200));
 
   const checks = [
     { label: 'כותרת ברורה', done: !!form.title.trim() },
     { label: 'תקציר קצר', done: !!form.summary.trim() },
-    { label: 'תוכן המאמר', done: !!form.content.trim() },
+    { label: 'תוכן המאמר', done: hasArticleContent(form.content) },
     { label: 'קטגוריה מתאימה', done: !!form.category },
     { label: 'תמונת שער (מומלץ)', done: !!form.cover_image_uri },
   ];
 
   const save = async (nextStatus) => {
-    if (!form.title.trim() || !form.summary.trim() || !form.content.trim()) {
+    if (nextStatus !== 'draft' && (!form.title.trim() || !form.summary.trim() || !hasArticleContent(form.content))) {
       setError('יש למלא כותרת, תקציר ותוכן.');
       return;
     }
@@ -97,6 +120,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     try {
       if (article?.id) await base44.entities.BusinessArticle.update(article.id, payload);
       else await base44.entities.BusinessArticle.create(payload);
+      try { localStorage.removeItem(draftKey); } catch {}
       onSaved();
       onOpenChange(false);
     } catch (e) {
@@ -108,8 +132,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-6xl max-h-[94vh] overflow-y-auto p-0 gap-0" dir="rtl">
+      <Dialog open={open} onOpenChange={close}>
+        <DialogContent className="w-[98vw] max-w-[1480px] h-[96vh] max-h-[96vh] overflow-y-auto p-0 gap-0" dir="rtl">
           <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 ps-6">
@@ -117,12 +141,12 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   {article ? 'עריכת מאמר או טיפ' : 'כתיבת מאמר או טיפ חדש'}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-slate-500 mt-0.5">
-                  התוכן יפורסם במרכז הידע רק לאחר אישור מנהל המערכת.
+                  {localSaved ? '✓ הטיוטה נשמרה במכשיר זה' : restored ? 'שוחזרה טיוטה מקומית' : 'התוכן יפורסם רק לאחר אישור מנהל המערכת.'}
                 </DialogDescription>
               </div>
               <div className="flex-1" />
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving} className="rounded-xl">
+                <Button variant="outline" onClick={() => close(false)} disabled={saving} className="rounded-xl">
                   ביטול
                 </Button>
                 <Button variant="outline" onClick={() => save('draft')} disabled={saving} className="rounded-xl">
@@ -190,7 +214,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
               </EditorSection>
 
               <EditorSection step="03" title="תוכן המאמר">
-                <ArticleContentEditor value={form.content} onChange={(v) => set('content', v)} />
+                <ArticleContentEditor value={form.content} onChange={(v) => set('content', v)} business={business} />
               </EditorSection>
 
               <EditorSection step="04" title="תמונות נוספות" hint="(רשות)">
@@ -203,7 +227,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
               </EditorSection>
             </div>
 
-            <aside className="space-y-4">
+            <aside className="space-y-4 lg:sticky lg:top-24 self-start">
               <EditorSection title="סיווג התוכן">
                 <label className="block font-bold text-slate-700 text-sm mb-1.5">סוג התוכן</label>
                 <Select value={form.content_type} onValueChange={(v) => set('content_type', v)}>
@@ -281,6 +305,8 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         category={form.category}
         businessName={business?.name}
         readingMinutes={readingMinutes}
+        galleryUris={form.gallery_uris}
+        business={business}
       />
     </>
   );

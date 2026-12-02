@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import ArticleImage from '../ArticleImage';
 import ArticleBody from '../ArticleBody';
@@ -14,7 +14,10 @@ export default function ArticlePreviewOverlay({
   category,
   businessName,
   readingMinutes,
+  galleryUris = [],
+  business,
 }) {
+  const [mobile,setMobile] = useState(false);
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -35,11 +38,11 @@ export default function ArticlePreviewOverlay({
       onClick={onClose}
     >
       <div
-        className="mx-auto max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden"
+        className={"mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden " + (mobile ? "max-w-[390px]" : "max-w-5xl")}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 md:px-6 py-3">
-          <span className="font-bold text-slate-900 text-sm md:text-base">תצוגה מקדימה של המאמר</span>
+          <span className="font-bold text-slate-900 text-sm md:text-base">תצוגה מקדימה</span><div className="flex gap-2"><button type="button" className="border rounded-lg px-3 py-1 text-sm" onClick={()=>setMobile(false)}>מחשב</button><button type="button" className="border rounded-lg px-3 py-1 text-sm" onClick={()=>setMobile(true)}>נייד</button></div>
           <button
             type="button"
             onClick={onClose}
@@ -71,6 +74,8 @@ export default function ArticlePreviewOverlay({
               <p className="text-sm text-slate-400 italic">תוכן המאמר יופיע כאן.</p>
             )}
           </div>
+          {galleryUris.length > 0 && <div className="grid grid-cols-2 gap-3 mt-5">{galleryUris.map(uri=><ArticleImage key={uri} uri={uri} className="w-full h-32 rounded-xl object-cover"/>)}</div>}
+          <div className="mt-6 rounded-xl border p-4 bg-teal-50"><p className="text-xs text-teal-700">המומחה שמאחורי התוכן</p><b>{businessName || "העסק שלכם"}</b><p className="text-sm">{business?.description?.slice(0,160)}</p><div className="mt-3 text-teal-700 font-bold">לפרופיל העסק המלא ←</div></div>
         </article>
       </div>
     </div>
