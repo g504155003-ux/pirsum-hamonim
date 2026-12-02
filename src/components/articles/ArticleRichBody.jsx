@@ -12,10 +12,17 @@ function render(node, key) {
   const children = Array.from(node.childNodes).map((n,i) => render(n,i));
   if (!allowed.has(tag)) return <React.Fragment key={key}>{children}</React.Fragment>;
   const props = { key };
-  const classes = Array.from(node.classList).filter(c => /^ql-(align-(center|right|left|justify)|direction-rtl|size-(small|large|huge)|indent-[1-8])$/.test(c));
+  const classes = Array.from(node.classList).filter(c => /^ql-(align-(center|right|left|justify)|direction-(rtl|ltr)|size-(small|large|huge)|indent-[1-8])$/.test(c));
   if (classes.length) props.className = classes.join(' ');
   const color = node.style.color, bg = node.style.backgroundColor;
   if (color || bg) props.style = { color: color || undefined, backgroundColor: bg || undefined };
+  const direction = classes.find(name => name.startsWith('ql-direction-'));
+  if (direction) {
+    props.dir = direction.slice('ql-direction-'.length);
+    if (!classes.some(name => name.startsWith('ql-align-'))) {
+      props.style = { ...props.style, textAlign: 'start' };
+    }
+  }
   if (tag === 'a') {
     const href = safeUrl(node.getAttribute('href'));
     if (!href) return <React.Fragment key={key}>{children}</React.Fragment>;
