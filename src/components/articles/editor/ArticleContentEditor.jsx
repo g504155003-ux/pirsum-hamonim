@@ -76,6 +76,28 @@ function changeArticleIndent(step) {
   this.quill.format('indent', step, 'user');
 }
 
+const articleIcons = {
+  '✓': 'אישור', '✕': 'ביטול', '★': 'כוכב', '♥': 'לב',
+  '💡': 'רעיון', '📌': 'נעץ', '⚠️': 'שימו לב', '❓': 'שאלה',
+  '☎️': 'טלפון', '✉️': 'מעטפה', '📍': 'מיקום', '📅': 'תאריך',
+  '⏰': 'שעה', '🔗': 'קישור', '📎': 'קובץ מצורף', '📖': 'ספר',
+  '←': 'חץ שמאלה', '→': 'חץ ימינה', '🔔': 'תזכורת', '🎁': 'מתנה',
+};
+
+function insertArticleIcon(icon) {
+  if (!Object.hasOwn(articleIcons, icon)) return;
+  const editor = this.quill;
+  const range = editor.getSelection(true);
+  if (!range) return;
+  const formats = Object.fromEntries(Object.entries(editor.getFormat(range.index, 0))
+    .filter(([name]) => Parchment.query(name, Parchment.Scope.INLINE)));
+  const Delta = Quill.import('delta');
+  editor.history.cutoff();
+  editor.updateContents(new Delta().retain(range.index).delete(range.length).insert(icon, formats), 'user');
+  editor.setSelection(range.index + icon.length, 0, 'silent');
+  editor.history.cutoff();
+}
+
 const bulletChoices = { disc: '• עיגול מלא', circle: '○ עיגול חלול', square: '▪ ריבוע', dash: '– מקף' };
 const numberChoices = { decimal: '1, 2, 3 · מספרים', hebrew: 'א, ב, ג · אותיות בעברית', latin: 'a, b, c · אותיות באנגלית' };
 Quill.register(new Parchment.Attributor.Class('articleMarker', 'ql-marker', {
@@ -104,10 +126,11 @@ function labelArticleToolbar(toolbar) {
     header: 'סגנון פסקה', font: 'גופן', size: 'גודל גופן', bold: 'מודגש', italic: 'נטוי',
     underline: 'קו תחתון', strike: 'קו חוצה', color: 'צבע טקסט', background: 'צבע רקע',
     align: 'יישור', direction: 'כתיבה מימין לשמאל', blockquote: 'ציטוט', link: 'קישור', clean: 'ניקוי עיצוב',
-    numberChoice: 'רשימה ממוספרת', bulletChoice: 'רשימת תבליטים',
+    articleIcon: 'אייקונים', numberChoice: 'רשימה ממוספרת', bulletChoice: 'רשימת תבליטים',
     indent: { '+1': 'הגדלת כניסה', '-1': 'הקטנת כניסה' },
   };
   const choices = {
+    articleIcon: articleIcons,
     numberChoice: { ...numberChoices, remove: 'הסרת הרשימה' },
     bulletChoice: { ...bulletChoices, remove: 'הסרת הרשימה' },
     font: { '': 'ברירת מחדל', ...articleFonts },
@@ -124,7 +147,8 @@ function labelArticleToolbar(toolbar) {
       control.querySelectorAll('.ql-picker-item').forEach(item => {
         const choice = choices[format]?.[item.dataset.value || ''];
         if (choice) {
-          item.dataset.caption = choice;
+          item.dataset.caption = format === 'articleIcon' ? item.dataset.value : choice;
+          if (format === 'articleIcon') item.title = choice;
           item.setAttribute('aria-label', choice);
         }
       });
@@ -251,7 +275,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     try{const result=await importArticleFile(file);const q=ref.current.getEditor();const at=selection.current?.index??Math.max(0,q.getLength()-1);q.clipboard.dangerouslyPasteHTML(at,result.html,'user');if(result.skipped)setError('הייבוא הושלם, אך '+result.skipped+' תמונות לא הועברו.');}
     catch(e){setError(e.message||'הייבוא נכשל');}finally{setBusy(false);onBusyChange?.(false);}
   };
-  const modules = useMemo(() => ({toolbar:{container:[[{header:[1,2,3,false]},{font:[false,...Object.keys(articleFonts)]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{numberChoice:[...Object.keys(numberChoices),'remove']},{bulletChoice:[...Object.keys(bulletChoices),'remove']},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{numberChoice:listChoiceHandler('ordered'),bulletChoice:listChoiceHandler('bullet'),direction:toggleArticleDirection,indent:changeArticleIndent}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
+  const modules = useMemo(() => ({toolbar:{container:[[{articleIcon:Object.keys(articleIcons)},{header:[1,2,3,false]},{font:[false,...Object.keys(articleFonts)]},{size:['small',false,'large','huge']}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{align:[]},{direction:'rtl'}],[{numberChoice:[...Object.keys(numberChoices),'remove']},{bulletChoice:[...Object.keys(bulletChoices),'remove']},{indent:'-1'},{indent:'+1'}],['blockquote','link'],['clean']],handlers:{articleIcon:insertArticleIcon,numberChoice:listChoiceHandler('ordered'),bulletChoice:listChoiceHandler('bullet'),direction:toggleArticleDirection,indent:changeArticleIndent}},clipboard:{matchVisual:false},history:{delay:700,maxStack:100,userOnly:true}}),[]);
   useEffect(() => {
     const q = ref.current?.getEditor(); if (!q) return;
     const toolbar = q.getModule('toolbar').container;
