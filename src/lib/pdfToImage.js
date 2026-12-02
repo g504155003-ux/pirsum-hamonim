@@ -62,8 +62,7 @@ const loadDocument = async (url) => {
     return pdfjsLib.getDocument({ url }).promise;
 };
 
-const renderFirstPage = async (url) => {
-    const pdf = await loadDocument(url);
+const renderCoverCanvas = async (pdf) => {
     const page = await pdf.getPage(1);
     const unscaled = page.getViewport({ scale: 1 });
     const scale = Math.min(2, 1000 / Math.max(1, unscaled.width), 1200 / Math.max(1, unscaled.height));
@@ -78,7 +77,29 @@ const renderFirstPage = async (url) => {
     context.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: context, viewport }).promise;
 
-    return canvas.toDataURL('image/jpeg', 0.85);
+    return canvas;
+};
+
+export async function pdfCoverFile(file) {
+    const lib = await loadPdfJs();
+    const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+    try {
+        const canvas = await renderCoverCanvas(pdf);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+        if (!blob) throw new Error('יצירת התצוגה המקדימה נכשלה.');
+        return new File([blob], 'pdf-cover.jpg', {type: 'image/jpeg'});
+    } finally {
+        await pdf.destroy();
+    }
+}
+
+const renderFirstPage = async (url) => {
+    const pdf = await loadDocument(url);
+    try {
+        return (await renderCoverCanvas(pdf)).toDataURL('image/jpeg', 0.85);
+    } finally {
+        await pdf.destroy();
+    }
 };
 
 /**
