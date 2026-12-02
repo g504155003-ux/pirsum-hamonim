@@ -47,7 +47,23 @@ class ArticleTable extends BlockEmbed {
 }
 class ArticleRule extends BlockEmbed {static blotName='articleRule';static tagName='HR';}
 Quill.register(ArticleTable,true);Quill.register(ArticleRule,true);
-const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','articleTable','articleRule'];
+const ImageEmbed = Quill.import('formats/image');
+const imagePositions = ['left', 'center', 'right'];
+class ArticleImageEmbed extends ImageEmbed {
+  static formats(node) {
+    const formats = super.formats(node);
+    if (imagePositions.includes(node.dataset.imageAlign)) formats.imageAlign = node.dataset.imageAlign;
+    return formats;
+  }
+  format(name, value) {
+    if (name !== 'imageAlign') return super.format(name, value);
+    if (imagePositions.includes(value)) this.domNode.dataset.imageAlign = value;
+    else delete this.domNode.dataset.imageAlign;
+  }
+}
+Quill.register(ArticleImageEmbed, true);
+
+const formats = ['header','size','bold','italic','underline','strike','color','background','list','bullet','indent','align','direction','link','image','blockquote','width','height','alt','imageAlign','articleTable','articleRule'];
 const imageTypes = ['image/jpeg','image/png','image/webp','image/gif'];
 
 function labelArticleToolbar(toolbar) {
@@ -83,8 +99,26 @@ function labelArticleToolbar(toolbar) {
 export default function ArticleContentEditor({ value, onChange, business, onBusyChange }) {
   const ref = useRef(null), input = useRef(null), importInput=useRef(null), selection = useRef(null);
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [selected,setSelected] = useState(null), [galleryOpen,setGalleryOpen] = useState(false);
+  const [images, setImages] = useState([]);
+  React.useLayoutEffect(() => {
+    const root = ref.current?.getEditor().root;
+    if (!root) return;
+    const current = Array.from(root.querySelectorAll('img'));
+    setImages(previous => previous.length === current.length && previous.every((img, i) => img === current[i]) ? previous : current);
+    setSelected(previous => current.includes(previous) ? previous : null);
+  }, [value]);
+
+  useEffect(() => {
+    if (!selected) return;
+    // A visual effect on the live node keeps the selection out of saved HTML.
+    const mark = selected.animate([{ outline: '3px solid #0f766e', outlineOffset: '2px' }], {
+      duration: 0, fill: 'forwards',
+    });
+    return () => mark.cancel();
+  }, [selected]);
+
   const [table,setTable]=useState(null);
-  const upload = async (files, isPdf = false, index = null, replaceIndex = null) => {
+  const upload = async (files, isPdf = false, index = null, replaceTarget = null) => {
     const q = ref.current?.getEditor(); if (!q || busy) return;
     let at = index ?? selection.current?.index ?? q.getSelection()?.index ?? Math.max(0,q.getLength()-1);
     setBusy(true); onBusyChange?.(true); setError('');
@@ -94,7 +128,17 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
         const {file_url} = await base44.integrations.Core.UploadFile({file:isPdf?file:await compressArticleImage(file)});
         if (!safeUrl(file_url,true)) throw new Error('לא התקבלה כתובת תקינה לקובץ.');
         if (isPdf) { const name = '📎 ' + file.name; q.insertText(at,name,{link:file_url},'user'); q.insertText(at+name.length,'\n','user'); at += name.length+1; }
-        else { if(replaceIndex!==null){q.deleteText(replaceIndex,1,'user');at=replaceIndex;replaceIndex=null;} q.insertEmbed(at,'image',file_url,'user'); q.insertText(at+1,'\n','user'); at+=2; }
+        else if (replaceTarget) {
+          if (!q.root.contains(replaceTarget)) throw new Error('התמונה שנבחרה להחלפה הוסרה מהמאמר.');
+          const blot = Quill.find(replaceTarget);
+          at = q.getIndex(blot);
+          const ordinal = Array.from(q.root.querySelectorAll('img')).indexOf(replaceTarget);
+          const Delta = Quill.import('delta');
+          q.updateContents(new Delta().retain(at).insert({image: file_url}, ArticleImageEmbed.formats(replaceTarget)).delete(1), 'user');
+          const replacement = q.root.querySelectorAll('img')[ordinal];
+          setSelected(current => current === replaceTarget || !current ? replacement : current);
+          return;
+        } else { q.insertEmbed(at,'image',file_url,'user'); q.insertText(at+1,'\n','user'); at+=2; }
       }
       q.setSelection(at,0,'silent');
     } catch(e) {setError(e.message || 'העלאת הקובץ נכשלה. נסו שוב.');} finally {setBusy(false);onBusyChange?.(false);}
@@ -141,11 +185,11 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     return () => {q.off('editor-change',syncDirectionLabel);q.root.removeEventListener('paste',paste,true);q.root.removeEventListener('drop',drop);q.root.removeEventListener('dragover',drag);q.root.removeEventListener('click',click);};
   },[busy]);
   const editImage = (kind,value) => {
-    const q=ref.current?.getEditor(); if(!q || !selected?.isConnected) return;
+    const q=ref.current?.getEditor(); if(!q || !selected || !q.root.contains(selected)) return;
     const blot=Quill.find(selected); if(!blot) return;
     const at=q.getIndex(blot);
     if(kind==='delete'){q.deleteText(at,1,'user');setSelected(null);}
-    else if(kind==='align') q.formatLine(at,1,'align',value,'user');
+    else if(kind==='align') q.formatText(at,1,'imageAlign',value,'user');
     else if(kind==='caption'){q.insertText(at+1,'\n'+value+'\n','user');q.setSelection(at+value.length+3);}
     else q.formatText(at,1,kind,value,'user');
   };
@@ -163,7 +207,7 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
       <button type="button" title="ביטול פעולה" aria-label="ביטול פעולה" onClick={()=>ref.current.getEditor().history.undo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Undo2 size={17}/> ביטול פעולה</button>
       <button type="button" title="ביצוע חוזר" aria-label="ביצוע חוזר" onClick={()=>ref.current.getEditor().history.redo()} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2 text-sm"><Redo2 size={17}/> ביצוע חוזר</button>
       <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{upload(e.target.files);e.target.value='';}}/>
-      <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{const q=ref.current.getEditor(),blot=selected&&Quill.find(selected);if(blot)upload(e.target.files,false,null,q.getIndex(blot));e.target.value='';}}/>
+      <input ref={replaceImage} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={e=>{if(selected)upload(e.target.files,false,null,selected);e.target.value='';}}/>
       {busy&&<span className="flex items-center gap-1 text-sm text-teal-700"><Loader2 size={16} className="animate-spin"/> מעלה קובץ...</span>}
     </div>
     {galleryOpen && <div className="border rounded-xl p-3">{gallery.length ? <div className="grid grid-cols-3 gap-2">{[...new Set(gallery)].map(url=><button key={url} type="button" onClick={()=>{const q=ref.current.getEditor(),at=selection.current?.index??q.getLength()-1;q.insertEmbed(at,'image',url,'user');q.insertText(at+1,'\n','user');setGalleryOpen(false);}}><img src={url} className="w-full h-24 object-cover rounded-lg" alt="הוספה למאמר"/></button>)}</div> : <p className="text-sm text-slate-500">לא נמצאו תמונות זמינות בגלריה.</p>}</div>}
@@ -173,7 +217,14 @@ export default function ArticleContentEditor({ value, onChange, business, onBusy
     <div className="article-quill rounded-xl border border-slate-200 [&_.ql-toolbar]:!border-0 [&_.ql-toolbar]:!border-b [&_.ql-toolbar]:!bg-slate-50 [&_.ql-container]:!border-0 [&_.ql-editor]:!min-h-[380px] [&_.ql-editor]:[text-align:start] [&_.ql-direction-ltr]:[direction:ltr] [&_.ql-editor]:!leading-8 [&_.ql-editor]:text-[16px] [&_.ql-editor]:[direction:rtl] [&_.ql-editor_img]:max-w-full [&_.article-editor-table_td]:border [&_.article-editor-table_td]:p-2 [&_.article-editor-table]:cursor-pointer [&_.article-editor-table_table]:w-full [&_.ql-editor_hr]:my-4">
       <ReactQuill ref={ref} theme="snow" value={toEditorHtml(value)} onChange={html=>onChange(RICH_PREFIX+html)} onChangeSelection={range=>{if(range)selection.current=range;}} modules={modules} formats={formats} placeholder="כאן מתחילים לכתוב את המאמר..."/>
     </div>
-    {selected&&<div className="flex flex-wrap items-center gap-2 border rounded-lg bg-slate-50 p-2 text-sm"><b>עריכת תמונה:</b><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" defaultValue={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onPointerUp={e=>editImage('width',e.currentTarget.value)} onKeyUp={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" key={selected.src} defaultValue={selected.alt} onBlur={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
+    {images.length > 0 && <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+      בחירת תמונה לעריכה
+      <select className="rounded-lg border px-2 py-1" value={images.indexOf(selected)} onChange={e=>setSelected(images[Number(e.target.value)] || null)}>
+        <option value={-1}>בחרו תמונה או לחצו עליה במאמר</option>
+        {images.map((img,i)=><option key={i} value={i}>תמונה {i+1}{img.alt ? ' · '+img.alt : ''}</option>)}
+      </select>
+    </label>}
+    {selected&&<div className="flex flex-wrap items-center gap-2 border rounded-lg bg-slate-50 p-2 text-sm"><b>עריכת תמונה {images.indexOf(selected)+1} מתוך {images.length}</b><label className="flex gap-1 items-center">רוחב <input type="range" min="100" max="1000" step="20" aria-label="רוחב תמונה" value={Number(selected.getAttribute('width'))||Math.round(selected.getBoundingClientRect().width)||420} onChange={e=>editImage('width',e.currentTarget.value)}/></label>{[240,420,720].map(w=><button type="button" key={w} className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('width',String(w))}>{w} פיקסל</button>)}<button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','center')}>מרכז</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','right')}>ימין</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>editImage('align','left')}>שמאל</button><button type="button" className="border rounded px-2 py-1 bg-white" onClick={()=>{const caption=window.prompt('כיתוב מתחת לתמונה');if(caption)editImage('caption',caption);}}>כיתוב</button><input aria-label="תיאור תמונה לנגישות" placeholder="תיאור תמונה לנגישות" className="border rounded px-2 py-1" value={selected.alt} onChange={e=>editImage('alt',e.target.value)}/><button type="button" className="border rounded px-2 py-1 bg-white" disabled={busy} onClick={()=>replaceImage.current.click()}>החלפה</button><button type="button" className="text-red-600 px-2" onClick={()=>editImage('delete')}>הסרה</button></div>}
     <div className="flex justify-between flex-wrap gap-2 text-xs text-slate-500"><span>{words} מילים · כ־{Math.max(1,Math.ceil(words/200))} דקות קריאה</span><span>תמונות וקובצי PDF שמועלים כאן מיועדים לפרסום פומבי; אין לצרף מידע פרטי.</span></div>
   </div>;
 }
