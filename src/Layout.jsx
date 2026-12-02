@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
-import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, Sparkles } from "lucide-react";
+import { Home, LayoutDashboard, Shield, LogIn, User as UserIcon, Heart, Menu, X, Search, Bot, Sparkles, FileText } from "lucide-react";
 import MobileSearchDrawer from "@/components/layout/MobileSearchDrawer";
 import MobileSidebar from "@/components/layout/MobileSidebar";
 import MegaMenu from "@/components/layout/MegaMenu";
@@ -262,6 +262,7 @@ export default function Layout({ children }) {
   const navItems = [
   { name: "עמוד הבית", path: createPageUrl("Home") },
   // { name: "מוצא השירותים", path: "/ServiceFinder" }, // מוסתר לעת עתה
+  { name: "מאמרים וטיפים", path: "/articles" },
   { name: "אודות", path: createPageUrl("About") },
   { name: "שאלות ותשובות", path: createPageUrl("FAQ") },
   { name: "צור קשר", path: createPageUrl("Contact") }];
@@ -401,12 +402,20 @@ export default function Layout({ children }) {
                         <p className="text-xs text-slate-500 truncate">{user.email}</p>
                     </div>
                     {user.role === 'admin' &&
-                <Link to={createPageUrl("Admin")}>
+                <>
+                        <Link to={createPageUrl("Admin")}>
                             <Button variant="ghost" className="w-full justify-start mb-1">
                                 <Shield className="w-4 h-4 ml-2" />
                                 ניהול
                             </Button>
                         </Link>
+                        <Link to="/AdminArticles">
+                            <Button variant="ghost" className="w-full justify-start mb-1">
+                                <FileText className="w-4 h-4 ml-2" />
+                                ניהול תכנים
+                            </Button>
+                        </Link>
+                    </>
                 }
                     <Button
                   variant="ghost"

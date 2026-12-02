@@ -56,6 +56,10 @@ import TzintukAdmin from './pages/TzintukAdmin';
 import TzintukCalendarInfo from './pages/TzintukCalendarInfo';
 import PriceComparisonGuide from './pages/PriceComparisonGuide';
 import ServiceFinder from './pages/ServiceFinder';
+import Articles from './pages/Articles';
+import ArticlePage from './pages/ArticlePage';
+import MyArticles from './pages/MyArticles';
+import AdminArticles from './pages/AdminArticles';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { Navigate } from 'react-router-dom';
@@ -143,6 +147,10 @@ const AuthenticatedApp = () => {
       <Route path="/TzintukCalendar" element={<LayoutWrapper currentPageName="TzintukCalendar"><TzintukCalendarInfo /></LayoutWrapper>} />
       <Route path="/PriceComparisonGuide" element={<LayoutWrapper currentPageName="PriceComparisonGuide"><PriceComparisonGuide /></LayoutWrapper>} />
       <Route path="/ServiceFinder" element={<LayoutWrapper currentPageName="ServiceFinder"><ServiceFinder /></LayoutWrapper>} />
+      <Route path="/articles" element={<LayoutWrapper currentPageName="Articles"><Articles /></LayoutWrapper>} />
+      <Route path="/articles/:id" element={<LayoutWrapper currentPageName="ArticlePage"><ArticlePage /></LayoutWrapper>} />
+      <Route path="/MyArticles" element={<LayoutWrapper currentPageName="MyArticles"><MyArticles /></LayoutWrapper>} />
+      <Route path="/AdminArticles" element={<LayoutWrapper currentPageName="AdminArticles"><AdminArticles /></LayoutWrapper>} />
       <Route path="/EmailDesigner" element={<LayoutWrapper currentPageName="EmailDesigner"><EmailDesigner /></LayoutWrapper>} />
       <Route path="/EmailDesignerHome" element={<LayoutWrapper currentPageName="EmailDesignerHome"><EmailDesignerHome /></LayoutWrapper>} />
       <Route path="/EmailTemplates" element={<LayoutWrapper currentPageName="EmailTemplates"><DesignerAuthGate><EmailTemplates /></DesignerAuthGate></LayoutWrapper>} />

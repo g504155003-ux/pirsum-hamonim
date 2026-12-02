@@ -1,0 +1,60 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, ArrowLeft, FileText } from 'lucide-react';
+import { getTypeMeta } from './articleTypes';
+import ArticleImage from './ArticleImage';
+
+export default function ArticleCard({ article }) {
+  const type = getTypeMeta(article.content_type);
+  return (
+    <article className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:border-teal-100 transition-all overflow-hidden flex flex-col">
+      <Link to={`/articles/${article.id}`} className="relative block aspect-[16/9] overflow-hidden bg-slate-100">
+        {article.cover_image_uri ? (
+          <ArticleImage
+            uri={article.cover_image_uri}
+            alt={article.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-50 to-slate-100 text-teal-500">
+            <FileText className="w-10 h-10" />
+          </div>
+        )}
+        <span className={`absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full border bg-white/95 ${type.className}`}>
+          {type.label}
+        </span>
+      </Link>
+      <div className="p-4 md:p-5 flex flex-col flex-grow">
+        <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-2">
+          <span className="font-semibold text-teal-700">{article.category}</span>
+          <span>·</span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            {article.reading_minutes || 3} דקות קריאה
+          </span>
+        </div>
+        <Link to={`/articles/${article.id}`}>
+          <h3 className="text-lg font-black text-slate-900 leading-snug group-hover:text-teal-700 transition-colors line-clamp-2">
+            {article.title}
+          </h3>
+        </Link>
+        <p className="text-sm text-slate-500 mt-2 leading-relaxed line-clamp-3 flex-grow">{article.summary}</p>
+        <div className="flex items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-100">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 font-bold flex items-center justify-center text-xs shrink-0">
+              {(article.business_name || 'ע').charAt(0)}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-800 truncate">{article.business_name}</p>
+              <p className="text-[11px] text-slate-400 truncate">{article.category}</p>
+            </div>
+          </div>
+          <Link to={`/articles/${article.id}`} className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 shrink-0">
+            לקריאה
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
