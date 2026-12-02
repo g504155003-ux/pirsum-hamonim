@@ -161,7 +161,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     <>
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="w-[98vw] max-w-[1480px] h-[96vh] max-h-[96vh] overflow-y-auto p-0 gap-0" dir="rtl" onEscapeKeyDown={e=>{if(previewOpen||uploading||saving)e.preventDefault();}} onInteractOutside={e=>{if(previewOpen||uploading||saving)e.preventDefault();}}>
-          <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3.5">
+          <div data-article-dialog-header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 ps-6">
                 <DialogTitle className="text-lg md:text-xl font-black text-slate-900">
@@ -205,7 +205,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
           )}
 
           <div className={"grid gap-4 p-4 md:p-6 bg-slate-50 "+(focusMode?"grid-cols-1":"lg:grid-cols-[minmax(0,1fr)_320px]")}>
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <EditorSection step="01" title="פרטי התוכן">
                 <label htmlFor="article-title" className="block font-bold text-slate-700 text-sm mb-1.5">
                   כותרת המאמר <span className="text-red-600">*</span>
