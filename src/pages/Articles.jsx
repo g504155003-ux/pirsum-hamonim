@@ -4,7 +4,7 @@ import { Search, PenLine, Clock, ArrowLeft, BookOpen, Sparkles, Loader2 } from '
 import { base44 } from '@/api/base44Client';
 import ArticleCard from '@/components/articles/ArticleCard';
 import ArticleImage from '@/components/articles/ArticleImage';
-import { ARTICLE_CATEGORIES, ARTICLE_TYPES, getTypeMeta } from '@/components/articles/articleTypes';
+import { ARTICLE_TYPES, getTypeMeta } from '@/components/articles/articleTypes';
 
 
 
@@ -32,6 +32,8 @@ export default function Articles() {
     }
     meta.content = 'מרכז הידע של פרסום המונים: מאמרים, טיפים ומדריכים מבעלי העסקים והמומחים של הקהילה החרדית.';
   }, []);
+
+  const articleCategories = useMemo(() => [...new Set(articles.map(a => a.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,'he')), [articles]);
 
   const filtered = useMemo(() => {
     const q = query.trim();
@@ -130,7 +132,7 @@ export default function Articles() {
             >
               כל הקטגוריות
             </button>
-            {ARTICLE_CATEGORIES.map((c) => (
+            {articleCategories.map((c) => (
               <button
                 key={c}
                 onClick={() => setCategory(c)}

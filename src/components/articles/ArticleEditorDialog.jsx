@@ -8,7 +8,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { articleAction } from './articleApi';
 import {importArticleHtml} from './editor/articleImport';
 import { createBusinessSlug } from '@/components/business/businessSlug';
-import { ARTICLE_CATEGORIES, ARTICLE_TYPES, getTypeMeta } from './articleTypes';
+import { ARTICLE_TYPES, getTypeMeta } from './articleTypes';
 import ImageUploadField from './ImageUploadField';
 import EditorSection from './editor/EditorSection';
 import ArticleContentEditor from './editor/ArticleContentEditor';
@@ -18,12 +18,12 @@ import ArticleAttachments from './editor/ArticleAttachments';
 import { RICH_PREFIX, articleText, hasArticleContent } from './richArticle';
 
 const businessCategory = (business) =>
-  business?.main_category || (Array.isArray(business?.categories) ? business.categories[0] : '') || 'כללי';
+  [business?.sub_category, business?.main_category, ...(Array.isArray(business?.categories) ? business.categories : [])].find(v => typeof v === 'string' && v.trim())?.trim() || 'כללי';
 
 const EMPTY = {
   business_id: '',
   content_type: 'article',
-  category: ARTICLE_CATEGORIES[0],
+  category: 'כללי',
   title: '',
   summary: '',
   content: '',
@@ -62,7 +62,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
       next = {
         business_id: article.business_id || '',
         content_type: article.content_type || 'article',
-        category: article.category || ARTICLE_CATEGORIES[0],
+        category: businessCategory(businesses.find(b => b.id === article.business_id)),
         title: article.title || '',
         summary: article.summary || '',
         content: article.content || '',
@@ -76,10 +76,10 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     }
     initial.current = JSON.stringify(next);
     setRestored(false); setLocalSaved(false);
-    try { const cached = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (cached?.business_id === next.business_id) { next = {...next,...cached}; setRestored(true); } } catch {}
+    try { const cached = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (cached?.business_id === next.business_id) { next = {...next,...cached,category:next.category}; setRestored(true); } } catch {}
     setForm(next);
     const starting=JSON.stringify(next);
-    if(next.business_id)articleAction('loadDraft',{id:article?.id,businessId:next.business_id,draftKey:serverKey}).then(r=>{if(seq===session.current&&r.draft&&JSON.stringify(latestForm.current)===starting&&!localStorage.getItem(draftKey)){setForm({...next,...r.draft});setRestored(true);}}).catch(()=>setServerError(true));
+    if(next.business_id)articleAction('loadDraft',{id:article?.id,businessId:next.business_id,draftKey:serverKey}).then(r=>{if(seq===session.current&&r.draft&&JSON.stringify(latestForm.current)===starting&&!localStorage.getItem(draftKey)){setForm({...next,...r.draft,category:next.category});setRestored(true);}}).catch(()=>setServerError(true));
     return ()=>{session.current++;};
   }, [open, article, businesses, draftKey,serverKey]);
 
@@ -104,6 +104,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
   const reset=()=>{if(!window.confirm('לנקות את כל השדות בעורך? המאמר השמור באתר לא יימחק.'))return;try{localStorage.removeItem(draftKey)}catch{}setServerSaved(false);setForm({...EMPTY,business_id:form.business_id,category:businessCategory(business)});};
 
   const business = businesses.find((b) => b.id === form.business_id);
+  const category = businessCategory(business);
   const typeMeta = getTypeMeta(form.content_type);
   const words = articleText(form.content).split(/\s+/).filter(Boolean).length;
   const readingMinutes = Math.max(1, Math.round(words / 200));
@@ -112,13 +113,13 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     { label: 'כותרת ברורה', done: !!form.title.trim() },
     { label: 'תקציר קצר', done: !!form.summary.trim() },
     { label: 'תוכן המאמר', done: hasArticleContent(form.content) },
-    { label: 'קטגוריה מתאימה', done: !!form.category },
+    { label: 'קטגוריה מתאימה', done: !!business && !!category },
     { label: 'תמונת שער (מומלץ)', done: !!form.cover_image_uri },
   ];
 
   const save = async (nextStatus) => {
     if(uploading)return;
-    if (nextStatus !== 'draft' && (!form.title.trim() || !form.summary.trim() || !hasArticleContent(form.content) || !form.category)) {
+    if (nextStatus !== 'draft' && (!form.title.trim() || !form.summary.trim() || !hasArticleContent(form.content) || !category)) {
       setError('יש למלא כותרת, תקציר ותוכן.');
       return;
     }
@@ -129,6 +130,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
     const status = nextStatus === 'draft' && article?.status === 'published' ? 'pending' : nextStatus;
     const payload = {
       ...form,
+      category,
       business_name: business.name,
       business_slug: createBusinessSlug(business.id, business.name),
       owner_email: user.email,
@@ -269,7 +271,6 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                     ))}
                   </SelectContent>
                 </Select>
-                <label className="block font-bold text-slate-700 text-sm mt-3 mb-1">קטגוריה</label><Select value={form.category} onValueChange={v=>set('category',v)}><SelectTrigger aria-label="בחירת קטגוריה"><SelectValue/></SelectTrigger><SelectContent>{[...new Set([form.category,...ARTICLE_CATEGORIES])].filter(Boolean).map(c=><SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
                 <label className="block font-bold text-slate-700 text-sm mt-3 mb-1">תגיות (מופרדות בפסיקים)</label><Input maxLength={300} value={form.tags} onChange={e=>set('tags',e.target.value)} placeholder="למשל: טיפים, עסקים"/>
               </EditorSection>
 
@@ -280,7 +281,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">{business?.name || 'לא נבחר עסק'}</p>
-                    <p className="text-[11px] text-slate-500">קטגוריה: {form.category || businessCategory(business)}</p>
+                    <p className="text-[11px] text-slate-500">סיווג העסק: {category}</p>
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-2">
@@ -293,7 +294,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                 <ArticleCardPreview
                   coverUri={form.cover_image_uri}
                   typeLabel={typeMeta.label}
-                  category={form.category}
+                  category={category}
                   title={form.title}
                   summary={form.summary}
                   businessName={business?.name}
@@ -336,7 +337,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         content={form.content}
         coverUri={form.cover_image_uri}
         typeLabel={typeMeta.label}
-        category={form.category}
+        category={category}
         businessName={business?.name}
         readingMinutes={readingMinutes}
         galleryUris={form.gallery_uris}
