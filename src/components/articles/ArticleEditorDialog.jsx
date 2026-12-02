@@ -29,7 +29,7 @@ const EMPTY = {
   content: '',
   cover_image_uri: '',
   gallery_uris: [],
-  seo_title:'',seo_description:'',attachments: [], author_name: '', tags: '', cover_alt: '', show_phone: true, show_contact: true,
+  attachments: [], author_name: '', tags: '', cover_alt: '', show_phone: true, show_contact: true,
 };
 
 export default function ArticleEditorDialog({ open, onOpenChange, article, businesses, user, onSaved, emailImport, onEmailImported }) {
@@ -68,7 +68,7 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
         content: article.content || '',
         cover_image_uri: article.cover_image_uri || '',
         gallery_uris: article.gallery_uris || [],
-        seo_title:article.seo_title||'',seo_description:article.seo_description||'',attachments: article.attachments || [], author_name: article.author_name || '', tags: article.tags || '', cover_alt: article.cover_alt || '', show_phone: article.show_phone !== false, show_contact: article.show_contact !== false,
+        attachments: article.attachments || [], author_name: article.author_name || '', tags: article.tags || '', cover_alt: article.cover_alt || '', show_phone: article.show_phone !== false, show_contact: article.show_contact !== false,
       };
     } else {
       const first = businesses[0];
@@ -289,7 +289,6 @@ export default function ArticleEditorDialog({ open, onOpenChange, article, busin
                 <label className="block font-bold text-sm mt-3">שם כותב המאמר (רשות)</label><Input value={form.author_name} maxLength={100} onChange={e=>set('author_name',e.target.value)} placeholder="שם בעל המקצוע"/><label className="flex items-center gap-2 text-sm mt-3"><input type="checkbox" checked={form.show_phone} onChange={e=>set('show_phone',e.target.checked)}/> הצגת כפתור התקשרות</label><label className="flex items-center gap-2 text-sm mt-2"><input type="checkbox" checked={form.show_contact} onChange={e=>set('show_contact',e.target.checked)}/> הצגת כפתור יצירת קשר</label>
               </EditorSection>
 
-              <EditorSection title="תצוגה בגוגל"><label className="text-sm">כותרת SEO</label><Input maxLength={65} value={form.seo_title} onChange={e=>set('seo_title',e.target.value)} placeholder={form.title}/><label className="text-sm mt-2 block">תיאור SEO</label><Textarea maxLength={160} value={form.seo_description} onChange={e=>set('seo_description',e.target.value)} placeholder={form.summary}/><div className="border rounded-lg p-3 mt-3"><p className="text-xs text-slate-500">pirsum-hamonim.com</p><p className="text-blue-700 text-base">{form.seo_title||form.title||'כותרת המאמר'}</p><p className="text-xs text-slate-600">{form.seo_description||form.summary}</p></div></EditorSection>
               <EditorSection title="כך ייראה הכרטיס">
                 <ArticleCardPreview
                   coverUri={form.cover_image_uri}

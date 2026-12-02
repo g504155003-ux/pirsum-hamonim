@@ -60,8 +60,8 @@ export default function ArticlePage() {
       return () => tag.remove();
     }
     if (!article) return;
-    const description = article.seo_description || article.summary || '';
-    document.title = (article.seo_title || article.title)+' | פרסום המונים';
+    const description = (article.summary || '').slice(0,160);
+    document.title = (article.title || '').slice(0,65)+' | פרסום המונים';
     const setMeta = (name, content, property = false) => {
       const attr = property ? 'property' : 'name';
       let tag = document.querySelector(`meta[${attr}="${name}"]`);
